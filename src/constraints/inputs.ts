@@ -72,7 +72,8 @@ export const INPUT_CONSTRAINTS = {
       kind: 'forbid',
       when: [
         { key: 'fixup', test: 'startsWith', value: 'amend:' },
-        { key: 'message', test: 'nonempty' },
+        // repo.commit forwards an empty message as -m '', which Git refuses here too.
+        { key: 'message', test: 'active' },
       ],
       origin: 'git',
       reason: 'An amend: fixup takes its message from the amended commit, not from a message.',
@@ -83,7 +84,8 @@ export const INPUT_CONSTRAINTS = {
       kind: 'forbid',
       when: [
         { key: 'fixup', test: 'startsWith', value: 'reword:' },
-        { key: 'message', test: 'nonempty' },
+        // repo.commit forwards an empty message as -m '', which Git refuses here too.
+        { key: 'message', test: 'active' },
       ],
       origin: 'git',
       reason: 'A reword: fixup takes its message from the amended commit, not from a message.',

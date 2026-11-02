@@ -594,9 +594,6 @@ describe('option constraints against independent Git executions', () => {
     for (const start of ['origin/HEAD', 'origin/feat']) {
       cases.push([start, { track: true }, ['--track', start]]);
     }
-    // An empty startPoint is not emitted, so it needs no creation mode.
-    cases.push(['side', { startPoint: '' }, ['side']]);
-    cases.push(['ok/x', { orphan: true, startPoint: '' }, ['--orphan', 'ok/x']]);
     for (const [target, options, argv] of cases) {
       reset();
       const result = raw(['-C', repo.workdir, 'switch', ...argv]);
@@ -610,6 +607,21 @@ describe('option constraints against independent Git executions', () => {
           GitArgumentError,
         );
       }
+    }
+    reset();
+    // An empty startPoint is emitted as an operand, which Git refuses with or without a creation
+    // mode, so repo.switch refuses it before Git runs.
+    for (const [target, options, argv] of [
+      ['side', { startPoint: '' }, ['side', '']],
+      ['ok/x', { create: true, startPoint: '' }, ['-c', 'ok/x', '']],
+      ['ok/x', { orphan: true, startPoint: '' }, ['--orphan', 'ok/x', '']],
+    ] as const) {
+      reset();
+      const result = raw(['-C', repo.workdir, 'switch', ...argv]);
+      const label = `${JSON.stringify(argv)}: ${result.stderr}`;
+      reset();
+      expect(result.status, label).toBe(128);
+      await expect(repo.switch(target, options), label).rejects.toBeInstanceOf(GitArgumentError);
     }
     reset();
   });

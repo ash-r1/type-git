@@ -4,7 +4,14 @@ import type { CheckedOptions, ExclusiveQuery } from './option-rules.js';
  */
 
 import type { LsRemoteRef } from '../parsers/index.js';
-import type { CommandExecOpts, ExecOpts, GitProgress, LfsMode, RawResult } from './types.js';
+import type {
+  CommandExecOpts,
+  ExecOpts,
+  GitProgress,
+  LfsMode,
+  NonEmptyOperand,
+  RawResult,
+} from './types.js';
 
 /**
  * Base repository interface
@@ -3553,15 +3560,21 @@ export interface WorktreeRepo extends RepoBase {
    * @example
    * ```typescript
    * const diff = await repo.diff('HEAD~1');
-   * const staged = await repo.diff({ staged: true });
+   * const staged = await repo.diff(undefined, { staged: true });
    * ```
    */
-  diff(
-    target: string | undefined,
+  diff<T extends string>(
+    target: NonEmptyOperand<T> | undefined,
     opts: DiffOpts & { nameOnly: true } & ExecOpts,
   ): Promise<string[]>;
-  diff(target?: string, opts?: DiffOpts & { nameOnly?: false } & ExecOpts): Promise<DiffResult>;
-  diff(target?: string, opts?: DiffOpts & ExecOpts): Promise<DiffResult | string[]>;
+  diff<T extends string>(
+    target?: NonEmptyOperand<T>,
+    opts?: DiffOpts & { nameOnly?: false } & ExecOpts,
+  ): Promise<DiffResult>;
+  diff<T extends string>(
+    target?: NonEmptyOperand<T>,
+    opts?: DiffOpts & ExecOpts,
+  ): Promise<DiffResult | string[]>;
 
   /**
    * Merge branches
@@ -3597,8 +3610,13 @@ export interface WorktreeRepo extends RepoBase {
    * await repo.reset('HEAD~1', { mode: 'hard' });
    * await repo.reset(undefined, { mode: 'soft' });
    * ```
+   *
+   * Leaving `target` out runs `git reset` (HEAD). An empty `target` is refused, as Git refuses
+   * `git reset ''`: the literal `''` is a type error and an empty string value throws
+   * `GitArgumentError` before Git runs. A caller generic over the target type (`<S extends
+   * string>`) passes it as `repo.reset<string>(target)`.
    */
-  reset(target?: string, opts?: ResetOpts & ExecOpts): Promise<void>;
+  reset<T extends string>(target?: NonEmptyOperand<T>, opts?: ResetOpts & ExecOpts): Promise<void>;
 
   /**
    * Remove files from the working tree and from the index

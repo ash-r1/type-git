@@ -1552,7 +1552,7 @@ export const COMMAND_CONSTRAINTS = {
       choices: [active('create'), active('forceCreate')],
       origin: 'git',
       reason:
-        'A start point is a second operand, which Git accepts only with -c or -C; --orphan takes no start point. An empty startPoint is not emitted.',
+        'A start point is a second operand, which Git accepts only with -c or -C; --orphan takes no start point. An empty startPoint is refused at runtime, as Git rejects it.',
       source: git('builtin/checkout.c'),
     },
   ],
