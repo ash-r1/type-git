@@ -284,16 +284,110 @@ const sharedPredicates23 = [
 ] as const;
 const sharedPredicates24 = [
   {
-    key: 'detach',
+    key: 'list',
     test: 'active',
-  },
-  {
-    key: 'orphan',
-    test: 'present',
   },
 ] as const;
 const sharedPredicates25 = [
   {
+    key: 'contains',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates26 = [
+  {
+    key: 'no-contains',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates27 = [
+  {
+    key: 'with',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates28 = [
+  {
+    key: 'without',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates29 = [
+  {
+    key: 'merged',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates30 = [
+  {
+    key: 'no-merged',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates31 = [
+  {
+    key: 'points-at',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates32 = [
+  {
+    key: 'operand0',
+    test: 'inactive',
+  },
+  {
+    key: 'delete',
+    test: 'inactive',
+  },
+  {
+    key: 'D',
+    test: 'inactive',
+  },
+  {
+    key: 'move',
+    test: 'inactive',
+  },
+  {
+    key: 'M',
+    test: 'inactive',
+  },
+  {
+    key: 'copy',
+    test: 'inactive',
+  },
+  {
+    key: 'C',
+    test: 'inactive',
+  },
+  {
+    key: 'edit-description',
+    test: 'inactive',
+  },
+  {
+    key: 'set-upstream-to',
+    test: 'inactive',
+  },
+  {
+    key: 'show-current',
+    test: 'inactive',
+  },
+  {
+    key: 'unset-upstream',
+    test: 'inactive',
+  },
+] as const;
+const sharedPredicates33 = [
+  {
+    key: 'detach',
+    test: 'active',
+  },
+  {
+    key: 'orphan',
+    test: 'present',
+  },
+] as const;
+const sharedPredicates34 = [
+  {
     key: 'detach',
     test: 'active',
   },
@@ -302,7 +396,7 @@ const sharedPredicates25 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates26 = [
+const sharedPredicates35 = [
   {
     key: 'orphan',
     test: 'active',
@@ -312,7 +406,7 @@ const sharedPredicates26 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates27 = [
+const sharedPredicates36 = [
   {
     key: 'force',
     test: 'active',
@@ -322,7 +416,7 @@ const sharedPredicates27 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates28 = [
+const sharedPredicates37 = [
   {
     key: 'patch',
     test: 'active',
@@ -332,7 +426,7 @@ const sharedPredicates28 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates29 = [
+const sharedPredicates38 = [
   {
     key: 'patch',
     test: 'active',
@@ -342,7 +436,7 @@ const sharedPredicates29 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates30 = [
+const sharedPredicates39 = [
   {
     key: 'pathspec-from-file',
     test: 'present',
@@ -352,7 +446,7 @@ const sharedPredicates30 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates31 = [
+const sharedPredicates40 = [
   {
     key: 'unified',
     test: 'present',
@@ -363,13 +457,13 @@ const sharedPredicates31 = [
     value: -1,
   },
 ] as const;
-const sharedPredicates32 = [
+const sharedPredicates41 = [
   {
     key: 'patch',
     test: 'active',
   },
 ] as const;
-const sharedPredicates33 = [
+const sharedPredicates42 = [
   {
     key: 'inter-hunk-context',
     test: 'present',
@@ -380,21 +474,21 @@ const sharedPredicates33 = [
     value: -1,
   },
 ] as const;
-const sharedPredicates34 = [
+const sharedPredicates43 = [
   {
     key: 'operands',
     test: 'includes',
     valueKey: 'empty-operand',
   },
 ] as const;
-const sharedPredicates35 = [
+const sharedPredicates44 = [
   {
     key: 'n',
     test: 'notEquals',
     value: -1,
   },
 ] as const;
-const sharedPredicates36 = [
+const sharedPredicates45 = [
   {
     key: 'message',
     test: 'present',
@@ -404,21 +498,21 @@ const sharedPredicates36 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates37 = [
+const sharedPredicates46 = [
   {
     key: 'operands',
     test: 'includes',
     valueKey: 'empty-stash-reference',
   },
 ] as const;
-const sharedPredicates38 = [
+const sharedPredicates47 = [
   {
     key: 'operands',
     test: 'includes',
     valueKey: 'expanded-stash-reference',
   },
 ] as const;
-const sharedPredicates39 = [
+const sharedPredicates48 = [
   {
     key: 'patch',
     test: 'active',
@@ -428,7 +522,7 @@ const sharedPredicates39 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates40 = [
+const sharedPredicates49 = [
   {
     key: 'staged',
     test: 'active',
@@ -438,7 +532,7 @@ const sharedPredicates40 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates41 = [
+const sharedPredicates50 = [
   {
     key: 'pathspec-from-file',
     test: 'present',
@@ -448,57 +542,57 @@ const sharedPredicates41 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates42 = [
+const sharedPredicates51 = [
   {
     key: 'value',
     test: 'present',
   },
 ] as const;
-const sharedPredicates43 = [
+const sharedPredicates52 = [
   {
     key: 'blob',
     test: 'present',
   },
 ] as const;
-const sharedPredicates44 = [
+const sharedPredicates53 = [
   {
     key: 'file',
     test: 'equals',
     value: '-',
   },
 ] as const;
-const sharedPredicates45 = [
+const sharedPredicates54 = [
   {
     key: 'left-only',
     test: 'active',
   },
 ] as const;
-const sharedPredicates46 = [
+const sharedPredicates55 = [
   {
     key: 'cherry-pick',
     test: 'active',
   },
 ] as const;
-const sharedPredicates47 = [
+const sharedPredicates56 = [
   {
     key: 'cherry-mark',
     test: 'active',
   },
 ] as const;
-const sharedPredicates48 = [
+const sharedPredicates57 = [
   {
     key: 'right-only',
     test: 'active',
   },
 ] as const;
-const sharedPredicates49 = [
+const sharedPredicates58 = [
   {
     key: 'max-count-mode',
     test: 'equals',
     value: 'oldest',
   },
 ] as const;
-const sharedPredicates50 = [
+const sharedPredicates59 = [
   {
     key: 'max-count-mode',
     test: 'notEquals',
@@ -514,31 +608,31 @@ const sharedPredicates50 = [
     value: -1,
   },
 ] as const;
-const sharedPredicates51 = [
+const sharedPredicates60 = [
   {
     key: 'skip',
     test: 'positive',
   },
 ] as const;
-const sharedPredicates52 = [
+const sharedPredicates61 = [
   {
     key: 'stdin',
     test: 'active',
   },
 ] as const;
-const sharedPredicates53 = [
+const sharedPredicates62 = [
   {
     key: 'pickaxe-regex',
     test: 'active',
   },
 ] as const;
-const sharedPredicates54 = [
+const sharedPredicates63 = [
   {
     key: 'pickaxe-all',
     test: 'active',
   },
 ] as const;
-const sharedPredicates55 = [
+const sharedPredicates64 = [
   {
     key: 'operandsBeforeSeparator',
     test: 'lengthEquals',
@@ -593,7 +687,7 @@ const sharedPredicates55 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates56 = [
+const sharedPredicates65 = [
   {
     key: 'no-walk',
     test: 'active',
@@ -603,25 +697,25 @@ const sharedPredicates56 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates57 = [
+const sharedPredicates66 = [
   {
     key: 'graph',
     test: 'active',
   },
 ] as const;
-const sharedPredicates58 = [
+const sharedPredicates67 = [
   {
     key: 'walk-reflogs',
     test: 'active',
   },
 ] as const;
-const sharedPredicates59 = [
+const sharedPredicates68 = [
   {
     key: 'show-linear-break',
     test: 'active',
   },
 ] as const;
-const sharedPredicates60 = [
+const sharedPredicates69 = [
   {
     key: 'rewrite-parents',
     test: 'active',
@@ -631,13 +725,13 @@ const sharedPredicates60 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates61 = [
+const sharedPredicates70 = [
   {
     key: 'limited',
     test: 'active',
   },
 ] as const;
-const sharedPredicates62 = [
+const sharedPredicates71 = [
   {
     key: 'diff-merges',
     test: 'equals',
@@ -669,7 +763,7 @@ const sharedPredicates62 = [
     value: 'm',
   },
 ] as const;
-const sharedPredicates63 = [
+const sharedPredicates72 = [
   {
     key: 'objects',
     test: 'active',
@@ -687,13 +781,13 @@ const sharedPredicates63 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates64 = [
+const sharedPredicates73 = [
   {
     key: 'full-diff',
     test: 'active',
   },
 ] as const;
-const sharedPredicates65 = [
+const sharedPredicates74 = [
   {
     key: 'stdin',
     test: 'inactive',
@@ -708,7 +802,7 @@ const sharedPredicates65 = [
     value: 0,
   },
 ] as const;
-const sharedPredicates66 = [
+const sharedPredicates75 = [
   {
     key: 'stdin',
     test: 'inactive',
@@ -722,7 +816,7 @@ const sharedPredicates66 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates67 = [
+const sharedPredicates76 = [
   {
     key: 'follow',
     test: 'active',
@@ -732,7 +826,7 @@ const sharedPredicates67 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates68 = [
+const sharedPredicates77 = [
   {
     key: 'find-object',
     test: 'present',
@@ -742,7 +836,7 @@ const sharedPredicates68 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates69 = [
+const sharedPredicates78 = [
   {
     key: 'find-object',
     test: 'present',
@@ -752,13 +846,13 @@ const sharedPredicates69 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates70 = [
+const sharedPredicates79 = [
   {
     key: 'check',
     test: 'active',
   },
 ] as const;
-const sharedPredicates71 = [
+const sharedPredicates80 = [
   {
     key: 'no-output',
     test: 'inactive',
@@ -772,7 +866,7 @@ const sharedPredicates71 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates72 = [
+const sharedPredicates81 = [
   {
     key: 'stat',
     test: 'active',
@@ -822,7 +916,7 @@ const sharedPredicates72 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates73 = [
+const sharedPredicates82 = [
   {
     key: 'max-count',
     test: 'positive',
@@ -833,21 +927,21 @@ const sharedPredicates73 = [
     value: 0,
   },
 ] as const;
-const sharedPredicates74 = [
+const sharedPredicates83 = [
   {
     key: 'diff-prescan-word',
     test: 'equals',
     value: true,
   },
 ] as const;
-const sharedPredicates75 = [
+const sharedPredicates84 = [
   {
     key: '$value',
     test: 'equals',
     value: '--',
   },
 ] as const;
-const sharedPredicates76 = [
+const sharedPredicates85 = [
   {
     key: '$value',
     test: 'equals',
@@ -863,25 +957,25 @@ const sharedPredicates76 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates77 = [
+const sharedPredicates86 = [
   {
     key: 'diff-usage',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates78 = [
+const sharedPredicates87 = [
   {
     key: 'min-age',
     test: 'timestampNotDefault',
   },
 ] as const;
-const sharedPredicates79 = [
+const sharedPredicates88 = [
   {
     key: 'max-age',
     test: 'timestampNotDefault',
   },
 ] as const;
-const sharedPredicates80 = [
+const sharedPredicates89 = [
   {
     key: 'help',
     test: 'inactive',
@@ -891,7 +985,7 @@ const sharedPredicates80 = [
     test: 'positive',
   },
 ] as const;
-const sharedPredicates81 = [
+const sharedPredicates90 = [
   {
     key: 'help',
     test: 'inactive',
@@ -902,7 +996,7 @@ const sharedPredicates81 = [
     value: 0,
   },
 ] as const;
-const sharedPredicates82 = [
+const sharedPredicates91 = [
   {
     key: 'help',
     test: 'inactive',
@@ -916,7 +1010,7 @@ const sharedPredicates82 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates83 = [
+const sharedPredicates92 = [
   {
     key: 'help',
     test: 'inactive',
@@ -930,20 +1024,20 @@ const sharedPredicates83 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates84 = [
+const sharedPredicates93 = [
   {
     key: 'follow',
     test: 'active',
   },
 ] as const;
-const sharedPredicates85 = [
+const sharedPredicates94 = [
   {
     key: 'backend',
     test: 'equals',
     value: 'apply',
   },
 ] as const;
-const sharedPredicates86 = [
+const sharedPredicates95 = [
   {
     key: 'quit',
     test: 'inactive',
@@ -961,7 +1055,7 @@ const sharedPredicates86 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates87 = [
+const sharedPredicates96 = [
   {
     key: 'operands',
     test: 'nonempty',
@@ -971,7 +1065,7 @@ const sharedPredicates87 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates88 = [
+const sharedPredicates97 = [
   {
     key: 'no-commit',
     test: 'active',
@@ -1013,7 +1107,7 @@ const sharedPredicates88 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates89 = [
+const sharedPredicates98 = [
   {
     key: 'no-commit',
     test: 'active',
@@ -1039,7 +1133,7 @@ const sharedPredicates89 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates90 = [
+const sharedPredicates99 = [
   {
     key: 'start-after',
     test: 'present',
@@ -1050,7 +1144,7 @@ const sharedPredicates90 = [
     value: true,
   },
 ] as const;
-const sharedPredicates91 = [
+const sharedPredicates100 = [
   {
     key: 'start-after',
     test: 'present',
@@ -1061,33 +1155,33 @@ const sharedPredicates91 = [
     value: false,
   },
 ] as const;
-const sharedPredicates92 = [
+const sharedPredicates101 = [
   {
     key: 'm',
     test: 'equals',
     value: '',
   },
 ] as const;
-const sharedPredicates93 = [
+const sharedPredicates102 = [
   {
     key: 'task',
     test: 'includes',
     valueKey: '$value',
   },
 ] as const;
-const sharedPredicates94 = [
+const sharedPredicates103 = [
   {
     key: 'incremental',
     test: 'active',
   },
 ] as const;
-const sharedPredicates95 = [
+const sharedPredicates104 = [
   {
     key: 'u',
     test: 'active',
   },
 ] as const;
-const sharedPredicates96 = [
+const sharedPredicates105 = [
   {
     key: 'm',
     test: 'active',
@@ -1101,7 +1195,7 @@ const sharedPredicates96 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates97 = [
+const sharedPredicates106 = [
   {
     key: 'stdin',
     test: 'inactive',
@@ -1111,13 +1205,13 @@ const sharedPredicates97 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates98 = [
+const sharedPredicates107 = [
   {
     key: 'batch-enabled',
     test: 'active',
   },
 ] as const;
-const sharedPredicates99 = [
+const sharedPredicates108 = [
   {
     key: 'a',
     test: 'active',
@@ -1131,19 +1225,19 @@ const sharedPredicates99 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates100 = [
+const sharedPredicates109 = [
   {
     key: 'format',
     test: 'present',
   },
 ] as const;
-const sharedPredicates101 = [
+const sharedPredicates110 = [
   {
     key: 'allow-unknown-hook-name',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates102 = [
+const sharedPredicates111 = [
   {
     key: 'sole-help',
     test: 'inactive',
@@ -1153,13 +1247,13 @@ const sharedPredicates102 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates103 = [
+const sharedPredicates112 = [
   {
     key: 'test-bitmap',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates104 = [
+const sharedPredicates113 = [
   {
     key: 'test-bitmap',
     test: 'inactive',
@@ -1169,7 +1263,7 @@ const sharedPredicates104 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates105 = [
+const sharedPredicates114 = [
   {
     key: 'left-right',
     test: 'active',
@@ -1179,7 +1273,7 @@ const sharedPredicates105 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates106 = [
+const sharedPredicates115 = [
   {
     key: 'test-bitmap',
     test: 'inactive',
@@ -1189,31 +1283,31 @@ const sharedPredicates106 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates107 = [
+const sharedPredicates116 = [
   {
     key: 'name-only',
     test: 'active',
   },
 ] as const;
-const sharedPredicates108 = [
+const sharedPredicates117 = [
   {
     key: 'name-status',
     test: 'active',
   },
 ] as const;
-const sharedPredicates109 = [
+const sharedPredicates118 = [
   {
     key: 'S',
     test: 'active',
   },
 ] as const;
-const sharedPredicates110 = [
+const sharedPredicates119 = [
   {
     key: 'G',
     test: 'active',
   },
 ] as const;
-const sharedPredicates111 = [
+const sharedPredicates120 = [
   {
     key: 'incremental',
     test: 'active',
@@ -1223,38 +1317,38 @@ const sharedPredicates111 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates112 = [
+const sharedPredicates121 = [
   {
     key: 'contents',
     test: 'present',
   },
 ] as const;
-const sharedPredicates113 = [
+const sharedPredicates122 = [
   {
     key: 'max-count',
     test: 'notEquals',
     value: 0,
   },
 ] as const;
-const sharedPredicates114 = [
+const sharedPredicates123 = [
   {
     key: 'cached',
     test: 'active',
   },
 ] as const;
-const sharedPredicates115 = [
+const sharedPredicates124 = [
   {
     key: 'output-directory',
     test: 'present',
   },
 ] as const;
-const sharedPredicates116 = [
+const sharedPredicates125 = [
   {
     key: 'i-still-use-this',
     test: 'active',
   },
 ] as const;
-const sharedPredicates117 = [
+const sharedPredicates126 = [
   {
     key: 'merge-base',
     test: 'active',
@@ -1264,20 +1358,20 @@ const sharedPredicates117 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates118 = [
+const sharedPredicates127 = [
   {
     key: 'hasSeparator',
     test: 'active',
   },
 ] as const;
-const sharedPredicates119 = [
+const sharedPredicates128 = [
   {
     key: 'summary-limit',
     test: 'notEquals',
     value: 0,
   },
 ] as const;
-const sharedPredicates120 = [
+const sharedPredicates129 = [
   {
     key: 'init',
     test: 'active',
@@ -1287,7 +1381,7 @@ const sharedPredicates120 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates121 = [
+const sharedPredicates130 = [
   {
     key: 'branch',
     test: 'present',
@@ -1297,166 +1391,166 @@ const sharedPredicates121 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates122 = [
+const sharedPredicates131 = [
   {
     key: 'default',
     test: 'active',
   },
 ] as const;
-const sharedPredicates123 = [
+const sharedPredicates132 = [
   {
     key: 'argumentTokens',
     test: 'lengthEquals',
     value: 1,
   },
 ] as const;
-const sharedPredicates124 = [
+const sharedPredicates133 = [
   {
     key: 'tool-help',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates125 = [
+const sharedPredicates134 = [
   {
     key: 'operand0',
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates126 = [
+const sharedPredicates135 = [
   {
     key: 'all',
     test: 'active',
-  },
-] as const;
-const sharedPredicates127 = [
-  {
-    key: 'action',
-    test: 'equals',
-    value: 'get',
-  },
-] as const;
-const sharedPredicates128 = [
-  {
-    key: 'comment',
-    test: 'present',
-  },
-] as const;
-const sharedPredicates129 = [
-  {
-    key: 'action',
-    test: 'equals',
-    value: 'get-all',
-  },
-] as const;
-const sharedPredicates130 = [
-  {
-    key: 'default',
-    test: 'present',
-  },
-] as const;
-const sharedPredicates131 = [
-  {
-    key: 'action',
-    test: 'equals',
-    value: 'get-regexp',
-  },
-] as const;
-const sharedPredicates132 = [
-  {
-    key: 'action',
-    test: 'equals',
-    value: 'get-urlmatch',
-  },
-] as const;
-const sharedPredicates133 = [
-  {
-    key: 'show-origin',
-    test: 'active',
-  },
-] as const;
-const sharedPredicates134 = [
-  {
-    key: 'fixed-value',
-    test: 'active',
-  },
-] as const;
-const sharedPredicates135 = [
-  {
-    key: 'action',
-    test: 'equals',
-    value: 'replace-all',
   },
 ] as const;
 const sharedPredicates136 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'add',
+    value: 'get',
   },
 ] as const;
 const sharedPredicates137 = [
   {
-    key: 'action',
-    test: 'equals',
-    value: 'unset',
+    key: 'comment',
+    test: 'present',
   },
 ] as const;
 const sharedPredicates138 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'unset-all',
+    value: 'get-all',
   },
 ] as const;
 const sharedPredicates139 = [
   {
-    key: 'action',
-    test: 'equals',
-    value: 'rename-section',
+    key: 'default',
+    test: 'present',
   },
 ] as const;
 const sharedPredicates140 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'remove-section',
+    value: 'get-regexp',
   },
 ] as const;
 const sharedPredicates141 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'list',
+    value: 'get-urlmatch',
   },
 ] as const;
 const sharedPredicates142 = [
   {
-    key: 'action',
-    test: 'equals',
-    value: 'edit',
+    key: 'show-origin',
+    test: 'active',
   },
 ] as const;
 const sharedPredicates143 = [
   {
-    key: 'action',
-    test: 'equals',
-    value: 'get-color',
+    key: 'fixed-value',
+    test: 'active',
   },
 ] as const;
 const sharedPredicates144 = [
   {
-    key: 'type',
-    test: 'present',
+    key: 'action',
+    test: 'equals',
+    value: 'replace-all',
   },
 ] as const;
 const sharedPredicates145 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'get-colorbool',
+    value: 'add',
   },
 ] as const;
 const sharedPredicates146 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'unset',
+  },
+] as const;
+const sharedPredicates147 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'unset-all',
+  },
+] as const;
+const sharedPredicates148 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'rename-section',
+  },
+] as const;
+const sharedPredicates149 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'remove-section',
+  },
+] as const;
+const sharedPredicates150 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'list',
+  },
+] as const;
+const sharedPredicates151 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'edit',
+  },
+] as const;
+const sharedPredicates152 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'get-color',
+  },
+] as const;
+const sharedPredicates153 = [
+  {
+    key: 'type',
+    test: 'present',
+  },
+] as const;
+const sharedPredicates154 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'get-colorbool',
+  },
+] as const;
+const sharedPredicates155 = [
   {
     key: 'action',
     test: 'inactive',
@@ -1467,7 +1561,7 @@ const sharedPredicates146 = [
     value: 1,
   },
 ] as const;
-const sharedPredicates147 = [
+const sharedPredicates156 = [
   {
     key: 'action',
     test: 'inactive',
@@ -1478,7 +1572,7 @@ const sharedPredicates147 = [
     value: 2,
   },
 ] as const;
-const sharedPredicates148 = [
+const sharedPredicates157 = [
   {
     key: 'action',
     test: 'inactive',
@@ -1489,32 +1583,32 @@ const sharedPredicates148 = [
     value: 3,
   },
 ] as const;
-const sharedPredicates149 = [
+const sharedPredicates158 = [
   {
     key: 'version',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates150 = [
+const sharedPredicates159 = [
   {
     key: 'git-completion-helper',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates151 = [
+const sharedPredicates160 = [
   {
     key: 'operand0',
     test: 'equals',
     value: '0',
   },
 ] as const;
-const sharedPredicates152 = [
+const sharedPredicates161 = [
   {
     key: 'to',
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates153 = [
+const sharedPredicates162 = [
   {
     key: 'file',
     test: 'nonempty',
@@ -1524,7 +1618,7 @@ const sharedPredicates153 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates154 = [
+const sharedPredicates163 = [
   {
     key: 'file',
     test: 'nonempty',
@@ -1534,7 +1628,7 @@ const sharedPredicates154 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates155 = [
+const sharedPredicates164 = [
   {
     key: 'file',
     test: 'nonempty',
@@ -1544,7 +1638,7 @@ const sharedPredicates155 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates156 = [
+const sharedPredicates165 = [
   {
     key: 'everything',
     test: 'active',
@@ -1554,7 +1648,7 @@ const sharedPredicates156 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates157 = [
+const sharedPredicates166 = [
   {
     key: 'everything',
     test: 'active',
@@ -1564,7 +1658,7 @@ const sharedPredicates157 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates158 = [
+const sharedPredicates167 = [
   {
     key: 'everything',
     test: 'active',
@@ -1574,7 +1668,7 @@ const sharedPredicates158 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates159 = [
+const sharedPredicates168 = [
   {
     key: 'include',
     test: 'present',
@@ -1584,7 +1678,7 @@ const sharedPredicates159 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates160 = [
+const sharedPredicates169 = [
   {
     key: 'id',
     test: 'nonempty',
@@ -1928,7 +2022,7 @@ const sharedEffects16 = [
     key: 'diff-index-residual-misuse',
     set: true,
     when: {
-      all: sharedPredicates77,
+      all: sharedPredicates86,
     },
   },
 ] as const;
@@ -4611,7 +4705,7 @@ const sharedOption483 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--cherry rejects a previously selected left-only mode.',
-      when: sharedPredicates45,
+      when: sharedPredicates54,
     },
   ],
 } as const;
@@ -4626,7 +4720,7 @@ const sharedOption484 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--cherry-mark rejects a previously selected cherry-pick mode.',
-      when: sharedPredicates46,
+      when: sharedPredicates55,
     },
   ],
 } as const;
@@ -4641,7 +4735,7 @@ const sharedOption485 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--cherry-pick rejects a previously selected cherry-mark mode.',
-      when: sharedPredicates47,
+      when: sharedPredicates56,
     },
   ],
 } as const;
@@ -4812,7 +4906,7 @@ const sharedOption515 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--left-only rejects a previously selected right-only mode.',
-      when: sharedPredicates48,
+      when: sharedPredicates57,
     },
   ],
 } as const;
@@ -4841,7 +4935,7 @@ const sharedOption519 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--max-count cannot follow --max-count-oldest.',
-      when: sharedPredicates49,
+      when: sharedPredicates58,
     },
   ],
 } as const;
@@ -4858,7 +4952,7 @@ const sharedOption520 = {
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason:
         '--max-count-oldest rejects a preceding count other than -1 unless oldest mode is already selected.',
-      when: sharedPredicates50,
+      when: sharedPredicates59,
     },
     {
       id: 'revision.oldest-after-skip',
@@ -4866,7 +4960,7 @@ const sharedOption520 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--max-count-oldest rejects a preceding positive skip count.',
-      when: sharedPredicates51,
+      when: sharedPredicates60,
     },
   ],
 } as const;
@@ -5037,7 +5131,7 @@ const sharedOption556 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--right-only rejects a previously selected left-only mode.',
-      when: sharedPredicates45,
+      when: sharedPredicates54,
     },
   ],
 } as const;
@@ -5094,7 +5188,7 @@ const sharedOption567 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--skip cannot follow --max-count-oldest, including a zero skip.',
-      when: sharedPredicates49,
+      when: sharedPredicates58,
     },
   ],
 } as const;
@@ -5112,7 +5206,7 @@ const sharedOption569 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Revision input from stdin may only be requested once.',
-      when: sharedPredicates52,
+      when: sharedPredicates61,
     },
   ],
 } as const;
@@ -5402,7 +5496,7 @@ const sharedOption624 = {
       origin: 'git',
       source: 'Git 2.55.0 builtin/rebase.c:parse_opt_am/parse_opt_merge/parse_opt_interactive',
       reason: 'Explicit backend callbacks cannot change an already selected backend.',
-      when: sharedPredicates85,
+      when: sharedPredicates94,
     },
   ],
 } as const;
@@ -5421,7 +5515,7 @@ const sharedOption626 = {
       origin: 'git',
       source: 'Git 2.55.0 builtin/rebase.c:parse_opt_keep_empty',
       reason: 'Both keep-empty and its negation immediately imply the merge backend.',
-      when: sharedPredicates85,
+      when: sharedPredicates94,
     },
   ],
   effects: sharedEffects19,
@@ -6159,7 +6253,7 @@ const sharedOption757 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--cherry rejects a previously selected left-only mode.',
-      when: sharedPredicates45,
+      when: sharedPredicates54,
     },
   ],
 } as const;
@@ -6174,7 +6268,7 @@ const sharedOption758 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--cherry-mark rejects a previously selected cherry-pick mode.',
-      when: sharedPredicates46,
+      when: sharedPredicates55,
     },
   ],
 } as const;
@@ -6189,7 +6283,7 @@ const sharedOption759 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--cherry-pick rejects a previously selected cherry-mark mode.',
-      when: sharedPredicates47,
+      when: sharedPredicates56,
     },
   ],
 } as const;
@@ -6401,7 +6495,7 @@ const sharedOption792 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--left-only rejects a previously selected right-only mode.',
-      when: sharedPredicates48,
+      when: sharedPredicates57,
     },
   ],
 } as const;
@@ -6433,7 +6527,7 @@ const sharedOption796 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--max-count cannot follow --max-count-oldest.',
-      when: sharedPredicates49,
+      when: sharedPredicates58,
     },
   ],
 } as const;
@@ -6450,7 +6544,7 @@ const sharedOption797 = {
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason:
         '--max-count-oldest rejects a preceding count other than -1 unless oldest mode is already selected.',
-      when: sharedPredicates50,
+      when: sharedPredicates59,
     },
     {
       id: 'revision.oldest-after-skip',
@@ -6458,7 +6552,7 @@ const sharedOption797 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--max-count-oldest rejects a preceding positive skip count.',
-      when: sharedPredicates51,
+      when: sharedPredicates60,
     },
   ],
 } as const;
@@ -6666,7 +6760,7 @@ const sharedOption834 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--right-only rejects a previously selected left-only mode.',
-      when: sharedPredicates45,
+      when: sharedPredicates54,
     },
   ],
 } as const;
@@ -6746,7 +6840,7 @@ const sharedOption848 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Revision input from stdin may only be requested once.',
-      when: sharedPredicates52,
+      when: sharedPredicates61,
     },
   ],
   effects: sharedEffects22,
@@ -6883,7 +6977,7 @@ const sharedOption870 = {
       origin: 'git',
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: '--skip cannot follow --max-count-oldest, including a zero skip.',
-      when: sharedPredicates49,
+      when: sharedPredicates58,
     },
   ],
   effects: sharedEffects22,
@@ -8078,7 +8172,7 @@ const sharedOption1121 = {
     {
       id: 'cli.format-patch.single-directory',
       kind: 'forbid',
-      when: sharedPredicates115,
+      when: sharedPredicates124,
       origin: 'git',
       source: 'Git 2.55.0 builtin/log.c:output_directory_callback',
       reason:
@@ -21374,6 +21468,222 @@ const commandSpec33 = {
         'Explicitly enabled columns conflict with verbose listing. --column=auto depends on the terminal (or GIT_PAGER_IN_USE), which native Git decides; column.ui never triggers the conflict.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/branch.c',
     },
+    {
+      id: 'cli.branch.format-list',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates24,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-list',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates24,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.format-contains',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates25,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-contains',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates25,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.format-no-contains',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates26,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-no-contains',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates26,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.format-with',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates27,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-with',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates27,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.format-without',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates28,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-without',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates28,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.format-merged',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates29,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-merged',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates29,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.format-no-merged',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates30,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-no-merged',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates30,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.format-points-at',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates31,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-points-at',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates31,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.format-implicit',
+      kind: 'scalar',
+      key: 'format',
+      parser: 'ref-format',
+      guard: sharedPredicates32,
+      origin: 'git',
+      reason:
+        'In list mode, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.',
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
+    {
+      id: 'cli.branch.sort-implicit',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: sharedPredicates32,
+      origin: 'git',
+      reason:
+        "In list mode, each --sort key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/branch.c:cmd_branch list mode -> ref-filter.c:ref_sorting_options/parse_ref_sorting and print_ref_list -> verify_ref_format/parse_ref_filter_atom',
+    },
   ],
   source: 'builtin/branch.c',
   separator: true,
@@ -22390,7 +22700,7 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Detaching cannot create a branch.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates24,
+      when: sharedPredicates33,
     },
     {
       id: 'checkout-detach-tracking',
@@ -22398,7 +22708,7 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Orphan and detached modes reject explicitly specified tracking, including no-track.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates25,
+      when: sharedPredicates34,
     },
     {
       id: 'checkout-orphan-tracking',
@@ -22406,7 +22716,7 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Orphan and detached modes reject explicitly specified tracking, including no-track.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates26,
+      when: sharedPredicates35,
     },
     {
       id: 'checkout-force-merge',
@@ -22414,7 +22724,7 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Force and merge modes are incompatible.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates27,
+      when: sharedPredicates36,
     },
     {
       id: 'checkout-patch-overlay',
@@ -22422,7 +22732,7 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Patch mode rejects explicitly enabled overlay mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates28,
+      when: sharedPredicates37,
     },
     {
       id: 'checkout-patch-merge',
@@ -22430,7 +22740,7 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Patch mode cannot recreate a merge.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates29,
+      when: sharedPredicates38,
     },
     {
       id: 'checkout-file-patch',
@@ -22438,7 +22748,7 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Pathspec files cannot be used in patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates30,
+      when: sharedPredicates39,
     },
     {
       id: 'checkout-file-nul',
@@ -22467,12 +22777,12 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      guard: sharedPredicates31,
+      guard: sharedPredicates40,
       when: {
         key: 'unified',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'checkout-inter-hunk-context-range',
@@ -22489,12 +22799,12 @@ const commandSpec34 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      guard: sharedPredicates33,
+      guard: sharedPredicates42,
       when: {
         key: 'inter-hunk-context',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'checkout-file-detach',
@@ -22541,7 +22851,7 @@ const commandSpec34 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'checkout-patch-b',
@@ -23769,7 +24079,7 @@ const commandSpec35 = {
       origin: 'git',
       reason: 'Detaching cannot create a branch.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates24,
+      when: sharedPredicates33,
     },
     {
       id: 'switch-detach-tracking',
@@ -23777,7 +24087,7 @@ const commandSpec35 = {
       origin: 'git',
       reason: 'Orphan and detached modes reject explicitly specified tracking, including no-track.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates25,
+      when: sharedPredicates34,
     },
     {
       id: 'switch-orphan-tracking',
@@ -23785,7 +24095,7 @@ const commandSpec35 = {
       origin: 'git',
       reason: 'Orphan and detached modes reject explicitly specified tracking, including no-track.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates26,
+      when: sharedPredicates35,
     },
     {
       id: 'switch-force-merge',
@@ -23793,7 +24103,7 @@ const commandSpec35 = {
       origin: 'git',
       reason: 'Force and merge modes are incompatible.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates27,
+      when: sharedPredicates36,
     },
     {
       id: 'switch-arity',
@@ -23876,7 +24186,7 @@ const commandSpec35 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
       reason:
         'An empty branch or start point never names a commit, so checkout_main dies with "invalid reference" in every switch mode; a help exit happens first.',
-      when: sharedPredicates34,
+      when: sharedPredicates43,
     },
     {
       id: 'switch-empty-create',
@@ -24691,7 +25001,7 @@ const commandSpec36 = {
       origin: 'git',
       reason: 'Patch mode rejects explicitly enabled overlay mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates28,
+      when: sharedPredicates37,
     },
     {
       id: 'restore-patch-merge',
@@ -24699,7 +25009,7 @@ const commandSpec36 = {
       origin: 'git',
       reason: 'Patch mode cannot recreate a merge.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates29,
+      when: sharedPredicates38,
     },
     {
       id: 'restore-file-patch',
@@ -24707,7 +25017,7 @@ const commandSpec36 = {
       origin: 'git',
       reason: 'Pathspec files cannot be used in patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      when: sharedPredicates30,
+      when: sharedPredicates39,
     },
     {
       id: 'restore-file-nul',
@@ -24736,12 +25046,12 @@ const commandSpec36 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      guard: sharedPredicates31,
+      guard: sharedPredicates40,
       when: {
         key: 'unified',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'restore-inter-hunk-context-range',
@@ -24758,12 +25068,12 @@ const commandSpec36 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
-      guard: sharedPredicates33,
+      guard: sharedPredicates42,
       when: {
         key: 'inter-hunk-context',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'restore-paths',
@@ -25739,12 +26049,12 @@ const commandSpec37 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/reset.c',
-      guard: sharedPredicates31,
+      guard: sharedPredicates40,
       when: {
         key: 'unified',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'reset-inter-hunk-context-range',
@@ -25761,12 +26071,12 @@ const commandSpec37 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/reset.c',
-      guard: sharedPredicates33,
+      guard: sharedPredicates42,
       when: {
         key: 'inter-hunk-context',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'reset-auto-advance',
@@ -25779,7 +26089,7 @@ const commandSpec37 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'reset-file-patch',
@@ -25787,7 +26097,7 @@ const commandSpec37 = {
       origin: 'git',
       reason: 'Pathspec files cannot be used in patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/reset.c',
-      when: sharedPredicates30,
+      when: sharedPredicates39,
     },
     {
       id: 'reset-file-nul',
@@ -25950,7 +26260,7 @@ const commandSpec37 = {
       source: 'Git 2.55.0 builtin/reset.c:parse_args; pathspec.c:init_pathspec_item',
       reason:
         'An empty word is never a revision. As the first retained word without a recognized separator, verify_filename refuses it as ambiguous; after the revision or a separator, parse_pathspec refuses it as an empty pathspec; as the revision before a separator it cannot resolve.',
-      when: sharedPredicates34,
+      when: sharedPredicates43,
     },
   ],
   source: 'builtin/reset.c',
@@ -27105,7 +27415,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-verify-filter-contains',
@@ -27242,7 +27552,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-name-annotate',
@@ -27393,7 +27703,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-name-edit',
@@ -27544,7 +27854,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-name-sign',
@@ -27695,7 +28005,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-name-message',
@@ -27846,7 +28156,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-name-file',
@@ -27997,7 +28307,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-name-local-user',
@@ -28148,7 +28458,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-name-trailer',
@@ -28299,7 +28609,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-name-force',
@@ -28450,7 +28760,7 @@ const commandSpec38 = {
           test: 'present',
         },
       ],
-      guard: sharedPredicates35,
+      guard: sharedPredicates44,
     },
     {
       id: 'tag-creation-arity',
@@ -28514,7 +28824,7 @@ const commandSpec38 = {
       origin: 'git',
       reason: 'File and inline tag messages cannot coexist.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/tag.c',
-      when: sharedPredicates36,
+      when: sharedPredicates45,
     },
     {
       id: 'tag-cleanup',
@@ -29342,7 +29652,7 @@ const commandSpec40 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L225-L279',
       reason:
         'An explicit empty stash reference expands to refs/stash@{}, which is not a valid revision (get_stash_info); a help exit happens first.',
-      when: sharedPredicates37,
+      when: sharedPredicates46,
     },
     {
       id: 'stash-apply-expanded-stash-reference',
@@ -29351,7 +29661,7 @@ const commandSpec40 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L225-L279',
       reason:
         'An explicit refs/stash@{}, the form an empty stash reference expands to, is not a valid revision whatever the repository holds (get_stash_info); a help exit happens first.',
-      when: sharedPredicates38,
+      when: sharedPredicates47,
     },
   ],
   source: 'builtin/stash.c',
@@ -29554,7 +29864,7 @@ const commandSpec41 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L225-L279',
       reason:
         'An explicit empty stash reference expands to refs/stash@{}, which is not a valid revision (get_stash_info); a help exit happens first.',
-      when: sharedPredicates37,
+      when: sharedPredicates46,
     },
     {
       id: 'stash-drop-expanded-stash-reference',
@@ -29563,7 +29873,7 @@ const commandSpec41 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L225-L279',
       reason:
         'An explicit refs/stash@{}, the form an empty stash reference expands to, is not a valid revision whatever the repository holds (get_stash_info); a help exit happens first.',
-      when: sharedPredicates38,
+      when: sharedPredicates47,
     },
   ],
   source: 'builtin/stash.c',
@@ -29654,7 +29964,7 @@ const commandSpec42 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L225-L279',
       reason:
         'An explicit empty stash reference expands to refs/stash@{}, which is not a valid revision (get_stash_info); a help exit happens first.',
-      when: sharedPredicates37,
+      when: sharedPredicates46,
     },
     {
       id: 'stash-pop-expanded-stash-reference',
@@ -29663,7 +29973,7 @@ const commandSpec42 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L225-L279',
       reason:
         'An explicit refs/stash@{}, the form an empty stash reference expands to, is not a valid revision whatever the repository holds (get_stash_info); a help exit happens first.',
-      when: sharedPredicates38,
+      when: sharedPredicates47,
     },
   ],
   source: 'builtin/stash.c',
@@ -29768,7 +30078,7 @@ const commandSpec43 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L911-L949',
       reason:
         'An empty branch name fails checkout -b, and an empty stash reference expands to refs/stash@{}, which is not a valid revision; a help exit happens first.',
-      when: sharedPredicates34,
+      when: sharedPredicates43,
     },
     {
       id: 'stash-branch-expanded-stash-reference',
@@ -29859,7 +30169,7 @@ const commandSpec44 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L1153-L1191',
       reason:
         'An empty commit name never resolves (repo_get_oid), so store fails with or without --quiet; a help exit happens first.',
-      when: sharedPredicates34,
+      when: sharedPredicates43,
     },
   ],
   source: 'builtin/stash.c',
@@ -29965,12 +30275,12 @@ const commandSpec45 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      guard: sharedPredicates31,
+      guard: sharedPredicates40,
       when: {
         key: 'unified',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-push-inter-hunk-context-range',
@@ -29987,12 +30297,12 @@ const commandSpec45 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      guard: sharedPredicates33,
+      guard: sharedPredicates42,
       when: {
         key: 'inter-hunk-context',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-push-auto-advance',
@@ -30005,7 +30315,7 @@ const commandSpec45 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-push-patch-untracked',
@@ -30013,7 +30323,7 @@ const commandSpec45 = {
       origin: 'git',
       reason: 'Patch and staged-only stashing cannot include untracked files.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates39,
+      when: sharedPredicates48,
     },
     {
       id: 'stash-push-staged-untracked',
@@ -30021,7 +30331,7 @@ const commandSpec45 = {
       origin: 'git',
       reason: 'Patch and staged-only stashing cannot include untracked files.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates40,
+      when: sharedPredicates49,
     },
     {
       id: 'stash-push-file-patch',
@@ -30029,7 +30339,7 @@ const commandSpec45 = {
       origin: 'git',
       reason: 'Pathspec files cannot be used in patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates30,
+      when: sharedPredicates39,
     },
     {
       id: 'stash-push-file-nul',
@@ -30049,7 +30359,7 @@ const commandSpec45 = {
       origin: 'git',
       reason: 'Staged-only stashing cannot use a pathspec file.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates41,
+      when: sharedPredicates50,
     },
     {
       id: 'stash-push-file-operands',
@@ -30594,12 +30904,12 @@ const commandSpec46 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      guard: sharedPredicates31,
+      guard: sharedPredicates40,
       when: {
         key: 'unified',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-save-inter-hunk-context-range',
@@ -30616,12 +30926,12 @@ const commandSpec46 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      guard: sharedPredicates33,
+      guard: sharedPredicates42,
       when: {
         key: 'inter-hunk-context',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-save-auto-advance',
@@ -30634,7 +30944,7 @@ const commandSpec46 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-save-patch-untracked',
@@ -30642,7 +30952,7 @@ const commandSpec46 = {
       origin: 'git',
       reason: 'Patch and staged-only stashing cannot include untracked files.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates39,
+      when: sharedPredicates48,
     },
     {
       id: 'stash-save-staged-untracked',
@@ -30650,7 +30960,7 @@ const commandSpec46 = {
       origin: 'git',
       reason: 'Patch and staged-only stashing cannot include untracked files.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates40,
+      when: sharedPredicates49,
     },
   ],
   source: 'builtin/stash.c',
@@ -31057,7 +31367,7 @@ const commandSpec47 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L2133-L2145',
       reason:
         'An empty revision never resolves (do_import_stash: not a valid revision); a help exit happens first.',
-      when: sharedPredicates34,
+      when: sharedPredicates43,
     },
   ],
   source: 'builtin/stash.c',
@@ -31149,7 +31459,7 @@ const commandSpec48 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L2317-L2370',
       reason:
         'An explicit empty stash entry expands to refs/stash@{}, which cannot be found (do_export_stash: unable to find stash entry); a help exit happens first.',
-      when: sharedPredicates37,
+      when: sharedPredicates46,
     },
     {
       id: 'stash-export-expanded-stash-reference',
@@ -31158,7 +31468,7 @@ const commandSpec48 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c#L2317-L2370',
       reason:
         'An explicit refs/stash@{} is never a stash entry whatever the repository holds (do_export_stash: parse_stash_revision, repo_get_oid_with_flags), so the export cannot find it; a help exit happens first.',
-      when: sharedPredicates38,
+      when: sharedPredicates47,
     },
     {
       id: 'stash-export-to-ref',
@@ -31420,7 +31730,7 @@ const commandSpec50 = {
         key: 'fixed-value',
         test: 'active',
       },
-      required: sharedPredicates42,
+      required: sharedPredicates51,
     },
     {
       id: 'config-get-default',
@@ -31540,7 +31850,7 @@ const commandSpec51 = {
         key: 'fixed-value',
         test: 'active',
       },
-      required: sharedPredicates42,
+      required: sharedPredicates51,
     },
     {
       id: 'config-set-append-value',
@@ -31565,7 +31875,7 @@ const commandSpec51 = {
       origin: 'git',
       reason: 'Config blobs cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates43,
+      when: sharedPredicates52,
     },
     {
       id: 'config-set-write-stdin',
@@ -31573,7 +31883,7 @@ const commandSpec51 = {
       origin: 'git',
       reason: 'Standard input cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates44,
+      when: sharedPredicates53,
     },
   ],
   source: 'builtin/config.c',
@@ -31634,7 +31944,7 @@ const commandSpec52 = {
         key: 'fixed-value',
         test: 'active',
       },
-      required: sharedPredicates42,
+      required: sharedPredicates51,
     },
     {
       id: 'config-unset-write-blob',
@@ -31642,7 +31952,7 @@ const commandSpec52 = {
       origin: 'git',
       reason: 'Config blobs cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates43,
+      when: sharedPredicates52,
     },
     {
       id: 'config-unset-write-stdin',
@@ -31650,7 +31960,7 @@ const commandSpec52 = {
       origin: 'git',
       reason: 'Standard input cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates44,
+      when: sharedPredicates53,
     },
   ],
   source: 'builtin/config.c',
@@ -31701,7 +32011,7 @@ const commandSpec53 = {
       origin: 'git',
       reason: 'Config blobs cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates43,
+      when: sharedPredicates52,
     },
     {
       id: 'config-rename-section-write-stdin',
@@ -31709,7 +32019,7 @@ const commandSpec53 = {
       origin: 'git',
       reason: 'Standard input cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates44,
+      when: sharedPredicates53,
     },
   ],
   source: 'builtin/config.c',
@@ -31760,7 +32070,7 @@ const commandSpec54 = {
       origin: 'git',
       reason: 'Config blobs cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates43,
+      when: sharedPredicates52,
     },
     {
       id: 'config-remove-section-write-stdin',
@@ -31768,7 +32078,7 @@ const commandSpec54 = {
       origin: 'git',
       reason: 'Standard input cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates44,
+      when: sharedPredicates53,
     },
   ],
   source: 'builtin/config.c',
@@ -31819,7 +32129,7 @@ const commandSpec55 = {
       origin: 'git',
       reason: 'Config blobs cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates43,
+      when: sharedPredicates52,
     },
     {
       id: 'config-edit-write-stdin',
@@ -31827,7 +32137,7 @@ const commandSpec55 = {
       origin: 'git',
       reason: 'Standard input cannot be written or edited.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
-      when: sharedPredicates44,
+      when: sharedPredicates53,
     },
   ],
   source: 'builtin/config.c',
@@ -32573,7 +32883,7 @@ const commandSpec68 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -32585,7 +32895,7 @@ const commandSpec68 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -32606,8 +32916,8 @@ const commandSpec68 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -32624,7 +32934,7 @@ const commandSpec68 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -32636,7 +32946,7 @@ const commandSpec68 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -32648,7 +32958,7 @@ const commandSpec68 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -32660,7 +32970,7 @@ const commandSpec68 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -32672,7 +32982,7 @@ const commandSpec68 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -32685,7 +32995,7 @@ const commandSpec68 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -32697,7 +33007,7 @@ const commandSpec68 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'revision.line-pathspec',
@@ -32723,12 +33033,12 @@ const commandSpec68 = {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates64,
+      others: sharedPredicates73,
     },
     {
       id: 'log.follow-without-path',
       kind: 'forbid',
-      when: sharedPredicates65,
+      when: sharedPredicates74,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -32741,7 +33051,7 @@ const commandSpec68 = {
       key: 'pathsAfterSeparator',
       min: 1,
       max: 1,
-      when: sharedPredicates66,
+      when: sharedPredicates75,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -32751,7 +33061,7 @@ const commandSpec68 = {
     {
       id: 'log.follow-full-diff',
       kind: 'forbid',
-      when: sharedPredicates67,
+      when: sharedPredicates76,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -32761,7 +33071,7 @@ const commandSpec68 = {
     {
       id: 'log.object-pickaxe-regex',
       kind: 'forbid',
-      when: sharedPredicates68,
+      when: sharedPredicates77,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -32771,7 +33081,7 @@ const commandSpec68 = {
     {
       id: 'log.object-pickaxe-ignore-case',
       kind: 'forbid',
-      when: sharedPredicates69,
+      when: sharedPredicates78,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -32790,7 +33100,7 @@ const commandSpec68 = {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates70,
+      others: sharedPredicates79,
     },
     {
       id: 'log.line-stat',
@@ -32800,12 +33110,12 @@ const commandSpec68 = {
         'Git 2.55.0 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
       reason:
         "-L does not support stat, numstat, shortstat or dirstat output. diff_setup_done drops those formats when --name-only, --name-status or suppressed output (-s, or log's first-pass --quiet before a later stat option clears it) is still selected; -s, --no-patch and --no-no-patch reset every format (a later -p does not revive a stat), while --no-compact-summary only clears the summary flag and keeps the stat format.",
-      guard: sharedPredicates71,
+      guard: sharedPredicates80,
       when: {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates72,
+      others: sharedPredicates81,
     },
     {
       id: 'log.line-range-syntax',
@@ -32831,7 +33141,7 @@ const commandSpec68 = {
         test: 'equals',
         value: 'oldest',
       },
-      choices: sharedPredicates73,
+      choices: sharedPredicates82,
     },
   ],
   source: 'builtin/log.c; revision.c; diff.c; diff-merges.c',
@@ -33543,7 +33853,7 @@ const commandSpec69 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -33555,7 +33865,7 @@ const commandSpec69 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -33576,8 +33886,8 @@ const commandSpec69 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -33594,7 +33904,7 @@ const commandSpec69 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -33606,7 +33916,7 @@ const commandSpec69 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -33618,7 +33928,7 @@ const commandSpec69 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -33630,7 +33940,7 @@ const commandSpec69 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -33642,7 +33952,7 @@ const commandSpec69 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -33655,7 +33965,7 @@ const commandSpec69 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -33667,7 +33977,7 @@ const commandSpec69 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'revision.line-pathspec',
@@ -33693,12 +34003,12 @@ const commandSpec69 = {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates64,
+      others: sharedPredicates73,
     },
     {
       id: 'show.follow-without-path',
       kind: 'forbid',
-      when: sharedPredicates65,
+      when: sharedPredicates74,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -33711,7 +34021,7 @@ const commandSpec69 = {
       key: 'pathsAfterSeparator',
       min: 1,
       max: 1,
-      when: sharedPredicates66,
+      when: sharedPredicates75,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -33721,7 +34031,7 @@ const commandSpec69 = {
     {
       id: 'show.follow-full-diff',
       kind: 'forbid',
-      when: sharedPredicates67,
+      when: sharedPredicates76,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -33731,7 +34041,7 @@ const commandSpec69 = {
     {
       id: 'show.object-pickaxe-regex',
       kind: 'forbid',
-      when: sharedPredicates68,
+      when: sharedPredicates77,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -33741,7 +34051,7 @@ const commandSpec69 = {
     {
       id: 'show.object-pickaxe-ignore-case',
       kind: 'forbid',
-      when: sharedPredicates69,
+      when: sharedPredicates78,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -33760,7 +34070,7 @@ const commandSpec69 = {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates70,
+      others: sharedPredicates79,
     },
     {
       id: 'show.line-stat',
@@ -33770,12 +34080,12 @@ const commandSpec69 = {
         'Git 2.55.0 revision.c:setup_revisions (-L output-format check after diff_setup_done); diff.c:diff_setup_done',
       reason:
         "-L does not support stat, numstat, shortstat or dirstat output. diff_setup_done drops those formats when --name-only, --name-status or suppressed output (-s, or log's first-pass --quiet before a later stat option clears it) is still selected; -s, --no-patch and --no-no-patch reset every format (a later -p does not revive a stat), while --no-compact-summary only clears the summary flag and keeps the stat format.",
-      guard: sharedPredicates71,
+      guard: sharedPredicates80,
       when: {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates72,
+      others: sharedPredicates81,
     },
     {
       id: 'show.line-range-syntax',
@@ -33801,7 +34111,7 @@ const commandSpec69 = {
         test: 'equals',
         value: 'oldest',
       },
-      choices: sharedPredicates73,
+      choices: sharedPredicates82,
     },
   ],
   source: 'builtin/log.c; revision.c; diff.c; diff-merges.c',
@@ -34333,7 +34643,7 @@ const commandSpec70 = {
           key: 'diff-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates74,
+            all: sharedPredicates83,
           },
         },
       ],
@@ -34341,7 +34651,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-dashdash',
           kind: 'forbid',
-          when: sharedPredicates75,
+          when: sharedPredicates84,
           origin: 'git',
           source: 'Git 2.55.0 revision.c:setup_revisions',
           reason:
@@ -34350,7 +34660,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-no-index',
           kind: 'forbid',
-          when: sharedPredicates76,
+          when: sharedPredicates85,
           origin: 'git',
           source: 'Git 2.55.0 builtin/diff.c:cmd_diff',
           reason:
@@ -34396,7 +34706,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-dashdash',
           kind: 'forbid',
-          when: sharedPredicates75,
+          when: sharedPredicates84,
           origin: 'git',
           source: 'Git 2.55.0 revision.c:setup_revisions',
           reason:
@@ -34405,7 +34715,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-no-index',
           kind: 'forbid',
-          when: sharedPredicates76,
+          when: sharedPredicates85,
           origin: 'git',
           source: 'Git 2.55.0 builtin/diff.c:cmd_diff',
           reason:
@@ -34435,7 +34745,7 @@ const commandSpec70 = {
           key: 'diff-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates74,
+            all: sharedPredicates83,
           },
         },
       ],
@@ -34456,7 +34766,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-dashdash',
           kind: 'forbid',
-          when: sharedPredicates75,
+          when: sharedPredicates84,
           origin: 'git',
           source: 'Git 2.55.0 revision.c:setup_revisions',
           reason:
@@ -34465,7 +34775,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-no-index',
           kind: 'forbid',
-          when: sharedPredicates76,
+          when: sharedPredicates85,
           origin: 'git',
           source: 'Git 2.55.0 builtin/diff.c:cmd_diff',
           reason:
@@ -34495,7 +34805,7 @@ const commandSpec70 = {
           key: 'diff-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates74,
+            all: sharedPredicates83,
           },
         },
       ],
@@ -34528,7 +34838,7 @@ const commandSpec70 = {
           key: 'diff-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates74,
+            all: sharedPredicates83,
           },
         },
       ],
@@ -34536,7 +34846,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-dashdash',
           kind: 'forbid',
-          when: sharedPredicates75,
+          when: sharedPredicates84,
           origin: 'git',
           source: 'Git 2.55.0 revision.c:setup_revisions',
           reason:
@@ -34545,7 +34855,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-no-index',
           kind: 'forbid',
-          when: sharedPredicates76,
+          when: sharedPredicates85,
           origin: 'git',
           source: 'Git 2.55.0 builtin/diff.c:cmd_diff',
           reason:
@@ -34585,14 +34895,14 @@ const commandSpec70 = {
           key: 'diff-files-residual-error',
           set: true,
           when: {
-            all: sharedPredicates77,
+            all: sharedPredicates86,
           },
         },
         {
           key: 'diff-index-residual-misuse',
           set: true,
           when: {
-            all: sharedPredicates77,
+            all: sharedPredicates86,
           },
         },
       ],
@@ -34652,7 +34962,7 @@ const commandSpec70 = {
           key: 'diff-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates74,
+            all: sharedPredicates83,
           },
         },
       ],
@@ -34660,7 +34970,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-dashdash',
           kind: 'forbid',
-          when: sharedPredicates75,
+          when: sharedPredicates84,
           origin: 'git',
           source: 'Git 2.55.0 revision.c:setup_revisions',
           reason:
@@ -34669,7 +34979,7 @@ const commandSpec70 = {
         {
           id: 'diff.detached-no-index',
           kind: 'forbid',
-          when: sharedPredicates76,
+          when: sharedPredicates85,
           origin: 'git',
           source: 'Git 2.55.0 builtin/diff.c:cmd_diff',
           reason:
@@ -34821,7 +35131,7 @@ const commandSpec70 = {
           key: 'diff-files-residual-error',
           set: true,
           when: {
-            all: sharedPredicates77,
+            all: sharedPredicates86,
           },
         },
       ],
@@ -34922,7 +35232,7 @@ const commandSpec70 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -34934,7 +35244,7 @@ const commandSpec70 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -34955,8 +35265,8 @@ const commandSpec70 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -34973,7 +35283,7 @@ const commandSpec70 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -34985,7 +35295,7 @@ const commandSpec70 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -34997,7 +35307,7 @@ const commandSpec70 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -35009,7 +35319,7 @@ const commandSpec70 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -35021,7 +35331,7 @@ const commandSpec70 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -35034,7 +35344,7 @@ const commandSpec70 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -35046,12 +35356,12 @@ const commandSpec70 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'diff.files-residual-option',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'cached',
@@ -35071,7 +35381,7 @@ const commandSpec70 = {
     {
       id: 'diff.cached-residual-option',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'cached',
@@ -35091,7 +35401,7 @@ const commandSpec70 = {
     {
       id: 'diff.cached-revision-count',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'cached',
@@ -35120,7 +35430,7 @@ const commandSpec70 = {
     {
       id: 'diff.cached-min-age',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'cached',
@@ -35144,7 +35454,7 @@ const commandSpec70 = {
     {
       id: 'diff.cached-max-age',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'cached',
@@ -35168,7 +35478,7 @@ const commandSpec70 = {
     {
       id: 'diff.cached-until',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'cached',
@@ -35193,7 +35503,7 @@ const commandSpec70 = {
     {
       id: 'diff.cached-since',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'cached',
@@ -35218,7 +35528,7 @@ const commandSpec70 = {
     {
       id: 'diff.follow-without-path',
       kind: 'forbid',
-      when: sharedPredicates65,
+      when: sharedPredicates74,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -35231,7 +35541,7 @@ const commandSpec70 = {
       key: 'pathsAfterSeparator',
       min: 1,
       max: 1,
-      when: sharedPredicates66,
+      when: sharedPredicates75,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -35241,7 +35551,7 @@ const commandSpec70 = {
     {
       id: 'diff.follow-full-diff',
       kind: 'forbid',
-      when: sharedPredicates67,
+      when: sharedPredicates76,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (prune_data copied to diffopt.pathspec unless --full-diff); diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -35251,7 +35561,7 @@ const commandSpec70 = {
     {
       id: 'diff.max-depth-without-trees',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'diff-usage',
@@ -35271,7 +35581,7 @@ const commandSpec70 = {
     {
       id: 'diff.max-depth-zero-without-trees',
       kind: 'forbid',
-      guard: sharedPredicates55,
+      guard: sharedPredicates64,
       when: [
         {
           key: 'diff-usage',
@@ -35688,7 +35998,7 @@ const commandSpec71 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -35700,7 +36010,7 @@ const commandSpec71 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -35721,8 +36031,8 @@ const commandSpec71 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -35739,7 +36049,7 @@ const commandSpec71 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -35751,7 +36061,7 @@ const commandSpec71 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -35763,7 +36073,7 @@ const commandSpec71 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -35775,7 +36085,7 @@ const commandSpec71 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -35787,7 +36097,7 @@ const commandSpec71 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -35800,7 +36110,7 @@ const commandSpec71 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -35812,7 +36122,7 @@ const commandSpec71 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.diff-files.revision-count',
@@ -35832,7 +36142,7 @@ const commandSpec71 = {
     {
       id: 'cli.diff-files.min-age',
       kind: 'forbid',
-      when: sharedPredicates78,
+      when: sharedPredicates87,
       origin: 'git',
       reason:
         'diff-files requires final numeric age filters to remain the timestamp default sentinel. Date aliases overwrite numeric state; arbitrary approxidate text remains native-owned.',
@@ -35841,7 +36151,7 @@ const commandSpec71 = {
     {
       id: 'cli.diff-files.max-age',
       kind: 'forbid',
-      when: sharedPredicates79,
+      when: sharedPredicates88,
       origin: 'git',
       reason:
         'diff-files requires final numeric age filters to remain the timestamp default sentinel. Date aliases overwrite numeric state; arbitrary approxidate text remains native-owned.',
@@ -35850,7 +36160,7 @@ const commandSpec71 = {
     {
       id: 'diff-files.max-depth',
       kind: 'forbid',
-      when: sharedPredicates80,
+      when: sharedPredicates89,
       origin: 'git',
       source:
         'Git 2.55.0 diff.c:diff_opt_max_depth (max_depth_valid = max_depth >= 0); diff-lib.c:run_diff_files',
@@ -35860,7 +36170,7 @@ const commandSpec71 = {
     {
       id: 'diff-files.max-depth-zero',
       kind: 'forbid',
-      when: sharedPredicates81,
+      when: sharedPredicates90,
       origin: 'git',
       source:
         'Git 2.55.0 diff.c:diff_opt_max_depth (max_depth_valid = max_depth >= 0); diff-lib.c:run_diff_files',
@@ -35870,7 +36180,7 @@ const commandSpec71 = {
     {
       id: 'diff-files.object-pickaxe-regex',
       kind: 'forbid',
-      when: sharedPredicates82,
+      when: sharedPredicates91,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -35880,7 +36190,7 @@ const commandSpec71 = {
     {
       id: 'diff-files.object-pickaxe-ignore-case',
       kind: 'forbid',
-      when: sharedPredicates83,
+      when: sharedPredicates92,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -36192,7 +36502,7 @@ const commandSpec72 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -36204,7 +36514,7 @@ const commandSpec72 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -36225,8 +36535,8 @@ const commandSpec72 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -36243,7 +36553,7 @@ const commandSpec72 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -36255,7 +36565,7 @@ const commandSpec72 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -36267,7 +36577,7 @@ const commandSpec72 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -36279,7 +36589,7 @@ const commandSpec72 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -36291,7 +36601,7 @@ const commandSpec72 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -36304,7 +36614,7 @@ const commandSpec72 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -36316,7 +36626,7 @@ const commandSpec72 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.diff-index.revision-count',
@@ -36331,7 +36641,7 @@ const commandSpec72 = {
     {
       id: 'cli.diff-index.min-age',
       kind: 'forbid',
-      when: sharedPredicates78,
+      when: sharedPredicates87,
       origin: 'git',
       reason:
         'diff-index rejects a final numeric revision age filter other than the timestamp default sentinel. Later numeric values overwrite date aliases and earlier age values. Arbitrary approxidate text remains native-owned.',
@@ -36340,7 +36650,7 @@ const commandSpec72 = {
     {
       id: 'cli.diff-index.max-age',
       kind: 'forbid',
-      when: sharedPredicates79,
+      when: sharedPredicates88,
       origin: 'git',
       reason:
         'diff-index rejects a final numeric revision age filter other than the timestamp default sentinel. Later numeric values overwrite date aliases and earlier age values. Arbitrary approxidate text remains native-owned.',
@@ -36349,7 +36659,7 @@ const commandSpec72 = {
     {
       id: 'diff-index.max-depth',
       kind: 'forbid',
-      when: sharedPredicates80,
+      when: sharedPredicates89,
       origin: 'git',
       source:
         'Git 2.55.0 diff.c:diff_opt_max_depth (max_depth_valid = max_depth >= 0); diff-lib.c:run_diff_index',
@@ -36359,7 +36669,7 @@ const commandSpec72 = {
     {
       id: 'diff-index.max-depth-zero',
       kind: 'forbid',
-      when: sharedPredicates81,
+      when: sharedPredicates90,
       origin: 'git',
       source:
         'Git 2.55.0 diff.c:diff_opt_max_depth (max_depth_valid = max_depth >= 0); diff-lib.c:run_diff_index',
@@ -36369,7 +36679,7 @@ const commandSpec72 = {
     {
       id: 'diff-index.object-pickaxe-regex',
       kind: 'forbid',
-      when: sharedPredicates82,
+      when: sharedPredicates91,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -36379,7 +36689,7 @@ const commandSpec72 = {
     {
       id: 'diff-index.object-pickaxe-ignore-case',
       kind: 'forbid',
-      when: sharedPredicates83,
+      when: sharedPredicates92,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -36693,7 +37003,7 @@ const commandSpec73 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -36705,7 +37015,7 @@ const commandSpec73 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -36726,8 +37036,8 @@ const commandSpec73 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -36744,7 +37054,7 @@ const commandSpec73 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -36756,7 +37066,7 @@ const commandSpec73 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -36768,7 +37078,7 @@ const commandSpec73 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -36780,7 +37090,7 @@ const commandSpec73 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -36792,7 +37102,7 @@ const commandSpec73 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -36805,7 +37115,7 @@ const commandSpec73 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -36817,7 +37127,7 @@ const commandSpec73 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'revision.tree-stdin-base',
@@ -36984,7 +37294,7 @@ const commandSpec74 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -36996,7 +37306,7 @@ const commandSpec74 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'diff.no-index-paths',
@@ -37043,7 +37353,7 @@ const commandSpec74 = {
     {
       id: 'diff.no-index-follow',
       kind: 'forbid',
-      when: sharedPredicates84,
+      when: sharedPredicates93,
       origin: 'git',
       source:
         'Git 2.55.0 diff-no-index.c:diff_no_index; diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -37526,7 +37836,7 @@ const commandSpec81 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -37538,7 +37848,7 @@ const commandSpec81 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -37559,8 +37869,8 @@ const commandSpec81 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -37577,7 +37887,7 @@ const commandSpec81 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -37589,7 +37899,7 @@ const commandSpec81 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -37601,7 +37911,7 @@ const commandSpec81 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -37613,7 +37923,7 @@ const commandSpec81 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -37625,7 +37935,7 @@ const commandSpec81 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -37638,7 +37948,7 @@ const commandSpec81 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -37650,7 +37960,7 @@ const commandSpec81 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'revision.line-pathspec',
@@ -37676,7 +37986,7 @@ const commandSpec81 = {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates64,
+      others: sharedPredicates73,
     },
   ],
   source:
@@ -38494,7 +38804,7 @@ const commandSpec82 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -38506,7 +38816,7 @@ const commandSpec82 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -38527,8 +38837,8 @@ const commandSpec82 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -38545,7 +38855,7 @@ const commandSpec82 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -38557,7 +38867,7 @@ const commandSpec82 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -38569,7 +38879,7 @@ const commandSpec82 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -38581,7 +38891,7 @@ const commandSpec82 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -38593,7 +38903,7 @@ const commandSpec82 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -38606,7 +38916,7 @@ const commandSpec82 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -38618,7 +38928,7 @@ const commandSpec82 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'stash.show-arity',
@@ -39254,7 +39564,7 @@ const commandSpec83 = {
       source: 'Git 2.55.0 builtin/merge.c:collect_parents/cmd_merge',
       reason:
         'An empty name never resolves to a commit, so collect_parents refuses it as not something Git can merge; the continuation operations refuse any operand first.',
-      when: sharedPredicates34,
+      when: sharedPredicates43,
     },
     {
       id: 'cli.merge.custom-strategies',
@@ -40445,7 +40755,7 @@ const commandSpec84 = {
           origin: 'git',
           source: 'Git 2.55.0 builtin/rebase.c:parse_opt_keep_empty',
           reason: 'Both keep-empty and its negation immediately imply the merge backend.',
-          when: sharedPredicates85,
+          when: sharedPredicates94,
         },
       ],
       effects: sharedEffects19,
@@ -40924,7 +41234,7 @@ const commandSpec84 = {
       origin: 'git',
       reason: 'An empty upstream or branch never resolves to a commit.',
       source: 'Git 2.55.0 builtin/rebase.c:cmd_rebase',
-      when: sharedPredicates34,
+      when: sharedPredicates43,
     },
   ],
   source: 'builtin/rebase.c:cmd_rebase',
@@ -42758,7 +43068,7 @@ const commandSpec85 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -42770,7 +43080,7 @@ const commandSpec85 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -42791,8 +43101,8 @@ const commandSpec85 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -42809,7 +43119,7 @@ const commandSpec85 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -42821,7 +43131,7 @@ const commandSpec85 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -42833,7 +43143,7 @@ const commandSpec85 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -42845,7 +43155,7 @@ const commandSpec85 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -42857,7 +43167,7 @@ const commandSpec85 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -42870,7 +43180,7 @@ const commandSpec85 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -42882,7 +43192,7 @@ const commandSpec85 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cherry-pick.cleanup',
@@ -42899,12 +43209,12 @@ const commandSpec85 = {
       origin: 'git',
       source: 'Git 2.55.0 builtin/revert.c:run_sequencer',
       reason: 'Normal replay requires a remaining revision argument or revision parser option.',
-      guard: sharedPredicates86,
+      guard: sharedPredicates95,
       when: {
         key: 'argumentTokens',
         test: 'present',
       },
-      choices: sharedPredicates87,
+      choices: sharedPredicates96,
     },
     {
       id: 'cherry-pick.quit-options',
@@ -42917,7 +43227,7 @@ const commandSpec85 = {
         key: 'quit',
         test: 'active',
       },
-      others: sharedPredicates88,
+      others: sharedPredicates97,
     },
     {
       id: 'cherry-pick.quit-operands',
@@ -42944,7 +43254,7 @@ const commandSpec85 = {
         key: 'continue',
         test: 'active',
       },
-      others: sharedPredicates88,
+      others: sharedPredicates97,
     },
     {
       id: 'cherry-pick.continue-operands',
@@ -42971,7 +43281,7 @@ const commandSpec85 = {
         key: 'abort',
         test: 'active',
       },
-      others: sharedPredicates88,
+      others: sharedPredicates97,
     },
     {
       id: 'cherry-pick.abort-operands',
@@ -42998,7 +43308,7 @@ const commandSpec85 = {
         key: 'skip',
         test: 'active',
       },
-      others: sharedPredicates88,
+      others: sharedPredicates97,
     },
     {
       id: 'cherry-pick.skip-operands',
@@ -43800,7 +44110,7 @@ const commandSpec86 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -43812,7 +44122,7 @@ const commandSpec86 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -43833,8 +44143,8 @@ const commandSpec86 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -43851,7 +44161,7 @@ const commandSpec86 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -43863,7 +44173,7 @@ const commandSpec86 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -43875,7 +44185,7 @@ const commandSpec86 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -43887,7 +44197,7 @@ const commandSpec86 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -43899,7 +44209,7 @@ const commandSpec86 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -43912,7 +44222,7 @@ const commandSpec86 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -43924,7 +44234,7 @@ const commandSpec86 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'revert.cleanup',
@@ -43941,12 +44251,12 @@ const commandSpec86 = {
       origin: 'git',
       source: 'Git 2.55.0 builtin/revert.c:run_sequencer',
       reason: 'Normal replay requires a remaining revision argument or revision parser option.',
-      guard: sharedPredicates86,
+      guard: sharedPredicates95,
       when: {
         key: 'argumentTokens',
         test: 'present',
       },
-      choices: sharedPredicates87,
+      choices: sharedPredicates96,
     },
     {
       id: 'revert.quit-options',
@@ -43959,7 +44269,7 @@ const commandSpec86 = {
         key: 'quit',
         test: 'active',
       },
-      others: sharedPredicates89,
+      others: sharedPredicates98,
     },
     {
       id: 'revert.quit-operands',
@@ -43986,7 +44296,7 @@ const commandSpec86 = {
         key: 'continue',
         test: 'active',
       },
-      others: sharedPredicates89,
+      others: sharedPredicates98,
     },
     {
       id: 'revert.continue-operands',
@@ -44013,7 +44323,7 @@ const commandSpec86 = {
         key: 'abort',
         test: 'active',
       },
-      others: sharedPredicates89,
+      others: sharedPredicates98,
     },
     {
       id: 'revert.abort-operands',
@@ -44040,7 +44350,7 @@ const commandSpec86 = {
         key: 'skip',
         test: 'active',
       },
-      others: sharedPredicates89,
+      others: sharedPredicates98,
     },
     {
       id: 'revert.skip-operands',
@@ -45874,7 +46184,7 @@ const commandSpec94 = {
       key: 'sort',
       min: 0,
       max: 0,
-      when: sharedPredicates90,
+      when: sharedPredicates99,
       origin: 'git',
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c',
@@ -45885,7 +46195,7 @@ const commandSpec94 = {
       key: 'sort',
       min: 0,
       max: 1,
-      when: sharedPredicates91,
+      when: sharedPredicates100,
       origin: 'git',
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c',
@@ -46912,7 +47222,7 @@ const commandSpec96 = {
     {
       id: 'cli.symbolic-ref.message',
       kind: 'forbid',
-      when: sharedPredicates92,
+      when: sharedPredicates101,
       origin: 'git',
       reason: 'An explicitly empty reflog message is rejected even for queries.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/symbolic-ref.c',
@@ -47507,7 +47817,7 @@ const commandSpec100 = {
         key: 'z',
         test: 'active',
       },
-      required: sharedPredicates52,
+      required: sharedPredicates61,
       origin: 'git',
       reason: 'NUL input requires stdin mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/check-ignore.c',
@@ -49121,7 +49431,7 @@ const commandSpec117 = {
         {
           id: 'cli.maintenance-run.task-duplicate',
           kind: 'forbid',
-          when: sharedPredicates93,
+          when: sharedPredicates102,
           origin: 'git',
           reason:
             'Task names are matched case-insensitively, but repeated spellings are rejected case-sensitively before appending.',
@@ -49295,7 +49605,7 @@ const commandSpec122 = {
         {
           id: 'cli.maintenance-is-needed.task-duplicate',
           kind: 'forbid',
-          when: sharedPredicates93,
+          when: sharedPredicates102,
           origin: 'git',
           reason:
             'Task names are matched case-insensitively, but repeated spellings are rejected case-sensitively before appending.',
@@ -49535,7 +49845,7 @@ const commandSpec125 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates94,
+      required: sharedPredicates103,
       origin: 'git',
       reason: 'Disabling the chain file requires an incremental MIDX.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/multi-pack-index.c',
@@ -49599,7 +49909,7 @@ const commandSpec126 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates94,
+      required: sharedPredicates103,
       origin: 'git',
       reason: 'Disabling the chain file requires an incremental MIDX.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/multi-pack-index.c',
@@ -50123,7 +50433,7 @@ const commandSpec133 = {
       key: 'sort',
       min: 0,
       max: 0,
-      when: sharedPredicates90,
+      when: sharedPredicates99,
       origin: 'git',
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c',
@@ -50134,7 +50444,7 @@ const commandSpec133 = {
       key: 'sort',
       min: 0,
       max: 1,
-      when: sharedPredicates91,
+      when: sharedPredicates100,
       origin: 'git',
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c',
@@ -51550,7 +51860,7 @@ const commandSpec142 = {
     {
       id: 'cli.update-ref.message',
       kind: 'forbid',
-      when: sharedPredicates92,
+      when: sharedPredicates101,
       origin: 'git',
       reason: 'The final reflog message cannot be empty.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/update-ref.c',
@@ -51593,7 +51903,7 @@ const commandSpec142 = {
         key: 'batch-updates',
         test: 'active',
       },
-      required: sharedPredicates52,
+      required: sharedPredicates61,
       origin: 'git',
       reason: 'This option requires stdin transactions.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/update-ref.c',
@@ -51605,7 +51915,7 @@ const commandSpec142 = {
         key: 'z',
         test: 'active',
       },
-      required: sharedPredicates52,
+      required: sharedPredicates61,
       origin: 'git',
       reason: 'This option requires stdin transactions.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/update-ref.c',
@@ -51836,7 +52146,7 @@ const commandSpec144 = {
         {
           id: 'cli.read-tree.exclude-order',
           kind: 'required',
-          required: sharedPredicates95,
+          required: sharedPredicates104,
           origin: 'git',
           reason: 'The exclude callback requires -u to have already been parsed.',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/read-tree.c',
@@ -52014,7 +52324,7 @@ const commandSpec144 = {
         key: 'u',
         test: 'active',
       },
-      choices: sharedPredicates96,
+      choices: sharedPredicates105,
       origin: 'git',
       reason: 'Updating worktree or index-only requires a merge, reset or prefix.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/read-tree.c',
@@ -52026,7 +52336,7 @@ const commandSpec144 = {
         key: 'i',
         test: 'active',
       },
-      choices: sharedPredicates96,
+      choices: sharedPredicates105,
       origin: 'git',
       reason: 'Updating worktree or index-only requires a merge, reset or prefix.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/read-tree.c',
@@ -52385,7 +52695,7 @@ const commandSpec146 = {
       key: 'operands',
       min: 3,
       max: 3,
-      when: sharedPredicates97,
+      when: sharedPredicates106,
       origin: 'git',
       reason: 'Native mode requires this number of operands.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-tree.c',
@@ -52396,7 +52706,7 @@ const commandSpec146 = {
       key: 'argumentTokens',
       min: 4,
       max: 4,
-      when: sharedPredicates97,
+      when: sharedPredicates106,
       origin: 'git',
       reason:
         'Explicit trivial mode allows only one mode flag and three operands, including no canceled options.',
@@ -52476,7 +52786,7 @@ const commandSpec147 = {
         {
           id: 'cli.cat-file.batch-once',
           kind: 'forbid',
-          when: sharedPredicates98,
+          when: sharedPredicates107,
           origin: 'git',
           reason:
             'Only one batch option may be specified, including repetitions of the same option.',
@@ -52492,7 +52802,7 @@ const commandSpec147 = {
         {
           id: 'cli.cat-file.batch-check-once',
           kind: 'forbid',
-          when: sharedPredicates98,
+          when: sharedPredicates107,
           origin: 'git',
           reason:
             'Only one batch option may be specified, including repetitions of the same option.',
@@ -52513,7 +52823,7 @@ const commandSpec147 = {
         {
           id: 'cli.cat-file.batch-command-once',
           kind: 'forbid',
-          when: sharedPredicates98,
+          when: sharedPredicates107,
           origin: 'git',
           reason:
             'Only one batch option may be specified, including repetitions of the same option.',
@@ -52590,7 +52900,7 @@ const commandSpec147 = {
         key: 'buffer',
         test: 'present',
       },
-      required: sharedPredicates98,
+      required: sharedPredicates107,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -52602,7 +52912,7 @@ const commandSpec147 = {
         key: 'follow-symlinks',
         test: 'active',
       },
-      required: sharedPredicates98,
+      required: sharedPredicates107,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -52614,7 +52924,7 @@ const commandSpec147 = {
         key: 'batch-all-objects',
         test: 'active',
       },
-      required: sharedPredicates98,
+      required: sharedPredicates107,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -52626,7 +52936,7 @@ const commandSpec147 = {
         key: 'z',
         test: 'active',
       },
-      required: sharedPredicates98,
+      required: sharedPredicates107,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -52638,7 +52948,7 @@ const commandSpec147 = {
         key: 'Z',
         test: 'active',
       },
-      required: sharedPredicates98,
+      required: sharedPredicates107,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -52650,7 +52960,7 @@ const commandSpec147 = {
         key: 'filter',
         test: 'present',
       },
-      required: sharedPredicates98,
+      required: sharedPredicates107,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -53116,7 +53426,7 @@ const commandSpec148 = {
         key: 'geometric',
         test: 'nonzero',
       },
-      others: sharedPredicates99,
+      others: sharedPredicates108,
       origin: 'git',
       reason: 'A nonzero geometric factor cannot be combined with packing everything.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/repack.c',
@@ -53134,7 +53444,7 @@ const commandSpec148 = {
         key: 'write-bitmap-index',
         test: 'active',
       },
-      choices: sharedPredicates99,
+      choices: sharedPredicates108,
       origin: 'git',
       reason: 'Explicit bitmap writing without a MIDX writer requires packing everything.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/repack.c',
@@ -53305,7 +53615,7 @@ const commandSpec149 = {
     {
       id: 'cli.replace.format-mode',
       kind: 'forbid',
-      when: sharedPredicates100,
+      when: sharedPredicates109,
       guard: [
         {
           key: 'list',
@@ -53327,7 +53637,7 @@ const commandSpec149 = {
         key: 'delete',
         test: 'active',
       },
-      others: sharedPredicates100,
+      others: sharedPredicates109,
       origin: 'git',
       reason: 'A listing format cannot be used in a non-listing mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/replace.c',
@@ -53339,7 +53649,7 @@ const commandSpec149 = {
         key: 'edit',
         test: 'active',
       },
-      others: sharedPredicates100,
+      others: sharedPredicates109,
       origin: 'git',
       reason: 'A listing format cannot be used in a non-listing mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/replace.c',
@@ -53351,7 +53661,7 @@ const commandSpec149 = {
         key: 'graft',
         test: 'active',
       },
-      others: sharedPredicates100,
+      others: sharedPredicates109,
       origin: 'git',
       reason: 'A listing format cannot be used in a non-listing mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/replace.c',
@@ -53363,7 +53673,7 @@ const commandSpec149 = {
         key: 'convert-graft-file',
         test: 'active',
       },
-      others: sharedPredicates100,
+      others: sharedPredicates109,
       origin: 'git',
       reason: 'A listing format cannot be used in a non-listing mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/replace.c',
@@ -54664,7 +54974,7 @@ const commandSpec168 = {
     {
       id: 'cli.hook-run.hook-name',
       kind: 'value',
-      guard: sharedPredicates101,
+      guard: sharedPredicates110,
       key: 'operand0',
       allowed: [
         'applypatch-msg',
@@ -54756,7 +55066,7 @@ const commandSpec169 = {
     {
       id: 'cli.hook-list.hook-name',
       kind: 'value',
-      guard: sharedPredicates101,
+      guard: sharedPredicates110,
       key: 'operand0',
       allowed: [
         'applypatch-msg',
@@ -54867,7 +55177,7 @@ const commandSpec170 = {
       origin: 'git',
       reason: 'Native mode requires this number of arguments.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/credential.c',
-      when: sharedPredicates102,
+      when: sharedPredicates111,
     },
     {
       id: 'cli.credential.operation',
@@ -55278,7 +55588,7 @@ const commandSpec182 = {
       origin: 'git',
       reason: 'Native mode requires this number of arguments.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/upload-archive.c',
-      when: sharedPredicates102,
+      when: sharedPredicates111,
     },
   ],
   source: 'builtin/upload-archive.c',
@@ -55355,7 +55665,7 @@ const commandSpec183 = {
       origin: 'git',
       reason: 'Native mode requires this number of arguments.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/upload-archive.c',
-      when: sharedPredicates102,
+      when: sharedPredicates111,
     },
   ],
   source: 'builtin/upload-archive.c',
@@ -55773,7 +56083,7 @@ const commandSpec184 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -55785,7 +56095,7 @@ const commandSpec184 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -55806,8 +56116,8 @@ const commandSpec184 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -55824,7 +56134,7 @@ const commandSpec184 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -55836,7 +56146,7 @@ const commandSpec184 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -55848,7 +56158,7 @@ const commandSpec184 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -55860,7 +56170,7 @@ const commandSpec184 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -55872,7 +56182,7 @@ const commandSpec184 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -55885,7 +56195,7 @@ const commandSpec184 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -55897,7 +56207,7 @@ const commandSpec184 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.rev-list.missing-promisor',
@@ -55921,7 +56231,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.nul-output',
       kind: 'conflicts',
-      guard: sharedPredicates103,
+      guard: sharedPredicates112,
       when: {
         key: 'rev-list-nul',
         test: 'active',
@@ -55987,7 +56297,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.notes',
       kind: 'forbid',
-      guard: sharedPredicates103,
+      guard: sharedPredicates112,
       when: [
         {
           key: 'notes-enabled',
@@ -56001,7 +56311,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.default-notes',
       kind: 'forbid',
-      guard: sharedPredicates103,
+      guard: sharedPredicates112,
       when: [
         {
           key: 'show-notes-by-default',
@@ -56019,7 +56329,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.marked-count-objects',
       kind: 'conflicts',
-      guard: sharedPredicates104,
+      guard: sharedPredicates113,
       when: {
         key: 'objects',
         test: 'active',
@@ -56027,12 +56337,12 @@ const commandSpec184 = {
       origin: 'git',
       reason: 'Marked object counting is unsupported.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
-      others: sharedPredicates105,
+      others: sharedPredicates114,
     },
     {
       id: 'cli.rev-list.marked-count-objects-edge',
       kind: 'conflicts',
-      guard: sharedPredicates104,
+      guard: sharedPredicates113,
       when: {
         key: 'objects-edge',
         test: 'active',
@@ -56040,12 +56350,12 @@ const commandSpec184 = {
       origin: 'git',
       reason: 'Marked object counting is unsupported.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
-      others: sharedPredicates105,
+      others: sharedPredicates114,
     },
     {
       id: 'cli.rev-list.marked-count-objects-edge-aggressive',
       kind: 'conflicts',
-      guard: sharedPredicates104,
+      guard: sharedPredicates113,
       when: {
         key: 'objects-edge-aggressive',
         test: 'active',
@@ -56053,12 +56363,12 @@ const commandSpec184 = {
       origin: 'git',
       reason: 'Marked object counting is unsupported.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
-      others: sharedPredicates105,
+      others: sharedPredicates114,
     },
     {
       id: 'cli.rev-list.marked-count-verify-objects',
       kind: 'conflicts',
-      guard: sharedPredicates104,
+      guard: sharedPredicates113,
       when: {
         key: 'verify-objects',
         test: 'active',
@@ -56066,7 +56376,7 @@ const commandSpec184 = {
       origin: 'git',
       reason: 'Marked object counting is unsupported.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
-      others: sharedPredicates105,
+      others: sharedPredicates114,
     },
     {
       id: 'cli.rev-list.input',
@@ -56159,7 +56469,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.revision-diff',
       kind: 'forbid',
-      guard: sharedPredicates103,
+      guard: sharedPredicates112,
       when: [
         {
           key: 'revision-diff',
@@ -56173,8 +56483,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-patch',
       kind: 'forbid',
-      guard: sharedPredicates106,
-      when: sharedPredicates32,
+      guard: sharedPredicates115,
+      when: sharedPredicates41,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -56182,8 +56492,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-u',
       kind: 'forbid',
-      guard: sharedPredicates106,
-      when: sharedPredicates95,
+      guard: sharedPredicates115,
+      when: sharedPredicates104,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -56191,7 +56501,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-unified',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'unified',
@@ -56205,7 +56515,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-raw',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'raw',
@@ -56219,7 +56529,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-patch-with-raw',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'patch-with-raw',
@@ -56233,7 +56543,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-patch-with-stat',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'patch-with-stat',
@@ -56247,7 +56557,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-numstat',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'numstat',
@@ -56261,7 +56571,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-shortstat',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'shortstat',
@@ -56275,7 +56585,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-summary',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'summary',
@@ -56289,7 +56599,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'stat',
@@ -56303,7 +56613,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat-width',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'stat-width',
@@ -56317,7 +56627,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat-name-width',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'stat-name-width',
@@ -56331,7 +56641,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat-graph-width',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'stat-graph-width',
@@ -56345,7 +56655,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat-count',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'stat-count',
@@ -56359,7 +56669,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-compact-summary',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'compact-summary',
@@ -56373,7 +56683,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-binary',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'binary',
@@ -56387,7 +56697,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-dirstat',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'dirstat',
@@ -56401,7 +56711,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-cumulative',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'cumulative',
@@ -56415,7 +56725,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-dirstat-by-file',
       kind: 'forbid',
-      guard: sharedPredicates106,
+      guard: sharedPredicates115,
       when: [
         {
           key: 'dirstat-by-file',
@@ -56429,8 +56739,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-name-only',
       kind: 'forbid',
-      guard: sharedPredicates106,
-      when: sharedPredicates107,
+      guard: sharedPredicates115,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -56438,8 +56748,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-name-status',
       kind: 'forbid',
-      guard: sharedPredicates106,
-      when: sharedPredicates108,
+      guard: sharedPredicates115,
+      when: sharedPredicates117,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -56447,8 +56757,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-check',
       kind: 'forbid',
-      guard: sharedPredicates106,
-      when: sharedPredicates70,
+      guard: sharedPredicates115,
+      when: sharedPredicates79,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -56456,8 +56766,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.search-S',
       kind: 'forbid',
-      guard: sharedPredicates103,
-      when: sharedPredicates109,
+      guard: sharedPredicates112,
+      when: sharedPredicates118,
       origin: 'git',
       reason: 'Diff-dependent searching is unsupported by rev-list.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -56465,8 +56775,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.search-G',
       kind: 'forbid',
-      guard: sharedPredicates103,
-      when: sharedPredicates110,
+      guard: sharedPredicates112,
+      when: sharedPredicates119,
       origin: 'git',
       reason: 'Diff-dependent searching is unsupported by rev-list.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -56474,8 +56784,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.search-follow',
       kind: 'forbid',
-      guard: sharedPredicates103,
-      when: sharedPredicates84,
+      guard: sharedPredicates112,
+      when: sharedPredicates93,
       origin: 'git',
       reason: 'Diff-dependent searching is unsupported by rev-list.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -57087,7 +57397,7 @@ const commandSpec194 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -57099,7 +57409,7 @@ const commandSpec194 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -57120,8 +57430,8 @@ const commandSpec194 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -57138,7 +57448,7 @@ const commandSpec194 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -57150,7 +57460,7 @@ const commandSpec194 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -57162,7 +57472,7 @@ const commandSpec194 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -57174,7 +57484,7 @@ const commandSpec194 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -57186,7 +57496,7 @@ const commandSpec194 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -57199,7 +57509,7 @@ const commandSpec194 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -57211,12 +57521,12 @@ const commandSpec194 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.backfill.unsupported-S',
       kind: 'forbid',
-      when: sharedPredicates109,
+      when: sharedPredicates118,
       origin: 'git',
       reason: 'Backfill rejects diff-dependent revision walking.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/backfill.c',
@@ -57224,7 +57534,7 @@ const commandSpec194 = {
     {
       id: 'cli.backfill.unsupported-G',
       kind: 'forbid',
-      when: sharedPredicates110,
+      when: sharedPredicates119,
       origin: 'git',
       reason: 'Backfill rejects diff-dependent revision walking.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/backfill.c',
@@ -57232,7 +57542,7 @@ const commandSpec194 = {
     {
       id: 'cli.backfill.unsupported-follow',
       kind: 'forbid',
-      when: sharedPredicates84,
+      when: sharedPredicates93,
       origin: 'git',
       reason: 'Backfill rejects diff-dependent revision walking.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/backfill.c',
@@ -57942,7 +58252,7 @@ const commandSpec195 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -57954,7 +58264,7 @@ const commandSpec195 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -57975,8 +58285,8 @@ const commandSpec195 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -57993,7 +58303,7 @@ const commandSpec195 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -58005,7 +58315,7 @@ const commandSpec195 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -58017,7 +58327,7 @@ const commandSpec195 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -58029,7 +58339,7 @@ const commandSpec195 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -58041,7 +58351,7 @@ const commandSpec195 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -58054,7 +58364,7 @@ const commandSpec195 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -58066,7 +58376,7 @@ const commandSpec195 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
   ],
   source: 'builtin/last-modified.c',
@@ -58603,7 +58913,7 @@ const commandSpec196 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -58615,7 +58925,7 @@ const commandSpec196 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'cli.diff-pairs.nul',
@@ -58865,7 +59175,7 @@ const commandSpec197 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -58877,7 +59187,7 @@ const commandSpec197 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'cli.range-diff.revision-input',
@@ -59233,7 +59543,7 @@ const commandSpec198 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -59245,7 +59555,7 @@ const commandSpec198 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -59266,8 +59576,8 @@ const commandSpec198 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -59284,7 +59594,7 @@ const commandSpec198 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -59296,7 +59606,7 @@ const commandSpec198 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -59308,7 +59618,7 @@ const commandSpec198 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -59320,7 +59630,7 @@ const commandSpec198 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -59332,7 +59642,7 @@ const commandSpec198 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -59345,7 +59655,7 @@ const commandSpec198 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -59357,7 +59667,7 @@ const commandSpec198 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.replay.mode-required',
@@ -60208,7 +60518,7 @@ const commandSpec199 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -60220,7 +60530,7 @@ const commandSpec199 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -60241,8 +60551,8 @@ const commandSpec199 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -60259,7 +60569,7 @@ const commandSpec199 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -60271,7 +60581,7 @@ const commandSpec199 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -60283,7 +60593,7 @@ const commandSpec199 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -60295,7 +60605,7 @@ const commandSpec199 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -60307,7 +60617,7 @@ const commandSpec199 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -60320,7 +60630,7 @@ const commandSpec199 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -60332,7 +60642,7 @@ const commandSpec199 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.blame.progress',
@@ -60341,7 +60651,7 @@ const commandSpec199 = {
         key: 'progress',
         test: 'active',
       },
-      others: sharedPredicates111,
+      others: sharedPredicates120,
       origin: 'git',
       reason: 'Explicit progress excludes incremental and porcelain output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -60353,7 +60663,7 @@ const commandSpec199 = {
         key: 'blame-reverse',
         test: 'active',
       },
-      others: sharedPredicates112,
+      others: sharedPredicates121,
       origin: 'git',
       reason: 'Reverse blaming cannot use replacement contents.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -60361,7 +60671,7 @@ const commandSpec199 = {
     {
       id: 'cli.blame.stdin',
       kind: 'forbid',
-      when: sharedPredicates52,
+      when: sharedPredicates61,
       origin: 'git',
       reason: 'Blame disables revision input from stdin.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -60750,7 +61060,7 @@ const commandSpec200 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -60762,7 +61072,7 @@ const commandSpec200 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -60783,8 +61093,8 @@ const commandSpec200 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -60801,7 +61111,7 @@ const commandSpec200 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -60813,7 +61123,7 @@ const commandSpec200 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -60825,7 +61135,7 @@ const commandSpec200 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -60837,7 +61147,7 @@ const commandSpec200 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -60849,7 +61159,7 @@ const commandSpec200 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -60862,7 +61172,7 @@ const commandSpec200 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -60874,7 +61184,7 @@ const commandSpec200 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.annotate.progress',
@@ -60883,7 +61193,7 @@ const commandSpec200 = {
         key: 'progress',
         test: 'active',
       },
-      others: sharedPredicates111,
+      others: sharedPredicates120,
       origin: 'git',
       reason: 'Explicit progress excludes incremental and porcelain output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -60895,7 +61205,7 @@ const commandSpec200 = {
         key: 'blame-reverse',
         test: 'active',
       },
-      others: sharedPredicates112,
+      others: sharedPredicates121,
       origin: 'git',
       reason: 'Reverse blaming cannot use replacement contents.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -60903,7 +61213,7 @@ const commandSpec200 = {
     {
       id: 'cli.annotate.stdin',
       kind: 'forbid',
-      when: sharedPredicates52,
+      when: sharedPredicates61,
       origin: 'git',
       reason: 'Blame disables revision input from stdin.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -61301,7 +61611,7 @@ const commandSpec201 = {
     {
       id: 'cli.grep.sources',
       kind: 'exclusive',
-      guard: sharedPredicates113,
+      guard: sharedPredicates122,
       keys: ['cached', 'untracked', 'no-index'],
       origin: 'git',
       reason: 'Index, worktree-plus-untracked and no-index input modes are exclusive.',
@@ -61310,7 +61620,7 @@ const commandSpec201 = {
     {
       id: 'cli.grep.exclude',
       kind: 'requiresAny',
-      guard: sharedPredicates113,
+      guard: sharedPredicates122,
       when: {
         key: 'exclude-standard',
         test: 'present',
@@ -61376,12 +61686,12 @@ const commandSpec201 = {
     {
       id: 'cli.grep.pager-cached',
       kind: 'conflicts',
-      guard: sharedPredicates113,
+      guard: sharedPredicates122,
       when: {
         key: 'open-files-in-pager',
         test: 'present',
       },
-      others: sharedPredicates114,
+      others: sharedPredicates123,
       origin: 'git',
       reason: 'Opening matching files in a pager requires worktree contents.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/grep.c',
@@ -61951,7 +62261,7 @@ const commandSpec202 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -61963,7 +62273,7 @@ const commandSpec202 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -61984,8 +62294,8 @@ const commandSpec202 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -62002,7 +62312,7 @@ const commandSpec202 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -62014,7 +62324,7 @@ const commandSpec202 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -62026,7 +62336,7 @@ const commandSpec202 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -62038,7 +62348,7 @@ const commandSpec202 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -62050,7 +62360,7 @@ const commandSpec202 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -62063,7 +62373,7 @@ const commandSpec202 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -62075,7 +62385,7 @@ const commandSpec202 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.format-patch.numbered-subject',
@@ -62118,7 +62428,7 @@ const commandSpec202 = {
     {
       id: 'cli.format-patch.output-name-only',
       kind: 'forbid',
-      when: sharedPredicates107,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'Format-patch cannot produce this diff output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
@@ -62126,7 +62436,7 @@ const commandSpec202 = {
     {
       id: 'cli.format-patch.output-name-status',
       kind: 'forbid',
-      when: sharedPredicates108,
+      when: sharedPredicates117,
       origin: 'git',
       reason: 'Format-patch cannot produce this diff output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
@@ -62134,7 +62444,7 @@ const commandSpec202 = {
     {
       id: 'cli.format-patch.output-check',
       kind: 'forbid',
-      when: sharedPredicates70,
+      when: sharedPredicates79,
       origin: 'git',
       reason: 'Format-patch cannot produce this diff output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
@@ -62195,7 +62505,7 @@ const commandSpec202 = {
         key: 'output',
         test: 'present',
       },
-      others: sharedPredicates115,
+      others: sharedPredicates124,
       origin: 'git',
       reason: 'Patch output destinations are exclusive.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
@@ -63111,7 +63421,7 @@ const commandSpec204 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -63123,7 +63433,7 @@ const commandSpec204 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -63144,8 +63454,8 @@ const commandSpec204 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -63162,7 +63472,7 @@ const commandSpec204 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -63174,7 +63484,7 @@ const commandSpec204 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -63186,7 +63496,7 @@ const commandSpec204 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -63198,7 +63508,7 @@ const commandSpec204 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -63210,7 +63520,7 @@ const commandSpec204 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -63223,7 +63533,7 @@ const commandSpec204 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -63235,7 +63545,7 @@ const commandSpec204 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.pickaxe.progress',
@@ -63244,7 +63554,7 @@ const commandSpec204 = {
         key: 'progress',
         test: 'active',
       },
-      others: sharedPredicates111,
+      others: sharedPredicates120,
       origin: 'git',
       reason: 'Explicit progress excludes incremental and porcelain output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -63256,7 +63566,7 @@ const commandSpec204 = {
         key: 'blame-reverse',
         test: 'active',
       },
-      others: sharedPredicates112,
+      others: sharedPredicates121,
       origin: 'git',
       reason: 'Reverse blaming cannot use replacement contents.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -63264,7 +63574,7 @@ const commandSpec204 = {
     {
       id: 'cli.pickaxe.stdin',
       kind: 'forbid',
-      when: sharedPredicates52,
+      when: sharedPredicates61,
       origin: 'git',
       reason: 'Blame disables revision input from stdin.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -63635,7 +63945,7 @@ const commandSpec205 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -63647,7 +63957,7 @@ const commandSpec205 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -63668,8 +63978,8 @@ const commandSpec205 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -63686,7 +63996,7 @@ const commandSpec205 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -63698,7 +64008,7 @@ const commandSpec205 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -63710,7 +64020,7 @@ const commandSpec205 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -63722,7 +64032,7 @@ const commandSpec205 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -63734,7 +64044,7 @@ const commandSpec205 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -63747,7 +64057,7 @@ const commandSpec205 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -63759,7 +64069,7 @@ const commandSpec205 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'revision.line-pathspec',
@@ -63785,12 +64095,12 @@ const commandSpec205 = {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates64,
+      others: sharedPredicates73,
     },
     {
       id: 'cli.whatchanged.deprecated-opt-in',
       kind: 'required',
-      required: sharedPredicates116,
+      required: sharedPredicates125,
       origin: 'git',
       reason:
         'Git 2.55 requires explicit opt-in; earlier selected Git executables permit this command without it.',
@@ -64516,7 +64826,7 @@ const commandSpec206 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -64528,7 +64838,7 @@ const commandSpec206 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -64549,8 +64859,8 @@ const commandSpec206 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -64567,7 +64877,7 @@ const commandSpec206 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -64579,7 +64889,7 @@ const commandSpec206 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -64591,7 +64901,7 @@ const commandSpec206 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -64603,7 +64913,7 @@ const commandSpec206 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -64615,7 +64925,7 @@ const commandSpec206 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -64628,7 +64938,7 @@ const commandSpec206 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -64640,7 +64950,7 @@ const commandSpec206 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.shortlog.outside-repository',
@@ -64775,7 +65085,7 @@ const commandSpec207 = {
         key: 'more',
         test: 'nonzero',
       },
-      others: sharedPredicates117,
+      others: sharedPredicates126,
       origin: 'git',
       reason: 'Listing modes exclude merge-base and independent queries.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/show-branch.c',
@@ -64787,7 +65097,7 @@ const commandSpec207 = {
         key: 'reflog',
         test: 'active',
       },
-      others: sharedPredicates117,
+      others: sharedPredicates126,
       origin: 'git',
       reason: 'Listing modes exclude merge-base and independent queries.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/show-branch.c',
@@ -65795,7 +66105,7 @@ const commandSpec210 = {
     {
       id: 'cli.rev-parse---parseopt.separator',
       kind: 'required',
-      required: sharedPredicates118,
+      required: sharedPredicates127,
       origin: 'git',
       reason: 'Parseopt requires an explicit separator before its input argument list.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
@@ -65924,7 +66234,7 @@ const commandSpec216 = {
     {
       id: 'cli.submodule--helper-summary.sources',
       kind: 'exclusive',
-      guard: sharedPredicates119,
+      guard: sharedPredicates128,
       keys: ['cached', 'files'],
       origin: 'git',
       reason: 'Cached and files conflict unless a zero summary limit returns early.',
@@ -66148,7 +66458,7 @@ const commandSpec220 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates120,
+      choices: sharedPredicates129,
       origin: 'git',
       reason:
         'Filtering requires initialization; require-init implies init after all options are parsed.',
@@ -66240,7 +66550,7 @@ const commandSpec223 = {
         key: 'argumentTokens',
         test: 'present',
       },
-      choices: sharedPredicates121,
+      choices: sharedPredicates130,
       origin: 'git',
       reason: 'One tracking selection is required.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
@@ -66252,7 +66562,7 @@ const commandSpec223 = {
         key: 'branch',
         test: 'present',
       },
-      others: sharedPredicates122,
+      others: sharedPredicates131,
       origin: 'git',
       reason: 'An explicit branch and default selection conflict.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
@@ -66589,7 +66899,7 @@ const commandSpec233 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates120,
+      choices: sharedPredicates129,
       origin: 'git',
       reason:
         'Filtering requires initialization; require-init implies init after all options are parsed.',
@@ -66666,7 +66976,7 @@ const commandSpec234 = {
         key: 'argumentTokens',
         test: 'present',
       },
-      choices: sharedPredicates121,
+      choices: sharedPredicates130,
       origin: 'git',
       reason: 'One tracking selection is required.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
@@ -66678,7 +66988,7 @@ const commandSpec234 = {
         key: 'branch',
         test: 'present',
       },
-      others: sharedPredicates122,
+      others: sharedPredicates131,
       origin: 'git',
       reason: 'An explicit branch and default selection conflict.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
@@ -66729,7 +67039,7 @@ const commandSpec236 = {
     {
       id: 'cli.submodule-summary.sources',
       kind: 'exclusive',
-      guard: sharedPredicates119,
+      guard: sharedPredicates128,
       keys: ['cached', 'files'],
       origin: 'git',
       reason: 'Cached and files conflict unless a zero summary limit returns early.',
@@ -67015,7 +67325,7 @@ const commandSpec250 = {
     {
       id: 'cli.submodule.cached-operation',
       kind: 'value',
-      guard: sharedPredicates114,
+      guard: sharedPredicates123,
       key: 'operand0',
       allowed: ['status', 'summary'],
       origin: 'git',
@@ -68711,7 +69021,7 @@ const commandSpec275 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -68723,7 +69033,7 @@ const commandSpec275 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -68744,8 +69054,8 @@ const commandSpec275 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -68762,7 +69072,7 @@ const commandSpec275 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -68774,7 +69084,7 @@ const commandSpec275 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -68786,7 +69096,7 @@ const commandSpec275 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -68798,7 +69108,7 @@ const commandSpec275 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -68810,7 +69120,7 @@ const commandSpec275 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -68823,7 +69133,7 @@ const commandSpec275 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -68835,7 +69145,7 @@ const commandSpec275 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'cli.fast-export.arguments',
@@ -70292,7 +70602,7 @@ const commandSpec277 = {
         key: 'fix-thin',
         test: 'active',
       },
-      required: sharedPredicates52,
+      required: sharedPredicates61,
       origin: 'git',
       reason: 'Fixing thin packs requires stdin.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/index-pack.c',
@@ -70472,7 +70782,7 @@ const commandSpec279 = {
     {
       id: 'cli.pack-redundant.acknowledgement',
       kind: 'required',
-      required: sharedPredicates116,
+      required: sharedPredicates125,
       origin: 'git',
       reason:
         'Pinned Git 2.55 requires acknowledgement; the public API delegates this version-dependent deprecation prerequisite to the selected native executable.',
@@ -70855,7 +71165,7 @@ const commandSpec284 = {
       kind: 'elements',
       key: 'operands',
       allowed: ['-h', '--help-all'],
-      guard: sharedPredicates123,
+      guard: sharedPredicates132,
       origin: 'git',
       reason:
         'A single tagged operand may represent a usage spelling; ordinary remote/url calls still require two words.',
@@ -70945,7 +71255,7 @@ const commandSpec285 = {
       kind: 'elements',
       key: 'operands',
       allowed: ['-h', '--help-all'],
-      guard: sharedPredicates123,
+      guard: sharedPredicates132,
       origin: 'git',
       reason:
         'A single tagged operand may represent a usage spelling; ordinary remote/url calls still require two words.',
@@ -70990,7 +71300,7 @@ const commandSpec286 = {
     {
       id: 'cli.merge-recursive.separator',
       kind: 'required',
-      required: sharedPredicates118,
+      required: sharedPredicates127,
       origin: 'git',
       reason: 'The two heads follow a required separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-recursive.c',
@@ -71036,7 +71346,7 @@ const commandSpec287 = {
     {
       id: 'cli.merge-recursive-ours.separator',
       kind: 'required',
-      required: sharedPredicates118,
+      required: sharedPredicates127,
       origin: 'git',
       reason: 'The two heads follow a required separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-recursive.c',
@@ -71082,7 +71392,7 @@ const commandSpec288 = {
     {
       id: 'cli.merge-recursive-theirs.separator',
       kind: 'required',
-      required: sharedPredicates118,
+      required: sharedPredicates127,
       origin: 'git',
       reason: 'The two heads follow a required separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-recursive.c',
@@ -71128,7 +71438,7 @@ const commandSpec289 = {
     {
       id: 'cli.merge-subtree.separator',
       kind: 'required',
-      required: sharedPredicates118,
+      required: sharedPredicates127,
       origin: 'git',
       reason: 'The two heads follow a required separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-recursive.c',
@@ -71226,7 +71536,7 @@ const commandSpec290 = {
       kind: 'elements',
       key: 'operands',
       allowed: ['-h', '--help-all'],
-      guard: sharedPredicates123,
+      guard: sharedPredicates132,
       origin: 'git',
       reason:
         'A single tagged word must be a recognized usage spelling; ordinary entrypoint calls still require at least two words.',
@@ -71536,7 +71846,7 @@ const commandSpec291 = {
           },
         ],
       ],
-      guard: sharedPredicates124,
+      guard: sharedPredicates133,
       origin: 'git',
       reason: 'Explicit GUI, tool and external command selections conflict.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -71554,7 +71864,7 @@ const commandSpec291 = {
           test: 'active',
         },
       ],
-      guard: sharedPredicates124,
+      guard: sharedPredicates133,
       origin: 'git',
       reason: 'Directory comparison cannot be combined with no-index.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -71573,7 +71883,7 @@ const commandSpec291 = {
           test: 'active',
         },
       ],
-      guard: sharedPredicates124,
+      guard: sharedPredicates133,
       origin: 'git',
       reason: 'Outside a repository difftool requires no-index.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -71587,7 +71897,7 @@ const commandSpec291 = {
         key: 'no-index',
         test: 'active',
       },
-      guard: sharedPredicates124,
+      guard: sharedPredicates133,
       origin: 'git',
       reason:
         'No-index comparison requires two paths; directory pathspec support depends on the selected Git and filesystem and is delegated to native Git.',
@@ -71606,7 +71916,7 @@ const commandSpec291 = {
           test: 'nonempty',
         },
       ],
-      guard: sharedPredicates124,
+      guard: sharedPredicates133,
       origin: 'git',
       reason: 'A final explicit tool/command string must be nonempty.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -71624,7 +71934,7 @@ const commandSpec291 = {
           test: 'nonempty',
         },
       ],
-      guard: sharedPredicates124,
+      guard: sharedPredicates133,
       origin: 'git',
       reason: 'A final explicit tool/command string must be nonempty.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -71639,7 +71949,7 @@ const commandSpec291 = {
           value: '-S',
         },
       ],
-      guard: sharedPredicates124,
+      guard: sharedPredicates133,
       origin: 'git',
       reason:
         'Every forwarded pickaxe value must be nonempty, including overwritten values; tool-help returns before delegated diff parsing.',
@@ -71656,7 +71966,7 @@ const commandSpec291 = {
           value: '-G',
         },
       ],
-      guard: sharedPredicates124,
+      guard: sharedPredicates133,
       origin: 'git',
       reason:
         'Every forwarded pickaxe value must be nonempty, including overwritten values; tool-help returns before delegated diff parsing.',
@@ -72102,7 +72412,7 @@ const commandSpec293 = {
     {
       id: 'cli.request-pull.start',
       kind: 'required',
-      required: sharedPredicates125,
+      required: sharedPredicates134,
       origin: 'git',
       reason: 'The starting revision string must not be empty.',
       source: 'https://github.com/git/git/blob/v2.55.0/git-request-pull.sh',
@@ -72213,7 +72523,7 @@ const commandSpec294 = {
         key: 'external-commands',
         test: 'present',
       },
-      required: sharedPredicates126,
+      required: sharedPredicates135,
       origin: 'git',
       reason: 'Explicit enable or disable of this selector requires all mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/help.c',
@@ -72225,7 +72535,7 @@ const commandSpec294 = {
         key: 'aliases',
         test: 'present',
       },
-      required: sharedPredicates126,
+      required: sharedPredicates135,
       origin: 'git',
       reason: 'Explicit enable or disable of this selector requires all mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/help.c',
@@ -73605,7 +73915,7 @@ const commandSpec306 = {
         key: 'G',
         test: 'present',
       },
-      others: sharedPredicates53,
+      others: sharedPredicates62,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -73617,7 +73927,7 @@ const commandSpec306 = {
         key: 'find-object',
         test: 'present',
       },
-      others: sharedPredicates54,
+      others: sharedPredicates63,
     },
     {
       id: 'revision.graph-walk-order',
@@ -73638,8 +73948,8 @@ const commandSpec306 = {
     {
       id: 'revision.no-walk-graph',
       kind: 'forbid',
-      guard: sharedPredicates55,
-      when: sharedPredicates56,
+      guard: sharedPredicates64,
+      when: sharedPredicates65,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
@@ -73656,7 +73966,7 @@ const commandSpec306 = {
         key: 'graph-lane-limit',
         test: 'positive',
       },
-      required: sharedPredicates57,
+      required: sharedPredicates66,
     },
     {
       id: 'revision.grep-reflog',
@@ -73668,7 +73978,7 @@ const commandSpec306 = {
         key: 'grep-reflog',
         test: 'nonempty',
       },
-      required: sharedPredicates58,
+      required: sharedPredicates67,
     },
     {
       id: 'revision.linear-graph',
@@ -73680,7 +73990,7 @@ const commandSpec306 = {
         key: 'graph',
         test: 'active',
       },
-      others: sharedPredicates59,
+      others: sharedPredicates68,
     },
     {
       id: 'revision.children-parents',
@@ -73692,7 +74002,7 @@ const commandSpec306 = {
         key: 'children',
         test: 'active',
       },
-      others: sharedPredicates60,
+      others: sharedPredicates69,
     },
     {
       id: 'revision.limited-reflog',
@@ -73704,7 +74014,7 @@ const commandSpec306 = {
         key: 'walk-reflogs',
         test: 'active',
       },
-      others: sharedPredicates61,
+      others: sharedPredicates70,
     },
     {
       id: 'revision.combined-paths',
@@ -73717,7 +74027,7 @@ const commandSpec306 = {
         key: 'combined-all-paths',
         test: 'active',
       },
-      choices: sharedPredicates62,
+      choices: sharedPredicates71,
     },
     {
       id: 'revision.object-filter',
@@ -73729,7 +74039,7 @@ const commandSpec306 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates63,
+      choices: sharedPredicates72,
     },
     {
       id: 'revision.line-pathspec',
@@ -73755,7 +74065,7 @@ const commandSpec306 = {
         key: 'L',
         test: 'present',
       },
-      others: sharedPredicates64,
+      others: sharedPredicates73,
     },
   ],
   source:
@@ -74245,12 +74555,12 @@ const commandSpec307 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      guard: sharedPredicates31,
+      guard: sharedPredicates40,
       when: {
         key: 'unified',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-push-inter-hunk-context-range',
@@ -74267,12 +74577,12 @@ const commandSpec307 = {
       origin: 'git',
       reason: 'Explicit context requires patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      guard: sharedPredicates33,
+      guard: sharedPredicates42,
       when: {
         key: 'inter-hunk-context',
         test: 'present',
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-push-auto-advance',
@@ -74285,7 +74595,7 @@ const commandSpec307 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates32,
+      required: sharedPredicates41,
     },
     {
       id: 'stash-push-patch-untracked',
@@ -74293,7 +74603,7 @@ const commandSpec307 = {
       origin: 'git',
       reason: 'Patch and staged-only stashing cannot include untracked files.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates39,
+      when: sharedPredicates48,
     },
     {
       id: 'stash-push-staged-untracked',
@@ -74301,7 +74611,7 @@ const commandSpec307 = {
       origin: 'git',
       reason: 'Patch and staged-only stashing cannot include untracked files.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates40,
+      when: sharedPredicates49,
     },
     {
       id: 'stash-push-file-patch',
@@ -74309,7 +74619,7 @@ const commandSpec307 = {
       origin: 'git',
       reason: 'Pathspec files cannot be used in patch mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates30,
+      when: sharedPredicates39,
     },
     {
       id: 'stash-push-file-nul',
@@ -74329,7 +74639,7 @@ const commandSpec307 = {
       origin: 'git',
       reason: 'Staged-only stashing cannot use a pathspec file.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
-      when: sharedPredicates41,
+      when: sharedPredicates50,
     },
     {
       id: 'stash-push-file-operands',
@@ -75039,7 +75349,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates127,
+      guard: sharedPredicates136,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75047,8 +75357,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-name-only',
       kind: 'forbid',
-      guard: sharedPredicates127,
-      when: sharedPredicates107,
+      guard: sharedPredicates136,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75056,8 +75366,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-comment',
       kind: 'forbid',
-      guard: sharedPredicates127,
-      when: sharedPredicates128,
+      guard: sharedPredicates136,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75065,7 +75375,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-fixed',
       kind: 'arity',
-      guard: sharedPredicates127,
+      guard: sharedPredicates136,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -75082,7 +75392,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates129,
+      guard: sharedPredicates138,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75090,8 +75400,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-all-name-only',
       kind: 'forbid',
-      guard: sharedPredicates129,
-      when: sharedPredicates107,
+      guard: sharedPredicates138,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75099,8 +75409,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-all-default',
       kind: 'forbid',
-      guard: sharedPredicates129,
-      when: sharedPredicates130,
+      guard: sharedPredicates138,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75108,8 +75418,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-all-comment',
       kind: 'forbid',
-      guard: sharedPredicates129,
-      when: sharedPredicates128,
+      guard: sharedPredicates138,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75117,7 +75427,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-all-fixed',
       kind: 'arity',
-      guard: sharedPredicates129,
+      guard: sharedPredicates138,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -75134,7 +75444,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates131,
+      guard: sharedPredicates140,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75142,8 +75452,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-regexp-default',
       kind: 'forbid',
-      guard: sharedPredicates131,
-      when: sharedPredicates130,
+      guard: sharedPredicates140,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75151,8 +75461,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-regexp-comment',
       kind: 'forbid',
-      guard: sharedPredicates131,
-      when: sharedPredicates128,
+      guard: sharedPredicates140,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75160,7 +75470,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-regexp-fixed',
       kind: 'arity',
-      guard: sharedPredicates131,
+      guard: sharedPredicates140,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -75177,7 +75487,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 2,
       max: 2,
-      guard: sharedPredicates132,
+      guard: sharedPredicates141,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75185,8 +75495,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-name-only',
       kind: 'forbid',
-      guard: sharedPredicates132,
-      when: sharedPredicates107,
+      guard: sharedPredicates141,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75194,8 +75504,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates132,
-      when: sharedPredicates133,
+      guard: sharedPredicates141,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75203,8 +75513,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-default',
       kind: 'forbid',
-      guard: sharedPredicates132,
-      when: sharedPredicates130,
+      guard: sharedPredicates141,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75212,8 +75522,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-comment',
       kind: 'forbid',
-      guard: sharedPredicates132,
-      when: sharedPredicates128,
+      guard: sharedPredicates141,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75221,8 +75531,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-fixed',
       kind: 'forbid',
-      guard: sharedPredicates132,
-      when: sharedPredicates134,
+      guard: sharedPredicates141,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75233,7 +75543,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 2,
       max: 3,
-      guard: sharedPredicates135,
+      guard: sharedPredicates144,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75241,8 +75551,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-name-only',
       kind: 'forbid',
-      guard: sharedPredicates135,
-      when: sharedPredicates107,
+      guard: sharedPredicates144,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75250,8 +75560,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates135,
-      when: sharedPredicates133,
+      guard: sharedPredicates144,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75259,8 +75569,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-default',
       kind: 'forbid',
-      guard: sharedPredicates135,
-      when: sharedPredicates130,
+      guard: sharedPredicates144,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75268,8 +75578,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates135,
-      when: sharedPredicates43,
+      guard: sharedPredicates144,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75277,8 +75587,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-write-file',
       kind: 'forbid',
-      guard: sharedPredicates135,
-      when: sharedPredicates44,
+      guard: sharedPredicates144,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75286,7 +75596,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-fixed',
       kind: 'arity',
-      guard: sharedPredicates135,
+      guard: sharedPredicates144,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -75303,7 +75613,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 2,
       max: 2,
-      guard: sharedPredicates136,
+      guard: sharedPredicates145,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75311,8 +75621,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-name-only',
       kind: 'forbid',
-      guard: sharedPredicates136,
-      when: sharedPredicates107,
+      guard: sharedPredicates145,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75320,8 +75630,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates136,
-      when: sharedPredicates133,
+      guard: sharedPredicates145,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75329,8 +75639,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-default',
       kind: 'forbid',
-      guard: sharedPredicates136,
-      when: sharedPredicates130,
+      guard: sharedPredicates145,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75338,8 +75648,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates136,
-      when: sharedPredicates43,
+      guard: sharedPredicates145,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75347,8 +75657,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-write-file',
       kind: 'forbid',
-      guard: sharedPredicates136,
-      when: sharedPredicates44,
+      guard: sharedPredicates145,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75356,8 +75666,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-fixed',
       kind: 'forbid',
-      guard: sharedPredicates136,
-      when: sharedPredicates134,
+      guard: sharedPredicates145,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75368,7 +75678,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates137,
+      guard: sharedPredicates146,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75376,8 +75686,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-name-only',
       kind: 'forbid',
-      guard: sharedPredicates137,
-      when: sharedPredicates107,
+      guard: sharedPredicates146,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75385,8 +75695,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates137,
-      when: sharedPredicates133,
+      guard: sharedPredicates146,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75394,8 +75704,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-default',
       kind: 'forbid',
-      guard: sharedPredicates137,
-      when: sharedPredicates130,
+      guard: sharedPredicates146,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75403,8 +75713,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-comment',
       kind: 'forbid',
-      guard: sharedPredicates137,
-      when: sharedPredicates128,
+      guard: sharedPredicates146,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75412,8 +75722,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates137,
-      when: sharedPredicates43,
+      guard: sharedPredicates146,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75421,8 +75731,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-write-file',
       kind: 'forbid',
-      guard: sharedPredicates137,
-      when: sharedPredicates44,
+      guard: sharedPredicates146,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75430,7 +75740,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-fixed',
       kind: 'arity',
-      guard: sharedPredicates137,
+      guard: sharedPredicates146,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -75447,7 +75757,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates138,
+      guard: sharedPredicates147,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75455,8 +75765,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-name-only',
       kind: 'forbid',
-      guard: sharedPredicates138,
-      when: sharedPredicates107,
+      guard: sharedPredicates147,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75464,8 +75774,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates138,
-      when: sharedPredicates133,
+      guard: sharedPredicates147,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75473,8 +75783,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-default',
       kind: 'forbid',
-      guard: sharedPredicates138,
-      when: sharedPredicates130,
+      guard: sharedPredicates147,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75482,8 +75792,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-comment',
       kind: 'forbid',
-      guard: sharedPredicates138,
-      when: sharedPredicates128,
+      guard: sharedPredicates147,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75491,8 +75801,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates138,
-      when: sharedPredicates43,
+      guard: sharedPredicates147,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75500,8 +75810,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-write-file',
       kind: 'forbid',
-      guard: sharedPredicates138,
-      when: sharedPredicates44,
+      guard: sharedPredicates147,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75509,7 +75819,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-fixed',
       kind: 'arity',
-      guard: sharedPredicates138,
+      guard: sharedPredicates147,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -75526,7 +75836,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 2,
       max: 2,
-      guard: sharedPredicates139,
+      guard: sharedPredicates148,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75534,8 +75844,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-name-only',
       kind: 'forbid',
-      guard: sharedPredicates139,
-      when: sharedPredicates107,
+      guard: sharedPredicates148,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75543,8 +75853,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates139,
-      when: sharedPredicates133,
+      guard: sharedPredicates148,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75552,8 +75862,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-default',
       kind: 'forbid',
-      guard: sharedPredicates139,
-      when: sharedPredicates130,
+      guard: sharedPredicates148,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75561,8 +75871,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-comment',
       kind: 'forbid',
-      guard: sharedPredicates139,
-      when: sharedPredicates128,
+      guard: sharedPredicates148,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75570,8 +75880,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates139,
-      when: sharedPredicates43,
+      guard: sharedPredicates148,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75579,8 +75889,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-write-file',
       kind: 'forbid',
-      guard: sharedPredicates139,
-      when: sharedPredicates44,
+      guard: sharedPredicates148,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75588,8 +75898,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-fixed',
       kind: 'forbid',
-      guard: sharedPredicates139,
-      when: sharedPredicates134,
+      guard: sharedPredicates148,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75600,7 +75910,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 1,
-      guard: sharedPredicates140,
+      guard: sharedPredicates149,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75608,8 +75918,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-name-only',
       kind: 'forbid',
-      guard: sharedPredicates140,
-      when: sharedPredicates107,
+      guard: sharedPredicates149,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75617,8 +75927,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates140,
-      when: sharedPredicates133,
+      guard: sharedPredicates149,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75626,8 +75936,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-default',
       kind: 'forbid',
-      guard: sharedPredicates140,
-      when: sharedPredicates130,
+      guard: sharedPredicates149,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75635,8 +75945,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-comment',
       kind: 'forbid',
-      guard: sharedPredicates140,
-      when: sharedPredicates128,
+      guard: sharedPredicates149,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75644,8 +75954,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates140,
-      when: sharedPredicates43,
+      guard: sharedPredicates149,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75653,8 +75963,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-write-file',
       kind: 'forbid',
-      guard: sharedPredicates140,
-      when: sharedPredicates44,
+      guard: sharedPredicates149,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75662,8 +75972,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-fixed',
       kind: 'forbid',
-      guard: sharedPredicates140,
-      when: sharedPredicates134,
+      guard: sharedPredicates149,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75674,7 +75984,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 0,
       max: 0,
-      guard: sharedPredicates141,
+      guard: sharedPredicates150,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75682,8 +75992,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.list-default',
       kind: 'forbid',
-      guard: sharedPredicates141,
-      when: sharedPredicates130,
+      guard: sharedPredicates150,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75691,8 +76001,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.list-comment',
       kind: 'forbid',
-      guard: sharedPredicates141,
-      when: sharedPredicates128,
+      guard: sharedPredicates150,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75700,8 +76010,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.list-fixed',
       kind: 'forbid',
-      guard: sharedPredicates141,
-      when: sharedPredicates134,
+      guard: sharedPredicates150,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75709,8 +76019,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-name-only',
       kind: 'forbid',
-      guard: sharedPredicates142,
-      when: sharedPredicates107,
+      guard: sharedPredicates151,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75718,8 +76028,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates142,
-      when: sharedPredicates133,
+      guard: sharedPredicates151,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75727,8 +76037,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-default',
       kind: 'forbid',
-      guard: sharedPredicates142,
-      when: sharedPredicates130,
+      guard: sharedPredicates151,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75736,8 +76046,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-comment',
       kind: 'forbid',
-      guard: sharedPredicates142,
-      when: sharedPredicates128,
+      guard: sharedPredicates151,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75745,8 +76055,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates142,
-      when: sharedPredicates43,
+      guard: sharedPredicates151,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75754,8 +76064,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-write-file',
       kind: 'forbid',
-      guard: sharedPredicates142,
-      when: sharedPredicates44,
+      guard: sharedPredicates151,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75763,8 +76073,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-fixed',
       kind: 'forbid',
-      guard: sharedPredicates142,
-      when: sharedPredicates134,
+      guard: sharedPredicates151,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75775,7 +76085,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates143,
+      guard: sharedPredicates152,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75783,8 +76093,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-name-only',
       kind: 'forbid',
-      guard: sharedPredicates143,
-      when: sharedPredicates107,
+      guard: sharedPredicates152,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75792,8 +76102,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates143,
-      when: sharedPredicates133,
+      guard: sharedPredicates152,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75801,8 +76111,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-default',
       kind: 'forbid',
-      guard: sharedPredicates143,
-      when: sharedPredicates130,
+      guard: sharedPredicates152,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75810,8 +76120,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-comment',
       kind: 'forbid',
-      guard: sharedPredicates143,
-      when: sharedPredicates128,
+      guard: sharedPredicates152,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75819,8 +76129,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-fixed',
       kind: 'forbid',
-      guard: sharedPredicates143,
-      when: sharedPredicates134,
+      guard: sharedPredicates152,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75828,8 +76138,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-type',
       kind: 'forbid',
-      guard: sharedPredicates143,
-      when: sharedPredicates144,
+      guard: sharedPredicates152,
+      when: sharedPredicates153,
       origin: 'git',
       reason: 'Legacy color actions cannot select a variable type.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75840,7 +76150,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates145,
+      guard: sharedPredicates154,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75848,8 +76158,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-name-only',
       kind: 'forbid',
-      guard: sharedPredicates145,
-      when: sharedPredicates107,
+      guard: sharedPredicates154,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75857,8 +76167,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates145,
-      when: sharedPredicates133,
+      guard: sharedPredicates154,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75866,8 +76176,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-default',
       kind: 'forbid',
-      guard: sharedPredicates145,
-      when: sharedPredicates130,
+      guard: sharedPredicates154,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75875,8 +76185,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-comment',
       kind: 'forbid',
-      guard: sharedPredicates145,
-      when: sharedPredicates128,
+      guard: sharedPredicates154,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75884,8 +76194,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-fixed',
       kind: 'forbid',
-      guard: sharedPredicates145,
-      when: sharedPredicates134,
+      guard: sharedPredicates154,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75893,8 +76203,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-type',
       kind: 'forbid',
-      guard: sharedPredicates145,
-      when: sharedPredicates144,
+      guard: sharedPredicates154,
+      when: sharedPredicates153,
       origin: 'git',
       reason: 'Legacy color actions cannot select a variable type.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75902,8 +76212,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.implicit-get-name-only',
       kind: 'forbid',
-      guard: sharedPredicates146,
-      when: sharedPredicates107,
+      guard: sharedPredicates155,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75911,8 +76221,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.implicit-get-comment',
       kind: 'forbid',
-      guard: sharedPredicates146,
-      when: sharedPredicates128,
+      guard: sharedPredicates155,
+      when: sharedPredicates137,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75920,7 +76230,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.implicit-get-fixed',
       kind: 'arity',
-      guard: sharedPredicates146,
+      guard: sharedPredicates155,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -75934,8 +76244,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-name-only',
       kind: 'forbid',
-      guard: sharedPredicates147,
-      when: sharedPredicates107,
+      guard: sharedPredicates156,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75943,8 +76253,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates147,
-      when: sharedPredicates133,
+      guard: sharedPredicates156,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75952,8 +76262,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-default',
       kind: 'forbid',
-      guard: sharedPredicates147,
-      when: sharedPredicates130,
+      guard: sharedPredicates156,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75961,8 +76271,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates147,
-      when: sharedPredicates43,
+      guard: sharedPredicates156,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75970,8 +76280,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-write-file',
       kind: 'forbid',
-      guard: sharedPredicates147,
-      when: sharedPredicates44,
+      guard: sharedPredicates156,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75979,8 +76289,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-fixed',
       kind: 'forbid',
-      guard: sharedPredicates147,
-      when: sharedPredicates134,
+      guard: sharedPredicates156,
+      when: sharedPredicates143,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75988,8 +76298,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-name-only',
       kind: 'forbid',
-      guard: sharedPredicates148,
-      when: sharedPredicates107,
+      guard: sharedPredicates157,
+      when: sharedPredicates116,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -75997,8 +76307,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates148,
-      when: sharedPredicates133,
+      guard: sharedPredicates157,
+      when: sharedPredicates142,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -76006,8 +76316,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-default',
       kind: 'forbid',
-      guard: sharedPredicates148,
-      when: sharedPredicates130,
+      guard: sharedPredicates157,
+      when: sharedPredicates139,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -76015,8 +76325,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates148,
-      when: sharedPredicates43,
+      guard: sharedPredicates157,
+      when: sharedPredicates52,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -76024,8 +76334,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-write-file',
       kind: 'forbid',
-      guard: sharedPredicates148,
-      when: sharedPredicates44,
+      guard: sharedPredicates157,
+      when: sharedPredicates53,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -76033,7 +76343,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-fixed',
       kind: 'arity',
-      guard: sharedPredicates148,
+      guard: sharedPredicates157,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -76565,7 +76875,7 @@ const commandSpec315 = {
       kind: 'value',
       key: 'maintenance',
       allowed: ['enable', 'disable', 'keep'],
-      guard: sharedPredicates126,
+      guard: sharedPredicates135,
       origin: 'git',
       reason:
         'Maintenance mode is checked only in the all-enlistments branch, after final option replacement.',
@@ -77262,7 +77572,7 @@ const commandSpec333 = {
       kind: 'arity',
       key: 'operands',
       min: 1,
-      guard: sharedPredicates149,
+      guard: sharedPredicates158,
       when: {
         key: 'export-all',
         test: 'active',
@@ -77345,7 +77655,7 @@ const commandSpec334 = {
       kind: 'arity',
       key: 'operands',
       min: 1,
-      guard: sharedPredicates149,
+      guard: sharedPredicates158,
       when: {
         key: 'export-all',
         test: 'active',
@@ -77380,7 +77690,7 @@ const commandSpec335 = {
       kind: 'arity',
       key: 'operands',
       min: 1,
-      guard: sharedPredicates149,
+      guard: sharedPredicates158,
       when: {
         key: 'export-all',
         test: 'active',
@@ -77834,7 +78144,7 @@ const commandSpec336 = {
         'bodycc\n',
         'misc-by\n',
       ],
-      guard: sharedPredicates150,
+      guard: sharedPredicates159,
       origin: 'git',
       reason:
         'Every suppression field is checked after the final option pass; the native Perl $ anchor also accepts one final newline.',
@@ -77874,7 +78184,7 @@ const commandSpec336 = {
           value: 'never',
         },
       ],
-      guard: sharedPredicates150,
+      guard: sharedPredicates159,
       origin: 'git',
       reason:
         'The native confirmation regexp accepts these prefixes, including trailing characters.',
@@ -77889,7 +78199,7 @@ const commandSpec336 = {
           test: 'active',
         },
       ],
-      guard: sharedPredicates150,
+      guard: sharedPredicates159,
       origin: 'git',
       reason:
         'The main GetOptions return code is checked after help and completion; any invalid integer keeps it false even if a later value is valid.',
@@ -78448,7 +78758,7 @@ const commandSpec355 = {
     {
       id: 'cli.svn.clone.required-name',
       kind: 'required',
-      required: sharedPredicates125,
+      required: sharedPredicates134,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The operation requires a nonempty first operand.',
@@ -78456,7 +78766,7 @@ const commandSpec355 = {
     {
       id: 'cli.svn.clone.perl-zero',
       kind: 'forbid',
-      when: sharedPredicates151,
+      when: sharedPredicates160,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The first operand uses Perl truthiness and therefore cannot be the string zero.',
@@ -78831,7 +79141,7 @@ const commandSpec359 = {
     {
       id: 'cli.svn.branch.required-name',
       kind: 'required',
-      required: sharedPredicates125,
+      required: sharedPredicates134,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The operation requires a nonempty first operand.',
@@ -78875,7 +79185,7 @@ const commandSpec360 = {
     {
       id: 'cli.svn.tag.required-name',
       kind: 'required',
-      required: sharedPredicates125,
+      required: sharedPredicates134,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The operation requires a nonempty first operand.',
@@ -79317,7 +79627,7 @@ const commandSpec372 = {
     {
       id: 'cli.svn.find-rev.required-name',
       kind: 'required',
-      required: sharedPredicates125,
+      required: sharedPredicates134,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The operation requires a nonempty first operand.',
@@ -79325,7 +79635,7 @@ const commandSpec372 = {
     {
       id: 'cli.svn.find-rev.perl-zero',
       kind: 'forbid',
-      when: sharedPredicates151,
+      when: sharedPredicates160,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The first operand uses Perl truthiness and therefore cannot be the string zero.',
@@ -79458,7 +79768,7 @@ const commandSpec374 = {
     {
       id: 'cli.svn.commit-diff.message-file',
       kind: 'forbid',
-      when: sharedPredicates36,
+      when: sharedPredicates45,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'Explicit message and file options cannot both be defined, even when empty.',
@@ -79750,7 +80060,7 @@ const commandSpec383 = {
         key: 'base',
         test: 'active',
       },
-      required: sharedPredicates152,
+      required: sharedPredicates161,
       origin: 'git',
       reason: 'A conflict stage requires a nonempty destination.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
@@ -79762,7 +80072,7 @@ const commandSpec383 = {
         key: 'ours',
         test: 'active',
       },
-      required: sharedPredicates152,
+      required: sharedPredicates161,
       origin: 'git',
       reason: 'A conflict stage requires a nonempty destination.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
@@ -79774,7 +80084,7 @@ const commandSpec383 = {
         key: 'theirs',
         test: 'active',
       },
-      required: sharedPredicates152,
+      required: sharedPredicates161,
       origin: 'git',
       reason: 'A conflict stage requires a nonempty destination.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
@@ -80137,7 +80447,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-local',
       kind: 'forbid',
-      when: sharedPredicates153,
+      when: sharedPredicates162,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -80145,7 +80455,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-worktree',
       kind: 'forbid',
-      when: sharedPredicates154,
+      when: sharedPredicates163,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -80153,7 +80463,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-system',
       kind: 'forbid',
-      when: sharedPredicates155,
+      when: sharedPredicates164,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -80571,7 +80881,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-includeRef',
       kind: 'forbid',
-      when: sharedPredicates156,
+      when: sharedPredicates165,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -80579,7 +80889,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-excludeRef',
       kind: 'forbid',
-      when: sharedPredicates157,
+      when: sharedPredicates166,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -80587,7 +80897,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-refs',
       kind: 'forbid',
-      when: sharedPredicates158,
+      when: sharedPredicates167,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -80797,7 +81107,7 @@ const commandSpec408 = {
         key: 'fixup',
         test: 'active',
       },
-      others: sharedPredicates159,
+      others: sharedPredicates168,
       origin: 'git',
       reason: 'Fixup infers patterns from attributes and rejects explicit include/exclude.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_import.go',
@@ -80840,7 +81150,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-includeRef',
       kind: 'forbid',
-      when: sharedPredicates156,
+      when: sharedPredicates165,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -80848,7 +81158,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-excludeRef',
       kind: 'forbid',
-      when: sharedPredicates157,
+      when: sharedPredicates166,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -80856,7 +81166,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-refs',
       kind: 'forbid',
-      when: sharedPredicates158,
+      when: sharedPredicates167,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -80868,7 +81178,7 @@ const commandSpec409 = {
         key: 'fixup',
         test: 'active',
       },
-      others: sharedPredicates159,
+      others: sharedPredicates168,
       origin: 'git',
       reason: 'Fixup infers patterns from attributes and rejects explicit include/exclude.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_info.go',
@@ -81372,7 +81682,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-local',
       kind: 'forbid',
-      when: sharedPredicates153,
+      when: sharedPredicates162,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -81380,7 +81690,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-worktree',
       kind: 'forbid',
-      when: sharedPredicates154,
+      when: sharedPredicates163,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -81388,7 +81698,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-system',
       kind: 'forbid',
-      when: sharedPredicates155,
+      when: sharedPredicates164,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -81425,7 +81735,7 @@ const commandSpec424 = {
     {
       id: 'cli.lfs.unlock.one-input',
       kind: 'forbid',
-      when: sharedPredicates160,
+      when: sharedPredicates169,
       origin: 'git',
       reason: 'Specify either an ID or paths, not both.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',
@@ -81437,7 +81747,7 @@ const commandSpec424 = {
         key: 'help',
         test: 'inactive',
       },
-      choices: sharedPredicates160,
+      choices: sharedPredicates169,
       origin: 'git',
       reason: 'Unlock requires either an ID or a path.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',
