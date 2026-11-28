@@ -11265,7 +11265,7 @@
           }
         }
       ],
-      "rules": 44,
+      "rules": 62,
       "domains": {
         "verbose": [
           "undefined",
@@ -11443,7 +11443,26 @@
           "[\"0b\"]",
           "[\"0b\",\"0b\"]",
           "[\"1kb\"]",
-          "[\"1kb\",\"1kb\"]"
+          "[\"1kb\",\"1kb\"]",
+          "[\"refname\"]",
+          "[\"1\",\"refname\"]",
+          "[\"-refname\"]",
+          "[\"1\",\"-refname\"]",
+          "[\"v:refname\"]",
+          "[\"1\",\"v:refname\"]",
+          "[\"version:-refname\"]",
+          "[\"1\",\"version:-refname\"]",
+          "[\"1\",\"\"]",
+          "[\"-\"]",
+          "[\"1\",\"-\"]",
+          "[\"foo\"]",
+          "[\"1\",\"foo\"]",
+          "[\"objectname:short=0\"]",
+          "[\"1\",\"objectname:short=0\"]",
+          "[\"color:red\"]",
+          "[\"1\",\"color:red\"]",
+          "[\"rest\"]",
+          "[\"1\",\"rest\"]"
         ],
         "points-at": [
           "undefined",
@@ -11467,7 +11486,17 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"%(refname)\"",
+          "\"%(refname:short)\"",
+          "\"%(foo)\"",
+          "\"%(\"",
+          "\"%%(\"",
+          "\"%(rest)\"",
+          "\"%(color:red)\"",
+          "\"%(color:bogus)\"",
+          "\"%(align:10)\"",
+          "\"%(align)\""
         ],
         "help": [
           "undefined",
@@ -11524,9 +11553,9 @@
           "true"
         ]
       },
-      "total": "134830363723259904000000",
-      "accepted": "183192757932751257600",
-      "nodes": 5162,
+      "total": "1173024164392361164800000",
+      "accepted": "256486174231355228160",
+      "nodes": 10715,
       "isolatedRuleWitnesses": {
         "branch-actions": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"unset-upstream\":true,\"without\":\"\"}",
         "branch-delete-arity": "{\"delete\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
@@ -11571,7 +11600,25 @@
         "branch-copy-sole-new-name": "{\"copy\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
         "branch-C-new-name": "{\"C\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
         "branch-C-sole-new-name": "{\"C\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
-        "cli.branch.column-verbose": "{\"column\":\"always\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"verbose\":[true],\"without\":\"\"}"
+        "cli.branch.column-verbose": "{\"column\":\"always\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"verbose\":[true],\"without\":\"\"}",
+        "cli.branch.format-list": "{\"format\":\"%(foo)\",\"list\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.branch.sort-list": "{\"list\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
+        "cli.branch.format-contains": "{\"contains\":\"\",\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.branch.sort-contains": "{\"contains\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
+        "cli.branch.format-no-contains": "{\"format\":\"%(foo)\",\"no-contains\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.branch.sort-no-contains": "{\"no-contains\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
+        "cli.branch.format-with": "{\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"with\":\"\"}",
+        "cli.branch.sort-with": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"],\"with\":\"\"}",
+        "cli.branch.format-without": "{\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"without\":\"\"}",
+        "cli.branch.sort-without": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"],\"without\":\"\"}",
+        "cli.branch.format-merged": "{\"format\":\"%(foo)\",\"merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.branch.sort-merged": "{\"merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
+        "cli.branch.format-no-merged": "{\"format\":\"%(foo)\",\"no-merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.branch.sort-no-merged": "{\"no-merged\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}",
+        "cli.branch.format-points-at": "{\"format\":\"%(foo)\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"points-at\":\"\"}",
+        "cli.branch.sort-points-at": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"points-at\":\"\",\"sort\":[\"\"]}",
+        "cli.branch.format-implicit": "{\"format\":\"%(foo)\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.branch.sort-implicit": "{\"operand1\":\"\",\"operands\":[],\"sort\":[\"\"]}"
       }
     },
     {
@@ -13284,7 +13331,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 15,
+      "rules": 19,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -13295,14 +13342,42 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"topic\"",
+          "\"a/b\"",
+          "\"@\"",
+          "\"x/HEAD\"",
+          "\"-x\"",
+          "\"HEAD\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\".a\"",
+          "\"a b\"",
+          "\"a@{b\"",
+          "\"@{-1}\"",
+          "\"x@{u}\""
         ],
         "force-create": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"topic\"",
+          "\"a/b\"",
+          "\"@\"",
+          "\"x/HEAD\"",
+          "\"-x\"",
+          "\"HEAD\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\".a\"",
+          "\"a b\"",
+          "\"a@{b\"",
+          "\"@{-1}\"",
+          "\"x@{u}\""
         ],
         "guess": [
           "undefined",
@@ -13363,7 +13438,21 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"topic\"",
+          "\"a/b\"",
+          "\"@\"",
+          "\"x/HEAD\"",
+          "\"-x\"",
+          "\"HEAD\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\".a\"",
+          "\"a b\"",
+          "\"a@{b\"",
+          "\"@{-1}\"",
+          "\"x@{u}\""
         ],
         "overwrite-ignore": [
           "undefined",
@@ -13389,8 +13478,22 @@
           "[\"value\",\"\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"origin/feat\"",
+          "\"refs/remotes/origin/feat\"",
+          "\"remotes/origin/feat\"",
+          "\"origin/\"",
+          "\"origin\"",
+          "\"refs/x\"",
+          "\"remotes/\"",
+          "\"origin/HEAD\"",
+          "\"origin/a..b\"",
+          "\"origin/feat@{0}\"",
+          "\"origin/-x\"",
+          "\"origin/@{-1}\"",
+          "\"a/b/c\""
         ],
         "inRepository": [
           "undefined",
@@ -13398,25 +13501,29 @@
           "true"
         ]
       },
-      "total": "35271936000",
-      "accepted": "350573184",
-      "nodes": 699,
+      "total": "15483533377536",
+      "accepted": "7550060544",
+      "nodes": 1026,
       "isolatedRuleWitnesses": {
-        "switch-creation": "{\"force-create\":\"value\",\"operands\":[],\"orphan\":\"value\"}",
-        "switch-detach-create": "{\"create\":\"value\",\"detach\":true,\"operands\":[]}",
-        "switch-detach-force-create": "{\"detach\":true,\"force-create\":\"value\",\"operands\":[]}",
-        "switch-detach-orphan": "{\"detach\":true,\"operands\":[],\"orphan\":\"value\"}",
+        "switch-creation": "{\"force-create\":\"value\",\"operand0\":\"\",\"operands\":[],\"orphan\":\"value\"}",
+        "switch-detach-create": "{\"create\":\"value\",\"detach\":true,\"operand0\":\"\",\"operands\":[]}",
+        "switch-detach-force-create": "{\"detach\":true,\"force-create\":\"value\",\"operand0\":\"\",\"operands\":[]}",
+        "switch-detach-orphan": "{\"detach\":true,\"operand0\":\"\",\"operands\":[],\"orphan\":\"value\"}",
         "switch-detach-tracking": "{\"detach\":true,\"operands\":[],\"track\":\"direct\"}",
-        "switch-orphan-tracking": "{\"operands\":[],\"orphan\":\"value\",\"track\":\"direct\"}",
-        "switch-force-merge": "{\"force\":true,\"merge\":true,\"operands\":[],\"orphan\":\"value\"}",
-        "switch-arity": "{\"operands\":[\"value\",\"value\"]}",
-        "switch-target": "{\"operands\":[]}",
-        "switch-orphan-start": "{\"operands\":[\"value\"],\"orphan\":\"value\"}",
-        "switch-discard-merge": "{\"discard-changes\":true,\"merge\":true,\"operands\":[],\"orphan\":\"value\"}",
-        "switch-empty-start-point": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
-        "switch-empty-create": "{\"create\":\"\",\"operands\":[]}",
-        "switch-empty-force-create": "{\"force-create\":\"\",\"operands\":[]}",
-        "switch-empty-orphan": "{\"operands\":[],\"orphan\":\"\"}"
+        "switch-orphan-tracking": "{\"operand0\":\"\",\"operands\":[],\"orphan\":\"value\",\"track\":\"direct\"}",
+        "switch-force-merge": "{\"force\":true,\"merge\":true,\"operand0\":\"\",\"operands\":[],\"orphan\":\"value\"}",
+        "switch-arity": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "switch-target": "{\"operand0\":\"\",\"operands\":[]}",
+        "switch-orphan-start": "{\"operand0\":\"\",\"operands\":[\"value\"],\"orphan\":\"value\"}",
+        "switch-discard-merge": "{\"discard-changes\":true,\"merge\":true,\"operand0\":\"\",\"operands\":[],\"orphan\":\"value\"}",
+        "switch-empty-start-point": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[\"\"]}",
+        "switch-empty-create": "{\"create\":\"\",\"operand0\":\"\",\"operands\":[]}",
+        "switch-empty-force-create": "{\"force-create\":\"\",\"operand0\":\"\",\"operands\":[]}",
+        "switch-empty-orphan": "{\"operand0\":\"\",\"operands\":[],\"orphan\":\"\"}",
+        "switch-track-start-point": "{\"operand0\":\"\",\"operands\":[\"value\"],\"track\":\"direct\"}",
+        "switch-create-name": "{\"create\":\"-x\",\"operand0\":\"\",\"operands\":[]}",
+        "switch-force-create-name": "{\"force-create\":\"-x\",\"operand0\":\"\",\"operands\":[]}",
+        "switch-orphan-name": "{\"operand0\":\"\",\"operands\":[],\"orphan\":\"-x\"}"
       }
     },
     {
@@ -14109,7 +14216,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 20,
+      "rules": 21,
       "domains": {
         "empty-pathspec": [
           "undefined",
@@ -14237,8 +14344,8 @@
         ]
       },
       "total": "571405363200",
-      "accepted": "2200670208",
-      "nodes": 1790,
+      "accepted": "1845338112",
+      "nodes": 1941,
       "isolatedRuleWitnesses": {
         "restore-patch-overlay": "{\"operands\":[],\"overlay\":true,\"patch\":true}",
         "restore-patch-merge": "{\"merge\":true,\"operands\":[],\"patch\":true}",
@@ -14252,14 +14359,15 @@
         "restore-file-operands": "{\"operands\":[\"value\"],\"pathspec-from-file\":\"\"}",
         "restore-staged-stage": "{\"operands\":[],\"pathspec-from-file\":\"\",\"stage\":2,\"staged\":true}",
         "restore-staged-merge": "{\"merge\":true,\"operands\":[],\"pathspec-from-file\":\"\",\"staged\":true}",
-        "restore-source-stage": "{\"operands\":[],\"pathspec-from-file\":\"\",\"source\":\"\",\"stage\":2}",
-        "restore-source-merge": "{\"merge\":true,\"operands\":[],\"pathspec-from-file\":\"\",\"source\":\"\"}",
+        "restore-source-stage": "{\"operands\":[],\"pathspec-from-file\":\"\",\"source\":\"value\",\"stage\":2}",
+        "restore-source-merge": "{\"merge\":true,\"operands\":[],\"pathspec-from-file\":\"\",\"source\":\"value\"}",
         "restore-merge-stage": "{\"merge\":true,\"operands\":[],\"pathspec-from-file\":\"\",\"stage\":2}",
         "restore-ignore-unmerged-merge": "{\"ignore-unmerged\":true,\"merge\":true,\"operands\":[],\"pathspec-from-file\":\"\"}",
         "restore-ignore-unmerged-patch": "{\"ignore-unmerged\":true,\"operands\":[],\"patch\":true}",
         "restore-destination-staged": "{\"operands\":[],\"pathspec-from-file\":\"\",\"staged\":false}",
         "restore-destination-worktree": "{\"operands\":[],\"pathspec-from-file\":\"\",\"worktree\":false}",
-        "restore-empty-pathspec": "{\"empty-pathspec\":\"\",\"operands\":[\"\"]}"
+        "restore-empty-pathspec": "{\"empty-pathspec\":\"\",\"operands\":[\"\"]}",
+        "restore-empty-source": "{\"operands\":[],\"pathspec-from-file\":\"\",\"source\":\"\"}"
       }
     },
     {
@@ -16359,8 +16467,16 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 1,
+      "rules": 3,
       "domains": {
+        "empty-stash-reference": [
+          "undefined",
+          "\"\""
+        ],
+        "expanded-stash-reference": [
+          "undefined",
+          "\"refs/stash@{}\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -16402,7 +16518,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"refs/stash@{}\"]",
+          "[\"value\",\"refs/stash@{}\"]"
         ],
         "operand0": [
           "undefined",
@@ -16414,11 +16534,13 @@
           "true"
         ]
       },
-      "total": "90000",
-      "accepted": "36000",
-      "nodes": 2,
+      "total": "648000",
+      "accepted": "216000",
+      "nodes": 30,
       "isolatedRuleWitnesses": {
-        "stash-apply-arity": "{\"operands\":[\"value\",\"value\"]}"
+        "stash-apply-arity": "{\"operands\":[\"value\",\"value\"]}",
+        "stash-apply-empty-stash-reference": "{\"empty-stash-reference\":\"\",\"operands\":[\"\"]}",
+        "stash-apply-expanded-stash-reference": "{\"expanded-stash-reference\":\"refs/stash@{}\",\"operands\":[\"refs/stash@{}\"]}"
       }
     },
     {
@@ -16492,8 +16614,16 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 1,
+      "rules": 3,
       "domains": {
+        "empty-stash-reference": [
+          "undefined",
+          "\"\""
+        ],
+        "expanded-stash-reference": [
+          "undefined",
+          "\"refs/stash@{}\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -16509,7 +16639,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"refs/stash@{}\"]",
+          "[\"value\",\"refs/stash@{}\"]"
         ],
         "operand0": [
           "undefined",
@@ -16521,11 +16655,13 @@
           "true"
         ]
       },
-      "total": "240",
-      "accepted": "96",
-      "nodes": 2,
+      "total": "1728",
+      "accepted": "576",
+      "nodes": 30,
       "isolatedRuleWitnesses": {
-        "stash-drop-arity": "{\"operands\":[\"value\",\"value\"]}"
+        "stash-drop-arity": "{\"operands\":[\"value\",\"value\"]}",
+        "stash-drop-empty-stash-reference": "{\"empty-stash-reference\":\"\",\"operands\":[\"\"]}",
+        "stash-drop-expanded-stash-reference": "{\"expanded-stash-reference\":\"refs/stash@{}\",\"operands\":[\"refs/stash@{}\"]}"
       }
     },
     {
@@ -16622,8 +16758,16 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 1,
+      "rules": 3,
       "domains": {
+        "empty-stash-reference": [
+          "undefined",
+          "\"\""
+        ],
+        "expanded-stash-reference": [
+          "undefined",
+          "\"refs/stash@{}\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -16644,7 +16788,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"refs/stash@{}\"]",
+          "[\"value\",\"refs/stash@{}\"]"
         ],
         "operand0": [
           "undefined",
@@ -16656,11 +16804,13 @@
           "true"
         ]
       },
-      "total": "720",
-      "accepted": "288",
-      "nodes": 2,
+      "total": "5184",
+      "accepted": "1728",
+      "nodes": 30,
       "isolatedRuleWitnesses": {
-        "stash-pop-arity": "{\"operands\":[\"value\",\"value\"]}"
+        "stash-pop-arity": "{\"operands\":[\"value\",\"value\"]}",
+        "stash-pop-empty-stash-reference": "{\"empty-stash-reference\":\"\",\"operands\":[\"\"]}",
+        "stash-pop-expanded-stash-reference": "{\"expanded-stash-reference\":\"refs/stash@{}\",\"operands\":[\"refs/stash@{}\"]}"
       }
     },
     {
@@ -16703,8 +16853,12 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 1,
+      "rules": 4,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "help": [
           "undefined",
           "true"
@@ -16714,11 +16868,34 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"topic\"",
+          "\"a/b\"",
+          "\"@\"",
+          "\"x/HEAD\"",
+          "\"-x\"",
+          "\"HEAD\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\".a\"",
+          "\"a b\"",
+          "\"a@{b\"",
+          "\"@{-1}\"",
+          "\"x@{u}\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"refs/stash@{}\""
         ],
         "inRepository": [
           "undefined",
@@ -16726,11 +16903,14 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "24",
-      "nodes": 2,
+      "total": "5712",
+      "accepted": "864",
+      "nodes": 38,
       "isolatedRuleWitnesses": {
-        "stash-branch-arity": "{\"operands\":[]}"
+        "stash-branch-arity": "{\"operand1\":\"\",\"operands\":[]}",
+        "stash-branch-empty-operand": "{\"empty-operand\":\"\",\"operand1\":\"\",\"operands\":[\"\"]}",
+        "stash-branch-expanded-stash-reference": "{\"operand1\":\"refs/stash@{}\",\"operands\":[\"value\"]}",
+        "stash-branch-name": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}"
       }
     },
     {
@@ -16792,8 +16972,12 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 1,
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -16816,7 +17000,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -16828,11 +17014,12 @@
           "true"
         ]
       },
-      "total": "1200",
-      "accepted": "240",
-      "nodes": 2,
+      "total": "3360",
+      "accepted": "720",
+      "nodes": 12,
       "isolatedRuleWitnesses": {
-        "stash-store-arity": "{\"operands\":[]}"
+        "stash-store-arity": "{\"operands\":[]}",
+        "stash-store-empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
@@ -17941,8 +18128,12 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 1,
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "help": [
           "undefined",
           "true"
@@ -17952,7 +18143,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -17964,11 +18157,12 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "12",
-      "nodes": 2,
+      "total": "168",
+      "accepted": "36",
+      "nodes": 12,
       "isolatedRuleWitnesses": {
-        "stash-import-arity": "{\"operands\":[]}"
+        "stash-import-arity": "{\"operands\":[]}",
+        "stash-import-empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
@@ -18083,8 +18277,16 @@
           ]
         }
       ],
-      "rules": 2,
+      "rules": 7,
       "domains": {
+        "empty-stash-reference": [
+          "undefined",
+          "\"\""
+        ],
+        "expanded-stash-reference": [
+          "undefined",
+          "\"refs/stash@{}\""
+        ],
         "print": [
           "undefined",
           "true"
@@ -18094,7 +18296,18 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"topic\"",
+          "\"refs/x\"",
+          "\"@\"",
+          "\".a\"",
+          "\"/a\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\"a@{b\"",
+          "\"FETCH_HEAD\"",
+          "\"MERGE_HEAD\""
         ],
         "help": [
           "undefined",
@@ -18105,7 +18318,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"refs/stash@{}\"]",
+          "[\"value\",\"refs/stash@{}\"]"
         ],
         "operand0": [
           "undefined",
@@ -18117,12 +18334,17 @@
           "true"
         ]
       },
-      "total": "600",
-      "accepted": "330",
-      "nodes": 14,
+      "total": "13824",
+      "accepted": "2184",
+      "nodes": 191,
       "isolatedRuleWitnesses": {
         "stash-export-destination": "{\"operands\":[]}",
-        "stash-export-modes": "{\"operands\":[],\"print\":true,\"to-ref\":\"\"}"
+        "stash-export-modes": "{\"operands\":[],\"print\":true,\"to-ref\":\"value\"}",
+        "stash-export-empty-stash-reference": "{\"empty-stash-reference\":\"\",\"operands\":[\"\"],\"to-ref\":\"value\"}",
+        "stash-export-expanded-stash-reference": "{\"expanded-stash-reference\":\"refs/stash@{}\",\"operands\":[\"refs/stash@{}\"],\"to-ref\":\"value\"}",
+        "stash-export-to-ref": "{\"operands\":[],\"to-ref\":\"\"}",
+        "stash-export-to-ref-fetch-head": "{\"operands\":[],\"to-ref\":\"FETCH_HEAD\"}",
+        "stash-export-to-ref-merge-head": "{\"operands\":[],\"to-ref\":\"MERGE_HEAD\"}"
       }
     },
     {
@@ -40028,11 +40250,15 @@
           }
         }
       ],
-      "rules": 16,
+      "rules": 17,
       "domains": {
         "empty-stash-reference": [
           "undefined",
           "\"\""
+        ],
+        "expanded-stash-reference": [
+          "undefined",
+          "\"refs/stash@{}\""
         ],
         "untracked-mode": [
           "undefined",
@@ -41163,8 +41389,8 @@
           "[\"value\"]"
         ]
       },
-      "total": "26423902726944033539245969809404137074860377399323551422191815884800000000000000000000000000000000000",
-      "accepted": "21073877852846971194851966440827260437174692876893237987156541340385280000000000000000000000000000",
+      "total": "52847805453888067078491939618808274149720754798647102844383631769600000000000000000000000000000000000",
+      "accepted": "42147755705693942389703932881654520874349385753786475974313082680770560000000000000000000000000000",
       "nodes": 28760,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"stash-operands\":[]}",
@@ -41182,7 +41408,8 @@
         "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[],\"stash-operands\":[]}",
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"stash-operands\":[]}",
         "stash.show-arity": "{\"operands\":[],\"stash-operands\":[\"value\",\"value\"]}",
-        "stash.show-empty-reference": "{\"empty-stash-reference\":\"\",\"operands\":[],\"stash-operands\":[\"\"]}"
+        "stash.show-empty-reference": "{\"empty-stash-reference\":\"\",\"operands\":[],\"stash-operands\":[\"\"]}",
+        "stash.show-expanded-reference": null
       }
     },
     {

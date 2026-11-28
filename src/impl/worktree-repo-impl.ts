@@ -1,4 +1,9 @@
-import { checkedNewBranchName, checkedOperand, checkedOperands } from '../core/operands.js';
+import {
+  checkedNewBranchName,
+  checkedOperand,
+  checkedOperands,
+  checkedRefSortKey,
+} from '../core/operands.js';
 import {
   type ExclusiveQuery,
   validateInput,
@@ -191,6 +196,22 @@ const PRE_UPLOAD_DEFAULT_CONCURRENCY = 4;
  * instead of `concurrency` parallel ones.
  */
 const PRE_UPLOAD_WARMUP_BATCH_COUNT = 1;
+
+/**
+ * The `stash@{<n>}` operand for a stash entry index. Git reads digits below 100000000 as an
+ * entry number and larger ones as a timestamp (object-name.c get_oid_basic), and passes any
+ * other text on as a reflog date or an invalid revision. An index that is negative,
+ * fractional, non-finite or that large would therefore select by date or fail, so it is
+ * refused before Git runs.
+ */
+function stashEntry(index: number, command: string): string {
+  if (!Number.isInteger(index) || index < 0 || index >= 100_000_000) {
+    throw new GitArgumentError(
+      `${command}: index must be an integer from 0 to 99999999 (got ${index})`,
+    );
+  }
+  return `stash@{${index}}`;
+}
 
 /**
  * WorktreeRepo implementation
@@ -2008,8 +2029,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push(`--no-merged=${opts.noMerged}`);
     }
 
-    if (opts?.sort) {
-      args.push(`--sort=${opts.sort}`);
+    if (opts?.sort !== undefined) {
+      args.push(`--sort=${checkedRefSortKey('branch.list', opts.sort)}`);
     }
 
     if (opts?.pointsAt) {
@@ -3183,6 +3204,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.paths && opts.paths.length > 0) {
+      // Every listed path reaches parse_pathspec, which refuses an empty one.
+      validatePathInput('stash.push', opts.paths, opts);
       args.push('--', ...opts.paths);
     }
 
@@ -3199,7 +3222,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.index !== undefined) {
-      args.push(`stash@{${opts.index}}`);
+      args.push(stashEntry(opts.index, 'stash.pop'));
     }
 
     await this.runner.runOrThrow(this.context, args, {
@@ -3215,7 +3238,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.index !== undefined) {
-      args.push(`stash@{${opts.index}}`);
+      args.push(stashEntry(opts.index, 'stash.apply'));
     }
 
     await this.runner.runOrThrow(this.context, args, {
@@ -3227,7 +3250,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     const args = ['stash', 'drop'];
 
     if (index !== undefined) {
-      args.push(`stash@{${index}}`);
+      args.push(stashEntry(index, 'stash.drop'));
     }
 
     await this.runner.runOrThrow(this.context, args, {
@@ -3247,16 +3270,19 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
   public async switch(branch: string, opts?: SwitchOpts & ExecOpts): Promise<void> {
     // An empty startPoint is not emitted, so only the always-emitted target is checked here.
-    validateInput('switchTarget', { branch }, 'switch');
+    validateInput(
+      'switchTarget',
+      {
+        branch,
+        track: opts?.track,
+        create: opts?.create,
+        forceCreate: opts?.forceCreate,
+        orphan: opts?.orphan,
+      },
+      'switch',
+    );
     validateOptions('switch', opts);
     const args = ['switch'];
-
-    // Existing options
-    if (opts?.create) {
-      args.push('-c');
-    } else if (opts?.forceCreate) {
-      args.push('-C');
-    }
 
     if (opts?.discard) {
       args.push('--discard-changes');
@@ -3295,10 +3321,6 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--force');
     }
 
-    if (opts?.orphan) {
-      args.push('--orphan');
-    }
-
     if (opts?.overwriteIgnore === false) {
       args.push('--no-overwrite-ignore');
     }
@@ -3307,7 +3329,20 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--ignore-other-worktrees');
     }
 
-    args.push(checkedOperand('switch', 'branch', branch));
+    // -c, -C and --orphan take the branch as their value, so it must follow them directly.
+    const target = checkedOperand('switch', 'branch', branch);
+    if (opts?.create || opts?.forceCreate || opts?.orphan) {
+      checkedNewBranchName('switch', 'branch', target);
+    }
+    if (opts?.create) {
+      args.push('-c', target);
+    } else if (opts?.forceCreate) {
+      args.push('-C', target);
+    } else if (opts?.orphan) {
+      args.push('--orphan', target);
+    } else {
+      args.push(target);
+    }
 
     if (opts?.startPoint) {
       args.push(checkedOperand('switch', 'startPoint', opts.startPoint));
@@ -3901,6 +3936,15 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   ): Promise<void>;
   public async restore(paths: string | string[], opts?: RestoreOpts & ExecOpts): Promise<void> {
     validatePathInput('restore', paths, opts);
+    validateInput(
+      'restorePaths',
+      {
+        paths: Array.isArray(paths) ? paths : [paths],
+        pathspecFromFile: opts?.pathspecFromFile,
+        source: opts?.source,
+      },
+      'restore',
+    );
     validateOptions('restore', opts);
     const args = ['restore'];
 
