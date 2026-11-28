@@ -2725,7 +2725,7 @@
           "test/types/generated-command-constraints.ts"
         ]
       },
-      "notes": "Native ordinary option tables, pairwise OPTION_ALIAS abbreviation rules, parsed-flag identity, exact-name precedence, negations, short clusters, unknown-option errors, help timing and consumed end markers are modeled. 9,997 independent native outcomes cover clone/fetch/push with local remotes and dry-run transfer probes. Repository/configuration/transport state, ref/refspec and object resolution, additional callback grammars, platform profiles, completion and other native parser modes remain separate obligations. Finite corpus and representative-state exploration do not establish completeness. Dash-prefixed repository and refspec operands after -- stay literal operands in Git 2.55.0 and are refused by transport or ref lookup, so they are delegated to native Git at runtime together with remote-name resolution, URL syntax and refspec syntax.",
+      "notes": "Native ordinary option tables, pairwise OPTION_ALIAS abbreviation rules, parsed-flag identity, exact-name precedence, negations, short clusters, unknown-option errors, help timing and consumed end markers are modeled. 9,997 independent native outcomes cover clone/fetch/push with local remotes and dry-run transfer probes. Repository/configuration/transport state, ref/refspec and object resolution, additional callback grammars, platform profiles, completion and other native parser modes remain separate obligations. Finite corpus and representative-state exploration do not establish completeness. A dash-prefixed repository word after -- stays a literal operand in Git 2.55.0 and is delegated to native Git at runtime together with remote-name resolution, URL syntax and refspec syntax. Dash-prefixed refspec operands (any operand after the repository word other than a lone -) are refused unless a help exit comes first, because a remote group forwards them to child pushes without -- (forwarded-dash-operands).",
       "remaining": "",
       "closure": {
         "git": "2.55.0",
@@ -3011,13 +3011,13 @@
             "disposition": "delegated",
             "basis": "repository-state",
             "summary": "The repository word and the matching of refspecs against local and remote refs are resolved by the transport; refspec syntax is checked under tag-shorthand and delete-plain-names.",
-            "reason": "Refspec matching and remote URL resolution use the refs and remotes that exist at runtime. Dash-prefixed words are refused before they reach Git (forwarded-dash-operands)."
+            "reason": "Refspec matching and remote URL resolution use the refs and remotes that exist at runtime. Dash-prefixed refspec words after the repository word, other than a lone -, are refused before they reach Git (forwarded-dash-operands); a dash-prefixed repository word reaches Git and is resolved by the transport."
           },
           {
             "id": "forwarded-dash-operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "type-git restriction: for a single remote, a dash-prefixed word after -- stays a refspec, but when the repository word expands to several remotes push_multiple runs one child git push per remote with the refspec words and no separator, so the child reads such a word as an option (observed with Git 2.55.0: push --dry-run -- <group> --porcelain prints porcelain output). The group is configuration, so dash-prefixed refspec operands are refused even after -- unless a help exit comes first (forwardedOperands); the repository word is not forwarded, since each child receives a member remote's name.",
+            "summary": "type-git restriction: for a single remote, a dash-prefixed word after -- stays a refspec, but when the repository word expands to several remotes push_multiple runs one child git push per remote with the refspec words and no separator, so the child reads such a word as an option (observed with Git 2.55.0: push --dry-run -- <group> --porcelain prints porcelain output). The group is configuration, so refspec operands (every operand after the repository word) that start with a dash, other than a lone -, are refused even after -- unless a help exit comes first (forwardedOperands with firstForwarded 1). The repository word is not refused, since each child receives a member remote's name instead of it.",
             "evidence": [
               "src/commands/push-forwarded-operands.test.ts",
               "test/types/push-forwarded-operands.ts"
