@@ -1083,15 +1083,20 @@ type ApplyMailinfoOption<
   : InvalidPass;
 /** A forwarded operand starting with a dash becomes a child option, even after `--`. */
 type ForwardedOperandRejected<C extends GitCommandName, S, V extends string> = Spec<C> extends {
-  forwardedOperands: object;
+  forwardedOperands: infer F;
 }
   ? S extends { help: true } | { parserExited: true }
     ? false
-    : V extends `-${infer Rest}`
-      ? Rest extends ''
+    : F extends { firstForwarded: 1 }
+      ? S extends { operands: readonly [] }
         ? false
-        : true
-      : false
+        : ForwardedDashWord<V>
+      : ForwardedDashWord<V>
+  : false;
+type ForwardedDashWord<V extends string> = V extends `-${infer Rest}`
+  ? Rest extends ''
+    ? false
+    : true
   : false;
 type ApplyToken<
   C extends GitCommandName,

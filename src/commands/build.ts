@@ -691,6 +691,7 @@ function buildArguments(
       // help exit that precedes the operand makes the forwarded child parser unreachable.
       if (
         spec.forwardedOperands &&
+        operands.length >= (spec.forwardedOperands.firstForwarded ?? 0) &&
         !(helpExited || (evaluationMode === 'shape' ? guard && guardExited : parserExited)) &&
         state.help !== true &&
         operand.startsWith('-') &&

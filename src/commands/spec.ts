@@ -136,9 +136,10 @@ export type CommandSpec = {
   optionParsing?: 'stop-at-operand' | 'none';
   /**
    * Operands are forwarded to a child parser that reinterprets dash-prefixed words as options,
-   * so they are rejected even after this command's own `--`.
+   * so they are rejected even after this command's own `--`. Operands before `firstForwarded`
+   * (default 0) are consumed by this command and never forwarded.
    */
-  forwardedOperands?: Evidence;
+  forwardedOperands?: Evidence & { firstForwarded?: 1 };
   /** After the empty first parser, repository state selects a child command or success. */
   conditionalCommand?: ConditionalCommand;
   /** A usage exit with an explicitly checked prefix and uninterpreted following words. */

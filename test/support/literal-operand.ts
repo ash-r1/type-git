@@ -4,6 +4,12 @@ import { GitArgumentError } from '../../src/core/types.js';
 export const LITERAL_OPERAND_REFUSAL =
   'Use an explicit ["--"] separator before an operand starting with a dash';
 
+/**
+ * The forwardedOperands refusal (pull, push): a dash operand that a forwarded child parser would
+ * read as an option is refused even where the parent parser exits first, unless help came first.
+ */
+export const FORWARDED_OPERAND_REFUSAL = / \[forwarded operand "-/;
+
 /** True when tokens contain an operand object that Git could read as an option or boundary. */
 export function hasDashOperand(tokens: readonly unknown[]): boolean {
   return tokens.some(
@@ -27,7 +33,7 @@ export function isLiteralOperandRefusal(tokens: readonly unknown[], error: unkno
   return (
     hasDashOperand(tokens) &&
     error instanceof GitArgumentError &&
-    error.message === LITERAL_OPERAND_REFUSAL
+    (error.message === LITERAL_OPERAND_REFUSAL || FORWARDED_OPERAND_REFUSAL.test(error.message))
   );
 }
 

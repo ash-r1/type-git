@@ -874,6 +874,12 @@
         "--git-completion-helper",
         "--git-completion-helper-all"
       ]
+    },
+    "forwardedOperands": {
+      "origin": "type-git",
+      "firstForwarded": 1,
+      "reason": "Push consumes its own -- and, when the repository word names a remote group with several members, runs one child git push per member remote with the refspec words but no separator, where a dash-prefixed refspec word is read as an option (for example --force); such refspec operands are rejected even after --. The repository word itself is not forwarded (each child gets a member remote's name).",
+      "source": "Git 2.55.0 builtin/push.c:cmd_push/push_multiple; remote.c:add_remote_or_group"
     }
   },
   "branch": {

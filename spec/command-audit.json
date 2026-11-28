@@ -2863,9 +2863,9 @@
               "cmd_push: --atomic can only be used when pushing to one remote"
             ],
             "disposition": "delegated",
-            "summary": "--atomic is refused when the repository word names a remote group.",
+            "summary": "--atomic is refused when the repository word expands to more than one remote, for example a remote group with several members; a group or remote that expands to one remote pushes directly and is not refused.",
             "basis": "configuration",
-            "reason": "Whether a word names a group (remotes.<group>) is configuration read at runtime; the corpus records the refusal for a configured group."
+            "reason": "How many remotes a word expands to (remotes.<group>) is configuration read at runtime; the corpus records the refusal for a configured two-member group."
           },
           {
             "id": "multiple-remote-failure",
@@ -3011,7 +3011,17 @@
             "disposition": "delegated",
             "basis": "repository-state",
             "summary": "The repository word and the matching of refspecs against local and remote refs are resolved by the transport; refspec syntax is checked under tag-shorthand and delete-plain-names.",
-            "reason": "Refspec matching and remote URL resolution use the refs and remotes that exist at runtime; dash-prefixed words after -- stay operands and are refused by that lookup."
+            "reason": "Refspec matching and remote URL resolution use the refs and remotes that exist at runtime. Dash-prefixed words are refused before they reach Git (forwarded-dash-operands)."
+          },
+          {
+            "id": "forwarded-dash-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "type-git restriction: for a single remote, a dash-prefixed word after -- stays a refspec, but when the repository word expands to several remotes push_multiple runs one child git push per remote with the refspec words and no separator, so the child reads such a word as an option (observed with Git 2.55.0: push --dry-run -- <group> --porcelain prints porcelain output). The group is configuration, so dash-prefixed refspec operands are refused even after -- unless a help exit comes first (forwardedOperands); the repository word is not forwarded, since each child receives a member remote's name.",
+            "evidence": [
+              "src/commands/push-forwarded-operands.test.ts",
+              "test/types/push-forwarded-operands.ts"
+            ]
           },
           {
             "id": "refspec-remote",
