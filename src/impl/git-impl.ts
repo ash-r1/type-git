@@ -46,6 +46,7 @@ import { GitError } from '../core/types.js';
 import { parseLsRemote } from '../parsers/index.js';
 import { CliRunner, type CliRunnerOptions } from '../runner/cli-runner.js';
 import { BareRepoImpl } from './bare-repo-impl.js';
+import { splitRawOpts } from './raw-opts.js';
 import { WorktreeRepoImpl } from './worktree-repo-impl.js';
 
 // Regex for parsing git version output
@@ -876,11 +877,11 @@ export class GitImpl implements Git {
   }
 
   /** Execute a raw Git command without typed argument validation. */
-  public raw(argv: string[], opts?: RawExecOpts): Promise<RawResult> {
-    const { throwOnNonZero, ...runOpts } = opts ?? {};
-    return throwOnNonZero === true
-      ? this.runner.runOrThrow({ type: 'global' }, argv, runOpts)
-      : this.runner.run({ type: 'global' }, argv, runOpts);
+  public async raw(argv: string[], opts?: RawExecOpts): Promise<RawResult> {
+    const { throwOnNonZero, runOpts } = splitRawOpts(opts);
+    return throwOnNonZero
+      ? await this.runner.runOrThrow({ type: 'global' }, argv, runOpts)
+      : await this.runner.run({ type: 'global' }, argv, runOpts);
   }
 
   // ==========================================================================

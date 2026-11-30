@@ -4,10 +4,10 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createNodeAdapters } from '../adapters/node/index.js';
+import { createNodeAdapters, TypeGit } from '../adapters/node/index.js';
 import type { Git } from '../core/git.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
-import { GitError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { createGit } from './git-impl.js';
 
 const USE_LEGACY_VERSION: boolean = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
@@ -90,5 +90,35 @@ describe('raw() throwOnNonZero', () => {
     ).rejects.toMatchObject({ kind: 'Aborted' });
     const returned = await repo.raw(['status'], { signal: controller.signal });
     expect(returned.aborted).toBe(true);
+  });
+
+  it('throws from TypeGit.raw', async () => {
+    await expect(
+      new TypeGit().raw(['config', '--file', join(tempDir, 'none'), '--get', 'x.y'], {
+        throwOnNonZero: true,
+      }),
+    ).rejects.toMatchObject({ kind: 'NonZeroExit', context: { exitCode: 1 } });
+  });
+
+  it('keeps stdin and env when asked to throw', async () => {
+    const result = await repo.raw(['var', 'GIT_AUTHOR_IDENT'], {
+      throwOnNonZero: true,
+      env: { GIT_AUTHOR_NAME: 'Raw Throw', GIT_AUTHOR_EMAIL: 'raw@example.com' },
+    });
+    expect(result.stdout).toContain('Raw Throw <raw@example.com>');
+    const hashed = await repo.raw(['hash-object', '--stdin'], {
+      throwOnNonZero: true,
+      stdin: 'hello\n',
+    });
+    expect(hashed.stdout.trim()).toBe('ce013625030ba8dba906f756967f9e9ca394464a');
+  });
+
+  it('rejects a non-boolean throwOnNonZero before running Git', async () => {
+    for (const value of ['true', 1, null]) {
+      const opts = { throwOnNonZero: value } as unknown as { throwOnNonZero: boolean };
+      await expect(repo.raw(['status'], opts)).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(bare.raw(['status'], opts)).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(git.raw(['version'], opts)).rejects.toBeInstanceOf(GitArgumentError);
+    }
   });
 });
