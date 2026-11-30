@@ -708,9 +708,13 @@ export class GitImpl implements Git {
     }
 
     // Initial branch (Git 2.28+)
-    // Checked before the version gate: Git < 2.28 sets the branch with symbolic-ref below.
+    // Checked before the version gate (which may run git --version): Git < 2.28 sets the branch
+    // with symbolic-ref below, and Git refuses an empty separate git dir in every version.
     if (opts?.initialBranch !== undefined) {
       checkedOptionValue('init', 'initialBranch', opts.initialBranch);
+    }
+    if (opts?.separateGitDir !== undefined) {
+      checkedOptionValue('init', 'separateGitDir', opts.separateGitDir);
     }
     if (opts?.initialBranch && (await this.supportsInitialBranch())) {
       args.push('--initial-branch', opts.initialBranch);
@@ -723,10 +727,7 @@ export class GitImpl implements Git {
 
     // Separate git dir
     if (opts?.separateGitDir !== undefined) {
-      args.push(
-        '--separate-git-dir',
-        checkedOptionValue('init', 'separateGitDir', opts.separateGitDir),
-      );
+      args.push('--separate-git-dir', opts.separateGitDir);
     }
 
     args.push(checkedOperand('init', 'path', path));

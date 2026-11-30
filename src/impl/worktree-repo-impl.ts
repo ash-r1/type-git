@@ -3585,6 +3585,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     const commitList = control
       ? []
       : checkedOperands('cherryPick', 'commits', Array.isArray(commits) ? commits : [commits]);
+    // Refused before validateMainlineOptions, which may run Git to probe integer widths.
+    if (opts?.strategy !== undefined) {
+      checkedOptionValue('cherryPick', 'strategy', opts.strategy);
+    }
     await this.runner.validateMainlineOptions(this.context, 'cherryPick', opts, {
       signal: opts?.signal,
     });
@@ -3616,7 +3620,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.strategy !== undefined) {
-      args.push('--strategy', checkedOptionValue('cherryPick', 'strategy', opts.strategy));
+      args.push('--strategy', opts.strategy);
     }
 
     // New options
@@ -4046,6 +4050,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     const commitList = control
       ? []
       : checkedOperands('revert', 'commits', Array.isArray(commits) ? commits : [commits]);
+    // Refused before validateMainlineOptions, which may run Git to probe integer widths.
+    if (opts?.strategy !== undefined) {
+      checkedOptionValue('revert', 'strategy', opts.strategy);
+    }
     await this.runner.validateMainlineOptions(this.context, 'revert', opts, {
       signal: opts?.signal,
     });
@@ -4088,7 +4096,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.strategy !== undefined) {
-      args.push('--strategy', checkedOptionValue('revert', 'strategy', opts.strategy));
+      args.push('--strategy', opts.strategy);
     }
 
     if (opts?.strategyOption) {
