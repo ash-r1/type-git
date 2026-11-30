@@ -51,8 +51,16 @@ const ERROR_PATTERN = /error:\s*(.+)/i;
  */
 const LINE_SEPARATOR_PATTERN = /\r|\n/;
 
-/** A rooted POSIX or Windows path (`/x`, `\\x`, `C:\\x`, `C:/x`), not drive-relative `C:x`. */
-const ROOTED_PATH_PATTERN = /^(?:[\\/]|[A-Za-z]:[\\/])/;
+/** A rooted Windows path (`\\x`, `/x`, `C:\\x`, `C:/x`, UNC), not drive-relative `C:x`. */
+const WINDOWS_ROOTED_PATH_PATTERN = /^(?:[\\/]|[A-Za-z]:[\\/])/;
+
+/**
+ * Whether `path` is rooted on `platform`, so that resolving it against any working directory
+ * gives the same place. On POSIX only `/` roots a path; `\\x` and `C:/x` are relative names.
+ */
+export function isRootedPath(path: string, platform: string = process.platform): boolean {
+  return platform === 'win32' ? WINDOWS_ROOTED_PATH_PATTERN.test(path) : path.startsWith('/');
+}
 
 /**
  * Working directory for one spawn. Git gets its repository through `-C` / `--git-dir`, which it
@@ -70,7 +78,7 @@ function spawnCwd(context: ExecutionContext, companion: boolean): string | undef
   if (directory === undefined) {
     return undefined;
   }
-  return companion || ROOTED_PATH_PATTERN.test(directory) ? directory : undefined;
+  return companion || isRootedPath(directory) ? directory : undefined;
 }
 
 /**

@@ -54,14 +54,17 @@ When a credential helper is configured, Git argv starts with
 
 `undefined` means "do not set one"; the child then inherits the host process's current
 directory. The runner passes repository paths unchanged, as the table shows. Git commands get the
-path in `-C` / `--git-dir` and, when the path is absolute (`/x`, `C:\x`, `C:/x`, or a UNC path),
-also as `cwd`. A relative path is not sent as `cwd`, because Git resolves `-C` / `--git-dir`
+path in `-C` / `--git-dir` and, when the path is absolute on the host platform, also as `cwd`
+(on POSIX a path starting with `/`; on Windows also `\x`, `C:\x`, `C:/x`, and UNC paths, but not
+drive-relative `C:x`). A relative path is not sent as `cwd`, because Git resolves `-C` / `--git-dir`
 against the working directory and would otherwise look in `<path>/<path>`; Git then resolves it
 against the host process's current directory, as the Git CLI would. Companion programs get the
 path only as `cwd`, whether absolute or not. Relative path arguments of a repository command
-(for example `repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`) therefore resolve inside the
-repository directory when it was opened by an absolute path, and against the host process's
-current directory when it was opened by a relative path. `clone` and `init` are repository-agnostic: the
+(for example `repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`) resolve inside the worktree for
+a worktree repository, whether it was opened by an absolute or a relative path, because `-C`
+changes Git's directory. For a bare repository they resolve inside the repository directory
+when it was opened by an absolute path, and against the host process's current directory when
+it was opened by a relative path, because `--git-dir` does not change Git's directory. `clone` and `init` are repository-agnostic: the
 destination is a positional argument. Use absolute repository paths so that the selected
 repository does not depend on the inherited directory and the adapter always receives `cwd` for
 repository calls. `clone`, `init`, repository-agnostic calls, and calls on a repository opened by
@@ -88,9 +91,11 @@ directory, as the Git CLI would. Open a repository and use `repo.raw()` to avoid
   not allow the repository), while step 2 only says `not a git repository`, so the message also
   ends with step 1's first `fatal:` line when there is one.
 
-  If `<path>` does not exist, step 1 fails to start (the built-in Node adapter reports
-  `spawn git ENOENT` because the working directory is missing) and `open` throws a
-  `GitError` with kind `SpawnFailed`; step 2 does not run.
+  If an absolute `<path>` does not exist, step 1 fails to start (the built-in Node adapter
+  reports `spawn git ENOENT` because the working directory is missing) and `open` throws a
+  `GitError` with kind `SpawnFailed`; step 2 does not run. A relative `<path>` that does not
+  exist runs without `cwd`, so both steps run and fail, and `open` throws the `NonZeroExit`
+  error above with `firstProbe` (step 1 says `cannot change to '<path>'`).
 - Typed `strict(...).command()` calls may start **internal probes** before the real command when the
   result depends on how the installed Git parses an argument (for example `git <command> -h`,
   `git --exec-path`, or a probe inside a throwaway bare repository created with

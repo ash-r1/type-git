@@ -13,7 +13,7 @@ import type {
 } from '../core/types.js';
 import { GitError } from '../core/types.js';
 import { StrictCommandRunner } from '../strict/command-runner.js';
-import { CliRunner } from './cli-runner.js';
+import { CliRunner, isRootedPath } from './cli-runner.js';
 
 // Mock adapters
 function createMockAdapters(spawnResult?: Partial<SpawnResult>): RuntimeAdapters {
@@ -98,13 +98,28 @@ describe('CliRunner', () => {
     });
 
     it.each([
-      ['C:\\repo', 'C:\\repo'],
-      ['C:/repo', 'C:/repo'],
-      ['\\\\server\\share\\repo', '\\\\server\\share\\repo'],
-      ['\\repo', '\\repo'],
+      ['win32', 'C:\\repo', true],
+      ['win32', 'C:/repo', true],
+      ['win32', '\\\\server\\share\\repo', true],
+      ['win32', '\\repo', true],
+      ['win32', '/repo', true],
+      ['win32', 'C:repo', false],
+      ['win32', 'repo', false],
+      ['win32', './repo', false],
+      ['linux', '/repo', true],
+      ['linux', '\\repo', false],
+      ['linux', 'C:/repo', false],
+      ['linux', 'C:\\repo', false],
+      ['darwin', 'repo', false],
+      ['darwin', '', false],
+    ])('treats %s path %j as rooted: %s', (platform, path, rooted) => {
+      expect(isRootedPath(path, platform)).toBe(rooted);
+    });
+
+    it.each([
+      ['/repo', '/repo'],
       ['repo', undefined],
       ['./repo', undefined],
-      ['C:repo', undefined],
     ])('runs Git in %s only when that path is rooted', async (path, cwd) => {
       const adapters = createMockAdapters();
       const runner = new CliRunner(adapters);
