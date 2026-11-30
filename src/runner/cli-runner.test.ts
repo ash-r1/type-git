@@ -50,6 +50,9 @@ function createMockAdapters(spawnResult?: Partial<SpawnResult>): RuntimeAdapters
 // Windows commonly stores it as `Path` (case-insensitive), other platforms use `PATH`.
 const PATH_KEY = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
 
+// A quoted, drive-rooted, or (anchored on a POSIX test host) slash-rooted PATH entry.
+const ROOTED_WINDOWS_ENTRY = /^(?:"|[A-Za-z]:\\|\/)/;
+
 describe('CliRunner', () => {
   describe('run', () => {
     it('should execute command with global context', async () => {
@@ -384,6 +387,34 @@ describe('CliRunner', () => {
       ]);
       // Without a repository cwd the search already starts in the caller's directory.
       expect(pathOf(1)).toBe(path);
+    });
+
+    it('anchors every case variant of the Windows PATH key', async () => {
+      const adapters = createMockAdapters();
+      const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+      Object.defineProperty(process, 'platform', { value: 'win32' });
+      try {
+        // The inherited value and the configured env can leave both `PATH` and `Path`.
+        const runner = new CliRunner(adapters, {
+          inheritEnv: { add: ['PATH'] },
+          env: { Path: '"C:\\Program Files\\Git\\cmd";local;C:\\bin' },
+        });
+        await runner.run({ type: 'bare', gitDir: 'C:\\repo.git' }, ['log']);
+      } finally {
+        if (platform) {
+          Object.defineProperty(process, 'platform', platform);
+        }
+      }
+
+      const env = vi.mocked(adapters.exec.spawn).mock.calls[0][0].env ?? {};
+      const variants = Object.keys(env).filter((key) => key.toLowerCase() === 'path');
+      expect(variants.length).toBe(2);
+      for (const key of variants) {
+        for (const entry of env[key]?.split(';') ?? []) {
+          expect(entry === '' || ROOTED_WINDOWS_ENTRY.test(entry), `${key}: ${entry}`).toBe(true);
+        }
+      }
+      expect(Object.values(env).join(';')).toContain(`${process.cwd()}\\local`);
     });
 
     it('should merge options with withOptions()', async () => {

@@ -112,21 +112,28 @@ function pathKeyOf(env: Record<string, string>): string {
 }
 
 /**
- * Anchor every relative or empty `PATH` entry to the caller's directory. Once the spawn gets a
- * repository `cwd`, the program search would otherwise look for `git` inside the repository.
+ * Anchor every relative or empty `PATH` entry (in every case variant of the key on Windows) to
+ * the caller's directory. Once the spawn gets a repository `cwd`, the program search would
+ * otherwise look for `git` inside the repository.
  * Rooted entries (quoted ones too on Windows) are left unchanged.
  */
 function anchorSearchPath(env: Record<string, string>): void {
-  const key = pathKeyOf(env);
-  const value = env[key];
-  if (value === undefined) {
-    return;
-  }
   const windows = process.platform === 'win32';
-  env[key] = value
-    .split(windows ? ';' : ':')
-    .map((entry) => (windows && WINDOWS_QUOTED_PATTERN.test(entry) ? entry : anchorToCaller(entry)))
-    .join(windows ? ';' : ':');
+  const delimiter = windows ? ';' : ':';
+  // Windows can hold case variants (`Path` and `PATH`); the child may read any of them.
+  const keys = windows ? Object.keys(env).filter((key) => key.toLowerCase() === 'path') : ['PATH'];
+  for (const key of keys) {
+    const value = env[key];
+    if (value === undefined) {
+      continue;
+    }
+    env[key] = value
+      .split(delimiter)
+      .map((entry) =>
+        windows && WINDOWS_QUOTED_PATTERN.test(entry) ? entry : anchorToCaller(entry),
+      )
+      .join(delimiter);
+  }
 }
 
 /**
