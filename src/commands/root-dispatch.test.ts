@@ -113,7 +113,7 @@ describe('required native root dispatch', () => {
     ['refs', 'verify'],
     ['repo', 'info'],
   ] as const) {
-    it.skipIf(!(nativeSubcommandParser && nativeCommands.has(command)))(
+    it.skipIf(!nativeSubcommandParser || !nativeCommands.has(command))(
       `rejects a separator before the ${command} operation`,
       () => {
         compare(command, [['--'], { operand: operation }], ['--', operation], false);
