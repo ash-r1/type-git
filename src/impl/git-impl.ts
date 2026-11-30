@@ -1,5 +1,5 @@
 import { cloneConfigArgs } from '../core/clone-config.js';
-import { checkedOperand } from '../core/operands.js';
+import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import {
   parseScopedConfigList,
@@ -689,7 +689,8 @@ export class GitImpl implements Git {
     }
 
     // Template
-    if (opts?.template) {
+    // An empty template is forwarded: Git then copies no templates, unlike the default.
+    if (opts?.template !== undefined) {
       args.push('--template', opts.template);
     }
 
@@ -707,6 +708,10 @@ export class GitImpl implements Git {
     }
 
     // Initial branch (Git 2.28+)
+    // Checked before the version gate: Git < 2.28 sets the branch with symbolic-ref below.
+    if (opts?.initialBranch !== undefined) {
+      checkedOptionValue('init', 'initialBranch', opts.initialBranch);
+    }
     if (opts?.initialBranch && (await this.supportsInitialBranch())) {
       args.push('--initial-branch', opts.initialBranch);
     }
@@ -717,8 +722,11 @@ export class GitImpl implements Git {
     }
 
     // Separate git dir
-    if (opts?.separateGitDir) {
-      args.push('--separate-git-dir', opts.separateGitDir);
+    if (opts?.separateGitDir !== undefined) {
+      args.push(
+        '--separate-git-dir',
+        checkedOptionValue('init', 'separateGitDir', opts.separateGitDir),
+      );
     }
 
     args.push(checkedOperand('init', 'path', path));
@@ -787,8 +795,8 @@ export class GitImpl implements Git {
 
     // New options
 
-    if (opts?.sort) {
-      args.push('--sort', opts.sort);
+    if (opts?.sort !== undefined) {
+      args.push('--sort', checkedOptionValue('lsRemote', 'sort', opts.sort));
     }
 
     args.push(checkedOperand('lsRemote', 'url', url));

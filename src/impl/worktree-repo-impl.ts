@@ -417,8 +417,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     // Output options
 
-    if (opts?.sort) {
-      args.push('--sort', opts.sort);
+    if (opts?.sort !== undefined) {
+      args.push('--sort', checkedOptionValue('lsRemote', 'sort', opts.sort));
     }
 
     // Add remote name
@@ -665,20 +665,20 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     // Date filters (since/after and until/before are aliases)
-    if (opts?.since) {
+    if (opts?.since !== undefined) {
       const since = opts.since instanceof Date ? opts.since.toISOString() : opts.since;
       args.push(`--since=${since}`);
     }
-    if (opts?.after) {
+    if (opts?.after !== undefined) {
       const after = opts.after instanceof Date ? opts.after.toISOString() : opts.after;
       args.push(`--after=${after}`);
     }
 
-    if (opts?.until) {
+    if (opts?.until !== undefined) {
       const until = opts.until instanceof Date ? opts.until.toISOString() : opts.until;
       args.push(`--until=${until}`);
     }
-    if (opts?.before) {
+    if (opts?.before !== undefined) {
       const before = opts.before instanceof Date ? opts.before.toISOString() : opts.before;
       args.push(`--before=${before}`);
     }
@@ -1288,8 +1288,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--exclude', patterns.join(','));
     }
 
-    if (opts?.ref) {
-      args.push(checkedOperand('lfs.lsFiles', 'ref', opts.ref));
+    if (opts?.ref !== undefined) {
+      args.push(checkedRevision('lfs.lsFiles', 'ref', opts.ref));
     }
 
     const result = await this.runner.runOrThrow(this.context, args, {
@@ -1793,8 +1793,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     args.push(checkedOperand('worktree.add', 'path', path));
 
     // Add commit-ish after path (e.g., branch name, tag, or commit hash)
-    if (opts?.commitish) {
-      args.push(checkedOperand('worktree.add', 'commitish', opts.commitish));
+    if (opts?.commitish !== undefined) {
+      args.push(checkedRevision('worktree.add', 'commitish', opts.commitish));
     }
 
     await this.runner.runOrThrow(this.context, args, {
@@ -1832,8 +1832,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     // New options
-    if (opts?.expire) {
-      args.push(`--expire=${opts.expire}`);
+    if (opts?.expire !== undefined) {
+      args.push(`--expire=${checkedOptionValue('worktree.prune', 'expire', opts.expire)}`);
     }
 
     const result = await this.runner.runOrThrow(this.context, args, {
@@ -1974,8 +1974,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push(`--chmod=${opts.chmod}`);
     }
 
-    if (opts?.pathspecFromFile) {
-      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts?.pathspecFromFile !== undefined) {
+      args.push(
+        `--pathspec-from-file=${checkedOptionValue('add', 'pathspecFromFile', opts.pathspecFromFile)}`,
+      );
     }
 
     const pathList = Array.isArray(paths) ? paths : [paths];
@@ -2011,32 +2013,34 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--quiet');
     }
 
-    if (opts?.contains) {
-      args.push(`--contains=${opts.contains}`);
+    if (opts?.contains !== undefined) {
+      args.push(`--contains=${checkedOptionValue('branch.list', 'contains', opts.contains)}`);
     }
 
-    if (opts?.noContains) {
-      args.push(`--no-contains=${opts.noContains}`);
+    if (opts?.noContains !== undefined) {
+      args.push(
+        `--no-contains=${checkedOptionValue('branch.list', 'noContains', opts.noContains)}`,
+      );
     }
 
     if (opts?.abbrev !== undefined) {
       args.push(`--abbrev=${opts.abbrev}`);
     }
 
-    if (opts?.merged) {
-      args.push(`--merged=${opts.merged}`);
+    if (opts?.merged !== undefined) {
+      args.push(`--merged=${checkedOptionValue('branch.list', 'merged', opts.merged)}`);
     }
 
-    if (opts?.noMerged) {
-      args.push(`--no-merged=${opts.noMerged}`);
+    if (opts?.noMerged !== undefined) {
+      args.push(`--no-merged=${checkedOptionValue('branch.list', 'noMerged', opts.noMerged)}`);
     }
 
     if (opts?.sort !== undefined) {
       args.push(`--sort=${checkedRefSortKey('branch.list', opts.sort)}`);
     }
 
-    if (opts?.pointsAt) {
-      args.push(`--points-at=${opts.pointsAt}`);
+    if (opts?.pointsAt !== undefined) {
+      args.push(`--points-at=${checkedOptionValue('branch.list', 'pointsAt', opts.pointsAt)}`);
     }
 
     if (opts?.ignoreCase) {
@@ -2223,8 +2227,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         args.push('--theirs');
       }
 
-      if (pathOpts?.pathspecFromFile) {
-        args.push(`--pathspec-from-file=${pathOpts.pathspecFromFile}`);
+      if (pathOpts?.pathspecFromFile !== undefined) {
+        args.push(
+          `--pathspec-from-file=${checkedOptionValue('checkout', 'pathspecFromFile', pathOpts.pathspecFromFile)}`,
+        );
       }
 
       // Add source tree-ish if specified
@@ -2334,13 +2340,14 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('-a');
     }
 
-    if (opts?.author) {
+    // An empty author is forwarded: Git matches it against existing authors.
+    if (opts?.author !== undefined) {
       args.push('--author', opts.author);
     }
 
-    if (opts?.date) {
+    if (opts?.date !== undefined) {
       const date = opts.date instanceof Date ? opts.date.toISOString() : opts.date;
-      args.push('--date', date);
+      args.push('--date', checkedOptionValue('commit', 'date', date));
     }
 
     if (opts?.noVerify) {
@@ -2414,8 +2421,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push(`--untracked-files=${opts.untrackedFiles}`);
     }
 
-    if (opts?.pathspecFromFile) {
-      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts?.pathspecFromFile !== undefined) {
+      args.push(
+        `--pathspec-from-file=${checkedOptionValue('commit', 'pathspecFromFile', opts.pathspecFromFile)}`,
+      );
     }
 
     if (opts?.allowEmptyMessage) {
@@ -2591,8 +2600,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push(`-l${opts.renameLimit}`);
     }
 
-    if (opts?.pickaxe) {
-      args.push(`-S${opts.pickaxe}`);
+    // An empty pickaxe is forwarded as its own word (`-S ''`; a bare `-S` would take the next
+    // word). Git's own handling varies by version (2.43 aborts in diffcore-pickaxe, newer Git
+    // refuses it), and omitting it would run a diff without pickaxe, so the executing Git decides.
+    if (opts?.pickaxe !== undefined) {
+      args.push(...(opts.pickaxe === '' ? ['-S', ''] : [`-S${opts.pickaxe}`]));
     }
 
     if (opts?.pickaxeAll) {
@@ -2681,7 +2693,9 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     const args = ['merge'];
 
     // Existing options
-    if (opts?.message) {
+    // An empty message is forwarded: Git refuses `-m ''` for a merge commit instead of using the
+    // default message.
+    if (opts?.message !== undefined) {
       args.push('-m', opts.message);
     }
 
@@ -2699,8 +2713,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--no-commit');
     }
 
-    if (opts?.strategy) {
-      args.push('-s', opts.strategy);
+    if (opts?.strategy !== undefined) {
+      args.push('-s', checkedOptionValue('merge', 'strategy', opts.strategy));
     }
 
     if (opts?.strategyOption) {
@@ -2779,7 +2793,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--signoff');
     }
 
-    if (opts?.intoName) {
+    if (opts?.intoName !== undefined) {
       args.push(`--into-name=${opts.intoName}`);
     }
 
@@ -2926,8 +2940,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--autostash');
     }
 
-    if (opts?.strategy) {
-      args.push(`--strategy=${opts.strategy}`);
+    if (opts?.strategy !== undefined) {
+      args.push(`--strategy=${checkedOptionValue('pull', 'strategy', opts.strategy)}`);
     }
 
     if (opts?.strategyOption) {
@@ -3018,12 +3032,15 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--set-upstream');
     }
 
-    // Remote and branch (must be last)
-    if (opts?.remote) {
-      args.push(checkedOperand('pull', 'remote', opts.remote));
+    // Remote and branch (must be last). Git refuses an empty remote, but takes an empty branch as
+    // the remote's HEAD (`git pull origin ''`), which differs from the configured upstream.
+    if (opts?.remote !== undefined) {
+      args.push(
+        checkedOperand('pull', 'remote', checkedOptionValue('pull', 'remote', opts.remote)),
+      );
     }
 
-    if (opts?.branch) {
+    if (opts?.branch !== undefined) {
       args.push(checkedOperand('pull', 'branch', opts.branch));
     }
 
@@ -3070,8 +3087,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--intent-to-add');
     }
 
-    if (opts?.pathspecFromFile) {
-      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts?.pathspecFromFile !== undefined) {
+      args.push(
+        `--pathspec-from-file=${checkedOptionValue('reset', 'pathspecFromFile', opts.pathspecFromFile)}`,
+      );
     }
 
     if (target !== undefined) {
@@ -3129,8 +3148,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--sparse');
     }
 
-    if (opts?.pathspecFromFile) {
-      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts?.pathspecFromFile !== undefined) {
+      args.push(
+        `--pathspec-from-file=${checkedOptionValue('rm', 'pathspecFromFile', opts.pathspecFromFile)}`,
+      );
     }
 
     const pathList = Array.isArray(paths) ? paths : [paths];
@@ -3203,8 +3224,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--all');
     }
 
-    if (opts?.pathspecFromFile) {
-      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts?.pathspecFromFile !== undefined) {
+      args.push(
+        `--pathspec-from-file=${checkedOptionValue('stashPush', 'pathspecFromFile', opts.pathspecFromFile)}`,
+      );
     }
 
     if (opts?.paths && opts.paths.length > 0) {
@@ -3366,8 +3389,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     const args = ['tag', '--list'];
 
     // Existing options
-    if (opts?.sort) {
-      args.push(`--sort=${opts.sort}`);
+    if (opts?.sort !== undefined) {
+      args.push(`--sort=${checkedOptionValue('tag.list', 'sort', opts.sort)}`);
     }
 
     // New options
@@ -3375,31 +3398,32 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push(`-n${opts.lines}`);
     }
 
-    if (opts?.contains) {
-      args.push(`--contains=${opts.contains}`);
+    if (opts?.contains !== undefined) {
+      args.push(`--contains=${checkedOptionValue('tag.list', 'contains', opts.contains)}`);
     }
 
-    if (opts?.noContains) {
-      args.push(`--no-contains=${opts.noContains}`);
+    if (opts?.noContains !== undefined) {
+      args.push(`--no-contains=${checkedOptionValue('tag.list', 'noContains', opts.noContains)}`);
     }
 
-    if (opts?.merged) {
-      args.push(`--merged=${opts.merged}`);
+    if (opts?.merged !== undefined) {
+      args.push(`--merged=${checkedOptionValue('tag.list', 'merged', opts.merged)}`);
     }
 
-    if (opts?.noMerged) {
-      args.push(`--no-merged=${opts.noMerged}`);
+    if (opts?.noMerged !== undefined) {
+      args.push(`--no-merged=${checkedOptionValue('tag.list', 'noMerged', opts.noMerged)}`);
     }
 
-    if (opts?.pointsAt) {
-      args.push(`--points-at=${opts.pointsAt}`);
+    if (opts?.pointsAt !== undefined) {
+      args.push(`--points-at=${checkedOptionValue('tag.list', 'pointsAt', opts.pointsAt)}`);
     }
 
     if (opts?.ignoreCase) {
       args.push('--ignore-case');
     }
 
-    if (opts?.pattern) {
+    // An empty pattern is forwarded: `git tag -l ''` lists no tags.
+    if (opts?.pattern !== undefined) {
       args.push(checkedOperand('tag.list', 'pattern', opts.pattern));
     }
 
@@ -3451,7 +3475,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push(`--cleanup=${opts.cleanup}`);
     }
 
-    if (opts?.localUser) {
+    // An empty localUser is forwarded: `-u ''` still asks Git to sign the tag.
+    if (opts?.localUser !== undefined) {
       args.push(`--local-user=${opts.localUser}`);
     }
 
@@ -3461,8 +3486,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     args.push(checkedOperand('tag.create', 'name', name));
 
-    if (opts?.commit) {
-      args.push(checkedOperand('tag.create', 'commit', opts.commit));
+    if (opts?.commit !== undefined) {
+      args.push(checkedRevision('tag.create', 'commit', opts.commit));
     }
 
     await this.runner.runOrThrow(this.context, args, {
@@ -3602,8 +3627,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('-m', opts.mainline.toString());
     }
 
-    if (opts?.strategy) {
-      args.push('--strategy', opts.strategy);
+    if (opts?.strategy !== undefined) {
+      args.push('--strategy', checkedOptionValue('cherryPick', 'strategy', opts.strategy));
     }
 
     // New options
@@ -3887,8 +3912,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--no-fork-point');
     }
 
-    if (opts?.strategy) {
-      args.push('--strategy', opts.strategy);
+    if (opts?.strategy !== undefined) {
+      args.push('--strategy', checkedOptionValue('rebase', 'strategy', opts.strategy));
     }
 
     if (opts?.strategyOption) {
@@ -4010,8 +4035,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--ignore-skip-worktree-bits');
     }
 
-    if (opts?.pathspecFromFile) {
-      args.push('--pathspec-from-file', opts.pathspecFromFile);
+    if (opts?.pathspecFromFile !== undefined) {
+      args.push(
+        '--pathspec-from-file',
+        checkedOptionValue('restore', 'pathspecFromFile', opts.pathspecFromFile),
+      );
     }
 
     const pathList = Array.isArray(paths) ? paths : [paths];
@@ -4074,8 +4102,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--no-rerere-autoupdate');
     }
 
-    if (opts?.strategy) {
-      args.push('--strategy', opts.strategy);
+    if (opts?.strategy !== undefined) {
+      args.push('--strategy', checkedOptionValue('revert', 'strategy', opts.strategy));
     }
 
     if (opts?.strategyOption) {
@@ -4126,7 +4154,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--name-status');
     }
 
-    if (opts?.format) {
+    if (opts?.format !== undefined) {
       args.push(`--format=${opts.format}`);
     }
 
@@ -4143,11 +4171,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--use-mailmap');
     }
 
-    if (opts?.decorateRefs) {
+    if (opts?.decorateRefs !== undefined) {
       args.push('--decorate-refs', opts.decorateRefs);
     }
 
-    if (opts?.decorateRefsExclude) {
+    if (opts?.decorateRefsExclude !== undefined) {
       args.push('--decorate-refs-exclude', opts.decorateRefsExclude);
     }
 
@@ -4548,7 +4576,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--recommend-shallow');
     }
 
-    if (opts?.reference) {
+    // An empty reference is forwarded: `git submodule update --reference=` is accepted.
+    if (opts?.reference !== undefined) {
       args.push(`--reference=${opts.reference}`);
     }
 
@@ -4556,8 +4585,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--single-branch');
     }
 
-    if (opts?.filter) {
-      args.push(`--filter=${opts.filter}`);
+    if (opts?.filter !== undefined) {
+      args.push(`--filter=${checkedOptionValue('submodule.update', 'filter', opts.filter)}`);
     }
 
     await this.runner.runOrThrow(this.context, args, {
@@ -4572,20 +4601,20 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   ): Promise<void> {
     const args = ['submodule', 'add'];
 
-    if (opts?.branch) {
-      args.push('-b', opts.branch);
+    if (opts?.branch !== undefined) {
+      args.push('-b', checkedOptionValue('submodule.add', 'branch', opts.branch));
     }
 
     if (opts?.force) {
       args.push('--force');
     }
 
-    if (opts?.name) {
-      args.push('--name', opts.name);
+    if (opts?.name !== undefined) {
+      args.push('--name', checkedOptionValue('submodule.add', 'name', opts.name));
     }
 
-    if (opts?.reference) {
-      args.push('--reference', opts.reference);
+    if (opts?.reference !== undefined) {
+      args.push('--reference', checkedOptionValue('submodule.add', 'reference', opts.reference));
     }
 
     if (opts?.depth !== undefined) {
@@ -4791,7 +4820,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     validateOptions('remoteAdd', opts);
     const args = ['remote', 'add'];
 
-    if (opts?.track) {
+    if (opts?.track !== undefined) {
       args.push('-t', opts.track);
     }
 

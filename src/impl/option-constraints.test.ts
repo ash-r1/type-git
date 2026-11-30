@@ -712,18 +712,16 @@ describe('option constraints against independent Git executions', () => {
     }
   });
 
-  it('treats an empty pathspec file option as omitted, as the convenience APIs emit it', async () => {
-    const run = vi.spyOn(
-      (repo as unknown as { runner: { runOrThrow: (...args: unknown[]) => unknown } }).runner,
-      'runOrThrow',
-    );
-    await expect(
-      repo.restore(['file'], { pathspecFromFile: '' } as never),
-    ).resolves.toBeUndefined();
-    expect(run.mock.calls.at(-1)?.[1]).toEqual(['restore', '--', 'file']);
-    await expect(repo.add(['file'], { pathspecFromFile: '' } as never)).resolves.toBeUndefined();
-    expect(run.mock.calls.at(-1)?.[1]).toEqual(['add', '--', 'file']);
-    run.mockRestore();
+  it('refuses an empty pathspec file option, which Git cannot open', async () => {
+    for (const [command, call] of [
+      ['restore', () => repo.restore(['file'], { pathspecFromFile: '' } as never)],
+      ['add', () => repo.add(['file'], { pathspecFromFile: '' } as never)],
+    ] as const) {
+      const result = raw(['-C', repo.workdir, command, '--pathspec-from-file=', '--', 'file']);
+      // 128 where the option exists; Git 2.25 restore does not know it at all (129).
+      expect(result.status, `${command}: ${result.stderr}`).not.toBe(0);
+      await expect(call(), command).rejects.toBeInstanceOf(GitArgumentError);
+    }
     // A non-empty pathspec file still replaces command-line paths.
     await expect(
       repo.restore(['file'], { pathspecFromFile: 'paths' } as never),

@@ -2040,10 +2040,10 @@
       ]
     },
     "total": "25423436991047258520000",
-    "accepted": "658851622702876800000",
+    "accepted": "461196135892013760000",
     "nodes": 346,
     "isolatedRuleWitnesses": {
-      "pull.branch-remote": "{\"branch\":\"value\"}",
+      "pull.branch-remote": "{\"branch\":\"\"}",
       "pull.all-remote": "{\"all\":true,\"remote\":\"value\"}",
       "pull.tag-shorthand": "{\"branch\":\"tag\",\"remote\":\"value\"}",
       "pull.cleanup": "{\"cleanup\":\"value\"}",

@@ -9,6 +9,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -143,6 +144,103 @@ describe('convenience APIs keep empty revisions and option values', () => {
       (r) => r.commit({ file: '', allowEmpty: true }),
       ['commit', '--allow-empty', '--file', ''],
     ],
+    [
+      'commit date',
+      (r) => r.commit({ message: 'm', allowEmpty: true, date: '' }),
+      ['commit', '-m', 'm', '--allow-empty', '--date', ''],
+    ],
+    ['tag commit', (r) => r.tag.create('t-empty', { commit: '' }), ['tag', 't-empty', '']],
+    [
+      'worktree commitish',
+      (r) => r.worktree.add('../wt-empty', { commitish: '' }),
+      ['worktree', 'add', '../wt-empty', ''],
+    ],
+    [
+      'worktree prune expire',
+      (r) => r.worktree.prune({ expire: '' }),
+      ['worktree', 'prune', '--expire='],
+    ],
+    ['pull remote', (r) => r.pull({ remote: '' }), ['pull', '']],
+    ['lfs ls-files ref', (r) => r.lfs.lsFiles({ ref: '' }), ['lfs', 'ls-files', '']],
+    [
+      'submodule branch',
+      (r) => r.submodule.add('../sub', 'sub', { branch: '' }),
+      ['submodule', 'add', '-b', '', '../sub', 'sub'],
+    ],
+    [
+      'submodule name',
+      (r) => r.submodule.add('../sub', 'sub', { name: '' }),
+      ['submodule', 'add', '--name', '', '../sub', 'sub'],
+    ],
+    [
+      'submodule reference',
+      (r) => r.submodule.add('../sub', 'sub', { reference: '' }),
+      ['submodule', 'add', '--reference', '', '../sub', 'sub'],
+    ],
+    ['merge strategy', (r) => r.merge('HEAD', { strategy: '' }), ['merge', '-s', '', 'HEAD']],
+    ['pull strategy', (r) => r.pull({ strategy: '' }), ['pull', '--strategy=']],
+    [
+      'rebase strategy',
+      (r) => r.rebase({ strategy: '', upstream: 'HEAD' }),
+      ['rebase', '--strategy', '', 'HEAD'],
+    ],
+    [
+      'cherry-pick strategy',
+      (r) => r.cherryPick('HEAD', { strategy: '' }),
+      ['cherry-pick', '--strategy', '', 'HEAD'],
+    ],
+    [
+      'revert strategy',
+      (r) => r.revert('HEAD', { strategy: '' }),
+      ['revert', '--strategy', '', 'HEAD'],
+    ],
+    [
+      'submodule update filter',
+      (r) => r.submodule.update({ init: true, filter: '' }),
+      ['submodule', 'update', '--init', '--filter='],
+    ],
+    ['ls-remote sort', (r) => r.lsRemote('.', { sort: '' }), ['ls-remote', '--sort', '', '.']],
+    ['tag sort', (r) => r.tag.list({ sort: '' }), ['tag', '-l', '--sort=']],
+    ...(['contains', 'noContains', 'merged', 'noMerged', 'pointsAt'] as const).flatMap(
+      (key): [string, (r: WorktreeRepo) => Promise<unknown>, readonly string[]][] => {
+        const flag = `--${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}=`;
+        return [
+          [`branch ${key}`, (r) => r.branch.list({ [key]: '' }), ['branch', flag]],
+          [`tag ${key}`, (r) => r.tag.list({ [key]: '' }), ['tag', '-l', flag]],
+        ];
+      },
+    ),
+    // Git cannot open an empty pathspec file.
+    [
+      'add pathspecFromFile',
+      (r) => r.add([], { pathspecFromFile: '' }),
+      ['add', '--pathspec-from-file='],
+    ],
+    [
+      'reset pathspecFromFile',
+      (r) => r.reset(undefined, { pathspecFromFile: '' }),
+      ['reset', '--pathspec-from-file='],
+    ],
+    [
+      'restore pathspecFromFile',
+      (r) => r.restore([], { pathspecFromFile: '', worktree: true }),
+      ['restore', '--worktree', '--pathspec-from-file='],
+    ],
+    [
+      'rm pathspecFromFile',
+      (r) => r.rm([], { pathspecFromFile: '' }),
+      ['rm', '--pathspec-from-file='],
+    ],
+    [
+      'stash pathspecFromFile',
+      (r) => r.stash.push({ pathspecFromFile: '' }),
+      ['stash', 'push', '--pathspec-from-file='],
+    ],
+    [
+      'commit pathspecFromFile',
+      (r) => r.commit({ message: 'm', pathspecFromFile: '' }),
+      ['commit', '-m', 'm', '--pathspec-from-file='],
+    ],
   ];
 
   for (const [label, call, faithful] of cases) {
@@ -167,6 +265,84 @@ describe('convenience APIs keep empty revisions and option values', () => {
     expect(commits.map((c) => c.subject)).toEqual(['one']);
     const diff = await repo.diff('HEAD~1', { paths: ['tracked'] });
     expect('raw' in diff && diff.raw).toContain('+worktree');
+  });
+
+  it('forwards empty values that Git accepts with a meaning of their own', async () => {
+    native(['tag', 'v-empty']);
+    try {
+      // `git tag -l ''` lists no tags, unlike `git tag -l`.
+      expect(native(['tag', '-l', '']).stdout).toBe('');
+      expect(await repo.tag.list({ pattern: '' })).toEqual([]);
+      // `git log --since=` means "since now": a commit dated in the past is not listed.
+      const old = spawnSync(
+        'git',
+        ['-C', repo.workdir, 'commit-tree', 'HEAD^{tree}', '-m', 'old'],
+        {
+          env: { ...env, GIT_COMMITTER_DATE: '2000-01-01T00:00:00Z' },
+          encoding: 'utf8',
+        },
+      ).stdout.trim();
+      expect(native(['log', '--since=', '--format=%H', old]).stdout).toBe('');
+      expect((await repo.log({ ref: old })).map((c) => c.hash)).toEqual([old]);
+      expect(await repo.log({ ref: old, since: '' })).toEqual([]);
+      // `git show --format=` prints no commit header.
+      const shown = await repo.show('HEAD', { format: '' });
+      expect(shown).toBe(native(['show', '--format=', 'HEAD']).stdout);
+      expect(shown).not.toContain('Author:');
+      // `git pull self ''` merges the remote's HEAD, while `git pull self` needs a configured
+      // branch for a remote that is not the upstream.
+      native(['remote', 'add', 'self', '.']);
+      expect(native(['pull', 'self']).status).not.toBe(0);
+      await expect(repo.pull({ remote: 'self', branch: '' })).resolves.toBeUndefined();
+      // `git remote add -t ''` writes the refspec for an empty branch name, which later Git
+      // commands then refuse as invalid.
+      await repo.remote.add('empty-track', '.', { track: '' });
+      expect(native(['config', '--get-all', 'remote.empty-track.fetch']).stdout.trim()).toBe(
+        '+refs/heads/:refs/remotes/empty-track/',
+      );
+    } finally {
+      native(['tag', '-d', 'v-empty']);
+      // The invalid refspec makes `git remote remove` fail, so drop the section directly.
+      native(['config', '--remove-section', 'remote.empty-track']);
+      native(['remote', 'remove', 'self']);
+      native(['update-ref', '-d', 'refs/remotes/self/HEAD']);
+    }
+    expect(native(['status', '--porcelain']).status).toBe(0);
+    expect(native(['remote']).stdout).toBe('');
+  });
+
+  it('forwards an empty merge message, which Git refuses for a merge commit', async () => {
+    const head = native(['rev-parse', 'HEAD']).stdout;
+    native(['stash', 'push', '-q']);
+    // Two empty commits on HEAD, one on each side, so the merge needs a merge commit.
+    const side = native(['commit-tree', 'HEAD^{tree}', '-p', 'HEAD', '-m', 'side']).stdout.trim();
+    native(['branch', 'empty-merge', side]);
+    native(['commit', '-q', '--allow-empty', '-m', 'main side']);
+    try {
+      await expect(repo.merge('empty-merge', { message: '', ff: false })).rejects.toThrow(
+        /Empty commit message/,
+      );
+    } finally {
+      native(['merge', '--abort']);
+      native(['reset', '-q', '--hard', head.trim()]);
+      native(['branch', '-D', 'empty-merge']);
+      native(['stash', 'pop', '-q', '--index']);
+    }
+  });
+
+  it('forwards an empty init template and refuses an empty initial branch', async () => {
+    const git = new TypeGit({ home: root, inheritEnv: false, env });
+    // `git init --template=` copies no templates, so no description file appears.
+    const plain = await git.init(join(root, 'init-template'), { template: '' });
+    expect(spawnSync('git', ['-C', plain.workdir, 'rev-parse', '--git-dir']).status).toBe(0);
+    expect(existsSync(join(plain.workdir, '.git', 'description'))).toBe(false);
+    expect(
+      spawnSync('git', ['init', '--initial-branch', '', join(root, 'init-native')]).status,
+    ).not.toBe(0);
+    await expect(git.init(join(root, 'init-branch'), { initialBranch: '' })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    expect(existsSync(join(root, 'init-branch'))).toBe(false);
   });
 
   it('forwards an empty commit message instead of opening an editor', async () => {

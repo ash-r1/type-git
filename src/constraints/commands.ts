@@ -1177,7 +1177,7 @@ export const COMMAND_CONSTRAINTS = {
       reason: 'Commit --all cannot use a pathspec file.',
       source: git('builtin/commit.c'),
     },
-    // repo.commit emits no path operands and skips an empty pathspecFromFile or fixup.
+    // repo.commit emits no path operands and refuses an empty pathspecFromFile or fixup.
     {
       id: 'commit.include-paths',
       kind: 'requires',
@@ -1380,7 +1380,8 @@ export const COMMAND_CONSTRAINTS = {
     {
       id: 'pull.branch-remote',
       kind: 'requires',
-      when: { key: 'branch', test: 'nonempty' },
+      // repo.pull emits an empty branch too (Git takes it as the remote's HEAD).
+      when: active('branch'),
       required: [{ key: 'remote', test: 'nonempty' }],
       origin: 'git',
       reason:

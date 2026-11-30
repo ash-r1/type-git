@@ -1,4 +1,4 @@
-import { checkedOperand, checkedOperands } from '../core/operands.js';
+import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
 import {
   type ExclusiveQuery,
   validateOptions,
@@ -440,8 +440,8 @@ export class BareRepoImpl implements BareRepo {
 
     // Output options
 
-    if (opts?.sort) {
-      args.push('--sort', opts.sort);
+    if (opts?.sort !== undefined) {
+      args.push('--sort', checkedOptionValue('lsRemote', 'sort', opts.sort));
     }
 
     // Add remote name
@@ -653,7 +653,7 @@ export class BareRepoImpl implements BareRepo {
     validateOptions('remoteAdd', opts);
     const args = ['remote', 'add'];
 
-    if (opts?.track) {
+    if (opts?.track !== undefined) {
       args.push('-t', opts.track);
     }
 
