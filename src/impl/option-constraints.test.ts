@@ -712,15 +712,18 @@ describe('option constraints against independent Git executions', () => {
     }
   });
 
-  it('refuses an empty pathspec file option, which Git cannot open', async () => {
+  it('forwards an empty pathspec file option and follows the executing Git', async () => {
+    // Git 2.43 cannot open an empty pathspec file; newer Git ignores the empty value.
     for (const [command, call] of [
       ['restore', () => repo.restore(['file'], { pathspecFromFile: '' } as never)],
       ['add', () => repo.add(['file'], { pathspecFromFile: '' } as never)],
     ] as const) {
       const result = raw(['-C', repo.workdir, command, '--pathspec-from-file=', '--', 'file']);
-      // 128 where the option exists; Git 2.25 restore does not know it at all (129).
-      expect(result.status, `${command}: ${result.stderr}`).not.toBe(0);
-      await expect(call(), command).rejects.toBeInstanceOf(GitArgumentError);
+      if (result.status === 0) {
+        await expect(call(), command).resolves.toBeUndefined();
+      } else {
+        await expect(call(), `${command}: ${result.stderr}`).rejects.toThrow();
+      }
     }
     // A non-empty pathspec file still replaces command-line paths.
     await expect(

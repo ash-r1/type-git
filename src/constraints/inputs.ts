@@ -127,7 +127,8 @@ export const INPUT_CONSTRAINTS = {
       id: 'restore.paths',
       kind: 'requiresAny',
       when: { key: 'paths', test: 'lengthEquals', value: 0 },
-      // repo.restore refuses an empty pathspecFromFile, so it does not count.
+      // An empty pathspecFromFile is forwarded but supplies no paths (Git 2.43 cannot open it and
+      // newer Git ignores it), so it does not count.
       choices: [{ key: 'pathspecFromFile', test: 'nonempty' }],
       origin: 'git',
       reason: 'Restore without patch mode needs paths or a pathspec file.',
@@ -150,7 +151,8 @@ export const INPUT_CONSTRAINTS = {
       key: 'paths',
       min: 0,
       max: 0,
-      // An empty pathspecFromFile is refused on its own (Git cannot open ''), so it does not count.
+      // An empty pathspecFromFile is forwarded but names no file (Git 2.43 cannot open it and newer
+      // Git ignores it), so it does not count.
       when: { key: 'pathspecFromFile', test: 'nonempty' },
       origin: 'git',
       reason: 'Pathspec files cannot be combined with command-line pathspecs.',

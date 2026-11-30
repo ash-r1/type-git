@@ -1177,7 +1177,8 @@ export const COMMAND_CONSTRAINTS = {
       reason: 'Commit --all cannot use a pathspec file.',
       source: git('builtin/commit.c'),
     },
-    // repo.commit emits no path operands and refuses an empty pathspecFromFile or fixup.
+    // repo.commit emits no path operands and refuses an empty fixup. It forwards an empty
+    // pathspecFromFile, which Git 2.43 cannot open and newer Git ignores, so it supplies no paths.
     {
       id: 'commit.include-paths',
       kind: 'requires',

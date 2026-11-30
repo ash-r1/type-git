@@ -210,37 +210,6 @@ describe('convenience APIs keep empty revisions and option values', () => {
         ];
       },
     ),
-    // Git cannot open an empty pathspec file.
-    [
-      'add pathspecFromFile',
-      (r) => r.add([], { pathspecFromFile: '' }),
-      ['add', '--pathspec-from-file='],
-    ],
-    [
-      'reset pathspecFromFile',
-      (r) => r.reset(undefined, { pathspecFromFile: '' }),
-      ['reset', '--pathspec-from-file='],
-    ],
-    [
-      'restore pathspecFromFile',
-      (r) => r.restore([], { pathspecFromFile: '', worktree: true }),
-      ['restore', '--worktree', '--pathspec-from-file='],
-    ],
-    [
-      'rm pathspecFromFile',
-      (r) => r.rm([], { pathspecFromFile: '' }),
-      ['rm', '--pathspec-from-file='],
-    ],
-    [
-      'stash pathspecFromFile',
-      (r) => r.stash.push({ pathspecFromFile: '' }),
-      ['stash', 'push', '--pathspec-from-file='],
-    ],
-    [
-      'commit pathspecFromFile',
-      (r) => r.commit({ message: 'm', pathspecFromFile: '' }),
-      ['commit', '-m', 'm', '--pathspec-from-file='],
-    ],
   ];
 
   for (const [label, call, faithful] of cases) {

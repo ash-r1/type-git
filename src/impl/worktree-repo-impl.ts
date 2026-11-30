@@ -1975,9 +1975,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.pathspecFromFile !== undefined) {
-      args.push(
-        `--pathspec-from-file=${checkedOptionValue('add', 'pathspecFromFile', opts.pathspecFromFile)}`,
-      );
+      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
     }
 
     const pathList = Array.isArray(paths) ? paths : [paths];
@@ -2228,9 +2226,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       }
 
       if (pathOpts?.pathspecFromFile !== undefined) {
-        args.push(
-          `--pathspec-from-file=${checkedOptionValue('checkout', 'pathspecFromFile', pathOpts.pathspecFromFile)}`,
-        );
+        args.push(`--pathspec-from-file=${pathOpts.pathspecFromFile}`);
       }
 
       // Add source tree-ish if specified
@@ -2422,9 +2418,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.pathspecFromFile !== undefined) {
-      args.push(
-        `--pathspec-from-file=${checkedOptionValue('commit', 'pathspecFromFile', opts.pathspecFromFile)}`,
-      );
+      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
     }
 
     if (opts?.allowEmptyMessage) {
@@ -3088,9 +3082,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.pathspecFromFile !== undefined) {
-      args.push(
-        `--pathspec-from-file=${checkedOptionValue('reset', 'pathspecFromFile', opts.pathspecFromFile)}`,
-      );
+      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
     }
 
     if (target !== undefined) {
@@ -3149,9 +3141,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.pathspecFromFile !== undefined) {
-      args.push(
-        `--pathspec-from-file=${checkedOptionValue('rm', 'pathspecFromFile', opts.pathspecFromFile)}`,
-      );
+      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
     }
 
     const pathList = Array.isArray(paths) ? paths : [paths];
@@ -3225,9 +3215,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.pathspecFromFile !== undefined) {
-      args.push(
-        `--pathspec-from-file=${checkedOptionValue('stashPush', 'pathspecFromFile', opts.pathspecFromFile)}`,
-      );
+      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
     }
 
     if (opts?.paths && opts.paths.length > 0) {
@@ -4036,10 +4024,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     if (opts?.pathspecFromFile !== undefined) {
-      args.push(
-        '--pathspec-from-file',
-        checkedOptionValue('restore', 'pathspecFromFile', opts.pathspecFromFile),
-      );
+      args.push('--pathspec-from-file', opts.pathspecFromFile);
     }
 
     const pathList = Array.isArray(paths) ? paths : [paths];
