@@ -72,7 +72,8 @@ export const INPUT_CONSTRAINTS = {
       kind: 'forbid',
       when: [
         { key: 'fixup', test: 'startsWith', value: 'amend:' },
-        { key: 'message', test: 'nonempty' },
+        // repo.commit forwards an empty message as -m '', which Git refuses here too.
+        { key: 'message', test: 'active' },
       ],
       origin: 'git',
       reason: 'An amend: fixup takes its message from the amended commit, not from a message.',
@@ -83,7 +84,8 @@ export const INPUT_CONSTRAINTS = {
       kind: 'forbid',
       when: [
         { key: 'fixup', test: 'startsWith', value: 'reword:' },
-        { key: 'message', test: 'nonempty' },
+        // repo.commit forwards an empty message as -m '', which Git refuses here too.
+        { key: 'message', test: 'active' },
       ],
       origin: 'git',
       reason: 'A reword: fixup takes its message from the amended commit, not from a message.',
@@ -94,7 +96,8 @@ export const INPUT_CONSTRAINTS = {
       kind: 'scalar',
       key: 'author',
       parser: 'commit-author',
-      // repo.commit skips an empty author; dry runs return before determine_author_info.
+      // An empty author is forwarded and Git matches it against existing authors, so the ident
+      // parser skips it; dry runs return before determine_author_info.
       guard: [
         { key: 'author', test: 'nonempty' },
         { key: 'dryRun', test: 'inactive' },
@@ -108,7 +111,7 @@ export const INPUT_CONSTRAINTS = {
       kind: 'scalar',
       key: 'date',
       parser: 'commit-date',
-      // repo.commit skips an empty date and converts a Date, which still needs a valid time.
+      // repo.commit refuses an empty date and converts a Date, which still needs a valid time.
       guard: [
         { key: 'date', test: 'present' },
         { key: 'date', test: 'notEquals', value: '' },
@@ -124,7 +127,8 @@ export const INPUT_CONSTRAINTS = {
       id: 'restore.paths',
       kind: 'requiresAny',
       when: { key: 'paths', test: 'lengthEquals', value: 0 },
-      // An empty pathspecFromFile is not emitted, so it does not count.
+      // An empty pathspecFromFile is forwarded but supplies no paths (Git 2.43 cannot open it and
+      // newer Git ignores it), so it does not count.
       choices: [{ key: 'pathspecFromFile', test: 'nonempty' }],
       origin: 'git',
       reason: 'Restore without patch mode needs paths or a pathspec file.',
@@ -147,7 +151,8 @@ export const INPUT_CONSTRAINTS = {
       key: 'paths',
       min: 0,
       max: 0,
-      // The convenience APIs emit --pathspec-from-file only for a non-empty value.
+      // An empty pathspecFromFile is forwarded but names no file (Git 2.43 cannot open it and newer
+      // Git ignores it), so it does not count.
       when: { key: 'pathspecFromFile', test: 'nonempty' },
       origin: 'git',
       reason: 'Pathspec files cannot be combined with command-line pathspecs.',

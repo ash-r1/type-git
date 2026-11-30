@@ -594,9 +594,6 @@ describe('option constraints against independent Git executions', () => {
     for (const start of ['origin/HEAD', 'origin/feat']) {
       cases.push([start, { track: true }, ['--track', start]]);
     }
-    // An empty startPoint is not emitted, so it needs no creation mode.
-    cases.push(['side', { startPoint: '' }, ['side']]);
-    cases.push(['ok/x', { orphan: true, startPoint: '' }, ['--orphan', 'ok/x']]);
     for (const [target, options, argv] of cases) {
       reset();
       const result = raw(['-C', repo.workdir, 'switch', ...argv]);
@@ -610,6 +607,21 @@ describe('option constraints against independent Git executions', () => {
           GitArgumentError,
         );
       }
+    }
+    reset();
+    // An empty startPoint is emitted as an operand, which Git refuses with or without a creation
+    // mode, so repo.switch refuses it before Git runs.
+    for (const [target, options, argv] of [
+      ['side', { startPoint: '' }, ['side', '']],
+      ['ok/x', { create: true, startPoint: '' }, ['-c', 'ok/x', '']],
+      ['ok/x', { orphan: true, startPoint: '' }, ['--orphan', 'ok/x', '']],
+    ] as const) {
+      reset();
+      const result = raw(['-C', repo.workdir, 'switch', ...argv]);
+      const label = `${JSON.stringify(argv)}: ${result.stderr}`;
+      reset();
+      expect(result.status, label).toBe(128);
+      await expect(repo.switch(target, options), label).rejects.toBeInstanceOf(GitArgumentError);
     }
     reset();
   });
@@ -700,18 +712,19 @@ describe('option constraints against independent Git executions', () => {
     }
   });
 
-  it('treats an empty pathspec file option as omitted, as the convenience APIs emit it', async () => {
-    const run = vi.spyOn(
-      (repo as unknown as { runner: { runOrThrow: (...args: unknown[]) => unknown } }).runner,
-      'runOrThrow',
-    );
-    await expect(
-      repo.restore(['file'], { pathspecFromFile: '' } as never),
-    ).resolves.toBeUndefined();
-    expect(run.mock.calls.at(-1)?.[1]).toEqual(['restore', '--', 'file']);
-    await expect(repo.add(['file'], { pathspecFromFile: '' } as never)).resolves.toBeUndefined();
-    expect(run.mock.calls.at(-1)?.[1]).toEqual(['add', '--', 'file']);
-    run.mockRestore();
+  it('forwards an empty pathspec file option and follows the executing Git', async () => {
+    // Git 2.43 cannot open an empty pathspec file; newer Git ignores the empty value.
+    for (const [command, call] of [
+      ['restore', () => repo.restore(['file'], { pathspecFromFile: '' } as never)],
+      ['add', () => repo.add(['file'], { pathspecFromFile: '' } as never)],
+    ] as const) {
+      const result = raw(['-C', repo.workdir, command, '--pathspec-from-file=', '--', 'file']);
+      if (result.status === 0) {
+        await expect(call(), command).resolves.toBeUndefined();
+      } else {
+        await expect(call(), `${command}: ${result.stderr}`).rejects.toThrow();
+      }
+    }
     // A non-empty pathspec file still replaces command-line paths.
     await expect(
       repo.restore(['file'], { pathspecFromFile: 'paths' } as never),

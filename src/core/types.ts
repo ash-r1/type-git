@@ -41,6 +41,25 @@ declare const NonEmptyBrand: unique symbol;
 export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
 
 /**
+ * A string operand type that refuses the literal `''` at compile time.
+ *
+ * Git never resolves an empty word as a revision (`git reset ''` and `git diff ''` exit 128), and
+ * omitting the word runs a different command, so APIs that take an optional revision use this
+ * type to reject `''` written in the source. A value typed as plain `string` still compiles and is
+ * refused at runtime with `GitArgumentError`; to leave the revision out, pass `undefined`.
+ * A caller generic over the operand (`<S extends string>(s: S)`) cannot be proven nonempty, so it
+ * passes the type argument explicitly, as in `repo.reset<string>(s)`.
+ *
+ * @example
+ * ```typescript
+ * await repo.reset('HEAD~1'); // OK
+ * await repo.reset(); // OK: same as `git reset`
+ * await repo.reset(''); // type error
+ * ```
+ */
+export type NonEmptyOperand<T extends string> = T extends '' ? never : T;
+
+/**
  * Validates and converts a string to NonEmptyString.
  *
  * @param s - The string to validate

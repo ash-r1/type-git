@@ -161,9 +161,10 @@ describe('repo.pull forwarded fetch constraints', () => {
 
   it('needs a remote before a branch and no remote with all', () => {
     expect(refused({ branch: 'main' })).toBe(true);
-    // Empty values are not emitted, so they neither need nor supply a remote.
+    // An empty remote supplies none (repo.pull refuses it), and an empty branch is emitted, so it
+    // needs a remote like any other branch.
     expect(refused({ remote: '', branch: 'main' })).toBe(true);
-    expect(refused({ branch: '' })).toBe(false);
+    expect(refused({ branch: '' })).toBe(true);
     expect(refused({ all: true, remote: '' })).toBe(false);
     expect(refused({ cleanup: '' })).toBe(false);
     expect(refused({ remote: 'origin', branch: 'main' })).toBe(false);

@@ -136,7 +136,7 @@ export const witness66: MergeOpts = {"ff":false,"squash":true};
 import type { PullOpts } from '../../src/core/repo.js';
 export const witness67: PullOpts = {};
 // @ts-expect-error pull.branch-remote
-export const witness68: PullOpts = {"branch":"value"};
+export const witness68: PullOpts = {"branch":""};
 // @ts-expect-error pull.all-remote
 export const witness69: PullOpts = {"all":true,"remote":"value"};
 // @ts-expect-error pull.cleanup

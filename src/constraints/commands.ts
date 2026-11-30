@@ -1177,7 +1177,8 @@ export const COMMAND_CONSTRAINTS = {
       reason: 'Commit --all cannot use a pathspec file.',
       source: git('builtin/commit.c'),
     },
-    // repo.commit emits no path operands and skips an empty pathspecFromFile or fixup.
+    // repo.commit emits no path operands and refuses an empty fixup. It forwards an empty
+    // pathspecFromFile, which Git 2.43 cannot open and newer Git ignores, so it supplies no paths.
     {
       id: 'commit.include-paths',
       kind: 'requires',
@@ -1380,7 +1381,8 @@ export const COMMAND_CONSTRAINTS = {
     {
       id: 'pull.branch-remote',
       kind: 'requires',
-      when: { key: 'branch', test: 'nonempty' },
+      // repo.pull emits an empty branch too (Git takes it as the remote's HEAD).
+      when: active('branch'),
       required: [{ key: 'remote', test: 'nonempty' }],
       origin: 'git',
       reason:
@@ -1552,7 +1554,7 @@ export const COMMAND_CONSTRAINTS = {
       choices: [active('create'), active('forceCreate')],
       origin: 'git',
       reason:
-        'A start point is a second operand, which Git accepts only with -c or -C; --orphan takes no start point. An empty startPoint is not emitted.',
+        'A start point is a second operand, which Git accepts only with -c or -C; --orphan takes no start point. An empty startPoint is refused at runtime, as Git rejects it.',
       source: git('builtin/checkout.c'),
     },
   ],

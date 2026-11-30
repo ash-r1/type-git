@@ -1,5 +1,5 @@
 import { cloneConfigArgs } from '../core/clone-config.js';
-import { checkedOperand } from '../core/operands.js';
+import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import {
   parseScopedConfigList,
@@ -689,7 +689,8 @@ export class GitImpl implements Git {
     }
 
     // Template
-    if (opts?.template) {
+    // An empty template is forwarded: Git then copies no templates, unlike the default.
+    if (opts?.template !== undefined) {
       args.push('--template', opts.template);
     }
 
@@ -707,8 +708,19 @@ export class GitImpl implements Git {
     }
 
     // Initial branch (Git 2.28+)
-    if (opts?.initialBranch && (await this.supportsInitialBranch())) {
-      args.push('--initial-branch', opts.initialBranch);
+    // Checked before the version gate (which may run git --version): Git < 2.28 sets the branch
+    // with symbolic-ref below, and Git refuses an empty separate git dir in every version.
+    // Read once so a caller mutating opts during an await cannot bypass the checks.
+    const initialBranch = opts?.initialBranch;
+    const separateGitDir = opts?.separateGitDir;
+    if (initialBranch !== undefined) {
+      checkedOptionValue('init', 'initialBranch', initialBranch);
+    }
+    if (separateGitDir !== undefined) {
+      checkedOptionValue('init', 'separateGitDir', separateGitDir);
+    }
+    if (initialBranch && (await this.supportsInitialBranch())) {
+      args.push('--initial-branch', initialBranch);
     }
 
     // Object format
@@ -717,8 +729,8 @@ export class GitImpl implements Git {
     }
 
     // Separate git dir
-    if (opts?.separateGitDir) {
-      args.push('--separate-git-dir', opts.separateGitDir);
+    if (separateGitDir !== undefined) {
+      args.push('--separate-git-dir', separateGitDir);
     }
 
     args.push(checkedOperand('init', 'path', path));
@@ -732,13 +744,13 @@ export class GitImpl implements Git {
       });
 
       // For Git < 2.28, manually set initial branch if requested
-      if (opts?.initialBranch && !(await this.supportsInitialBranch())) {
+      if (initialBranch && !(await this.supportsInitialBranch())) {
         const context = opts?.bare
           ? { type: 'bare' as const, gitDir: path }
           : { type: 'worktree' as const, workdir: path };
         await this.runner.runOrThrow(
           context,
-          ['symbolic-ref', 'HEAD', `refs/heads/${opts.initialBranch}`],
+          ['symbolic-ref', 'HEAD', `refs/heads/${initialBranch}`],
           {
             signal: opts?.signal,
           },
@@ -787,8 +799,8 @@ export class GitImpl implements Git {
 
     // New options
 
-    if (opts?.sort) {
-      args.push('--sort', opts.sort);
+    if (opts?.sort !== undefined) {
+      args.push('--sort', checkedOptionValue('lsRemote', 'sort', opts.sort));
     }
 
     args.push(checkedOperand('lsRemote', 'url', url));

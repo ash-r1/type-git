@@ -265,7 +265,7 @@ describe('status and commit path operands', () => {
       { message: 'message', only: true, amend: true },
       { message: 'message', include: true, pathspecFromFile: 'paths' },
       { only: true, fixup: 'amend:HEAD' },
-      // An empty fixup is not emitted, so --amend still exempts only mode.
+      // validateInput leaves an empty fixup to repo.commit, which refuses it before Git runs.
       { only: true, amend: true, fixup: '' },
       // Git 2.32+ refuses amend with a plain fixup in only mode, but 2.31 and older accept it,
       // so repo.commit leaves it to the executing Git (the strict API pins 2.55).
@@ -292,6 +292,9 @@ describe('status and commit path operands', () => {
       { fixup: 'Amend:HEAD' },
       { fixup: 'amend:HEAD', message: 'm' },
       { fixup: 'reword:HEAD', message: 'm' },
+      // repo.commit forwards an empty message as -m '', which Git refuses with an amend: fixup.
+      { fixup: 'amend:HEAD', message: '' },
+      { fixup: 'reword:HEAD', message: '' },
       { fixup: 'HEAD', amend: true, resetAuthor: true },
     ]) {
       expect(() => validateInput('commitPaths', opts, 'commit'), JSON.stringify(opts)).toThrow(
@@ -302,10 +305,9 @@ describe('status and commit path operands', () => {
       { fixup: 'HEAD', message: 'm' },
       { fixup: 'HEAD~1:file' },
       { fixup: 'v1:HEAD' },
-      // An empty message is not emitted, so it does not conflict with the suboption.
-      { fixup: 'amend:HEAD', message: '' },
       // Without a fixup, --amend supplies the message that --reset-author resets.
       { amend: true, resetAuthor: true },
+      // An empty fixup is refused by repo.commit itself (checked below), not by this model.
       { fixup: '', amend: true, resetAuthor: true },
     ]) {
       expect(
@@ -320,5 +322,8 @@ describe('status and commit path operands', () => {
       fixupPrefixes ? 'unknown option: --fixup=x:HEAD' : 'could not lookup commit',
     );
     await expect(repo.commit({ fixup: 'x:HEAD' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.commit({ fixup: '', amend: true, resetAuthor: true })).rejects.toThrow(
+      GitArgumentError,
+    );
   });
 });
