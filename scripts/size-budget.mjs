@@ -4,6 +4,9 @@
 // - Bundles a consumer that only calls `repo.status()` through `type-git/node` with esbuild
 //   (minified, Node platform) and checks the minified and gzip sizes.
 // - Measures the declaration files reachable from each lightweight entry's `types` target.
+// - Measures the published `dist/strict` directory, which every install carries even when
+//   `type-git/strict` is never imported, and checks that each strict bundle loads the shared
+//   command catalogue (`command-data.cjs`) instead of embedding its own copy.
 //
 // The grammar catalogue lives in `type-git/strict`; if any of it leaks back into the main
 // entry points, these numbers grow by an order of magnitude (1.6 MB bundle, 5 MB declarations
@@ -11,7 +14,7 @@
 //
 // Usage: node scripts/size-budget.mjs [--json]
 
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import { mkdtemp, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -27,6 +30,9 @@ const BUDGET = {
   bundleBytes: 400 * 1024,
   bundleGzipBytes: 100 * 1024,
   declarationBytes: 1024 * 1024,
+  // 8.6 MB in 0.8.0, before shared declarations and the single catalogue copy.
+  strictBytes: 6 * 1024 * 1024,
+  strictBundleBytes: 256 * 1024,
 };
 
 const LIGHTWEIGHT = ['.', './node', './bun', './deno'];
@@ -65,6 +71,16 @@ for (const subpath of LIGHTWEIGHT) {
   }
 }
 
+const strictDir = join(root, 'dist', 'strict');
+results.strict = {};
+let strictBytes = 0;
+for (const name of await readdir(strictDir)) {
+  const { size } = await stat(join(strictDir, name));
+  results.strict[name] = size;
+  strictBytes += size;
+}
+results.strictBytes = strictBytes;
+
 const work = await mkdtemp(join(tmpdir(), 'type-git-size-'));
 try {
   await symlink(root, join(work, 'type-git'), 'junction');
@@ -102,6 +118,13 @@ if (results.bundleGzipBytes > BUDGET.bundleGzipBytes) failures.push('bundle (gzi
 for (const [name, bytes] of Object.entries(results.declarations)) {
   if (bytes > BUDGET.declarationBytes) failures.push(`declarations ${name}`);
 }
+if (results.strictBytes > BUDGET.strictBytes) failures.push('dist/strict');
+for (const name of ['index.js', 'index.cjs']) {
+  if (!(name in results.strict) || results.strict[name] > BUDGET.strictBundleBytes) {
+    failures.push(`dist/strict/${name} (command catalogue not shared)`);
+  }
+}
+if (!('command-data.cjs' in results.strict)) failures.push('dist/strict/command-data.cjs missing');
 
 if (process.argv.includes('--json')) {
   console.log(JSON.stringify({ budget: BUDGET, results }, null, 2));
@@ -113,6 +136,10 @@ if (process.argv.includes('--json')) {
   );
   for (const [name, bytes] of Object.entries(results.declarations)) {
     console.log(`declarations ${name}: ${kb(bytes)} (budget ${kb(BUDGET.declarationBytes)})`);
+  }
+  console.log(`dist/strict: ${kb(results.strictBytes)} (budget ${kb(BUDGET.strictBytes)})`);
+  for (const [name, bytes] of Object.entries(results.strict)) {
+    console.log(`  ${name}: ${kb(bytes)}`);
   }
 }
 if (failures.length > 0) {
