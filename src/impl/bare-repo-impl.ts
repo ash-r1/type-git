@@ -44,7 +44,7 @@ import type {
   RevParseQuietRefOpts,
   RevParseRefOpts,
 } from '../core/repo.js';
-import type { CommandExecOpts, ExecOpts, ExecutionContext, RawResult } from '../core/types.js';
+import type { ExecOpts, ExecutionContext, RawExecOpts, RawResult } from '../core/types.js';
 import { parseLines, parseLsRemote, parseLsTree } from '../parsers/index.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 
@@ -391,8 +391,11 @@ export class BareRepoImpl implements BareRepo {
   }
 
   /** Execute a raw Git command without typed argument validation. */
-  public raw(argv: string[], opts?: CommandExecOpts): Promise<RawResult> {
-    return this.runner.run(this.context, argv, opts);
+  public raw(argv: string[], opts?: RawExecOpts): Promise<RawResult> {
+    const { throwOnNonZero, ...runOpts } = opts ?? {};
+    return throwOnNonZero === true
+      ? this.runner.runOrThrow(this.context, argv, runOpts)
+      : this.runner.run(this.context, argv, runOpts);
   }
 
   /**

@@ -5,11 +5,11 @@ import type { CheckedOptions, ExclusiveQuery } from './option-rules.js';
 
 import type { LsRemoteRef } from '../parsers/index.js';
 import type {
-  CommandExecOpts,
   ExecOpts,
   GitProgress,
   LfsMode,
   NonEmptyOperand,
+  RawExecOpts,
   RawResult,
 } from './types.js';
 
@@ -29,8 +29,11 @@ export interface RepoBase {
    * which refuse operands that Git would parse as options. `stdin` is only safe for commands that
    * read it as data (such as `hash-object --stdin`); commands that read it as instructions (such
    * as `fast-import` or `update-ref --stdin`) must not receive untrusted input.
+   *
+   * A non-zero exit is returned in `exitCode`, not thrown, unless `opts.throwOnNonZero` is
+   * `true`; then it throws the same {@link GitError} a typed operation would.
    */
-  raw(argv: string[], opts?: CommandExecOpts): Promise<RawResult>;
+  raw(argv: string[], opts?: RawExecOpts): Promise<RawResult>;
 
   /**
    * Check if this repository is a worktree repository (has working directory)

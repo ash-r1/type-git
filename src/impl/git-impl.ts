@@ -36,10 +36,10 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type {
-  CommandExecOpts,
   ExecOpts,
   ExecutionContext,
   GitOpenOptions,
+  RawExecOpts,
   RawResult,
 } from '../core/types.js';
 import { GitError } from '../core/types.js';
@@ -876,8 +876,11 @@ export class GitImpl implements Git {
   }
 
   /** Execute a raw Git command without typed argument validation. */
-  public raw(argv: string[], opts?: CommandExecOpts): Promise<RawResult> {
-    return this.runner.run({ type: 'global' }, argv, opts);
+  public raw(argv: string[], opts?: RawExecOpts): Promise<RawResult> {
+    const { throwOnNonZero, ...runOpts } = opts ?? {};
+    return throwOnNonZero === true
+      ? this.runner.runOrThrow({ type: 'global' }, argv, runOpts)
+      : this.runner.run({ type: 'global' }, argv, runOpts);
   }
 
   // ==========================================================================

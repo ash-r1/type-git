@@ -140,11 +140,11 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type {
-  CommandExecOpts,
   ExecOpts,
   ExecutionContext,
   GitOpenOptions,
   LfsMode,
+  RawExecOpts,
   RawResult,
 } from '../core/types.js';
 import { runWithConcurrency } from '../internal/concurrency.js';
@@ -368,8 +368,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   /** Execute a raw Git command without typed argument validation. */
-  public async raw(argv: string[], opts?: CommandExecOpts): Promise<RawResult> {
-    return this.runner.run(this.context, argv, opts);
+  public raw(argv: string[], opts?: RawExecOpts): Promise<RawResult> {
+    const { throwOnNonZero, ...runOpts } = opts ?? {};
+    return throwOnNonZero === true
+      ? this.runner.runOrThrow(this.context, argv, runOpts)
+      : this.runner.run(this.context, argv, runOpts);
   }
 
   /**
