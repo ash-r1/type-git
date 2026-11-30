@@ -119,6 +119,13 @@ and the runtime checks against argument injection, and neither its bundle nor it
 declarations include the catalogue. For an application that only calls high-level methods such
 as `repo.status()`, the bundled size is about 180 KB minified instead of about 1.6 MB.
 
+Nothing outside `dist/strict/` loads from it, so an application that ships its `node_modules`
+(for example an Electron app) and never imports `type-git/strict` can leave that directory out,
+such as with `"!**/node_modules/type-git/dist/strict/**"` in electron-builder's `files`.
+The strict entry keeps its catalogue in a CommonJS file that both its ESM and CJS builds load, so
+an ESM bundler needs CommonJS interop to bundle `type-git/strict` (esbuild, webpack and Vite have
+it built in; Rollup needs `@rollup/plugin-commonjs`).
+
 ### Advanced Usage
 
 For more control over adapters, you can use the factory function:

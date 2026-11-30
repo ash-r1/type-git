@@ -30,8 +30,8 @@ export function sharedOptions(catalog) {
       return Object.fromEntries(Object.entries(value).map(([flag, option]) => [flag, profiles.get(JSON.stringify(option)) ?? option]));
     },
     /** Emit only allocated references as code, preserving existing string values. */
-    unquote(text) {
-      return text.replace(/"(sharedOption[0-9]+)"/g, (text, id) => identifiers.has(id) ? id : text);
+    unquote(text, render = (id) => id) {
+      return text.replace(/"(sharedOption[0-9]+)"/g, (text, id) => identifiers.has(id) ? render(id) : text);
     },
   };
 }

@@ -167,6 +167,9 @@ try {
   }));
   const scalarParserIdentifiers = new Set(scalarParserProfiles.values());
   const optionInterner = sharedOptions(catalog);
+  // Every reference is written as `id as typeof id`. The type is unchanged, but declaration
+  // emit then prints `typeof id` instead of inlining the shared literal at every use, which
+  // otherwise multiplies the published `type-git/strict` declarations several times over.
   /** Render metadata references, including independently emitted phase dictionaries. */
   function renderSpec(value, rootKey = '') {
     const text = JSON.stringify(optionInterner.replace(rootKey, value), (key, child) => {
@@ -175,10 +178,10 @@ try {
       if (key === 'parser' && child && typeof child === 'object' && scalarParserProfiles.has(JSON.stringify(child))) return scalarParserProfiles.get(JSON.stringify(child));
       return optionInterner.replace(key, child);
     }, 2)
-      .replace(/"effects": "(sharedEffects[0-9]+)"/g, '"effects": $1')
-      .replace(/"(all|when|required|guard|choices|others)": "(sharedPredicates[0-9]+)"/g, '"$1": $2')
-      .replace(/"parser": "(sharedScalarParser[0-9]+)"/g, (text, id) => scalarParserIdentifiers.has(id) ? `"parser": ${id}` : text);
-    return optionInterner.unquote(text);
+      .replace(/"effects": "(sharedEffects[0-9]+)"/g, '"effects": $1 as typeof $1')
+      .replace(/"(all|when|required|guard|choices|others)": "(sharedPredicates[0-9]+)"/g, '"$1": $2 as typeof $2')
+      .replace(/"parser": "(sharedScalarParser[0-9]+)"/g, (text, id) => scalarParserIdentifiers.has(id) ? `"parser": ${id} as typeof ${id}` : text);
+    return optionInterner.unquote(text, (id) => `${id} as typeof ${id}`);
   }
   const predicateDeclarations = [...predicateProfiles].map(([json, id]) => `const ${id} = ${JSON.stringify(JSON.parse(json), null, 2)} as const;`).join('\n');
   const scalarParserDeclarations = [...scalarParserProfiles].map(([json, id]) => `const ${id} = ${JSON.stringify(JSON.parse(json), null, 2)} as const;`).join('\n');
