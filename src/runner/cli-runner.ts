@@ -86,12 +86,17 @@ const WINDOWS_DRIVE_PATTERN = /^[A-Za-z]:/;
 
 /**
  * Anchor a relative directory or program path to the host process's current directory, so it
- * names the same place when the spawn gets a repository `cwd`. Empty, rooted and Windows
- * drive-relative (`C:x`, which depends on that drive's own directory) paths are left unchanged.
+ * names the same place when the spawn gets a repository `cwd`. An empty path (an empty `PATH`
+ * entry) becomes that directory itself. Rooted and Windows drive-relative (`C:x`, which depends
+ * on that drive's own directory) paths are left unchanged.
  */
 function anchorToCaller(path: string): string {
   const windows = process.platform === 'win32';
-  if (path === '' || isRootedPath(path) || (windows && WINDOWS_DRIVE_PATTERN.test(path))) {
+  if (path === '') {
+    // An empty PATH entry means the working directory, which would become the repository.
+    return process.cwd();
+  }
+  if (isRootedPath(path) || (windows && WINDOWS_DRIVE_PATTERN.test(path))) {
     return path;
   }
   return `${process.cwd()}${windows ? '\\' : '/'}${path}`;
