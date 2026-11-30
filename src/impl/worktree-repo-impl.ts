@@ -4413,8 +4413,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   public async revListCount(ref?: string, opts?: ExecOpts): Promise<number> {
     const args = ['rev-list', '--count'];
 
-    if (ref) {
-      args.push(checkedOperand('revListCount', 'ref', ref));
+    if (ref !== undefined) {
+      args.push(checkedRevision('revListCount', 'ref', ref));
     } else {
       args.push('HEAD');
     }
@@ -4919,8 +4919,14 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     args.push(checkedOperand('remote.setHead', 'remote', remote));
 
-    if (branch && !opts?.auto && !opts?.delete) {
-      args.push(checkedOperand('remote.setHead', 'branch', branch));
+    if (branch !== undefined && !opts?.auto && !opts?.delete) {
+      args.push(
+        checkedOperand(
+          'remote.setHead',
+          'branch',
+          checkedOptionValue('remote.setHead', 'branch', branch),
+        ),
+      );
     }
 
     await this.runner.runOrThrow(this.context, args, {

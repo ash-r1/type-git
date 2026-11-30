@@ -162,6 +162,12 @@ describe('convenience APIs keep empty revisions and option values', () => {
     ],
     ['pull remote', (r) => r.pull({ remote: '' }), ['pull', '']],
     ['lfs ls-files ref', (r) => r.lfs.lsFiles({ ref: '' }), ['lfs', 'ls-files', '']],
+    ['rev-list count ref', (r) => r.revListCount(''), ['rev-list', '--count', '']],
+    [
+      'remote set-head branch',
+      (r) => r.remote.setHead('origin', ''),
+      ['remote', 'set-head', 'origin', ''],
+    ],
     [
       'submodule branch',
       (r) => r.submodule.add('../sub', 'sub', { branch: '' }),

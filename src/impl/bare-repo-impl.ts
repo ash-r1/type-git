@@ -755,8 +755,14 @@ export class BareRepoImpl implements BareRepo {
 
     args.push(checkedOperand('remote.setHead', 'remote', remote));
 
-    if (branch && !opts?.auto && !opts?.delete) {
-      args.push(checkedOperand('remote.setHead', 'branch', branch));
+    if (branch !== undefined && !opts?.auto && !opts?.delete) {
+      args.push(
+        checkedOperand(
+          'remote.setHead',
+          'branch',
+          checkedOptionValue('remote.setHead', 'branch', branch),
+        ),
+      );
     }
 
     await this.runner.runOrThrow(this.context, args, {
