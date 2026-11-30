@@ -1,5 +1,5 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -10,7 +10,8 @@ const DATA = '`[["a\\`b",{"\\\\":"\\${x}"}]]`';
 const dirs = [];
 
 async function fixture(esmData = DATA, cjsData = DATA) {
-  const root = await mkdtemp(join(tmpdir(), 'type-git-share-'));
+  // realpath expands Windows 8.3 short names (RUNNER~1) in the temporary directory.
+  const root = await realpath(await mkdtemp(join(tmpdir(), 'type-git-share-')));
   dirs.push(root);
   const dir = join(root, 'dist', 'strict');
   await mkdir(dir, { recursive: true });
@@ -42,9 +43,19 @@ describe('shareStrictData', () => {
     expect(cjs).not.toContain('a\\`b');
     expect(await readFile(join(dir, 'command-data.cjs'), 'utf8')).toContain(`module.exports = ${DATA};`);
     const expected = '[["a`b",{"\\":"${x}"}]]';
-    const fromEsm = await import(pathToFileURL(join(dir, 'index.js')).href);
-    expect(fromEsm.data()).toBe(expected);
-    expect(createRequire(import.meta.url)(join(dir, 'index.cjs')).data()).toBe(expected);
+    // Load the rewritten bundles in plain Node rather than through Vitest's module loader.
+    const script = [
+      'const [esm, cjs] = process.argv.slice(1);',
+      'const fromEsm = (await import(esm)).data();',
+      "const fromCjs = (await import('node:module')).createRequire(cjs)(cjs).data();",
+      'process.stdout.write(JSON.stringify([fromEsm, fromCjs]));',
+    ].join('\n');
+    const output = execFileSync(
+      process.execPath,
+      ['--input-type=module', '-e', script, pathToFileURL(join(dir, 'index.js')).href, join(dir, 'index.cjs')],
+      { encoding: 'utf8' },
+    );
+    expect(JSON.parse(output)).toEqual([expected, expected]);
   });
 
   it('refuses bundles whose catalogue literals differ', async () => {
