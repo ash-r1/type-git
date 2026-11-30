@@ -13,4 +13,5 @@ inside the repository instead of the host process's current directory. A relativ
 no longer gets `cwd`, which fixes opening a repository by a relative path (Git was pointed at
 `<path>/<path>`). A relative
 `gitBinary` path (for example `./tools/git`) is now anchored to the host process's current
-directory when Git runs with a repository `cwd`, instead of being looked up inside the repository.
+directory when Git runs with a repository `cwd`, instead of being looked up inside the repository,
+and relative `pathPrefix` entries are anchored the same way.

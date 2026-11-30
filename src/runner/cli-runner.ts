@@ -85,19 +85,27 @@ const WINDOWS_SEPARATOR_PATTERN = /[\\/]/;
 const WINDOWS_DRIVE_PATTERN = /^[A-Za-z]:/;
 
 /**
+ * Anchor a relative directory or program path to the host process's current directory, so it
+ * names the same place when the spawn gets a repository `cwd`. Empty, rooted and Windows
+ * drive-relative (`C:x`, which depends on that drive's own directory) paths are left unchanged.
+ */
+function anchorToCaller(path: string): string {
+  const windows = process.platform === 'win32';
+  if (path === '' || isRootedPath(path) || (windows && WINDOWS_DRIVE_PATTERN.test(path))) {
+    return path;
+  }
+  return `${process.cwd()}${windows ? '\\' : '/'}${path}`;
+}
+
+/**
  * A program path such as `./tools/git` would otherwise be resolved against the repository
  * directory once the spawn gets `cwd`, so anchor it to the caller's directory. A bare program
- * name (`git`) is still looked up on `PATH`, and a rooted path is left unchanged.
+ * name (`git`) is still looked up on `PATH`.
  */
 function callerRelativeProgram(program: string, cwd: string | undefined): string {
   const windows = process.platform === 'win32';
   const hasSeparator = windows ? WINDOWS_SEPARATOR_PATTERN.test(program) : program.includes('/');
-  // A drive-relative `C:x` depends on that drive's own directory, which cannot be rebuilt here.
-  const driveRelative = windows && WINDOWS_DRIVE_PATTERN.test(program);
-  if (cwd === undefined || !hasSeparator || driveRelative || isRootedPath(program)) {
-    return program;
-  }
-  return `${process.cwd()}${windows ? '\\' : '/'}${program}`;
+  return cwd === undefined || !hasSeparator ? program : anchorToCaller(program);
 }
 
 /**
@@ -541,7 +549,8 @@ export class CliRunner {
         : 'PATH';
       // Prepend to the already-resolved PATH (which respects the inheritEnv allowlist)
       const currentPath = env[pathKey] ?? '';
-      env[pathKey] = [...allPathPrefixes, currentPath].join(separator);
+      // Relative prefixes name directories next to the caller, not inside a repository `cwd`.
+      env[pathKey] = [...allPathPrefixes.map(anchorToCaller), currentPath].join(separator);
     }
 
     // Enable GIT_TRACE when trace callback is provided (only if not already set)

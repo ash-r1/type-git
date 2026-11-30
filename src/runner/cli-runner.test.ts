@@ -344,6 +344,22 @@ describe('CliRunner', () => {
       expect(envArg[PATH_KEY]).toContain(originalPath);
     });
 
+    it('anchors relative PATH prefixes to the caller directory', async () => {
+      const adapters = createMockAdapters();
+      const windows = process.platform === 'win32';
+      const sep = windows ? '\\' : '/';
+      const runner = new CliRunner(adapters, { pathPrefix: [`.${sep}tools`, '/abs/bin'] });
+
+      await runner.run({ type: 'bare', gitDir: '/repo.git' }, ['log']);
+
+      const envArg = vi.mocked(adapters.exec.spawn).mock.calls[0][0].env;
+      const pathKey = Object.keys(envArg).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
+      expect(envArg[pathKey]?.split(windows ? ';' : ':').slice(0, 2)).toEqual([
+        `${process.cwd()}${sep}.${sep}tools`,
+        '/abs/bin',
+      ]);
+    });
+
     it('should merge options with withOptions()', async () => {
       const adapters = createMockAdapters();
       const baseRunner = new CliRunner(adapters, {
