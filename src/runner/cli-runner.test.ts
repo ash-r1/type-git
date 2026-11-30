@@ -91,9 +91,32 @@ describe('CliRunner', () => {
       expect(adapters.exec.spawn).toHaveBeenCalledWith(
         expect.objectContaining({
           argv: ['git', '--git-dir', '/repo.git', 'log'],
+          cwd: '/repo.git',
         }),
         undefined,
       );
+    });
+
+    it.each([
+      ['C:\\repo', 'C:\\repo'],
+      ['C:/repo', 'C:/repo'],
+      ['\\\\server\\share\\repo', '\\\\server\\share\\repo'],
+      ['repo', undefined],
+      ['./repo', undefined],
+      ['C:repo', undefined],
+    ])('runs Git in %s only when that path is rooted', async (path, cwd) => {
+      const adapters = createMockAdapters();
+      const runner = new CliRunner(adapters);
+
+      await runner.run({ type: 'worktree', workdir: path }, ['status']);
+      await runner.run({ type: 'bare', gitDir: path }, ['log']);
+
+      const calls = vi.mocked(adapters.exec.spawn).mock.calls;
+      expect(calls.map(([options]) => options.cwd)).toEqual([cwd, cwd]);
+      expect(calls.map(([options]) => options.argv.slice(1, 3))).toEqual([
+        ['-C', path],
+        ['--git-dir', path],
+      ]);
     });
 
     it('should use custom git binary', async () => {

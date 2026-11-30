@@ -418,6 +418,40 @@ async function assertDataOnlySubmoduleConfigs(
 }
 
 /** Error for a `.git` directory (or a path inside one) opened in untrusted mode. */
+/** The first `fatal:` line of a probe's stderr, without its line ending. */
+const FATAL_LINE_PATTERN = /^fatal: [^\r\n]*/m;
+
+/**
+ * Both open probes failed. The `-C` probe usually names the real cause (for example
+ * `detected dubious ownership`), while the `--git-dir` probe only reports that `path` is not a
+ * Git directory, so the message carries the first probe's `fatal:` line and `firstProbe` keeps
+ * its full result.
+ */
+function notARepository(
+  path: string,
+  worktreeArgv: string[],
+  worktreeResult: RawResult,
+  bareResult: RawResult,
+): GitError {
+  const cause = worktreeResult.stderr.match(FATAL_LINE_PATTERN)?.[0];
+  return new GitError(
+    'NonZeroExit',
+    `Not a git repository: ${path}${cause === undefined ? '' : ` (${cause})`}`,
+    {
+      gitDir: path,
+      exitCode: bareResult.exitCode,
+      ...(bareResult.signal ? { signal: bareResult.signal } : {}),
+      stderr: bareResult.stderr,
+      firstProbe: {
+        argv: ['-C', path, ...worktreeArgv],
+        exitCode: worktreeResult.exitCode,
+        ...(worktreeResult.signal ? { signal: worktreeResult.signal } : {}),
+        stderr: worktreeResult.stderr,
+      },
+    },
+  );
+}
+
 function gitDirRefusal(path: string, exitCode: number, stderr: string): GitError {
   return new GitError(
     'NonZeroExit',
@@ -528,11 +562,12 @@ export class GitImpl implements Git {
     // Check if it's a bare repository
     const untrusted = opts?.untrusted === true;
     // Untrusted mode also asks whether `path` is inside a .git directory, which it refuses.
-    const result = await repoRunner.run({ type: 'worktree', workdir: path }, [
+    const worktreeArgv = [
       'rev-parse',
       '--is-bare-repository',
       ...(untrusted ? ['--is-inside-git-dir'] : []),
-    ]);
+    ];
+    const result = await repoRunner.run({ type: 'worktree', workdir: path }, worktreeArgv);
 
     if (result.exitCode !== 0) {
       // Try as git-dir directly
@@ -542,10 +577,7 @@ export class GitImpl implements Git {
       ]);
 
       if (bareResult.exitCode !== 0) {
-        throw new GitError('NonZeroExit', `Not a git repository: ${path}`, {
-          exitCode: bareResult.exitCode,
-          stderr: bareResult.stderr,
-        });
+        throw notARepository(path, worktreeArgv, result, bareResult);
       }
 
       if (bareResult.stdout.trim() === 'true') {

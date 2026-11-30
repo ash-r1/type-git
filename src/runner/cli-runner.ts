@@ -51,6 +51,28 @@ const ERROR_PATTERN = /error:\s*(.+)/i;
  */
 const LINE_SEPARATOR_PATTERN = /\r|\n/;
 
+/** A rooted POSIX or Windows path (`/x`, `\\x`, `C:\\x`, `C:/x`), not drive-relative `C:x`. */
+const ROOTED_PATH_PATTERN = /^(?:[\\/]|[A-Za-z]:[\\/])/;
+
+/**
+ * Working directory for one spawn. Git gets its repository through `-C` / `--git-dir`, which it
+ * resolves against this directory, so a relative repository path keeps the caller's directory
+ * (setting both would point Git at `<path>/<path>`). Companion programs get no such argument and
+ * always run in the repository directory.
+ */
+function spawnCwd(context: ExecutionContext, companion: boolean): string | undefined {
+  const directory =
+    context.type === 'worktree'
+      ? context.workdir
+      : context.type === 'bare'
+        ? context.gitDir
+        : undefined;
+  if (directory === undefined) {
+    return undefined;
+  }
+  return companion || ROOTED_PATH_PATTERN.test(directory) ? directory : undefined;
+}
+
 /**
  * Regex pattern for GIT_TRACE output lines
  * Format: "HH:MM:SS.microseconds trace: ..." or "HH:MM:SS.microseconds git.c:..."
@@ -938,12 +960,7 @@ export class CliRunner {
           // The env above is already fully resolved (including any inherited variables),
           // so the adapter must not merge the parent environment on top of it.
           inheritEnv: false,
-          cwd:
-            context.type === 'worktree'
-              ? context.workdir
-              : executable && context.type === 'bare'
-                ? context.gitDir
-                : undefined,
+          cwd: spawnCwd(context, executable !== undefined),
           signal,
         },
         needsStderrStreaming

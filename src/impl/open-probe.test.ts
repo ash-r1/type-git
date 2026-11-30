@@ -1,0 +1,120 @@
+/**
+ * How `open` / `openRaw` / `openBare` probe a path and report a failed probe.
+ */
+
+import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import process from 'node:process';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { RuntimeAdapters, SpawnOptions, SpawnResult } from '../core/adapters.js';
+import { GitError } from '../core/types.js';
+import { createGitSync } from './git-impl.js';
+
+const DUBIOUS =
+  "fatal: detected dubious ownership in repository at '/srv/repo'\n" +
+  'To add an exception for this directory, call:\n\n' +
+  '\tgit config --global --add safe.directory /srv/repo\n';
+const NOT_GIT_DIR = "fatal: not a git repository: '/srv/repo'\n";
+
+function fakeAdapters(respond: (options: SpawnOptions) => Partial<SpawnResult>): RuntimeAdapters {
+  const node = createNodeAdapters();
+  return {
+    fs: node.fs,
+    exec: {
+      getCapabilities: () => node.exec.getCapabilities(),
+      spawn: vi.fn(async (options: SpawnOptions) => ({
+        stdout: '',
+        stderr: '',
+        exitCode: 0,
+        aborted: false,
+        ...respond(options),
+      })),
+    },
+  };
+}
+
+describe('open probe failures', () => {
+  it('keeps the first probe and its fatal line when both probes fail', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C')
+        ? { exitCode: 128, stderr: DUBIOUS }
+        : { exitCode: 128, stderr: NOT_GIT_DIR },
+    );
+    const git = createGitSync({ adapters });
+
+    const error = await git.open('/srv/repo').catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).toMatchObject({
+      kind: 'NonZeroExit',
+      message:
+        "Not a git repository: /srv/repo (fatal: detected dubious ownership in repository at '/srv/repo')",
+      context: {
+        gitDir: '/srv/repo',
+        exitCode: 128,
+        stderr: NOT_GIT_DIR,
+        firstProbe: {
+          argv: ['-C', '/srv/repo', 'rev-parse', '--is-bare-repository'],
+          exitCode: 128,
+          stderr: DUBIOUS,
+        },
+      },
+    });
+  });
+
+  it('leaves the message unchanged when the first probe printed no fatal line', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C') ? { exitCode: 1 } : { exitCode: 128, stderr: NOT_GIT_DIR },
+    );
+    const git = createGitSync({ adapters });
+
+    await expect(git.openRaw('/srv/repo')).rejects.toMatchObject({
+      message: 'Not a git repository: /srv/repo',
+      context: { firstProbe: { exitCode: 1, stderr: '' } },
+    });
+  });
+
+  it('runs the --git-dir probe in the repository directory', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'true\n' },
+    );
+    const git = createGitSync({ adapters });
+
+    await git.openBare('/srv/repo.git');
+
+    const calls = vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options);
+    expect(calls.map((options) => [options.argv.slice(1, 3), options.cwd])).toEqual([
+      [['-C', '/srv/repo.git'], '/srv/repo.git'],
+      [['--git-dir', '/srv/repo.git'], '/srv/repo.git'],
+    ]);
+  });
+});
+
+describe('open with a relative path', () => {
+  const originalCwd = process.cwd();
+  let base: string;
+
+  beforeEach(async () => {
+    base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-open-relative-')));
+    process.chdir(base);
+  });
+
+  afterEach(async () => {
+    process.chdir(originalCwd);
+    await rm(base, { recursive: true, force: true });
+  });
+
+  it('opens worktree and bare repositories relative to the caller directory', async () => {
+    const git = createGitSync({ adapters: createNodeAdapters() });
+    await git.init('work');
+    await git.init('bare.git', { bare: true });
+
+    const worktree = await git.open('work');
+    const bare = await git.openBare('bare.git');
+
+    expect((await worktree.raw(['rev-parse', '--is-inside-work-tree'])).stdout.trim()).toBe('true');
+    expect((await bare.raw(['rev-parse', '--is-bare-repository'])).stdout.trim()).toBe('true');
+  });
+});
