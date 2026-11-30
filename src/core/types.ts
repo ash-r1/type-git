@@ -258,9 +258,6 @@ export type GitErrorCategory =
   /** Unclassifiable */
   | 'unknown';
 
-/**
- * Git error with detailed context
- */
 /** One internal Git probe recorded on a {@link GitError}. */
 export type GitProbeResult = {
   /** Git arguments after the binary and any `-c` overrides. */
@@ -270,6 +267,9 @@ export type GitProbeResult = {
   stderr: string;
 };
 
+/**
+ * Git error with detailed context
+ */
 export class GitError extends Error {
   public constructor(
     public readonly kind: GitErrorKind,

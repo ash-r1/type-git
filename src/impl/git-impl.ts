@@ -417,7 +417,6 @@ async function assertDataOnlySubmoduleConfigs(
   }
 }
 
-/** Error for a `.git` directory (or a path inside one) opened in untrusted mode. */
 /** The first `fatal:` line of a probe's stderr, without its line ending. */
 const FATAL_LINE_PATTERN = /^fatal: [^\r\n]*/m;
 
@@ -452,6 +451,7 @@ function notARepository(
   );
 }
 
+/** Error for a `.git` directory (or a path inside one) opened in untrusted mode. */
 function gitDirRefusal(path: string, exitCode: number, stderr: string): GitError {
   return new GitError(
     'NonZeroExit',

@@ -58,7 +58,10 @@ path in `-C` / `--git-dir` and, when the path is absolute (`/x`, `C:\x`, `C:/x`,
 also as `cwd`. A relative path is not sent as `cwd`, because Git resolves `-C` / `--git-dir`
 against the working directory and would otherwise look in `<path>/<path>`; Git then resolves it
 against the host process's current directory, as the Git CLI would. Companion programs get the
-path only as `cwd`, whether absolute or not. `clone` and `init` are repository-agnostic: the
+path only as `cwd`, whether absolute or not. Relative path arguments of a repository command
+(for example `repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`) therefore resolve inside the
+repository directory when it was opened by an absolute path, and against the host process's
+current directory when it was opened by a relative path. `clone` and `init` are repository-agnostic: the
 destination is a positional argument. Use absolute repository paths so that the selected
 repository does not depend on the inherited directory and the adapter always receives `cwd` for
 repository calls. `clone`, `init`, repository-agnostic calls, and calls on a repository opened by

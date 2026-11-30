@@ -101,6 +101,7 @@ describe('CliRunner', () => {
       ['C:\\repo', 'C:\\repo'],
       ['C:/repo', 'C:/repo'],
       ['\\\\server\\share\\repo', '\\\\server\\share\\repo'],
+      ['\\repo', '\\repo'],
       ['repo', undefined],
       ['./repo', undefined],
       ['C:repo', undefined],

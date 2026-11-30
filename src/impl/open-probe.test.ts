@@ -2,7 +2,7 @@
  * How `open` / `openRaw` / `openBare` probe a path and report a failed probe.
  */
 
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
+import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
@@ -116,5 +116,29 @@ describe('open with a relative path', () => {
 
     expect((await worktree.raw(['rev-parse', '--is-inside-work-tree'])).stdout.trim()).toBe('true');
     expect((await bare.raw(['rev-parse', '--is-bare-repository'])).stdout.trim()).toBe('true');
+  });
+
+  it('resolves relative arguments of an absolute bare repository inside the repository', async () => {
+    const git = createGitSync({ adapters: createNodeAdapters() });
+    await git.init('bare.git', { bare: true });
+    await writeFile(join(base, 'file.txt'), 'caller directory\n');
+    await writeFile(join(base, 'bare.git', 'file.txt'), 'repository directory\n');
+
+    const byAbsolute = await git.openBare(join(base, 'bare.git'));
+    const byRelative = await git.openBare('bare.git');
+    const hash = async (repo: typeof byAbsolute): Promise<string> =>
+      (await repo.raw(['hash-object', 'file.txt'])).stdout.trim();
+
+    // Same rule as worktrees: an absolute repository path is also the working directory.
+    expect(await hash(byAbsolute)).toBe(
+      (
+        await byAbsolute.raw(['hash-object', '--stdin'], { stdin: 'repository directory\n' })
+      ).stdout.trim(),
+    );
+    expect(await hash(byRelative)).toBe(
+      (
+        await byRelative.raw(['hash-object', '--stdin'], { stdin: 'caller directory\n' })
+      ).stdout.trim(),
+    );
   });
 });
