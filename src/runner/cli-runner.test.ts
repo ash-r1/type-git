@@ -116,6 +116,29 @@ describe('CliRunner', () => {
       expect(isRootedPath(path, platform)).toBe(rooted);
     });
 
+    it('anchors a relative gitBinary path to the caller when Git runs in the repository', async () => {
+      const adapters = createMockAdapters();
+      const sep = process.platform === 'win32' ? '\\' : '/';
+      const runner = new CliRunner(adapters, { gitBinary: `.${sep}tools${sep}git` });
+
+      await runner.run({ type: 'bare', gitDir: '/repo.git' }, ['log']);
+      await runner.run({ type: 'worktree', workdir: 'repo' }, ['status']);
+      await runner.run({ type: 'global' }, ['version']);
+      await new CliRunner(adapters, { gitBinary: 'git' }).run(
+        { type: 'worktree', workdir: '/repo' },
+        ['status'],
+      );
+
+      expect(vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv[0])).toEqual(
+        [
+          `${process.cwd()}${sep}.${sep}tools${sep}git`,
+          `.${sep}tools${sep}git`,
+          `.${sep}tools${sep}git`,
+          'git',
+        ],
+      );
+    });
+
     it.each([
       ['/repo', '/repo'],
       ['repo', undefined],
@@ -985,7 +1008,7 @@ describe('selected Git executable ABI', () => {
   });
   it('uses selected 64-bit size_t even when its C long is 32-bit', async () => {
     const adapters = createMockAdapters({ stdout: 'sizeof-long: 4\nsizeof-size_t: 8\n' });
-    const runner = new CliRunner(adapters, { gitBinary: './git64' });
+    const runner = new CliRunner(adapters, { gitBinary: '/opt/git64' });
     await new StrictCommandRunner(runner).runCommand(
       { type: 'worktree', workdir: '/repo' },
       'backfill',
@@ -997,7 +1020,7 @@ describe('selected Git executable ABI', () => {
     expect(adapters.exec.spawn).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({
-        argv: ['./git64', '-C', '/repo', 'version', '--build-options'],
+        argv: ['/opt/git64', '-C', '/repo', 'version', '--build-options'],
         cwd: '/repo',
         env: expect.objectContaining({ PATH: '/selected' }),
       }),
@@ -1006,7 +1029,7 @@ describe('selected Git executable ABI', () => {
     expect(adapters.exec.spawn).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({
-        argv: ['./git64', '-C', '/repo', 'backfill', '--min-batch-size=4294967296'],
+        argv: ['/opt/git64', '-C', '/repo', 'backfill', '--min-batch-size=4294967296'],
         cwd: '/repo',
         env: expect.objectContaining({ PATH: '/selected' }),
       }),

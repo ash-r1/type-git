@@ -11,4 +11,6 @@ receives `cwd` for an absolute repository path. As with worktrees, relative path
 such a bare repository (for example `repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`) now resolve
 inside the repository instead of the host process's current directory. A relative repository path
 no longer gets `cwd`, which fixes opening a repository by a relative path (Git was pointed at
-`<path>/<path>`).
+`<path>/<path>`). A relative
+`gitBinary` path (for example `./tools/git`) is now anchored to the host process's current
+directory when Git runs with a repository `cwd`, instead of being looked up inside the repository.

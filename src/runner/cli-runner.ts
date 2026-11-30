@@ -81,6 +81,25 @@ function spawnCwd(context: ExecutionContext, companion: boolean): string | undef
   return companion || isRootedPath(directory) ? directory : undefined;
 }
 
+const WINDOWS_SEPARATOR_PATTERN = /[\\/]/;
+const WINDOWS_DRIVE_PATTERN = /^[A-Za-z]:/;
+
+/**
+ * A program path such as `./tools/git` would otherwise be resolved against the repository
+ * directory once the spawn gets `cwd`, so anchor it to the caller's directory. A bare program
+ * name (`git`) is still looked up on `PATH`, and a rooted path is left unchanged.
+ */
+function callerRelativeProgram(program: string, cwd: string | undefined): string {
+  const windows = process.platform === 'win32';
+  const hasSeparator = windows ? WINDOWS_SEPARATOR_PATTERN.test(program) : program.includes('/');
+  // A drive-relative `C:x` depends on that drive's own directory, which cannot be rebuilt here.
+  const driveRelative = windows && WINDOWS_DRIVE_PATTERN.test(program);
+  if (cwd === undefined || !hasSeparator || driveRelative || isRootedPath(program)) {
+    return program;
+  }
+  return `${process.cwd()}${windows ? '\\' : '/'}${program}`;
+}
+
 /**
  * Regex pattern for GIT_TRACE output lines
  * Format: "HH:MM:SS.microseconds trace: ..." or "HH:MM:SS.microseconds git.c:..."
@@ -442,7 +461,7 @@ export class CliRunner {
    * Build command argv based on execution context
    */
   private buildArgv(context: ExecutionContext, args: string[]): string[] {
-    const argv = [this.gitBinary];
+    const argv = [callerRelativeProgram(this.gitBinary, spawnCwd(context, false))];
 
     // Add credential helper configuration before context flags
     for (const parameter of this.configParameters()) {
