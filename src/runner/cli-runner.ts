@@ -102,6 +102,33 @@ function anchorToCaller(path: string): string {
   return `${process.cwd()}${windows ? '\\' : '/'}${path}`;
 }
 
+const WINDOWS_QUOTED_PATTERN = /^".*"$/;
+
+/** The key that holds the search path: Windows names are case-insensitive (often `Path`). */
+function pathKeyOf(env: Record<string, string>): string {
+  return process.platform === 'win32'
+    ? (Object.keys(env).find((key) => key.toLowerCase() === 'path') ?? 'PATH')
+    : 'PATH';
+}
+
+/**
+ * Anchor every relative or empty `PATH` entry to the caller's directory. Once the spawn gets a
+ * repository `cwd`, the program search would otherwise look for `git` inside the repository.
+ * Rooted entries (quoted ones too on Windows) are left unchanged.
+ */
+function anchorSearchPath(env: Record<string, string>): void {
+  const key = pathKeyOf(env);
+  const value = env[key];
+  if (value === undefined) {
+    return;
+  }
+  const windows = process.platform === 'win32';
+  env[key] = value
+    .split(windows ? ';' : ':')
+    .map((entry) => (windows && WINDOWS_QUOTED_PATTERN.test(entry) ? entry : anchorToCaller(entry)))
+    .join(windows ? ';' : ':');
+}
+
 /**
  * A program path such as `./tools/git` would otherwise be resolved against the repository
  * directory once the spawn gets `cwd`, so anchor it to the caller's directory. A bare program
@@ -549,13 +576,10 @@ export class CliRunner {
       // `Path`; reuse whatever case variant exists so the prefix is applied to the
       // inherited value instead of orphaning it under a duplicate `PATH` key. On other
       // platforms names are case-sensitive, so always use the canonical `PATH`.
-      const pathKey = isWindows
-        ? (Object.keys(env).find((key) => key.toLowerCase() === 'path') ?? 'PATH')
-        : 'PATH';
+      const pathKey = pathKeyOf(env);
       // Prepend to the already-resolved PATH (which respects the inheritEnv allowlist)
       const currentPath = env[pathKey] ?? '';
-      // Relative prefixes name directories next to the caller, not inside a repository `cwd`.
-      env[pathKey] = [...allPathPrefixes.map(anchorToCaller), currentPath].join(separator);
+      env[pathKey] = [...allPathPrefixes, currentPath].join(separator);
     }
 
     // Enable GIT_TRACE when trace callback is provided (only if not already set)
@@ -936,6 +960,12 @@ export class CliRunner {
       applyEnvOverride(env, envOverride);
     }
 
+    const cwd = spawnCwd(context, executable !== undefined);
+    if (cwd !== undefined) {
+      // Relative PATH entries name directories next to the caller, not inside the repository.
+      anchorSearchPath(env);
+    }
+
     // Internal probes match diagnostics exactly; trace output would corrupt them.
     if (internal) {
       stripTraceEnv(env);
@@ -1001,7 +1031,7 @@ export class CliRunner {
           // The env above is already fully resolved (including any inherited variables),
           // so the adapter must not merge the parent environment on top of it.
           inheritEnv: false,
-          cwd: spawnCwd(context, executable !== undefined),
+          cwd,
           signal,
         },
         needsStderrStreaming

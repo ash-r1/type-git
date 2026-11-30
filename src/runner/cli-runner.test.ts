@@ -361,6 +361,31 @@ describe('CliRunner', () => {
       ]);
     });
 
+    it('anchors relative and empty inherited PATH entries when Git runs in the repository', async () => {
+      const adapters = createMockAdapters();
+      const windows = process.platform === 'win32';
+      const sep = windows ? '\\' : '/';
+      const delimiter = windows ? ';' : ':';
+      const runner = new CliRunner(adapters);
+      const path = [`.${sep}tools`, '', '/abs/bin'].join(delimiter);
+
+      await runner.run({ type: 'bare', gitDir: '/repo.git' }, ['log'], { env: { PATH: path } });
+      await runner.run({ type: 'bare', gitDir: 'repo.git' }, ['log'], { env: { PATH: path } });
+
+      const calls = vi.mocked(adapters.exec.spawn).mock.calls;
+      const pathOf = (index: number): string | undefined => {
+        const env = calls[index][0].env ?? {};
+        return env[Object.keys(env).find((key) => key.toLowerCase() === 'path') ?? 'PATH'];
+      };
+      expect(pathOf(0)?.split(delimiter)).toEqual([
+        `${process.cwd()}${sep}.${sep}tools`,
+        process.cwd(),
+        '/abs/bin',
+      ]);
+      // Without a repository cwd the search already starts in the caller's directory.
+      expect(pathOf(1)).toBe(path);
+    });
+
     it('should merge options with withOptions()', async () => {
       const adapters = createMockAdapters();
       const baseRunner = new CliRunner(adapters, {

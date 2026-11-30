@@ -23,11 +23,13 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
   arguments are never passed through a shell. Do not join them into a command line. When a Git
   command also gets `cwd` (see below) and `gitBinary` is a relative path such as `./tools/git`,
   the runner prefixes the host process's current directory, so the program is the same one a
-  call without `cwd` would run. A bare name such as `git` is left for `PATH` lookup. Relative
-  `pathPrefix` entries are anchored to the host process's current directory the same way.
+  call without `cwd` would run. A bare name such as `git` is left for `PATH` lookup.
 - `env`: the **complete** environment for the child. The runner has already resolved the
   inherited variables (see `inheritEnv` on `createGit`/`open`), layered `env`, `home` and
-  `pathPrefix` on top, and applied any per-call overrides.
+  `pathPrefix` on top, and applied any per-call overrides. When the spawn also gets `cwd`, every
+  relative or empty `PATH` entry (from `pathPrefix`, `env`, a per-call override, or the inherited
+  value) is anchored to the host process's current directory, so the program search does not
+  look inside the repository. Rooted entries, and quoted entries on Windows, are unchanged.
 - `inheritEnv`: always `false` from the runner. The adapter must not merge the parent process
   environment underneath `env`; doing so would defeat the environment allowlist.
 - `stdin`: `undefined`, a UTF-8 `string`, or a `Uint8Array`. When present, write all of it and
