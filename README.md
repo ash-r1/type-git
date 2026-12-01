@@ -175,6 +175,9 @@ const result = await repo.raw(['rev-parse', 'HEAD']);
 
 // Send data on stdin instead of putting it in argv
 const { stdout: blobId } = await repo.raw(['hash-object', '-w', '--stdin'], { stdin: 'hello' });
+
+// raw() returns a non-zero exit in exitCode; throwOnNonZero throws the typed GitError instead
+const { stdout: head } = await repo.raw(['rev-parse', 'HEAD'], { throwOnNonZero: true });
 ```
 
 ### Audit Mode

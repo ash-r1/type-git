@@ -44,9 +44,10 @@ import type {
   RevParseQuietRefOpts,
   RevParseRefOpts,
 } from '../core/repo.js';
-import type { CommandExecOpts, ExecOpts, ExecutionContext, RawResult } from '../core/types.js';
+import type { ExecOpts, ExecutionContext, RawExecOpts, RawResult } from '../core/types.js';
 import { parseLines, parseLsRemote, parseLsTree } from '../parsers/index.js';
 import type { CliRunner } from '../runner/cli-runner.js';
+import { splitRawOpts } from './raw-opts.js';
 
 // =============================================================================
 // Regex patterns
@@ -391,8 +392,11 @@ export class BareRepoImpl implements BareRepo {
   }
 
   /** Execute a raw Git command without typed argument validation. */
-  public raw(argv: string[], opts?: CommandExecOpts): Promise<RawResult> {
-    return this.runner.run(this.context, argv, opts);
+  public async raw(argv: string[], opts?: RawExecOpts): Promise<RawResult> {
+    const { throwOnNonZero, runOpts } = splitRawOpts(opts);
+    return throwOnNonZero
+      ? await this.runner.runOrThrow(this.context, argv, runOpts)
+      : await this.runner.run(this.context, argv, runOpts);
   }
 
   /**

@@ -8,7 +8,7 @@ import type {
   LsRemoteResult,
 } from '../core/git.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
-import type { CommandExecOpts, ExecOpts, GitOpenOptions, RawResult } from '../core/types.js';
+import type { ExecOpts, GitOpenOptions, RawExecOpts, RawResult } from '../core/types.js';
 import { commandHostOf, registerCommandHost } from './command-host.js';
 /** Runtime-independent convenience client. Runtime entrypoints supply the adapters. */
 export class GitClient implements Git {
@@ -104,7 +104,7 @@ export class GitClient implements Git {
   }
 
   /** Execute a raw Git command without typed argument validation. */
-  public get raw(): (argv: string[], opts?: CommandExecOpts) => Promise<RawResult> {
+  public get raw(): (argv: string[], opts?: RawExecOpts) => Promise<RawResult> {
     return this.git.raw.bind(this.git);
   }
 

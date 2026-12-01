@@ -140,11 +140,11 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type {
-  CommandExecOpts,
   ExecOpts,
   ExecutionContext,
   GitOpenOptions,
   LfsMode,
+  RawExecOpts,
   RawResult,
 } from '../core/types.js';
 import { runWithConcurrency } from '../internal/concurrency.js';
@@ -159,6 +159,7 @@ import {
   parseWorktreeList,
 } from '../parsers/index.js';
 import type { CliRunner } from '../runner/cli-runner.js';
+import { splitRawOpts } from './raw-opts.js';
 
 /** Modes `reset` turns into `--<mode>`; checked at runtime because the value names an option. */
 const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
@@ -368,8 +369,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   /** Execute a raw Git command without typed argument validation. */
-  public async raw(argv: string[], opts?: CommandExecOpts): Promise<RawResult> {
-    return this.runner.run(this.context, argv, opts);
+  public async raw(argv: string[], opts?: RawExecOpts): Promise<RawResult> {
+    const { throwOnNonZero, runOpts } = splitRawOpts(opts);
+    return throwOnNonZero
+      ? await this.runner.runOrThrow(this.context, argv, runOpts)
+      : await this.runner.run(this.context, argv, runOpts);
   }
 
   /**

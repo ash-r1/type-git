@@ -13,7 +13,7 @@ import type {
   ConfigSetOpts,
   WorktreeRepo,
 } from './repo.js';
-import type { CommandExecOpts, ExecOpts, GitOpenOptions, RawResult } from './types.js';
+import type { ExecOpts, GitOpenOptions, RawExecOpts, RawResult } from './types.js';
 
 /**
  * Options for git clone
@@ -489,8 +489,11 @@ export interface Git {
    * which refuse operands that Git would parse as options. `stdin` is only safe for commands that
    * read it as data (such as `hash-object --stdin`); commands that read it as instructions (such
    * as `fast-import` or `update-ref --stdin`) must not receive untrusted input.
+   *
+   * A non-zero exit is returned in `exitCode`, not thrown, unless `opts.throwOnNonZero` is
+   * `true`; then it throws the same {@link GitError} a typed operation would.
    */
-  raw(argv: string[], opts?: CommandExecOpts): Promise<RawResult>;
+  raw(argv: string[], opts?: RawExecOpts): Promise<RawResult>;
 
   /**
    * Global config operations

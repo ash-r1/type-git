@@ -192,6 +192,29 @@ export type CommandExecOpts = ExecOpts & {
 };
 
 /**
+ * Options for `raw()`: {@link CommandExecOpts} plus the choice to throw on failure.
+ */
+export type RawExecOpts = CommandExecOpts & {
+  /**
+   * Throw a {@link GitError} when Git exits non-zero (or the call is aborted or killed by a
+   * signal) instead of returning the result. The error is built the same way as for typed
+   * operations: `kind` and `category` come from stderr, and `context` holds `argv`, `exitCode`,
+   * `signal`, `stdout`, `stderr`, and `workdir` / `gitDir`. Default `false`: `raw()` returns
+   * every result and leaves `exitCode` to the caller. Only a boolean is accepted.
+   *
+   * Some commands exit with 1 as an answer rather than a failure, such as `diff --exit-code`
+   * when there are differences or `config --get` for a missing key. With this option those
+   * throw too (kind `NonZeroExit`, often with empty stderr), so leave it off for such commands.
+   *
+   * @example
+   * ```ts
+   * const { stdout } = await repo.raw(['rev-parse', 'HEAD'], { throwOnNonZero: true });
+   * ```
+   */
+  throwOnNonZero?: boolean;
+};
+
+/**
  * Result from raw Git command execution
  */
 export type GitOutputMode = 'text' | 'bytes';
