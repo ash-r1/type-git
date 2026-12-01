@@ -396,8 +396,10 @@ describe('CliRunner', () => {
       try {
         // The inherited value and the configured env can leave both `PATH` and `Path`.
         const runner = new CliRunner(adapters, {
-          inheritEnv: { add: ['PATH'] },
-          env: { Path: '"C:\\Program Files\\Git\\cmd";local;C:\\bin' },
+          inheritEnv: { add: [PATH_KEY] },
+          env: {
+            [PATH_KEY === 'Path' ? 'PATH' : 'Path']: '"C:\\Program Files\\Git\\cmd";local;C:\\bin',
+          },
         });
         await runner.run({ type: 'bare', gitDir: 'C:\\repo.git' }, ['log']);
       } finally {
