@@ -10,6 +10,9 @@ import type { BareRepo, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { createGit } from './git-impl.js';
 
+const CIRCULAR: Record<string, unknown> = {};
+CIRCULAR.self = CIRCULAR;
+
 const USE_LEGACY_VERSION: boolean = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 describe('raw() throwOnNonZero', () => {
@@ -113,8 +116,21 @@ describe('raw() throwOnNonZero', () => {
     expect(hashed.stdout.trim()).toBe('ce013625030ba8dba906f756967f9e9ca394464a');
   });
 
+  it('reads options supplied through getters', async () => {
+    class Input {
+      public get stdin(): string {
+        return 'hello\n';
+      }
+    }
+    for (const throwOnNonZero of [false, true]) {
+      const opts = Object.assign(new Input(), { throwOnNonZero });
+      const hashed = await repo.raw(['hash-object', '--stdin'], opts);
+      expect(hashed.stdout.trim()).toBe('ce013625030ba8dba906f756967f9e9ca394464a');
+    }
+  });
+
   it('rejects a non-boolean throwOnNonZero before running Git', async () => {
-    for (const value of ['true', 1, null]) {
+    for (const value of ['true', 1, null, 1n, CIRCULAR]) {
       const opts = { throwOnNonZero: value } as unknown as { throwOnNonZero: boolean };
       await expect(repo.raw(['status'], opts)).rejects.toBeInstanceOf(GitArgumentError);
       await expect(bare.raw(['status'], opts)).rejects.toBeInstanceOf(GitArgumentError);
