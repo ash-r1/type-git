@@ -1,5 +1,30 @@
 # type-git
 
+## 0.8.3
+
+### Patch Changes
+
+- [#367](https://github.com/ash-r1/type-git/pull/367) [`48b2197`](https://github.com/ash-r1/type-git/commit/48b2197bf908ddf2bcc1326a38f91bd61be58004) Thanks [@ash-r1](https://github.com/ash-r1)! - `open` / `openRaw` / `openBare` keep the cause of a failed open. When both probes fail, the
+  `GitError` message ends with the first probe's `fatal:` line (for example
+  `detected dubious ownership`), and `context.firstProbe` holds that probe's `argv`, `exitCode`,
+  and `stderr`. Git commands on a bare repository opened by an absolute path now run with
+  `cwd: <gitDir>`, as worktree commands already ran in `<workdir>`, so an `ExecAdapter` always
+  receives `cwd` for an absolute repository path. As with worktrees, relative path arguments of
+  such a bare repository (for example `repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`) now resolve
+  inside the repository instead of the host process's current directory. A relative repository path
+  no longer gets `cwd`, which fixes opening a repository by a relative path (Git was pointed at
+  `<path>/<path>`). A relative
+  `gitBinary` path (for example `./tools/git`) is now anchored to the host process's current
+  directory when Git runs with a repository `cwd`, instead of being looked up inside the repository,
+  and relative or empty `PATH` entries (from `pathPrefix`, `env`, a per-call override, or the
+  inherited environment) are anchored the same way.
+
+- [#368](https://github.com/ash-r1/type-git/pull/368) [`2d96f73`](https://github.com/ash-r1/type-git/commit/2d96f7378f776bafc8ea4661c63784084657b316) Thanks [@ash-r1](https://github.com/ash-r1)! - `git.raw()`, `TypeGit#raw()`, `repo.raw()` and `bareRepo.raw()` accept `throwOnNonZero: true` (new `RawExecOpts`
+  type). With it, a non-zero exit, a cancelled call, or a call killed by a signal throws the same
+  `GitError` a typed operation would (`kind`, `category`, and `context.argv` / `exitCode` /
+  `stdout` / `stderr` / `workdir` / `gitDir`) instead of returning the result. Without it, `raw()`
+  still returns every result. A non-boolean value throws `GitArgumentError`.
+
 ## 0.8.2
 
 ### Patch Changes
