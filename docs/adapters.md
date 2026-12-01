@@ -20,10 +20,16 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
 ## `SpawnOptions` as the runner sends them
 
 - `argv`: `[gitBinary, ...]` (or a companion program path). The first element is the program;
-  arguments are never passed through a shell. Do not join them into a command line.
+  arguments are never passed through a shell. Do not join them into a command line. When a Git
+  command also gets `cwd` (see below) and `gitBinary` is a relative path such as `./tools/git`,
+  the runner prefixes the host process's current directory, so the program is the same one a
+  call without `cwd` would run. A bare name such as `git` is left for `PATH` lookup.
 - `env`: the **complete** environment for the child. The runner has already resolved the
   inherited variables (see `inheritEnv` on `createGit`/`open`), layered `env`, `home` and
-  `pathPrefix` on top, and applied any per-call overrides.
+  `pathPrefix` on top, and applied any per-call overrides. When the spawn also gets `cwd`, every
+  relative or empty `PATH` entry (from `pathPrefix`, `env`, a per-call override, or the inherited
+  value) is anchored to the host process's current directory, so the program search does not
+  look inside the repository. Rooted entries, and quoted entries on Windows, are unchanged.
 - `inheritEnv`: always `false` from the runner. The adapter must not merge the parent process
   environment underneath `env`; doing so would defeat the environment allowlist.
 - `stdin`: `undefined`, a UTF-8 `string`, or a `Uint8Array`. When present, write all of it and
@@ -43,8 +49,8 @@ Git commands select the repository with an explicit flag. Companion programs (`s
 | Context | argv | `cwd` sent to the adapter |
 | --- | --- | --- |
 | Repository-agnostic (`git.raw`, `git.version`, `clone`, `init`, …) | `git …` | `undefined` |
-| Worktree repository | `git -C <workdir> …` | `<workdir>` |
-| Bare repository | `git --git-dir <gitDir> …` | `undefined` |
+| Worktree repository | `git -C <workdir> …` | `<workdir>` if absolute, else `undefined` |
+| Bare repository | `git --git-dir <gitDir> …` | `<gitDir>` if absolute, else `undefined` |
 | Companion program, repository-agnostic | `<program> …` | `undefined` |
 | Companion program, worktree repository | `<program> …` | `<workdir>` |
 | Companion program, bare repository | `<program> …` | `<gitDir>` |
@@ -53,15 +59,22 @@ When a credential helper is configured, Git argv starts with
 `git -c credential.helper=<helper>` before the context flag.
 
 `undefined` means "do not set one"; the child then inherits the host process's current
-directory. The runner passes repository paths unchanged, as the table shows: worktree Git
-commands get the path in `-C` and as `cwd`, worktree companion programs only as `cwd`, bare Git
-commands only in `--git-dir` (`cwd: undefined`), and bare companion programs only as `cwd`.
-`clone` and `init` are repository-agnostic: the destination is a positional argument. For
-worktree calls, use absolute worktree paths: then the selected repository does not depend on the
-inherited directory. A relative worktree path is resolved twice (once by `cwd`, again by `-C`),
-so it can fail even with the built-in adapters: `'.'` works, but `'repo'` resolves to
-`repo/repo` (#329). Bare Git commands, `clone`, `init` and repository-agnostic calls get
-`cwd: undefined` whatever path is used, so an adapter that requires a working directory must
+directory. The runner passes repository paths unchanged, as the table shows. Git commands get the
+path in `-C` / `--git-dir` and, when the path is absolute on the host platform, also as `cwd`
+(on POSIX a path starting with `/`; on Windows also `\x`, `C:\x`, `C:/x`, and UNC paths, but not
+drive-relative `C:x`). A relative path is not sent as `cwd`, because Git resolves `-C` / `--git-dir`
+against the working directory and would otherwise look in `<path>/<path>`; Git then resolves it
+against the host process's current directory, as the Git CLI would. Companion programs get the
+path only as `cwd`, whether absolute or not. Relative path arguments of a repository command
+(for example `repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`) resolve inside the worktree for
+a worktree repository, whether it was opened by an absolute or a relative path, because `-C`
+changes Git's directory. For a bare repository they resolve inside the repository directory
+when it was opened by an absolute path, and against the host process's current directory when
+it was opened by a relative path, because `--git-dir` does not change Git's directory. `clone` and `init` are repository-agnostic: the
+destination is a positional argument. Use absolute repository paths so that the selected
+repository does not depend on the inherited directory and the adapter always receives `cwd` for
+repository calls. `clone`, `init`, repository-agnostic calls, and calls on a repository opened by
+a relative path get `cwd: undefined`, so an adapter that requires a working directory must
 handle `undefined` (for example by using the host's current directory) instead of rejecting
 these calls. Repository-agnostic calls are different: `git.raw()`, `strict(git).command()`
 and repository-agnostic companion programs run with `cwd: undefined`, so a command that needs a
@@ -75,11 +88,20 @@ directory, as the Git CLI would. Open a repository and use `repo.raw()` to avoid
 - `git.open(path)`, `git.openBare(path)`, `git.openRaw(path)`:
   1. `git -C <path> rev-parse --is-bare-repository` with `cwd: <path>`.
   2. Only if step 1 exits non-zero: `git --git-dir <path> rev-parse --is-bare-repository` with
-     no `cwd`. The error thrown when both fail carries step 2's exit code and stderr.
+     `cwd: <path>`.
 
-  If `<path>` does not exist, step 1 fails to start (the built-in Node adapter reports
-  `spawn git ENOENT` because the working directory is missing) and `open` throws a
-  `GitError` with kind `SpawnFailed`; step 2 does not run.
+  Both steps follow the `cwd` rule above, so a relative `<path>` runs with `cwd: undefined`.
+  When both steps fail, the `GitError` (kind `NonZeroExit`) carries step 2's `exitCode` and
+  `stderr`, and `context.firstProbe` carries step 1's `argv`, `exitCode` and `stderr`. Step 1
+  usually names the cause (for example `detected dubious ownership` when `safe.directory` does
+  not allow the repository), while step 2 only says `not a git repository`, so the message also
+  ends with step 1's first `fatal:` line when there is one.
+
+  If an absolute `<path>` does not exist, step 1 fails to start (the built-in Node adapter
+  reports `spawn git ENOENT` because the working directory is missing) and `open` throws a
+  `GitError` with kind `SpawnFailed`; step 2 does not run. A relative `<path>` that does not
+  exist runs without `cwd`, so both steps run and fail, and `open` throws the `NonZeroExit`
+  error above with `firstProbe` (step 1 says `cannot change to '<path>'`).
 - Typed `strict(...).command()` calls may start **internal probes** before the real command when the
   result depends on how the installed Git parses an argument (for example `git <command> -h`,
   `git --exec-path`, or a probe inside a throwaway bare repository created with

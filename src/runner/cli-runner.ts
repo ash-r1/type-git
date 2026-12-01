@@ -51,6 +51,102 @@ const ERROR_PATTERN = /error:\s*(.+)/i;
  */
 const LINE_SEPARATOR_PATTERN = /\r|\n/;
 
+/** A rooted Windows path (`\\x`, `/x`, `C:\\x`, `C:/x`, UNC), not drive-relative `C:x`. */
+const WINDOWS_ROOTED_PATH_PATTERN = /^(?:[\\/]|[A-Za-z]:[\\/])/;
+
+/**
+ * Whether `path` is rooted on `platform`, so that resolving it against any working directory
+ * gives the same place. On POSIX only `/` roots a path; `\\x` and `C:/x` are relative names.
+ */
+export function isRootedPath(path: string, platform: string = process.platform): boolean {
+  return platform === 'win32' ? WINDOWS_ROOTED_PATH_PATTERN.test(path) : path.startsWith('/');
+}
+
+/**
+ * Working directory for one spawn. Git gets its repository through `-C` / `--git-dir`, which it
+ * resolves against this directory, so a relative repository path keeps the caller's directory
+ * (setting both would point Git at `<path>/<path>`). Companion programs get no such argument and
+ * always run in the repository directory.
+ */
+function spawnCwd(context: ExecutionContext, companion: boolean): string | undefined {
+  const directory =
+    context.type === 'worktree'
+      ? context.workdir
+      : context.type === 'bare'
+        ? context.gitDir
+        : undefined;
+  if (directory === undefined) {
+    return undefined;
+  }
+  return companion || isRootedPath(directory) ? directory : undefined;
+}
+
+const WINDOWS_SEPARATOR_PATTERN = /[\\/]/;
+const WINDOWS_DRIVE_PATTERN = /^[A-Za-z]:/;
+
+/**
+ * Anchor a relative directory or program path to the host process's current directory, so it
+ * names the same place when the spawn gets a repository `cwd`. An empty path (an empty `PATH`
+ * entry) becomes that directory itself. Rooted and Windows drive-relative (`C:x`, which depends
+ * on that drive's own directory) paths are left unchanged.
+ */
+function anchorToCaller(path: string): string {
+  const windows = process.platform === 'win32';
+  if (path === '') {
+    // An empty PATH entry means the working directory, which would become the repository.
+    return process.cwd();
+  }
+  if (isRootedPath(path) || (windows && WINDOWS_DRIVE_PATTERN.test(path))) {
+    return path;
+  }
+  return `${process.cwd()}${windows ? '\\' : '/'}${path}`;
+}
+
+const WINDOWS_QUOTED_PATTERN = /^".*"$/;
+
+/** The key that holds the search path: Windows names are case-insensitive (often `Path`). */
+function pathKeyOf(env: Record<string, string>): string {
+  return process.platform === 'win32'
+    ? (Object.keys(env).find((key) => key.toLowerCase() === 'path') ?? 'PATH')
+    : 'PATH';
+}
+
+/**
+ * Anchor every relative or empty `PATH` entry (in every case variant of the key on Windows) to
+ * the caller's directory. Once the spawn gets a repository `cwd`, the program search would
+ * otherwise look for `git` inside the repository.
+ * Rooted entries (quoted ones too on Windows) are left unchanged.
+ */
+function anchorSearchPath(env: Record<string, string>): void {
+  const windows = process.platform === 'win32';
+  const delimiter = windows ? ';' : ':';
+  // Windows can hold case variants (`Path` and `PATH`); the child may read any of them.
+  const keys = windows ? Object.keys(env).filter((key) => key.toLowerCase() === 'path') : ['PATH'];
+  for (const key of keys) {
+    const value = env[key];
+    if (value === undefined) {
+      continue;
+    }
+    env[key] = value
+      .split(delimiter)
+      .map((entry) =>
+        windows && WINDOWS_QUOTED_PATTERN.test(entry) ? entry : anchorToCaller(entry),
+      )
+      .join(delimiter);
+  }
+}
+
+/**
+ * A program path such as `./tools/git` would otherwise be resolved against the repository
+ * directory once the spawn gets `cwd`, so anchor it to the caller's directory. A bare program
+ * name (`git`) is still looked up on `PATH`.
+ */
+function callerRelativeProgram(program: string, cwd: string | undefined): string {
+  const windows = process.platform === 'win32';
+  const hasSeparator = windows ? WINDOWS_SEPARATOR_PATTERN.test(program) : program.includes('/');
+  return cwd === undefined || !hasSeparator ? program : anchorToCaller(program);
+}
+
 /**
  * Regex pattern for GIT_TRACE output lines
  * Format: "HH:MM:SS.microseconds trace: ..." or "HH:MM:SS.microseconds git.c:..."
@@ -412,7 +508,7 @@ export class CliRunner {
    * Build command argv based on execution context
    */
   private buildArgv(context: ExecutionContext, args: string[]): string[] {
-    const argv = [this.gitBinary];
+    const argv = [callerRelativeProgram(this.gitBinary, spawnCwd(context, false))];
 
     // Add credential helper configuration before context flags
     for (const parameter of this.configParameters()) {
@@ -487,9 +583,7 @@ export class CliRunner {
       // `Path`; reuse whatever case variant exists so the prefix is applied to the
       // inherited value instead of orphaning it under a duplicate `PATH` key. On other
       // platforms names are case-sensitive, so always use the canonical `PATH`.
-      const pathKey = isWindows
-        ? (Object.keys(env).find((key) => key.toLowerCase() === 'path') ?? 'PATH')
-        : 'PATH';
+      const pathKey = pathKeyOf(env);
       // Prepend to the already-resolved PATH (which respects the inheritEnv allowlist)
       const currentPath = env[pathKey] ?? '';
       env[pathKey] = [...allPathPrefixes, currentPath].join(separator);
@@ -873,6 +967,12 @@ export class CliRunner {
       applyEnvOverride(env, envOverride);
     }
 
+    const cwd = spawnCwd(context, executable !== undefined);
+    if (cwd !== undefined) {
+      // Relative PATH entries name directories next to the caller, not inside the repository.
+      anchorSearchPath(env);
+    }
+
     // Internal probes match diagnostics exactly; trace output would corrupt them.
     if (internal) {
       stripTraceEnv(env);
@@ -938,12 +1038,7 @@ export class CliRunner {
           // The env above is already fully resolved (including any inherited variables),
           // so the adapter must not merge the parent environment on top of it.
           inheritEnv: false,
-          cwd:
-            context.type === 'worktree'
-              ? context.workdir
-              : executable && context.type === 'bare'
-                ? context.gitDir
-                : undefined,
+          cwd,
           signal,
         },
         needsStderrStreaming

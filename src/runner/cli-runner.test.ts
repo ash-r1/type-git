@@ -13,7 +13,7 @@ import type {
 } from '../core/types.js';
 import { GitError } from '../core/types.js';
 import { StrictCommandRunner } from '../strict/command-runner.js';
-import { CliRunner } from './cli-runner.js';
+import { CliRunner, isRootedPath } from './cli-runner.js';
 
 // Mock adapters
 function createMockAdapters(spawnResult?: Partial<SpawnResult>): RuntimeAdapters {
@@ -49,6 +49,9 @@ function createMockAdapters(spawnResult?: Partial<SpawnResult>): RuntimeAdapters
 // The PATH variable key as it appears in this platform's process.env.
 // Windows commonly stores it as `Path` (case-insensitive), other platforms use `PATH`.
 const PATH_KEY = Object.keys(process.env).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
+
+// A quoted, drive-rooted, or (anchored on a POSIX test host) slash-rooted PATH entry.
+const ROOTED_WINDOWS_ENTRY = /^(?:"|[A-Za-z]:\\|\/)/;
 
 describe('CliRunner', () => {
   describe('run', () => {
@@ -91,9 +94,71 @@ describe('CliRunner', () => {
       expect(adapters.exec.spawn).toHaveBeenCalledWith(
         expect.objectContaining({
           argv: ['git', '--git-dir', '/repo.git', 'log'],
+          cwd: '/repo.git',
         }),
         undefined,
       );
+    });
+
+    it.each([
+      ['win32', 'C:\\repo', true],
+      ['win32', 'C:/repo', true],
+      ['win32', '\\\\server\\share\\repo', true],
+      ['win32', '\\repo', true],
+      ['win32', '/repo', true],
+      ['win32', 'C:repo', false],
+      ['win32', 'repo', false],
+      ['win32', './repo', false],
+      ['linux', '/repo', true],
+      ['linux', '\\repo', false],
+      ['linux', 'C:/repo', false],
+      ['linux', 'C:\\repo', false],
+      ['darwin', 'repo', false],
+      ['darwin', '', false],
+    ])('treats %s path %j as rooted: %s', (platform, path, rooted) => {
+      expect(isRootedPath(path, platform)).toBe(rooted);
+    });
+
+    it('anchors a relative gitBinary path to the caller when Git runs in the repository', async () => {
+      const adapters = createMockAdapters();
+      const sep = process.platform === 'win32' ? '\\' : '/';
+      const runner = new CliRunner(adapters, { gitBinary: `.${sep}tools${sep}git` });
+
+      await runner.run({ type: 'bare', gitDir: '/repo.git' }, ['log']);
+      await runner.run({ type: 'worktree', workdir: 'repo' }, ['status']);
+      await runner.run({ type: 'global' }, ['version']);
+      await new CliRunner(adapters, { gitBinary: 'git' }).run(
+        { type: 'worktree', workdir: '/repo' },
+        ['status'],
+      );
+
+      expect(vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv[0])).toEqual(
+        [
+          `${process.cwd()}${sep}.${sep}tools${sep}git`,
+          `.${sep}tools${sep}git`,
+          `.${sep}tools${sep}git`,
+          'git',
+        ],
+      );
+    });
+
+    it.each([
+      ['/repo', '/repo'],
+      ['repo', undefined],
+      ['./repo', undefined],
+    ])('runs Git in %s only when that path is rooted', async (path, cwd) => {
+      const adapters = createMockAdapters();
+      const runner = new CliRunner(adapters);
+
+      await runner.run({ type: 'worktree', workdir: path }, ['status']);
+      await runner.run({ type: 'bare', gitDir: path }, ['log']);
+
+      const calls = vi.mocked(adapters.exec.spawn).mock.calls;
+      expect(calls.map(([options]) => options.cwd)).toEqual([cwd, cwd]);
+      expect(calls.map(([options]) => options.argv.slice(1, 3))).toEqual([
+        ['-C', path],
+        ['--git-dir', path],
+      ]);
     });
 
     it('should use custom git binary', async () => {
@@ -280,6 +345,78 @@ describe('CliRunner', () => {
       expect(envArg[PATH_KEY]).toContain('/custom/bin');
       expect(envArg[PATH_KEY]).toContain('/another/bin');
       expect(envArg[PATH_KEY]).toContain(originalPath);
+    });
+
+    it('anchors relative PATH prefixes to the caller directory', async () => {
+      const adapters = createMockAdapters();
+      const windows = process.platform === 'win32';
+      const sep = windows ? '\\' : '/';
+      const runner = new CliRunner(adapters, { pathPrefix: [`.${sep}tools`, '/abs/bin', ''] });
+
+      await runner.run({ type: 'bare', gitDir: '/repo.git' }, ['log']);
+
+      const envArg = vi.mocked(adapters.exec.spawn).mock.calls[0][0].env;
+      const pathKey = Object.keys(envArg).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
+      expect(envArg[pathKey]?.split(windows ? ';' : ':').slice(0, 3)).toEqual([
+        `${process.cwd()}${sep}.${sep}tools`,
+        '/abs/bin',
+        process.cwd(),
+      ]);
+    });
+
+    it('anchors relative and empty inherited PATH entries when Git runs in the repository', async () => {
+      const adapters = createMockAdapters();
+      const windows = process.platform === 'win32';
+      const sep = windows ? '\\' : '/';
+      const delimiter = windows ? ';' : ':';
+      const runner = new CliRunner(adapters);
+      const path = [`.${sep}tools`, '', '/abs/bin'].join(delimiter);
+
+      await runner.run({ type: 'bare', gitDir: '/repo.git' }, ['log'], { env: { PATH: path } });
+      await runner.run({ type: 'bare', gitDir: 'repo.git' }, ['log'], { env: { PATH: path } });
+
+      const calls = vi.mocked(adapters.exec.spawn).mock.calls;
+      const pathOf = (index: number): string | undefined => {
+        const env = calls[index][0].env ?? {};
+        return env[Object.keys(env).find((key) => key.toLowerCase() === 'path') ?? 'PATH'];
+      };
+      expect(pathOf(0)?.split(delimiter)).toEqual([
+        `${process.cwd()}${sep}.${sep}tools`,
+        process.cwd(),
+        '/abs/bin',
+      ]);
+      // Without a repository cwd the search already starts in the caller's directory.
+      expect(pathOf(1)).toBe(path);
+    });
+
+    it('anchors every case variant of the Windows PATH key', async () => {
+      const adapters = createMockAdapters();
+      const platform = Object.getOwnPropertyDescriptor(process, 'platform');
+      Object.defineProperty(process, 'platform', { value: 'win32' });
+      try {
+        // The inherited value and the configured env can leave both `PATH` and `Path`.
+        const runner = new CliRunner(adapters, {
+          inheritEnv: { add: [PATH_KEY] },
+          env: {
+            [PATH_KEY === 'Path' ? 'PATH' : 'Path']: '"C:\\Program Files\\Git\\cmd";local;C:\\bin',
+          },
+        });
+        await runner.run({ type: 'bare', gitDir: 'C:\\repo.git' }, ['log']);
+      } finally {
+        if (platform) {
+          Object.defineProperty(process, 'platform', platform);
+        }
+      }
+
+      const env = vi.mocked(adapters.exec.spawn).mock.calls[0][0].env ?? {};
+      const variants = Object.keys(env).filter((key) => key.toLowerCase() === 'path');
+      expect(variants.length).toBe(2);
+      for (const key of variants) {
+        for (const entry of env[key]?.split(';') ?? []) {
+          expect(entry === '' || ROOTED_WINDOWS_ENTRY.test(entry), `${key}: ${entry}`).toBe(true);
+        }
+      }
+      expect(Object.values(env).join(';')).toContain(`${process.cwd()}\\local`);
     });
 
     it('should merge options with withOptions()', async () => {
@@ -946,7 +1083,7 @@ describe('selected Git executable ABI', () => {
   });
   it('uses selected 64-bit size_t even when its C long is 32-bit', async () => {
     const adapters = createMockAdapters({ stdout: 'sizeof-long: 4\nsizeof-size_t: 8\n' });
-    const runner = new CliRunner(adapters, { gitBinary: './git64' });
+    const runner = new CliRunner(adapters, { gitBinary: '/opt/git64' });
     await new StrictCommandRunner(runner).runCommand(
       { type: 'worktree', workdir: '/repo' },
       'backfill',
@@ -958,7 +1095,7 @@ describe('selected Git executable ABI', () => {
     expect(adapters.exec.spawn).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({
-        argv: ['./git64', '-C', '/repo', 'version', '--build-options'],
+        argv: ['/opt/git64', '-C', '/repo', 'version', '--build-options'],
         cwd: '/repo',
         env: expect.objectContaining({ PATH: '/selected' }),
       }),
@@ -967,7 +1104,7 @@ describe('selected Git executable ABI', () => {
     expect(adapters.exec.spawn).toHaveBeenNthCalledWith(
       2,
       expect.objectContaining({
-        argv: ['./git64', '-C', '/repo', 'backfill', '--min-batch-size=4294967296'],
+        argv: ['/opt/git64', '-C', '/repo', 'backfill', '--min-batch-size=4294967296'],
         cwd: '/repo',
         env: expect.objectContaining({ PATH: '/selected' }),
       }),

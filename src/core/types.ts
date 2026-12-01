@@ -258,6 +258,15 @@ export type GitErrorCategory =
   /** Unclassifiable */
   | 'unknown';
 
+/** One internal Git probe recorded on a {@link GitError}. */
+export type GitProbeResult = {
+  /** Git arguments after the binary and any `-c` overrides. */
+  argv: string[];
+  exitCode: number;
+  signal?: string;
+  stderr: string;
+};
+
 /**
  * Git error with detailed context
  */
@@ -274,6 +283,13 @@ export class GitError extends Error {
       signal?: string;
       stdout?: string;
       stderr?: string;
+      /**
+       * Set when `open` / `openRaw` / `openBare` fail: the result of the first probe
+       * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
+       * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the
+       * second probe's (`git --git-dir <path> rev-parse ...`).
+       */
+      firstProbe?: GitProbeResult;
     } = {},
     public readonly category: GitErrorCategory = 'unknown',
   ) {
