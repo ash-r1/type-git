@@ -85,6 +85,7 @@ import type {
   PushOpts,
   RebaseOpts,
   RemoteAddOpts,
+  RemoteGetUrlOpts,
   RemoteInfo,
   RemoteOperations,
   RemotePruneOpts,
@@ -339,7 +340,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       add: this.remoteAdd.bind(this),
       remove: this.remoteRemove.bind(this),
       rename: this.remoteRename.bind(this),
-      getUrl: this.remoteGetUrl.bind(this),
+      getUrl: this.remoteGetUrl.bind(this) as RemoteOperations['getUrl'],
       setUrl: this.remoteSetUrl.bind(this),
       setHead: this.remoteSetHead.bind(this),
       show: this.remoteShow.bind(this),
@@ -4433,6 +4434,13 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   /**
    * Read or modify symbolic refs
    */
+  public symbolicRef(
+    name: string,
+    newRef?: undefined,
+    opts?: ExecOpts,
+  ): Promise<string | undefined>;
+  public symbolicRef(name: string, newRef: string, opts?: ExecOpts): Promise<undefined>;
+  public symbolicRef(name: string, newRef?: string, opts?: ExecOpts): Promise<string | undefined>;
   public async symbolicRef(
     name: string,
     newRef?: string,
@@ -4454,14 +4462,16 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       return undefined;
     }
 
-    // Read the symbolic ref
-    const result = await this.runner.runOrThrow(
-      this.context,
-      ['symbolic-ref', checkedOperand('symbolicRef', 'name', name)],
-      {
-        signal: opts?.signal,
-      },
-    );
+    // Read the symbolic ref. With --quiet, Git exits with 1 (and prints nothing) when `name` is
+    // not a symbolic ref or does not exist; other failures exit with 128.
+    const args = ['symbolic-ref', '--quiet', checkedOperand('symbolicRef', 'name', name)];
+    const result = await this.runner.run(this.context, args, {
+      signal: opts?.signal,
+    });
+    if (result.exitCode === 1 && !result.aborted && !result.signal) {
+      return undefined;
+    }
+    this.runner.checkResult(this.context, args, result);
 
     return result.stdout.trim();
   }
@@ -4870,7 +4880,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     );
   }
 
-  private async remoteGetUrl(name: string, opts?: RemoteUrlOpts & ExecOpts): Promise<string> {
+  private async remoteGetUrl(
+    name: string,
+    opts?: RemoteGetUrlOpts & ExecOpts,
+  ): Promise<string | undefined> {
     const args = ['remote', 'get-url'];
 
     if (opts?.push) {
@@ -4879,9 +4892,14 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     args.push(checkedOperand('remote.getUrl', 'name', name));
 
-    const result = await this.runner.runOrThrow(this.context, args, {
+    const result = await this.runner.run(this.context, args, {
       signal: opts?.signal,
     });
+    // `git remote get-url` exits with 2 only for a remote that is not configured.
+    if (opts?.allowMissing === true && result.exitCode === 2 && !result.aborted && !result.signal) {
+      return undefined;
+    }
+    this.runner.checkResult(this.context, args, result);
 
     return result.stdout.trim();
   }
