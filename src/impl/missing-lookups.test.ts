@@ -116,7 +116,8 @@ describe('lookups that may find nothing', () => {
 
       const error = await repo.remote.getUrl('nope').catch((e: unknown) => e);
       expect(error).toBeInstanceOf(GitError);
-      expect((error as GitError).context.exitCode).toBe(2);
+      // Git 2.30+ exits with 2 for a missing remote; older Git dies with 128.
+      expect([2, 128]).toContain((error as GitError).context.exitCode);
     });
 
     it('returns undefined for a missing remote with allowMissing', async () => {
