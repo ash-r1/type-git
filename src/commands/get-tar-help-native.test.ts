@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { closeSync, openSync } from 'node:fs';
 import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -82,12 +83,25 @@ describe('get-tar-commit-id sole usage and tar input controls', () => {
     const before = await snapshot();
     const cwd = outside ? await mkdtemp(join(tmpdir(), 'type-git-get-tar-outside-')) : root;
     try {
-      const expected = spawnSync('git', ['-C', cwd, 'get-tar-commit-id', ...words], {
-        env,
-        input,
-        encoding: 'utf8',
-        timeout: 30_000,
-      });
+      // Feed the reference run from a file: get-tar-commit-id reads only the first tar header
+      // and exits, so writing the whole archive to a pipe can fail with EPIPE (macOS pipes
+      // hold 16 KiB, against 64 KiB on Linux).
+      const inputDir = await mkdtemp(join(tmpdir(), 'type-git-get-tar-input-'));
+      const inputPath = join(inputDir, 'stdin');
+      await writeFile(inputPath, input);
+      const inputFd = openSync(inputPath, 'r');
+      let expected: ReturnType<typeof spawnSync<string>>;
+      try {
+        expected = spawnSync('git', ['-C', cwd, 'get-tar-commit-id', ...words], {
+          env,
+          stdio: [inputFd, 'pipe', 'pipe'],
+          encoding: 'utf8',
+          timeout: 30_000,
+        });
+      } finally {
+        closeSync(inputFd);
+        await rm(inputDir, { recursive: true, force: true });
+      }
       expect(expected.error).toBeUndefined();
       expect(expected.signal).toBeNull();
       expect(await snapshot()).toEqual(before);

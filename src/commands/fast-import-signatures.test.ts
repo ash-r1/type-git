@@ -198,7 +198,10 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
   }
 
   beforeAll(async () => {
-    root = await mkdtemp(join(tmpdir(), `type-git-real-${signatureFormat}-`));
+    // gpg-agent listens on a Unix socket under GNUPGHOME, and socket paths are limited to about
+    // 104 bytes; macOS's per-user temporary directory (/var/folders/...) is too long for it.
+    const base = process.platform === 'darwin' ? '/tmp' : tmpdir();
+    root = await mkdtemp(join(base, `type-git-real-${signatureFormat}-`));
     env = {
       ...Object.fromEntries(
         Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('GIT_')),
