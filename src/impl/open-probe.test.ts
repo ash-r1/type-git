@@ -142,3 +142,61 @@ describe('open with a relative path', () => {
     );
   });
 });
+
+describe('open with an absolute path that is not a directory', () => {
+  let base: string;
+
+  beforeEach(async () => {
+    base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-open-missing-')));
+  });
+
+  afterEach(async () => {
+    await rm(base, { recursive: true, force: true });
+  });
+
+  it('reports a missing directory as not a repository, not as a spawn failure', async () => {
+    const git = createGitSync({ adapters: createNodeAdapters() });
+    const missing = join(base, 'missing');
+
+    for (const open of [git.open, git.openBare, git.openRaw]) {
+      const error = await open.call(git, missing).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(GitError);
+      expect(error).toMatchObject({
+        kind: 'NonZeroExit',
+        message: `Not a git repository: ${missing} (cannot change to '${missing}': No such file or directory)`,
+        context: {
+          argv: expect.arrayContaining(['-C', missing, 'rev-parse', '--is-bare-repository']),
+          workdir: missing,
+        },
+      });
+    }
+  });
+
+  // Windows reports a file used as the working directory as ENOENT, like a missing program.
+  it.skipIf(process.platform === 'win32')('reports a file as not a directory', async () => {
+    const git = createGitSync({ adapters: createNodeAdapters() });
+    const file = join(base, 'file.txt');
+    await writeFile(file, 'not a repository\n');
+
+    await expect(git.open(file)).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: `Not a git repository: ${file} (cannot change to '${file}': Not a directory)`,
+    });
+    // Git's -C also says `Not a directory` when a file sits partway along the path.
+    const below = join(file, 'sub');
+    await expect(git.open(below)).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: `Not a git repository: ${below} (cannot change to '${below}': Not a directory)`,
+    });
+  });
+
+  it('keeps SpawnFailed when Git itself cannot start', async () => {
+    const git = createGitSync({
+      adapters: createNodeAdapters(),
+      gitBinary: join(base, 'no-such-git'),
+      skipVersionCheck: true,
+    });
+
+    await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
+  });
+});

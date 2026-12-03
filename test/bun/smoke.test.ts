@@ -249,6 +249,15 @@ describe('BunFsAdapter', () => {
     test('returns false for non-existing file', async () => {
       expect(await adapter.exists('/nonexistent/path/file.txt')).toBe(false);
     });
+
+    test('returns true for an existing directory', async () => {
+      const dir = await adapter.createTempDirectory('bun-exists-');
+      try {
+        expect(await adapter.exists(dir)).toBe(true);
+      } finally {
+        await adapter.deleteDirectory(dir);
+      }
+    });
   });
 
   describe('deleteFile', () => {

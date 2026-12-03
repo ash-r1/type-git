@@ -59,7 +59,7 @@ export function strict<T extends Git | WorktreeRepo | BareRepo>(target: T): Stri
   const command = async (
     name: GitCommandName,
     args: readonly unknown[],
-    opts?: CommandRunOptions & { stdout?: GitOutputMode },
+    opts?: CommandRunOptions & { stdout?: GitOutputMode; throwOnNonZero?: boolean },
   ): Promise<RawResult<string | Uint8Array>> => {
     const current = commandHostOf(target) ?? host;
     return await strictCommandRunner(current.runner).runCommand(

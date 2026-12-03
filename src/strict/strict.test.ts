@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createNodeAdapters, TypeGit } from '../adapters/node/index.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { createGitSync } from '../impl/git-impl.js';
 import { strict } from './index.js';
 
@@ -84,6 +84,76 @@ describe('strict()', () => {
     await expect(
       repo.command('hash-object', [{ operand: '--stdin' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
+  });
+
+  it('throws the typed GitError on a non-zero exit with throwOnNonZero', async () => {
+    const repo = strict(await new TypeGit({ inheritEnv: true, env }).init(join(root, 'repo')));
+    const missing = '0123456789abcdef0123456789abcdef01234567';
+    const args = [['-t'], { operand: missing }] as const;
+
+    const returned = await repo.command('cat-file', args);
+    expect(returned.exitCode).not.toBe(0);
+    expect((await repo.command('cat-file', args, { throwOnNonZero: false })).exitCode).toBe(
+      returned.exitCode,
+    );
+
+    const error = await repo
+      .command('cat-file', args, { throwOnNonZero: true })
+      .catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).toMatchObject({
+      kind: 'NonZeroExit',
+      context: {
+        argv: expect.arrayContaining(['-C', repo.workdir, 'cat-file', '-t', missing]),
+        exitCode: returned.exitCode,
+        stderr: returned.stderr,
+        workdir: repo.workdir,
+      },
+    });
+    // Same error as raw() for the same argv.
+    const raw = await repo
+      .raw(['cat-file', '-t', missing], { throwOnNonZero: true })
+      .catch((e: unknown) => e);
+    expect(error).toMatchObject({
+      message: (raw as GitError).message,
+      category: (raw as GitError).category,
+      context: (raw as GitError).context,
+    });
+
+    // Success is returned unchanged.
+    const version = await strict(repo).command('rev-parse', [['--is-inside-work-tree']], {
+      throwOnNonZero: true,
+    });
+    expect(version.stdout.trim()).toBe('true');
+  });
+
+  it('decodes bytes output into the error and throws Aborted with throwOnNonZero', async () => {
+    const repo = strict(await new TypeGit({ inheritEnv: true, env }).init(join(root, 'repo')));
+
+    // Without a commit, `rev-parse HEAD` echoes `HEAD` to stdout and exits 128.
+    await expect(
+      repo.command('rev-parse', [{ operand: 'HEAD' }], { stdout: 'bytes', throwOnNonZero: true }),
+    ).rejects.toMatchObject({ kind: 'NonZeroExit', context: { exitCode: 128, stdout: 'HEAD\n' } });
+
+    const controller = new AbortController();
+    controller.abort();
+    await expect(
+      repo.command('rev-parse', [{ operand: 'HEAD' }], {
+        signal: controller.signal,
+        throwOnNonZero: true,
+      }),
+    ).rejects.toMatchObject({ kind: 'Aborted' });
+    const aborted = await repo.command('rev-parse', [{ operand: 'HEAD' }], {
+      signal: controller.signal,
+    });
+    expect(aborted.aborted).toBe(true);
+  });
+
+  it('rejects a non-boolean throwOnNonZero', async () => {
+    const repo = strict(await new TypeGit({ inheritEnv: true, env }).init(join(root, 'repo')));
+    await expect(
+      repo.command('rev-parse', [{ operand: 'HEAD' }], { throwOnNonZero: 'yes' } as never),
+    ).rejects.toThrow(new GitArgumentError('throwOnNonZero must be a boolean, got string'));
   });
 
   it('rejects objects not created by type-git', () => {

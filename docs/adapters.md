@@ -97,11 +97,17 @@ directory, as the Git CLI would. Open a repository and use `repo.raw()` to avoid
   not allow the repository), while step 2 only says `not a git repository`, so the message also
   ends with step 1's first `fatal:` line when there is one.
 
-  If an absolute `<path>` does not exist, step 1 fails to start (the built-in Node adapter
-  reports `spawn git ENOENT` because the working directory is missing) and `open` throws a
-  `GitError` with kind `SpawnFailed`; step 2 does not run. A relative `<path>` that does not
-  exist runs without `cwd`, so both steps run and fail, and `open` throws the `NonZeroExit`
-  error above with `firstProbe` (step 1 says `cannot change to '<path>'`).
+  If an absolute `<path>` does not exist, step 1 cannot start because its working directory is
+  missing (the built-in adapters report this like a missing program, `spawn git ENOENT`). `open`
+  then checks `fs.exists(<path>)` and throws a `GitError` with kind `NonZeroExit` and the message
+  `Not a git repository: <path> (cannot change to '<path>': No such file or directory)`, with
+  `context.argv` and `context.workdir` but no `exitCode` or `firstProbe`, since Git never ran;
+  step 2 does not run. On Linux and macOS an absolute `<path>` that is a file, or that has a
+  file along it, is reported the same way with `Not a directory`; Windows reports a file as
+  `ENOENT` with the file present, so that case stays `SpawnFailed`. A start failure while `<path>` exists, such as a missing Git
+  binary, stays `SpawnFailed`. A relative `<path>` that does not exist runs without `cwd`, so
+  both steps run and fail, and `open` throws the `NonZeroExit` error above with `firstProbe`
+  (step 1 says `cannot change to '<path>'`).
 - Typed `strict(...).command()` calls may start **internal probes** before the real command when the
   result depends on how the installed Git parses an argument (for example `git <command> -h`,
   `git --exec-path`, or a probe inside a throwaway bare repository created with

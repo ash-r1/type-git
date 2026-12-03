@@ -108,7 +108,8 @@ await strictRepo.status(); // every other method is still available
 Option tuples and operand objects retain ordering and repeated flags. Literal combinations are
 checked against Git's option grammar at compile time; dynamic input is validated at runtime,
 including probes of the selected Git executable where its parser behavior differs between
-builds. The result contains raw stdout, stderr, and exit status. See the
+builds. The result contains raw stdout, stderr, and exit status; pass `{ throwOnNonZero: true }`
+to throw the same typed `GitError` as `raw()` instead. See the
 [API design and pinned baselines](docs/design/typed-command-api.md) and
 [coverage ledger](docs/design/command-coverage.md) for the registered scopes and remaining audit
 work.

@@ -4,7 +4,7 @@
  * Uses Bun's native file APIs for optimal performance.
  */
 
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { access, mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { FsAdapter, TailHandle, TailOptions } from '../../core/adapters.js';
@@ -83,8 +83,13 @@ export class BunFsAdapter implements FsAdapter {
   }
 
   public async exists(filePath: string): Promise<boolean> {
-    const file = Bun.file(filePath);
-    return await file.exists();
+    // Bun.file(path).exists() is false for a directory; directories must count, as in Node.
+    try {
+      await access(filePath);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   public async readFile(filePath: string): Promise<string> {

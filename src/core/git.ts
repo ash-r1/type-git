@@ -389,6 +389,8 @@ export interface Git {
    * @param opts - Environment isolation and credential options
    * @returns WorktreeRepo
    * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
+   * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
+   *   `path` is not a repository, including when it does not exist
    */
   open(path: string, opts?: GitOpenOptions): Promise<WorktreeRepo>;
 
