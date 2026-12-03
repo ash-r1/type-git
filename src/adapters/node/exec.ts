@@ -149,6 +149,7 @@ export class NodeExecAdapter implements ExecAdapter {
       const stdoutChunks: Uint8Array[] = [];
       let stderr = '';
       let aborted = false;
+      let stdinError: string | undefined;
       let exitSignal: string | undefined;
 
       const abortHandler = (): void => {
@@ -182,12 +183,19 @@ export class NodeExecAdapter implements ExecAdapter {
 
       child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
         // Early stdin closure reports EPIPE on Unix or EOF on Windows.
-        // Preserve the child process exit result in either case.
-        if (error.code !== 'EPIPE' && error.code !== 'EOF') {
+        // Preserve the child process exit result in either case, and report it as stdinError.
+        if (error.code === 'EPIPE' || error.code === 'EOF') {
+          stdinError = error.code;
+        } else {
           reject(error);
         }
       });
-      child.stdin?.end(options.stdin);
+      // An empty chunk still issues a write, which can fail with EPIPE once the child has exited.
+      if (options.stdin === undefined || options.stdin.length === 0) {
+        child.stdin?.end();
+      } else {
+        child.stdin?.end(options.stdin);
+      }
 
       child.on('error', (error: Error) => {
         signal?.removeEventListener('abort', abortHandler);
@@ -199,12 +207,18 @@ export class NodeExecAdapter implements ExecAdapter {
         if (sig) {
           exitSignal = sig;
         }
+        // A stdin 'error' event may not have been delivered yet when the child closes.
+        const pending = child.stdin?.errored as NodeJS.ErrnoException | null | undefined;
+        if (stdinError === undefined && (pending?.code === 'EPIPE' || pending?.code === 'EOF')) {
+          stdinError = pending.code;
+        }
         resolve({
           stdout: binary ? joinBytes(stdoutChunks) : stdout,
           stderr,
           exitCode: code ?? -1,
           signal: exitSignal,
           aborted,
+          ...(stdinError === undefined ? {} : { stdinError }),
         });
       });
     });
@@ -231,6 +245,7 @@ export class NodeExecAdapter implements ExecAdapter {
     });
 
     let aborted = false;
+    let stdinError: string | undefined;
     let exitSignal: string | undefined;
 
     const abortHandler = (): void => {
@@ -263,12 +278,19 @@ export class NodeExecAdapter implements ExecAdapter {
 
       child.stdin?.on('error', (error: NodeJS.ErrnoException) => {
         // Early stdin closure reports EPIPE on Unix or EOF on Windows.
-        // Preserve the child process exit result in either case.
-        if (error.code !== 'EPIPE' && error.code !== 'EOF') {
+        // Preserve the child process exit result in either case, and report it as stdinError.
+        if (error.code === 'EPIPE' || error.code === 'EOF') {
+          stdinError = error.code;
+        } else {
           reject(error);
         }
       });
-      child.stdin?.end(options.stdin);
+      // An empty chunk still issues a write, which can fail with EPIPE once the child has exited.
+      if (options.stdin === undefined || options.stdin.length === 0) {
+        child.stdin?.end();
+      } else {
+        child.stdin?.end(options.stdin);
+      }
 
       child.on('error', (error: Error) => {
         signal?.removeEventListener('abort', abortHandler);
@@ -280,12 +302,18 @@ export class NodeExecAdapter implements ExecAdapter {
         if (sig) {
           exitSignal = sig;
         }
+        // A stdin 'error' event may not have been delivered yet when the child closes.
+        const pending = child.stdin?.errored as NodeJS.ErrnoException | null | undefined;
+        if (stdinError === undefined && (pending?.code === 'EPIPE' || pending?.code === 'EOF')) {
+          stdinError = pending.code;
+        }
         resolve({
           stdout,
           stderr,
           exitCode: code ?? -1,
           signal: exitSignal,
           aborted,
+          ...(stdinError === undefined ? {} : { stdinError }),
         });
       });
     });

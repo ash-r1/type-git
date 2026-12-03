@@ -898,6 +898,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     await this.runner.runOrThrow(this.context, args, {
       stdin: opts?.stdin ? (values.length > 0 ? `${values.join('\n')}\n` : '') : undefined,
+      // `git lfs push --stdin` reads every line: an unread OID list must not pass as success.
+      failOnStdinError: opts?.stdin === true,
       signal: opts?.signal,
       onProgress: opts?.onProgress,
       onLfsProgress: opts?.onLfsProgress,

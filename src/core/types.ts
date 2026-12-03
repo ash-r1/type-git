@@ -181,6 +181,25 @@ export type CommandExecOpts = ExecOpts & {
    */
   stdin?: string | Uint8Array;
   /**
+   * Throw a {@link GitError} with kind `StdinWriteFailed` when writing `stdin` failed because
+   * Git closed its standard input before reading all of it and Git then exited with 0. A
+   * non-zero exit is reported as usual (returned by `raw()`, or thrown as `NonZeroExit` with
+   * `throwOnNonZero`), with `stdinError` on the result.
+   * Default `false`: the write failure is ignored and only reported in the result's
+   * `stdinError`, because many commands legitimately stop reading early.
+   *
+   * A write fails only after the pipe or socket buffer is full (64 KiB to several hundred KiB,
+   * depending on the OS and runtime), so input small enough to fit in it is usually not reported
+   * even when Git did not read it. Empty input is never written. The built-in Bun adapter cannot
+   * observe write failures, so with it this option never throws. Only a boolean is accepted.
+   *
+   * @example
+   * ```ts
+   * await repo.raw(['lfs', 'push', '--stdin', 'origin'], { stdin: oidList, failOnStdinError: true });
+   * ```
+   */
+  failOnStdinError?: boolean;
+  /**
    * Extra environment variables for this call only, applied on top of the environment
    * resolved from `createGit` / `open` options (`env`, `inheritEnv`, `home`, `pathPrefix`).
    * Values here win over those settings, apply to any internal probe the call starts, and do
@@ -235,6 +254,13 @@ export type RawResult<Output = string> = {
   signal?: string;
   /** Whether the command was aborted via AbortSignal */
   aborted: boolean;
+  /**
+   * Set when writing `stdin` failed because Git closed its standard input before reading all of
+   * it: the adapter's error code or name (`EPIPE`, `EOF` on Windows, `BrokenPipe` on Deno).
+   * `exitCode` is still Git's own. The built-in Bun adapter cannot observe this and never sets it.
+   * See `failOnStdinError` to throw instead.
+   */
+  stdinError?: string;
 };
 
 // =============================================================================
@@ -262,7 +288,9 @@ export type GitErrorKind =
   /** Git version is below minimum supported version */
   | 'UnsupportedGitVersion'
   /** A repository opened with `untrusted: true` has configuration that can run a program */
-  | 'UnsafeRepoConfig';
+  | 'UnsafeRepoConfig'
+  /** Git closed standard input before reading all of it, with `failOnStdinError: true` */
+  | 'StdinWriteFailed';
 
 /**
  * Git error category for error handling (§13.2)

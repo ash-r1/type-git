@@ -1,0 +1,7 @@
+---
+'type-git': patch
+---
+
+Report when Git closes standard input before reading all of it. `RawResult` (from `raw()` and strict `command()`) and the adapter `SpawnResult` get an optional `stdinError`: the error code or name of the failed write (`EPIPE`, or `EOF` on Windows, from the Node adapter; `BrokenPipe` from the Deno adapter). Git's own exit result is unchanged. The new `failOnStdinError: true` option on `raw()` and strict `command()` throws a `GitError` with the new kind `StdinWriteFailed` for such a result when Git exited with 0 (a non-zero exit is reported as before, with `stdinError` on the result); a non-boolean value throws `GitArgumentError`. The default still ignores the failure, because many commands legitimately stop reading early. `repo.lfs.push({ stdin: true })` turns it on, because `git lfs push --stdin` reads every line it is sent: if it exits with 0 without reading the OID list, the call now throws `StdinWriteFailed` instead of reporting success.
+
+Limits: a write fails only after the pipe or socket buffer is full (64 KiB to several hundred KiB depending on the OS and runtime), so an unread input small enough to fit in it is usually not reported (empty input is never written), and the Bun adapter cannot observe write failures, so it never sets `stdinError`. Custom adapters may set `stdinError` in their `SpawnResult`; one that does not keeps working, and `failOnStdinError` then never throws.

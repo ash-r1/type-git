@@ -1829,7 +1829,11 @@ export type LfsPushOpts = CheckedOptions<
     dryRun?: boolean;
     /** Push specified object IDs (OID hashes) instead of all objects. Empty arrays require stdin: true. */
     objectId?: string | string[];
-    /** Send objectId values (or ref) as newline-delimited standard input. Requires objectId or ref. */
+    /**
+     * Send objectId values (or ref) as newline-delimited standard input. Requires objectId or ref.
+     * If git-lfs exits with 0 without reading that input, the call throws `GitError` with kind
+     * `StdinWriteFailed` (only when the input outgrows the pipe buffer; see `failOnStdinError`).
+     */
     stdin?: boolean;
   },
   'lfsPush'
