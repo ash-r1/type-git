@@ -15,8 +15,8 @@ const GIT_PROGRESS_PERCENT_REGEX = /^(.+?):\s*(\d+)%\s*\((\d+)\/(\d+)\)(?:,\s*(d
 const GIT_PROGRESS_SIMPLE_REGEX = /^(.+?):\s*(\d+)\/(\d+)/;
 const WHITESPACE_REGEX = /\s+/;
 const BYTES_RATIO_REGEX = /^(\d+)\/(\d+)$/;
-const SIZE_REGEX = /^([\d.]+)\s*(B|KB|MB|GB|TB)?$/i;
-const BITRATE_REGEX = /^([\d.]+)\s*(B|KB|MB|GB)\/s$/i;
+const SIZE_REGEX = /^([\d.]+)\s*(B|KB|MB|GB|TB|PB)?$/i;
+const BITRATE_REGEX = /^([\d.]+)\s*(B|KB|MB|GB|TB|PB)\/s$/i;
 const LFS_DOWNLOAD_REGEX = /downloading|filtering/i;
 const LFS_UPLOAD_REGEX = /uploading/i;
 const LFS_CHECKOUT_REGEX = /checking out/i;
@@ -438,6 +438,19 @@ export type LfsStderrProgressInfo = {
 };
 
 /**
+ * Decimal (SI) multipliers: Git LFS formats sizes and rates with powers of 1000, so
+ * "1.5 MB" is 1,500,000 bytes (see git-lfs `tools/humanize`).
+ */
+const SI_MULTIPLIERS: Record<string, number> = {
+  B: 1,
+  KB: 1e3,
+  MB: 1e6,
+  GB: 1e9,
+  TB: 1e12,
+  PB: 1e15,
+};
+
+/**
  * Parse size string like "1.2 MB", "500 KB", "10 GB" to bytes
  */
 function parseSizeToBytes(sizeStr: string): number {
@@ -449,15 +462,7 @@ function parseSizeToBytes(sizeStr: string): number {
   const value = Number.parseFloat(match[1] ?? '0');
   const unit = (match[2] || 'B').toUpperCase();
 
-  const multipliers: Record<string, number> = {
-    B: 1,
-    KB: 1024,
-    MB: 1024 * 1024,
-    GB: 1024 * 1024 * 1024,
-    TB: 1024 * 1024 * 1024 * 1024,
-  };
-
-  return Math.round(value * (multipliers[unit] || 1));
+  return Math.round(value * (SI_MULTIPLIERS[unit] ?? 1));
 }
 
 /**
@@ -472,14 +477,7 @@ function parseBitrateToBytes(bitrateStr: string): number | null {
   const value = Number.parseFloat(match[1] ?? '0');
   const unit = (match[2] ?? 'B').toUpperCase();
 
-  const multipliers: Record<string, number> = {
-    B: 1,
-    KB: 1024,
-    MB: 1024 * 1024,
-    GB: 1024 * 1024 * 1024,
-  };
-
-  return Math.round(value * (multipliers[unit] || 1));
+  return Math.round(value * (SI_MULTIPLIERS[unit] ?? 1));
 }
 
 /**

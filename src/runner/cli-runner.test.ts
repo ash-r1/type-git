@@ -732,6 +732,45 @@ describe('CliRunner', () => {
       expect(lfsProgressEvents[1].percent).toBe(50);
       expect(lfsProgressEvents[2].percent).toBe(75);
     });
+
+    it('reads the LFS progress meter that git lfs prints to stdout', async () => {
+      const adapters = createMockAdapters();
+      const runner = new CliRunner(adapters);
+      const lfsProgressEvents: LfsProgress[] = [];
+      const gitProgress: unknown[] = [];
+
+      (adapters.exec.spawn as ReturnType<typeof vi.fn>).mockImplementation(
+        (_opts: unknown, handlers?: { onStdout?: (chunk: string) => void }) => {
+          // `git lfs fetch/pull/push/checkout` write the meter to stdout, ending without a newline.
+          handlers?.onStdout?.('Uploading LFS objects:  50% (1/2), 1.5 MB | 0 B/s\r');
+          handlers?.onStdout?.('Uploading LFS objects: 100% (2/2), 1.8 MB | 0 B/s, done.');
+          return { stdout: '', stderr: '', exitCode: 0, aborted: false };
+        },
+      );
+
+      await runner.run({ type: 'global' }, ['lfs', 'push', 'origin', '--all'], {
+        onLfsProgress: (p: LfsProgress) => lfsProgressEvents.push(p),
+        onProgress: (p) => gitProgress.push(p),
+      });
+
+      expect(lfsProgressEvents).toMatchObject([
+        { direction: 'upload', filesCompleted: 1, filesTotal: 2, bytesSoFar: 1_500_000 },
+        { direction: 'upload', filesCompleted: 2, filesTotal: 2, bytesSoFar: 1_800_000 },
+      ]);
+      // stdout is data for other commands, so the Git progress parser never reads it.
+      expect(gitProgress).toEqual([]);
+    });
+
+    it('does not scan stdout without an LFS progress callback', async () => {
+      const adapters = createMockAdapters();
+      const runner = new CliRunner(adapters);
+      const spawn = adapters.exec.spawn as ReturnType<typeof vi.fn>;
+      spawn.mockResolvedValue({ stdout: '', stderr: '', exitCode: 0, aborted: false });
+
+      await runner.run({ type: 'global' }, ['fetch'], { onProgress: () => undefined });
+
+      expect(spawn.mock.calls[0]?.[1]).not.toHaveProperty('onStdout');
+    });
   });
 
   describe('audit mode', () => {

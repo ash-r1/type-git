@@ -1,4 +1,4 @@
-import type { LfsFileEntry, LfsStatus } from '../core/repo.js';
+import type { LfsFileEntry, LfsStatus, LfsTrackEntry } from '../core/repo.js';
 import { GitError } from '../core/types.js';
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -62,4 +62,37 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
       status: value.checkout ? 'checked-out' : 'not-checked-out',
     };
   });
+}
+
+/** `    <pattern>[ [lockable]] (<source>)`; a .gitattributes pattern holds no whitespace. */
+const TRACK_ENTRY = /^ {4}(\S+)( \[lockable\])? \((.+)\)$/;
+
+/**
+ * Parse the listing printed by `git lfs track` with no arguments.
+ *
+ * Git LFS prints a header line, the tracked patterns indented by four spaces, then a second
+ * header and the excluded patterns. Header text is translated, so sections are told apart by
+ * position (the first unindented line opens the tracked section), not by wording.
+ */
+export function parseLfsTrackList(stdout: string): LfsTrackEntry[] {
+  const entries: LfsTrackEntry[] = [];
+  let section = -1;
+  for (const rawLine of stdout.split('\n')) {
+    const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
+    if (line === '') {
+      continue;
+    }
+    if (!line.startsWith(' ')) {
+      section++;
+      continue;
+    }
+    if (section !== 0) {
+      continue;
+    }
+    const match = TRACK_ENTRY.exec(line);
+    if (match?.[1] !== undefined && match[3] !== undefined) {
+      entries.push({ pattern: match[1], source: match[3], lockable: match[2] !== undefined });
+    }
+  }
+  return entries;
 }

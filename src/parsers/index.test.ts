@@ -8,6 +8,7 @@ import {
   parseJson,
   parseKeyValue,
   parseLfsProgress,
+  parseLfsStderrProgress,
   parseLines,
   parsePorcelainV2,
   parseRecords,
@@ -196,5 +197,17 @@ describe('parseLfsProgress', () => {
   it('should return null for invalid direction', () => {
     const result = parseLfsProgress('invalid abc123 100/100 100');
     expect(result).toBeNull();
+  });
+});
+
+describe('parseLfsStderrProgress', () => {
+  // Git LFS formats sizes with powers of 1000 (git-lfs tools/humanize).
+  it.each([
+    ['Downloading LFS objects: 100% (2/2), 1.8 MB | 0 B/s', 1_800_000, 0],
+    ['Uploading LFS objects:  50% (1/2), 300 KB | 1.5 MB/s', 300_000, 1_500_000],
+    ['Downloading LFS objects: 100% (1/1), 2.1 GB | 12 KB/s, done.', 2_100_000_000, 12_000],
+    ['Checking out LFS objects: 100% (3/3), 512 B | 0 B/s', 512, 0],
+  ])('reads decimal units in %j', (line, bytesSoFar, bitrate) => {
+    expect(parseLfsStderrProgress(line)).toMatchObject({ bytesSoFar, bitrate });
   });
 });
