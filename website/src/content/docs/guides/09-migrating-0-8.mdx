@@ -1,0 +1,154 @@
+---
+title: Migrating to 0.8
+description: Calls that changed meaning and calls now refused before Git runs
+---
+
+0.8 checks the high-level API and the strict API against Git 2.55.0 for the most used commands
+(`status`, `diff`, `log`, `show`, `add`, `commit`, `switch`, `restore`, `branch`, `clone`,
+`fetch`, `pull`, `push`, `merge`, `rebase`, `reset` and `stash`). Most of the work refuses, before
+Git starts, option combinations and values that Git would refuse anyway. A few changes make the
+same call run a different Git command than before, and those are the ones to check first.
+
+This guide covers 0.8.0 to 0.8.4. Entry points, type names and method names are unchanged from
+0.7.0; if you are upgrading from 0.6.x, read the [0.7.0 migration guide](/type-git/guides/08-migrating-0-7/) first.
+
+## Calls that now run a different Git command
+
+These calls still succeed, but do something other than in 0.7.x. Search your code for them.
+
+### `repo.status({ findRenames })` with a number
+
+A numeric `findRenames` is now a whole percentage from 1 to 100, emitted as
+`--find-renames=<n>%`. Before, the number was passed without `%`, and Git reads digits without
+`%` as a fraction, so `findRenames: 5` meant 50% and `findRenames: 100` meant 10%. Values from 10
+to 99 keep their meaning. `0`, fractions and values above 100 are now refused.
+
+```ts
+// 0.7.x: Git read this as 50%
+await repo.status({ findRenames: 5 });
+
+// 0.8: write the percentage you mean
+await repo.status({ findRenames: 50 });
+```
+
+### `repo.reset(target)` with a path
+
+`repo.reset(target)` now passes `--` after the target, so Git always reads it as a revision.
+Before, a target that did not name a commit was read as a path, so `repo.reset('a.txt')`
+unstaged `a.txt`. It now fails, because `a.txt` is not a revision. To unstage paths, use
+`restore()`:
+
+```ts
+// 0.7.x
+await repo.reset('a.txt');
+
+// 0.8
+await repo.restore(['a.txt'], { staged: true });
+// or: await repo.raw(['reset', '--', 'a.txt'], { throwOnNonZero: true });
+```
+
+A target with the same name as a file or directory, which Git used to refuse as ambiguous, now
+works.
+
+### `repo.branch.create(name, { setUpstreamTo })`
+
+`setUpstreamTo` now creates the branch and then runs `git branch --set-upstream-to` as a second
+command. Before, `--set-upstream-to` was passed to the create command: Git refused a new name,
+and for an existing name it only changed the upstream without creating anything. If the second
+command fails, the branch has already been created (or, with `force`, reset), so handle that
+case if you retry. `setUpstreamTo` together with `recurseSubmodules` is now refused.
+
+### `repo.switch()` with `create`, `forceCreate` or `orphan`
+
+The branch name is now passed directly after `-c`, `-C` or `--orphan`. Before, an option such as
+`quiet` could end up between them, so `repo.switch('feat', { create: true, quiet: true })` ran
+`git switch -c --quiet feat`. No code change is needed, but such calls now create the branch you
+named.
+
+### Empty strings (0.8.2)
+
+Many option fields no longer treat `''` as an omitted value. Before, `repo.reset('')` ran
+`git reset` and unstaged changes, `repo.rebase({ upstream: '' })` rebased onto the configured
+upstream, `repo.tag.create(name, { commit: '' })` tagged `HEAD`, and
+`repo.branch.list({ contains: '' })` listed every branch.
+
+- Where Git refuses an empty word in every repository, the field now throws `GitArgumentError`.
+  This covers revisions and refs (`reset`/`diff` target, `log` `ref`, `rebase`
+  `upstream`/`onto`, `startPoint`, `source`, `tag.create` `commit`, the `branch.list`/`tag.list`
+  filters), `strategy`, `sort`, `pull` `remote`, and the `commit` `fixup`, `squash`,
+  `reuseMessage`, `file` and `date` fields. The full list is in the
+  [0.8.2 changelog](https://github.com/ash-r1/type-git/blob/main/CHANGELOG.md#082).
+- Where `''` has a meaning of its own, it is now passed to Git. For example
+  `repo.commit({ message: '' })` runs `git commit -m ''`, which Git aborts on unless
+  `allowEmptyMessage: true` is set, and `pull({ remote, branch: '' })` pulls the remote's `HEAD`.
+
+To leave an option out, omit it or pass `undefined` instead of `''`. `repo.reset()` and
+`repo.diff()` also reject a literal `''` target at compile time through `NonEmptyOperand<T>`.
+Code that is generic over the target type passes the type argument explicitly, such as
+`repo.reset<string>(target)`.
+
+## Calls that are now refused before Git runs
+
+These calls now throw `GitArgumentError` without starting Git. In almost every case Git itself
+refused the same call, or silently ignored or reinterpreted one of the options, so code that
+worked before is rarely affected. Where a refusal also applies at compile time, an object
+literal with the combination is a type error.
+
+| Method | Newly refused |
+| --- | --- |
+| `fetch()`, `push()`, `pull()` | A `refspec` (for `pull`, a `branch`) without a `remote`. Git read the first word as the remote, so the refspec was used as the remote name. Also `pull({ all: true, remote })`, refspecs that Git cannot parse (such as `main~` or `a:` for push), and push options that contain a newline. |
+| `status()` | `ignored: 'matching'` with `untracked: 'no'`. |
+| `reset()` | A `mode` other than `soft`, `mixed`, `hard`, `merge` or `keep`. |
+| `rebase()` | `abort`, `continue` or `skip` with another option; `apply` or `whitespace` with an option that needs the merge backend (such as `strategy`, `exec` or `rebaseMerges`); an unknown `whitespace` action; an `exec` command that is blank or spans lines. `empty: 'stop'` is accepted as the current name of `'ask'`. |
+| `switch()` | `conflict` with `force` or `discard`; `detach` or `orphan` with `track`; `startPoint` without `create` or `forceCreate`; a new branch name that is not a valid ref name. |
+| `restore()` | `ours`/`theirs` with `merge` or `conflict`; `ignoreUnmerged` with `merge` or `conflict`; an empty path list without `pathspecFromFile`; an empty `source` (before, it was dropped and the paths were restored from the index). |
+| `commit()` | An `author` with `>` that does not split as `Name <email>`; `date` text without digits that has no word Git's date parser recognizes (such as `friday`); `message` with an `amend:` or `reword:` fixup; `resetAuthor` with `amend` and a fixup; a `fixup` whose letters before `:` are not `amend` or `reword` (such as `x:HEAD`). |
+| `branch.create()`, `branch.rename()` | A name that is not a valid branch name, such as `a..b`, `x.lock`, `a b` or `bad/`. |
+| `branch.list()` | A `sort` key that Git cannot parse. |
+| `stash.apply()`, `pop()`, `drop()` | An index that is not an integer from 0 to 99999999. Before, a negative, fractional or very large index could select a different entry. |
+| `stash.push()` | An empty path. |
+
+## Strict API (`type-git/strict`)
+
+`strict(...).command()` now checks the audited commands against Git 2.55.0 and refuses argv that
+Git refuses in every repository: for example empty operands for `merge`, `reset` and `stash`,
+`branch --verbose` with an enabling `--column`, invalid ref names, `--format`/`--sort` atoms for
+`git branch`, malformed `-L` ranges for `log` and `show`, and refspecs that Git cannot parse.
+For `git status` and `git commit`, `['-u', '']` is now emitted as `--untracked-files=` (no
+untracked files) instead of a bare `-u` (all untracked files).
+
+If a refused argv is one you need, run it with `raw()`, which checks nothing. Each change is
+listed in the [changelog](https://github.com/ash-r1/type-git/blob/main/CHANGELOG.md) under 0.8.0.
+
+## Opening repositories and errors (0.8.3 and 0.8.4)
+
+- When `git.open()`, `openBare()` or `openRaw()` fails, the `GitError` message ends with Git's
+  `fatal:` line, and `context.firstProbe` holds the first probe's `argv`, `exitCode` and
+  `stderr`.
+- An absolute path that does not exist, or is a file, is now reported as `NonZeroExit`
+  (`Not a git repository: <path> (cannot change to '<path>': <reason>)`), the same as a
+  relative path. Before, it was `SpawnFailed` with `spawn git ENOENT`. If you check for
+  `SpawnFailed` to detect a missing repository, check for `NonZeroExit` instead; `SpawnFailed`
+  now means Git itself could not start.
+- Commands on a bare repository opened by an absolute path now run with `cwd` set to the
+  repository, as worktree commands already did. Relative paths in `raw()` arguments, such as
+  `repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`, now resolve inside the repository. Pass an
+  absolute path to write elsewhere.
+- Opening a repository by a relative path works again; before 0.8.3 Git was pointed at
+  `<path>/<path>`.
+- The Bun adapter's `fs.exists()` now returns `true` for directories, as the Node.js and Deno
+  adapters do.
+
+## New in 0.8
+
+These additions need no changes, but can replace code you wrote around their absence:
+
+- `raw()` accepts `stdin` (a string or bytes), so data such as commit messages or path lists can
+  be sent on standard input instead of in argv.
+- `raw()` and strict `command()` accept `throwOnNonZero: true`, which throws the same typed
+  `GitError` as the high-level API instead of returning a non-zero result.
+- `git.open(path, { untrusted: true })` (also `openBare()` and `openRaw()`, Git 2.38 or later)
+  turns off hooks and the filesystem monitor and refuses repositories whose own configuration
+  sets keys that could run a program. See the [security model](https://github.com/ash-r1/type-git/blob/main/README.md#security-model).
+- `FsAdapter` has an optional `readDirectory(dirPath)`. The built-in adapters implement it;
+  a custom adapter needs it only for untrusted mode.
