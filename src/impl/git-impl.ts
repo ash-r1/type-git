@@ -472,9 +472,10 @@ async function unopenablePath(
   if (!(error instanceof GitError) || error.kind !== 'SpawnFailed' || !isRootedPath(path)) {
     return undefined;
   }
-  // The message names the program too, which may contain these words: match the rest only.
+  // The message names the program too (Node: `spawn <program> <code>`), which may contain these
+  // words: remove that one mention and match the rest.
   const program = error.context.argv?.[0];
-  const message = program ? error.message.split(program).join('') : error.message;
+  const message = program ? error.message.replace(program, '') : error.message;
   const notADirectory = NOT_A_DIRECTORY_PATTERN.test(message);
   if (!(notADirectory || NO_SUCH_FILE_PATTERN.test(message))) {
     return undefined;

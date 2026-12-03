@@ -211,6 +211,22 @@ describe('open with an absolute path that is not a directory', () => {
     await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
   });
 
+  it('keeps the error code when the program is named like one', async () => {
+    // Node reports `spawn ENOENT ENOENT`: only the program's mention is ignored.
+    const git = createGitSync({
+      adapters: createNodeAdapters(),
+      gitBinary: 'ENOENT',
+      skipVersionCheck: true,
+    });
+    const missing = join(base, 'missing');
+
+    await expect(git.open(missing)).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: `Not a git repository: ${missing} (cannot change to '${missing}': No such file or directory)`,
+    });
+    await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
+  });
+
   it.skipIf(process.platform === 'win32')(
     'keeps SpawnFailed when the program path, not the repository, has a file along it',
     async () => {
