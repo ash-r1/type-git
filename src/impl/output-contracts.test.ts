@@ -320,3 +320,21 @@ it('commit stats are independent of human-readable quiet output', async () => {
     await rm(directory, { recursive: true, force: true });
   }
 });
+
+import { checkWorkflowContract } from '../../test/contracts/workflow.js';
+
+it('shared workflow contracts through the Node TypeGit entrypoint', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'type-git-node-workflow-'));
+  try {
+    const git = await TypeGit.create({
+      home: directory,
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+    });
+    await checkWorkflowContract(git, directory, {
+      write: (path, value) => writeFile(path, value),
+      read: (path) => readFile(path, 'utf8'),
+    });
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+}, 60000);
