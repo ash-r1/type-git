@@ -722,9 +722,23 @@ export class BareRepoImpl implements BareRepo {
     const result = await this.runner.run(this.context, args, {
       signal: opts?.signal,
     });
-    // `git remote get-url` exits with 2 only for a remote that is not configured.
-    if (opts?.allowMissing === true && result.exitCode === 2 && !result.aborted && !result.signal) {
-      return undefined;
+    if (opts?.allowMissing === true && !result.aborted && !result.signal) {
+      // Git 2.30+ exits with 2 only for a remote that is not configured in the repository.
+      if (result.exitCode === 2) {
+        return undefined;
+      }
+      // Older Git dies with 128 for it too. Tell that apart from other failures by whether
+      // `git remote` knows the name, without depending on the (translated) message.
+      if (result.exitCode === 128) {
+        const remotes = await this.runner.run(this.context, ['remote'], { signal: opts.signal });
+        if (
+          remotes.exitCode === 0 &&
+          !remotes.aborted &&
+          !remotes.stdout.split(/\r?\n/).includes(name)
+        ) {
+          return undefined;
+        }
+      }
     }
     this.runner.checkResult(this.context, args, result);
 

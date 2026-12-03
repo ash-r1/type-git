@@ -3,7 +3,7 @@
  * `symbolicRef()` on a non-symbolic ref and `remote.getUrl()` with `allowMissing`.
  */
 
-import { mkdtemp, rm } from 'node:fs/promises';
+import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -18,7 +18,10 @@ describe('lookups that may find nothing', () => {
   let git: Git;
 
   beforeAll(async () => {
-    git = await createGit({ adapters: createNodeAdapters() });
+    git = await createGit({
+      adapters: createNodeAdapters(),
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+    });
   });
 
   beforeEach(async () => {
@@ -158,6 +161,43 @@ describe('lookups that may find nothing', () => {
         repo.remote.getUrl('nope', { allowMissing: true, signal: controller.signal }),
       ).rejects.toThrow(GitError);
     });
+
+    it.skipIf(process.platform === 'win32')(
+      'treats exit 128 as missing only when git remote does not know the name (Git < 2.30)',
+      async () => {
+        // Git before 2.30 dies with 128 for a missing remote. Emulate that for get-url.
+        const shim = join(tempDir, 'git-shim.sh');
+        await writeFile(
+          shim,
+          '#!/bin/sh\n' +
+            'for a in "$@"; do\n' +
+            '  if [ "$a" = get-url ]; then\n' +
+            '    eval last=\\${$#}\n' +
+            '    echo "fatal: No such remote \'$last\'" >&2; exit 128\n' +
+            '  fi\n' +
+            'done\n' +
+            'exec git "$@"\n',
+        );
+        await chmod(shim, 0o755);
+        const repo = await initRepoWithCommit();
+        await repo.remote.add('origin', 'https://example.com/fetch.git');
+        const legacyGit = await createGit({
+          adapters: createNodeAdapters(),
+          gitBinary: shim,
+          useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+        });
+        const legacy = await legacyGit.open(repo.workdir);
+
+        await expect(legacy.remote.getUrl('nope', { allowMissing: true })).resolves.toBeUndefined();
+        // A remote that exists but fails with 128 still throws.
+        const error = await legacy.remote
+          .getUrl('origin', { allowMissing: true })
+          .catch((e: unknown) => e);
+        expect(error).toBeInstanceOf(GitError);
+        expect((error as GitError).context.exitCode).toBe(128);
+        await expect(legacy.remote.getUrl('nope')).rejects.toThrow(GitError);
+      },
+    );
 
     it('returns undefined for a missing remote of a bare repository with allowMissing', async () => {
       const bare = (await git.init(join(tempDir, 'bare.git'), { bare: true })) as BareRepo;
