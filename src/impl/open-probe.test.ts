@@ -142,3 +142,122 @@ describe('open with a relative path', () => {
     );
   });
 });
+
+describe('open with an absolute path that is not a directory', () => {
+  let base: string;
+
+  beforeEach(async () => {
+    base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-open-missing-')));
+  });
+
+  afterEach(async () => {
+    await rm(base, { recursive: true, force: true });
+  });
+
+  it('reports a missing directory as not a repository, not as a spawn failure', async () => {
+    const git = createGitSync({ adapters: createNodeAdapters() });
+    const missing = join(base, 'missing');
+
+    for (const open of [git.open, git.openBare, git.openRaw]) {
+      const error = await open.call(git, missing).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(GitError);
+      expect(error).toMatchObject({
+        kind: 'NonZeroExit',
+        message: `Not a git repository: ${missing} (cannot change to '${missing}': No such file or directory)`,
+        context: {
+          argv: expect.arrayContaining(['-C', missing, 'rev-parse', '--is-bare-repository']),
+          workdir: missing,
+        },
+      });
+    }
+  });
+
+  // Windows reports a file used as the working directory as ENOENT, like a missing program.
+  it.skipIf(process.platform === 'win32')('reports a file as not a directory', async () => {
+    const git = createGitSync({ adapters: createNodeAdapters() });
+    const file = join(base, 'file.txt');
+    await writeFile(file, 'not a repository\n');
+
+    await expect(git.open(file)).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: `Not a git repository: ${file} (cannot change to '${file}': Not a directory)`,
+    });
+    // Git's -C also says `Not a directory` when a file sits partway along the path.
+    const below = join(file, 'sub');
+    await expect(git.open(below)).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: `Not a git repository: ${below} (cannot change to '${below}': Not a directory)`,
+    });
+  });
+
+  it('keeps SpawnFailed when Git itself cannot start', async () => {
+    const git = createGitSync({
+      adapters: createNodeAdapters(),
+      gitBinary: join(base, 'no-such-git'),
+      skipVersionCheck: true,
+    });
+
+    await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
+  });
+
+  it('ignores error codes that only appear in the program path', async () => {
+    // `spawn <program> ENOENT` names the program, here inside a directory called ENOTDIR.
+    const git = createGitSync({
+      adapters: createNodeAdapters(),
+      gitBinary: join(base, 'ENOTDIR', 'no-such-git'),
+      skipVersionCheck: true,
+    });
+
+    await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
+  });
+
+  it('keeps the error code when the program is named like one', async () => {
+    // Node reports `spawn ENOENT ENOENT`: only the program's mention is ignored.
+    const git = createGitSync({
+      adapters: createNodeAdapters(),
+      gitBinary: 'ENOENT',
+      skipVersionCheck: true,
+    });
+    const missing = join(base, 'missing');
+
+    await expect(git.open(missing)).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: `Not a git repository: ${missing} (cannot change to '${missing}': No such file or directory)`,
+    });
+    await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'keeps SpawnFailed when the program path, not the repository, has a file along it',
+    async () => {
+      const file = join(base, 'file.txt');
+      await writeFile(file, 'not a directory\n');
+      const git = createGitSync({
+        adapters: createNodeAdapters(),
+        gitBinary: join(file, 'git'),
+        skipVersionCheck: true,
+      });
+
+      await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
+    },
+  );
+
+  it('keeps SpawnFailed for a start failure other than a missing or non-directory path', async () => {
+    const node = createNodeAdapters();
+    const git = createGitSync({
+      adapters: {
+        fs: node.fs,
+        exec: {
+          getCapabilities: () => node.exec.getCapabilities(),
+          spawn: () => Promise.reject(new Error('spawn git EACCES')),
+        },
+      },
+    });
+
+    // A path below an unsearchable directory also reads as missing to fs.exists().
+    await expect(git.open(join(base, 'missing'))).rejects.toMatchObject({
+      kind: 'SpawnFailed',
+      message: 'spawn git EACCES',
+    });
+  });
+});

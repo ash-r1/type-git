@@ -55,7 +55,8 @@ import {
 } from '../constraints/object-filter.js';
 import { PICKAXE_EMPTY_PROBE, pickaxeEmptyRejected } from '../constraints/pickaxe-profile.js';
 import type { ExecutionContext, RawResult } from '../core/types.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
+import { splitRawOpts } from '../impl/raw-opts.js';
 import {
   type CliRunner,
   type CommandRunOptions,
@@ -72,6 +73,9 @@ import {
  * the shared CliRunner execution path. Lives outside the lightweight runner so the catalogue
  * and probes are loaded only by `type-git/strict`.
  */
+/** The argv a `command()` call spawned, recorded for the error `throwOnNonZero` throws. */
+type ExecutedCommand = { argv?: string[] };
+
 export class StrictCommandRunner {
   private readonly runner: ReturnType<typeof cliRunnerInternals>;
 
@@ -100,15 +104,52 @@ export class StrictCommandRunner {
     inRepository: boolean | undefined,
     opts: CommandRunOptions | undefined,
   ): Promise<RawResult<string | Uint8Array>>;
-  /** Validate argv, observe only relevant native parser traits, and execute the original ordered words. */
+  /**
+   * Validate argv, observe only relevant native parser traits, and execute the original ordered
+   * words. With `throwOnNonZero`, a non-zero exit, abort, or native signal throws the
+   * {@link GitError} that `raw()` would throw for the executed argv.
+   */
   public async runCommand(
     context: ExecutionContext,
     command: GitCommandName,
     args: readonly unknown[],
     inRepository: boolean | undefined,
-    opts?: CommandRunOptions,
+    opts?: CommandRunOptions & { throwOnNonZero?: boolean },
   ): Promise<RawResult<string | Uint8Array>> {
-    return this.runCommandWithFilename(context, command, args, inRepository, opts);
+    const { throwOnNonZero, runOpts } = splitRawOpts(opts);
+    const executed: ExecutedCommand = {};
+    const result = await this.runCommandWithFilename(
+      context,
+      command,
+      args,
+      inRepository,
+      runOpts,
+      undefined,
+      false,
+      executed,
+    );
+    if (throwOnNonZero) {
+      const error = this.runner.mapError(
+        {
+          ...result,
+          stdout:
+            typeof result.stdout === 'string'
+              ? result.stdout
+              : new TextDecoder().decode(result.stdout),
+        },
+        context,
+        executed.argv ?? [],
+      );
+      if (error) {
+        if (executed.argv === undefined) {
+          // Aborted during a parser probe: no command argv was spawned.
+          const { argv: _unspawned, ...withoutArgv } = error.context;
+          throw new GitError(error.kind, error.message, withoutArgv, error.category);
+        }
+        throw error;
+      }
+    }
+    return result;
   }
 
   /** Preserve the existing native ABI pipeline while selecting filename state independently. */
@@ -120,6 +161,7 @@ export class StrictCommandRunner {
     opts?: CommandRunOptions,
     filename?: FilenameContext,
     validateOnly = false,
+    executed: ExecutedCommand = {},
   ): Promise<RawResult<string | Uint8Array>> {
     validateIO(opts);
     validateArgvStrings(args);
@@ -182,6 +224,11 @@ export class StrictCommandRunner {
           aborted: false,
         });
       }
+      executed.argv = this.runner.commandArgv(
+        context,
+        spec.executable ? argv.slice(1) : argv,
+        spec.executable,
+      );
       if (spec.executable) {
         return binary
           ? this.runner.runCompanionBytes(context, spec.executable, argv.slice(1), opts)
@@ -280,7 +327,16 @@ export class StrictCommandRunner {
           },
         );
         if (allProfilesAccept) {
-          return this.runCommandWithFilename(context, command, args, inRepository, opts, {});
+          return this.runCommandWithFilename(
+            context,
+            command,
+            args,
+            inRepository,
+            opts,
+            {},
+            false,
+            executed,
+          );
         }
         const optional = updates.filter(
           (update) =>
@@ -372,10 +428,19 @@ export class StrictCommandRunner {
             }
           }
         }
-        return this.runCommandWithFilename(context, command, args, inRepository, opts, {
-          filenameProfile: profile,
-          ignoreOptionalFilename: (_key, candidateValue) => ignored.has(candidateValue),
-        });
+        return this.runCommandWithFilename(
+          context,
+          command,
+          args,
+          inRepository,
+          opts,
+          {
+            filenameProfile: profile,
+            ignoreOptionalFilename: (_key, candidateValue) => ignored.has(candidateValue),
+          },
+          false,
+          executed,
+        );
       }
     }
     type NativeAbi = {

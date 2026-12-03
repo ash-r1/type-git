@@ -13,7 +13,7 @@ import { listConfig, readConfig, readTypedConfig } from '../internal/config.js';
  * Git implementation - repository-agnostic operations
  */
 
-import type { RuntimeAdapters } from '../core/adapters.js';
+import type { FsAdapter, RuntimeAdapters } from '../core/adapters.js';
 import type {
   CloneOpts,
   Git,
@@ -44,7 +44,7 @@ import type {
 } from '../core/types.js';
 import { GitError } from '../core/types.js';
 import { parseLsRemote } from '../parsers/index.js';
-import { CliRunner, type CliRunnerOptions } from '../runner/cli-runner.js';
+import { CliRunner, type CliRunnerOptions, isRootedPath } from '../runner/cli-runner.js';
 import { BareRepoImpl } from './bare-repo-impl.js';
 import { splitRawOpts } from './raw-opts.js';
 import { WorktreeRepoImpl } from './worktree-repo-impl.js';
@@ -452,6 +452,62 @@ function notARepository(
   );
 }
 
+/** Spawn error codes for a working directory that is a file or is missing (Node, Bun, Deno). */
+const NOT_A_DIRECTORY_PATTERN = /ENOTDIR|not a directory/i;
+const NO_SUCH_FILE_PATTERN = /ENOENT|no such file or directory/i;
+
+/**
+ * A rooted `path` is also the first probe's working directory, so when it is missing or is not
+ * a directory the process cannot start, and the adapter reports it the way it reports a missing
+ * Git binary (`spawn git ENOENT`). Report it as Git does for a relative path, which runs without
+ * a working directory: `Not a git repository`, with the reason Git's `-C` would give. Returns
+ * `undefined` for any other failure (the directory is usable, permission errors, an unknown
+ * error code), which then propagates unchanged as `SpawnFailed`.
+ */
+async function unopenablePath(
+  error: unknown,
+  path: string,
+  fs: FsAdapter,
+): Promise<GitError | undefined> {
+  if (!(error instanceof GitError) || error.kind !== 'SpawnFailed' || !isRootedPath(path)) {
+    return undefined;
+  }
+  // The message names the program too (Node: `spawn <program> <code>`), which may contain these
+  // words: remove that one mention and match the rest.
+  const program = error.context.argv?.[0];
+  const message = program ? error.message.replace(program, '') : error.message;
+  const notADirectory = NOT_A_DIRECTORY_PATTERN.test(message);
+  if (!(notADirectory || NO_SUCH_FILE_PATTERN.test(message))) {
+    return undefined;
+  }
+  let reason: string | undefined;
+  try {
+    // `<path>/.` is reachable only for a directory, so a usable directory means Git itself
+    // could not start. A file along the path is ENOTDIR although `path` does not exist.
+    if (await fs.exists(`${path}/.`)) {
+      return undefined;
+    }
+    reason = notADirectory
+      ? 'Not a directory'
+      : (await fs.exists(path))
+        ? undefined
+        : 'No such file or directory';
+  } catch {
+    return undefined;
+  }
+  if (reason === undefined) {
+    return undefined;
+  }
+  return new GitError(
+    'NonZeroExit',
+    `Not a git repository: ${path} (cannot change to '${path}': ${reason})`,
+    {
+      ...(error.context.argv ? { argv: error.context.argv } : {}),
+      workdir: path,
+    },
+  );
+}
+
 /** Error for a `.git` directory (or a path inside one) opened in untrusted mode. */
 function gitDirRefusal(path: string, exitCode: number, stderr: string): GitError {
   return new GitError(
@@ -568,7 +624,12 @@ export class GitImpl implements Git {
       '--is-bare-repository',
       ...(untrusted ? ['--is-inside-git-dir'] : []),
     ];
-    const result = await repoRunner.run({ type: 'worktree', workdir: path }, worktreeArgv);
+    let result: RawResult;
+    try {
+      result = await repoRunner.run({ type: 'worktree', workdir: path }, worktreeArgv);
+    } catch (error) {
+      throw (await unopenablePath(error, path, this.adapters.fs)) ?? error;
+    }
 
     if (result.exitCode !== 0) {
       // Try as git-dir directly

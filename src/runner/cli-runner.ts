@@ -396,6 +396,13 @@ export type CliRunnerInternals = {
     context: ExecutionContext,
     opts?: RunOptions,
   ): Promise<{ bits: 32 | 64 | undefined; result: RawResult | undefined }>;
+  /** The argv that `run` / `runCompanion` spawn for `args`. */
+  commandArgv(
+    context: ExecutionContext,
+    args: string[],
+    executable?: CompanionExecutable,
+  ): string[];
+  mapError(result: RawResult, context: ExecutionContext, argv: string[]): GitError | null;
 };
 
 let internalsOf: ((runner: CliRunner) => CliRunnerInternals) | undefined;
@@ -427,6 +434,11 @@ export class CliRunner {
       probe: runner.probe.bind(runner),
       runRepositoryProbe: runner.runRepositoryProbe.bind(runner),
       observeDepthAtoi: runner.observeDepthAtoi.bind(runner),
+      commandArgv: (context, args, executable) =>
+        executable
+          ? [runner.companionBinaries[executable], ...args]
+          : runner.buildArgv(context, args),
+      mapError: runner.mapError.bind(runner),
     });
   }
 
