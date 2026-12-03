@@ -1,0 +1,360 @@
+/**
+ * The lightweight option types are written by hand; the strict grammar is generated from Git.
+ * This test keeps them in step.
+ *
+ * `test/support/light-option-samples.ts` holds one sample for every option key of the light
+ * option types of the priority commands, and its `satisfies` checks fail `pnpm typecheck` when a
+ * key is added without a sample. Here every sample is passed to the light API on a recording
+ * adapter, and the argv it builds is checked against the generated strict grammar of the same
+ * Git command (`commandArguments`), which applies Git's own option table and constraints:
+ *
+ * - the option must change the argv (a sample that changes nothing is an option the light API
+ *   silently drops);
+ * - the argv must be accepted by the strict grammar (an option the light API spells or combines
+ *   differently from Git is reported);
+ * - a key declared `?: never` must be refused before Git runs.
+ *
+ * Mismatches already known are listed in KNOWN_GAPS with the reason, so that a new mismatch fails
+ * and a fixed one is noticed (a listed gap that no longer occurs also fails).
+ */
+
+import { describe, expect, it } from 'vitest';
+import {
+  ADD,
+  BRANCH,
+  BRANCH_CREATE,
+  BRANCH_DELETE,
+  CLONE,
+  COMMIT,
+  DIFF,
+  FETCH,
+  FORBIDDEN,
+  LOG,
+  MERGE,
+  PULL,
+  PUSH,
+  REBASE,
+  RESET,
+  RESTORE,
+  SHOW,
+  type Skip,
+  STASH_APPLY,
+  STASH_PUSH,
+  STATUS,
+  SWITCH,
+  type WithOptions,
+} from '../../test/support/light-option-samples.js';
+import { commandArguments } from '../commands/build.js';
+import { commandSpecs } from '../commands/catalogue.js';
+import type { GitCommandName } from '../commands/types.js';
+import type { RuntimeAdapters } from '../core/adapters.js';
+import type { Git } from '../core/git.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError } from '../core/types.js';
+import { CliRunner } from '../runner/cli-runner.js';
+import { GitImpl } from './git-impl.js';
+import { WorktreeRepoImpl } from './worktree-repo-impl.js';
+
+type Options = Record<string, unknown>;
+type Case = {
+  /** Light API method, for messages. */
+  method: string;
+  /** Generated strict command whose grammar the argv must satisfy. */
+  command: GitCommandName;
+  samples: Record<string, unknown>;
+  /** Options every call needs (for example a commit message so no editor starts). */
+  base?: Options;
+  call: (target: { repo: WorktreeRepo; git: Git }, options: Options) => Promise<unknown>;
+};
+
+const CASES: Case[] = [
+  { method: 'status', command: 'status', samples: STATUS, call: ({ repo }, o) => repo.status(o) },
+  { method: 'log', command: 'log', samples: LOG, call: ({ repo }, o) => repo.log(o) },
+  {
+    method: 'diff',
+    command: 'diff',
+    samples: DIFF,
+    call: ({ repo }, o) => repo.diff(undefined, o as never),
+  },
+  { method: 'show', command: 'show', samples: SHOW, call: ({ repo }, o) => repo.show('HEAD', o) },
+  {
+    method: 'add',
+    command: 'add',
+    samples: ADD,
+    call: ({ repo }, o) =>
+      o.pathspecFromFile === undefined
+        ? repo.add('file.txt', o as never)
+        : repo.add([], o as never),
+  },
+  {
+    method: 'commit',
+    command: 'commit',
+    samples: COMMIT,
+    base: { message: 'message' },
+    call: ({ repo }, o) => repo.commit(o as never),
+  },
+  {
+    method: 'switch',
+    command: 'switch',
+    samples: SWITCH,
+    call: ({ repo }, o) => repo.switch('topic', o),
+  },
+  {
+    method: 'restore',
+    command: 'restore',
+    samples: RESTORE,
+    call: ({ repo }, o) =>
+      o.pathspecFromFile === undefined
+        ? repo.restore('file.txt', o as never)
+        : repo.restore([], o as never),
+  },
+  {
+    method: 'branch.list',
+    command: 'branch',
+    samples: BRANCH,
+    call: ({ repo }, o) => repo.branch.list(o),
+  },
+  {
+    method: 'branch.create',
+    command: 'branch',
+    samples: BRANCH_CREATE,
+    call: ({ repo }, o) => repo.branch.create('topic', o),
+  },
+  {
+    method: 'branch.delete',
+    command: 'branch',
+    samples: BRANCH_DELETE,
+    call: ({ repo }, o) => repo.branch.delete('topic', o),
+  },
+  {
+    method: 'clone',
+    command: 'clone',
+    samples: CLONE,
+    call: ({ git }, o) => git.clone('https://example.com/repo.git', '/tmp/clone', o as never),
+  },
+  { method: 'fetch', command: 'fetch', samples: FETCH, call: ({ repo }, o) => repo.fetch(o) },
+  { method: 'pull', command: 'pull', samples: PULL, call: ({ repo }, o) => repo.pull(o) },
+  { method: 'push', command: 'push', samples: PUSH, call: ({ repo }, o) => repo.push(o) },
+  {
+    method: 'merge',
+    command: 'merge',
+    samples: MERGE,
+    call: ({ repo }, o) => repo.merge('topic', o),
+  },
+  { method: 'rebase', command: 'rebase', samples: REBASE, call: ({ repo }, o) => repo.rebase(o) },
+  {
+    method: 'reset',
+    command: 'reset',
+    samples: RESET,
+    call: ({ repo }, o) =>
+      o.pathspecFromFile === undefined ? repo.reset('HEAD', o as never) : repo.reset(undefined, o),
+  },
+  {
+    method: 'stash.push',
+    command: 'stash push',
+    samples: STASH_PUSH,
+    call: ({ repo }, o) => repo.stash.push(o),
+  },
+  {
+    method: 'stash.apply',
+    command: 'stash apply',
+    samples: STASH_APPLY,
+    call: ({ repo }, o) => repo.stash.apply(o),
+  },
+  {
+    method: 'stash.pop',
+    command: 'stash pop',
+    samples: STASH_APPLY,
+    call: ({ repo }, o) => repo.stash.pop(o),
+  },
+];
+
+/** `method.key` → why the light API and the strict grammar differ today. */
+const KNOWN_GAPS: Record<string, string> = {
+  'diff.mergeBase':
+    'Git accepts --merge-base only with a revision or --cached; DiffOpts allows it alone, so Git rejects the call at run time',
+  'branch.list.verbose':
+    'BranchOpts declares verbose, but branch.list never emits -v (its fixed --format would ignore it)',
+};
+
+const REPO = '/repo';
+
+/** Record every argv the light API spawns; Git itself never runs. */
+function recordingAdapters(calls: string[][]): RuntimeAdapters {
+  const result = { stdout: '', stderr: '', exitCode: 0, aborted: false };
+  return {
+    exec: {
+      getCapabilities: () => ({
+        canSpawnProcess: true,
+        canReadEnv: true,
+        canWriteTemp: true,
+        supportsAbortSignal: true,
+        supportsKillSignal: true,
+        runtime: 'node' as const,
+      }),
+      spawn: async (options) => {
+        calls.push([...options.argv]);
+        return result;
+      },
+    },
+    fs: {
+      createTempFile: async () => '/tmp/type-git-sync/temp',
+      tail: async () => undefined,
+      deleteFile: async () => undefined,
+      deleteDirectory: async () => undefined,
+      exists: async () => true,
+      writeFile: async () => undefined,
+    },
+  } as RuntimeAdapters;
+}
+
+/** Drop `git`, `-c key=value` pairs and the `-C <dir>` repository context. */
+function gitArgs(argv: string[]): string[] {
+  const args = argv.slice(1);
+  while (args[0] === '-c' || args[0] === '-C' || args[0] === '--git-dir') {
+    args.splice(0, 2);
+  }
+  return args;
+}
+
+type Spec = { argv: readonly string[]; options: Record<string, { value: string }> };
+
+/** Turn argv words back into the structured arguments of the strict API. */
+function structured(spec: Spec, words: string[]): unknown[] {
+  const result: unknown[] = [];
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i] as string;
+    if (word === '--') {
+      result.push(['--'], ...words.slice(i + 1).map((operand) => ({ operand })));
+      break;
+    }
+    const equals = word.startsWith('--') ? word.indexOf('=') : -1;
+    if (equals > 0) {
+      result.push([word.slice(0, equals), word.slice(equals + 1)]);
+      continue;
+    }
+    const short = /^-[^-]./.test(word) ? spec.options[word.slice(0, 2)] : undefined;
+    if (!spec.options[word] && short && short.value !== 'flag' && short.value !== 'boolean') {
+      // `-n1`, `-uall`: a short option with its value attached.
+      result.push([word.slice(0, 2), word.slice(2)]);
+      continue;
+    }
+    const option = spec.options[word];
+    if (option) {
+      const takesNext = option.value === 'string' || option.value === 'integer';
+      if (takesNext && i + 1 < words.length) {
+        result.push([word, words[++i]]);
+      } else {
+        result.push([word]);
+      }
+      continue;
+    }
+    // Unknown dash words are passed as options so that the grammar reports them.
+    result.push(word.startsWith('-') && word !== '-' ? [word] : { operand: word });
+  }
+  return result;
+}
+
+function isSkip(sample: unknown): sample is Skip {
+  return typeof sample === 'object' && sample !== null && 'skip' in sample;
+}
+function isWith(sample: unknown): sample is WithOptions {
+  return typeof sample === 'object' && sample !== null && 'with' in sample && 'value' in sample;
+}
+
+async function argvFor(c: Case, options: Options): Promise<{ calls: string[][]; error: unknown }> {
+  const calls: string[][] = [];
+  const adapters = recordingAdapters(calls);
+  const runner = new CliRunner(adapters);
+  const repo = new WorktreeRepoImpl(runner, REPO);
+  const git = new GitImpl({ adapters });
+  let error: unknown;
+  try {
+    await c.call({ repo, git }, { ...c.base, ...options });
+  } catch (caught) {
+    // Parsers reject the empty recorded output; the argv is what matters here.
+    error = caught;
+  }
+  const words = commandSpecs()[c.command].argv as readonly string[];
+  const matching = calls
+    .map(gitArgs)
+    .filter((args) => words.every((word, index) => args[index] === word))
+    .map((args) => args.slice(words.length));
+  return { calls: matching, error };
+}
+
+async function problemsFor(c: Case): Promise<Map<string, string>> {
+  const problems = new Map<string, string>();
+  const spec = commandSpecs()[c.command] as unknown as Spec;
+  const baselineFor = async (options: Options): Promise<string[]> =>
+    (await argvFor(c, options)).calls.map((args) => args.join('\0'));
+  const baseline = await baselineFor({});
+  for (const [key, sample] of Object.entries(c.samples)) {
+    if (isSkip(sample)) {
+      continue;
+    }
+    const id = `${c.method}.${key}`;
+    if (sample === FORBIDDEN) {
+      const refusal = await argvFor(c, { [key]: true });
+      if (
+        !(refusal.error instanceof GitArgumentError) ||
+        refusal.calls.some((args) => !baseline.includes(args.join('\0')))
+      ) {
+        problems.set(id, 'a key declared `never` was not refused');
+      }
+      continue;
+    }
+    const options = isWith(sample) ? { ...sample.with, [key]: sample.value } : { [key]: sample };
+    // A sample that needs other options is compared with those options alone, so the key itself
+    // must change the argv.
+    const before = isWith(sample) ? await baselineFor(sample.with) : baseline;
+    const { calls, error } = await argvFor(c, options);
+    const changed = calls.filter((args) => !before.includes(args.join('\0')));
+    if (changed.length === 0) {
+      const refused = error instanceof GitArgumentError ? ` (refused: ${error.message})` : '';
+      problems.set(id, `the option changed no \`git ${spec.argv.join(' ')}\` argv${refused}`);
+      continue;
+    }
+    for (const args of changed) {
+      try {
+        commandArguments(c.command, structured(spec, args), true);
+      } catch (rejection) {
+        problems.set(id, `${JSON.stringify(args)}: ${(rejection as Error).message}`);
+      }
+    }
+  }
+  return problems;
+}
+
+describe('light option types stay in step with the strict grammar', () => {
+  it.each(CASES.map((c) => [c.method, c] as const))('%s', async (_method, c) => {
+    const problems = await problemsFor(c);
+    if (process.env.SYNC_DUMP) {
+      console.log('SYNC', JSON.stringify(Object.fromEntries(problems)));
+    }
+    const unexpected = [...problems].filter(([id]) => KNOWN_GAPS[id] === undefined);
+    const fixed = Object.keys(KNOWN_GAPS).filter(
+      (id) => id.startsWith(`${c.method}.`) && !problems.has(id),
+    );
+    expect(Object.fromEntries(unexpected)).toEqual({});
+    expect(fixed).toEqual([]);
+  });
+});
+
+describe('the sync check itself', () => {
+  it('reports an option Git does not know, a dropped option and an unrefused never key', async () => {
+    const problems = await problemsFor({
+      method: 'fake',
+      command: 'status',
+      samples: { misspelled: true, dropped: true, forbidden: FORBIDDEN },
+      call: ({ repo }, o) =>
+        o.misspelled ? repo.raw(['status', '--porcelain=v3']) : repo.raw(['status']),
+    });
+    expect([...problems.keys()].sort()).toEqual([
+      'fake.dropped',
+      'fake.forbidden',
+      'fake.misspelled',
+    ]);
+    expect(problems.get('fake.misspelled')).toMatch(/porcelain/);
+  });
+});
