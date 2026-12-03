@@ -4,7 +4,8 @@ Type-safe Git wrapper library with LFS support, progress tracking, and abort con
 
 Typed inputs are checked against supported output contracts, with runtime validation for JavaScript callers.
 
-**Upgrading:** [0.4.0 migration guide](docs/migrations/0.4.0.md).
+**Upgrading:** [0.8 migration guide](docs/migrations/0.8.0.md) · [0.7.0](docs/migrations/0.7.0.md) ·
+[0.4.0](docs/migrations/0.4.0.md).
 
 **[Documentation](https://ash-r1.github.io/type-git/)** | **[API Reference](https://ash-r1.github.io/type-git/api/readme/)**
 
@@ -335,19 +336,42 @@ src/
 ├── impl/           # Git and repository operations
 ├── runner/         # Command execution, progress, and errors
 ├── parsers/        # Machine-output parsers
-└── internal/       # Shared clients, transport, config, and LFS helpers
+├── internal/       # Shared clients, transport, config, and LFS helpers
+├── commands/       # Generated option-grammar catalogue (type-git/strict only)
+└── strict/         # type-git/strict entry: strict() and the grammar-checked runner
 ```
 
 ## Development Status
 
-0.4.0 strengthens typed output contracts and rejects conflicting options before execution.
-See the [migration guide](docs/migrations/0.4.0.md) for breaking changes and API boundaries.
+The current release line is 0.8. The main entry point (`type-git`, `type-git/node`,
+`type-git/bun`, `type-git/deno`) holds `raw()`, the high-level API and the checks against
+argument injection; the grammar-checked `command()` is opt-in through `type-git/strict` (since
+0.7.0). 0.8 checks the most used commands against Git 2.55.0 and refuses, before Git starts,
+option combinations and values that Git refuses. A few calls changed meaning; see the
+[0.8 migration guide](docs/migrations/0.8.0.md) before upgrading.
+
 The public API is still evolving; pin an exact version for controlled upgrades.
 Some flags require newer Git versions; LFS JSON queries require a compatible Git LFS installation.
 
-Option restrictions are maintained in an [evidence-backed constraint model](docs/design/option-constraints.md).
-Git restrictions and typed API exceptions are listed separately. Clone has generated finite-domain
-compiler tests and independent Git conformance tests; this does not claim exhaustive Git coverage.
+### Audit status
+
+Every strict command scope has generated option types, but a scope counts as audited only when
+its constraints have been checked against the Git 2.55.0 source and independent Git runs under
+the [completion criterion](docs/design/audit-completion.md). Having a typed API is not the same
+as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
+coverage.
+
+- **Audited (31 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+  `commit`, `switch`, `restore`, `branch`, `clone`, `fetch`, `pull`, `push`, `merge`, `rebase`,
+  `reset`, and `stash` with all 13 of its subcommands.
+- **Typed but not yet audited:** the other 397 scopes, including frequently used commands such
+  as `checkout`, `tag`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `remote`, `worktree` and
+  `config`, plumbing, and Git LFS. Their strict types follow Git's option tables, but
+  combinations and value grammars may not all be checked yet.
+
+The [coverage ledger](docs/design/command-coverage.md) records the state and remaining work of
+every scope, and the [constraint model](docs/design/option-constraints.md) lists Git restrictions
+and typed API exceptions separately.
 
 ### Validation scope
 
