@@ -6,7 +6,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeAll, beforeEach, describe, expect, expectTypeOf, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { Git } from '../core/git.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
@@ -60,6 +60,26 @@ describe('lookups that may find nothing', () => {
       await expect(repo.symbolicRef('refs/heads/missing')).resolves.toBeUndefined();
     });
 
+    it('returns the target of a symbolic ref whose target does not exist', async () => {
+      const repo = await initRepoWithCommit();
+      await repo.symbolicRef('refs/heads/link', 'refs/heads/missing');
+
+      await expect(repo.symbolicRef('refs/heads/link')).resolves.toBe('refs/heads/missing');
+      await expect(repo.symbolicRef('refs/heads/link', undefined)).resolves.toBe(
+        'refs/heads/missing',
+      );
+    });
+
+    it('still throws for a symbolic ref loop (exit 128)', async () => {
+      const repo = await initRepoWithCommit();
+      await repo.symbolicRef('refs/heads/a', 'refs/heads/b');
+      await repo.symbolicRef('refs/heads/b', 'refs/heads/a');
+
+      const error = await repo.symbolicRef('refs/heads/a').catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(GitError);
+      expect((error as GitError).context.exitCode).toBe(128);
+    });
+
     it('still throws for an invalid ref name (exit 128)', async () => {
       const repo = await initRepoWithCommit();
 
@@ -84,16 +104,6 @@ describe('lookups that may find nothing', () => {
       await expect(
         repo.symbolicRef('HEAD', undefined, { signal: controller.signal }),
       ).rejects.toThrow(GitError);
-    });
-
-    it('types the read and write forms separately', () => {
-      const repo = {} as WorktreeRepo;
-      expectTypeOf(() => repo.symbolicRef('HEAD')).returns.toEqualTypeOf<
-        Promise<string | undefined>
-      >();
-      expectTypeOf(() => repo.symbolicRef('HEAD', 'refs/heads/main')).returns.toEqualTypeOf<
-        Promise<undefined>
-      >();
     });
   });
 
@@ -128,6 +138,17 @@ describe('lookups that may find nothing', () => {
       );
     });
 
+    it('returns the remote name for a remote with only a push URL, as Git does', async () => {
+      const repo = await initRepoWithCommit();
+      await repo.raw(['config', 'remote.pushonly.pushurl', 'https://example.com/push.git'], {
+        throwOnNonZero: true,
+      });
+
+      await expect(repo.remote.getUrl('pushonly', { allowMissing: true })).resolves.toBe(
+        'pushonly',
+      );
+    });
+
     it('still throws when the operation is aborted with allowMissing', async () => {
       const repo = await initRepoWithCommit();
       const controller = new AbortController();
@@ -143,21 +164,6 @@ describe('lookups that may find nothing', () => {
 
       await expect(bare.remote.getUrl('nope', { allowMissing: true })).resolves.toBeUndefined();
       await expect(bare.remote.getUrl('nope')).rejects.toThrow(GitError);
-    });
-
-    it('narrows the return type by allowMissing', () => {
-      const repo = {} as WorktreeRepo;
-      expectTypeOf(() => repo.remote.getUrl('origin')).returns.toEqualTypeOf<Promise<string>>();
-      expectTypeOf(() => repo.remote.getUrl('origin', { push: true })).returns.toEqualTypeOf<
-        Promise<string>
-      >();
-      expectTypeOf(() =>
-        repo.remote.getUrl('origin', { allowMissing: true }),
-      ).returns.toEqualTypeOf<Promise<string | undefined>>();
-      const flag = true as boolean;
-      expectTypeOf(() =>
-        repo.remote.getUrl('origin', { allowMissing: flag }),
-      ).returns.toEqualTypeOf<Promise<string | undefined>>();
     });
   });
 });

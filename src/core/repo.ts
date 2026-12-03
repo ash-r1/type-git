@@ -2953,8 +2953,9 @@ export type RemoteUrlOpts = {
  */
 export type RemoteGetUrlOpts = RemoteUrlOpts & {
   /**
-   * Return `undefined` instead of throwing when the remote does not exist (Git exits with 2 and
-   * `No such remote`).
+   * Return `undefined` instead of throwing when the remote is not configured in this repository's
+   * configuration (Git exits with 2 and `No such remote`). A remote defined only in the global or
+   * system configuration counts as missing here, as it does for `git remote get-url`.
    */
   allowMissing?: boolean;
 };
@@ -3007,8 +3008,9 @@ export interface RemoteOperations {
   /**
    * Get remote URL, or `undefined` when the remote does not exist
    *
-   * Wraps: `git remote get-url <name>`, mapping Git's exit 2 (`No such remote`) to `undefined`.
-   * Other failures still throw `GitError`.
+   * Wraps: `git remote get-url <name>`, mapping Git's exit 2 (`No such remote`: the remote is not
+   * configured in this repository's configuration) to `undefined`. Other failures still throw
+   * `GitError`.
    */
   getUrl(
     name: string,
@@ -3864,8 +3866,9 @@ export interface WorktreeRepo extends RepoBase {
    * Wraps: `git symbolic-ref --quiet <name>`
    *
    * Returns the full name of the ref that `name` points to, or `undefined` when `name` is not a
-   * symbolic ref (for example a detached `HEAD`) or does not exist (Git exits with 1). Other
-   * failures, such as an invalid ref name, still throw `GitError`.
+   * symbolic ref (for example a detached `HEAD`) or does not exist (Git exits with 1). A symbolic
+   * ref whose target does not exist returns that target. Other failures, such as an invalid ref
+   * name or a symbolic ref loop (Git exits with 128), still throw `GitError`.
    *
    * @example
    * ```typescript
