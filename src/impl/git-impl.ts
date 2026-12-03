@@ -452,15 +452,17 @@ function notARepository(
   );
 }
 
-/** Spawn errors that name a working directory that is a file (Node and Bun: `ENOTDIR`). */
+/** Spawn error codes for a working directory that is a file or is missing (Node, Bun, Deno). */
 const NOT_A_DIRECTORY_PATTERN = /ENOTDIR|not a directory/i;
+const NO_SUCH_FILE_PATTERN = /ENOENT|no such file or directory/i;
 
 /**
  * A rooted `path` is also the first probe's working directory, so when it is missing or is not
  * a directory the process cannot start, and the adapter reports it the way it reports a missing
  * Git binary (`spawn git ENOENT`). Report it as Git does for a relative path, which runs without
  * a working directory: `Not a git repository`, with the reason Git's `-C` would give. Returns
- * `undefined` for any other failure, which then propagates unchanged.
+ * `undefined` for any other failure (the directory is usable, permission errors, an unknown
+ * error code), which then propagates unchanged as `SpawnFailed`.
  */
 async function unopenablePath(
   error: unknown,
@@ -470,16 +472,27 @@ async function unopenablePath(
   if (!(error instanceof GitError) || error.kind !== 'SpawnFailed' || !isRootedPath(path)) {
     return undefined;
   }
-  // A file anywhere along the path is ENOTDIR, even though `path` itself does not exist.
+  // The message names the program too, which may contain these words: match the rest only.
+  const program = error.context.argv?.[0];
+  const message = program ? error.message.split(program).join('') : error.message;
+  const notADirectory = NOT_A_DIRECTORY_PATTERN.test(message);
+  if (!(notADirectory || NO_SUCH_FILE_PATTERN.test(message))) {
+    return undefined;
+  }
   let reason: string | undefined;
-  if (NOT_A_DIRECTORY_PATTERN.test(error.message)) {
-    reason = 'Not a directory';
-  } else {
-    try {
-      reason = (await fs.exists(path)) ? undefined : 'No such file or directory';
-    } catch {
+  try {
+    // `<path>/.` is reachable only for a directory, so a usable directory means Git itself
+    // could not start. A file along the path is ENOTDIR although `path` does not exist.
+    if (await fs.exists(`${path}/.`)) {
       return undefined;
     }
+    reason = notADirectory
+      ? 'Not a directory'
+      : (await fs.exists(path))
+        ? undefined
+        : 'No such file or directory';
+  } catch {
+    return undefined;
   }
   if (reason === undefined) {
     return undefined;

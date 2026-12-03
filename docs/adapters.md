@@ -104,8 +104,9 @@ directory, as the Git CLI would. Open a repository and use `repo.raw()` to avoid
   `context.argv` and `context.workdir` but no `exitCode` or `firstProbe`, since Git never ran;
   step 2 does not run. On Linux and macOS an absolute `<path>` that is a file, or that has a
   file along it, is reported the same way with `Not a directory`; Windows reports a file as
-  `ENOENT` with the file present, so that case stays `SpawnFailed`. A start failure while `<path>` exists, such as a missing Git
-  binary, stays `SpawnFailed`. A relative `<path>` that does not exist runs without `cwd`, so
+  `ENOENT` with the file present, so that case stays `SpawnFailed`. Only `ENOENT` and
+  `ENOTDIR` start failures are converted, and only when `<path>` is not a usable directory, so a
+  missing Git binary or a permission error (`EACCES`) stays `SpawnFailed`. A relative `<path>` that does not exist runs without `cwd`, so
   both steps run and fail, and `open` throws the `NonZeroExit` error above with `firstProbe`
   (step 1 says `cannot change to '<path>'`).
 - Typed `strict(...).command()` calls may start **internal probes** before the real command when the

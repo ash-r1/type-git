@@ -199,4 +199,49 @@ describe('open with an absolute path that is not a directory', () => {
 
     await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
   });
+
+  it('ignores error codes that only appear in the program path', async () => {
+    // `spawn <program> ENOENT` names the program, here inside a directory called ENOTDIR.
+    const git = createGitSync({
+      adapters: createNodeAdapters(),
+      gitBinary: join(base, 'ENOTDIR', 'no-such-git'),
+      skipVersionCheck: true,
+    });
+
+    await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'keeps SpawnFailed when the program path, not the repository, has a file along it',
+    async () => {
+      const file = join(base, 'file.txt');
+      await writeFile(file, 'not a directory\n');
+      const git = createGitSync({
+        adapters: createNodeAdapters(),
+        gitBinary: join(file, 'git'),
+        skipVersionCheck: true,
+      });
+
+      await expect(git.open(base)).rejects.toMatchObject({ kind: 'SpawnFailed' });
+    },
+  );
+
+  it('keeps SpawnFailed for a start failure other than a missing or non-directory path', async () => {
+    const node = createNodeAdapters();
+    const git = createGitSync({
+      adapters: {
+        fs: node.fs,
+        exec: {
+          getCapabilities: () => node.exec.getCapabilities(),
+          spawn: () => Promise.reject(new Error('spawn git EACCES')),
+        },
+      },
+    });
+
+    // A path below an unsearchable directory also reads as missing to fs.exists().
+    await expect(git.open(join(base, 'missing'))).rejects.toMatchObject({
+      kind: 'SpawnFailed',
+      message: 'spawn git EACCES',
+    });
+  });
 });
