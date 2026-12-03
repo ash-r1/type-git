@@ -2941,6 +2941,29 @@ export type RemoteSetBranchesOpts = {
 };
 
 /**
+ * Options for `repo.checkIgnore()`
+ */
+export type CheckIgnoreOpts = {
+  /** Also report tracked files that match an ignore rule (`--no-index`) */
+  noIndex?: boolean;
+};
+
+/**
+ * Options for `repo.hasDiff()`
+ */
+export type HasDiffOpts = {
+  /** Compare the index instead of the working tree (`--staged`) */
+  staged?: boolean;
+  /** Ignore whitespace when comparing lines (`-w`) */
+  ignoreWhitespace?: boolean;
+  /**
+   * Limit the comparison to these pathspecs (after `--`). Unlike `checkIgnore()`, pathspec magic
+   * such as `:(exclude)dist` applies. A path that holds a NUL character throws `GitArgumentError`.
+   */
+  paths?: string[];
+};
+
+/**
  * Options for getting/setting remote URL
  */
 export type RemoteUrlOpts = {
@@ -3861,6 +3884,85 @@ export interface WorktreeRepo extends RepoBase {
    * ```
    */
   revListCount(ref?: string, opts?: ExecOpts): Promise<number>;
+
+  /**
+   * Whether `ancestor` is an ancestor of `descendant` (a commit counts as its own ancestor)
+   *
+   * Wraps: `git merge-base --is-ancestor <ancestor> <descendant>`
+   *
+   * Git answers with its exit code: 0 is `true` and 1 is `false`. Any other failure, such as a
+   * revision that does not resolve to a commit (exit 128) or a cancelled call, throws `GitError`.
+   *
+   * @example
+   * ```typescript
+   * if (await repo.isAncestor('origin/main', 'HEAD')) {
+   *   // HEAD already contains origin/main: a fast-forward push is possible
+   * }
+   * ```
+   */
+  isAncestor(ancestor: string, descendant: string, opts?: ExecOpts): Promise<boolean>;
+
+  /**
+   * Whether a ref exists
+   *
+   * Wraps: `git show-ref --verify --quiet <ref>`
+   *
+   * `ref` is a full ref name such as `refs/heads/main` or `HEAD`; a short name such as `main`
+   * is not expanded and returns `false`. A symbolic ref whose target does not exist also returns
+   * `false`. Git answers with its exit code (1 when the ref is missing); any other failure, or a
+   * cancelled call, throws `GitError`.
+   * Other root refs such as `ORIG_HEAD` or `FETCH_HEAD` are pseudorefs: older Git returns `false`
+   * for them even when they exist, so read those with `revParse` instead.
+   *
+   * @example
+   * ```typescript
+   * const hasMain = await repo.refExists('refs/heads/main');
+   * ```
+   */
+  refExists(ref: string, opts?: ExecOpts): Promise<boolean>;
+
+  /**
+   * Return the paths that `.gitignore` rules (and `info/exclude`, `core.excludesFile`) ignore
+   *
+   * Wraps: `git check-ignore -z --stdin [--no-index]`, sending `paths` on standard input
+   *
+   * Returns the ignored paths in input order, or an empty array when none is ignored (Git exits
+   * with 1). Tracked files are never reported as ignored unless `noIndex` is set. Each path is
+   * matched literally: a leading `:` is not read as pathspec magic. A path outside the
+   * repository, an empty path, or a cancelled call throws `GitError`.
+   *
+   * @example
+   * ```typescript
+   * const ignored = await repo.checkIgnore(['dist/app.js', 'src/app.ts']); // ['dist/app.js']
+   * ```
+   */
+  checkIgnore(paths: readonly string[], opts?: CheckIgnoreOpts & ExecOpts): Promise<string[]>;
+
+  /**
+   * Whether `git diff` finds any difference
+   *
+   * Wraps: `git diff --quiet --no-ext-diff --no-textconv --no-renames [--staged] [-w] [<target>]
+   * -- [<paths>]`
+   *
+   * Compares the working tree with the index by default, the index with `target` (or `HEAD`)
+   * with `staged`, and the working tree with `target` when `target` is given without `staged`.
+   * A range target such as `A..B` compares those two commits (with `staged`, Git refuses it and
+   * this throws). `target` is always a revision, never a path: `--` follows it.
+   * Untracked files are not differences. Renames are not detected (`--no-renames`), so a renamed
+   * file always counts as a difference, even with `ignoreWhitespace`. Git answers with its exit code: 1 is `true` and 0 is
+   * `false`. Any other failure, such as an unknown revision (exit 128) or a cancelled call,
+   * throws `GitError`.
+   *
+   * @example
+   * ```typescript
+   * const dirty = await repo.hasDiff();
+   * const stagedChanges = await repo.hasDiff(undefined, { staged: true });
+   * ```
+   */
+  hasDiff<T extends string>(
+    target?: NonEmptyOperand<T>,
+    opts?: HasDiffOpts & ExecOpts,
+  ): Promise<boolean>;
 
   /**
    * Read a symbolic ref
