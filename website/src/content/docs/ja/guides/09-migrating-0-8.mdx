@@ -3,7 +3,7 @@ title: 0.8への移行
 description: 意味が変わった呼び出しと、Gitを起動する前に拒否されるようになった呼び出し
 ---
 
-0.8では、よく使うコマンド（`status`・`diff`・`log`・`show`・`add`・`commit`・`switch`・`restore`・`branch`・`clone`・`fetch`・`pull`・`push`・`merge`・`rebase`・`reset`・`stash`）について、高レベルAPIとstrict APIをGit 2.55.0と照合しました。変更の大半は、Git自身が拒否するオプションの組み合わせや値を、Gitを起動する前に拒否するものです。ただし一部の呼び出しは、同じコードでも以前とは別のGitコマンドを実行するようになったため、まずそれらを確認してください。
+0.8では、よく使うコマンド（`status`・`diff`・`log`・`show`・`commit`・`switch`・`restore`・`branch`・`clone`・`fetch`・`pull`・`push`・`merge`・`rebase`・`reset`・`stash`）について、高レベルAPIとstrict APIをGit 2.55.0と照合しました。変更の大半は、Git自身が拒否するオプションの組み合わせや値を、Gitを起動する前に拒否するものです。ただし一部の呼び出しは、同じコードでも以前とは別のGitコマンドを実行するようになったため、まずそれらを確認してください。
 
 このガイドは0.8.0から0.8.4までを対象とします。エントリーポイント・型名・メソッド名は0.7.0から変わりません。0.6.x以前から更新する場合は、先に[0.7.0への移行](/type-git/ja/guides/08-migrating-0-7/)を読んでください。
 
@@ -36,6 +36,8 @@ await repo.restore(['a.txt'], { staged: true });
 // または: await repo.raw(['reset', '--', 'a.txt'], { throwOnNonZero: true });
 ```
 
+コミットがまだないブランチでは`HEAD`を解決できないため`git restore --staged`は失敗しますが、`git reset -- <path>`は動作します。その場合は`raw()`の形を使ってください。
+
 ファイルやディレクトリと同じ名前のtargetは、以前はGitが曖昧として拒否していましたが、今は動作します。
 
 ### `repo.branch.create(name, { setUpstreamTo })`
@@ -61,13 +63,13 @@ await repo.restore(['a.txt'], { staged: true });
 
 | メソッド | 新たに拒否されるもの |
 | --- | --- |
-| `fetch()`・`push()`・`pull()` | `remote`なしの`refspec`（`pull`では`branch`）。Gitは最初の単語をリモートとして読むため、refspecがリモート名として使われていました。ほかに`pull({ all: true, remote })`、Gitが解析できないrefspec（pushの`main~`や`a:`など）、改行を含むpushオプション。 |
+| `fetch()`・`push()`・`pull()` | `remote`なしの`refspec`（`pull`では`branch`）。Gitは最初の単語をリモートとして読むため、refspecがリモート名として使われていました。ほかに`pull({ all: true, remote })`、Gitが解析できないrefspec（pushの`main~`や`a:`など）、有効なタグ名が続かない`tag`、空・無効・`:`を含むpushの`delete`名、改行を含むpushオプション。 |
 | `status()` | `ignored: 'matching'`と`untracked: 'no'`の併用。 |
 | `reset()` | `soft`・`mixed`・`hard`・`merge`・`keep`以外の`mode`。 |
-| `rebase()` | `abort`・`continue`・`skip`とほかのオプションの併用、`apply`や`whitespace`とmergeバックエンドを要するオプション（`strategy`・`exec`・`rebaseMerges`など）の併用、未知の`whitespace`、空白のみまたは複数行の`exec`。`'ask'`の現在の名前である`empty: 'stop'`を受け付けます。 |
-| `switch()` | `conflict`と`force`または`discard`、`detach`または`orphan`と`track`、`create`も`forceCreate`もない`startPoint`、有効なref名でない新しいブランチ名。 |
+| `rebase()` | `abort`・`continue`・`skip`とほかのオプションの併用、`apply`や`whitespace`とmergeバックエンドを要するオプション（`strategy`・`exec`・`rebaseMerges`など）・`onto`なしの`root`・`keepBase`なしの`reapplyCherryPicks`との併用、`apply`なしでの`whitespace`と`ignoreWhitespace`の併用、未知の`whitespace`、空白のみまたは複数行の`exec`。`'ask'`の現在の名前である`empty: 'stop'`を受け付けます。 |
+| `switch()` | `conflict`と`force`または`discard`、`detach`または`orphan`と`track`、`create`も`forceCreate`もない`startPoint`、有効なブランチ名でない新しいブランチ名、または`track`がtargetから導くブランチ名。 |
 | `restore()` | `ours`/`theirs`と`merge`または`conflict`、`ignoreUnmerged`と`merge`または`conflict`、`pathspecFromFile`なしの空のパス一覧、空の`source`（以前は無視され、インデックスから復元していました）。 |
-| `commit()` | `>`を含むが`Name <email>`に分割できない`author`、数字を含まずGitの日付パーサーが認識する単語もない`date`（`friday`など）、`message`と`amend:`/`reword:`のfixupの併用、`resetAuthor`と`amend`とfixupの併用、`:`の前の英字が`amend`でも`reword`でもない`fixup`（`x:HEAD`など）。 |
+| `commit()` | `>`を含むが`Name <email>`に分割できない`author`、数字を含まずGitの日付パーサーが認識する単語もない`date`（`friday`など）や無効な`Date`、`message`と`amend:`/`reword:`のfixupの併用、`resetAuthor`と`amend`とfixupの併用、`:`の前の英字が`amend`でも`reword`でもない`fixup`（`x:HEAD`など）。 |
 | `branch.create()`・`branch.rename()` | `a..b`・`x.lock`・`a b`・`bad/`など、有効なブランチ名でない名前。 |
 | `branch.list()` | Gitが解析できない`sort`キー。 |
 | `stash.apply()`・`pop()`・`drop()` | 0から99999999までの整数でないindex。以前は負数・小数・大きすぎる値で別のエントリーが選ばれることがありました。 |
@@ -75,17 +77,22 @@ await repo.restore(['a.txt'], { staged: true });
 
 ## strict API（`type-git/strict`）
 
-`strict(...).command()`は監査済みのコマンドをGit 2.55.0と照合し、Gitがどのリポジトリでも拒否するargvを拒否するようになりました。たとえば`merge`・`reset`・`stash`の空のオペランド、`branch --verbose`と有効化する`--column`の併用、無効なref名、`git branch`の`--format`/`--sort`のアトム、`log`と`show`の不正な`-L`範囲、Gitが解析できないrefspecです。`git status`と`git commit`の`['-u', '']`は、裸の`-u`（すべての未追跡ファイル）ではなく`--untracked-files=`（未追跡ファイルなし）として渡されます。
+`strict(...).command()`は監査済みのコマンドをGit 2.55.0と照合し、Gitがどのリポジトリでも拒否するargvを拒否するようになりました。たとえば`merge`・`reset`・`stash`の空のオペランド、`branch --verbose`と有効化する`--column`の併用、無効なref名、`git branch`の`--format`/`--sort`のアトム、`log`と`show`の不正な`-L`範囲、Gitが解析できないrefspecです。これまで動いていたargvに影響しうるものが2つあります。`push`は`['--']`の後でも`-`で始まるrefspecオペランドを拒否し、`commit --only --amend`と通常の（`amend:`でない）fixupの併用には、Git 2.32以降と同じくパス・pathspecファイル・`--allow-empty`のいずれかが必要です。`git status`と`git commit`の`['-u', '']`は、裸の`-u`（すべての未追跡ファイル）ではなく`--untracked-files=`（未追跡ファイルなし）として渡されます。
 
 拒否されたargvが必要な場合は、何も検査しない`raw()`で実行してください。個々の変更は[CHANGELOG](https://github.com/ash-r1/type-git/blob/main/CHANGELOG.md)の0.8.0に記載しています。
 
 ## リポジトリのオープンとエラー（0.8.3・0.8.4）
 
-- `git.open()`・`openBare()`・`openRaw()`が失敗したとき、`GitError`のメッセージはGitの`fatal:`行で終わり、`context.firstProbe`に最初のプローブの`argv`・`exitCode`・`stderr`が入ります。
-- 存在しない絶対パスやファイルを指す絶対パスは、相対パスと同じく`NonZeroExit`（`Not a git repository: <path> (cannot change to '<path>': <reason>)`）として報告されます。以前は`spawn git ENOENT`の`SpawnFailed`でした。リポジトリがないことを`SpawnFailed`で判定していた場合は`NonZeroExit`で判定してください。`SpawnFailed`はGit自体を起動できなかったことを意味するようになりました。
+- `git.open()`・`openBare()`・`openRaw()`の両方のプローブが失敗したとき、`GitError`のメッセージに最初のプローブの`fatal:`行（`detected dubious ownership`など）が含まれ、`context.firstProbe`にそのプローブの`argv`・`exitCode`・`stderr`が入ります。
+- 存在しない絶対パス（LinuxとmacOSでは、ファイルを指すパスや途中にファイルがあるパスも）は、相対パスと同じく`NonZeroExit`（`Not a git repository: <path> (cannot change to '<path>': <reason>)`）として報告されます。このエラーには`firstProbe`はありません。以前は`spawn git ENOENT`の`SpawnFailed`でした。リポジトリがないことを`SpawnFailed`で判定していた場合は`NonZeroExit`で判定してください。Gitのバイナリがない場合や権限エラーなど、ほかの理由でGitを起動できないときは引き続き`SpawnFailed`です。
 - 絶対パスで開いたbareリポジトリのコマンドは、worktreeと同様に`cwd`をリポジトリにして実行されます。`repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`のような`raw()`引数の相対パスはリポジトリ内で解決されます。別の場所に書き出すには絶対パスを渡してください。
-- 相対パスでリポジトリを開けるようになりました。0.8.3より前は、Gitが`<path>/<path>`を指していました。
+- 相対パスでリポジトリを開く操作が再び動作します。0.8.3より前は、Gitが`<path>/<path>`を指していました。
+- 相対パスの`gitBinary`（`./tools/git`など）と、相対または空の`PATH`エントリー（`pathPrefix`・`env`・呼び出しごとの上書き・継承した環境から）は、リポジトリ内ではなくホストプロセスのカレントディレクトリから解決されるようになりました。以前の解決に依存していた場合は絶対パスを渡してください。
 - Bunアダプターの`fs.exists()`は、Node.jsやDenoのアダプターと同様にディレクトリに対して`true`を返します。
+
+## `type-git/strict`のバンドル（0.8.1）
+
+strictエントリーはコマンドカタログを`dist/strict/command-data.cjs`に置き、ESM版とCommonJS版の両方がこれを読み込みます。ESMバンドラーで`type-git/strict`をバンドルするにはCommonJSの相互運用が必要です。esbuild・webpack・Viteは標準で対応し、Rollupでは`@rollup/plugin-commonjs`が必要です。メインエントリーポイントはこのファイルを読み込みません。
 
 ## 0.8の新機能
 
@@ -93,5 +100,5 @@ await repo.restore(['a.txt'], { staged: true });
 
 - `raw()`は`stdin`（文字列またはバイト列）を受け付けます。コミットメッセージやパスの一覧などのデータを、argvではなく標準入力で渡せます。
 - `raw()`とstrictの`command()`は`throwOnNonZero: true`を受け付け、非ゼロの結果を返す代わりに高レベルAPIと同じ型付きの`GitError`を投げます。
-- `git.open(path, { untrusted: true })`（`openBare()`・`openRaw()`も同様、Git 2.38以降）は、フックとファイルシステムモニターを無効にし、プログラムを実行しうるキーをリポジトリ自身の設定が持つ場合は開くのを拒否します。[セキュリティモデル](https://github.com/ash-r1/type-git/blob/main/README.md#security-model)を参照してください。
+- `git.open(path, { untrusted: true })`（`openBare()`・`openRaw()`も同様、Git 2.38以降）は、フックとファイルシステムモニターを無効にし、`ext::`トランスポートと暗黙のbareリポジトリを拒否します。リポジトリ自身の設定が、データのみの決められたキー一覧にないキーや、ローカルパスのリモート・サブモジュールURLを設定している場合は、開くのを拒否します。[セキュリティモデル](https://github.com/ash-r1/type-git/blob/main/README.md#security-model)を参照してください。
 - `FsAdapter`に省略可能な`readDirectory(dirPath)`が加わりました。組み込みアダプターは実装済みで、独自アダプターではuntrustedモードを使う場合にだけ必要です。
