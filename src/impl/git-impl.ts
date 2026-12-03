@@ -42,7 +42,7 @@ import type {
   RawExecOpts,
   RawResult,
 } from '../core/types.js';
-import { GitError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { parseLsRemote } from '../parsers/index.js';
 import { CliRunner, type CliRunnerOptions, isRootedPath } from '../runner/cli-runner.js';
 import { BareRepoImpl } from './bare-repo-impl.js';
@@ -422,26 +422,31 @@ async function assertDataOnlySubmoduleConfigs(
 const FATAL_LINE_PATTERN = /^fatal: [^\r\n]*/m;
 
 /**
- * Both open probes failed. The `-C` probe usually names the real cause (for example
+ * Opening failed. The `-C` probe usually names the real cause (for example
  * `detected dubious ownership`), while the `--git-dir` probe only reports that `path` is not a
  * Git directory, so the message carries the first probe's `fatal:` line and `firstProbe` keeps
- * its full result.
+ * its full result. The top-level result is the `--git-dir` probe's when it ran and failed;
+ * otherwise (`probeBare: false`, or a Git directory that Git refuses from inside) it is the
+ * first probe's.
  */
 function notARepository(
   path: string,
   worktreeArgv: string[],
   worktreeResult: RawResult,
-  bareResult: RawResult,
+  bareResult: RawResult | undefined,
+  label = 'Not a git repository',
 ): GitError {
   const cause = worktreeResult.stderr.match(FATAL_LINE_PATTERN)?.[0];
+  // Without a second probe (`probeBare: false`), the top-level result is the first probe's.
+  const last = bareResult ?? worktreeResult;
   return new GitError(
     'NonZeroExit',
-    `Not a git repository: ${path}${cause === undefined ? '' : ` (${cause})`}`,
+    `${label}: ${path}${cause === undefined ? '' : ` (${cause})`}`,
     {
       gitDir: path,
-      exitCode: bareResult.exitCode,
-      ...(bareResult.signal ? { signal: bareResult.signal } : {}),
-      stderr: bareResult.stderr,
+      exitCode: last.exitCode,
+      ...(last.signal ? { signal: last.signal } : {}),
+      stderr: last.stderr,
       firstProbe: {
         argv: ['-C', path, ...worktreeArgv],
         exitCode: worktreeResult.exitCode,
@@ -603,6 +608,10 @@ export class GitImpl implements Git {
    * Returns either WorktreeRepo or BareRepo depending on the repository type.
    */
   public async openRaw(path: string, opts?: GitOpenOptions): Promise<WorktreeRepo | BareRepo> {
+    // A non-boolean value must not silently keep the permissive `--git-dir` fallback.
+    if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
+      throw new GitArgumentError('open: probeBare must be a boolean');
+    }
     if (opts?.untrusted === true) {
       const version = await this.version();
       if (compareVersions(version, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
@@ -632,6 +641,9 @@ export class GitImpl implements Git {
     }
 
     if (result.exitCode !== 0) {
+      if (opts?.probeBare === false) {
+        throw notARepository(path, worktreeArgv, result, undefined);
+      }
       // Try as git-dir directly
       const bareResult = await repoRunner.run({ type: 'bare', gitDir: path }, [
         'rev-parse',
@@ -658,6 +670,10 @@ export class GitImpl implements Git {
         // `safe.bareRepository=explicit` stops `-C <worktree>/.git` on some Git versions.
         throw gitDirRefusal(path, result.exitCode, result.stderr);
       }
+      // `path` is a non-bare Git directory (for example `<worktree>/.git`) that the `-C` probe
+      // refused, such as for dubious ownership or a `GIT_DIR` in `env` that does not exist.
+      // Commands run with `-C <path>` would fail the same way, so do not return a repository.
+      throw notARepository(path, worktreeArgv, result, undefined, 'Not an openable repository');
     }
 
     const [bareLine, insideGitDirLine] = result.stdout.trim().split(/\r?\n/);

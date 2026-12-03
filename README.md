@@ -316,6 +316,10 @@ lists what each API level checks and what stays the caller's responsibility.
 - The check runs once, when the repository is opened, so nobody else may change the directory
   while you use it. Your own global and system configuration is still trusted. Open a worktree
   by its top-level directory, not its `.git` directory. Untrusted mode needs Git 2.38 or later.
+- Opening falls back to `git --git-dir <path>` when `git -C <path>` fails, and Git trusts an
+  explicit `--git-dir`, so a bare repository still opens even when `safe.directory` or
+  `safe.bareRepository=explicit` refuses it. Pass `probeBare: false` as well to skip that
+  fallback; with `untrusted: true` no bare repository can then be opened.
 
 **Not covered**
 - A cloned repository does not carry the remote's configuration or hooks. Its `.gitattributes`
