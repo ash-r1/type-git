@@ -50,6 +50,7 @@ export function commandDomains(spec, referencedKeys) {
     if (value.test === 'equalsKey') equalKeys.push([value.key, value.valueKey]);
     if (value.key && ['equals', 'notEquals'].includes(value.test)) add(value.key, value.value);
     if (value.key && value.test === 'startsWith') { add(value.key, value.value); add(value.key, value.value + 'value'); }
+    if (value.key && value.test === 'repeated') { add(value.key, ['value']); add(value.key, ['value', 'value']); }
     if (value.key && value.test === 'lengthEquals') for (const size of [Math.max(0, value.value - 1), value.value, value.value + 1]) add(value.key, Array(size).fill('value'));
     if (value.key && value.test === 'optionValuesNonempty') {
       add(value.key, []);
