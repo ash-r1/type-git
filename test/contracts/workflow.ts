@@ -141,7 +141,12 @@ export async function checkWorkflowContract(
 
   // A plain local path takes Git's local-clone shortcut, which prints no progress; a file:// URL
   // goes through the transport and reports it.
-  const originPath = origin.replace(/\\/g, '/');
+  // Git percent-decodes file:// URLs, so encode each path segment (keeping a Windows drive).
+  const originPath = origin
+    .replace(/\\/g, '/')
+    .split('/')
+    .map((segment) => (/^[A-Za-z]:$/.test(segment) ? segment : encodeURIComponent(segment)))
+    .join('/');
   const originUrl = originPath.startsWith('/') ? `file://${originPath}` : `file:///${originPath}`;
   const progress: GitProgress[] = [];
   const clone = worktree(
