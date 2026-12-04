@@ -17,6 +17,13 @@ in a particular repository.
 wrapper-contract document. The generated [inventory](option-constraint-inventory.md)
 lists the actual predicates and evidence, including every wrapper exception.
 
+Scalar rules name a parser (`commit-date`, `object-filter`, ...). `violations()` checks them
+with `parseGitScalar()`, which covers every parser in the strict command catalogue. The main
+entry points validate typed options through `violationsWith(checkTypedScalar, ...)` instead:
+`src/constraints/typed-scalars.ts` covers only the parsers that `COMMAND_CONSTRAINTS` and
+`INPUT_CONSTRAINTS` reference, so the catalogue-only parsers stay out of their bundles.
+`typed-scalars.test.ts` checks that both checkers agree for every such parser.
+
 `src/constraints/model.ts` defines a runtime-independent language:
 
 - `exclusive`: at most one active option in a group.
