@@ -1,5 +1,34 @@
 # type-git
 
+## 0.8.5
+
+### Patch Changes
+
+- [#377](https://github.com/ash-r1/type-git/pull/377) [`8279afa`](https://github.com/ash-r1/type-git/commit/8279afadaf32f9cd555d56036eb9b22dd0621cf6) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.checkout()` with `createBranch`, `forceCreateBranch` or `orphan` now puts the target directly after `-b`, `-B` or `--orphan`. Before, other options such as `track`, `createReflog` or `force` came in between, so Git read the first of them (for example `--track`) as the new branch name and refused it. `repo.checkout()` also now refuses, before running Git:
+
+  - an empty target, an invalid new branch name, and, with `track` but no creation mode, a target from which Git cannot derive a branch name (such as `main`);
+  - `force` with `merge` or `conflict`, `track` with `detach` or `orphan`, and, when checking out paths, `force` with `ours` or `theirs`;
+  - a `startPoint` without `createBranch`, `forceCreateBranch` or `orphan`, which Git reads as a path to check out of the target (use `checkout(paths, { source })` for that);
+  - a path checkout with an empty path list and no (or an empty) `pathspecFromFile`, which Git ran as a branch switch: `checkout([], { source })` moved HEAD to the source, and `force` discarded local changes.
+
+  The strict `checkout` now matches Git 2.55.0 for every argument refusal that does not depend on the repository, in types and at runtime:
+
+  - an empty operand, an empty or invalid `-b`, `-B` or `--orphan` name, and `--track` or `--no-track` without a creation mode when the first word cannot name a new branch (it is missing, follows `--`, or has no `/` part);
+  - path-only options (`--overlay`, `--no-overlay`, `--ours`, `--theirs`) when checkout is certain to switch branches, branch-only options (`-b`, `-B`, `--orphan`, `-l`, `--detach`, `--track`) when it is certain to update paths, which includes any second operand, and any path-only option together with any branch-only option, which Git refuses in either mode;
+  - `--ours` or `--theirs` with `--force` or a merge, and `--merge`, `--conflict`, `--ours` or `--theirs` when a reference before `--` names the tree to check paths out of.
+
+  Refusals that depend on whether a single operand resolves, or on what a pathspec file contains, are still left to Git. The checkout audit now records a closure over its Git 2.55.0 source, checked against independent Git runs.
+
+- [#374](https://github.com/ash-r1/type-git/pull/374) [`56cdfa6`](https://github.com/ash-r1/type-git/commit/56cdfa69338a3f2fbe64ae8a360d121a98ed6a93) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.symbolicRef(name)` (read mode) now returns `undefined`, as its return type already said, when `name` is not a symbolic ref or does not exist, for example a detached `HEAD`. It runs `git symbolic-ref --quiet <name>` and maps Git's exit 1 to `undefined`; other failures, such as an invalid ref name or a symbolic ref loop (exit 128) or a cancelled call, still throw `GitError`. Before, every read of a non-symbolic ref threw. The read and write forms now have separate overloads: `symbolicRef(name)` returns `Promise<string | undefined>` and `symbolicRef(name, newRef)` returns `Promise<undefined>`.
+
+  `repo.remote.getUrl(name, { allowMissing: true })` (worktree and bare repositories) returns `undefined` instead of throwing when the remote is not configured in the repository's own configuration (Git exits with 2, `No such remote`; a remote defined only in global or system configuration counts as missing, as it does for `git remote get-url`); its return type is then `Promise<string | undefined>`. Git before 2.30 exits with 128 for a missing remote; with those versions the name counts as missing when `git remote` does not list it. Without `allowMissing`, a missing remote still throws `GitError` and the return type stays `Promise<string>`. The new options type is `RemoteGetUrlOpts`.
+
+- [#373](https://github.com/ash-r1/type-git/pull/373) [`ede6bf8`](https://github.com/ash-r1/type-git/commit/ede6bf8c403980b45c8f394512632257b03f0691) Thanks [@ash-r1](https://github.com/ash-r1)! - Update the README for the 0.8 release line: the development status now describes the light main entry point and the opt-in `type-git/strict` entry, and lists which command scopes are audited against Git 2.55.0 (31 of 428) and which are typed but not yet audited. Add a migration guide for 0.8 (`docs/migrations/0.8.0.md`, also on the documentation site in English and Japanese) that covers the calls whose meaning changed (`status` `findRenames`, `reset` with a path, `branch.create` with `setUpstreamTo`, `switch` with `create`, empty strings), the calls now refused before Git runs, and the `open()` error changes of 0.8.3 and 0.8.4.
+
+- [#378](https://github.com/ash-r1/type-git/pull/378) [`af3f1a7`](https://github.com/ash-r1/type-git/commit/af3f1a712f2617bdcf577f6f3d38271d428b8a18) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.tag.create()` now refuses a tag name that Git refuses in every repository (empty, starting with `-`, `HEAD`, or an invalid `refs/tags/<name>` such as `a..b`) and a `cleanup` mode other than `strip`, `verbatim` and `whitespace`. `repo.tag.delete()` refuses a name that can never name a tag, and `repo.tag.list()` checks `sort` as a ref-filter sort key, as `repo.branch.list()` already does.
+
+  The strict `tag` now matches Git 2.55.0 in more places. In types and at runtime, it checks the new tag name (also after `-n-1`, which does not select list mode), every name given to `-d` or `-v`, an empty operand outside list mode, and the same tag named twice with `-d`. At runtime, it also checks `--sort` keys in every mode and `--format` in list and verify modes. The tag audit now records a closure over its Git 2.55.0 source, checked against independent Git runs.
+
 ## 0.8.4
 
 ### Patch Changes
