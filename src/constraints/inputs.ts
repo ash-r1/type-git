@@ -195,6 +195,47 @@ export const INPUT_CONSTRAINTS = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
     },
   ],
+  checkoutPaths: [
+    {
+      id: 'checkout.paths-required',
+      kind: 'forbid',
+      when: [
+        { key: 'paths', test: 'lengthEquals', value: 0 },
+        { key: 'pathspecFromFile', test: 'inactive' },
+      ],
+      origin: 'type-git',
+      reason:
+        'A path checkout needs paths or pathspecFromFile: without either, Git switches branches instead (to source when given), or refuses ours, theirs and overlay as branch-switch options.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
+    },
+  ],
+  checkoutTarget: [
+    {
+      id: 'checkout.empty-target',
+      kind: 'forbid',
+      when: [{ key: 'target', test: 'equals', value: '' }],
+      origin: 'git',
+      reason:
+        'An empty checkout target never resolves and is not a valid branch name, with or without createBranch, forceCreateBranch or orphan.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
+    },
+    {
+      id: 'checkout.track-start-point',
+      kind: 'scalar',
+      key: 'target',
+      parser: 'track-start-point',
+      guard: [
+        { key: 'track', test: 'active' },
+        { key: 'createBranch', test: 'inactive' },
+        { key: 'forceCreateBranch', test: 'inactive' },
+        { key: 'orphan', test: 'inactive' },
+      ],
+      origin: 'git',
+      reason:
+        "--track without createBranch, forceCreateBranch or orphan names the new branch after the first '/' of the target (after refs/ and remotes/), which must leave a nonempty valid branch name.",
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
+    },
+  ],
 } as const satisfies Record<string, readonly Constraint[]>;
 
 /** Operand equivalence classes include omitted, empty strings, empty lists, and multiple operands. */
@@ -226,6 +267,17 @@ export const INPUT_DOMAINS = {
     paths: [[], ['file']],
     pathspecFromFile: [undefined, '', 'paths'],
     source: [undefined, '', 'HEAD'],
+  },
+  checkoutPaths: {
+    paths: [[], ['file']],
+    pathspecFromFile: [undefined, 'paths'],
+  },
+  checkoutTarget: {
+    target: ['', 'main', 'origin/main', 'origin/', 'refs/remotes/main'],
+    track: [undefined, true],
+    createBranch: [undefined, true],
+    forceCreateBranch: [undefined, true],
+    orphan: [undefined, true],
   },
   switchTarget: {
     branch: ['', 'main', 'origin/main', 'origin/', 'refs/remotes/main'],
