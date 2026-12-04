@@ -5406,6 +5406,201 @@
         }
       }
     },
+    "builtin/tag.c": {
+      "sha256": "283ce82675f6564ffac1806f629bf79ace10d2c78bd895536a7fde6174b1d1fa",
+      "functions": {
+        "build_tag_object": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unable to sign the tag",
+              "line": 273
+            },
+            {
+              "call": "error",
+              "text": "unable to write tag file",
+              "line": 276
+            }
+          ],
+          "references": [
+            "do_sign"
+          ]
+        },
+        "cmd_tag": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 585
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--column, -n]",
+              "line": 590
+            },
+            {
+              "call": "die",
+              "text": "could not start 'git column'",
+              "line": 602
+            },
+            {
+              "call": "die",
+              "text": "the '%s' option is only allowed in list mode",
+              "line": 623
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 630
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [-F, -m]",
+              "line": 637
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot read '%s'",
+              "line": 643
+            },
+            {
+              "call": "die_errno",
+              "text": "could not open or read '%s'",
+              "line": 646
+            },
+            {
+              "call": "die",
+              "text": "too many arguments",
+              "line": 656
+            },
+            {
+              "call": "die",
+              "text": "Failed to resolve '%s' as a valid ref.",
+              "line": 659
+            },
+            {
+              "call": "die",
+              "text": "'%s' is not a valid tag name.",
+              "line": 662
+            },
+            {
+              "call": "die",
+              "text": "tag '%s' already exists",
+              "line": 667
+            },
+            {
+              "call": "die",
+              "text": "Invalid cleanup mode %s",
+              "line": 679
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 703
+            }
+          ],
+          "references": [
+            "create_reflog_msg",
+            "create_tag",
+            "delete_tags",
+            "for_each_tag_name",
+            "git_tag_config",
+            "list_tags",
+            "parse_msg_arg",
+            "verify_tag"
+          ]
+        },
+        "collect_tags": {
+          "sites": [],
+          "references": []
+        },
+        "create_reflog_msg": {
+          "sites": [],
+          "references": []
+        },
+        "create_tag": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "bad object type.",
+              "line": 309
+            },
+            {
+              "call": "die",
+              "text": "unable to pass trailers to --trailers",
+              "line": 353
+            },
+            {
+              "call": "exit",
+              "text": "exit 1",
+              "line": 359
+            },
+            {
+              "call": "die_errno",
+              "text": "failed to read '%s'",
+              "line": 364
+            },
+            {
+              "call": "die",
+              "text": "no tag message?",
+              "line": 373
+            },
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 382
+            }
+          ],
+          "references": [
+            "build_tag_object",
+            "write_tag_body"
+          ]
+        },
+        "delete_tags": {
+          "sites": [],
+          "references": [
+            "collect_tags",
+            "for_each_tag_name"
+          ]
+        },
+        "do_sign": {
+          "sites": [],
+          "references": []
+        },
+        "for_each_tag_name": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "tag '%s' not found.",
+              "line": 97
+            }
+          ],
+          "references": []
+        },
+        "list_tags": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to parse format string",
+              "line": 73
+            }
+          ],
+          "references": []
+        },
+        "parse_msg_arg": {
+          "sites": [],
+          "references": []
+        },
+        "verify_tag": {
+          "sites": [],
+          "references": []
+        },
+        "write_tag_body": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "diff-no-index.c": {
       "sha256": "b3be27d49453fde08ad09382cfe8301f6c201669180337eec860af06da22d36e",
       "functions": {

@@ -9,7 +9,7 @@
  * option fields or `raw()`.
  */
 import { validRefSortKey } from '../constraints/ref-format.js';
-import { branchNameSyntax } from '../constraints/refname.js';
+import { branchNameSyntax, validRefnameFormat, validTagName } from '../constraints/refname.js';
 import { GitArgumentError } from './types.js';
 
 /** Whether Git would read this argv word as an option. A lone `-` is an operand. */
@@ -46,6 +46,32 @@ export function checkedNewBranchName(command: string, name: string, value: strin
     throw new GitArgumentError(
       `${command}: ${name} is not a valid branch name (got ${JSON.stringify(value)}); ` +
         'see git check-ref-format --branch.',
+    );
+  }
+  return value;
+}
+
+/** Return a new tag name unchanged, or throw when check_tag_ref refuses it. */
+export function checkedNewTagName(command: string, name: string, value: string): string {
+  if (!validTagName(value)) {
+    throw new GitArgumentError(
+      `${command}: ${name} is not a valid tag name (got ${JSON.stringify(value)}); ` +
+        "it must not start with '-', must not be HEAD, and refs/tags/<name> must pass " +
+        'git check-ref-format.',
+    );
+  }
+  return value;
+}
+
+/**
+ * Return an existing tag name unchanged, or throw when refs/tags/<name> fails
+ * check_refname_format, so that no tag of that name can exist.
+ */
+export function checkedTagName(command: string, name: string, value: string): string {
+  if (!validRefnameFormat(`refs/tags/${value}`)) {
+    throw new GitArgumentError(
+      `${command}: ${name} cannot name a tag (got ${JSON.stringify(value)}); ` +
+        'refs/tags/<name> must pass git check-ref-format.',
     );
   }
   return value;

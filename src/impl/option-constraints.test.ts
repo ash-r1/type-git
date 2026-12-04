@@ -970,6 +970,60 @@ describe('option constraints against independent Git executions', () => {
     expect((await repo.raw(['cat-file', '-t', 'empty-message'])).stdout.trim()).toBe('tag');
   });
 
+  it('checks tag names, deleted names and cleanup modes against Git', async () => {
+    const tags = () =>
+      raw(['-C', repo.workdir, 'for-each-ref', '--format=%(refname:short)', 'refs/tags']).stdout;
+    for (const name of ['ok/name', 'v1.0', '@', '', 'HEAD', '-x', 'a..b', 'a.lock', 'a b', '.a']) {
+      // Independent of WorktreeRepo.tag: create the tag with plain Git, then delete it.
+      const created = raw(['-C', repo.workdir, 'tag', '--', name]);
+      const label = `${JSON.stringify(name)}: ${created.stderr}`;
+      if (created.status === 0 && ['HEAD', '-x'].includes(name)) {
+        // Older Git (the legacy 2.25 job) still creates these; the Git 2.55.0 baseline refuses
+        // them in every repository, and so does type-git.
+        raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
+        await expect(repo.tag.create(name), label).rejects.toBeInstanceOf(GitArgumentError);
+      } else if (created.status === 0) {
+        raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
+        await expect(repo.tag.create(name), label).resolves.toBeUndefined();
+        await expect(repo.tag.delete(name), label).resolves.toBeUndefined();
+      } else {
+        expect(created.stderr, label).toMatch(/is not a valid tag name/);
+        await expect(repo.tag.create(name), label).rejects.toBeInstanceOf(GitArgumentError);
+      }
+    }
+    // A name whose refs/tags/<name> is malformed can never exist, so deleting it always fails.
+    for (const name of ['', 'a..b', 'a.lock', 'a b', '.a']) {
+      const deleted = raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
+      expect(deleted.stderr, name).toMatch(/not found/);
+      await expect(repo.tag.delete(name), name).rejects.toBeInstanceOf(GitArgumentError);
+    }
+    for (const cleanup of ['strip', 'verbatim', 'whitespace', 'bogus', 'Strip', 'scissors']) {
+      const result = raw(['-C', repo.workdir, 'tag', '-a', '-m', 'm', `--cleanup=${cleanup}`, 'c']);
+      raw(['-C', repo.workdir, 'tag', '-d', 'c']);
+      const options = { message: 'm', cleanup } as never;
+      if (result.status === 0) {
+        await expect(repo.tag.create('c', options), cleanup).resolves.toBeUndefined();
+        raw(['-C', repo.workdir, 'tag', '-d', 'c']);
+      } else {
+        expect(result.stderr, cleanup).toMatch(/Invalid cleanup mode/);
+        await expect(repo.tag.create('c', options), cleanup).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
+      }
+    }
+    // An empty cleanup is not emitted, so the tag is created with Git's default cleanup.
+    await expect(
+      repo.tag.create('c', { message: 'm', cleanup: '' } as never),
+    ).resolves.toBeUndefined();
+    raw(['-C', repo.workdir, 'tag', '-d', 'c']);
+    expect(raw(['-C', repo.workdir, 'tag', '-l', '--sort=bogus']).stderr).toMatch(
+      /unknown field name: bogus/,
+    );
+    await expect(repo.tag.list({ sort: 'bogus' })).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(repo.tag.list({ sort: '-version:refname' })).resolves.toEqual([]);
+    expect(tags()).toBe('');
+  });
+
   it('exhaustively checks clone layout combinations against Git, including successful cases', async () => {
     let index = 0;
     for (const o of assignments({
