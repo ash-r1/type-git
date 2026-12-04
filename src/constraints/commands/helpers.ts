@@ -1,0 +1,9 @@
+/** Shared builders for the per-command constraint modules. */
+export const git = (file: string) => `https://github.com/git/git/blob/v2.48.0/${file}`;
+export const lfs = (command: string) =>
+  `https://github.com/git-lfs/git-lfs/blob/v3.6.1/docs/man/git-lfs-${command}.adoc`;
+export const contract = 'docs/design/option-constraints.md';
+export const active = <const K extends string>(key: K) => ({ key, test: 'active' }) as const;
+export const present = <const K extends string>(key: K) => ({ key, test: 'present' }) as const;
+export const equal = <const K extends string, const V extends string | boolean>(key: K, value: V) =>
+  ({ key, test: 'equals', value }) as const;
