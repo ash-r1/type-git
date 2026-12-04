@@ -4498,17 +4498,21 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     paths: readonly string[],
     opts?: CheckIgnoreOpts & ExecOpts,
   ): Promise<string[]> {
-    checkedPathList('checkIgnore', 'paths', paths);
-    if (paths.length === 0) {
+    // Copy before awaiting, so a caller that changes its array cannot change the mapping.
+    const inputs = [...checkedPathList('checkIgnore', 'paths', paths)];
+    // A cancelled call still goes to the runner, which throws GitError for it.
+    if (inputs.length === 0 && !opts?.signal?.aborted) {
       return [];
     }
-    const args = ['check-ignore', '-z', '--stdin'];
+    // `-v` reports the matching pattern, so a path matched by a negated pattern (`!keep.log`) can
+    // be left out: older Git (such as 2.25) also prints such a path without `-v`.
+    const args = ['check-ignore', '-v', '-z', '--stdin'];
     if (opts?.noIndex) {
       args.push('--no-index');
     }
     // Git reads each line as a pathspec, so a leading `:` would start pathspec magic. `./` keeps
     // such a path literal; Git echoes the path as sent, so map the answers back by position.
-    const sent = paths.map((path) => (path.startsWith(':') ? `./${path}` : path));
+    const sent = inputs.map((path) => (path.startsWith(':') ? `./${path}` : path));
     const result = await this.runner.run(this.context, args, {
       signal: opts?.signal,
       stdin: sent.map((path) => `${path}\0`).join(''),
@@ -4517,15 +4521,23 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       return [];
     }
     this.runner.checkResult(this.context, args, result);
+    // Each answer is four NUL-terminated fields: source, line number, pattern and path. A negated
+    // pattern starts with `!` (a literal leading `!` stays escaped as `\!`).
+    const fields = result.stdout.split('\0');
     const ignored: string[] = [];
     let next = 0;
-    for (const answer of result.stdout.split('\0').slice(0, -1)) {
+    for (let i = 0; i + 3 < fields.length; i += 4) {
+      const pattern = fields[i + 2] as string;
+      const answer = fields[i + 3] as string;
       while (next < sent.length && sent[next] !== answer) {
         next++;
       }
       // Git answers in input order; an answer that matches no input is reported as Git wrote it.
-      ignored.push(next < sent.length ? (paths[next] as string) : answer);
+      const path = next < sent.length ? (inputs[next] as string) : answer;
       next++;
+      if (!pattern.startsWith('!')) {
+        ignored.push(path);
+      }
     }
     return ignored;
   }

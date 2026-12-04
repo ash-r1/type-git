@@ -3924,12 +3924,13 @@ export interface WorktreeRepo extends RepoBase {
   /**
    * Return the paths that `.gitignore` rules (and `info/exclude`, `core.excludesFile`) ignore
    *
-   * Wraps: `git check-ignore -z --stdin [--no-index]`, sending `paths` on standard input
+   * Wraps: `git check-ignore -v -z --stdin [--no-index]`, sending `paths` on standard input
    *
    * Returns the ignored paths in input order, or an empty array when none is ignored (Git exits
-   * with 1). Tracked files are never reported as ignored unless `noIndex` is set. Each path is
-   * matched literally: a leading `:` is not read as pathspec magic. A path outside the
-   * repository, an empty path, or a cancelled call throws `GitError`.
+   * with 1). A path that a negated pattern (`!keep.log`) re-includes is not ignored, on every
+   * supported Git version. Tracked files are never reported as ignored unless `noIndex` is set.
+   * Each path is matched literally: a leading `:` is not read as pathspec magic. A path outside
+   * the repository, an empty path, or a cancelled call throws `GitError`.
    *
    * @example
    * ```typescript

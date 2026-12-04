@@ -172,6 +172,32 @@ describe('exit-code answers', () => {
       );
     });
 
+    it('leaves out paths that a negated pattern re-includes, on every Git version', async () => {
+      const repo = await initRepo();
+      await writeFile(join(repoPath, '.gitignore'), '*.log\n!keep.log\n\\!bang\n');
+
+      await expect(repo.checkIgnore(['a.log', 'keep.log', '!bang'])).resolves.toEqual([
+        'a.log',
+        '!bang',
+      ]);
+      await expect(repo.checkIgnore(['keep.log'])).resolves.toEqual([]);
+    });
+
+    it('keeps the paths it was called with when the caller changes its array', async () => {
+      const repo = await initRepo();
+      await writeFile(join(repoPath, '.gitignore'), '*.log\n');
+      const paths = ['a.log', 'keep.txt'];
+
+      const pending = repo.checkIgnore(paths);
+      paths.length = 0;
+      await expect(pending).resolves.toEqual(['a.log']);
+    });
+
+    it('throws for an empty path list when already aborted', async () => {
+      const repo = await initRepo();
+      await expect(repo.checkIgnore([], { signal: aborted() })).rejects.toThrow(GitError);
+    });
+
     it('answers each duplicate and directory path in input order', async () => {
       const repo = await initRepo();
       await writeFile(join(repoPath, '.gitignore'), '*.log\nbuild/\n');
