@@ -64,9 +64,42 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
   });
 }
 
+/**
+ * Parse `git lfs track --json` (Git LFS 3.2+). Only tracked patterns are returned; excluded
+ * patterns (`tracked: false`) are left out, as in the text listing's first section.
+ */
+export function parseLfsTrackListJson(stdout: string): LfsTrackEntry[] {
+  const patterns = data(stdout).patterns;
+  if (patterns === null || patterns === undefined) {
+    return [];
+  }
+  if (!Array.isArray(patterns)) {
+    throw new GitError('ParseError', 'Missing Git LFS track patterns');
+  }
+  const entries: LfsTrackEntry[] = [];
+  for (const value of patterns as unknown[]) {
+    if (
+      !record(value) ||
+      typeof value.pattern !== 'string' ||
+      typeof value.source !== 'string' ||
+      typeof value.lockable !== 'boolean' ||
+      typeof value.tracked !== 'boolean'
+    ) {
+      throw new GitError('ParseError', 'Invalid Git LFS track entry');
+    }
+    if (value.tracked) {
+      entries.push({ pattern: value.pattern, source: value.source, lockable: value.lockable });
+    }
+  }
+  return entries;
+}
+
 const LOCKABLE_SUFFIX = ' [lockable]';
 
 /**
+ * Text listing fallback for Git LFS before 3.2, which has no `track --json`. The text form cannot
+ * tell a quoted pattern ending in ` [lockable]` from a lockable pattern; the JSON form can.
+ *
  * Split one tracked line, `    <pattern>[ [lockable]] (<source>)`, into its parts.
  *
  * Git LFS escapes spaces inside a pattern (`a[[:space:]]b`), but prefixes a pattern from a

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseLfsTrackList } from './lfs-output.js';
+import { parseLfsTrackList, parseLfsTrackListJson } from './lfs-output.js';
 
 describe('parseLfsTrackList', () => {
   it('reads tracked patterns, lockable markers and sources as git-lfs prints them', () => {
@@ -54,5 +54,31 @@ describe('parseLfsTrackList', () => {
       ),
     ).toEqual([{ pattern: '*.bin', source: '.gitattributes', lockable: false }]);
     expect(parseLfsTrackList('Listing tracked patterns\nListing excluded patterns\n')).toEqual([]);
+  });
+});
+
+describe('parseLfsTrackListJson', () => {
+  it('keeps tracked patterns with their lockable flag and drops excluded ones', () => {
+    // Shape printed by `git lfs track --json` (git-lfs 3.4.1).
+    const stdout = JSON.stringify({
+      patterns: [
+        { pattern: 'd (x)/*.psd', source: 'd (x)/.gitattributes', lockable: true, tracked: true },
+        { pattern: 'a [lockable]', source: '.gitattributes', lockable: false, tracked: true },
+        { pattern: '*.y', source: '.gitattributes', lockable: false, tracked: false },
+      ],
+    });
+    expect(parseLfsTrackListJson(stdout)).toEqual([
+      { pattern: 'd (x)/*.psd', source: 'd (x)/.gitattributes', lockable: true },
+      { pattern: 'a [lockable]', source: '.gitattributes', lockable: false },
+    ]);
+  });
+
+  it('accepts an empty or null list and rejects malformed entries', () => {
+    expect(parseLfsTrackListJson('{"patterns":[]}')).toEqual([]);
+    expect(parseLfsTrackListJson('{"patterns":null}')).toEqual([]);
+    expect(() => parseLfsTrackListJson('{"patterns":[{"pattern":1}]}')).toThrow(
+      'Invalid Git LFS track entry',
+    );
+    expect(() => parseLfsTrackListJson('not json')).toThrow('Invalid Git LFS JSON');
   });
 });

@@ -21,6 +21,7 @@ import {
   parseLfsFilesJson,
   parseLfsStatusJson,
   parseLfsTrackList,
+  parseLfsTrackListJson,
 } from '../internal/lfs-output.js';
 import { fetch as fetchRepository, push as pushRepository } from '../internal/transport.js';
 /**
@@ -1336,6 +1337,14 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       return [];
     }
 
+    // `--json` (Git LFS 3.2+) keeps the pattern and the lockable flag apart; older releases
+    // reject the flag, so fall back to the text listing.
+    const json = await this.runner.run(this.context, ['lfs', 'track', '--json'], {
+      signal: opts?.signal,
+    });
+    if (json.exitCode === 0) {
+      return parseLfsTrackListJson(json.stdout);
+    }
     const result = await this.runner.runOrThrow(this.context, ['lfs', 'track'], {
       signal: opts?.signal,
     });
