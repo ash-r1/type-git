@@ -14,6 +14,8 @@ export function scalarRepresentatives(parser) {
   }
   if (parser === 'object-filter' || parser === 'object-filter-auto') return ['', 'invalid', 'blob:none', 'auto', 'tree:0', 'tree:-1', 'combine:+'];
   if (parser === 'track-start-point') return ['origin/feat', 'refs/remotes/origin/feat', 'remotes/origin/feat', 'origin/', 'origin', '', 'refs/x', 'remotes/', 'origin/HEAD', 'origin/a..b', 'origin/feat@{0}', 'origin/-x', 'origin/@{-1}', 'a/b/c'];
+  if (parser === 'tag-refname') return ['v1', 'a/b', '-x', 'HEAD', '', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@'];
+  if (parser === 'tag-name') return ['v1', 'a/b', '@', 'x/HEAD', '', '-x', 'HEAD', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@{-1}', 'x@{u}'];
   if (parser === 'branch-name') return ['topic', 'a/b', '@', 'x/HEAD', '', '-x', 'HEAD', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@{-1}', 'x@{u}'];
   if (parser === 'ref-format') return ['', '%(refname)', '%(refname:short)', '%(foo)', '%(', '%%(', '%(rest)', '%(color:red)', '%(color:bogus)', '%(align:10)', '%(align)'];
   if (parser === 'ref-sort-key') return ['refname', '-refname', 'v:refname', 'version:-refname', '', '-', 'foo', 'objectname:short=0', 'color:red', 'rest'];

@@ -110,6 +110,22 @@ export type BranchNameLiteral<V> = V extends string
         : RefnameFormat<`refs/heads/${V}`>
   : false;
 
+/** check_refname_format of refs/tags/<name>, with no flags and no interpretation. */
+export type TagRefnameLiteral<V> = V extends string
+  ? string extends V
+    ? true
+    : RefnameFormat<`refs/tags/${V}`>
+  : false;
+
+/** `true` unless a literal name is refused by check_tag_ref (no interpretation). */
+export type TagNameLiteral<V> = V extends string
+  ? string extends V
+    ? true
+    : V extends `-${string}` | 'HEAD'
+      ? false
+      : RefnameFormat<`refs/tags/${V}`>
+  : false;
+
 /** check_refname_format(REFNAME_ALLOW_ONELEVEL) for literal refs; no interpretation. */
 export type RefnameOnelevelLiteral<V> = V extends string
   ? string extends V

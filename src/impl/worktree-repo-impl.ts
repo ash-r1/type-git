@@ -1,10 +1,12 @@
 import {
   checkedNewBranchName,
+  checkedNewTagName,
   checkedOperand,
   checkedOperands,
   checkedOptionValue,
   checkedRefSortKey,
   checkedRevision,
+  checkedTagName,
 } from '../core/operands.js';
 import {
   type ExclusiveQuery,
@@ -2199,6 +2201,21 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     targetOrPaths: string | string[],
     opts?: (CheckoutBranchOpts | CheckoutPathOpts) & ExecOpts,
   ): Promise<void> {
+    if (!Array.isArray(targetOrPaths)) {
+      // An empty startPoint is refused below by checkedRevision, before Git runs.
+      const branchOpts = opts as CheckoutBranchOpts | undefined;
+      validateInput(
+        'checkoutTarget',
+        {
+          target: targetOrPaths,
+          track: branchOpts?.track,
+          createBranch: branchOpts?.createBranch,
+          forceCreateBranch: branchOpts?.forceCreateBranch,
+          orphan: branchOpts?.orphan,
+        },
+        'checkout',
+      );
+    }
     validateOptions(Array.isArray(targetOrPaths) ? 'checkoutPath' : 'checkoutBranch', opts);
     const args = ['checkout'];
 
@@ -2207,6 +2224,14 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     if (isPathMode) {
       validatePathInput('checkout', targetOrPaths as string[], opts as CheckoutPathOpts);
+      validateInput(
+        'checkoutPaths',
+        {
+          paths: targetOrPaths,
+          pathspecFromFile: (opts as CheckoutPathOpts | undefined)?.pathspecFromFile,
+        },
+        'checkout',
+      );
       // Pathspec mode: git checkout [<tree-ish>] -- <pathspec>...
       const pathOpts = opts as (CheckoutPathOpts & ExecOpts) | undefined;
 
@@ -2250,12 +2275,6 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         args.push('--force');
       }
 
-      if (branchOpts?.forceCreateBranch) {
-        args.push('-B');
-      } else if (branchOpts?.createBranch) {
-        args.push('-b');
-      }
-
       if (branchOpts?.track) {
         args.push('--track');
       }
@@ -2288,10 +2307,6 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         args.push('--detach');
       }
 
-      if (branchOpts?.orphan) {
-        args.push('--orphan');
-      }
-
       if (branchOpts?.overwriteIgnore === false) {
         args.push('--no-overwrite-ignore');
       }
@@ -2300,7 +2315,20 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         args.push('--ignore-other-worktrees');
       }
 
-      args.push(checkedOperand('checkout', 'target', targetOrPaths));
+      // -b, -B and --orphan take the branch as their value, so it must follow them directly.
+      const target = checkedOperand('checkout', 'target', targetOrPaths);
+      if (branchOpts?.createBranch || branchOpts?.forceCreateBranch || branchOpts?.orphan) {
+        checkedNewBranchName('checkout', 'target', target);
+      }
+      if (branchOpts?.forceCreateBranch) {
+        args.push('-B', target);
+      } else if (branchOpts?.createBranch) {
+        args.push('-b', target);
+      } else if (branchOpts?.orphan) {
+        args.push('--orphan', target);
+      } else {
+        args.push(target);
+      }
 
       if (branchOpts?.startPoint !== undefined) {
         args.push(checkedRevision('checkout', 'startPoint', branchOpts.startPoint));
@@ -3383,7 +3411,9 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     // Existing options
     if (opts?.sort !== undefined) {
-      args.push(`--sort=${checkedOptionValue('tag.list', 'sort', opts.sort)}`);
+      args.push(
+        `--sort=${checkedRefSortKey('tag.list', checkedOptionValue('tag.list', 'sort', opts.sort))}`,
+      );
     }
 
     // New options
@@ -3477,7 +3507,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--create-reflog');
     }
 
-    args.push(checkedOperand('tag.create', 'name', name));
+    args.push(checkedNewTagName('tag.create', 'name', checkedOperand('tag.create', 'name', name)));
 
     if (opts?.commit !== undefined) {
       args.push(checkedRevision('tag.create', 'commit', opts.commit));
@@ -3491,7 +3521,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   private async tagDelete(name: string, opts?: ExecOpts): Promise<void> {
     await this.runner.runOrThrow(
       this.context,
-      ['tag', '-d', checkedOperand('tag.delete', 'name', name)],
+      [
+        'tag',
+        '-d',
+        checkedTagName('tag.delete', 'name', checkedOperand('tag.delete', 'name', name)),
+      ],
       {
         signal: opts?.signal,
       },

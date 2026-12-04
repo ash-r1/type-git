@@ -31,7 +31,9 @@ export type Predicate =
         | 'nonempty'
         | 'positive'
         | 'bytesPositive'
-        | 'timestampNotDefault';
+        | 'timestampNotDefault'
+        /** An array names some value more than once. */
+        | 'repeated';
     }
   | { key: string; test: 'equals' | 'notEquals'; value: string | number | boolean }
   | { key: string; test: 'startsWith'; value: string }
@@ -127,6 +129,8 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return (typeof value === 'number' || typeof value === 'bigint') && value > 0;
     case 'present':
       return value !== undefined;
+    case 'repeated':
+      return Array.isArray(value) && new Set(value).size !== value.length;
     case 'equals':
       return value === predicate.value;
     case 'notEquals':

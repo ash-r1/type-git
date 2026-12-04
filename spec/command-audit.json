@@ -1236,7 +1236,7 @@
       }
     },
     "tag": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "tagCreate"
       ],
@@ -1263,10 +1263,451 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/reference-full-help.test.ts",
-        "test/types/reference-full-help.ts"
+        "test/types/reference-full-help.ts",
+        "src/commands/tag-closure-corpus.test.ts",
+        "test/types/tag-closure-corpus.ts"
       ],
-      "remaining": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. A tag closure over builtin/tag.c now records every refusal site. 11,635 independent Git 2.55.0 outcomes (scripts/tag-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/reference-parser-corpus.json",
+          "src/commands/reference-parser.test.ts",
+          "test/types/reference-parser-tag-corpus-1.ts",
+          "test/types/reference-parser-tag-corpus-2.ts",
+          "test/types/reference-parser-tag-corpus-3.ts",
+          "test/types/reference-parser-tag-corpus-4.ts",
+          "test/types/reference-parser-tag-corpus-5.ts"
+        ],
+        "operand-grammar": [
+          "src/impl/option-constraints.test.ts",
+          "test/fixtures/tag-closure-corpus.json",
+          "src/commands/tag-closure-corpus.test.ts",
+          "test/types/tag-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/reference-parser-corpus.json",
+          "src/commands/reference-parser.test.ts",
+          "test/fixtures/tag-closure-corpus.json",
+          "src/commands/tag-closure-corpus.test.ts",
+          "test/types/tag-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/reference-parser.test.ts",
+          "src/commands/tag-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/tag-closure-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/reference-parser-tag-corpus-1.ts",
+          "test/types/reference-parser-tag-corpus-2.ts",
+          "test/types/reference-parser-tag-corpus-3.ts",
+          "test/types/reference-parser-tag-corpus-4.ts",
+          "test/types/reference-parser-tag-corpus-5.ts",
+          "test/types/reference-parser-api.ts",
+          "test/types/command-api.ts",
+          "test/types/tag-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_tag",
+        "sources": {
+          "builtin/tag.c": [
+            "build_tag_object",
+            "cmd_tag",
+            "collect_tags",
+            "create_reflog_msg",
+            "create_tag",
+            "delete_tags",
+            "do_sign",
+            "for_each_tag_name",
+            "list_tags",
+            "parse_msg_arg",
+            "verify_tag",
+            "write_tag_body"
+          ]
+        },
+        "waived": {
+          "git_tag_config": "Configuration callback; covered by the configuration obligation."
+        },
+        "obligations": [
+          {
+            "id": "mode-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A tag object option (-a, -s, -u, -m, -F, -e, --trailer) or -f with -l, -d or -v, or with a list filter that selects list mode, prints usage (tag-list-*, tag-delete-*, tag-verify-*, tag-implicit-list-*); in verify mode an invalid --format prints usage too (tag-format-verify).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "column-lines",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: options '%s' and '%s' cannot be used together [--column, -n]"
+            ],
+            "disposition": "modeled",
+            "summary": "An explicitly enabled --column with -n in list mode is refused (tag.column-lines).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "column-filter",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: could not start 'git column'"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Starting the git column filter can fail.",
+            "reason": "It depends on the environment and the installation."
+          },
+          {
+            "id": "list-only",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: the '%s' option is only allowed in list mode"
+            ],
+            "disposition": "modeled",
+            "summary": "-n, --contains, --no-contains, --points-at, --merged and --no-merged are refused with -d or -v (tag-delete-filter-*, tag-verify-filter-*); without a mode they select list mode.",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "message-sources",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: options '%s' and '%s' cannot be used together [-F, -m]"
+            ],
+            "disposition": "modeled",
+            "summary": "-m and -F are mutually exclusive (tag-message-sources).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "message-file",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: cannot read '%s'",
+              "cmd_tag: could not open or read '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "The -F file (or standard input for -F -) must be readable.",
+            "reason": "The file is read at runtime."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: too many arguments"
+            ],
+            "disposition": "modeled",
+            "summary": "At most a tag name and an object (tag-creation-arity).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-resolution",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: Failed to resolve '%s' as a valid ref.",
+              "create_tag: bad object type."
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "The object must resolve. An empty object never resolves and is refused statically (tag-empty-operand).",
+            "reason": "Resolution depends on the refs and objects of the repository."
+          },
+          {
+            "id": "tag-name",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: '%s' is not a valid tag name."
+            ],
+            "disposition": "modeled",
+            "summary": "A new tag name must pass check_tag_ref: no leading '-', not HEAD, and a valid refs/tags/<name> (tag-name, tag-empty-operand; repo.tag.create checks it at runtime). -n-1 leaves the line count unset, so it keeps create mode (the *-unset-lines rules).",
+            "evidence": [
+              "src/constraints/refname.ts",
+              "src/constraints/refname-types.ts",
+              "src/impl/option-constraints.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "tag-exists",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: tag '%s' already exists"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without -f an existing tag name is refused.",
+            "reason": "It depends on the refs of the repository."
+          },
+          {
+            "id": "cleanup",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: Invalid cleanup mode %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--cleanup accepts strip, verbatim and whitespace (tag-cleanup; repo.tag.create tagCreate.cleanup).",
+            "evidence": [
+              "src/impl/option-constraints.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "ref-update",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The ref transaction that writes refs/tags/<name> can fail.",
+            "reason": "It depends on the ref store."
+          },
+          {
+            "id": "trailers",
+            "kind": "refusal",
+            "sites": [
+              "create_tag: unable to pass trailers to --trailers"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "--trailer runs interpret-trailers on the message file, which can fail.",
+            "reason": "It depends on trailer configuration and the environment."
+          },
+          {
+            "id": "editor",
+            "kind": "refusal",
+            "sites": [
+              "create_tag: exit 1",
+              "create_tag: no tag message?"
+            ],
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "Without -m or -F the message comes from the editor, which can fail or leave the message empty.",
+            "reason": "The editor runs at runtime."
+          },
+          {
+            "id": "message-edit-file",
+            "kind": "refusal",
+            "sites": [
+              "create_tag: failed to read '%s'",
+              "build_tag_object: unable to write tag file"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Reading TAG_EDITMSG back and writing the tag object can fail.",
+            "reason": "They depend on the file system."
+          },
+          {
+            "id": "signing",
+            "kind": "refusal",
+            "sites": [
+              "create_tag: exit 128",
+              "build_tag_object: unable to sign the tag"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "-s and -u sign with the configured signing program, which can fail.",
+            "reason": "Signing depends on gpg.* configuration, keys and the environment."
+          },
+          {
+            "id": "tag-refname",
+            "kind": "refusal",
+            "sites": [
+              "for_each_tag_name: tag '%s' not found."
+            ],
+            "disposition": "modeled",
+            "summary": "-d and -v read refs/tags/<name>: a name for which that fails check_refname_format (an empty name included) can never exist and is refused statically (tag-delete-name, tag-verify-name; repo.tag.delete checks it at runtime). Whether a well-formed tag exists is decided by native Git.",
+            "evidence": [
+              "src/impl/option-constraints.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "delete-repeated",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "delete_tags queues every -d name and deletes them in one ref transaction (refs.c), which refuses one ref updated twice; a missing name is not found instead. Naming one tag twice with -d is therefore always refused (tag-delete-repeated).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "format",
+            "kind": "refusal",
+            "sites": [
+              "list_tags: unable to parse format string"
+            ],
+            "disposition": "modeled",
+            "summary": "In list and verify modes --format must parse as a ref-filter format (tag-format-*). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the tag table: help exits, long prefixes and negations, short clusters, attached and detached values, LASTARG_DEFAULT object options (--merged, --no-merged, --points-at, --contains take the next word unless it is last), takes-no-value and unknown-option errors, cmdmode conflicts between -l, -d and -v, and consumed end markers.",
+            "evidence": [
+              "test/fixtures/reference-parser-corpus.json",
+              "src/commands/reference-parser.test.ts",
+              "test/fixtures/parser-exit-corpus.json",
+              "src/commands/parser-exits.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the tag closure vocabulary (a word is never paired with itself) with each operand shape, and for representative names in each mode. Outcomes that Git decides from repository state, signing, the editor or file content are recorded as delegated. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "sort-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every --sort key is parsed by ref_sorting_options in every mode: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (tag-sort; repo.tag.list checks it at runtime). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "src/impl/option-constraints.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "column-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--column takes column tokens (always, never, auto, column, row, plain, dense, nodense) parsed while parsing options.",
+            "evidence": [
+              "test/fixtures/reference-parser-corpus.json",
+              "src/commands/reference-parser.test.ts"
+            ]
+          },
+          {
+            "id": "lines-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-n takes an optional int; any -n selects list mode outside -d and -v.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "test/types/native-integer-command-api.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "tag.sort, tag.gpgSign, tag.forceSignAnnotated, column.tag, color.* and trailer.* set defaults that argv overrides; invalid configuration values are refused by the configuration readers.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "auto-columns",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "--column=auto and the pager depend on whether standard output is a terminal.",
+            "reason": "They depend on the terminal at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Case folding (core.ignoreCase, -i) and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          },
+          {
+            "id": "list-patterns",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "In list mode every operand is a wildmatch pattern, and any word, the empty one included, is accepted.",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-operands",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "The object to tag and the --contains, --no-contains, --merged, --no-merged and --points-at values must name objects; empty values are refused while parsing.",
+            "reason": "Resolution depends on the refs and objects of the repository."
+          }
+        ]
+      }
     },
     "remote add": {
       "state": "partial",
@@ -3476,7 +3917,7 @@
       }
     },
     "checkout": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "checkoutBranch",
         "checkoutPath"
@@ -3511,10 +3952,672 @@
         "test/types/checkout-parser-checkout-corpus-6.ts",
         "test/types/checkout-parser-checkout-corpus-7.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/impl/option-constraints.test.ts",
+        "src/commands/checkout-closure-corpus.test.ts",
+        "test/types/checkout-closure-corpus.ts"
       ],
-      "remaining": "Native ordinary option tables, prefixes/negations, short clusters, callback/help timing and retained operand separators are modeled. Checkout scans for the first --; reset recognizes it only at index 0 or 1; switch/restore consume the initial marker. 7,885 independent native outcomes across the four commands cover these distinctions, including literal subsequent markers and dash-prefixed refs/paths. Repository/configuration state, ref/path ambiguity and resolution, pathspec grammar/files, interactive modes, other callbacks, completion and other parser modes remain open. Finite corpus and representative-state exploration are not completeness evidence. Existing independently selected source/ABI/callback profiles, original argument context and literal-union safety remain retained; other parser profiles remain partial.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "Native ordinary option tables, prefixes/negations, short clusters, callback/help timing and retained operand separators are modeled. Checkout scans for the first --; reset recognizes it only at index 0 or 1; switch/restore consume the initial marker. 7,885 independent native outcomes across the four commands cover these distinctions, including literal subsequent markers and dash-prefixed refs/paths. Repository/configuration state, ref/path ambiguity and resolution, pathspec files and interactive modes are delegated to Git in the closure below; completion output is excluded. Finite corpus and representative-state exploration are not completeness evidence. Existing independently selected source/ABI/callback profiles, original argument context and literal-union safety remain retained; other parser profiles remain partial. A lone option-free operand selects branch or path mode from whether it resolves, so refusals that only one mode reaches are left to native Git; combinations refused in both modes, and every mode decided by argv alone ('--', a second operand, --patch, no operand), are checked. 7,976 independent Git 2.55.0 outcomes (scripts/checkout-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/checkout-parser-corpus.json",
+          "test/fixtures/parse-options-completion-corpus.json",
+          "src/commands/checkout-parser.test.ts",
+          "test/types/checkout-parser-checkout-corpus-1.ts",
+          "test/types/checkout-parser-checkout-corpus-2.ts",
+          "test/types/checkout-parser-checkout-corpus-3.ts",
+          "test/types/checkout-parser-checkout-corpus-4.ts",
+          "test/types/checkout-parser-checkout-corpus-5.ts",
+          "test/types/checkout-parser-checkout-corpus-6.ts",
+          "test/types/checkout-parser-checkout-corpus-7.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/checkout-parser-corpus.json",
+          "src/commands/checkout-parser.test.ts",
+          "test/fixtures/checkout-closure-corpus.json",
+          "src/commands/checkout-closure-corpus.test.ts",
+          "test/types/checkout-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/checkout-parser-corpus.json",
+          "src/commands/checkout-parser.test.ts",
+          "test/fixtures/checkout-closure-corpus.json",
+          "src/commands/checkout-closure-corpus.test.ts",
+          "test/types/checkout-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/checkout-parser.test.ts",
+          "src/commands/checkout-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/checkout-parser-corpus.mjs",
+          "scripts/checkout-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/checkout-parser-checkout-corpus-1.ts",
+          "test/types/checkout-parser-checkout-corpus-2.ts",
+          "test/types/checkout-parser-checkout-corpus-3.ts",
+          "test/types/checkout-parser-checkout-corpus-4.ts",
+          "test/types/checkout-parser-checkout-corpus-5.ts",
+          "test/types/checkout-parser-checkout-corpus-6.ts",
+          "test/types/checkout-parser-checkout-corpus-7.ts",
+          "test/types/checkout-parser-api.ts",
+          "test/types/command-api.ts",
+          "test/types/checkout-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_checkout",
+        "sources": {
+          "builtin/checkout.c": [
+            "add_checkout_path_options",
+            "add_common_options",
+            "add_common_switch_branch_options",
+            "add_pending_uninteresting_ref",
+            "branch_info_release",
+            "check_stage",
+            "check_stages",
+            "checkout_branch",
+            "checkout_main",
+            "checkout_merged",
+            "checkout_paths",
+            "checkout_stage",
+            "checkout_worktree",
+            "cmd_checkout",
+            "describe_detached_head",
+            "describe_one_orphan",
+            "die_expecting_a_branch",
+            "die_if_some_operation_in_progress",
+            "die_if_switching_to_a_branch_in_use",
+            "init_topts",
+            "mark_ce_for_checkout_no_overlay",
+            "mark_ce_for_checkout_overlay",
+            "merge_working_tree",
+            "orphaned_commit_warning",
+            "parse_branchname_arg",
+            "parse_opt_conflict",
+            "parse_remote_branch",
+            "post_checkout_hook",
+            "read_tree_some",
+            "report_tracking",
+            "reset_tree",
+            "setup_branch_path",
+            "setup_new_branch_info_and_source_tree",
+            "show_local_changes",
+            "skip_same_name",
+            "suggest_reattach",
+            "switch_branches",
+            "switch_unborn_to_new_branch",
+            "try_update_sparse_directory",
+            "update_refs_for_switch",
+            "update_some"
+          ]
+        },
+        "waived": {
+          "git_checkout_config": "Configuration callback; covered by the configuration obligation."
+        },
+        "obligations": [
+          {
+            "id": "context-negative",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: '%s' cannot be negative [--unified]",
+              "checkout_main: '%s' cannot be negative [--inter-hunk-context]"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --unified or --inter-hunk-context below -1 is refused (checkout-unified-range, checkout-inter-hunk-context-range).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patch-only",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: the option '%s' requires '%s' [--unified, --patch]",
+              "checkout_main: the option '%s' requires '%s' [--inter-hunk-context, --patch]",
+              "checkout_main: the option '%s' requires '%s' [--no-auto-advance, --patch]"
+            ],
+            "disposition": "modeled",
+            "summary": "A context other than -1 and --no-auto-advance require a final --patch (checkout-unified-patch, checkout-inter-hunk-context-patch, checkout-auto-advance).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "creation-modes",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: options '-%c', '-%c', and '%s' cannot be used together [*, *, --orphan]"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of -b, -B and --orphan (checkout-creation).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patch-overlay",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: options '%s' and '%s' cannot be used together [-p, --overlay]"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --patch refuses a final --overlay (checkout-patch-overlay).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "track-name",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: --track needs a branch name",
+              "checkout_main: missing branch name; try -%c"
+            ],
+            "disposition": "modeled",
+            "summary": "--track or --no-track without -b, -B or --orphan derives the new branch from the first word, which must precede any '--' and leave a nonempty name after its first '/' (past refs/ and remotes/); the derived name must also pass check_branch_ref (checkout-track-name, checkout-track-start-point).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "unreachable-restore",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: could not resolve '%s'",
+              "checkout_main: reference is not a tree: %s",
+              "checkout_main: you must specify path(s) to restore",
+              "checkout_paths: neither '%s' or '%s' is specified [--staged, --worktree]",
+              "checkout_paths: '%s' must be used when '%s' is not specified [--worktree, --source]",
+              "checkout_paths: '%s' or '%s' cannot be used with %s [--ours, --theirs, --staged]",
+              "checkout_paths: '%s' or '%s' cannot be used with %s [--merge, --conflict, --staged]"
+            ],
+            "disposition": "modeled",
+            "summary": "Unreachable from checkout: cmd_checkout sets accept_ref, empty_pathspec_ok and both destinations, and its option table has no --source, --staged or --worktree, so the restore-only branches of checkout_main and checkout_paths are never taken; the restore words are refused as unknown options.",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts",
+              "test/fixtures/checkout-parser-corpus.json",
+              "src/commands/checkout-parser.test.ts"
+            ]
+          },
+          {
+            "id": "pathspec-result",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: invalid path specification"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "parse_pathspec leaves no pathspec items.",
+            "reason": "parse_pathspec yields no items for a nonempty operand list only under pathspec magic or environment settings; no plain operand reaches it."
+          },
+          {
+            "id": "start-point-commit",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: '%s' is not a commit and a branch '%s' cannot be created from it",
+              "checkout_branch: Cannot switch branch to a non-commit '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "With -b, -B or a derived --track name, a lone operand that does not name a commit is refused; switching to a tree-ish that is not a commit is refused.",
+            "reason": "Whether the operand names a commit depends on the refs and objects of the repository."
+          },
+          {
+            "id": "detach-paths",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: git checkout: --detach does not take a path argument '%s'",
+              "checkout_paths: '%s' cannot be used with updating paths [--detach]"
+            ],
+            "disposition": "modeled",
+            "summary": "--detach refuses a pathspec: paths after '--' or a second operand always leave one (checkout-paths-detach, checkout-operands-detach), and --patch selects path mode (checkout-patch-detach). With a single unseparated operand the pathspec exists only when that operand does not resolve, which native Git decides.",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec-file",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: '%s' and pathspec arguments cannot be used together [--pathspec-from-file]",
+              "checkout_main: options '%s' and '%s' cannot be used together [--pathspec-from-file, --detach]",
+              "checkout_main: options '%s' and '%s' cannot be used together [--pathspec-from-file, --patch]",
+              "checkout_main: the option '%s' requires '%s' [--pathspec-file-nul, --pathspec-from-file]"
+            ],
+            "disposition": "modeled",
+            "summary": "A set --pathspec-from-file refuses --detach, --patch and pathspec operands (paths after '--' or a second operand), and --pathspec-file-nul requires it (checkout-file-detach, checkout-file-patch, checkout-file-paths, checkout-operands-file, checkout-file-nul). Whether a single unseparated operand is a pathspec depends on its resolution.",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index-modes",
+            "kind": "refusal",
+            "sites": [
+              "checkout_main: git checkout: --ours/--theirs, --force and --merge are incompatible when\nchecking out of the index."
+            ],
+            "disposition": "modeled",
+            "summary": "With a pathspec, at most one of --ours/--theirs, --force and a final merge (checkout-explicit-path-modes, checkout-operands-path-modes); --ours/--theirs with --force or a merge, and --force with a merge, are refused in every mode (checkout-stage-force, checkout-stage-merge, checkout-force-merge).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "unreachable-branch",
+            "kind": "refusal",
+            "sites": [
+              "checkout_branch: paths cannot be used with switching branches",
+              "checkout_branch: '%s' cannot be used with switching branches [--patch]",
+              "checkout_branch: '%s' cannot be used with '%s' [--discard-changes, --merge]",
+              "checkout_branch: '%s' cannot take <start-point> [--orphan]",
+              "checkout_branch: missing branch or commit argument",
+              "die_expecting_a_branch: a branch is expected, got tag '%s'",
+              "die_expecting_a_branch: a branch is expected, got remote branch '%s'",
+              "die_expecting_a_branch: a branch is expected, got '%s'",
+              "die_expecting_a_branch: a branch is expected, got commit '%s'",
+              "die_expecting_a_branch: exit code",
+              "die_if_some_operation_in_progress: cannot switch branch while merging\nConsider \"git merge --quit\" or \"git worktree add\".",
+              "die_if_some_operation_in_progress: cannot switch branch in the middle of an am session\nConsider \"git am --quit\" or \"git worktree add\".",
+              "die_if_some_operation_in_progress: cannot switch branch while rebasing\nConsider \"git rebase --quit\" or \"git worktree add\".",
+              "die_if_some_operation_in_progress: cannot switch branch while cherry-picking\nConsider \"git cherry-pick --quit\" or \"git worktree add\".",
+              "die_if_some_operation_in_progress: cannot switch branch while reverting\nConsider \"git revert --quit\" or \"git worktree add\".",
+              "parse_branchname_arg: only one reference expected"
+            ],
+            "disposition": "modeled",
+            "summary": "Unreachable from checkout: checkout_main calls checkout_branch only without a pathspec and without --patch; checkout has no --discard-changes (--force sets it, and --force with a merge is refused first); cmd_checkout clears orphan_from_empty_tree, sets switch_branch_doing_nothing_is_ok except for a lone -b <name>, which names a new branch, sets implicit_detach and can_switch_when_in_progress, and accepts pathspecs, so these refusals cannot be reached.",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "branch-mode",
+            "kind": "refusal",
+            "sites": [
+              "checkout_branch: '%s' cannot be used with switching branches [--[no]-overlay]",
+              "checkout_branch: <msg> [--ours/--theirs]"
+            ],
+            "disposition": "modeled",
+            "summary": "Switching branches refuses an explicit --overlay or --no-overlay and --ours/--theirs. Branch mode is certain without operands, a pathspec file or --patch, and with one reference before '--' and nothing after it (checkout-branch-*); -b, -B, --orphan, -l, --detach and --track are refused in path mode, so each with these options is refused in either mode (checkout-<option>-overlay, checkout-<option>-stage), and --ours/--theirs with a pathspec file and an operand is refused too (checkout-file-operand-stage). Otherwise whether checkout switches branches depends on whether a lone operand resolves and whether the pathspec file yields a pathspec, which native Git decides.",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "force-merge",
+            "kind": "refusal",
+            "sites": [
+              "checkout_branch: '%s' cannot be used with '%s' [-f, -m]",
+              "checkout_paths: options '%s' and '%s' cannot be used together [*, -m]"
+            ],
+            "disposition": "modeled",
+            "summary": "--force refuses a final merge (implied by a set --conflict style) in both modes (checkout-force-merge).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "detach-and-orphan",
+            "kind": "refusal",
+            "sites": [
+              "checkout_branch: '%s' cannot be used with '%s' [--detach, -b/-B/--orphan]",
+              "checkout_branch: '%s' cannot be used with '%s' [--orphan, -t]",
+              "checkout_branch: '%s' cannot be used with '%s' [--detach, -t]"
+            ],
+            "disposition": "modeled",
+            "summary": "--detach refuses a new branch and explicit tracking, and --orphan refuses explicit tracking (checkout-detach-*, checkout-orphan-tracking).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "path-mode",
+            "kind": "refusal",
+            "sites": [
+              "checkout_paths: '%s' cannot be used with updating paths [--track]",
+              "checkout_paths: '%s' cannot be used with updating paths [-l]",
+              "checkout_paths: '%s' cannot be used with updating paths",
+              "checkout_paths: options '%s' and '%s' cannot be used together [--merge, --patch]",
+              "checkout_paths: Cannot update paths and switch to branch '%s' at the same time."
+            ],
+            "disposition": "modeled",
+            "summary": "Updating paths refuses --track/--no-track, -l, a new branch and, with --patch, --force and a final merge. Path mode is certain with --patch, paths after '--' or a second operand (checkout-patch-*, checkout-paths-*, checkout-operands-*, checkout-patch-merge, checkout-patch-force); with a single unseparated operand or a pathspec file it depends on resolution and file content, which native Git decides.",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "tree-conflicts",
+            "kind": "refusal",
+            "sites": [
+              "checkout_paths: '%s', '%s', or '%s' cannot be used when checking out of a tree [--merge, --ours, --theirs]"
+            ],
+            "disposition": "modeled",
+            "summary": "Checking paths out of a tree refuses a final merge and --ours/--theirs. A reference before '--' with paths or --patch is certain to name a tree (checkout-tree-merge, checkout-tree-stage, checkout-tree-patch-stage, checkout-file-operand-stage); an unseparated first operand names a tree only when it resolves, which native Git decides.",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "conflict-style-callback",
+            "kind": "refusal",
+            "sites": [
+              "parse_opt_conflict: unknown conflict style '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "An unknown --conflict style is refused while parsing (see conflict-style).",
+            "evidence": [
+              "src/runner/conflict-style-profiles.test.ts",
+              "test/types/conflict-style-profiles.ts",
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "reference-arity",
+            "kind": "refusal",
+            "sites": [
+              "parse_branchname_arg: only one reference expected, %d given."
+            ],
+            "disposition": "modeled",
+            "summary": "At most one operand precedes '--' (checkout-reference-arity).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts",
+              "test/fixtures/checkout-parser-corpus.json",
+              "src/commands/checkout-parser.test.ts"
+            ]
+          },
+          {
+            "id": "reference-resolution",
+            "kind": "refusal",
+            "sites": [
+              "parse_branchname_arg: invalid reference: %s",
+              "parse_branchname_arg: reference is not a tree: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "A word before '--' must resolve to a tree-ish (or be guessed from a unique remote-tracking branch). An empty word never resolves and is refused statically (checkout-empty-operand).",
+            "reason": "Resolution depends on the refs and objects of the repository."
+          },
+          {
+            "id": "remote-guess",
+            "kind": "refusal",
+            "sites": [
+              "parse_remote_branch: '%s' could be both a local file and a tracking branch.\nPlease use -- (and optionally --no-guess) to disambiguate",
+              "parse_remote_branch: '%s' matched multiple (%d) remote tracking branches"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A guessed name that is also a file, or matches remote-tracking branches of several remotes, is refused unless '--' or checkout.defaultRemote decides it.",
+            "reason": "It depends on remote-tracking refs, the work tree and checkout.defaultRemote."
+          },
+          {
+            "id": "index-state",
+            "kind": "refusal",
+            "sites": [
+              "check_stage: path '%s' does not have our version",
+              "check_stage: path '%s' does not have their version",
+              "check_stages: path '%s' does not have all necessary versions",
+              "checkout_stage: path '%s' does not have our version",
+              "checkout_stage: path '%s' does not have their version",
+              "checkout_merged: path '%s' does not have necessary versions",
+              "checkout_merged: path '%s': cannot merge",
+              "checkout_merged: Unable to add merge result for '%s'",
+              "checkout_merged: make_cache_entry failed for path '%s'",
+              "checkout_paths: index file corrupt",
+              "checkout_paths: path '%s' is unmerged",
+              "checkout_paths: unable to write new index file"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Stage selection, merge recreation and unmerged paths depend on the index entries of the matched paths.",
+            "reason": "They depend on the index."
+          },
+          {
+            "id": "worktree-update",
+            "kind": "refusal",
+            "sites": [
+              "merge_working_tree: index file corrupt",
+              "merge_working_tree: unable to read tree (%s)",
+              "merge_working_tree: you need to resolve your current index first",
+              "merge_working_tree: unable to parse commit %s",
+              "merge_working_tree: <NULL>",
+              "merge_working_tree: unable to write new index file",
+              "setup_new_branch_info_and_source_tree: unable to read tree (%s)",
+              "switch_branches: You are on a branch yet to be born",
+              "switch_branches: index file corrupt",
+              "switch_unborn_to_new_branch: You are on a branch yet to be born",
+              "update_refs_for_switch: unable to update HEAD",
+              "orphaned_commit_warning: internal error in revision walk"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Updating the index, work tree and HEAD can fail on an unborn branch, an unmerged or corrupt index, local changes that a merge cannot carry, or ref writes.",
+            "reason": "They depend on the repository, index and work tree."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the checkout table: help exits, long prefixes and negations, short clusters, attached and detached values, takes-no-value and unknown-option errors (including options of the other checkout-family commands), the retained end marker (the first '--' is kept and scanned by parse_branchname_arg) and literal operands.",
+            "evidence": [
+              "test/fixtures/checkout-parser-corpus.json",
+              "src/commands/checkout-parser.test.ts",
+              "test/fixtures/parser-exit-corpus.json",
+              "src/commands/parser-exits.test.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the checkout closure vocabulary (a word is never paired with itself) with each operand shape. A lone or first unseparated operand is tried as a branch and as a path; a refusal that only one of them reaches is mode-dependent and accepted, as is a refusal that an empty pathspec file avoids. Outcomes that Git decides from repository state are recorded as delegated. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "conflict-style",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--conflict accepts merge, diff3 and zdiff3 (parse_conflict_style_name), refusing other values while parsing; --no-conflict clears it, and a set style implies --merge unless a later --no-merge clears it.",
+            "evidence": [
+              "src/runner/conflict-style-profiles.test.ts",
+              "test/types/conflict-style-profiles.ts",
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "recurse-submodules-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--recurse-submodules takes an optional Git boolean through option_parse_recurse_submodules_worktree_updater in submodule.c.",
+            "evidence": [
+              "src/commands/boolean-callbacks.test.ts",
+              "test/types/boolean-callback-corpus.ts"
+            ]
+          },
+          {
+            "id": "track-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--track takes an optional direct or inherit (parse_opt_tracking_mode in branch.c), refusing other values.",
+            "evidence": [
+              "test/fixtures/checkout-parser-corpus.json",
+              "src/commands/checkout-parser.test.ts",
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "context-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--unified and --inter-hunk-context take integers (OPT_DIFF_UNIFIED, OPT_DIFF_INTERHUNK_CONTEXT); -1 keeps the default.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "test/types/native-integer-command-api.ts",
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "checkout.* , diff.*, merge.conflictStyle, submodule.recurse and branch.autoSetupMerge set defaults that argv overrides; invalid configuration values are refused by git_checkout_config and the configuration readers.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "worktree-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Local changes, untracked files that would be overwritten, sparse checkout and submodule state decide whether the checkout succeeds.",
+            "reason": "They depend on the work tree and index."
+          },
+          {
+            "id": "patch-selection",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "--patch selects hunks interactively from standard input.",
+            "reason": "The answers are given at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Case folding (core.ignoreCase) and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          },
+          {
+            "id": "empty-names",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty operand is refused in every position, as an unresolvable reference before '--' or as an empty pathspec (checkout-empty-operand), and an empty -b, -B or --orphan name fails the branch-name check (checkout-empty-b, checkout-empty-B, checkout-empty-orphan).",
+            "evidence": [
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "branch-name-syntax",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "A new branch name from -b, -B or --orphan, or derived from a --track start point, must pass validate_new_branchname or validate_branchname (refs.c:check_branch_ref). Modeled by checkout-b-name, checkout-B-name and checkout-orphan-name (parser branch-name, guarded on a nonempty value) and by the derived-name check of checkout-track-start-point. A leading @{-N} or an @{u}, @{upstream} or @{push} mark is rewritten from the reflog or configuration first and is left to native Git unless the literal remainder makes every rewrite invalid.",
+            "evidence": [
+              "src/constraints/refname.ts",
+              "src/constraints/refname-types.ts",
+              "scripts/checkout-closure-corpus.mjs",
+              "test/fixtures/checkout-closure-corpus.json",
+              "src/commands/checkout-closure-corpus.test.ts",
+              "test/types/checkout-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operand-mode",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Without '--', the first operand is a reference when it resolves and a path otherwise (parse_branchname_arg), which selects branch or path mode and whether paths come from a tree.",
+            "reason": "Resolution depends on the refs, objects and work tree of the repository."
+          },
+          {
+            "id": "target-dwim",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A nonexistent target becomes a new tracking branch when exactly one remote has it and --no-guess is not given; - names the previous branch.",
+            "reason": "It depends on remote-tracking refs, reflogs and checkout.defaultRemote."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Pathspec magic and its validity, including the GIT_*_PATHSPECS defaults.",
+            "reason": "Magic is enabled and checked by parse_pathspec under the inherited environment."
+          },
+          {
+            "id": "pathspec-file-content",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Pathspecs read from --pathspec-from-file, including quoting and NUL separation and unmatched pathspecs; a file that yields no pathspec leaves checkout in branch mode.",
+            "reason": "The file and the matching paths are read at runtime."
+          }
+        ]
+      }
     },
     "commit": {
       "state": "complete",

@@ -35,6 +35,20 @@
     "nodes": 23
   },
   {
+    "command": "checkoutPaths",
+    "scope": "operands",
+    "total": "6",
+    "accepted": "4",
+    "nodes": 6
+  },
+  {
+    "command": "checkoutTarget",
+    "scope": "operands",
+    "total": "80",
+    "accepted": "61",
+    "nodes": 38
+  },
+  {
     "command": "clone",
     "type": "CloneOpts",
     "domains": {
@@ -1256,10 +1270,15 @@
       ]
     },
     "total": "19131876",
-    "accepted": "11337408",
-    "nodes": 36,
+    "accepted": "6065280",
+    "nodes": 250,
     "isolatedRuleWitnesses": {
-      "checkoutBranch.createBranch-forceCreateBranch-detach-orphan": "{\"forceCreateBranch\":true,\"orphan\":true}"
+      "checkoutBranch.createBranch-forceCreateBranch-detach-orphan": "{\"forceCreateBranch\":true,\"orphan\":true}",
+      "checkoutBranch.force-merge": "{\"force\":true,\"merge\":true}",
+      "checkoutBranch.force-conflict": "{\"conflict\":\"merge\",\"force\":true}",
+      "checkoutBranch.detach-track": "{\"detach\":true,\"track\":true}",
+      "checkoutBranch.orphan-track": "{\"orphan\":true,\"track\":true}",
+      "checkoutBranch.startPoint": "{\"startPoint\":\"value\"}"
     }
   },
   {
@@ -1303,11 +1322,13 @@
       ]
     },
     "total": "2187",
-    "accepted": "1377",
-    "nodes": 16,
+    "accepted": "1242",
+    "nodes": 40,
     "isolatedRuleWitnesses": {
       "checkoutPath.source-ours": "{\"ours\":true,\"source\":\"\"}",
-      "checkoutPath.source-theirs": "{\"source\":\"\",\"theirs\":true}"
+      "checkoutPath.source-theirs": "{\"source\":\"\",\"theirs\":true}",
+      "checkoutPath.force-ours": "{\"force\":true,\"ours\":true}",
+      "checkoutPath.force-theirs": "{\"force\":true,\"theirs\":true}"
     }
   },
   {
@@ -2305,10 +2326,11 @@
       ]
     },
     "total": "39366",
-    "accepted": "21870",
-    "nodes": 7,
+    "accepted": "14580",
+    "nodes": 14,
     "isolatedRuleWitnesses": {
-      "tagCreate.message-file": "{\"file\":\"\",\"message\":\"\"}"
+      "tagCreate.message-file": "{\"file\":\"\",\"message\":\"\"}",
+      "tagCreate.cleanup": "{\"cleanup\":\"value\"}"
     }
   },
   {
