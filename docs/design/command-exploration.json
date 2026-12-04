@@ -16222,8 +16222,6 @@
           "[\"value\",\"value\",\"value\",\"value\"]",
           "[\"\"]",
           "[\"value\",\"\"]",
-          "[\"\"]",
-          "[\"value\",\"\"]",
           "[\"v1\"]",
           "[\"1\",\"v1\"]",
           "[\"a/b\"]",
@@ -16273,8 +16271,8 @@
           "true"
         ]
       },
-      "total": "31154080930018099200000",
-      "accepted": "268846613393057280",
+      "total": "29206950871891968000000",
+      "accepted": "252045106506385920",
       "nodes": 19350,
       "isolatedRuleWitnesses": {
         "tag-list-annotate": "{\"annotate\":true,\"list\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
