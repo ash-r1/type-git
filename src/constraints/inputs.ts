@@ -198,14 +198,12 @@ export const INPUT_CONSTRAINTS = {
   checkoutPaths: [
     {
       id: 'checkout.paths-required',
-      kind: 'forbid',
-      when: [
-        { key: 'paths', test: 'lengthEquals', value: 0 },
-        { key: 'pathspecFromFile', test: 'inactive' },
-      ],
+      kind: 'requiresAny',
+      when: { key: 'paths', test: 'lengthEquals', value: 0 },
+      choices: [{ key: 'pathspecFromFile', test: 'nonempty' }],
       origin: 'type-git',
       reason:
-        'A path checkout needs paths or pathspecFromFile: without either, Git switches branches instead (to source when given), or refuses ours, theirs and overlay as branch-switch options.',
+        'A path checkout needs paths or a nonempty pathspecFromFile: Git treats an empty file name as unset, and without either it switches branches instead (to source when given), or refuses ours, theirs and overlay as branch-switch options.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
     },
   ],
@@ -270,7 +268,7 @@ export const INPUT_DOMAINS = {
   },
   checkoutPaths: {
     paths: [[], ['file']],
-    pathspecFromFile: [undefined, 'paths'],
+    pathspecFromFile: [undefined, '', 'paths'],
   },
   checkoutTarget: {
     target: ['', 'main', 'origin/main', 'origin/', 'refs/remotes/main'],

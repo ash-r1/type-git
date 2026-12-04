@@ -37,9 +37,9 @@
   {
     "command": "checkoutPaths",
     "scope": "operands",
-    "total": "4",
-    "accepted": "3",
-    "nodes": 5
+    "total": "6",
+    "accepted": "4",
+    "nodes": 6
   },
   {
     "command": "checkoutTarget",

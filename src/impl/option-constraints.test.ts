@@ -565,6 +565,13 @@ describe('option constraints against independent Git executions', () => {
 
   it('checks checkout branch modes, tracking, start points and names against Git', async () => {
     raw(['-C', repo.workdir, 'branch', 'other']);
+    // The start point differs from main, so a dropped start point would create a different branch.
+    // A local branch, so --track accepts it as a start point.
+    raw(['-C', repo.workdir, 'branch', 'base']);
+    raw(['-C', repo.workdir, 'commit', '-q', '--allow-empty', '-m', 'second']);
+    const startCommit = raw(['-C', repo.workdir, 'rev-parse', 'base']).stdout.trim();
+    const branchCommit = (name: string) =>
+      raw(['-C', repo.workdir, 'rev-parse', '--verify', '-q', `refs/heads/${name}`]).stdout.trim();
     raw(['-C', repo.workdir, 'config', 'remote.origin.url', repo.workdir]);
     raw([
       '-C',
@@ -588,9 +595,14 @@ describe('option constraints against independent Git executions', () => {
       createReflog: [undefined, true],
       conflict: [undefined, 'diff3'],
       force: [undefined, true],
-      startPoint: [undefined, 'main'],
+      startPoint: [undefined, 'base'],
     })) {
       const creates = options.createBranch || options.forceCreateBranch || options.orphan;
+      // A new branch (not an orphan) must start at the requested start point.
+      const startsAt = (target: string) =>
+        (options.createBranch || options.forceCreateBranch) && !options.orphan && options.startPoint
+          ? branchCommit(target)
+          : startCommit;
       const targets = creates ? ['neu', 'a..b', ''] : ['other', 'origin/feat', 'main', ''];
       for (const target of targets) {
         // Independent of WorktreeRepo.checkout: options first, then the target as the value of
@@ -649,13 +661,16 @@ describe('option constraints against independent Git executions', () => {
           );
         } else {
           expect(result.status, label).toBe(0);
+          expect(startsAt(target), label).toBe(startCommit);
           reset();
           await expect(repo.checkout(target, options as never), label).resolves.toBeUndefined();
+          expect(startsAt(target), label).toBe(startCommit);
         }
       }
     }
     reset();
-  }, 60000);
+    // Thousands of native runs: process creation is much slower on Windows runners.
+  }, 300000);
 
   it('refuses a path checkout without paths, which Git would run as a branch switch', async () => {
     raw(['-C', repo.workdir, 'branch', 'side']);
@@ -670,8 +685,14 @@ describe('option constraints against independent Git executions', () => {
     );
     expect(raw(['-C', repo.workdir, 'checkout', '-q', 'side', '--']).status).toBe(0);
     expect(raw(['-C', repo.workdir, 'symbolic-ref', '--short', 'HEAD']).stdout.trim()).toBe('side');
-    raw(['-C', repo.workdir, 'checkout', '-q', 'main']);
-    for (const opts of [{ ours: true }, { overlay: false }, { source: 'side' }, { force: true }]) {
+    expect(raw(['-C', repo.workdir, 'checkout', '-q', 'main']).status).toBe(0);
+    for (const opts of [
+      { ours: true },
+      { overlay: false },
+      { source: 'side' },
+      { force: true },
+      { source: 'side', pathspecFromFile: '' },
+    ]) {
       await expect(repo.checkout([], opts as never), JSON.stringify(opts)).rejects.toBeInstanceOf(
         GitArgumentError,
       );
