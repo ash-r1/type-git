@@ -1021,6 +1021,7 @@ export class CliRunner {
 
     // Buffer for handling carriage return lines (LFS uses \r for in-place updates)
     let stderrBuffer = '';
+    let stdoutBuffer = '';
 
     // Determine if we need stderr streaming
     const needsStderrStreaming = onProgress || onLfsProgress || audit?.onTrace;
@@ -1055,6 +1056,21 @@ export class CliRunner {
         },
         needsStderrStreaming
           ? {
+              // `git lfs fetch`, `pull`, `push` and `checkout` print their progress meter to
+              // stdout (only Git's own transfers, hooks and filters print it to stderr), so
+              // stdout is scanned for LFS progress lines too. Only the LFS parser sees it.
+              ...(onLfsProgress && !binary
+                ? {
+                    onStdout: (chunk: string) => {
+                      stdoutBuffer += chunk;
+                      const lines = stdoutBuffer.split(LINE_SEPARATOR_PATTERN);
+                      stdoutBuffer = lines.pop() ?? '';
+                      for (const line of lines) {
+                        processProgressLine(line, undefined, onLfsProgress);
+                      }
+                    },
+                  }
+                : {}),
               onStderr: (chunk: string) => {
                 // Accumulate chunk into buffer
                 stderrBuffer += chunk;
@@ -1075,6 +1091,9 @@ export class CliRunner {
       // Process any remaining content in buffer
       if (stderrBuffer.trim() && needsStderrStreaming) {
         this.processStderrLine(stderrBuffer, onProgress, onLfsProgress, audit?.onTrace);
+      }
+      if (stdoutBuffer.trim() && onLfsProgress && !binary) {
+        processProgressLine(stdoutBuffer, undefined, onLfsProgress);
       }
     } catch (error) {
       // Emit audit end event for spawn failures

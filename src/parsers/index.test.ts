@@ -8,6 +8,7 @@ import {
   parseJson,
   parseKeyValue,
   parseLfsProgress,
+  parseLfsStderrProgress,
   parseLines,
   parsePorcelainV2,
   parseRecords,
@@ -196,5 +197,29 @@ describe('parseLfsProgress', () => {
   it('should return null for invalid direction', () => {
     const result = parseLfsProgress('invalid abc123 100/100 100');
     expect(result).toBeNull();
+  });
+});
+
+describe('parseLfsStderrProgress', () => {
+  // Git LFS formats sizes with powers of 1000 (git-lfs tools/humanize).
+  it.each([
+    ['Downloading LFS objects: 100% (2/2), 1.8 MB | 0 B/s', 1_800_000, 0],
+    ['Uploading LFS objects:  50% (1/2), 300 KB | 1.5 MB/s', 300_000, 1_500_000],
+    ['Downloading LFS objects: 100% (1/1), 2.1 GB | 12 KB/s, done.', 2_100_000_000, 12_000],
+    ['Checking out LFS objects: 100% (3/3), 512 B | 0 B/s', 512, 0],
+    ['Uploading LFS objects: 100% (1/1), 1.2 TB | 2 TB/s', 1_200_000_000_000, 2_000_000_000_000],
+    ['Uploading LFS objects: 100% (1/1), 1 PB | 1.5 PB/s', 1e15, 1.5e15],
+  ])('reads decimal units in %j', (line, bytesSoFar, bitrate) => {
+    expect(parseLfsStderrProgress(line)).toMatchObject({ bytesSoFar, bitrate });
+  });
+
+  it('reports bytesTotal only once every file has finished, since the percentage counts files', () => {
+    // 1 MB of a 1 MB + 999 MB transfer: 50% of files, not of bytes.
+    expect(
+      parseLfsStderrProgress('Uploading LFS objects:  50% (1/2), 1 MB | 1 MB/s'),
+    ).toMatchObject({ percent: 50, bytesSoFar: 1_000_000, bytesTotal: 0 });
+    expect(
+      parseLfsStderrProgress('Uploading LFS objects: 100% (2/2), 1.0 GB | 1 MB/s, done.'),
+    ).toMatchObject({ bytesSoFar: 1_000_000_000, bytesTotal: 1_000_000_000 });
   });
 });

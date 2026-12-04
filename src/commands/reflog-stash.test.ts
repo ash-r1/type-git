@@ -184,13 +184,17 @@ describe('reflog operations and stash diff delegation', () => {
     }
   });
   it.skipIf(legacy)('retains valid empty long regex values', async () => {
+    // The option parser accepts the empty value everywhere. Whether the empty pattern compiles is
+    // up to the C library: glibc and the Windows build accept it, while macOS regcomp() rejects
+    // it and Git exits 129. The grammar check must pass it to Git either way.
+    const regcompRejectsEmpty = process.platform === 'darwin';
     const actual = direct(['stash', 'show', '--ignore-matching-lines=', '-p']);
-    expect(actual.status, actual.stderr).toBe(0);
+    expect(actual.status, actual.stderr).toBe(regcompRejectsEmpty ? 129 : 0);
     const result = await strict(repo).command('stash show', [
       ['--ignore-matching-lines', ''],
       ['-p'],
     ]);
-    expect(result.exitCode, result.stderr).toBe(0);
+    expect(result.exitCode, result.stderr).toBe(actual.status);
     expect(result.stdout).toBe(actual.stdout);
     expect(result.stdout).toBe('');
   });
