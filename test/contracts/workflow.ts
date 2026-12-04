@@ -33,8 +33,8 @@ export async function checkWorkflowContract(
     // Only HOME is isolated, so keep system settings (Git for Windows sets core.autocrlf=true)
     // from changing line endings or asking for signatures.
     await repo.config.set('core.autocrlf', 'false');
-    await repo.config.set('commit.gpgsign', 'false');
-    await repo.config.set('tag.gpgSign', 'false');
+    await repo.config.setRaw('commit.gpgsign', 'false');
+    await repo.config.setRaw('tag.gpgSign', 'false');
   };
   const rejectsWith = async (
     action: () => Promise<unknown>,
