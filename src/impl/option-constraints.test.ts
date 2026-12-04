@@ -662,7 +662,8 @@ describe('option constraints against independent Git executions', () => {
     // Independent of WorktreeRepo.checkout: without paths Git switches branches, so it refuses
     // --ours and --no-overlay as branch-switch options and moves HEAD to a source.
     expect(raw(['-C', repo.workdir, 'checkout', '--ours', '--']).stderr).toMatch(
-      /'--ours\/--theirs' needs the paths to check out/,
+      // Git 2.25 words the same refusal as "cannot be used with switching branches".
+      /'--ours\/--theirs' (needs the paths to check out|cannot be used with switching branches)/,
     );
     expect(raw(['-C', repo.workdir, 'checkout', '--no-overlay', '--']).stderr).toMatch(
       /cannot be used with switching branches/,
