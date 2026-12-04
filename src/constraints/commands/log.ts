@@ -1,0 +1,42 @@
+import type { Constraint } from '../model.js';
+import { contract } from './helpers.js';
+
+export const logConstraints = [
+  {
+    id: 'log.unsupported',
+    kind: 'unsupported',
+    keys: [
+      'source',
+      'decorate',
+      'decorateRefs',
+      'decorateRefsExclude',
+      'stat',
+      'shortstat',
+      'nameOnly',
+      'nameStatus',
+    ],
+    origin: 'type-git',
+    reason: 'The commit result has no fields for decorations, patches, or file statistics.',
+    source: contract,
+  },
+  {
+    id: 'log.maxCount',
+    kind: 'integer',
+    key: 'maxCount',
+    min: Number.MIN_SAFE_INTEGER,
+    origin: 'type-git',
+    reason:
+      'Numeric options use safe integers to avoid fractional truncation or loss of precision.',
+    source: contract,
+  },
+  {
+    id: 'log.skip',
+    kind: 'integer',
+    key: 'skip',
+    min: Number.MIN_SAFE_INTEGER,
+    origin: 'type-git',
+    reason:
+      'Numeric options use safe integers to avoid fractional truncation or loss of precision.',
+    source: contract,
+  },
+] as const satisfies readonly Constraint[];

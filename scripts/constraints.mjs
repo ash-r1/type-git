@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { optionDomains, literal, compilerRules } from './constraint-domains.mjs';
+import { writeCommandConstraintModules } from './constraint-command-modules.mjs';
 import { mkdtemp, readFile, writeFile, rm, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -17,6 +18,7 @@ try {
     });
     await writeFile(join(scratch, `${name}.js`), outputText);
   }
+  await writeCommandConstraintModules(root, scratch);
   const { COMMAND_CONSTRAINTS } = await import(pathToFileURL(join(scratch, 'commands.js')));
   const { CLONE_DOMAINS } = await import(pathToFileURL(join(scratch, 'clone-domains.js')));
   const { explore } = await import(pathToFileURL(join(scratch, 'explore.js')));
