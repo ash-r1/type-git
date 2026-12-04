@@ -933,6 +933,16 @@
             "skip_same_name"
           ]
         },
+        "cmd_checkout": {
+          "sites": [],
+          "references": [
+            "add_checkout_path_options",
+            "add_common_options",
+            "add_common_switch_branch_options",
+            "checkout_main",
+            "checkout_worktree"
+          ]
+        },
         "cmd_restore": {
           "sites": [],
           "references": [
