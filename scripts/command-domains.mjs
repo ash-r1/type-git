@@ -37,7 +37,10 @@ export function commandDomains(spec, referencedKeys) {
   // value in the operand domain, or exploration never reaches the rule.
   const operandIncludes = spec.rules.flatMap(rule => [rule.when, rule.guard].flat().filter(Boolean))
     .filter(predicate => predicate.key === 'operands' && predicate.test === 'includes' && predicate.valueKey in (spec.initial ?? {}));
-  for (const { valueKey } of operandIncludes) domains.operands.push([spec.initial[valueKey]], ['value', spec.initial[valueKey]]);
+  for (const { valueKey } of operandIncludes) {
+    add('operands', [spec.initial[valueKey]]);
+    add('operands', ['value', spec.initial[valueKey]]);
+  }
   if (spec.parserExit?.remainingPartition) domains[spec.parserExit.remainingPartition.operandKey] = [...domains.operands, [''], ['', 'value']];
   domains.operand0 = spec.rules.some(rule => referencedKeys(rule).includes('operand0'))
     ? ['', undefined, 'value']
@@ -50,6 +53,7 @@ export function commandDomains(spec, referencedKeys) {
     if (value.test === 'equalsKey') equalKeys.push([value.key, value.valueKey]);
     if (value.key && ['equals', 'notEquals'].includes(value.test)) add(value.key, value.value);
     if (value.key && value.test === 'startsWith') { add(value.key, value.value); add(value.key, value.value + 'value'); }
+    if (value.key && value.test === 'repeated') { add(value.key, ['value']); add(value.key, ['value', 'value']); }
     if (value.key && value.test === 'lengthEquals') for (const size of [Math.max(0, value.value - 1), value.value, value.value + 1]) add(value.key, Array(size).fill('value'));
     if (value.key && value.test === 'optionValuesNonempty') {
       add(value.key, []);

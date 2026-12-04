@@ -4204,6 +4204,775 @@
         "key": "pathspec-from-file",
         "test": "present"
       }
+    },
+    {
+      "id": "checkout-operands-b",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths cannot switch branches or create a reflog. Two operands always leave a pathspec: the second is a path whether or not the first resolves.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "present"
+        },
+        {
+          "key": "b",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-operands-B",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths cannot switch branches or create a reflog. Two operands always leave a pathspec: the second is a path whether or not the first resolves.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "present"
+        },
+        {
+          "key": "B",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-operands-orphan",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths cannot switch branches or create a reflog. Two operands always leave a pathspec: the second is a path whether or not the first resolves.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "present"
+        },
+        {
+          "key": "orphan",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-operands-detach",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths cannot switch branches or create a reflog. Two operands always leave a pathspec: the second is a path whether or not the first resolves.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "present"
+        },
+        {
+          "key": "detach",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-operands-l",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths cannot switch branches or create a reflog. Two operands always leave a pathspec: the second is a path whether or not the first resolves.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "present"
+        },
+        {
+          "key": "l",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-operands-track",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths rejects explicitly specified tracking. Two operands always leave a pathspec: the second is a path whether or not the first resolves.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "present"
+        },
+        {
+          "key": "track",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-operands-path-modes",
+      "kind": "exclusiveGroups",
+      "origin": "git",
+      "reason": "Explicit path checkout rejects simultaneous force, merge and stage selection. Two operands always leave a pathspec.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "guard": [
+        {
+          "key": "operand1",
+          "test": "present"
+        }
+      ],
+      "groups": [
+        [
+          {
+            "key": "force",
+            "test": "active"
+          }
+        ],
+        [
+          {
+            "key": "merge",
+            "test": "active"
+          }
+        ],
+        [
+          {
+            "key": "stage",
+            "test": "active"
+          }
+        ]
+      ]
+    },
+    {
+      "id": "checkout-operands-file",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "A pathspec file refuses pathspec operands, and a second operand is always a pathspec.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "pathspec-from-file",
+          "test": "present"
+        },
+        {
+          "key": "operand1",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-track-name",
+      "kind": "requires",
+      "origin": "git",
+      "reason": "--track or --no-track without -b, -B or --orphan names the new branch after the first word, which must precede any '--' (\"--track needs a branch name\"); a help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "guard": [
+        {
+          "key": "b",
+          "test": "inactive"
+        },
+        {
+          "key": "B",
+          "test": "inactive"
+        },
+        {
+          "key": "orphan",
+          "test": "inactive"
+        }
+      ],
+      "when": {
+        "key": "track",
+        "test": "present"
+      },
+      "required": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "checkout-track-start-point",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "--track or --no-track without -b, -B or --orphan names the new branch after the first '/' of the first word (after refs/ and remotes/), which must leave a nonempty name that check_branch_ref accepts; a help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "key": "operand0",
+      "parser": "track-start-point",
+      "guard": [
+        {
+          "key": "track",
+          "test": "present"
+        },
+        {
+          "key": "b",
+          "test": "inactive"
+        },
+        {
+          "key": "B",
+          "test": "inactive"
+        },
+        {
+          "key": "orphan",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "checkout-empty-operand",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty word never resolves and parse_pathspec refuses it as a path, so an empty operand is refused in every position (\"invalid reference\" before '--', \"empty string is not a valid pathspec\" otherwise); a help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "checkout-empty-b",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty -b name fails the branch-name check (\"'' is not a valid branch name\"); a help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "b",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "checkout-b-name",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "A nonempty new branch name must pass validate_new_branchname (-b, --orphan) or validate_branchname (-B), that is check_branch_ref: no leading '-', not HEAD, a valid refs/heads/<name>; a leading @{-N} or an @{u}/@{push} mark is rewritten from the repository first. A help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "key": "b",
+      "parser": "branch-name",
+      "guard": [
+        {
+          "key": "b",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "checkout-empty-B",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty -B name fails the branch-name check (\"'' is not a valid branch name\"); a help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "B",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "checkout-B-name",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "A nonempty new branch name must pass validate_new_branchname (-b, --orphan) or validate_branchname (-B), that is check_branch_ref: no leading '-', not HEAD, a valid refs/heads/<name>; a leading @{-N} or an @{u}/@{push} mark is rewritten from the repository first. A help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "key": "B",
+      "parser": "branch-name",
+      "guard": [
+        {
+          "key": "B",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "checkout-empty-orphan",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty --orphan name fails the branch-name check (\"'' is not a valid branch name\"); a help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "orphan",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "checkout-orphan-name",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "A nonempty new branch name must pass validate_new_branchname (-b, --orphan) or validate_branchname (-B), that is check_branch_ref: no leading '-', not HEAD, a valid refs/heads/<name>; a leading @{-N} or an @{u}/@{push} mark is rewritten from the repository first. A help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "key": "orphan",
+      "parser": "branch-name",
+      "guard": [
+        {
+          "key": "orphan",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
+      "id": "checkout-branch-bare-overlay",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Without paths, a pathspec file or --patch, checkout switches branches, which refuses an explicit --overlay or --no-overlay.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "pathspec-from-file",
+          "test": "inactive"
+        },
+        {
+          "key": "patch",
+          "test": "inactive"
+        },
+        {
+          "key": "overlay",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-branch-bare-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Without paths, a pathspec file or --patch, checkout switches branches, which refuses --ours and --theirs.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "pathspec-from-file",
+          "test": "inactive"
+        },
+        {
+          "key": "patch",
+          "test": "inactive"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-branch-reference-overlay",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Without paths, a pathspec file or --patch, checkout switches branches, which refuses an explicit --overlay or --no-overlay.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "pathsAfterSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "pathspec-from-file",
+          "test": "inactive"
+        },
+        {
+          "key": "patch",
+          "test": "inactive"
+        },
+        {
+          "key": "overlay",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-branch-reference-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Without paths, a pathspec file or --patch, checkout switches branches, which refuses --ours and --theirs.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "pathsAfterSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "pathspec-from-file",
+          "test": "inactive"
+        },
+        {
+          "key": "patch",
+          "test": "inactive"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-tree-merge",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "A reference before '--' checks paths out of a tree, which refuses a final merge (implied by a set --conflict style).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "pathsAfterSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "merge",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-tree-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "A reference before '--' checks paths out of a tree, which refuses --ours and --theirs.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "pathsAfterSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-tree-patch-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "A reference before '--' with --patch checks paths out of a tree, which refuses --ours and --theirs.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "patch",
+          "test": "active"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-b-overlay",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses -b, and switching branches refuses an explicit --overlay or --no-overlay; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "b",
+          "test": "active"
+        },
+        {
+          "key": "overlay",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-b-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses -b, and switching branches refuses --ours and --theirs; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "b",
+          "test": "active"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-B-overlay",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses -B, and switching branches refuses an explicit --overlay or --no-overlay; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "B",
+          "test": "active"
+        },
+        {
+          "key": "overlay",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-B-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses -B, and switching branches refuses --ours and --theirs; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "B",
+          "test": "active"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-orphan-overlay",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses --orphan, and switching branches refuses an explicit --overlay or --no-overlay; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "orphan",
+          "test": "active"
+        },
+        {
+          "key": "overlay",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-orphan-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses --orphan, and switching branches refuses --ours and --theirs; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "orphan",
+          "test": "active"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-l-overlay",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses -l, and switching branches refuses an explicit --overlay or --no-overlay; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "l",
+          "test": "active"
+        },
+        {
+          "key": "overlay",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-l-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses -l, and switching branches refuses --ours and --theirs; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "l",
+          "test": "active"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-detach-overlay",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses --detach, and switching branches refuses an explicit --overlay or --no-overlay; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "detach",
+          "test": "active"
+        },
+        {
+          "key": "overlay",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-detach-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses --detach, and switching branches refuses --ours and --theirs; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "detach",
+          "test": "active"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-track-overlay",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses --track and --no-track, and switching branches refuses an explicit --overlay or --no-overlay; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "track",
+          "test": "present"
+        },
+        {
+          "key": "overlay",
+          "test": "present"
+        }
+      ]
+    },
+    {
+      "id": "checkout-track-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "Updating paths refuses --track and --no-track, and switching branches refuses --ours and --theirs; checkout does one or the other, so the pair is refused in either mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "track",
+          "test": "present"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-stage-force",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "--ours and --theirs refuse --force in either mode: switching branches refuses the stage, updating paths from a pathspec refuses the pair, and --patch refuses --force.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "stage",
+          "test": "active"
+        },
+        {
+          "key": "force",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-stage-merge",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "--ours and --theirs refuse a final merge (implied by a set --conflict style) in either mode: switching branches refuses the stage, updating paths from a pathspec refuses the pair, and --patch refuses the merge.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "stage",
+          "test": "active"
+        },
+        {
+          "key": "merge",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "checkout-file-operand-stage",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "With a pathspec file, an operand is either a tree to check out of, which refuses --ours and --theirs, or a pathspec, which the pathspec file refuses; with an empty file checkout switches branches, which refuses them too.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/checkout.c",
+      "when": [
+        {
+          "key": "pathspec-from-file",
+          "test": "present"
+        },
+        {
+          "key": "operand0",
+          "test": "present"
+        },
+        {
+          "key": "stage",
+          "test": "active"
+        }
+      ]
     }
   ],
   "switch": [
@@ -7180,6 +7949,63 @@
       ]
     },
     {
+      "id": "tag-creation-arity-unset-lines",
+      "kind": "arity",
+      "origin": "git",
+      "reason": "Tag creation takes a name and optional object. -n-1 leaves the line count unset, so it does not select list mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "key": "operands",
+      "min": 0,
+      "max": 2,
+      "guard": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        },
+        {
+          "key": "verify",
+          "test": "inactive"
+        },
+        {
+          "key": "contains",
+          "test": "inactive"
+        },
+        {
+          "key": "no-contains",
+          "test": "inactive"
+        },
+        {
+          "key": "with",
+          "test": "inactive"
+        },
+        {
+          "key": "without",
+          "test": "inactive"
+        },
+        {
+          "key": "merged",
+          "test": "inactive"
+        },
+        {
+          "key": "no-merged",
+          "test": "inactive"
+        },
+        {
+          "key": "points-at",
+          "test": "inactive"
+        },
+        {
+          "key": "n",
+          "test": "equals",
+          "value": -1
+        }
+      ]
+    },
+    {
       "id": "tag-message-sources",
       "kind": "forbid",
       "origin": "git",
@@ -7260,6 +8086,70 @@
       ]
     },
     {
+      "id": "tag-cleanup-unset-lines",
+      "kind": "value",
+      "origin": "git",
+      "reason": "Tag cleanup accepts strip, whitespace and verbatim. -n-1 leaves the line count unset, so it does not select list mode.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "key": "cleanup",
+      "allowed": [
+        "strip",
+        "whitespace",
+        "verbatim"
+      ],
+      "guard": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        },
+        {
+          "key": "verify",
+          "test": "inactive"
+        },
+        {
+          "key": "contains",
+          "test": "inactive"
+        },
+        {
+          "key": "no-contains",
+          "test": "inactive"
+        },
+        {
+          "key": "with",
+          "test": "inactive"
+        },
+        {
+          "key": "without",
+          "test": "inactive"
+        },
+        {
+          "key": "merged",
+          "test": "inactive"
+        },
+        {
+          "key": "no-merged",
+          "test": "inactive"
+        },
+        {
+          "key": "points-at",
+          "test": "inactive"
+        },
+        {
+          "key": "n",
+          "test": "equals",
+          "value": -1
+        },
+        {
+          "key": "operands",
+          "test": "nonempty"
+        }
+      ]
+    },
+    {
       "id": "tag.column-lines",
       "kind": "forbid",
       "when": [
@@ -7281,6 +8171,448 @@
       "origin": "git",
       "source": "Git 2.55.0 builtin/tag.c:cmd_tag; column.c:finalize_colopts; column.h:explicitly_enable_column",
       "reason": "Explicit always-enabled columns conflict with requested tag message lines. Auto depends on tty/pager state and remains deferred."
+    },
+    {
+      "id": "tag-empty-operand",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "Outside list mode an empty word is refused: as the tag name by check_tag_ref, as the object by name resolution, and as a tag to delete or verify, which can never exist; a help exit happens first.",
+      "when": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "contains",
+          "test": "inactive"
+        },
+        {
+          "key": "no-contains",
+          "test": "inactive"
+        },
+        {
+          "key": "with",
+          "test": "inactive"
+        },
+        {
+          "key": "without",
+          "test": "inactive"
+        },
+        {
+          "key": "merged",
+          "test": "inactive"
+        },
+        {
+          "key": "no-merged",
+          "test": "inactive"
+        },
+        {
+          "key": "points-at",
+          "test": "inactive"
+        },
+        {
+          "key": "n",
+          "test": "inactive"
+        },
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "tag-empty-operand-unset-lines",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "Outside list mode an empty word is refused: as the tag name by check_tag_ref, as the object by name resolution, and as a tag to delete or verify, which can never exist; a help exit happens first. -n-1 leaves the line count unset, so it does not select list mode.",
+      "when": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "contains",
+          "test": "inactive"
+        },
+        {
+          "key": "no-contains",
+          "test": "inactive"
+        },
+        {
+          "key": "with",
+          "test": "inactive"
+        },
+        {
+          "key": "without",
+          "test": "inactive"
+        },
+        {
+          "key": "merged",
+          "test": "inactive"
+        },
+        {
+          "key": "no-merged",
+          "test": "inactive"
+        },
+        {
+          "key": "points-at",
+          "test": "inactive"
+        },
+        {
+          "key": "n",
+          "test": "equals",
+          "value": -1
+        },
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "tag-name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "tag-name",
+      "guard": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "contains",
+          "test": "inactive"
+        },
+        {
+          "key": "no-contains",
+          "test": "inactive"
+        },
+        {
+          "key": "with",
+          "test": "inactive"
+        },
+        {
+          "key": "without",
+          "test": "inactive"
+        },
+        {
+          "key": "merged",
+          "test": "inactive"
+        },
+        {
+          "key": "no-merged",
+          "test": "inactive"
+        },
+        {
+          "key": "points-at",
+          "test": "inactive"
+        },
+        {
+          "key": "n",
+          "test": "inactive"
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        },
+        {
+          "key": "verify",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "A new tag name must pass check_tag_ref: no leading '-', not HEAD, and a valid refs/tags/<name>; a help exit happens first."
+    },
+    {
+      "id": "tag-name-unset-lines",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "tag-name",
+      "guard": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "contains",
+          "test": "inactive"
+        },
+        {
+          "key": "no-contains",
+          "test": "inactive"
+        },
+        {
+          "key": "with",
+          "test": "inactive"
+        },
+        {
+          "key": "without",
+          "test": "inactive"
+        },
+        {
+          "key": "merged",
+          "test": "inactive"
+        },
+        {
+          "key": "no-merged",
+          "test": "inactive"
+        },
+        {
+          "key": "points-at",
+          "test": "inactive"
+        },
+        {
+          "key": "n",
+          "test": "equals",
+          "value": -1
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        },
+        {
+          "key": "verify",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "A new tag name must pass check_tag_ref: no leading '-', not HEAD, and a valid refs/tags/<name>; a help exit happens first. -n-1 leaves the line count unset, so it does not select list mode."
+    },
+    {
+      "id": "tag-delete-name",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "tag-refname",
+      "guard": [
+        {
+          "key": "delete",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "A tag to delete is read as refs/tags/<name>, which can exist only when it passes check_refname_format; otherwise Git reports it as not found."
+    },
+    {
+      "id": "tag-delete-repeated",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "Naming one tag twice with -d always fails: a missing tag is not found, and an existing one is queued twice, which the ref transaction refuses as multiple updates for one ref.",
+      "when": [
+        {
+          "key": "delete",
+          "test": "active"
+        },
+        {
+          "key": "operands",
+          "test": "repeated"
+        }
+      ]
+    },
+    {
+      "id": "tag-verify-name",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "tag-refname",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "A tag to verify is read as refs/tags/<name>, which can exist only when it passes check_refname_format; otherwise Git reports it as not found."
+    },
+    {
+      "id": "tag-sort",
+      "kind": "eachScalar",
+      "key": "sort",
+      "parser": "ref-sort-key",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "cmd_tag parses every --sort key with ref_sorting_options before dispatching on the mode, so each key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts, in every mode."
+    },
+    {
+      "id": "tag-format-list",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "list",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-verify",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-implicit",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "operand0",
+          "test": "inactive"
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-contains",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "contains",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-no-contains",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "no-contains",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-with",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "with",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-without",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "without",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-merged",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "merged",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-no-merged",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "no-merged",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-points-at",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "points-at",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
+    },
+    {
+      "id": "tag-format-n",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "guard": [
+        {
+          "key": "n",
+          "test": "present"
+        },
+        {
+          "key": "n",
+          "test": "notEquals",
+          "value": -1
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/tag.c",
+      "reason": "In list and verify modes, --format must parse as a ref-filter format: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected (list_tags dies, verify mode prints usage)."
     }
   ],
   "stash clear": [

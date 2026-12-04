@@ -6,6 +6,7 @@ import { commandDomains } from './command-domains.mjs';
 import { commandModes } from './command-modes.mjs';
 import { literal } from './constraint-domains.mjs';
 import { gitOptions } from './git-options.mjs';
+import { writeCommandConstraintModules } from './constraint-command-modules.mjs';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
@@ -23,6 +24,7 @@ try {
     const source = await readFile(new URL(`src/constraints/${name}.ts`, root), 'utf8');
     await writeFile(join(temp, `${name}.js`), ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText);
   }
+  await writeCommandConstraintModules(root, temp);
   const { COMMAND_CONSTRAINTS } = await import(pathToFileURL(join(temp, 'commands.js')));
   const { INPUT_CONSTRAINTS } = await import(pathToFileURL(join(temp, 'inputs.js')));
   const { parseGitScalar } = await import(pathToFileURL(join(temp, 'git-scalars.js')));

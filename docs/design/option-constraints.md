@@ -9,11 +9,20 @@ in a particular repository.
 
 ## Source of truth
 
-`src/constraints/commands.ts` contains the constraints for the 40 currently modelled
-`CheckedOptions` command families. Each rule carries a stable ID, its origin
+`src/constraints/commands/` contains the constraints for the currently modelled
+`CheckedOptions` command families, one module per command (`status.ts`, `cherry-pick.ts`,
+...), so that a caller that imports one command's rules does not bundle the others.
+`src/constraints/commands.ts` aggregates them as `COMMAND_CONSTRAINTS`. Each rule carries a stable ID, its origin
 (`git` or `type-git`), a reason, and a version-pinned upstream source or this
 wrapper-contract document. The generated [inventory](option-constraint-inventory.md)
 lists the actual predicates and evidence, including every wrapper exception.
+
+Scalar rules name a parser (`commit-date`, `object-filter`, ...). `violations()` checks them
+with `parseGitScalar()`, which covers every parser in the strict command catalogue. The main
+entry points validate typed options through `violationsWith(checkTypedScalar, ...)` instead:
+`src/constraints/typed-scalars.ts` covers only the parsers that `COMMAND_CONSTRAINTS` and
+`INPUT_CONSTRAINTS` reference, so the catalogue-only parsers stay out of their bundles.
+`typed-scalars.test.ts` checks that both checkers agree for every such parser.
 
 `src/constraints/model.ts` defines a runtime-independent language:
 

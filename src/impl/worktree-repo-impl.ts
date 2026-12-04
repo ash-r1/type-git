@@ -1,10 +1,12 @@
 import {
   checkedNewBranchName,
+  checkedNewTagName,
   checkedOperand,
   checkedOperands,
   checkedOptionValue,
   checkedRefSortKey,
   checkedRevision,
+  checkedTagName,
 } from '../core/operands.js';
 import {
   type ExclusiveQuery,
@@ -90,6 +92,7 @@ import type {
   PushOpts,
   RebaseOpts,
   RemoteAddOpts,
+  RemoteGetUrlOpts,
   RemoteInfo,
   RemoteOperations,
   RemotePruneOpts,
@@ -362,7 +365,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       add: this.remoteAdd.bind(this),
       remove: this.remoteRemove.bind(this),
       rename: this.remoteRename.bind(this),
-      getUrl: this.remoteGetUrl.bind(this),
+      getUrl: this.remoteGetUrl.bind(this) as RemoteOperations['getUrl'],
       setUrl: this.remoteSetUrl.bind(this),
       setHead: this.remoteSetHead.bind(this),
       show: this.remoteShow.bind(this),
@@ -2189,6 +2192,21 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     targetOrPaths: string | string[],
     opts?: (CheckoutBranchOpts | CheckoutPathOpts) & ExecOpts,
   ): Promise<void> {
+    if (!Array.isArray(targetOrPaths)) {
+      // An empty startPoint is refused below by checkedRevision, before Git runs.
+      const branchOpts = opts as CheckoutBranchOpts | undefined;
+      validateInput(
+        'checkoutTarget',
+        {
+          target: targetOrPaths,
+          track: branchOpts?.track,
+          createBranch: branchOpts?.createBranch,
+          forceCreateBranch: branchOpts?.forceCreateBranch,
+          orphan: branchOpts?.orphan,
+        },
+        'checkout',
+      );
+    }
     validateOptions(Array.isArray(targetOrPaths) ? 'checkoutPath' : 'checkoutBranch', opts);
     const args = ['checkout'];
 
@@ -2197,6 +2215,14 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     if (isPathMode) {
       validatePathInput('checkout', targetOrPaths as string[], opts as CheckoutPathOpts);
+      validateInput(
+        'checkoutPaths',
+        {
+          paths: targetOrPaths,
+          pathspecFromFile: (opts as CheckoutPathOpts | undefined)?.pathspecFromFile,
+        },
+        'checkout',
+      );
       // Pathspec mode: git checkout [<tree-ish>] -- <pathspec>...
       const pathOpts = opts as (CheckoutPathOpts & ExecOpts) | undefined;
 
@@ -2240,12 +2266,6 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         args.push('--force');
       }
 
-      if (branchOpts?.forceCreateBranch) {
-        args.push('-B');
-      } else if (branchOpts?.createBranch) {
-        args.push('-b');
-      }
-
       if (branchOpts?.track) {
         args.push('--track');
       }
@@ -2278,10 +2298,6 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         args.push('--detach');
       }
 
-      if (branchOpts?.orphan) {
-        args.push('--orphan');
-      }
-
       if (branchOpts?.overwriteIgnore === false) {
         args.push('--no-overwrite-ignore');
       }
@@ -2290,7 +2306,20 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         args.push('--ignore-other-worktrees');
       }
 
-      args.push(checkedOperand('checkout', 'target', targetOrPaths));
+      // -b, -B and --orphan take the branch as their value, so it must follow them directly.
+      const target = checkedOperand('checkout', 'target', targetOrPaths);
+      if (branchOpts?.createBranch || branchOpts?.forceCreateBranch || branchOpts?.orphan) {
+        checkedNewBranchName('checkout', 'target', target);
+      }
+      if (branchOpts?.forceCreateBranch) {
+        args.push('-B', target);
+      } else if (branchOpts?.createBranch) {
+        args.push('-b', target);
+      } else if (branchOpts?.orphan) {
+        args.push('--orphan', target);
+      } else {
+        args.push(target);
+      }
 
       if (branchOpts?.startPoint !== undefined) {
         args.push(checkedRevision('checkout', 'startPoint', branchOpts.startPoint));
@@ -3373,7 +3402,9 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     // Existing options
     if (opts?.sort !== undefined) {
-      args.push(`--sort=${checkedOptionValue('tag.list', 'sort', opts.sort)}`);
+      args.push(
+        `--sort=${checkedRefSortKey('tag.list', checkedOptionValue('tag.list', 'sort', opts.sort))}`,
+      );
     }
 
     // New options
@@ -3467,7 +3498,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--create-reflog');
     }
 
-    args.push(checkedOperand('tag.create', 'name', name));
+    args.push(checkedNewTagName('tag.create', 'name', checkedOperand('tag.create', 'name', name)));
 
     if (opts?.commit !== undefined) {
       args.push(checkedRevision('tag.create', 'commit', opts.commit));
@@ -3481,7 +3512,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   private async tagDelete(name: string, opts?: ExecOpts): Promise<void> {
     await this.runner.runOrThrow(
       this.context,
-      ['tag', '-d', checkedOperand('tag.delete', 'name', name)],
+      [
+        'tag',
+        '-d',
+        checkedTagName('tag.delete', 'name', checkedOperand('tag.delete', 'name', name)),
+      ],
       {
         signal: opts?.signal,
       },
@@ -4424,6 +4459,13 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   /**
    * Read or modify symbolic refs
    */
+  public symbolicRef(
+    name: string,
+    newRef?: undefined,
+    opts?: ExecOpts,
+  ): Promise<string | undefined>;
+  public symbolicRef(name: string, newRef: string, opts?: ExecOpts): Promise<undefined>;
+  public symbolicRef(name: string, newRef?: string, opts?: ExecOpts): Promise<string | undefined>;
   public async symbolicRef(
     name: string,
     newRef?: string,
@@ -4445,14 +4487,16 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       return undefined;
     }
 
-    // Read the symbolic ref
-    const result = await this.runner.runOrThrow(
-      this.context,
-      ['symbolic-ref', checkedOperand('symbolicRef', 'name', name)],
-      {
-        signal: opts?.signal,
-      },
-    );
+    // Read the symbolic ref. With --quiet, Git exits with 1 (and prints nothing) when `name` is
+    // not a symbolic ref or does not exist; other failures exit with 128.
+    const args = ['symbolic-ref', '--quiet', checkedOperand('symbolicRef', 'name', name)];
+    const result = await this.runner.run(this.context, args, {
+      signal: opts?.signal,
+    });
+    if (result.exitCode === 1 && !result.aborted && !result.signal) {
+      return undefined;
+    }
+    this.runner.checkResult(this.context, args, result);
 
     return result.stdout.trim();
   }
@@ -4861,7 +4905,10 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     );
   }
 
-  private async remoteGetUrl(name: string, opts?: RemoteUrlOpts & ExecOpts): Promise<string> {
+  private async remoteGetUrl(
+    name: string,
+    opts?: RemoteGetUrlOpts & ExecOpts,
+  ): Promise<string | undefined> {
     const args = ['remote', 'get-url'];
 
     if (opts?.push) {
@@ -4870,9 +4917,28 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     args.push(checkedOperand('remote.getUrl', 'name', name));
 
-    const result = await this.runner.runOrThrow(this.context, args, {
+    const result = await this.runner.run(this.context, args, {
       signal: opts?.signal,
     });
+    if (opts?.allowMissing === true && !result.aborted && !result.signal) {
+      // Git 2.30+ exits with 2 only for a remote that is not configured in the repository.
+      if (result.exitCode === 2) {
+        return undefined;
+      }
+      // Older Git dies with 128 for it too. Tell that apart from other failures by whether
+      // `git remote` knows the name, without depending on the (translated) message.
+      if (result.exitCode === 128) {
+        const remotes = await this.runner.run(this.context, ['remote'], { signal: opts.signal });
+        if (
+          remotes.exitCode === 0 &&
+          !remotes.aborted &&
+          !remotes.stdout.split(/\r?\n/).includes(name)
+        ) {
+          return undefined;
+        }
+      }
+    }
+    this.runner.checkResult(this.context, args, result);
 
     return result.stdout.trim();
   }

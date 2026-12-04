@@ -563,6 +563,145 @@ describe('option constraints against independent Git executions', () => {
     }
   }, 30000);
 
+  it('checks checkout branch modes, tracking, start points and names against Git', async () => {
+    raw(['-C', repo.workdir, 'branch', 'other']);
+    // The start point differs from main, so a dropped start point would create a different branch.
+    // A local branch, so --track accepts it as a start point.
+    raw(['-C', repo.workdir, 'branch', 'base']);
+    raw(['-C', repo.workdir, 'commit', '-q', '--allow-empty', '-m', 'second']);
+    const startCommit = raw(['-C', repo.workdir, 'rev-parse', 'base']).stdout.trim();
+    const branchCommit = (name: string) =>
+      raw(['-C', repo.workdir, 'rev-parse', '--verify', '-q', `refs/heads/${name}`]).stdout.trim();
+    raw(['-C', repo.workdir, 'config', 'remote.origin.url', repo.workdir]);
+    raw([
+      '-C',
+      repo.workdir,
+      'config',
+      'remote.origin.fetch',
+      '+refs/heads/*:refs/remotes/origin/*',
+    ]);
+    raw(['-C', repo.workdir, 'update-ref', 'refs/remotes/origin/feat', 'HEAD']);
+    // Only an accepted checkout changes HEAD or creates a branch.
+    const reset = () => {
+      raw(['-C', repo.workdir, 'checkout', '-qf', 'main']);
+      raw(['-C', repo.workdir, 'branch', '-qD', 'neu', 'feat', 'a..b']);
+    };
+    for (const options of assignments({
+      createBranch: [undefined, true],
+      forceCreateBranch: [undefined, true],
+      orphan: [undefined, true],
+      detach: [undefined, true],
+      track: [undefined, true],
+      createReflog: [undefined, true],
+      conflict: [undefined, 'diff3'],
+      force: [undefined, true],
+      startPoint: [undefined, 'base'],
+    })) {
+      const creates = options.createBranch || options.forceCreateBranch || options.orphan;
+      // A new branch (not an orphan) must start at the requested start point.
+      const startsAt = (target: string) =>
+        (options.createBranch || options.forceCreateBranch) && !options.orphan && options.startPoint
+          ? branchCommit(target)
+          : startCommit;
+      const targets = creates ? ['neu', 'a..b', ''] : ['other', 'origin/feat', 'main', ''];
+      for (const target of targets) {
+        // Independent of WorktreeRepo.checkout: options first, then the target as the value of
+        // -b/-B/--orphan or as the first operand, then the start point.
+        const args = ['-C', repo.workdir, 'checkout'];
+        if (options.detach) {
+          args.push('--detach');
+        }
+        if (options.track) {
+          args.push('--track');
+        }
+        if (options.createReflog) {
+          args.push('-l');
+        }
+        if (options.conflict) {
+          args.push(`--conflict=${options.conflict}`);
+        }
+        if (options.force) {
+          args.push('--force');
+        }
+        // Every requested creation mode names the target, so Git sees each conflicting mode.
+        for (const [set, flag] of [
+          [options.createBranch, '-b'],
+          [options.forceCreateBranch, '-B'],
+          [options.orphan, '--orphan'],
+        ] as const) {
+          if (set) {
+            args.push(flag, target);
+          }
+        }
+        if (!creates) {
+          args.push(target);
+        }
+        if (options.startPoint) {
+          args.push(options.startPoint);
+        }
+        reset();
+        const result = raw(args);
+        const rejected = [
+          ...violations(COMMAND_CONSTRAINTS.checkoutBranch, options),
+          ...violations(INPUT_CONSTRAINTS.checkoutTarget, { ...options, target }),
+        ].map((rule) => rule.id);
+        const label = `${JSON.stringify(args.slice(3))}: ${result.stderr} ${rejected.join(',')}`;
+        if (rejected.length === 0 && creates && target !== '' && result.status !== 0) {
+          // An invalid new branch name is refused at runtime by checkedNewBranchName.
+          expect(result.stderr, label).toMatch(/is not a valid branch name/);
+          await expect(repo.checkout(target, options as never), label).rejects.toBeInstanceOf(
+            GitArgumentError,
+          );
+          continue;
+        }
+        if (rejected.length > 0) {
+          expect(result.status, label).not.toBe(0);
+          await expect(repo.checkout(target, options as never), label).rejects.toBeInstanceOf(
+            GitArgumentError,
+          );
+        } else {
+          expect(result.status, label).toBe(0);
+          expect(startsAt(target), label).toBe(startCommit);
+          reset();
+          await expect(repo.checkout(target, options as never), label).resolves.toBeUndefined();
+          expect(startsAt(target), label).toBe(startCommit);
+        }
+      }
+    }
+    reset();
+    // Thousands of native runs: process creation is much slower on Windows runners.
+  }, 300000);
+
+  it('refuses a path checkout without paths, which Git would run as a branch switch', async () => {
+    raw(['-C', repo.workdir, 'branch', 'side']);
+    // Independent of WorktreeRepo.checkout: without paths Git switches branches, so it refuses
+    // --ours and --no-overlay as branch-switch options and moves HEAD to a source.
+    const ours = raw(['-C', repo.workdir, 'checkout', '--ours', '--']);
+    expect(ours.status).not.toBe(0);
+    expect(ours.stderr).toMatch(
+      // Git 2.25 words the same refusal as "cannot be used with switching branches".
+      /'--ours\/--theirs' (needs the paths to check out|cannot be used with switching branches)/,
+    );
+    expect(raw(['-C', repo.workdir, 'checkout', '--no-overlay', '--']).stderr).toMatch(
+      /cannot be used with switching branches/,
+    );
+    expect(raw(['-C', repo.workdir, 'checkout', '-q', 'side', '--']).status).toBe(0);
+    expect(raw(['-C', repo.workdir, 'symbolic-ref', '--short', 'HEAD']).stdout.trim()).toBe('side');
+    expect(raw(['-C', repo.workdir, 'checkout', '-q', 'main']).status).toBe(0);
+    for (const opts of [
+      { ours: true },
+      { overlay: false },
+      { source: 'side' },
+      { force: true },
+      { source: 'side', pathspecFromFile: '' },
+    ]) {
+      await expect(repo.checkout([], opts as never), JSON.stringify(opts)).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+    }
+    expect(raw(['-C', repo.workdir, 'symbolic-ref', '--short', 'HEAD']).stdout.trim()).toBe('main');
+  });
+
   it('checks new switch branch names, including the --track derived name, against Git', async () => {
     raw(['-C', repo.workdir, 'config', 'remote.origin.url', repo.workdir]);
     raw([
@@ -829,6 +968,60 @@ describe('option constraints against independent Git executions', () => {
     );
     await repo.tag.create('empty-message', { message: '' });
     expect((await repo.raw(['cat-file', '-t', 'empty-message'])).stdout.trim()).toBe('tag');
+  });
+
+  it('checks tag names, deleted names and cleanup modes against Git', async () => {
+    const tags = () =>
+      raw(['-C', repo.workdir, 'for-each-ref', '--format=%(refname:short)', 'refs/tags']).stdout;
+    for (const name of ['ok/name', 'v1.0', '@', '', 'HEAD', '-x', 'a..b', 'a.lock', 'a b', '.a']) {
+      // Independent of WorktreeRepo.tag: create the tag with plain Git, then delete it.
+      const created = raw(['-C', repo.workdir, 'tag', '--', name]);
+      const label = `${JSON.stringify(name)}: ${created.stderr}`;
+      if (created.status === 0 && ['HEAD', '-x'].includes(name)) {
+        // Older Git (the legacy 2.25 job) still creates these; the Git 2.55.0 baseline refuses
+        // them in every repository, and so does type-git.
+        raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
+        await expect(repo.tag.create(name), label).rejects.toBeInstanceOf(GitArgumentError);
+      } else if (created.status === 0) {
+        raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
+        await expect(repo.tag.create(name), label).resolves.toBeUndefined();
+        await expect(repo.tag.delete(name), label).resolves.toBeUndefined();
+      } else {
+        expect(created.stderr, label).toMatch(/is not a valid tag name/);
+        await expect(repo.tag.create(name), label).rejects.toBeInstanceOf(GitArgumentError);
+      }
+    }
+    // A name whose refs/tags/<name> is malformed can never exist, so deleting it always fails.
+    for (const name of ['', 'a..b', 'a.lock', 'a b', '.a']) {
+      const deleted = raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
+      expect(deleted.stderr, name).toMatch(/not found/);
+      await expect(repo.tag.delete(name), name).rejects.toBeInstanceOf(GitArgumentError);
+    }
+    for (const cleanup of ['strip', 'verbatim', 'whitespace', 'bogus', 'Strip', 'scissors']) {
+      const result = raw(['-C', repo.workdir, 'tag', '-a', '-m', 'm', `--cleanup=${cleanup}`, 'c']);
+      raw(['-C', repo.workdir, 'tag', '-d', 'c']);
+      const options = { message: 'm', cleanup } as never;
+      if (result.status === 0) {
+        await expect(repo.tag.create('c', options), cleanup).resolves.toBeUndefined();
+        raw(['-C', repo.workdir, 'tag', '-d', 'c']);
+      } else {
+        expect(result.stderr, cleanup).toMatch(/Invalid cleanup mode/);
+        await expect(repo.tag.create('c', options), cleanup).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
+      }
+    }
+    // An empty cleanup is not emitted, so the tag is created with Git's default cleanup.
+    await expect(
+      repo.tag.create('c', { message: 'm', cleanup: '' } as never),
+    ).resolves.toBeUndefined();
+    raw(['-C', repo.workdir, 'tag', '-d', 'c']);
+    expect(raw(['-C', repo.workdir, 'tag', '-l', '--sort=bogus']).stderr).toMatch(
+      /unknown field name: bogus/,
+    );
+    await expect(repo.tag.list({ sort: 'bogus' })).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(repo.tag.list({ sort: '-version:refname' })).resolves.toEqual([]);
+    expect(tags()).toBe('');
   });
 
   it('exhaustively checks clone layout combinations against Git, including successful cases', async () => {
