@@ -4783,6 +4783,94 @@
         }
       }
     },
+    "builtin/revert.c": {
+      "sha256": "85cb66e32c147b0f3526dbf0350484058f91688c765461c9b1eb5c78e47dfde9",
+      "functions": {
+        "action_name": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_cherry_pick": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "cherry-pick failed",
+              "line": 316
+            }
+          ],
+          "references": [
+            "run_sequencer"
+          ]
+        },
+        "cmd_revert": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "revert failed",
+              "line": 296
+            }
+          ],
+          "references": [
+            "run_sequencer"
+          ]
+        },
+        "option_parse_m": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "option `%s' expects a number greater than zero",
+              "line": 86
+            }
+          ],
+          "references": []
+        },
+        "parse_opt_empty": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid value for '%s': '%s' [--empty, *]",
+              "line": 68
+            }
+          ],
+          "references": []
+        },
+        "revert_or_cherry_pick_usage": {
+          "sites": [],
+          "references": []
+        },
+        "run_sequencer": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 244
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 253
+            }
+          ],
+          "references": [
+            "action_name",
+            "option_parse_m",
+            "parse_opt_empty",
+            "revert_or_cherry_pick_usage",
+            "verify_opt_compatible"
+          ]
+        },
+        "verify_opt_compatible": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s: %s cannot be used with %s",
+              "line": 106
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "builtin/stash.c": {
       "sha256": "456652e87f456ed85ea86a84d756d6b27c58d15f32916aca45d398e2f0123f84",
       "functions": {

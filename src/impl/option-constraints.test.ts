@@ -970,6 +970,48 @@ describe('option constraints against independent Git executions', () => {
     expect((await repo.raw(['cat-file', '-t', 'empty-message'])).stdout.trim()).toBe('tag');
   });
 
+  it('checks cherry-pick and revert commits and control options against Git', async () => {
+    const head = () => raw(['-C', repo.workdir, 'rev-parse', 'HEAD']).stdout.trim();
+    const before = head();
+    for (const command of ['cherry-pick', 'revert'] as const) {
+      const call =
+        command === 'cherry-pick'
+          ? (commits: string | string[], opts?: object) => repo.cherryPick(commits, opts as never)
+          : (commits: string | string[], opts?: object) => repo.revert(commits, opts as never);
+      // Independent of WorktreeRepo: no commit prints usage, and an empty word is a bad revision.
+      expect(raw(['-C', repo.workdir, command]).status).toBe(129);
+      const empty = raw(['-C', repo.workdir, command, '']);
+      expect(empty.status).not.toBe(0);
+      expect(empty.stderr).toMatch(/bad revision ''/);
+      await expect(call([]), command).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(call(''), command).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(call(['HEAD', '']), command).rejects.toBeInstanceOf(GitArgumentError);
+      // --strategy is applied after the control-option check, so Git accepts it with --quit;
+      // --abort then fails only because nothing is in progress.
+      expect(raw(['-C', repo.workdir, command, '--quit', '--strategy=ort']).status).toBe(0);
+      const abort = raw(['-C', repo.workdir, command, '--abort', '--strategy=ort']);
+      expect(abort.stderr).toMatch(/in progress/);
+      const refused = await call([], { abort: true, strategy: 'ort' }).catch((error) => error);
+      // Git, not the argument checks, refuses it.
+      expect(refused, command).toBeInstanceOf(Error);
+      expect(refused, command).not.toBeInstanceOf(GitArgumentError);
+      // Git also ignores an empty --strategy under a control option.
+      expect(raw(['-C', repo.workdir, command, '--quit', '--strategy', '']).status).toBe(0);
+      const emptyStrategy = await call([], { abort: true, strategy: '' }).catch((error) => error);
+      expect(emptyStrategy, command).not.toBeInstanceOf(GitArgumentError);
+    }
+    // A replay without a control option passes the checks and runs.
+    await repo.revert('HEAD', { noCommit: true });
+    expect(raw(['-C', repo.workdir, 'diff', '--cached', '--quiet']).status).toBe(1);
+    raw(['-C', repo.workdir, 'reset', '--hard', '-q']);
+    // Undo HEAD with plain Git, then pick the original change back onto it.
+    expect(raw(['-C', repo.workdir, 'revert', '--no-edit', 'HEAD']).status).toBe(0);
+    await repo.cherryPick(before, { noCommit: true });
+    expect(raw(['-C', repo.workdir, 'diff', '--cached', '--quiet']).status).toBe(1);
+    raw(['-C', repo.workdir, 'reset', '--hard', '-q', before]);
+    expect(head()).toBe(before);
+  });
+
   it('checks tag names, deleted names and cleanup modes against Git', async () => {
     const tags = () =>
       raw(['-C', repo.workdir, 'for-each-ref', '--format=%(refname:short)', 'refs/tags']).stdout;

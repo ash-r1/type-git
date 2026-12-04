@@ -47,12 +47,12 @@ export const revertConstraints = [
       active('noCommit'),
       active('signoff'),
       active('mainline'),
-      { key: 'strategy', test: 'nonempty' },
       { key: 'strategyOption', test: 'nonempty' },
       present('rerereAutoupdate'),
     ],
     origin: 'git',
-    reason: 'The sequencer rejects this option with a control operation.',
+    reason:
+      'The sequencer rejects this option with a control operation; --strategy is applied after the check, so Git accepts it.',
     source: git('builtin/revert.c'),
   },
   {
@@ -63,12 +63,12 @@ export const revertConstraints = [
       active('noCommit'),
       active('signoff'),
       active('mainline'),
-      { key: 'strategy', test: 'nonempty' },
       { key: 'strategyOption', test: 'nonempty' },
       present('rerereAutoupdate'),
     ],
     origin: 'git',
-    reason: 'The sequencer rejects this option with a control operation.',
+    reason:
+      'The sequencer rejects this option with a control operation; --strategy is applied after the check, so Git accepts it.',
     source: git('builtin/revert.c'),
   },
   {
@@ -79,12 +79,12 @@ export const revertConstraints = [
       active('noCommit'),
       active('signoff'),
       active('mainline'),
-      { key: 'strategy', test: 'nonempty' },
       { key: 'strategyOption', test: 'nonempty' },
       present('rerereAutoupdate'),
     ],
     origin: 'git',
-    reason: 'The sequencer rejects this option with a control operation.',
+    reason:
+      'The sequencer rejects this option with a control operation; --strategy is applied after the check, so Git accepts it.',
     source: git('builtin/revert.c'),
   },
 ] as const satisfies readonly Constraint[];

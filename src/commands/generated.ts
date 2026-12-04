@@ -1080,7 +1080,43 @@ const sharedPredicates99 = [
     test: 'nonempty',
   },
   {
-    key: 'revision-argument',
+    key: 'all',
+    test: 'active',
+  },
+  {
+    key: 'branches',
+    test: 'present',
+  },
+  {
+    key: 'tags',
+    test: 'present',
+  },
+  {
+    key: 'remotes',
+    test: 'present',
+  },
+  {
+    key: 'glob',
+    test: 'present',
+  },
+  {
+    key: 'reflog',
+    test: 'active',
+  },
+  {
+    key: 'alternate-refs',
+    test: 'active',
+  },
+  {
+    key: 'indexed-objects',
+    test: 'active',
+  },
+  {
+    key: 'stdin',
+    test: 'active',
+  },
+  {
+    key: 'bisect',
     test: 'active',
   },
 ] as const;
@@ -1125,6 +1161,10 @@ const sharedPredicates100 = [
     key: 'empty',
     test: 'present',
   },
+  {
+    key: 'max-count',
+    test: 'present',
+  },
 ] as const;
 const sharedPredicates101 = [
   {
@@ -1150,6 +1190,10 @@ const sharedPredicates101 = [
   {
     key: 'revision-argument',
     test: 'active',
+  },
+  {
+    key: 'max-count',
+    test: 'present',
   },
 ] as const;
 const sharedPredicates102 = [
@@ -44232,6 +44276,7 @@ const commandSpec85 = {
   argv: ['cherry-pick'],
   initial: {
     S: false,
+    'empty-operand': '',
   },
   options: {
     '--patch': sharedOption635 as typeof sharedOption635,
@@ -44698,13 +44743,23 @@ const commandSpec85 = {
       kind: 'requiresAny',
       origin: 'git',
       source: 'Git 2.55.0 builtin/revert.c:run_sequencer',
-      reason: 'Normal replay requires a remaining revision argument or revision parser option.',
+      reason:
+        'Normal replay needs a commit from argv: a revision operand or a revision option that adds refs (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --stdin, --bisect); walk options such as --no-walk, --reverse or -1 alone leave an empty commit set.',
       guard: sharedPredicates98 as typeof sharedPredicates98,
       when: {
         key: 'argumentTokens',
         test: 'present',
       },
       choices: sharedPredicates99 as typeof sharedPredicates99,
+    },
+    {
+      id: 'cherry-pick.empty-revision',
+      kind: 'forbid',
+      origin: 'git',
+      source: 'Git 2.55.0 builtin/revert.c:run_sequencer',
+      reason:
+        'Every remaining word is read as a revision (setup_revisions with assume_dashdash), and an empty word is a bad revision.',
+      when: sharedPredicates43 as typeof sharedPredicates43,
     },
     {
       id: 'cherry-pick.quit-options',
@@ -45282,6 +45337,7 @@ const commandSpec86 = {
   argv: ['revert'],
   initial: {
     S: false,
+    'empty-operand': '',
   },
   options: {
     '--patch': sharedOption635 as typeof sharedOption635,
@@ -45740,13 +45796,23 @@ const commandSpec86 = {
       kind: 'requiresAny',
       origin: 'git',
       source: 'Git 2.55.0 builtin/revert.c:run_sequencer',
-      reason: 'Normal replay requires a remaining revision argument or revision parser option.',
+      reason:
+        'Normal replay needs a commit from argv: a revision operand or a revision option that adds refs (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --stdin, --bisect); walk options such as --no-walk, --reverse or -1 alone leave an empty commit set.',
       guard: sharedPredicates98 as typeof sharedPredicates98,
       when: {
         key: 'argumentTokens',
         test: 'present',
       },
       choices: sharedPredicates99 as typeof sharedPredicates99,
+    },
+    {
+      id: 'revert.empty-revision',
+      kind: 'forbid',
+      origin: 'git',
+      source: 'Git 2.55.0 builtin/revert.c:run_sequencer',
+      reason:
+        'Every remaining word is read as a revision (setup_revisions with assume_dashdash), and an empty word is a bad revision.',
+      when: sharedPredicates43 as typeof sharedPredicates43,
     },
     {
       id: 'revert.quit-options',

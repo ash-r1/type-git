@@ -48897,11 +48897,15 @@
           }
         }
       ],
-      "rules": 25,
+      "rules": 26,
       "domains": {
         "S": [
           "undefined",
           "false"
+        ],
+        "empty-operand": [
+          "undefined",
+          "\"\""
         ],
         "no-output": [
           "undefined",
@@ -50105,7 +50109,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -50126,29 +50132,32 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ]
       },
-      "total": "7925358893324791042331099790605739124487265651061111811702880183779328000000000000000000000000000000000000000",
-      "accepted": "1189578257037505830007003801651817197157637063514869497899012445582068285440000000000000000000000000000000",
-      "nodes": 107342,
+      "total": "31067406861833180885937911179174497367990081352159558301875290320414965760000000000000000000000000000000000000",
+      "accepted": "4436124892907928644429645062803974783055314326221505270013543181109394669568000000000000000000000000000000",
+      "nodes": 262412,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"skip\":true}",
-        "diff.pickaxe-kinds": "{\"G\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"skip\":true}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pickaxe-regex\":true,\"skip\":true}",
-        "diff.object-pickaxe-all": "{\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true,\"skip\":true}",
-        "revision.graph-walk-order": "{\"argumentTokens\":[],\"operands\":[],\"reverse\":true,\"skip\":true,\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"argumentTokens\":[],\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"skip\":true}",
+        "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"tags\":\"\"}",
+        "diff.pickaxe-kinds": "{\"G\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"tags\":\"\"}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pickaxe-regex\":true,\"tags\":\"\"}",
+        "diff.object-pickaxe-all": "{\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true,\"tags\":\"\"}",
+        "revision.graph-walk-order": "{\"argumentTokens\":[],\"operands\":[],\"reverse\":true,\"tags\":\"\",\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"argumentTokens\":[],\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"tags\":\"\"}",
         "revision.no-walk-graph": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"skip\":true}",
-        "revision.graph-lanes": "{\"argumentTokens\":[],\"graph-lane-limit\":1,\"operands\":[],\"skip\":true}",
-        "revision.grep-reflog": "{\"argumentTokens\":[],\"grep-reflog\":[\"\"],\"operands\":[],\"skip\":true}",
-        "revision.linear-graph": "{\"argumentTokens\":[],\"graph\":true,\"operands\":[],\"show-linear-break\":\"\",\"skip\":true}",
-        "revision.children-parents": "{\"argumentTokens\":[],\"children\":true,\"operands\":[],\"rewrite-parents\":true,\"skip\":true}",
-        "revision.limited-reflog": "{\"argumentTokens\":[],\"limited\":true,\"operands\":[],\"skip\":true,\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"argumentTokens\":[],\"combined-all-paths\":true,\"operands\":[],\"skip\":true}",
-        "revision.object-filter": "{\"argumentTokens\":[],\"filter\":\"\",\"operands\":[],\"skip\":true}",
-        "cherry-pick.cleanup": "{\"argumentTokens\":[],\"cleanup\":\"\",\"operands\":[],\"skip\":true}",
+        "revision.graph-lanes": "{\"argumentTokens\":[],\"graph-lane-limit\":1,\"operands\":[],\"tags\":\"\"}",
+        "revision.grep-reflog": "{\"argumentTokens\":[],\"grep-reflog\":[\"\"],\"operands\":[],\"tags\":\"\"}",
+        "revision.linear-graph": "{\"argumentTokens\":[],\"graph\":true,\"operands\":[],\"show-linear-break\":\"\",\"tags\":\"\"}",
+        "revision.children-parents": "{\"argumentTokens\":[],\"children\":true,\"operands\":[],\"rewrite-parents\":true,\"tags\":\"\"}",
+        "revision.limited-reflog": "{\"argumentTokens\":[],\"limited\":true,\"operands\":[],\"tags\":\"\",\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"argumentTokens\":[],\"combined-all-paths\":true,\"operands\":[],\"tags\":\"\"}",
+        "revision.object-filter": "{\"argumentTokens\":[],\"filter\":\"\",\"operands\":[],\"tags\":\"\"}",
+        "cherry-pick.cleanup": "{\"argumentTokens\":[],\"cleanup\":\"\",\"operands\":[],\"tags\":\"\"}",
         "cherry-pick.revision-input": "{\"argumentTokens\":[],\"operands\":[]}",
+        "cherry-pick.empty-revision": "{\"argumentTokens\":[],\"empty-operand\":\"\",\"operands\":[\"\"]}",
         "cherry-pick.quit-options": "{\"argumentTokens\":[],\"operands\":[],\"quit\":true,\"x\":true}",
         "cherry-pick.quit-operands": "{\"argumentTokens\":[],\"operands\":[\"value\"],\"quit\":true}",
         "cherry-pick.continue-options": "{\"argumentTokens\":[],\"continue\":true,\"operands\":[],\"x\":true}",
@@ -50157,7 +50166,7 @@
         "cherry-pick.abort-operands": "{\"abort\":true,\"argumentTokens\":[],\"operands\":[\"value\"]}",
         "cherry-pick.skip-options": "{\"argumentTokens\":[],\"operands\":[],\"skip\":true,\"x\":true}",
         "cherry-pick.skip-operands": "{\"argumentTokens\":[],\"operands\":[\"value\"],\"skip\":true}",
-        "cherry-pick.ff": "{\"argumentTokens\":[],\"ff\":true,\"operands\":[],\"revision-argument\":true,\"x\":true}"
+        "cherry-pick.ff": "{\"argumentTokens\":[],\"ff\":true,\"operands\":[],\"tags\":\"\",\"x\":true}"
       }
     },
     {
@@ -54002,11 +54011,15 @@
           }
         }
       ],
-      "rules": 24,
+      "rules": 25,
       "domains": {
         "S": [
           "undefined",
           "false"
+        ],
+        "empty-operand": [
+          "undefined",
+          "\"\""
         ],
         "no-output": [
           "undefined",
@@ -55185,7 +55198,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -55206,29 +55221,32 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ]
       },
-      "total": "36691476357985143714495832363915458909663266903060702831957778628608000000000000000000000000000000000000000",
-      "accepted": "7807871744479802827692653566326499991973223710888944674241498566612746240000000000000000000000000000000",
-      "nodes": 68091,
+      "total": "143830587323301763360823662866548598925880006259997955101274492224143360000000000000000000000000000000000000",
+      "accepted": "28736270719703960654243202122833214952745373126310742815613012807048495104000000000000000000000000000000",
+      "nodes": 153376,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"skip\":true}",
-        "diff.pickaxe-kinds": "{\"G\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"skip\":true}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pickaxe-regex\":true,\"skip\":true}",
-        "diff.object-pickaxe-all": "{\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true,\"skip\":true}",
-        "revision.graph-walk-order": "{\"argumentTokens\":[],\"operands\":[],\"reverse\":true,\"skip\":true,\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"argumentTokens\":[],\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"skip\":true}",
+        "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"tags\":\"\"}",
+        "diff.pickaxe-kinds": "{\"G\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"tags\":\"\"}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pickaxe-regex\":true,\"tags\":\"\"}",
+        "diff.object-pickaxe-all": "{\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true,\"tags\":\"\"}",
+        "revision.graph-walk-order": "{\"argumentTokens\":[],\"operands\":[],\"reverse\":true,\"tags\":\"\",\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"argumentTokens\":[],\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"tags\":\"\"}",
         "revision.no-walk-graph": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"skip\":true}",
-        "revision.graph-lanes": "{\"argumentTokens\":[],\"graph-lane-limit\":1,\"operands\":[],\"skip\":true}",
-        "revision.grep-reflog": "{\"argumentTokens\":[],\"grep-reflog\":[\"\"],\"operands\":[],\"skip\":true}",
-        "revision.linear-graph": "{\"argumentTokens\":[],\"graph\":true,\"operands\":[],\"show-linear-break\":\"\",\"skip\":true}",
-        "revision.children-parents": "{\"argumentTokens\":[],\"children\":true,\"operands\":[],\"rewrite-parents\":true,\"skip\":true}",
-        "revision.limited-reflog": "{\"argumentTokens\":[],\"limited\":true,\"operands\":[],\"skip\":true,\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"argumentTokens\":[],\"combined-all-paths\":true,\"operands\":[],\"skip\":true}",
-        "revision.object-filter": "{\"argumentTokens\":[],\"filter\":\"\",\"operands\":[],\"skip\":true}",
-        "revert.cleanup": "{\"argumentTokens\":[],\"cleanup\":\"\",\"operands\":[],\"skip\":true}",
+        "revision.graph-lanes": "{\"argumentTokens\":[],\"graph-lane-limit\":1,\"operands\":[],\"tags\":\"\"}",
+        "revision.grep-reflog": "{\"argumentTokens\":[],\"grep-reflog\":[\"\"],\"operands\":[],\"tags\":\"\"}",
+        "revision.linear-graph": "{\"argumentTokens\":[],\"graph\":true,\"operands\":[],\"show-linear-break\":\"\",\"tags\":\"\"}",
+        "revision.children-parents": "{\"argumentTokens\":[],\"children\":true,\"operands\":[],\"rewrite-parents\":true,\"tags\":\"\"}",
+        "revision.limited-reflog": "{\"argumentTokens\":[],\"limited\":true,\"operands\":[],\"tags\":\"\",\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"argumentTokens\":[],\"combined-all-paths\":true,\"operands\":[],\"tags\":\"\"}",
+        "revision.object-filter": "{\"argumentTokens\":[],\"filter\":\"\",\"operands\":[],\"tags\":\"\"}",
+        "revert.cleanup": "{\"argumentTokens\":[],\"cleanup\":\"\",\"operands\":[],\"tags\":\"\"}",
         "revert.revision-input": "{\"argumentTokens\":[],\"operands\":[]}",
+        "revert.empty-revision": "{\"argumentTokens\":[],\"empty-operand\":\"\",\"operands\":[\"\"]}",
         "revert.quit-options": "{\"argumentTokens\":[],\"operands\":[],\"quit\":true,\"strategy-option\":[\"\"]}",
         "revert.quit-operands": "{\"argumentTokens\":[],\"operands\":[\"value\"],\"quit\":true}",
         "revert.continue-options": "{\"argumentTokens\":[],\"continue\":true,\"operands\":[],\"strategy-option\":[\"\"]}",

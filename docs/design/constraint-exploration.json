@@ -49,6 +49,13 @@
     "nodes": 38
   },
   {
+    "command": "sequencerCommits",
+    "scope": "operands",
+    "total": "12",
+    "accepted": "4",
+    "nodes": 8
+  },
+  {
     "command": "clone",
     "type": "CloneOpts",
     "domains": {
@@ -2446,8 +2453,8 @@
       ]
     },
     "total": "12627038160",
-    "accepted": "416171520",
-    "nodes": 392,
+    "accepted": "416638080",
+    "nodes": 382,
     "isolatedRuleWitnesses": {
       "cherryPick.abort-continue-skip": "{\"continue\":true,\"skip\":true}",
       "cherryPick.unsupported": "{\"noVerify\":false}",
@@ -2886,8 +2893,8 @@
       ]
     },
     "total": "116917020",
-    "accepted": "5326560",
-    "nodes": 163,
+    "accepted": "5365440",
+    "nodes": 153,
     "isolatedRuleWitnesses": {
       "revert.abort-continue-skip": "{\"continue\":true,\"skip\":true}",
       "revert.unsupported": "{\"noVerify\":false}",
