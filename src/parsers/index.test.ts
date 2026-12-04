@@ -212,4 +212,14 @@ describe('parseLfsStderrProgress', () => {
   ])('reads decimal units in %j', (line, bytesSoFar, bitrate) => {
     expect(parseLfsStderrProgress(line)).toMatchObject({ bytesSoFar, bitrate });
   });
+
+  it('reports bytesTotal only once every file has finished, since the percentage counts files', () => {
+    // 1 MB of a 1 MB + 999 MB transfer: 50% of files, not of bytes.
+    expect(
+      parseLfsStderrProgress('Uploading LFS objects:  50% (1/2), 1 MB | 1 MB/s'),
+    ).toMatchObject({ percent: 50, bytesSoFar: 1_000_000, bytesTotal: 0 });
+    expect(
+      parseLfsStderrProgress('Uploading LFS objects: 100% (2/2), 1.0 GB | 1 MB/s, done.'),
+    ).toMatchObject({ bytesSoFar: 1_000_000_000, bytesTotal: 1_000_000_000 });
+  });
 });

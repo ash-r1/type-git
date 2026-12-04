@@ -64,11 +64,41 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
   });
 }
 
+const LOCKABLE_SUFFIX = ' [lockable]';
+
 /**
- * `    <pattern>[ [lockable]] (<source>)`. A pattern from a nested .gitattributes is prefixed with
- * its directory, which may contain spaces (`sub dir/*.png (sub dir/.gitattributes)`).
+ * Split one tracked line, `    <pattern>[ [lockable]] (<source>)`, into its parts.
+ *
+ * Git LFS escapes spaces inside a pattern (`a[[:space:]]b`), but prefixes a pattern from a
+ * nested .gitattributes with that file's directory as is, so `sub (1)/*.png (sub (1)/.gitattributes)`
+ * holds ` (` more than once. The source is the split whose directory begins the pattern.
  */
-const TRACK_ENTRY = /^ {4}(.+?)( \[lockable\])? \((.+)\)$/;
+function parseTrackEntry(line: string): LfsTrackEntry | null {
+  if (!(line.startsWith('    ') && line.endsWith(')'))) {
+    return null;
+  }
+  const body = line.slice(4);
+  let fallback: LfsTrackEntry | null = null;
+  for (let at = body.indexOf(' ('); at !== -1; at = body.indexOf(' (', at + 1)) {
+    let pattern = body.slice(0, at);
+    const source = body.slice(at + 2, -1);
+    const lockable = pattern.endsWith(LOCKABLE_SUFFIX);
+    if (lockable) {
+      pattern = pattern.slice(0, -LOCKABLE_SUFFIX.length);
+    }
+    if (pattern === '' || source === '') {
+      continue;
+    }
+    const entry = { pattern, source, lockable };
+    const directory = source.slice(0, source.lastIndexOf('/') + 1);
+    if (pattern.startsWith(directory) && pattern.length > directory.length) {
+      return entry;
+    }
+    // A source outside the work tree (global attributes) does not prefix its patterns.
+    fallback = entry;
+  }
+  return fallback;
+}
 
 /**
  * Parse the listing printed by `git lfs track` with no arguments.
@@ -92,9 +122,9 @@ export function parseLfsTrackList(stdout: string): LfsTrackEntry[] {
     if (section !== 0) {
       continue;
     }
-    const match = TRACK_ENTRY.exec(line);
-    if (match?.[1] !== undefined && match[3] !== undefined) {
-      entries.push({ pattern: match[1], source: match[3], lockable: match[2] !== undefined });
+    const entry = parseTrackEntry(line);
+    if (entry !== null) {
+      entries.push(entry);
     }
   }
   return entries;

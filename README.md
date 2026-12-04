@@ -159,7 +159,7 @@ const repo = await git.clone('https://github.com/user/repo.git', '/path/to/clone
     console.log(`${progress.phase}: ${progress.message}`);
   },
   onLfsProgress: (progress) => {
-    console.log(`LFS ${progress.direction}: ${progress.bytesSoFar}/${progress.bytesTotal}`);
+    console.log(`LFS ${progress.direction}: ${progress.filesCompleted}/${progress.filesTotal} files, ${progress.bytesSoFar} bytes`);
   },
 });
 

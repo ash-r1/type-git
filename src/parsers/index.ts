@@ -431,6 +431,7 @@ export type LfsStderrProgressInfo = {
   filesCompleted: number;
   filesTotal: number;
   bytesSoFar: number;
+  /** Total bytes: equal to `bytesSoFar` once every file has finished, 0 while still unknown */
   bytesTotal: number;
   /** Transfer rate in bytes per second */
   bitrate: number | null;
@@ -527,8 +528,9 @@ export function parseLfsStderrProgress(line: string): LfsStderrProgressInfo | nu
   const bitrateStr = progressMatch[5];
 
   const bytesSoFar = sizeStr ? parseSizeToBytes(sizeStr) : 0;
-  // Estimate bytesTotal based on percent (if we have size info)
-  const bytesTotal = percent > 0 && bytesSoFar > 0 ? Math.round((bytesSoFar / percent) * 100) : 0;
+  // Git LFS prints only the bytes moved so far, and its percentage counts finished files, not
+  // bytes, so the total is known only once every file has finished. Until then it is 0.
+  const bytesTotal = filesTotal > 0 && filesCompleted === filesTotal ? bytesSoFar : 0;
   const bitrate = bitrateStr ? parseBitrateToBytes(bitrateStr) : null;
   const done = /,\s*done\.?\s*$/i.test(line);
 
