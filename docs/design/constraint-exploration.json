@@ -2326,10 +2326,11 @@
       ]
     },
     "total": "39366",
-    "accepted": "21870",
-    "nodes": 7,
+    "accepted": "14580",
+    "nodes": 14,
     "isolatedRuleWitnesses": {
-      "tagCreate.message-file": "{\"file\":\"\",\"message\":\"\"}"
+      "tagCreate.message-file": "{\"file\":\"\",\"message\":\"\"}",
+      "tagCreate.cleanup": "{\"cleanup\":\"value\"}"
     }
   },
   {

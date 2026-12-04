@@ -97,6 +97,19 @@ export function branchNameSyntax(name: string): boolean | 'repository' {
   return name !== 'HEAD' && validRefnameFormat(`refs/heads/${name}`);
 }
 
+/**
+ * refs.c:check_tag_ref, which tag creation applies to the tag name: no leading '-', not HEAD,
+ * and a valid refs/tags/<name>. Unlike branch names, nothing is interpreted first.
+ */
+export function validTagName(value: unknown): boolean {
+  return (
+    typeof value === 'string' &&
+    !value.startsWith('-') &&
+    value !== 'HEAD' &&
+    validRefnameFormat(`refs/tags/${value}`)
+  );
+}
+
 /** Runtime check for one new branch name; repository-dependent names are left to Git. */
 export function validNewBranchName(value: unknown): boolean {
   return typeof value === 'string' && branchNameSyntax(value) !== false;

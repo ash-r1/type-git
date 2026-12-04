@@ -1,10 +1,12 @@
 import {
   checkedNewBranchName,
+  checkedNewTagName,
   checkedOperand,
   checkedOperands,
   checkedOptionValue,
   checkedRefSortKey,
   checkedRevision,
+  checkedTagName,
 } from '../core/operands.js';
 import {
   type ExclusiveQuery,
@@ -3408,7 +3410,9 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     // Existing options
     if (opts?.sort !== undefined) {
-      args.push(`--sort=${checkedOptionValue('tag.list', 'sort', opts.sort)}`);
+      args.push(
+        `--sort=${checkedRefSortKey('tag.list', checkedOptionValue('tag.list', 'sort', opts.sort))}`,
+      );
     }
 
     // New options
@@ -3502,7 +3506,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--create-reflog');
     }
 
-    args.push(checkedOperand('tag.create', 'name', name));
+    args.push(checkedNewTagName('tag.create', 'name', checkedOperand('tag.create', 'name', name)));
 
     if (opts?.commit !== undefined) {
       args.push(checkedRevision('tag.create', 'commit', opts.commit));
@@ -3516,7 +3520,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   private async tagDelete(name: string, opts?: ExecOpts): Promise<void> {
     await this.runner.runOrThrow(
       this.context,
-      ['tag', '-d', checkedOperand('tag.delete', 'name', name)],
+      [
+        'tag',
+        '-d',
+        checkedTagName('tag.delete', 'name', checkedOperand('tag.delete', 'name', name)),
+      ],
       {
         signal: opts?.signal,
       },

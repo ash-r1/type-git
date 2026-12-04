@@ -1236,7 +1236,7 @@
       }
     },
     "tag": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "tagCreate"
       ],
@@ -1263,10 +1263,451 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/reference-full-help.test.ts",
-        "test/types/reference-full-help.ts"
+        "test/types/reference-full-help.ts",
+        "src/commands/tag-closure-corpus.test.ts",
+        "test/types/tag-closure-corpus.ts"
       ],
-      "remaining": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "Ordinary source-table option parsing, native long prefixes/negations, short clusters, LASTARG_DEFAULT, consumed end markers and help timing are modeled. Column token grammar/enable projection, empty object-name callbacks, untracked-file boolean grammar and selected final cleanup/column conflicts are checked against 9,805 independent Git outcomes across branch/tag/status/commit. Configuration/repository state, nonempty object/ref resolution, tty-dependent auto columns, pathspecs, other callbacks, completion and other parser modes remain separate audit obligations. The finite corpus and deterministic representative-state exploration do not establish completeness. Exact full --help-all first-pass exit is modeled; native earlier-callback and first-position help controls are finite, other parser/config/platform coverage remains open. A tag closure over builtin/tag.c now records every refusal site. 11,635 independent Git 2.55.0 outcomes (scripts/tag-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/reference-parser-corpus.json",
+          "src/commands/reference-parser.test.ts",
+          "test/types/reference-parser-tag-corpus-1.ts",
+          "test/types/reference-parser-tag-corpus-2.ts",
+          "test/types/reference-parser-tag-corpus-3.ts",
+          "test/types/reference-parser-tag-corpus-4.ts",
+          "test/types/reference-parser-tag-corpus-5.ts"
+        ],
+        "operand-grammar": [
+          "src/impl/option-constraints.test.ts",
+          "test/fixtures/tag-closure-corpus.json",
+          "src/commands/tag-closure-corpus.test.ts",
+          "test/types/tag-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/reference-parser-corpus.json",
+          "src/commands/reference-parser.test.ts",
+          "test/fixtures/tag-closure-corpus.json",
+          "src/commands/tag-closure-corpus.test.ts",
+          "test/types/tag-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/reference-parser.test.ts",
+          "src/commands/tag-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/tag-closure-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/reference-parser-tag-corpus-1.ts",
+          "test/types/reference-parser-tag-corpus-2.ts",
+          "test/types/reference-parser-tag-corpus-3.ts",
+          "test/types/reference-parser-tag-corpus-4.ts",
+          "test/types/reference-parser-tag-corpus-5.ts",
+          "test/types/reference-parser-api.ts",
+          "test/types/command-api.ts",
+          "test/types/tag-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_tag",
+        "sources": {
+          "builtin/tag.c": [
+            "build_tag_object",
+            "cmd_tag",
+            "collect_tags",
+            "create_reflog_msg",
+            "create_tag",
+            "delete_tags",
+            "do_sign",
+            "for_each_tag_name",
+            "list_tags",
+            "parse_msg_arg",
+            "verify_tag",
+            "write_tag_body"
+          ]
+        },
+        "waived": {
+          "git_tag_config": "Configuration callback; covered by the configuration obligation."
+        },
+        "obligations": [
+          {
+            "id": "mode-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A tag object option (-a, -s, -u, -m, -F, -e, --trailer) or -f with -l, -d or -v, or with a list filter that selects list mode, prints usage (tag-list-*, tag-delete-*, tag-verify-*, tag-implicit-list-*); in verify mode an invalid --format prints usage too (tag-format-verify).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "column-lines",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: options '%s' and '%s' cannot be used together [--column, -n]"
+            ],
+            "disposition": "modeled",
+            "summary": "An explicitly enabled --column with -n in list mode is refused (tag.column-lines).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "column-filter",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: could not start 'git column'"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Starting the git column filter can fail.",
+            "reason": "It depends on the environment and the installation."
+          },
+          {
+            "id": "list-only",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: the '%s' option is only allowed in list mode"
+            ],
+            "disposition": "modeled",
+            "summary": "-n, --contains, --no-contains, --points-at, --merged and --no-merged are refused with -d or -v (tag-delete-filter-*, tag-verify-filter-*); without a mode they select list mode.",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "message-sources",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: options '%s' and '%s' cannot be used together [-F, -m]"
+            ],
+            "disposition": "modeled",
+            "summary": "-m and -F are mutually exclusive (tag-message-sources).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "message-file",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: cannot read '%s'",
+              "cmd_tag: could not open or read '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "The -F file (or standard input for -F -) must be readable.",
+            "reason": "The file is read at runtime."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: too many arguments"
+            ],
+            "disposition": "modeled",
+            "summary": "At most a tag name and an object (tag-creation-arity).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-resolution",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: Failed to resolve '%s' as a valid ref.",
+              "create_tag: bad object type."
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "The object must resolve. An empty object never resolves and is refused statically (tag-empty-operand).",
+            "reason": "Resolution depends on the refs and objects of the repository."
+          },
+          {
+            "id": "tag-name",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: '%s' is not a valid tag name."
+            ],
+            "disposition": "modeled",
+            "summary": "A new tag name must pass check_tag_ref: no leading '-', not HEAD, and a valid refs/tags/<name> (tag-name, tag-empty-operand; repo.tag.create checks it at runtime). -n-1 leaves the line count unset, so it keeps create mode (the *-unset-lines rules).",
+            "evidence": [
+              "src/constraints/refname.ts",
+              "src/constraints/refname-types.ts",
+              "src/impl/option-constraints.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "tag-exists",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: tag '%s' already exists"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without -f an existing tag name is refused.",
+            "reason": "It depends on the refs of the repository."
+          },
+          {
+            "id": "cleanup",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: Invalid cleanup mode %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--cleanup accepts strip, verbatim and whitespace (tag-cleanup; repo.tag.create tagCreate.cleanup).",
+            "evidence": [
+              "src/impl/option-constraints.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "ref-update",
+            "kind": "refusal",
+            "sites": [
+              "cmd_tag: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The ref transaction that writes refs/tags/<name> can fail.",
+            "reason": "It depends on the ref store."
+          },
+          {
+            "id": "trailers",
+            "kind": "refusal",
+            "sites": [
+              "create_tag: unable to pass trailers to --trailers"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "--trailer runs interpret-trailers on the message file, which can fail.",
+            "reason": "It depends on trailer configuration and the environment."
+          },
+          {
+            "id": "editor",
+            "kind": "refusal",
+            "sites": [
+              "create_tag: exit 1",
+              "create_tag: no tag message?"
+            ],
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "Without -m or -F the message comes from the editor, which can fail or leave the message empty.",
+            "reason": "The editor runs at runtime."
+          },
+          {
+            "id": "message-edit-file",
+            "kind": "refusal",
+            "sites": [
+              "create_tag: failed to read '%s'",
+              "build_tag_object: unable to write tag file"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Reading TAG_EDITMSG back and writing the tag object can fail.",
+            "reason": "They depend on the file system."
+          },
+          {
+            "id": "signing",
+            "kind": "refusal",
+            "sites": [
+              "create_tag: exit 128",
+              "build_tag_object: unable to sign the tag"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "-s and -u sign with the configured signing program, which can fail.",
+            "reason": "Signing depends on gpg.* configuration, keys and the environment."
+          },
+          {
+            "id": "tag-refname",
+            "kind": "refusal",
+            "sites": [
+              "for_each_tag_name: tag '%s' not found."
+            ],
+            "disposition": "modeled",
+            "summary": "-d and -v read refs/tags/<name>: a name for which that fails check_refname_format (an empty name included) can never exist and is refused statically (tag-delete-name, tag-verify-name; repo.tag.delete checks it at runtime). Whether a well-formed tag exists is decided by native Git.",
+            "evidence": [
+              "src/impl/option-constraints.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "delete-repeated",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "delete_tags queues every -d name and deletes them in one ref transaction (refs.c), which refuses one ref updated twice; a missing name is not found instead. Naming one tag twice with -d is therefore always refused (tag-delete-repeated).",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "format",
+            "kind": "refusal",
+            "sites": [
+              "list_tags: unable to parse format string"
+            ],
+            "disposition": "modeled",
+            "summary": "In list and verify modes --format must parse as a ref-filter format (tag-format-*). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the tag table: help exits, long prefixes and negations, short clusters, attached and detached values, LASTARG_DEFAULT object options (--merged, --no-merged, --points-at, --contains take the next word unless it is last), takes-no-value and unknown-option errors, cmdmode conflicts between -l, -d and -v, and consumed end markers.",
+            "evidence": [
+              "test/fixtures/reference-parser-corpus.json",
+              "src/commands/reference-parser.test.ts",
+              "test/fixtures/parser-exit-corpus.json",
+              "src/commands/parser-exits.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the tag closure vocabulary (a word is never paired with itself) with each operand shape, and for representative names in each mode. Outcomes that Git decides from repository state, signing, the editor or file content are recorded as delegated. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "sort-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every --sort key is parsed by ref_sorting_options in every mode: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (tag-sort; repo.tag.list checks it at runtime). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "src/impl/option-constraints.test.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "column-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--column takes column tokens (always, never, auto, column, row, plain, dense, nodense) parsed while parsing options.",
+            "evidence": [
+              "test/fixtures/reference-parser-corpus.json",
+              "src/commands/reference-parser.test.ts"
+            ]
+          },
+          {
+            "id": "lines-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-n takes an optional int; any -n selects list mode outside -d and -v.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "test/types/native-integer-command-api.ts",
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "tag.sort, tag.gpgSign, tag.forceSignAnnotated, column.tag, color.* and trailer.* set defaults that argv overrides; invalid configuration values are refused by the configuration readers.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "auto-columns",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "--column=auto and the pager depend on whether standard output is a terminal.",
+            "reason": "They depend on the terminal at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Case folding (core.ignoreCase, -i) and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          },
+          {
+            "id": "list-patterns",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "In list mode every operand is a wildmatch pattern, and any word, the empty one included, is accepted.",
+            "evidence": [
+              "test/fixtures/tag-closure-corpus.json",
+              "src/commands/tag-closure-corpus.test.ts",
+              "test/types/tag-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-operands",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "The object to tag and the --contains, --no-contains, --merged, --no-merged and --points-at values must name objects; empty values are refused while parsing.",
+            "reason": "Resolution depends on the refs and objects of the repository."
+          }
+        ]
+      }
     },
     "remote add": {
       "state": "partial",

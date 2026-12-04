@@ -249,12 +249,30 @@ describe('reduced ordered decision diagrams', () => {
       'positive',
       'bytesPositive',
       'present',
+      'repeated',
     ] as const) {
       const rules: Constraint[] = [
         { ...evidence, id: test, kind: 'forbid', when: [{ key: 'value', test }] },
       ];
       const domain = {
-        value: [undefined, false, true, -1, 0, 0.5, 1, '', ' ', '0.5b', '1kb', [], [''], ['file']],
+        value: [
+          undefined,
+          false,
+          true,
+          -1,
+          0,
+          0.5,
+          1,
+          '',
+          ' ',
+          '0.5b',
+          '1kb',
+          [],
+          [''],
+          ['file'],
+          ['file', 'file'],
+          ['file', 'other'],
+        ],
       };
       expect(solve(rules, domain).accepted).toBe(
         BigInt(
