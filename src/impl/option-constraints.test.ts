@@ -977,7 +977,12 @@ describe('option constraints against independent Git executions', () => {
       // Independent of WorktreeRepo.tag: create the tag with plain Git, then delete it.
       const created = raw(['-C', repo.workdir, 'tag', '--', name]);
       const label = `${JSON.stringify(name)}: ${created.stderr}`;
-      if (created.status === 0) {
+      if (created.status === 0 && ['HEAD', '-x'].includes(name)) {
+        // Older Git (the legacy 2.25 job) still creates these; the Git 2.55.0 baseline refuses
+        // them in every repository, and so does type-git.
+        raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
+        await expect(repo.tag.create(name), label).rejects.toBeInstanceOf(GitArgumentError);
+      } else if (created.status === 0) {
         raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
         await expect(repo.tag.create(name), label).resolves.toBeUndefined();
         await expect(repo.tag.delete(name), label).resolves.toBeUndefined();
