@@ -8,6 +8,8 @@ describe('parseLfsTrackList', () => {
       '    *.bin (.gitattributes)',
       '    *.psd [lockable] (.gitattributes)',
       '    assets/*.png (sub dir/.gitattributes)',
+      '    sub dir/*.png (sub dir/.gitattributes)',
+      '    sub dir/*.psd [lockable] (sub dir/.gitattributes)',
       'Listing excluded patterns',
       '    *.txt (.gitattributes)',
       '',
@@ -16,6 +18,8 @@ describe('parseLfsTrackList', () => {
       { pattern: '*.bin', source: '.gitattributes', lockable: false },
       { pattern: '*.psd', source: '.gitattributes', lockable: true },
       { pattern: 'assets/*.png', source: 'sub dir/.gitattributes', lockable: false },
+      { pattern: 'sub dir/*.png', source: 'sub dir/.gitattributes', lockable: false },
+      { pattern: 'sub dir/*.psd', source: 'sub dir/.gitattributes', lockable: true },
     ]);
   });
 

@@ -207,6 +207,8 @@ describe('parseLfsStderrProgress', () => {
     ['Uploading LFS objects:  50% (1/2), 300 KB | 1.5 MB/s', 300_000, 1_500_000],
     ['Downloading LFS objects: 100% (1/1), 2.1 GB | 12 KB/s, done.', 2_100_000_000, 12_000],
     ['Checking out LFS objects: 100% (3/3), 512 B | 0 B/s', 512, 0],
+    ['Uploading LFS objects: 100% (1/1), 1.2 TB | 2 TB/s', 1_200_000_000_000, 2_000_000_000_000],
+    ['Uploading LFS objects: 100% (1/1), 1 PB | 1.5 PB/s', 1e15, 1.5e15],
   ])('reads decimal units in %j', (line, bytesSoFar, bitrate) => {
     expect(parseLfsStderrProgress(line)).toMatchObject({ bytesSoFar, bitrate });
   });

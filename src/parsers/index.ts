@@ -21,7 +21,7 @@ const LFS_DOWNLOAD_REGEX = /downloading|filtering/i;
 const LFS_UPLOAD_REGEX = /uploading/i;
 const LFS_CHECKOUT_REGEX = /checking out/i;
 const LFS_PROGRESS_REGEX =
-  /(\d+)%\s*\((\d+)\/(\d+)\)(?:,\s*([\d.]+\s*(?:B|KB|MB|GB|TB)?)\s*(?:\|\s*([\d.]+\s*(?:B|KB|MB|GB)\/s))?)?/i;
+  /(\d+)%\s*\((\d+)\/(\d+)\)(?:,\s*([\d.]+\s*(?:B|KB|MB|GB|TB|PB)?)\s*(?:\|\s*([\d.]+\s*(?:B|KB|MB|GB|TB|PB)\/s))?)?/i;
 
 /**
  * Parse newline-separated output into lines

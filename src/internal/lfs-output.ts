@@ -64,8 +64,11 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
   });
 }
 
-/** `    <pattern>[ [lockable]] (<source>)`; a .gitattributes pattern holds no whitespace. */
-const TRACK_ENTRY = /^ {4}(\S+)( \[lockable\])? \((.+)\)$/;
+/**
+ * `    <pattern>[ [lockable]] (<source>)`. A pattern from a nested .gitattributes is prefixed with
+ * its directory, which may contain spaces (`sub dir/*.png (sub dir/.gitattributes)`).
+ */
+const TRACK_ENTRY = /^ {4}(.+?)( \[lockable\])? \((.+)\)$/;
 
 /**
  * Parse the listing printed by `git lfs track` with no arguments.
