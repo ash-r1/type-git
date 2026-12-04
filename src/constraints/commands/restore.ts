@@ -1,0 +1,73 @@
+import type { Constraint } from '../model.js';
+import { active, git } from './helpers.js';
+
+export const restoreConstraints = [
+  {
+    id: 'restore.staged-conflict',
+    kind: 'conflicts',
+    when: active('staged'),
+    others: [active('ours'), active('theirs'), active('merge'), active('conflict')],
+    origin: 'git',
+    reason: 'Git rejects index-stage and conflict recreation modes with --staged.',
+    source: git('builtin/checkout.c'),
+  },
+  {
+    id: 'restore.source-ours',
+    kind: 'exclusive',
+    keys: ['source', 'ours'],
+    origin: 'git',
+    reason: 'Git rejects these simultaneous modes or operands.',
+    source: git('builtin/checkout.c'),
+  },
+  {
+    id: 'restore.source-theirs',
+    kind: 'exclusive',
+    keys: ['source', 'theirs'],
+    origin: 'git',
+    reason: 'Git rejects these simultaneous modes or operands.',
+    source: git('builtin/checkout.c'),
+  },
+  {
+    id: 'restore.source-merge',
+    kind: 'exclusive',
+    keys: ['source', 'merge'],
+    origin: 'git',
+    reason: 'Git rejects these simultaneous modes or operands.',
+    source: git('builtin/checkout.c'),
+  },
+  {
+    id: 'restore.source-conflict',
+    kind: 'exclusive',
+    keys: ['source', 'conflict'],
+    origin: 'git',
+    reason: 'Git rejects these simultaneous modes or operands.',
+    source: git('builtin/checkout.c'),
+  },
+  {
+    id: 'restore.stage-merge',
+    kind: 'conflicts',
+    when: active('merge'),
+    others: [active('ours'), active('theirs')],
+    origin: 'git',
+    reason: 'Git rejects --ours or --theirs with --merge.',
+    source: git('builtin/checkout.c'),
+  },
+  {
+    id: 'restore.stage-conflict',
+    kind: 'conflicts',
+    when: active('conflict'),
+    others: [active('ours'), active('theirs')],
+    origin: 'git',
+    reason: 'A conflict style implies --merge, which Git rejects with --ours or --theirs.',
+    source: git('builtin/checkout.c'),
+  },
+  {
+    id: 'restore.ignoreUnmerged-merge',
+    kind: 'conflicts',
+    when: active('ignoreUnmerged'),
+    others: [active('merge'), active('conflict')],
+    origin: 'git',
+    reason: 'Git rejects --ignore-unmerged with --merge, which a conflict style implies.',
+    source: git('builtin/checkout.c'),
+  },
+] as const satisfies readonly Constraint[];
