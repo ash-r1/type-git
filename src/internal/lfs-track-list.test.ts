@@ -58,18 +58,21 @@ describe('parseLfsTrackList', () => {
 });
 
 describe('parseLfsTrackListJson', () => {
-  it('keeps tracked patterns with their lockable flag and drops excluded ones', () => {
+  it('keeps tracked and lockable-only patterns and drops excluded ones', () => {
     // Shape printed by `git lfs track --json` (git-lfs 3.4.1).
     const stdout = JSON.stringify({
       patterns: [
         { pattern: 'd (x)/*.psd', source: 'd (x)/.gitattributes', lockable: true, tracked: true },
         { pattern: 'a [lockable]', source: '.gitattributes', lockable: false, tracked: true },
+        // `*.txt lockable` without filter=lfs: the text listing prints it as tracked.
+        { pattern: '*.txt', source: '.gitattributes', lockable: true, tracked: false },
         { pattern: '*.y', source: '.gitattributes', lockable: false, tracked: false },
       ],
     });
     expect(parseLfsTrackListJson(stdout)).toEqual([
       { pattern: 'd (x)/*.psd', source: 'd (x)/.gitattributes', lockable: true },
       { pattern: 'a [lockable]', source: '.gitattributes', lockable: false },
+      { pattern: '*.txt', source: '.gitattributes', lockable: true },
     ]);
   });
 

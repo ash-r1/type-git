@@ -65,8 +65,9 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
 }
 
 /**
- * Parse `git lfs track --json` (Git LFS 3.2+). Only tracked patterns are returned; excluded
- * patterns (`tracked: false`) are left out, as in the text listing's first section.
+ * Parse `git lfs track --json` (Git LFS 3.2+). Returns the patterns the text listing prints in
+ * its first section: those with `filter=lfs` (`tracked`) and those marked only `lockable`.
+ * Excluded patterns (neither flag set) are left out.
  */
 export function parseLfsTrackListJson(stdout: string): LfsTrackEntry[] {
   const patterns = data(stdout).patterns;
@@ -87,7 +88,7 @@ export function parseLfsTrackListJson(stdout: string): LfsTrackEntry[] {
     ) {
       throw new GitError('ParseError', 'Invalid Git LFS track entry');
     }
-    if (value.tracked) {
+    if (value.tracked || value.lockable) {
       entries.push({ pattern: value.pattern, source: value.source, lockable: value.lockable });
     }
   }
