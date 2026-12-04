@@ -1,7 +1,8 @@
 /** Public option types and runtime validation are derived from the constraint model. */
 import { COMMAND_CONSTRAINTS, type CommandName } from '../constraints/commands.js';
 import { INPUT_CONSTRAINTS } from '../constraints/inputs.js';
-import { type ScalarContext, violations } from '../constraints/model.js';
+import { type ScalarContext, violationsWith } from '../constraints/model.js';
+import { checkTypedScalar } from '../constraints/typed-scalars.js';
 import type { Constrained } from '../constraints/types.js';
 import { GitArgumentError } from './types.js';
 
@@ -16,7 +17,8 @@ export function validateOptions(
   options: object | undefined,
   scalarContext?: ScalarContext,
 ): void {
-  const errors = violations(
+  const errors = violationsWith(
+    checkTypedScalar,
     COMMAND_CONSTRAINTS[name],
     (options ?? {}) as Record<string, unknown>,
     scalarContext,
@@ -94,7 +96,7 @@ export function validateInput(
   input: Record<string, unknown>,
   command: string = name,
 ): void {
-  const errors = violations(INPUT_CONSTRAINTS[name], input);
+  const errors = violationsWith(checkTypedScalar, INPUT_CONSTRAINTS[name], input);
   if (errors.length > 0) {
     throw new GitArgumentError(
       `${command}: ${errors.map((r) => `[${r.id}] ${r.reason}`).join('; ')}`,
