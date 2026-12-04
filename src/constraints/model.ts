@@ -159,17 +159,65 @@ export type ScalarContext = {
   whatchangedOptInRequired?: boolean;
   packRedundantOptInRequired?: boolean;
 };
+/**
+ * Decide whether one scalar value is valid for a schema-selected parser. `violations()` uses
+ * the full Git parser set; the lightweight entry points pass a checker that only covers the
+ * parsers their typed options reach, so the other parsers stay out of their bundles.
+ */
+export type ScalarCheck = (
+  parser: GitScalarParser,
+  value: unknown,
+  scalarContext?: ScalarContext,
+) => boolean;
+
+/** The complete scalar checker, covering every parser in the command catalogue. */
+export function checkGitScalar(
+  parser: GitScalarParser,
+  value: unknown,
+  scalarContext?: ScalarContext,
+): boolean {
+  return parseGitScalar(
+    parser,
+    value,
+    undefined,
+    scalarContext?.longBits,
+    scalarContext?.sizeTBits,
+    scalarContext?.binaryIntegers,
+    scalarContext?.integerProfile,
+    scalarContext?.negativeMagnitudes,
+    scalarContext?.decimalCallbacks,
+    scalarContext?.unsignedChar,
+    scalarContext?.booleanSource,
+    scalarContext?.booleanBinaryIntegers,
+    scalarContext?.booleanCapabilities,
+    scalarContext?.compoundNegatedOverflow,
+    scalarContext?.depthAtoiBits,
+    scalarContext?.combineEmptyComponents,
+  ).valid;
+}
+
 /** All violations, in declaration order, retain their evidence and stable identifiers. */
 export function violations(
   rules: readonly Constraint[],
   options: Readonly<Record<string, unknown>>,
   scalarContext?: ScalarContext,
 ): Constraint[] {
-  return rules.filter((rule) => violates(rule, options, scalarContext));
+  return violationsWith(checkGitScalar, rules, options, scalarContext);
+}
+
+/** `violations()` with a caller-selected scalar checker. */
+export function violationsWith(
+  check: ScalarCheck,
+  rules: readonly Constraint[],
+  options: Readonly<Record<string, unknown>>,
+  scalarContext?: ScalarContext,
+): Constraint[] {
+  return rules.filter((rule) => violates(check, rule, options, scalarContext));
 }
 
 /** Check a guarded rule body and preserve its declared evaluation order. */
 function violates(
+  check: ScalarCheck,
   rule: Constraint,
   options: Readonly<Record<string, unknown>>,
   scalarContext?: ScalarContext,
@@ -251,31 +299,18 @@ function violates(
             (item) =>
               item === undefined ||
               // The guard has already been evaluated against the complete list.
-              violates({ ...rule, kind: 'scalar', guard: [] }, { [rule.key]: item }, scalarContext),
+              violates(
+                check,
+                { ...rule, kind: 'scalar', guard: [] },
+                { [rule.key]: item },
+                scalarContext,
+              ),
           ))
       );
     }
     case 'scalar':
       return (
-        options[rule.key] !== undefined &&
-        !parseGitScalar(
-          rule.parser,
-          options[rule.key],
-          undefined,
-          scalarContext?.longBits,
-          scalarContext?.sizeTBits,
-          scalarContext?.binaryIntegers,
-          scalarContext?.integerProfile,
-          scalarContext?.negativeMagnitudes,
-          scalarContext?.decimalCallbacks,
-          scalarContext?.unsignedChar,
-          scalarContext?.booleanSource,
-          scalarContext?.booleanBinaryIntegers,
-          scalarContext?.booleanCapabilities,
-          scalarContext?.compoundNegatedOverflow,
-          scalarContext?.depthAtoiBits,
-          scalarContext?.combineEmptyComponents,
-        ).valid
+        options[rule.key] !== undefined && !check(rule.parser, options[rule.key], scalarContext)
       );
     case 'value':
       return options[rule.key] !== undefined && !rule.allowed.some((v) => v === options[rule.key]);
