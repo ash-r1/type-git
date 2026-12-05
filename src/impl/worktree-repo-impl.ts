@@ -38,6 +38,7 @@ import type {
   BranchInfo,
   BranchOperations,
   BranchOpts,
+  CheckIgnoreOpts,
   CheckoutBranchOpts,
   CheckoutPathOpts,
   // Medium priority types
@@ -57,6 +58,7 @@ import type {
   DiffOpts,
   DiffResult,
   FetchOpts,
+  HasDiffOpts,
   LfsCheckoutOpts,
   LfsEnvInfo,
   LfsExtraOperations,
@@ -4438,6 +4440,119 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   /**
+   * Run a command whose exit code is the answer: `whenZero` on exit 0, `!whenZero` on exit 1.
+   * Any other exit, an abort, or a native signal throws the usual `GitError`.
+   */
+  private async exitCodeAnswer(
+    args: string[],
+    whenZero: boolean,
+    opts?: ExecOpts,
+  ): Promise<boolean> {
+    const result = await this.runner.run(this.context, args, { signal: opts?.signal });
+    if (!(result.aborted || result.signal)) {
+      if (result.exitCode === 0) {
+        return whenZero;
+      }
+      if (result.exitCode === 1) {
+        return !whenZero;
+      }
+    }
+    this.runner.checkResult(this.context, args, result);
+    // checkResult throws for every non-zero exit, abort and signal.
+    throw new GitError('NonZeroExit', `Unexpected result from git ${args[0]}`, {
+      exitCode: result.exitCode,
+    });
+  }
+
+  public async isAncestor(ancestor: string, descendant: string, opts?: ExecOpts): Promise<boolean> {
+    return await this.exitCodeAnswer(
+      [
+        'merge-base',
+        '--is-ancestor',
+        checkedRevision('isAncestor', 'ancestor', ancestor),
+        checkedRevision('isAncestor', 'descendant', descendant),
+      ],
+      true,
+      opts,
+    );
+  }
+
+  public async refExists(ref: string, opts?: ExecOpts): Promise<boolean> {
+    return await this.exitCodeAnswer(
+      ['show-ref', '--verify', '--quiet', checkedRevision('refExists', 'ref', ref)],
+      true,
+      opts,
+    );
+  }
+
+  public async checkIgnore(
+    paths: readonly string[],
+    opts?: CheckIgnoreOpts & ExecOpts,
+  ): Promise<string[]> {
+    // Copy before awaiting, so a caller that changes its array cannot change the mapping.
+    const inputs = [...checkedPathList('checkIgnore', 'paths', paths)];
+    // A cancelled call still goes to the runner, which throws GitError for it.
+    if (inputs.length === 0 && !opts?.signal?.aborted) {
+      return [];
+    }
+    // `-v` reports the matching pattern, so a path matched by a negated pattern (`!keep.log`) can
+    // be left out: older Git (such as 2.25) also prints such a path without `-v`.
+    const args = ['check-ignore', '-v', '-z', '--stdin'];
+    if (opts?.noIndex) {
+      args.push('--no-index');
+    }
+    // Git reads each line as a pathspec, so a leading `:` would start pathspec magic. `./` keeps
+    // such a path literal; Git echoes the path as sent, so map the answers back by position.
+    const sent = inputs.map((path) => (path.startsWith(':') ? `./${path}` : path));
+    const result = await this.runner.run(this.context, args, {
+      signal: opts?.signal,
+      stdin: sent.map((path) => `${path}\0`).join(''),
+    });
+    if (result.exitCode === 1 && !result.aborted && !result.signal) {
+      return [];
+    }
+    this.runner.checkResult(this.context, args, result);
+    // Each answer is four NUL-terminated fields: source, line number, pattern and path. A negated
+    // pattern starts with `!` (a literal leading `!` stays escaped as `\!`).
+    const fields = result.stdout.split('\0');
+    const ignored: string[] = [];
+    let next = 0;
+    for (let i = 0; i + 3 < fields.length; i += 4) {
+      const pattern = fields[i + 2] as string;
+      const answer = fields[i + 3] as string;
+      while (next < sent.length && sent[next] !== answer) {
+        next++;
+      }
+      // Git answers in input order; an answer that matches no input is reported as Git wrote it.
+      const path = next < sent.length ? (inputs[next] as string) : answer;
+      next++;
+      if (!pattern.startsWith('!')) {
+        ignored.push(path);
+      }
+    }
+    return ignored;
+  }
+
+  public async hasDiff(target?: string, opts?: HasDiffOpts & ExecOpts): Promise<boolean> {
+    const paths = opts?.paths === undefined ? [] : checkedPathList('hasDiff', 'paths', opts.paths);
+    // `--no-renames`: with `-w`, a pure rename compares equal contents and would answer "no
+    // difference"; a yes/no answer needs no rename detection anyway.
+    const args = ['diff', '--quiet', '--no-ext-diff', '--no-textconv', '--no-renames'];
+    if (opts?.staged) {
+      args.push('--staged');
+    }
+    if (opts?.ignoreWhitespace) {
+      args.push('-w');
+    }
+    if (target !== undefined) {
+      args.push(checkedRevision('hasDiff', 'target', target));
+    }
+    // Always end the revisions with `--`, so a target that names a file is not read as a path.
+    args.push('--', ...paths);
+    return await this.exitCodeAnswer(args, false, opts);
+  }
+
+  /**
    * Count the number of commits reachable from a ref
    */
   public async revListCount(ref?: string, opts?: ExecOpts): Promise<number> {
@@ -5265,4 +5380,23 @@ function checkRebaseBackend(opts: RebaseOpts | undefined): void {
       `rebase: ${implied} implies the merge backend, which apply options cannot use [rebase.apply-implied-merge]`,
     );
   }
+}
+
+/** Refuse a path list that is not an array of strings, or a path that holds a NUL character. */
+function checkedPathList(
+  method: string,
+  name: string,
+  paths: readonly string[],
+): readonly string[] {
+  if (!Array.isArray(paths) || paths.some((path) => typeof path !== 'string')) {
+    throw new GitArgumentError(`${method}: ${name} must be an array of strings`);
+  }
+  for (const path of paths) {
+    if (path.includes('\0')) {
+      throw new GitArgumentError(
+        `${method}: a path must not contain a NUL character (got ${JSON.stringify(path)})`,
+      );
+    }
+  }
+  return paths;
 }
