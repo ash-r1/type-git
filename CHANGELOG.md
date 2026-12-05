@@ -1,5 +1,13 @@
 # type-git
 
+## 0.8.8
+
+### Patch Changes
+
+- [#388](https://github.com/ash-r1/type-git/pull/388) [`a799121`](https://github.com/ash-r1/type-git/commit/a7991216b5d911c1bd2c0e685fbb3c30e488137e) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `probeBare: false` to the `open` / `openRaw` / `openBare` options. Opening first runs `git -C <path> rev-parse --is-bare-repository`, where Git applies `safe.directory` and `safe.bareRepository`, and on failure falls back to `git --git-dir <path> rev-parse --is-bare-repository`. Git trusts an explicit `--git-dir`, so that fallback can find a bare repository the first probe refused (for example one owned by another user, or one refused by `safe.bareRepository=explicit`); `openRaw` and `openBare` then return it, and `open` throws `NotWorktreeRepo` as for any bare repository. With `probeBare: false` the fallback is skipped and such a path fails with `NonZeroExit` (`Not a git repository: <path> (<first probe's fatal: line>)`, with that probe's `exitCode` and `stderr`). Without the option the fallback still runs. A non-boolean `probeBare` throws `GitArgumentError`.
+
+  By default (without `probeBare: false` or `untrusted: true`), opening a non-bare Git directory (such as `<worktree>/.git`) that the `git -C <path>` probe refuses, for example for dubious ownership, now fails with `NonZeroExit` (`Not an openable repository: <path> (<first probe's fatal: line>)`) instead of `open` / `openRaw` returning a `WorktreeRepo` whose commands all failed the same way, and instead of `openBare` failing with `NotBareRepo`. With `probeBare: false` such a path fails with `Not a git repository` as above, and with `untrusted: true` (and `probeBare` unset) it still fails with `Not a worktree or bare repository`.
+
 ## 0.8.7
 
 ### Patch Changes
