@@ -498,3 +498,13 @@ Deno.test('shared repository contracts through the Deno TypeGit entrypoint', asy
     await checkRepositoryContract(git, directory, Deno.writeTextFile);
   } finally { await Deno.remove(directory, { recursive: true }); }
 });
+
+import { checkWorkflowContract } from '../contracts/workflow.ts';
+
+Deno.test('shared workflow contracts through the Deno TypeGit entrypoint', async () => {
+  const directory = await Deno.makeTempDir({ prefix: 'type-git-deno-workflow-' });
+  try {
+    const git = await TypeGit.create({ home: directory, useLegacyVersion: USE_LEGACY_VERSION });
+    await checkWorkflowContract(git, directory, { write: Deno.writeTextFile, read: Deno.readTextFile });
+  } finally { await Deno.remove(directory, { recursive: true }); }
+});
