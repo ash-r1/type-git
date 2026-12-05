@@ -1832,7 +1832,8 @@ export type LfsPushOpts = CheckedOptions<
     /**
      * Send objectId values (or ref) as newline-delimited standard input. Requires objectId or ref.
      * If git-lfs exits with 0 without reading that input, the call throws `GitError` with kind
-     * `StdinWriteFailed` (only when the input outgrows the pipe buffer; see `failOnStdinError`).
+     * `StdinWriteFailed` when a write fails. A list that fits in the pipe buffer is usually written
+     * before git-lfs exits, so it is usually not detected; see `failOnStdinError`.
      */
     stdin?: boolean;
   },

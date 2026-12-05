@@ -148,10 +148,11 @@ killed by a signal) throws a `GitError` with kind `StdinWriteFailed` instead. A 
 is reported as usual, with `stdinError` on the result. A custom adapter
 that does not set `stdinError` keeps working; the option then never throws.
 
-A write fails only once the pipe or socket buffer is full (64 KiB to several hundred KiB,
-depending on the OS and runtime), so input small enough to fit in
-it is usually not reported, even when Git did not read it: only a write that starts after Git
-has already exited fails. A caller that must know Git consumed a small input needs to check the
+A write fails when Git has already closed its standard input (by exiting or by closing it)
+at the time of the write, whether or not the buffer has room. Input that fits in the pipe or
+socket buffer (64 KiB to several hundred KiB, depending on the OS and runtime) is usually
+written in full before that happens, so a small input is usually not reported even when Git
+did not read it. A caller that must know Git consumed a small input needs to check the
 command's output. Empty input is never written, so it is never reported.
 
 ## Cancellation

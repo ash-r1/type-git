@@ -188,9 +188,10 @@ export type CommandExecOpts = ExecOpts & {
    * Default `false`: the write failure is ignored and only reported in the result's
    * `stdinError`, because many commands legitimately stop reading early.
    *
-   * A write fails only after the pipe or socket buffer is full (64 KiB to several hundred KiB,
-   * depending on the OS and runtime), so input small enough to fit in it is usually not reported
-   * even when Git did not read it. Empty input is never written. The built-in Bun adapter cannot
+   * A write fails only when Git has already closed its standard input at the time of the write.
+   * Input that fits in the pipe or socket buffer (64 KiB to several hundred KiB, depending on the
+   * OS and runtime) is usually written in full before that, so it is usually not reported even
+   * when Git did not read it. Empty input is never written. The built-in Bun adapter cannot
    * observe write failures, so with it this option never throws. Only a boolean is accepted.
    *
    * @example
