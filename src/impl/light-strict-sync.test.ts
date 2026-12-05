@@ -262,7 +262,10 @@ function isWith(sample: unknown): sample is WithOptions {
   return typeof sample === 'object' && sample !== null && 'with' in sample && 'value' in sample;
 }
 
-async function argvFor(c: Case, options: Options): Promise<{ calls: string[][]; error: unknown }> {
+async function argvFor(
+  c: Case,
+  options: Options,
+): Promise<{ calls: string[][]; all: string[][]; error: unknown }> {
   const calls: string[][] = [];
   const adapters = recordingAdapters(calls);
   const runner = new CliRunner(adapters);
@@ -280,7 +283,7 @@ async function argvFor(c: Case, options: Options): Promise<{ calls: string[][]; 
     .map(gitArgs)
     .filter((args) => words.every((word, index) => args[index] === word))
     .map((args) => args.slice(words.length));
-  return { calls: matching, error };
+  return { calls: matching, all: calls, error };
 }
 
 async function problemsFor(c: Case): Promise<Map<string, string>> {
@@ -296,10 +299,8 @@ async function problemsFor(c: Case): Promise<Map<string, string>> {
     const id = `${c.method}.${key}`;
     if (sample === FORBIDDEN) {
       const refusal = await argvFor(c, { [key]: true });
-      if (
-        !(refusal.error instanceof GitArgumentError) ||
-        refusal.calls.some((args) => !baseline.includes(args.join('\0')))
-      ) {
+      // A `never` key must be refused before any Git process starts.
+      if (!(refusal.error instanceof GitArgumentError) || refusal.all.length > 0) {
         problems.set(id, 'a key declared `never` was not refused');
       }
       continue;
@@ -346,13 +347,20 @@ describe('the sync check itself', () => {
     const problems = await problemsFor({
       method: 'fake',
       command: 'status',
-      samples: { misspelled: true, dropped: true, forbidden: FORBIDDEN },
-      call: ({ repo }, o) =>
-        o.misspelled ? repo.raw(['status', '--porcelain=v3']) : repo.raw(['status']),
+      samples: { misspelled: true, dropped: true, forbidden: FORBIDDEN, late: FORBIDDEN },
+      call: async ({ repo }, o) => {
+        if (o.late) {
+          // Refused only after Git already ran.
+          await repo.raw(['status']);
+          throw new GitArgumentError('late refusal');
+        }
+        return o.misspelled ? repo.raw(['status', '--porcelain=v3']) : repo.raw(['status']);
+      },
     });
     expect([...problems.keys()].sort()).toEqual([
       'fake.dropped',
       'fake.forbidden',
+      'fake.late',
       'fake.misspelled',
     ]);
     expect(problems.get('fake.misspelled')).toMatch(/porcelain/);
