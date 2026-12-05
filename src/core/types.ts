@@ -342,8 +342,9 @@ export class GitError extends Error {
       /**
        * Set when `open` / `openRaw` / `openBare` fail: the result of the first probe
        * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
-       * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the
-       * second probe's (`git --git-dir <path> rev-parse ...`).
+       * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
+       * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
+       * (`probeBare: false`, or `Not an openable repository`) the first probe's.
        */
       firstProbe?: GitProbeResult;
     } = {},
@@ -581,7 +582,9 @@ export type GitOpenOptions = {
    * with `GitError` kind `NonZeroExit` (`Not a git repository: <path> (<first fatal: line>)`),
    * and only a repository that Git itself would open from inside `path` is opened. A bare
    * repository that Git discovers from inside is still opened as bare. With `untrusted: true`,
-   * which sets `safe.bareRepository=explicit`, this means no bare repository can be opened.
+   * which sets `safe.bareRepository=explicit`, only a bare repository that Git still accepts
+   * under that setting opens (newer Git, for example, accepts one whose directory is named
+   * `.git`); `probeBare: false` only removes the `--git-dir` fallback.
    * A value other than `true`, `false` or `undefined` throws `GitArgumentError`.
    *
    * @default true

@@ -319,7 +319,8 @@ lists what each API level checks and what stays the caller's responsibility.
 - Opening falls back to `git --git-dir <path>` when `git -C <path>` fails, and Git trusts an
   explicit `--git-dir`, so a bare repository still opens even when `safe.directory` or
   `safe.bareRepository=explicit` refuses it. Pass `probeBare: false` as well to skip that
-  fallback; with `untrusted: true` no bare repository can then be opened.
+  fallback; with `untrusted: true` a bare repository then opens only when Git itself accepts it
+  under `safe.bareRepository=explicit` (newer Git accepts one whose directory is named `.git`).
 
 **Not covered**
 - A cloned repository does not carry the remote's configuration or hooks. Its `.gitattributes`
