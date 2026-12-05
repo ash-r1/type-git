@@ -2303,7 +2303,11 @@ export type LfsPreUploadOpts = {
 export type LfsPreUploadResult = {
   /** Number of objects uploaded */
   uploadedCount: number;
-  /** Total bytes uploaded */
+  /**
+   * Total size of the objects pushed, as Git LFS reports it on its progress meter: rounded to
+   * one decimal place in the displayed unit per `git lfs push` batch ("1.2 MB"), and counting objects that the remote
+   * already had (and so were not sent again).
+   */
   uploadedBytes: number;
   /**
    * Number of objects not uploaded: the objects of the batch that failed or
@@ -2336,7 +2340,11 @@ export type LfsPreDownloadOpts = {
 export type LfsPreDownloadResult = {
   /** Number of objects downloaded */
   downloadedCount: number;
-  /** Total bytes downloaded */
+  /**
+   * Total size of the objects fetched, as Git LFS reports it on its progress meter: rounded to
+   * one decimal place in the displayed unit per `git lfs fetch` batch ("1.2 MB"), and lower than the real total when Git
+   * LFS finishes a batch before its meter prints the final figure.
+   */
   downloadedBytes: number;
   /** Number of objects skipped (already local) */
   skippedCount: number;

@@ -132,7 +132,11 @@ export type LfsProgress = {
   direction: 'download' | 'upload' | 'checkout';
   /** Total bytes transferred so far */
   bytesSoFar: number;
-  /** Total bytes to transfer */
+  /**
+   * Total bytes to transfer, or 0 while unknown. Git LFS prints only the bytes moved so far, so
+   * the total is known once every file has finished (then it equals `bytesSoFar`). Use
+   * `filesCompleted`/`filesTotal` or `percent` (a share of files, not bytes) for progress.
+   */
   bytesTotal: number;
   /** Transfer rate in bytes per second */
   bitrate?: number;
@@ -140,7 +144,7 @@ export type LfsProgress = {
   filesCompleted: number;
   /** Total number of files */
   filesTotal: number;
-  /** Progress percentage (0-100) */
+  /** Share of files finished, as a percentage (0-100); Git LFS counts files, not bytes */
   percent: number;
 };
 

@@ -116,6 +116,9 @@ const git = createGit({ adapters: createNodeAdapters() });
 - **Vitest**: Main test framework for Node.js (`src/**/*.test.ts`)
 - **Bun test**: Smoke tests for Bun runtime (`test/bun/`)
 - **Deno test**: Smoke tests for Deno runtime (`test/deno/`)
+- **Light/strict option sync**: every key of the light option types of the priority commands needs a sample in
+  `test/support/light-option-samples.ts` (enforced by `pnpm typecheck`); `src/impl/light-strict-sync.test.ts` checks
+  the argv each sample builds against the generated strict grammar. Add a sample when you add a light option.
 
 ## Code Style
 

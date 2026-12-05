@@ -1,4 +1,4 @@
-import type { LfsFileEntry, LfsStatus } from '../core/repo.js';
+import type { LfsFileEntry, LfsStatus, LfsTrackEntry } from '../core/repo.js';
 import { GitError } from '../core/types.js';
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -62,4 +62,104 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
       status: value.checkout ? 'checked-out' : 'not-checked-out',
     };
   });
+}
+
+/**
+ * Parse `git lfs track --json` (Git LFS 3.2+). Returns the patterns the text listing prints in
+ * its first section: those with `filter=lfs` (`tracked`) and those marked only `lockable`.
+ * Excluded patterns (neither flag set) are left out.
+ */
+export function parseLfsTrackListJson(stdout: string): LfsTrackEntry[] {
+  const patterns = data(stdout).patterns;
+  if (patterns === null || patterns === undefined) {
+    return [];
+  }
+  if (!Array.isArray(patterns)) {
+    throw new GitError('ParseError', 'Missing Git LFS track patterns');
+  }
+  const entries: LfsTrackEntry[] = [];
+  for (const value of patterns as unknown[]) {
+    if (
+      !record(value) ||
+      typeof value.pattern !== 'string' ||
+      typeof value.source !== 'string' ||
+      typeof value.lockable !== 'boolean' ||
+      typeof value.tracked !== 'boolean'
+    ) {
+      throw new GitError('ParseError', 'Invalid Git LFS track entry');
+    }
+    if (value.tracked || value.lockable) {
+      entries.push({ pattern: value.pattern, source: value.source, lockable: value.lockable });
+    }
+  }
+  return entries;
+}
+
+const LOCKABLE_SUFFIX = ' [lockable]';
+
+/**
+ * Text listing fallback for Git LFS before 3.2, which has no `track --json`. The text form cannot
+ * tell a quoted pattern ending in ` [lockable]` from a lockable pattern; the JSON form can.
+ *
+ * Split one tracked line, `    <pattern>[ [lockable]] (<source>)`, into its parts.
+ *
+ * Git LFS escapes spaces inside a pattern (`a[[:space:]]b`), but prefixes a pattern from a
+ * nested .gitattributes with that file's directory as is, so `sub (1)/*.png (sub (1)/.gitattributes)`
+ * holds ` (` more than once. The source is the split whose directory begins the pattern.
+ */
+function parseTrackEntry(line: string): LfsTrackEntry | null {
+  if (!(line.startsWith('    ') && line.endsWith(')'))) {
+    return null;
+  }
+  const body = line.slice(4);
+  let fallback: LfsTrackEntry | null = null;
+  for (let at = body.indexOf(' ('); at !== -1; at = body.indexOf(' (', at + 1)) {
+    let pattern = body.slice(0, at);
+    const source = body.slice(at + 2, -1);
+    const lockable = pattern.endsWith(LOCKABLE_SUFFIX);
+    if (lockable) {
+      pattern = pattern.slice(0, -LOCKABLE_SUFFIX.length);
+    }
+    if (pattern === '' || source === '') {
+      continue;
+    }
+    const entry = { pattern, source, lockable };
+    const directory = source.slice(0, source.lastIndexOf('/') + 1);
+    if (pattern.startsWith(directory) && pattern.length > directory.length) {
+      return entry;
+    }
+    // A source outside the work tree (global attributes) does not prefix its patterns.
+    fallback = entry;
+  }
+  return fallback;
+}
+
+/**
+ * Parse the listing printed by `git lfs track` with no arguments.
+ *
+ * Git LFS prints a header line, the tracked patterns indented by four spaces, then a second
+ * header and the excluded patterns. Header text is translated, so sections are told apart by
+ * position (the first unindented line opens the tracked section), not by wording.
+ */
+export function parseLfsTrackList(stdout: string): LfsTrackEntry[] {
+  const entries: LfsTrackEntry[] = [];
+  let section = -1;
+  for (const rawLine of stdout.split('\n')) {
+    const line = rawLine.endsWith('\r') ? rawLine.slice(0, -1) : rawLine;
+    if (line === '') {
+      continue;
+    }
+    if (!line.startsWith(' ')) {
+      section++;
+      continue;
+    }
+    if (section !== 0) {
+      continue;
+    }
+    const entry = parseTrackEntry(line);
+    if (entry !== null) {
+      entries.push(entry);
+    }
+  }
+  return entries;
 }

@@ -6,7 +6,7 @@
  */
 
 import { describe, test, expect, beforeAll, afterAll, beforeEach, afterEach } from 'bun:test';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BunExecAdapter } from '../../src/adapters/bun/exec.js';
@@ -483,3 +483,16 @@ test('shared repository contracts through the Bun TypeGit entrypoint', async () 
     await checkRepositoryContract(git, directory, (path, value) => writeFile(path, value));
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
+
+import { checkWorkflowContract } from '../contracts/workflow.js';
+
+test('shared workflow contracts through the Bun TypeGit entrypoint', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'type-git-bun-workflow-'));
+  try {
+    const git = await TypeGit.create({ home: directory, useLegacyVersion: USE_LEGACY_VERSION });
+    await checkWorkflowContract(git, directory, {
+      write: (path, value) => writeFile(path, value),
+      read: (path) => readFile(path, 'utf8'),
+    });
+  } finally { await rm(directory, { recursive: true, force: true }); }
+}, 60000);

@@ -606,3 +606,40 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     });
   });
 });
+
+describe('lfs.trackList', () => {
+  const argvOf = (adapters: RuntimeAdapters) =>
+    vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
+
+  it('reads `git lfs track --json`', async () => {
+    const adapters = createMockAdapters([
+      {
+        stdout: JSON.stringify({
+          patterns: [{ pattern: '*.psd', source: '.gitattributes', lockable: true, tracked: true }],
+        }),
+      },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.trackList()).resolves.toEqual([
+      { pattern: '*.psd', source: '.gitattributes', lockable: true },
+    ]);
+    expect(argvOf(adapters)).toEqual([['lfs', 'track', '--json']]);
+  });
+
+  it('falls back to the text listing when Git LFS rejects --json (before 3.2)', async () => {
+    const adapters = createMockAdapters([
+      { stderr: 'Error: unknown flag: --json', exitCode: 127 },
+      {
+        stdout: 'Listing tracked patterns\n    *.bin (.gitattributes)\nListing excluded patterns\n',
+      },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.trackList()).resolves.toEqual([
+      { pattern: '*.bin', source: '.gitattributes', lockable: false },
+    ]);
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'track', '--json'],
+      ['lfs', 'track'],
+    ]);
+  });
+});

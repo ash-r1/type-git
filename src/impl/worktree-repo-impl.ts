@@ -19,7 +19,12 @@ import {
 import { GitArgumentError, GitError } from '../core/types.js';
 import { registerCommandHost } from '../internal/command-host.js';
 import { listConfig, readConfig, readTypedConfig } from '../internal/config.js';
-import { parseLfsFilesJson, parseLfsStatusJson } from '../internal/lfs-output.js';
+import {
+  parseLfsFilesJson,
+  parseLfsStatusJson,
+  parseLfsTrackList,
+  parseLfsTrackListJson,
+} from '../internal/lfs-output.js';
 import { fetch as fetchRepository, push as pushRepository } from '../internal/transport.js';
 /**
  * WorktreeRepo implementation - repository with working directory
@@ -156,6 +161,7 @@ import { runWithConcurrency } from '../internal/concurrency.js';
 import {
   GIT_LOG_FORMAT,
   parseGitLog,
+  parseLfsStderrProgress,
   parseLines,
   parseLsRemote,
   parseLsTree,
@@ -219,6 +225,23 @@ function stashEntry(index: number, command: string): string {
     );
   }
   return `stash@{${index}}`;
+}
+
+/**
+ * Bytes moved by one `git lfs push` / `git lfs fetch`, read from the last progress line it
+ * printed for that direction (`GIT_LFS_FORCE_PROGRESS=1`). Git LFS prints the meter to stdout,
+ * rounds the figure to one decimal place in the displayed unit ("1.2 MB", "124 MB"), and reports
+ * 0 when nothing was transferred.
+ */
+function lfsTransferredBytes(output: string, direction: 'upload' | 'download'): number {
+  let bytes = 0;
+  for (const line of output.split(/[\r\n]/)) {
+    const info = parseLfsStderrProgress(line.trim());
+    if (info?.direction === direction) {
+      bytes = info.bytesSoFar;
+    }
+  }
+  return bytes;
 }
 
 /**
@@ -975,6 +998,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         signal: opts?.signal,
         onProgress: opts?.onProgress,
         onLfsProgress: opts?.onLfsProgress,
+        // The byte count is read from the progress meter, which Git LFS prints only to a terminal.
+        env: { GIT_LFS_FORCE_PROGRESS: '1' },
       });
 
       attemptedCount += batch.length;
@@ -983,23 +1008,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         // Parse upload stats from output if available
         uploadedCount += batch.length;
 
-        // Try to extract bytes from progress output
-        const bytesMatch = result.stderr.match(
-          /Uploading LFS objects:.*?\((\d+(?:\.\d+)?)\s*([KMG]?B)/i,
-        );
-        const bytesStr = bytesMatch?.[1];
-        if (bytesStr !== undefined) {
-          let bytes = Number.parseFloat(bytesStr);
-          const unit = bytesMatch?.[2]?.toUpperCase();
-          if (unit === 'KB') {
-            bytes *= 1024;
-          } else if (unit === 'MB') {
-            bytes *= 1024 * 1024;
-          } else if (unit === 'GB') {
-            bytes *= 1024 * 1024 * 1024;
-          }
-          uploadedBytes += bytes;
-        }
+        uploadedBytes += lfsTransferredBytes(`${result.stdout}\n${result.stderr}`, 'upload');
       } else {
         skippedCount += batch.length;
         throw batchFailedStop;
@@ -1094,28 +1103,14 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         signal: opts?.signal,
         onProgress: opts?.onProgress,
         onLfsProgress: opts?.onLfsProgress,
+        // The byte count is read from the progress meter, which Git LFS prints only to a terminal.
+        env: { GIT_LFS_FORCE_PROGRESS: '1' },
       });
 
       if (result.exitCode === 0) {
         downloadedCount += batch.length;
 
-        // Try to extract bytes from progress output
-        const bytesMatch = result.stderr.match(
-          /Downloading LFS objects:.*?\((\d+(?:\.\d+)?)\s*([KMG]?B)/i,
-        );
-        const bytesStr = bytesMatch?.[1];
-        if (bytesStr !== undefined) {
-          let bytes = Number.parseFloat(bytesStr);
-          const unit = bytesMatch?.[2]?.toUpperCase();
-          if (unit === 'KB') {
-            bytes *= 1024;
-          } else if (unit === 'MB') {
-            bytes *= 1024 * 1024;
-          } else if (unit === 'GB') {
-            bytes *= 1024 * 1024 * 1024;
-          }
-          downloadedBytes += bytes;
-        }
+        downloadedBytes += lfsTransferredBytes(`${result.stdout}\n${result.stderr}`, 'download');
       } else {
         skippedCount += batch.length;
       }
@@ -1347,24 +1342,19 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       return [];
     }
 
+    // `--json` (Git LFS 3.2+) keeps the pattern and the lockable flag apart; older releases
+    // reject the flag, so fall back to the text listing.
+    const json = await this.runner.run(this.context, ['lfs', 'track', '--json'], {
+      signal: opts?.signal,
+    });
+    if (json.exitCode === 0) {
+      return parseLfsTrackListJson(json.stdout);
+    }
     const result = await this.runner.runOrThrow(this.context, ['lfs', 'track'], {
       signal: opts?.signal,
     });
 
-    const entries: LfsTrackEntry[] = [];
-    for (const line of parseLines(result.stdout)) {
-      // Format: "Listing tracked patterns\n    *.psd (.gitattributes)\n    *.bin (.gitattributes) [lockable]"
-      const match = line.match(/^\s+(\S+)\s+\(([^)]+)\)(?:\s+\[lockable\])?$/);
-      if (match) {
-        entries.push({
-          pattern: match[1]!,
-          source: match[2]!,
-          lockable: line.includes('[lockable]'),
-        });
-      }
-    }
-
-    return entries;
+    return parseLfsTrackList(result.stdout);
   }
 
   private async lfsUntrack(patterns: string | string[], opts?: ExecOpts): Promise<void> {
@@ -1542,6 +1532,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     await this.runner.runOrThrow(this.context, args, {
       signal: opts?.signal,
       onProgress: opts?.onProgress,
+      onLfsProgress: opts?.onLfsProgress,
     });
   }
 

@@ -1,0 +1,482 @@
+/**
+ * One sample value for every option key of the lightweight (hand-written) option types.
+ *
+ * Each table is checked with `satisfies Samples<Opts>`, so adding an option to a light option type
+ * without a sample here fails `pnpm typecheck` (through `test/types/light-option-samples.ts`).
+ * `src/impl/light-strict-sync.test.ts` then runs every sample through the light API and checks the
+ * argv it builds against the generated strict grammar of the same Git command.
+ */
+import type { CloneOpts } from '../../src/core/git.js';
+import type {
+  AddOpts,
+  BranchCreateOpts,
+  BranchDeleteOpts,
+  BranchOpts,
+  CommitOpts,
+  DiffOpts,
+  FetchOpts,
+  LogOpts,
+  MergeOpts,
+  PullOpts,
+  PushOpts,
+  RebaseOpts,
+  ResetOpts,
+  RestoreOpts,
+  ShowOpts,
+  StashApplyOpts,
+  StashPushOpts,
+  StatusOpts,
+  SwitchOpts,
+} from '../../src/core/repo.js';
+
+/** The key is declared `?: never`: the light API must refuse it. */
+export const FORBIDDEN: unique symbol = Symbol('forbidden');
+/** A sample that needs other options to be valid. */
+export type WithOptions<V = unknown> = { readonly value: V; readonly with: Record<string, unknown> };
+/** A key that does not become a Git option (the reason says why). */
+export type Skip = { readonly skip: string };
+
+export function withOptions<const V>(value: V, extra: Record<string, unknown>): WithOptions<V> {
+  return { value, with: extra };
+}
+export function skip(reason: string): Skip {
+  return { skip: reason };
+}
+
+type AllKeys<T> = T extends unknown ? keyof T : never;
+/** The declared value type of `K` across every branch of `T`. */
+type ValueOf<T, K extends PropertyKey> = T extends unknown
+  ? K extends keyof T
+    ? Exclude<T[K], undefined>
+    : never
+  : never;
+/** A sample must be a value the option type accepts, so a wrong-typed sample fails typecheck. */
+type SampleFor<V> = V | WithOptions<V> | Skip | typeof FORBIDDEN;
+type Samples<T> = { [K in AllKeys<T>]-?: SampleFor<ValueOf<T, K>> };
+
+export const STATUS = {
+  verbose: FORBIDDEN,
+  porcelain: skip('status always reads porcelain v2; porcelain: 1 is refused because the parser needs v2'),
+  nullTerminated: skip('status always uses -z; false is refused because the parser needs NUL delimiters'),
+  ignored: 'no',
+  untracked: 'all',
+  findRenames: true,
+  showStash: true,
+  aheadBehind: false,
+  ignoreSubmodules: 'all',
+  noRenames: true,
+} satisfies Samples<StatusOpts>;
+
+export const LOG = {
+  all: true,
+  merges: true,
+  nameOnly: FORBIDDEN,
+  source: FORBIDDEN,
+  decorate: FORBIDDEN,
+  decorateRefs: FORBIDDEN,
+  decorateRefsExclude: FORBIDDEN,
+  stat: FORBIDDEN,
+  shortstat: FORBIDDEN,
+  nameStatus: FORBIDDEN,
+  maxCount: 1,
+  skip: 1,
+  author: 'A U Thor <a@example.com>',
+  ref: 'HEAD',
+  since: '2020-01-01',
+  until: '2020-01-01',
+  grep: 'fix',
+  firstParent: true,
+  useMailmap: true,
+  noMerges: true,
+  ancestryPath: true,
+  reverse: true,
+  after: '2020-01-01',
+  before: '2020-01-01',
+} satisfies Samples<LogOpts>;
+
+export const DIFF = {
+  staged: true,
+  paths: ['file.txt'],
+  text: true,
+  context: 1,
+  abbrev: 1,
+  nameOnly: true,
+  nullTerminated: true,
+  stat: true,
+  nameStatus: true,
+  patch: true,
+  noIndex: FORBIDDEN,
+  renameLimit: 1,
+  ignoreWhitespace: true,
+  reverse: true,
+  patchWithRaw: true,
+  numstat: true,
+  patchWithStat: true,
+  fullIndex: true,
+  detectRewrites: true,
+  detectRenames: true,
+  detectCopies: true,
+  findCopiesHarder: true,
+  pickaxe: 'needle',
+  pickaxeAll: true,
+  mergeBase: true,
+  wordDiff: 'plain',
+} satisfies Samples<DiffOpts>;
+
+export const SHOW = {
+  nameOnly: true,
+  source: true,
+  decorate: 'short',
+  decorateRefs: 'refs/heads/*',
+  decorateRefsExclude: 'refs/tags/*',
+  stat: true,
+  nameStatus: true,
+  quiet: true,
+  useMailmap: true,
+  format: '%H',
+} satisfies Samples<ShowOpts>;
+
+export const ADD = {
+  intentToAdd: true,
+  all: true,
+  pathspecFromFile: 'paths.txt',
+  interactive: FORBIDDEN,
+  verbose: true,
+  update: true,
+  ignoreRemoval: true,
+  ignoreMissing: withOptions(true, { dryRun: true }),
+  dryRun: true,
+  chmod: '+x',
+  patch: FORBIDDEN,
+  force: true,
+  renormalize: true,
+  refresh: true,
+  ignoreErrors: true,
+  sparse: true,
+} satisfies Samples<AddOpts>;
+
+export const COMMIT = {
+  fixup: 'HEAD',
+  include: withOptions(true, { pathspecFromFile: 'paths.txt' }),
+  all: true,
+  pathspecFromFile: 'paths.txt',
+  message: 'another message',
+  file: withOptions('message.txt', { message: undefined }),
+  only: withOptions(true, { allowEmpty: true }),
+  amend: true,
+  allowEmpty: true,
+  verbose: true,
+  quiet: true,
+  dryRun: FORBIDDEN,
+  reuseMessage: withOptions('HEAD', { message: undefined }),
+  squash: 'HEAD',
+  reeditMessage: FORBIDDEN,
+  author: 'A U Thor <a@example.com>',
+  resetAuthor: true,
+  noVerify: true,
+  cleanup: 'strip',
+  gpgSign: true,
+  signoff: true,
+  date: '2020-01-01',
+  noGpgSign: true,
+  trailer: 'Signed-off-by: A <a@example.com>',
+  noPostRewrite: true,
+  untrackedFiles: 'all',
+  allowEmptyMessage: true,
+} satisfies Samples<CommitOpts>;
+
+export const SWITCH = {
+  merge: true,
+  track: withOptions(true, { create: true }),
+  recurseSubmodules: true,
+  quiet: true,
+  detach: true,
+  orphan: true,
+  overwriteIgnore: false,
+  create: true,
+  forceCreate: true,
+  discard: true,
+  force: true,
+  conflict: 'merge',
+  startPoint: withOptions('HEAD', { create: true }),
+  guess: true,
+  ignoreOtherWorktrees: true,
+} satisfies Samples<SwitchOpts>;
+
+export const RESTORE = {
+  merge: true,
+  staged: true,
+  pathspecFromFile: 'paths.txt',
+  ours: true,
+  theirs: true,
+  recurseSubmodules: true,
+  source: 'HEAD',
+  quiet: true,
+  conflict: 'merge',
+  ignoreUnmerged: true,
+  worktree: true,
+  overlay: true,
+  progress: true,
+  ignoreSkipWorktreeBits: true,
+} satisfies Samples<RestoreOpts>;
+
+export const BRANCH = {
+  all: true,
+  abbrev: 1,
+  verbose: true,
+  quiet: true,
+  remotes: true,
+  contains: 'HEAD',
+  noContains: 'HEAD',
+  merged: 'HEAD',
+  noMerged: 'HEAD',
+  sort: 'refname',
+  pointsAt: 'HEAD',
+  ignoreCase: true,
+} satisfies Samples<BranchOpts>;
+
+export const BRANCH_CREATE = {
+  track: true,
+  recurseSubmodules: true,
+  force: true,
+  startPoint: 'HEAD',
+  setUpstreamTo: 'origin/main',
+  createReflog: true,
+} satisfies Samples<BranchCreateOpts>;
+
+export const BRANCH_DELETE = {
+  remote: true,
+  force: true,
+} satisfies Samples<BranchDeleteOpts>;
+
+export const CLONE = {
+  local: true,
+  filter: 'blob:none',
+  mirror: true,
+  bare: true,
+  separateGitDir: 'separate.git',
+  alsoFilterSubmodules: withOptions(true, { filter: 'blob:none', recurseSubmodules: true }),
+  recurseSubmodules: true,
+  reference: 'reference',
+  referenceIfAble: 'reference',
+  origin: 'upstream',
+  depth: 1,
+  jobs: 1,
+  verbose: true,
+  quiet: true,
+  branch: 'main',
+  sparse: true,
+  singleBranch: true,
+  noCheckout: true,
+  cleanupOnAbort: skip('removes a partial clone after an abort; not a Git option'),
+  rejectShallow: true,
+  noHardlinks: true,
+  shared: true,
+  template: 'template',
+  dissociate: true,
+  shallowSince: '2020-01-01',
+  shallowExclude: 'main',
+  noTags: true,
+  shallowSubmodules: true,
+  config: { 'user.name': 'Sync test' },
+  ipv4: true,
+  ipv6: true,
+  remoteSubmodules: true,
+} satisfies Samples<CloneOpts>;
+
+export const FETCH = {
+  keep: true,
+  all: true,
+  filter: 'blob:none',
+  recurseSubmodules: true,
+  depth: 1,
+  jobs: 1,
+  verbose: true,
+  quiet: true,
+  unshallow: true,
+  deepen: 1,
+  remote: 'origin',
+  refspec: withOptions('main', { remote: 'origin' }),
+  multiple: FORBIDDEN,
+  tags: true,
+  dryRun: true,
+  force: true,
+  shallowSince: '2020-01-01',
+  shallowExclude: 'main',
+  noTags: true,
+  ipv4: true,
+  ipv6: true,
+  prune: true,
+  setUpstream: true,
+  append: true,
+  atomic: true,
+  prefetch: true,
+  pruneTags: true,
+  writeFetchHead: false,
+  updateHeadOk: true,
+  refetch: true,
+  updateShallow: true,
+  refmap: '+refs/heads/*:refs/remotes/origin/*',
+  showForcedUpdates: false,
+  writeCommitGraph: true,
+} satisfies Samples<FetchOpts>;
+
+export const PULL = {
+  keep: true,
+  all: true,
+  verify: true,
+  recurseSubmodules: true,
+  depth: 1,
+  jobs: 1,
+  verbose: true,
+  log: true,
+  stat: true,
+  quiet: true,
+  unshallow: true,
+  deepen: 1,
+  remote: 'origin',
+  tags: true,
+  dryRun: true,
+  commit: true,
+  squash: true,
+  ff: 'only',
+  strategy: 'ort',
+  strategyOption: 'ours',
+  compactSummary: true,
+  cleanup: 'strip',
+  verifySignatures: true,
+  allowUnrelatedHistories: true,
+  gpgSign: true,
+  autostash: true,
+  signoff: true,
+  branch: withOptions('main', { remote: 'origin' }),
+  force: true,
+  rebase: true,
+  shallowSince: '2020-01-01',
+  shallowExclude: 'main',
+  ipv4: true,
+  ipv6: true,
+  prune: true,
+  setUpstream: true,
+  append: true,
+  updateShallow: true,
+  onProgress: skip('a progress callback, not a Git option'),
+  noStat: true,
+} satisfies Samples<PullOpts>;
+
+export const PUSH = {
+  all: true,
+  mirror: true,
+  recurseSubmodules: 'on-demand',
+  verbose: true,
+  quiet: true,
+  remote: 'origin',
+  refspec: withOptions('main', { remote: 'origin' }),
+  tags: true,
+  branches: true,
+  deleteRefs: withOptions(true, { remote: 'origin', refspec: 'topic' }),
+  pushOption: 'ci.skip',
+  dryRun: true,
+  noVerify: true,
+  force: true,
+  signed: true,
+  ipv4: true,
+  ipv6: true,
+  prune: true,
+  setUpstream: true,
+  atomic: true,
+  forceWithLease: true,
+  repo: 'origin',
+  forceIfIncludes: true,
+  thin: false,
+  followTags: true,
+} satisfies Samples<PushOpts>;
+
+export const MERGE = {
+  message: 'message',
+  abort: true,
+  verbose: true,
+  log: true,
+  stat: true,
+  quiet: true,
+  squash: true,
+  continue: true,
+  quit: true,
+  ff: 'only',
+  noCommit: true,
+  strategy: 'ort',
+  strategyOption: 'ours',
+  noVerify: true,
+  noDiffstat: true,
+  compactSummary: true,
+  cleanup: 'strip',
+  rerereAutoupdate: true,
+  verifySignatures: true,
+  allowUnrelatedHistories: true,
+  gpgSign: true,
+  autostash: true,
+  overwriteIgnore: false,
+  signoff: true,
+  intoName: 'main',
+} satisfies Samples<MergeOpts>;
+
+export const REBASE = {
+  interactive: FORBIDDEN,
+  abort: true,
+  verbose: true,
+  skip: true,
+  quiet: true,
+  continue: true,
+  strategy: 'ort',
+  strategyOption: 'ours',
+  noVerify: true,
+  rerereAutoupdate: true,
+  gpgSign: true,
+  autostash: true,
+  signoff: true,
+  whitespace: 'fix',
+  empty: 'keep',
+  upstream: 'main',
+  onto: 'main',
+  rebaseMerges: true,
+  keepBase: true,
+  committerDateIsAuthorDate: true,
+  resetAuthorDate: true,
+  ignoreWhitespace: true,
+  forceRebase: true,
+  noFf: true,
+  apply: true,
+  autosquash: true,
+  updateRefs: true,
+  exec: 'true',
+  forkPoint: true,
+  root: true,
+  rescheduleFailedExec: true,
+  reapplyCherryPicks: true,
+} satisfies Samples<RebaseOpts>;
+
+export const RESET = {
+  intentToAdd: true,
+  mode: 'soft',
+  pathspecFromFile: 'paths.txt',
+  recurseSubmodules: true,
+  quiet: true,
+  noRefresh: true,
+} satisfies Samples<ResetOpts>;
+
+export const STASH_PUSH = {
+  staged: true,
+  includeUntracked: true,
+  all: true,
+  pathspecFromFile: 'paths.txt',
+  paths: ['file.txt'],
+  message: 'message',
+  quiet: true,
+  keepIndex: true,
+} satisfies Samples<StashPushOpts>;
+
+export const STASH_APPLY = {
+  index: 1,
+  reinstateIndex: true,
+} satisfies Samples<StashApplyOpts>;
+
