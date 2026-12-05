@@ -136,11 +136,26 @@ stderr; call it with each chunk as it arrives. `handlers.onStdout` is not used b
 
 ### Standard input write failures
 
-When Git exits before reading all of standard input, writing fails. The built-in adapters
-ignore that early-close error (`EPIPE`, or `EOF` on Windows, in Node; `BrokenPipe` in Deno;
-Bun hands the input to `Bun.spawn` and reports no write error) and report Git's own exit
-result. In Node and Deno any other stdin error rejects the spawn. A caller that must treat a partially consumed input
-as a failure needs to check the exit code and output of the command (or use a custom adapter).
+When Git closes standard input (by exiting or closing it) before the adapter has written all of
+it, a pending or later write fails. The built-in adapters
+ignore that early-close error (`EPIPE`, or `EOF` on Windows, in Node; `BrokenPipe` in Deno),
+report Git's own exit result, and set `stdinError` on the result to the error code or name.
+In Node and Deno any other stdin error rejects the spawn. Bun hands the input to `Bun.spawn`,
+which reports no write error, so the Bun adapter never sets `stdinError`.
+
+The runner copies `stdinError` to `RawResult.stdinError`. With `failOnStdinError: true` on
+`raw()` or strict `command()`, a result with `stdinError` and exit code 0 (not aborted or
+killed by a signal) throws a `GitError` with kind `StdinWriteFailed` instead. A non-zero exit
+is reported as usual: a returned result carries `stdinError`, while the `NonZeroExit` error
+thrown with `throwOnNonZero` does not. A custom adapter
+that does not set `stdinError` keeps working; the option then never throws.
+
+A write fails when Git has already closed its standard input (by exiting or by closing it)
+at the time of the write, whether or not the buffer has room. Input that fits in the pipe or
+socket buffer (64 KiB to several hundred KiB, depending on the OS and runtime) is usually
+written in full before that happens, so a small input is usually not reported even when Git
+did not read it. A caller that must know Git consumed a small input needs to check the
+command's output. Empty input is never written, so it is never reported.
 
 ## Cancellation
 

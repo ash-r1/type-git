@@ -291,6 +291,8 @@ export type CliRunnerOptions = {
 export type RunOptions = ExecOpts & {
   /** Data written to standard input (UTF-8 for a string, bytes unchanged), then closed. */
   stdin?: string | Uint8Array;
+  /** Throw `StdinWriteFailed` when the adapter reports `stdinError` (see `CommandExecOpts`). */
+  failOnStdinError?: boolean;
   /**
    * Extra environment variables merged on top of the resolved environment for
    * this single command. Values here take precedence over the configured
@@ -356,6 +358,11 @@ export function validateIO(opts: CommandRunOptions | undefined): void {
     !(ArrayBuffer.isView(input) && Object.prototype.toString.call(input) === '[object Uint8Array]')
   ) {
     throw new GitArgumentError('stdin must be a string or Uint8Array');
+  }
+  const failOnStdinError: unknown = opts?.failOnStdinError;
+  if (failOnStdinError !== undefined && typeof failOnStdinError !== 'boolean') {
+    const got = failOnStdinError === null ? 'null' : typeof failOnStdinError;
+    throw new GitArgumentError(`failOnStdinError must be a boolean, got ${got}`);
   }
 }
 
@@ -956,7 +963,7 @@ export class CliRunner {
     executable?: CompanionExecutable,
     internal = false,
   ): Promise<RawResult<string | Uint8Array>> {
-    validateIO({ stdin: opts?.stdin, env: opts?.env });
+    validateIO({ stdin: opts?.stdin, env: opts?.env, failOnStdinError: opts?.failOnStdinError });
     const argv = executable
       ? [this.companionBinaries[executable], ...args]
       : this.buildArgv(context, args);
@@ -1148,12 +1155,37 @@ export class CliRunner {
       });
     }
 
+    // A non-zero exit already reports the failure (and keeps its own error kind), so only a run
+    // that otherwise succeeded becomes StdinWriteFailed.
+    if (
+      opts?.failOnStdinError === true &&
+      result.stdinError &&
+      !result.aborted &&
+      !result.signal &&
+      result.exitCode === 0
+    ) {
+      throw new GitError(
+        'StdinWriteFailed',
+        `Git closed standard input before reading all of it (${result.stdinError})`,
+        {
+          argv,
+          exitCode: result.exitCode,
+          ...(result.signal ? { signal: result.signal } : {}),
+          stdout: typeof result.stdout === 'string' ? result.stdout : '',
+          stderr: result.stderr,
+          ...(context.type === 'worktree' && { workdir: context.workdir }),
+          ...(context.type === 'bare' && { gitDir: context.gitDir }),
+        },
+      );
+    }
+
     return {
       stdout: result.stdout,
       stderr: result.stderr,
       exitCode: result.exitCode,
       ...(result.signal ? { signal: result.signal } : {}),
       aborted: result.aborted,
+      ...(result.stdinError ? { stdinError: result.stdinError } : {}),
     } as RawResult<string | Uint8Array>;
   }
 

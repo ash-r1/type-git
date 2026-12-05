@@ -139,26 +139,33 @@ async function readStream(
   return result;
 }
 
+/** Outcome of writing standard input: an error to rethrow, or the early-close error name. */
+type StdinOutcome = { error?: unknown; brokenPipe?: string };
+
 async function writeStdin(
   stream: WritableStream<Uint8Array> | null,
   input: string | Uint8Array | undefined,
-): Promise<unknown> {
+): Promise<StdinOutcome> {
   if (!stream || input === undefined) {
-    return;
+    return {};
   }
   const writer = stream.getWriter();
   try {
-    await writer.write(typeof input === 'string' ? new TextEncoder().encode(input) : input);
+    // Skip an empty write: it can fail with BrokenPipe once the child has exited.
+    if (input.length > 0) {
+      await writer.write(typeof input === 'string' ? new TextEncoder().encode(input) : input);
+    }
     await writer.close();
   } catch (error) {
-    // Preserve the exit result when the child closes its input early.
-    if (!(error instanceof Error && error.name === 'BrokenPipe')) {
-      return error;
+    // Preserve the exit result when the child closes its input early, and report it.
+    if (error instanceof Error && error.name === 'BrokenPipe') {
+      return { brokenPipe: error.name };
     }
+    return { error };
   } finally {
     writer.releaseLock();
   }
-  return undefined;
+  return {};
 }
 
 export class DenoExecAdapter implements ExecAdapter {
@@ -306,9 +313,9 @@ export class DenoExecAdapter implements ExecAdapter {
       }
 
       const status = await child.status;
-      const stdinError = await stdinPromise;
-      if (stdinError) {
-        throw stdinError;
+      const stdinOutcome = await stdinPromise;
+      if (stdinOutcome.error) {
+        throw stdinOutcome.error;
       }
 
       return {
@@ -317,6 +324,7 @@ export class DenoExecAdapter implements ExecAdapter {
         exitCode: status.code,
         signal: status.signal ?? undefined,
         aborted,
+        ...(stdinOutcome.brokenPipe ? { stdinError: stdinOutcome.brokenPipe } : {}),
       };
     } finally {
       signal?.removeEventListener('abort', abortHandler);
@@ -392,9 +400,9 @@ export class DenoExecAdapter implements ExecAdapter {
           child.status,
         ]);
 
-        const stdinError = await stdinPromise;
-        if (stdinError) {
-          throw stdinError;
+        const stdinOutcome = await stdinPromise;
+        if (stdinOutcome.error) {
+          throw stdinOutcome.error;
         }
         exited = true;
         return {
@@ -403,6 +411,7 @@ export class DenoExecAdapter implements ExecAdapter {
           exitCode: status.code,
           signal: status.signal ?? undefined,
           aborted,
+          ...(stdinOutcome.brokenPipe ? { stdinError: stdinOutcome.brokenPipe } : {}),
         };
       } finally {
         signal?.removeEventListener('abort', abortHandler);
