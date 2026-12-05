@@ -1,5 +1,22 @@
 # type-git
 
+## 0.8.7
+
+### Patch Changes
+
+- [#381](https://github.com/ash-r1/type-git/pull/381) [`29a1d10`](https://github.com/ash-r1/type-git/commit/29a1d10041e0d2ccd2722055840b397d2e9bee0c) Thanks [@ash-r1](https://github.com/ash-r1)! - Add typed worktree APIs for Git commands that answer through their exit code. Each one returns the answer for the "yes" and "no" exit codes and still throws `GitError` for any other exit (such as 128 for an unknown revision), a cancelled call, or a native signal:
+
+  - `repo.isAncestor(ancestor, descendant)` runs `git merge-base --is-ancestor` and returns `true` on exit 0, `false` on exit 1.
+  - `repo.refExists(ref)` runs `git show-ref --verify --quiet` and returns `false` on exit 1. `ref` is a full ref name or `HEAD`; short names are not expanded.
+  - `repo.checkIgnore(paths, { noIndex? })` runs `git check-ignore -v -z --stdin`, sending the paths on standard input, and returns the ignored paths in input order, or `[]` on exit 1. A path that a negated pattern re-includes is left out, also on Git 2.25, which reports it without `-v`. A leading `:` in a path is matched literally, not as pathspec magic.
+  - `repo.hasDiff(target?, { staged?, ignoreWhitespace?, paths? })` runs `git diff --quiet --no-ext-diff --no-textconv --no-renames` and returns `true` on exit 1, `false` on exit 0. `target` is always read as a revision (`--` follows it), never as a path. A renamed file counts as a difference, also with `ignoreWhitespace`.
+
+  Revisions and refs that are empty or start with `-` (other than a lone `-`), and `checkIgnore`/`hasDiff` paths that are not an array of strings or contain a NUL character, are refused with `GitArgumentError` before Git runs. New option types: `CheckIgnoreOpts`, `HasDiffOpts`.
+
+- [#385](https://github.com/ash-r1/type-git/pull/385) [`54c7b90`](https://github.com/ash-r1/type-git/commit/54c7b90ee0bb057ae433b06671758bce402f1852) Thanks [@ash-r1](https://github.com/ash-r1)! - Report when Git closes standard input before reading all of it. `RawResult` (from `raw()` and strict `command()`) and the adapter `SpawnResult` get an optional `stdinError`: the error code or name of the failed write (`EPIPE`, or `EOF` on Windows, from the Node adapter; `BrokenPipe` from the Deno adapter). Git's own exit result is unchanged. The new `failOnStdinError: true` option on `raw()` and strict `command()` throws a `GitError` with the new kind `StdinWriteFailed` for such a result when Git exited with 0 and the call was neither aborted nor ended by a signal (a non-zero exit is reported as before: a returned result carries `stdinError`, while the `NonZeroExit` error thrown with `throwOnNonZero` does not); a non-boolean value throws `GitArgumentError`. The default still ignores the failure, because many commands legitimately stop reading early. `repo.lfs.push({ objectId: oids, stdin: true })` turns it on, because `git lfs push --stdin` reads every line it is sent: if it exits with 0 without reading the OID list and a write fails (see the limits below), the call now throws `StdinWriteFailed` instead of reporting success.
+
+  Limits: a write fails only when Git has already closed its standard input (by exiting or closing it) when the write is made. Input that fits in the pipe or socket buffer (64 KiB to several hundred KiB depending on the OS and runtime) is usually written in full before that, so a small unread input is usually not reported, by `failOnStdinError` or by `lfs.push` (empty input is never written), and the Bun adapter cannot observe write failures, so it never sets `stdinError`. Custom adapters may set `stdinError` in their `SpawnResult`; one that does not keeps working, and `failOnStdinError` then never throws.
+
 ## 0.8.6
 
 ### Patch Changes
