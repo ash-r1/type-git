@@ -390,7 +390,12 @@ export interface Git {
    * @returns WorktreeRepo
    * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
    * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
-   *   `path` is not a repository, including when it does not exist
+   *   `path` is not a repository, including when it does not exist, or (with `probeBare: false`)
+   *   if Git refuses to use it from inside
+   * @throws GitError with kind 'NonZeroExit' and message `Not an openable repository: <path> (...)`
+   *   if `path` is a non-bare Git directory (such as `<worktree>/.git`) that the `git -C <path>`
+   *   probe refuses, for example for dubious ownership
+   * @throws GitArgumentError if `opts.probeBare` is not a boolean
    */
   open(path: string, opts?: GitOpenOptions): Promise<WorktreeRepo>;
 
@@ -403,6 +408,8 @@ export interface Git {
    * @param opts - Environment isolation and credential options
    * @returns BareRepo
    * @throws GitError with kind 'NotBareRepo' if the repository is not bare
+   * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)` or
+   *   `Not an openable repository: <path> (...)`) on the same conditions as {@link Git.open}
    */
   openBare(path: string, opts?: GitOpenOptions): Promise<BareRepo>;
 

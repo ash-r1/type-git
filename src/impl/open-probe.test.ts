@@ -9,7 +9,7 @@ import process from 'node:process';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters, SpawnOptions, SpawnResult } from '../core/adapters.js';
-import { GitError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { createGitSync } from './git-impl.js';
 
 const DUBIOUS =
@@ -89,6 +89,176 @@ describe('open probe failures', () => {
       [['-C', '/srv/repo.git'], '/srv/repo.git'],
       [['--git-dir', '/srv/repo.git'], '/srv/repo.git'],
     ]);
+  });
+});
+
+describe('open with probeBare: false', () => {
+  it('skips the --git-dir probe and reports the first probe', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'true\n' },
+    );
+    const git = createGitSync({ adapters });
+
+    const error = await git.openRaw('/srv/repo', { probeBare: false }).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(GitError);
+    expect(error).toMatchObject({
+      kind: 'NonZeroExit',
+      message:
+        "Not a git repository: /srv/repo (fatal: detected dubious ownership in repository at '/srv/repo')",
+      context: {
+        gitDir: '/srv/repo',
+        exitCode: 128,
+        stderr: DUBIOUS,
+        firstProbe: { exitCode: 128, stderr: DUBIOUS },
+      },
+    });
+    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs the --git-dir probe with an explicit probeBare: true', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'true\n' },
+    );
+    const git = createGitSync({ adapters });
+
+    const repo = await git.openRaw('/srv/repo.git', { probeBare: true });
+
+    expect('workdir' in repo).toBe(false);
+    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(2);
+  });
+
+  it('still opens a bare repository that Git discovers from inside', async () => {
+    const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
+    const git = createGitSync({ adapters });
+
+    const repo = await git.openRaw('/srv/repo.git', { probeBare: false });
+
+    expect('workdir' in repo).toBe(false);
+    expect(vi.mocked(adapters.exec.spawn)).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses a bare repository under safe.bareRepository=explicit with real Git', async (ctx) => {
+    const git = createGitSync({ adapters: createNodeAdapters() });
+    const version = (await git.version()).split('.').map(Number);
+    if ((version[0] ?? 0) < 2 || ((version[0] ?? 0) === 2 && (version[1] ?? 0) < 38)) {
+      ctx.skip();
+    }
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'type-git-probe-bare-')));
+    try {
+      const path = join(dir, 'bare.git');
+      await git.init(path, { bare: true });
+      const env = {
+        GIT_CONFIG_COUNT: '1',
+        GIT_CONFIG_KEY_0: 'safe.bareRepository',
+        GIT_CONFIG_VALUE_0: 'explicit',
+      };
+
+      // The --git-dir probe is explicit, so by default the repository still opens.
+      const opened = await git.openRaw(path, { env });
+      expect('workdir' in opened).toBe(false);
+
+      await expect(git.openRaw(path, { env, probeBare: false })).rejects.toMatchObject({
+        kind: 'NonZeroExit',
+        message: expect.stringContaining("safe.bareRepository is 'explicit'"),
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('probeBare validation', () => {
+  it.each([0, 'false', null])('rejects %j before running Git', async (value) => {
+    const adapters = fakeAdapters(() => ({ stdout: 'true\n' }));
+    const git = createGitSync({ adapters });
+
+    await expect(
+      git.openRaw('/srv/repo.git', { probeBare: value as unknown as boolean }),
+    ).rejects.toThrow(new GitArgumentError('open: probeBare must be a boolean'));
+    expect(vi.mocked(adapters.exec.spawn)).not.toHaveBeenCalled();
+  });
+});
+
+describe('open of a Git directory that Git refuses from inside', () => {
+  it('reports the same error from openBare instead of NotBareRepo', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'false\n' },
+    );
+    const git = createGitSync({ adapters });
+
+    await expect(git.openBare('/srv/repo/.git')).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message: expect.stringContaining('Not an openable repository: /srv/repo/.git'),
+    });
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'refuses <worktree>/.git under safe.bareRepository=explicit with real Git',
+    async (ctx) => {
+      const git = createGitSync({ adapters: createNodeAdapters() });
+      const env = {
+        GIT_CONFIG_COUNT: '1',
+        GIT_CONFIG_KEY_0: 'safe.bareRepository',
+        GIT_CONFIG_VALUE_0: 'explicit',
+      };
+      const dir = await realpath(await mkdtemp(join(tmpdir(), 'type-git-probe-gitdir-')));
+      try {
+        await git.init(join(dir, 'work'));
+        const gitDir = join(dir, 'work', '.git');
+        // Newer Git lets `-C <worktree>/.git` through; then the path opens as before.
+        const probe = await git.raw(['-C', gitDir, 'rev-parse', '--is-bare-repository'], { env });
+        if (probe.exitCode === 0) {
+          ctx.skip();
+        }
+        await expect(git.openRaw(gitDir, { env })).rejects.toMatchObject({
+          kind: 'NonZeroExit',
+          message: expect.stringContaining(`Not an openable repository: ${gitDir}`),
+        });
+      } finally {
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  it('refuses <worktree>/.git when the -C probe fails, with real Git', async () => {
+    const git = createGitSync({ adapters: createNodeAdapters() });
+    const dir = await realpath(await mkdtemp(join(tmpdir(), 'type-git-probe-env-')));
+    try {
+      await git.init(join(dir, 'work'));
+      const gitDir = join(dir, 'work', '.git');
+      // `GIT_DIR` stops `git -C`, while an explicit `--git-dir` overrides it, on every Git version.
+      const env = { GIT_DIR: join(dir, 'missing') };
+
+      const error = await git.openRaw(gitDir, { env }).catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(GitError);
+      expect(error).toMatchObject({
+        kind: 'NonZeroExit',
+        message: expect.stringContaining(`Not an openable repository: ${gitDir} (fatal: `),
+        context: { exitCode: 128, firstProbe: { exitCode: 128 } },
+      });
+
+      await expect(git.openRaw(gitDir, { env, probeBare: false })).rejects.toMatchObject({
+        kind: 'NonZeroExit',
+        message: expect.stringContaining(`Not a git repository: ${gitDir} (fatal: `),
+      });
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('fails instead of returning a worktree at the Git directory', async () => {
+    const adapters = fakeAdapters((options) =>
+      options.argv.includes('-C') ? { exitCode: 128, stderr: DUBIOUS } : { stdout: 'false\n' },
+    );
+    const git = createGitSync({ adapters });
+
+    await expect(git.openRaw('/srv/repo/.git')).rejects.toMatchObject({
+      kind: 'NonZeroExit',
+      message:
+        "Not an openable repository: /srv/repo/.git (fatal: detected dubious ownership in repository at '/srv/repo')",
+      context: { exitCode: 128, stderr: DUBIOUS, firstProbe: { exitCode: 128, stderr: DUBIOUS } },
+    });
   });
 });
 

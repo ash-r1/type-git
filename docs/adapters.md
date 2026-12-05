@@ -87,15 +87,22 @@ directory, as the Git CLI would. Open a repository and use `repo.raw()` to avoid
   The result is cached per `Git` instance.
 - `git.open(path)`, `git.openBare(path)`, `git.openRaw(path)`:
   1. `git -C <path> rev-parse --is-bare-repository` with `cwd: <path>`.
-  2. Only if step 1 exits non-zero: `git --git-dir <path> rev-parse --is-bare-repository` with
-     `cwd: <path>`.
+  2. Only if step 1 exits non-zero and `probeBare` is not `false`:
+     `git --git-dir <path> rev-parse --is-bare-repository` with `cwd: <path>`. Git trusts an
+     explicit `--git-dir`, so this step opens a bare repository that step 1 refused under
+     `safe.directory` or `safe.bareRepository=explicit`. Pass `probeBare: false` to skip it.
 
   Both steps follow the `cwd` rule above, so a relative `<path>` runs with `cwd: undefined`.
   When both steps fail, the `GitError` (kind `NonZeroExit`) carries step 2's `exitCode` and
   `stderr`, and `context.firstProbe` carries step 1's `argv`, `exitCode` and `stderr`. Step 1
   usually names the cause (for example `detected dubious ownership` when `safe.directory` does
   not allow the repository), while step 2 only says `not a git repository`, so the message also
-  ends with step 1's first `fatal:` line when there is one.
+  ends with step 1's first `fatal:` line when there is one. With `probeBare: false`, a failed
+  step 1 throws the same error at once, and its top-level `exitCode` and `stderr` are step 1's.
+  When step 1 fails but step 2 reports a non-bare Git directory (for example `<worktree>/.git`
+  under dubious ownership), opening throws `NonZeroExit` with the message
+  `Not an openable repository: <path> (<step 1's fatal: line>)`, since commands run with
+  `-C <path>` would fail the same way.
 
   If an absolute `<path>` does not exist, step 1 cannot start because its working directory is
   missing (the built-in adapters report this like a missing program, `spawn git ENOENT`). `open`
