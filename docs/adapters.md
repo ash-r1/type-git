@@ -136,7 +136,8 @@ stderr; call it with each chunk as it arrives. `handlers.onStdout` is not used b
 
 ### Standard input write failures
 
-When Git exits before reading all of standard input, writing fails. The built-in adapters
+When Git closes standard input (by exiting or closing it) before the adapter has written all of
+it, a pending or later write fails. The built-in adapters
 ignore that early-close error (`EPIPE`, or `EOF` on Windows, in Node; `BrokenPipe` in Deno),
 report Git's own exit result, and set `stdinError` on the result to the error code or name.
 In Node and Deno any other stdin error rejects the spawn. Bun hands the input to `Bun.spawn`,
