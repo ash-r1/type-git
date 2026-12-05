@@ -146,7 +146,8 @@ which reports no write error, so the Bun adapter never sets `stdinError`.
 The runner copies `stdinError` to `RawResult.stdinError`. With `failOnStdinError: true` on
 `raw()` or strict `command()`, a result with `stdinError` and exit code 0 (not aborted or
 killed by a signal) throws a `GitError` with kind `StdinWriteFailed` instead. A non-zero exit
-is reported as usual, with `stdinError` on the result. A custom adapter
+is reported as usual: a returned result carries `stdinError`, while the `NonZeroExit` error
+thrown with `throwOnNonZero` does not. A custom adapter
 that does not set `stdinError` keeps working; the option then never throws.
 
 A write fails when Git has already closed its standard input (by exiting or by closing it)

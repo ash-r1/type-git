@@ -183,8 +183,8 @@ export type CommandExecOpts = ExecOpts & {
   /**
    * Throw a {@link GitError} with kind `StdinWriteFailed` when writing `stdin` failed because
    * Git closed its standard input before reading all of it and Git then exited with 0. A
-   * non-zero exit is reported as usual (returned by `raw()`, or thrown as `NonZeroExit` with
-   * `throwOnNonZero`), with `stdinError` on the result.
+   * non-zero exit is reported as usual: a returned result carries `stdinError`, while the
+   * `NonZeroExit` error thrown with `throwOnNonZero` does not.
    * Default `false`: the write failure is ignored and only reported in the result's
    * `stdinError`, because many commands legitimately stop reading early.
    *
