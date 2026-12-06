@@ -24,7 +24,7 @@ import { type LfsTestServer, startLfsServer } from '../../test/support/lfs-serve
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { Git } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import type { LfsProgress } from '../core/types.js';
+import { GitError, type LfsProgress } from '../core/types.js';
 import { createGit } from './git-impl.js';
 
 const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
@@ -138,9 +138,11 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
   });
 
   it('reports the git-lfs version through both entry points', async () => {
-    // git.lfs.version() returns the whole line; repo.lfs.version() returns the version number.
-    expect(await git.lfs.version()).toMatch(/^git-lfs\/\d+\.\d+\.\d+/);
-    expect(await source.lfs.version()).toMatch(SEMVER_PREFIX);
+    // Both return the version number alone, without the "git-lfs/" prefix or build details.
+    const version = await git.lfs.version();
+    expect(version).toMatch(SEMVER_PREFIX);
+    expect(version).not.toMatch(/\s/);
+    expect(await source.lfs.version()).toBe(version);
   });
 
   it('lists tracked patterns written by track()', async () => {
@@ -289,6 +291,102 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     expect(await readFile(join(clonePath, 'big.bin'), 'utf8')).toMatch(POINTER_PREFIX);
     await clone.lfs.checkout();
     expect(await hasContent(join(clonePath, 'big.bin'), BIG)).toBe(true);
+  });
+
+  it('pre-downloads the objects of a ref, all or by object ID', async () => {
+    const whole = asWorktree(await skipSmudgeGit.clone(originUrl, join(tempDir, 'pre-whole')));
+    const [big, second] = await whole.lfs.lsFiles();
+    if (!(big && second)) {
+      throw new Error('expected two LFS files');
+    }
+    const result = await whole.lfsExtra.preDownload({ ref: 'origin/main' });
+    expect(result).toEqual({
+      downloadedCount: 2,
+      downloadedBytes: BIG.length + SECOND.length,
+      skippedCount: 0,
+    });
+    expect(existsSync(localObject(whole.workdir, big.oid))).toBe(true);
+    expect(existsSync(localObject(whole.workdir, second.oid))).toBe(true);
+    // Fetching does not touch the working tree.
+    expect(await readFile(join(whole.workdir, 'big.bin'), 'utf8')).toMatch(POINTER_PREFIX);
+    // Everything is local now, so nothing is fetched again.
+    expect(await whole.lfsExtra.preDownload({ ref: 'origin/main' })).toEqual({
+      downloadedCount: 0,
+      downloadedBytes: 0,
+      skippedCount: 2,
+    });
+
+    const picked = asWorktree(await skipSmudgeGit.clone(originUrl, join(tempDir, 'pre-oids')));
+    const subset = await picked.lfsExtra.preDownload({
+      ref: 'origin/main',
+      oids: [second.oid, 'f'.repeat(64)],
+    });
+    expect(subset).toEqual({ downloadedCount: 1, downloadedBytes: SECOND.length, skippedCount: 1 });
+    expect(existsSync(localObject(picked.workdir, second.oid))).toBe(true);
+    expect(existsSync(localObject(picked.workdir, big.oid))).toBe(false);
+  });
+
+  it('pre-downloads requested objects at paths that are special in --include patterns', async () => {
+    // Names Windows cannot hold (`*`, `?`, a backslash, a trailing space) are added elsewhere.
+    const names = [
+      '[x].bin',
+      '#hash.bin',
+      '!bang.bin',
+      'c,d.bin',
+      'sp ace.bin',
+      '日本.bin',
+      'sub/dup.bin',
+      'dup.bin',
+      ...(process.platform === 'win32'
+        ? []
+        : ['st*r.bin', 'q?.bin', 'back\\slash.bin', 'trail.bin ', 'tab.bin\t']),
+    ];
+    const work = asWorktree(await git.init(join(tempDir, 'special'), { initialBranch: 'main' }));
+    await work.config.set('user.name', 'LFS test');
+    await work.config.set('user.email', 'lfs@example.com');
+    await work.lfs.track('*.bin');
+    await work.lfs.track('*.bin ');
+    await work.lfs.track('*.bin\t');
+    await writeFile(join(work.workdir, '.lfsconfig'), `[lfs]\n\turl = ${server.url}\n`);
+    await mkdir(join(work.workdir, 'sub'));
+    for (const [i, name] of names.entries()) {
+      await writeFile(join(work.workdir, name), `special object ${i}\n`);
+    }
+    // A decoy that `c?d.bin` also matches, so it must not be requested.
+    await writeFile(join(work.workdir, 'cxd.bin'), 'decoy\n');
+    await work.add(['.']);
+    await work.commit({ message: 'Add special LFS paths' });
+    const specialOrigin = join(tempDir, 'special.git');
+    await git.init(specialOrigin, { bare: true, initialBranch: 'main' });
+    await work.remote.add('origin', pathToFileURL(specialOrigin).href);
+    await work.push({ remote: 'origin', refspec: 'main' });
+
+    const clone = asWorktree(
+      await skipSmudgeGit.clone(pathToFileURL(specialOrigin).href, join(tempDir, 'special-clone')),
+    );
+    // Requested objects are fetched even where the fetch filters would leave them out.
+    await clone.config.set('lfs.fetchexclude', '*');
+    const files = await clone.lfs.lsFiles();
+    const oidOf = (name: string) => files.find((file) => file.path === name)?.oid ?? '';
+    // `sub/dup.bin` holds a different object from `dup.bin`; requesting only `dup.bin` must not
+    // fetch it, as an unanchored pattern would.
+    const wanted = names.filter((name) => name !== 'sub/dup.bin');
+    const result = await clone.lfsExtra.preDownload({
+      ref: 'origin/main',
+      oids: wanted.map(oidOf),
+      batchSize: 3,
+    });
+    expect(result.downloadedCount).toBe(wanted.length);
+    expect(result.skippedCount).toBe(0);
+    for (const name of wanted) {
+      expect(existsSync(localObject(clone.workdir, oidOf(name)))).toBe(true);
+    }
+    expect(existsSync(localObject(clone.workdir, oidOf('sub/dup.bin')))).toBe(false);
+
+    // A remote Git LFS cannot use throws instead of reporting the objects as skipped.
+    await expect(
+      clone.lfsExtra.preDownload({ ref: 'origin/main', remote: 'no-such-remote' }),
+    ).rejects.toThrow(GitError);
   });
 
   it('pushes a single object with lfs.push --object-id', async () => {
