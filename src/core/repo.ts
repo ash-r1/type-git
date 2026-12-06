@@ -848,7 +848,10 @@ export type DiffOpts = CheckedOptions<
     pickaxeAll?: boolean;
     /** Treat all files as text */
     text?: boolean;
-    /** Show changes relative to a merge base */
+    /**
+     * Compare with the merge base of the target and `HEAD` (`--merge-base`). Needs a target
+     * revision or `staged`; Git rejects it alone, and rejects a range target (`A..B`).
+     */
     mergeBase?: boolean;
     /** @deprecated Use raw() for this operation or output format. */
     noIndex?: boolean;
@@ -857,6 +860,17 @@ export type DiffOpts = CheckedOptions<
   },
   'diff'
 >;
+
+/**
+ * `DiffOpts` for a call that may have no target revision. Git accepts `--merge-base` only with a
+ * revision or with `--cached` (`git diff --merge-base` alone prints usage and exits 129), so a
+ * `mergeBase` written as `true` needs `staged: true`. A `mergeBase` typed `boolean` (an options
+ * variable, for example) is left to the run-time check, which throws `GitArgumentError`.
+ */
+export type DiffOptsWithoutTarget<M extends boolean | undefined = boolean | undefined> =
+  DiffOpts & {
+    mergeBase?: M;
+  } & ([M] extends [true] ? { staged: true } : unknown);
 
 /**
  * Diff file entry
@@ -3666,16 +3680,28 @@ export interface WorktreeRepo extends RepoBase {
    * ```
    */
   diff<T extends string>(
-    target: NonEmptyOperand<T> | undefined,
+    target: NonEmptyOperand<T>,
     opts: DiffOpts & { nameOnly: true } & ExecOpts,
   ): Promise<string[]>;
+  diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+    target: NonEmptyOperand<T> | undefined,
+    opts: DiffOptsWithoutTarget<M> & { nameOnly: true } & ExecOpts,
+  ): Promise<string[]>;
   diff<T extends string>(
-    target?: NonEmptyOperand<T>,
+    target: NonEmptyOperand<T>,
     opts?: DiffOpts & { nameOnly?: false } & ExecOpts,
   ): Promise<DiffResult>;
-  diff<T extends string>(
+  diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
     target?: NonEmptyOperand<T>,
+    opts?: DiffOptsWithoutTarget<M> & { nameOnly?: false } & ExecOpts,
+  ): Promise<DiffResult>;
+  diff<T extends string>(
+    target: NonEmptyOperand<T>,
     opts?: DiffOpts & ExecOpts,
+  ): Promise<DiffResult | string[]>;
+  diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+    target?: NonEmptyOperand<T>,
+    opts?: DiffOptsWithoutTarget<M> & ExecOpts,
   ): Promise<DiffResult | string[]>;
 
   /**
