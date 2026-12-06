@@ -69,8 +69,7 @@ const defaultBranchName = (path) => {
   const start = separator > 0 ? separator + 1 : 0;
   return path.slice(start, start + end);
 };
-/** Native successes refused by a type-git restriction: an invalid -b/-B name with a commit-ish. */
-/** Accepted two-operand rows whose final -b/-B name is empty or option-like. */
+/** Native successes refused by a type-git restriction: a final -b/-B name that is empty or option-like, with a commit-ish. */
 const restricted = (row) => {
   const name = row.tokens.findLast((token) => Array.isArray(token) && ['-b', '-B'].includes(token[0]));
   return (
