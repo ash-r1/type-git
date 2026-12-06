@@ -56,7 +56,7 @@ describe('revision queries and pull grammars', () => {
     expect(buildOptions.status, buildOptions.stderr).toBe(0);
     const longBytes = /^sizeof-long: ([48])\r?$/m.exec(buildOptions.stdout)?.[1];
     const sizeBytes = /^sizeof-size_t: ([48])\r?$/m.exec(buildOptions.stdout)?.[1];
-    if (!longBytes || !sizeBytes) {
+    if (!(longBytes && sizeBytes)) {
       throw new Error('Missing native Git ABI widths in revision-query fixture');
     }
     abi = { longBits: longBytes === '4' ? 32 : 64, sizeTBits: sizeBytes === '4' ? 32 : 64 };

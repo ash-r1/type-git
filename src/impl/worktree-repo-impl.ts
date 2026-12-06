@@ -3696,8 +3696,15 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     const commitList = control
       ? []
       : checkedOperands('cherryPick', 'commits', Array.isArray(commits) ? commits : [commits]);
+    validateInput(
+      'sequencerCommits',
+      { control: Boolean(control), commits: commitList, emptyCommit: '' },
+      'cherryPick',
+    );
     // Refused before validateMainlineOptions, which may run Git to probe integer widths.
-    if (opts?.strategy !== undefined) {
+    // Git accepts --strategy with every control option; --continue and --skip resume the
+    // sequencer with it, so only --abort leaves the value unused.
+    if (opts?.strategy !== undefined && !opts.abort) {
       checkedOptionValue('cherryPick', 'strategy', opts.strategy);
     }
     await this.runner.validateMainlineOptions(this.context, 'cherryPick', opts, {
@@ -4161,8 +4168,15 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     const commitList = control
       ? []
       : checkedOperands('revert', 'commits', Array.isArray(commits) ? commits : [commits]);
+    validateInput(
+      'sequencerCommits',
+      { control: Boolean(control), commits: commitList, emptyCommit: '' },
+      'revert',
+    );
     // Refused before validateMainlineOptions, which may run Git to probe integer widths.
-    if (opts?.strategy !== undefined) {
+    // Git accepts --strategy with every control option; --continue and --skip resume the
+    // sequencer with it, so only --abort leaves the value unused.
+    if (opts?.strategy !== undefined && !opts.abort) {
       checkedOptionValue('revert', 'strategy', opts.strategy);
     }
     await this.runner.validateMainlineOptions(this.context, 'revert', opts, {

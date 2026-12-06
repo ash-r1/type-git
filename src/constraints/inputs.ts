@@ -234,6 +234,27 @@ export const INPUT_CONSTRAINTS = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/checkout.c',
     },
   ],
+  sequencerCommits: [
+    {
+      id: 'sequencer.commits-required',
+      kind: 'forbid',
+      when: [
+        { key: 'control', test: 'inactive' },
+        { key: 'commits', test: 'lengthEquals', value: 0 },
+      ],
+      origin: 'git',
+      reason: 'cherry-pick and revert need a commit to replay; without one Git prints usage.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/revert.c',
+    },
+    {
+      id: 'sequencer.empty-commit',
+      kind: 'forbid',
+      when: [{ key: 'commits', test: 'includes', valueKey: 'emptyCommit' }],
+      origin: 'git',
+      reason: 'Every commit is read as a revision, and an empty word is a bad revision.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/revert.c',
+    },
+  ],
 } as const satisfies Record<string, readonly Constraint[]>;
 
 /** Operand equivalence classes include omitted, empty strings, empty lists, and multiple operands. */
@@ -276,6 +297,11 @@ export const INPUT_DOMAINS = {
     createBranch: [undefined, true],
     forceCreateBranch: [undefined, true],
     orphan: [undefined, true],
+  },
+  sequencerCommits: {
+    control: [undefined, false, true],
+    commits: [[], [''], ['HEAD'], ['HEAD', '']],
+    emptyCommit: [''],
   },
   switchTarget: {
     branch: ['', 'main', 'origin/main', 'origin/', 'refs/remotes/main'],
