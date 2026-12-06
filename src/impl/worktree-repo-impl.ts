@@ -1127,10 +1127,13 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     // An empty --include / --exclude clears lfs.fetchinclude / lfs.fetchexclude, which would
-    // otherwise leave requested objects out while git lfs fetch still succeeds.
+    // otherwise leave requested objects out while git lfs fetch still succeeds, and
+    // lfs.fetchrecentalways=false keeps git lfs fetch from also fetching recent refs, whose
+    // objects were not requested and whose failure would fail the call.
+    const fetchCommand = ['-c', 'lfs.fetchrecentalways=false', 'lfs', 'fetch'];
     const fetchArgs: string[][] = [];
     if (requested === undefined) {
-      fetchArgs.push(['lfs', 'fetch', '--include=', '--exclude=', remote, ref]);
+      fetchArgs.push([...fetchCommand, '--include=', '--exclude=', remote, ref]);
     } else {
       // Batches are bounded by object count and by length: unlike object IDs, paths have no
       // fixed size, and the Windows command line is limited to 32,767 characters.
@@ -1139,8 +1142,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       const flush = (): void => {
         if (patterns.length > 0) {
           fetchArgs.push([
-            'lfs',
-            'fetch',
+            ...fetchCommand,
             `--include=${patterns.join(',')}`,
             '--exclude=',
             remote,

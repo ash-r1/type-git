@@ -2366,7 +2366,11 @@ export type LfsPreDownloadOpts = LfsPreDownloadCommonOpts &
  * Result from LFS pre-download
  */
 export type LfsPreDownloadResult = {
-  /** Number of requested objects that this call downloaded */
+  /**
+   * Number of requested objects that were not stored locally before this call and are after it.
+   * It counts objects that became local during the call, not bytes this call transferred: an
+   * object another process stores meanwhile is counted too.
+   */
   downloadedCount: number;
   /** Total size in bytes of the objects counted in `downloadedCount` */
   downloadedBytes: number;

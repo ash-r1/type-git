@@ -466,6 +466,8 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     const COMMIT = '1'.repeat(40);
     const pinned = { stdout: `${COMMIT}\n` };
     const pin = (ref: string) => ['rev-parse', '--verify', `${ref}^{commit}`];
+    // Recent refs are never fetched along with the requested objects.
+    const FETCH = ['-c', 'lfs.fetchrecentalways=false', 'lfs', 'fetch'];
 
     it('should return zero counts when LFS is disabled', async () => {
       const adapters = createMockAdapters();
@@ -501,7 +503,7 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         pin('origin/feature'),
         ['lfs', 'ls-files', '--json', COMMIT],
         // Empty --include/--exclude clear lfs.fetchinclude/lfs.fetchexclude.
-        ['lfs', 'fetch', '--include=', '--exclude=', 'origin', COMMIT],
+        [...FETCH, '--include=', '--exclude=', 'origin', COMMIT],
         ['lfs', 'ls-files', '--json', COMMIT],
       ]);
       // A once (two paths, one object), B was already local.
@@ -552,8 +554,8 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         pin('origin/main'),
         ['lfs', 'ls-files', '--json', COMMIT],
         // A path without a comma is preferred when the object has one.
-        ['lfs', 'fetch', '--include=/dir/a[*].bin', '--exclude=', 'upstream', COMMIT],
-        ['lfs', 'fetch', '--include=/z.bin', '--exclude=', 'upstream', COMMIT],
+        [...FETCH, '--include=/dir/a[*].bin', '--exclude=', 'upstream', COMMIT],
+        [...FETCH, '--include=/z.bin', '--exclude=', 'upstream', COMMIT],
         ['lfs', 'ls-files', '--json', COMMIT],
       ]);
       // C was not requested; the unknown OID counts as skipped.
@@ -642,9 +644,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
       const result = await repo.lfsExtra.preDownload({ ref: 'main', oids: [A, B, C] });
 
-      const fetches = argvOf(adapters).filter((argv) => argv[1] === 'fetch');
+      const fetches = argvOf(adapters).filter((argv) => argv[3] === 'fetch');
       // Two 9,005-character patterns fit in 24,000 characters; the third starts a new batch.
-      expect(fetches.map((argv) => argv[2]?.split(',').length)).toEqual([2, 1]);
+      expect(fetches.map((argv) => argv[4]?.split(',').length)).toEqual([2, 1]);
       expect(result.downloadedCount).toBe(3);
     });
 
@@ -658,7 +660,7 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       await expect(repo.lfsExtra.preDownload({ ref: 'main', oids: [A] })).rejects.toThrow(
         GitArgumentError,
       );
-      expect(argvOf(adapters).some((argv) => argv[1] === 'fetch')).toBe(false);
+      expect(argvOf(adapters).some((argv) => argv[3] === 'fetch')).toBe(false);
     });
 
     it('counts the quoting of double quotes and backslashes toward the length limit', async () => {
@@ -681,7 +683,7 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       await repo.lfsExtra.preDownload({ ref: 'main', oids: [A, B] });
 
       // 7,006 characters each, but about 14,000 once each quote is escaped: one per batch.
-      const fetches = argvOf(adapters).filter((argv) => argv[1] === 'fetch');
+      const fetches = argvOf(adapters).filter((argv) => argv[3] === 'fetch');
       expect(fetches).toHaveLength(2);
     });
 
