@@ -366,12 +366,12 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (31 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
-  `commit`, `switch`, `restore`, `branch`, `clone`, `fetch`, `pull`, `push`, `merge`, `rebase`,
-  `reset`, and `stash` with all 13 of its subcommands.
-- **Typed but not yet audited:** the other 397 scopes, including frequently used commands such
-  as `checkout`, `tag`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `remote`, `worktree` and
-  `config`, plumbing, and Git LFS. Their strict types follow Git's option tables, but
+- **Audited (33 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+  `commit`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `pull`, `push`,
+  `merge`, `rebase`, `reset`, and `stash` with all 13 of its subcommands.
+- **Typed but not yet audited:** the other 395 scopes, including frequently used commands such
+  as `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `remote`, `worktree` and `config`, plumbing,
+  and Git LFS. Their strict types follow Git's option tables, but
   combinations and value grammars may not all be checked yet.
 
 The [coverage ledger](docs/design/command-coverage.md) records the state and remaining work of
