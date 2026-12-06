@@ -17,7 +17,11 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
     let root: string;
     let repo: WorktreeRepo;
     let env: Record<string, string>;
-    const native = (words: string[]): SpawnSyncReturns<string> => {
+    /**
+     * Run native Git. A signal is accepted only where a caller names the one a native
+     * build is known to raise; any other signal still fails the control.
+     */
+    const native = (words: string[], allowedSignal?: NodeJS.Signals): SpawnSyncReturns<string> => {
       const result = spawnSync('git', ['-C', repo.workdir, 'bundle', subcommand, ...words], {
         env,
         input: '',
@@ -25,7 +29,9 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
         timeout: 30_000,
       });
       expect(result.error).toBeUndefined();
-      expect(result.signal).toBeNull();
+      if (result.signal !== null) {
+        expect(result.signal).toBe(allowedSignal);
+      }
       return result;
     };
     /** Detect a bundle output or repository write during help and parser-stop controls. */
@@ -47,12 +53,22 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
       await walk(root);
       return files;
     };
-    const parity = async (args: readonly unknown[], words: string[]): Promise<void> => {
-      const expected = native(words);
+    const parity = async (
+      args: readonly unknown[],
+      words: string[],
+      allowedSignal?: NodeJS.Signals,
+    ): Promise<void> => {
+      const expected = native(words, allowedSignal);
       const actual = await strict(repo).command(command, args as never, { stdin: '' });
-      expect(actual.exitCode).toBe(expected.status);
+      expect(actual.exitCode).toBe(expected.status ?? -1);
+      expect(actual.signal ?? null).toBe(expected.signal);
       expect(actual.stdout).toBe(expected.stdout);
-      expect(actual.stderr).toBe(expected.stderr);
+      if (expected.signal === null) {
+        expect(actual.stderr).toBe(expected.stderr);
+      } else {
+        // An abort report can carry process ids and addresses; compare Git's own first line.
+        expect(actual.stderr.split('\n')[0]).toBe(expected.stderr.split('\n')[0]);
+      }
     };
     beforeAll(async () => {
       root = await mkdtemp(join(tmpdir(), `type-git-bundle-${subcommand}-help-`));
@@ -111,13 +127,22 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
     });
     it('retains file and separator boundaries rather than treating later words as options', async () => {
       const before = await snapshot();
-      await parity([{ operand: 'missing.bundle' }, { operand: '-h' }], ['missing.bundle', '-h']);
+      // Native `bundle create <file> -h` hands `-h` to the revision parser after the file
+      // operand. Linux builds report "unrecognized argument: -h" (exit 1); Git 2.56.1 on
+      // macOS aborts on that path (SIGABRT). Either way type-git must pass the literal
+      // operand through unchanged and reproduce the native result.
+      await parity(
+        [{ operand: 'missing.bundle' }, { operand: '-h' }],
+        ['missing.bundle', '-h'],
+        subcommand === 'create' ? 'SIGABRT' : undefined,
+      );
       await expect(
         strict(repo).command(command, [{ operand: 'missing.bundle' }, ['-h']] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       await parity(
         [['--'], { operand: 'missing.bundle' }, { operand: '-h' }],
         ['--', 'missing.bundle', '-h'],
+        subcommand === 'create' ? 'SIGABRT' : undefined,
       );
       expect(await snapshot()).toEqual(before);
     });
