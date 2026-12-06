@@ -9094,7 +9094,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without -f, files with staged or local changes are refused and listed, except that with --cached a file whose work tree matches its index is removed from the index even when the index differs from HEAD.",
+            "summary": "Without -f, files with staged or local changes are refused and listed, except that with --cached a file is removed from the index when its index entry matches either HEAD or the work tree.",
             "reason": "It depends on HEAD, the index and the work tree."
           },
           {
