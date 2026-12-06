@@ -9146,7 +9146,7 @@
       "typedCommandAPI": true
     },
     "worktree add": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "worktreeAdd"
       ],
@@ -9156,10 +9156,311 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts",
+        "test/types/worktree-restrictions.ts"
       ],
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts",
+          "test/types/worktree-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts",
+          "test/types/worktree-restrictions.ts"
+        ]
+      },
+      "notes": "Mode combinations, branch names given with -b/-B or derived from the path, and dash-prefixed commit-ish operands are modeled; ref resolution, existing branches and worktrees, and file-system outcomes are delegated. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "add",
+        "sources": {
+          "builtin/worktree.c": [
+            "add",
+            "add_worktree",
+            "can_use_local_refs",
+            "can_use_remote_refs",
+            "check_candidate_path",
+            "checkout_worktree",
+            "copy_filtered_worktree_config",
+            "copy_sparse_checkout",
+            "delete_git_dir",
+            "dwim_branch",
+            "dwim_orphan",
+            "first_valid_ref",
+            "make_worktree_orphan",
+            "print_preparing_worktree_line",
+            "remove_junk",
+            "remove_junk_on_signal",
+            "setup_alternate_ref_dir",
+            "worktree_basename"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "add: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A path and at most one commit-ish are accepted (usage; cli.worktree add.operands).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "branch-mode",
+            "kind": "refusal",
+            "sites": [
+              "add: options '%s', '%s', and '%s' cannot be used together [-b, -B, --detach]"
+            ],
+            "disposition": "modeled",
+            "summary": "-b, -B and --detach are mutually exclusive (cli.worktree add.branch-mode; worktreeAdd.branch-detach).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "orphan-options",
+            "kind": "refusal",
+            "sites": [
+              "add: options '%s' and '%s' cannot be used together [--orphan, --detach]",
+              "add: options '%s' and '%s' cannot be used together [--orphan, --track]",
+              "add: options '%s' and '%s' cannot be used together [--orphan, --no-checkout]"
+            ],
+            "disposition": "modeled",
+            "summary": "--orphan is refused with --detach, --track/--no-track and --no-checkout (cli.worktree add.orphan-options; worktreeAdd.orphan-detach, orphan-track, orphan-no-checkout).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "orphan-commit",
+            "kind": "refusal",
+            "sites": [
+              "add: option '%s' and commit-ish cannot be used together [--orphan]"
+            ],
+            "disposition": "modeled",
+            "summary": "--orphan takes no commit-ish (cli.worktree add.orphan-commit; worktreeAdd.orphan-commitish).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "reason-lock",
+            "kind": "refusal",
+            "sites": [
+              "add: the option '%s' requires '%s' [--reason, --lock]"
+            ],
+            "disposition": "modeled",
+            "summary": "--reason requires --lock (cli.worktree add.reason-lock).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "commit-resolution",
+            "kind": "refusal",
+            "sites": [
+              "add: invalid reference: %s",
+              "add_worktree: invalid reference: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "The commit-ish (HEAD by default, @{-1} for a lone -) must resolve to a commit unless an orphan branch is made; an unresolvable operand may instead name a unique remote-tracking branch to create a branch from.",
+            "reason": "Refs and objects are resolved at runtime."
+          },
+          {
+            "id": "track-branch",
+            "kind": "refusal",
+            "sites": [
+              "add: --[no-]track can only be used if a new branch is created"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "--track and --no-track need a branch that worktree add creates; whether one is created without -b or -B depends on whether the commit-ish resolves. With --detach none ever is, and type-git refuses that pair (cli.worktree add.detach-track; worktreeAdd.detach-track).",
+            "reason": "Without --detach, the DWIM branch creation depends on the refs that exist."
+          },
+          {
+            "id": "inferred-orphan",
+            "kind": "refusal",
+            "sites": [
+              "dwim_orphan: options '%s' and '%s' cannot be used together [--orphan, --track]",
+              "dwim_orphan: options '%s' and '%s' cannot be used together [--orphan, --no-checkout]",
+              "can_use_remote_refs: No local or remote refs exist despite at least one remote\npresent, stopping; use 'add -f' to override or fetch a remote first"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "When the repository has no usable refs, add infers --orphan and then refuses --track/--no-track and --no-checkout, or stops when only a remote exists.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "candidate-path",
+            "kind": "refusal",
+            "sites": [
+              "check_candidate_path: '%s' already exists",
+              "check_candidate_path: unusable worktree destination '%s'",
+              "check_candidate_path: '%s' is a missing but locked worktree;\nuse '%s -f -f' to override, or 'unlock' and 'prune' or 'remove' to clear",
+              "check_candidate_path: '%s' is a missing but already registered worktree;\nuse '%s -f' to override, or 'prune' or 'remove' to clear",
+              "delete_git_dir: failed to delete '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "The destination must not be an existing non-empty path, and a missing but registered worktree there is refused unless add is forced (twice when it is locked).",
+            "reason": "Whether the path exists and which worktrees are registered is known only at runtime."
+          },
+          {
+            "id": "create-worktree",
+            "kind": "refusal",
+            "sites": [
+              "add_worktree: could not create leading directories of '%s'",
+              "add_worktree: could not create directory of '%s'",
+              "add_worktree: could not find created worktree '%s'",
+              "copy_filtered_worktree_config: failed to copy worktree config from '%s' to '%s'",
+              "copy_filtered_worktree_config: failed to unset '%s' in '%s' [core.bare, *]",
+              "copy_filtered_worktree_config: failed to unset '%s' in '%s' [core.worktree, *]",
+              "copy_sparse_checkout: failed to copy '%s' to '%s'; sparse-checkout may not work correctly"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Creating the administrative and working directories, copying worktree configuration and sparse-checkout files, and reading the new worktree back can fail (Git 2.55.0 cannot read back a worktree whose last path component is '@').",
+            "reason": "Directory creation and file copies happen at runtime."
+          },
+          {
+            "id": "branch-name",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "A -b or -B name is created by a `git branch [--force] <name> <commit-ish>` child, or validated by validate_new_branchname with --orphan; check_branch_ref refuses an empty name, a leading '-', HEAD and an invalid refs/heads/<name>, and names with @{-N}, @{upstream} or @{push} are left to Git (cli.worktree add.empty-b, b-name, empty-B, B-name; repo.worktree.add checkedNewBranchName). The child gets no `--`, so a leading '-' would be read as a git branch option. With a commit-ish that does not resolve but names a unique remote-tracking branch, Git silently uses the commit-ish as the new name instead; type-git still refuses an invalid -b/-B name there (type-git restriction cli.worktree add.b-name-with-commit-ish, B-name-with-commit-ish).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-restrictions.ts"
+            ]
+          },
+          {
+            "id": "default-branch",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Without -b, -B, --detach or a commit-ish the branch is named after the path: worktree_basename's last component plus any trailing separators, which dwim_branch, validate_new_branchname (--orphan) and the `git branch <name> HEAD` child check like a -b name. worktree_basename copies as many bytes as the path has without trailing separators, so after an inner separator trailing separators stay in the name; a single relative component keeps them only below the top level, so only the component is checked. An empty or separator-only path is prefixed with the current subdirectory and left to Git (cli.worktree add.default-branch; repo.worktree.add checkedWorktreeDefaultBranch).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-restrictions.ts"
+            ]
+          },
+          {
+            "id": "dash-commit-ish",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "type-git restriction: a commit-ish starting with '-' (other than a lone -, which means @{-1}) is refused, because it reaches the `git branch` child after the new branch name with no `--` (with -b or -B, or when a remote-tracking branch of that name is guessed) and is read as an option (cli.worktree add.dash-commit-ish). repo.worktree.add refuses it as an option-like revision.",
+            "evidence": [
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-restrictions.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-f, -b, -B, --orphan, -d, --checkout, --lock, --reason, -q, --track, --guess-remote, --relative-paths): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-b, -B and --reason take a string; the other options take no value; --track is passed through to git branch as --track or --no-track only.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "branch-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Existing branches (git branch refuses an existing -b name), branches checked out elsewhere (die_if_checked_out, overridden by --force), worktree.guessRemote and the remote-tracking branches that DWIM uses are runtime state.",
+            "reason": "Refs, checked-out branches and configuration are read at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "worktree_basename splits on '\\\\' too on Windows; type-git treats both separators alike, which refuses nothing that POSIX Git accepts because '\\\\' is invalid in a branch name.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote set-head": {
       "state": "complete",
@@ -12156,7 +12457,7 @@
       "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
     },
     "worktree": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -12166,13 +12467,148 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts"
+        ]
+      },
+      "notes": "The root parser only selects a subcommand; each subcommand is its own scope. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_worktree",
+        "sources": {
+          "builtin/worktree.c": [
+            "cmd_worktree",
+            "git_worktree_config"
+          ]
+        },
+        "waived": {
+          "add": "Subcommand reached by dispatch; audited by the `worktree add` closure.",
+          "list": "Subcommand reached by dispatch; audited by the `worktree list` closure.",
+          "lock_worktree": "Subcommand reached by dispatch; audited by the `worktree lock` closure.",
+          "move_worktree": "Subcommand reached by dispatch; audited by the `worktree move` closure.",
+          "prune": "Subcommand reached by dispatch; audited by the `worktree prune` closure.",
+          "remove_worktree": "Subcommand reached by dispatch; audited by the `worktree remove` closure.",
+          "repair": "Subcommand reached by dispatch; audited by the `worktree repair` closure.",
+          "unlock_worktree": "Subcommand reached by dispatch; audited by the `worktree unlock` closure."
+        },
+        "obligations": [
+          {
+            "id": "subcommand",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_worktree's mandatory OPTION_SUBCOMMAND table: argv without a subcommand is refused (\"need a subcommand\"), an unknown word is refused (\"unknown subcommand\") before a later help word, and parsing stops at the first registered subcommand, whose own table parses the rest.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (no options besides help): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The root table has no options of its own.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dispatch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Only the eight registered subcommand names are accepted as the first operand (parser exit mandatorySubcommand); their operands belong to the subcommand scopes.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "git_worktree_config reads worktree.guessRemote and worktree.useRelativePaths, which change the defaults of add, move and repair.",
+            "reason": "These settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "worktree prune": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -12180,13 +12616,159 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts"
+        ]
+      },
+      "notes": "Arity and --expire values are modeled; what is pruned is repository state. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "prune",
+        "sources": {
+          "builtin/worktree.c": [
+            "delete_git_dir",
+            "delete_worktrees_dir_if_empty",
+            "prune",
+            "prune_cmp",
+            "prune_dups",
+            "prune_worktree",
+            "prune_worktrees"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "prune: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "No operand is accepted (usage; cli.worktree prune.operands).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "delete",
+            "kind": "refusal",
+            "sites": [
+              "delete_git_dir: failed to delete '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Deleting a stale administrative directory can fail.",
+            "reason": "Administrative directories are removed at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-n, -v, --expire): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--expire is parsed by parse_opt_expiry_date_cb while options are parsed, which dies (\"malformed expiration date\") unless the value is never, false, all, now or approxidate text with a digit or a recognized word; --no-expire means never (cli.worktree.expire-date; repo.worktree.prune checkedExpiryDate). The other options take no value.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The subcommand takes no operands.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Which worktrees are stale depends on their administrative files, gitdir links and lock files.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "worktree list": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -12194,13 +12776,173 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts"
+        ]
+      },
+      "notes": "Arity, format combinations and --expire values are modeled; the listing is repository state. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "list",
+        "sources": {
+          "builtin/worktree.c": [
+            "list",
+            "measure_widths",
+            "pathcmp",
+            "pathsort",
+            "show_worktree",
+            "show_worktree_porcelain"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "list: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "No operand is accepted (usage; cli.worktree list.operands).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "porcelain-verbose",
+            "kind": "refusal",
+            "sites": [
+              "list: options '%s' and '%s' cannot be used together [--verbose, --porcelain]"
+            ],
+            "disposition": "modeled",
+            "summary": "--verbose and --porcelain are mutually exclusive (cli.worktree list.porcelain-verbose).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "nul-porcelain",
+            "kind": "refusal",
+            "sites": [
+              "list: the option '%s' requires '%s' [-z, --porcelain]"
+            ],
+            "disposition": "modeled",
+            "summary": "-z requires --porcelain (cli.worktree list.nul).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (--porcelain, -v, --expire, -z): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--expire is checked as for prune (cli.worktree.expire-date); the other options take no value.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The subcommand takes no operands.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The listed worktrees, their locks and prunable annotations are repository state.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "worktree lock": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -12208,13 +12950,164 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts"
+        ]
+      },
+      "notes": "Only arity is decided by argv; lookup and lock state are delegated. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "lock_worktree",
+        "sources": {
+          "builtin/worktree.c": [
+            "lock_worktree"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "lock_worktree: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly one worktree is required (usage; cli.worktree lock.operands).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-lookup",
+            "kind": "refusal",
+            "sites": [
+              "lock_worktree: '%s' is not a working tree",
+              "lock_worktree: The main working tree cannot be locked or unlocked"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The operand must name a registered linked worktree (find_worktree by path or unique name suffix); the main worktree is refused.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "already-locked",
+            "kind": "refusal",
+            "sites": [
+              "lock_worktree: '%s' is already locked, reason: %s",
+              "lock_worktree: '%s' is already locked"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A worktree that is already locked is refused.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (--reason): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--reason takes any string, including an empty one.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The operand is a path or unique worktree name; it is looked up at runtime.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Which worktrees exist and are locked is repository state.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "worktree unlock": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -12222,13 +13115,163 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts"
+        ]
+      },
+      "notes": "Only arity is decided by argv; lookup and lock state are delegated. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "unlock_worktree",
+        "sources": {
+          "builtin/worktree.c": [
+            "unlock_worktree"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "unlock_worktree: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly one worktree is required (usage; cli.worktree unlock.operands).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-lookup",
+            "kind": "refusal",
+            "sites": [
+              "unlock_worktree: '%s' is not a working tree",
+              "unlock_worktree: The main working tree cannot be locked or unlocked"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The operand must name a registered linked worktree (find_worktree by path or unique name suffix); the main worktree is refused.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "not-locked",
+            "kind": "refusal",
+            "sites": [
+              "unlock_worktree: '%s' is not locked"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A worktree that is not locked is refused.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (no options): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The subcommand has no options.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The operand is a path or unique worktree name; it is looked up at runtime.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Which worktrees exist and are locked is repository state.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "worktree move": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -12236,13 +13279,206 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts"
+        ]
+      },
+      "notes": "Only arity is decided by argv; lookup, lock state and file-system outcomes are delegated. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "move_worktree",
+        "sources": {
+          "builtin/worktree.c": [
+            "check_candidate_path",
+            "delete_git_dir",
+            "move_worktree",
+            "validate_no_submodules"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "move_worktree: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly a worktree and a destination are required (usage; cli.worktree move.operands).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-lookup",
+            "kind": "refusal",
+            "sites": [
+              "move_worktree: '%s' is not a working tree",
+              "move_worktree: '%s' is a main working tree"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The operand must name a registered linked worktree (find_worktree by path or unique name suffix); the main worktree is refused.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "destination-name",
+            "kind": "refusal",
+            "sites": [
+              "move_worktree: could not figure out destination name from '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "When the destination is an existing directory the worktree's last path component is appended, which must not be empty.",
+            "reason": "Whether the destination is a directory is known at runtime."
+          },
+          {
+            "id": "candidate-path",
+            "kind": "refusal",
+            "sites": [
+              "check_candidate_path: '%s' already exists",
+              "check_candidate_path: unusable worktree destination '%s'",
+              "check_candidate_path: '%s' is a missing but locked worktree;\nuse '%s -f -f' to override, or 'unlock' and 'prune' or 'remove' to clear",
+              "check_candidate_path: '%s' is a missing but already registered worktree;\nuse '%s -f' to override, or 'prune' or 'remove' to clear",
+              "delete_git_dir: failed to delete '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "The destination must not be an existing non-empty path, and a missing but registered worktree there is refused unless move is forced (twice when it is locked).",
+            "reason": "Whether the path exists and which worktrees are registered is known only at runtime."
+          },
+          {
+            "id": "locked",
+            "kind": "refusal",
+            "sites": [
+              "move_worktree: cannot move a locked working tree, lock reason: %s\nuse 'move -f -f' to override or unlock first",
+              "move_worktree: cannot move a locked working tree;\nuse 'move -f -f' to override or unlock first"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A locked worktree is moved only with -f twice.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "validation",
+            "kind": "refusal",
+            "sites": [
+              "move_worktree: validation failed, cannot move working tree: %s",
+              "validate_no_submodules: working trees containing submodules cannot be moved or removed",
+              "move_worktree: failed to move '%s' to '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The worktree must validate and contain no submodules, and the rename must succeed.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-f, --relative-paths): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-f may repeat; the options take no value.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The operands are a worktree path or name and a destination path; both are resolved at runtime.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Which worktrees exist, are locked, valid or contain submodules is repository state.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "worktree remove": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -12250,13 +13486,196 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts"
+        ]
+      },
+      "notes": "Only arity is decided by argv; lookup, lock state, cleanliness and file-system outcomes are delegated. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "remove_worktree",
+        "sources": {
+          "builtin/worktree.c": [
+            "check_clean_worktree",
+            "delete_git_dir",
+            "delete_git_work_tree",
+            "delete_worktrees_dir_if_empty",
+            "remove_worktree",
+            "validate_no_submodules"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "remove_worktree: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly one worktree is required (usage; cli.worktree remove.operands).",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-lookup",
+            "kind": "refusal",
+            "sites": [
+              "remove_worktree: '%s' is not a working tree",
+              "remove_worktree: '%s' is a main working tree"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The operand must name a registered linked worktree (find_worktree by path or unique name suffix); the main worktree is refused.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "locked",
+            "kind": "refusal",
+            "sites": [
+              "remove_worktree: cannot remove a locked working tree, lock reason: %s\nuse 'remove -f -f' to override or unlock first",
+              "remove_worktree: cannot remove a locked working tree;\nuse 'remove -f -f' to override or unlock first"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A locked worktree is removed only with -f twice.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "validation",
+            "kind": "refusal",
+            "sites": [
+              "remove_worktree: validation failed, cannot remove working tree: %s",
+              "validate_no_submodules: working trees containing submodules cannot be moved or removed",
+              "check_clean_worktree: failed to run 'git status' on '%s'",
+              "check_clean_worktree: '%s' contains modified or untracked files, use --force to delete it",
+              "check_clean_worktree: failed to run 'git status' on '%s', code %d"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The worktree must validate, contain no submodules and, without -f, be clean (checked with a git status child).",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "delete",
+            "kind": "refusal",
+            "sites": [
+              "delete_git_work_tree: failed to delete '%s'",
+              "delete_git_dir: failed to delete '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Deleting the working and administrative directories can fail.",
+            "reason": "Directories are removed at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-f): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-f may repeat and takes no value.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The operand is a worktree path or name; it is looked up at runtime.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Which worktrees exist, are locked, valid, clean or contain submodules is repository state.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "worktree repair": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/native.test.ts",
@@ -12264,10 +13683,124 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/worktree-closure-corpus.test.ts",
+        "test/types/worktree-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Repository/configuration and object-state conditions; callback value grammars, abbreviations, and independent witnesses for every rule. Shared revision/diff parser coverage remains separate."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/worktree-closure-corpus.json",
+          "src/commands/worktree-closure-corpus.test.ts",
+          "test/types/worktree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/worktree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/worktree-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-closure-corpus.ts"
+        ]
+      },
+      "notes": "repair has no argv refusal of its own beyond option parsing; repairs are repository state. The closure is checked against 7,652 independent Git 2.55.0 outcomes in test/fixtures/worktree-closure-corpus.json (scripts/worktree-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/worktree.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "repair",
+        "sources": {
+          "builtin/worktree.c": [
+            "repair",
+            "report_repair"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (--relative-paths): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--relative-paths takes no value.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Any number of paths is accepted; without one the current directory is repaired.",
+            "evidence": [
+              "test/fixtures/worktree-closure-corpus.json",
+              "src/commands/worktree-closure-corpus.test.ts",
+              "test/types/worktree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "worktree-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Repairs report broken gitdir links per path and set the exit status without dying.",
+            "reason": "Registered worktrees, their lock files and administrative directories exist only at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; path spelling and directory separators are handled by native Git.",
+            "reason": "File systems and directory separators differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "branch": {
       "state": "complete",

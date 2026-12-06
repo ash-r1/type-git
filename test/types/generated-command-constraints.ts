@@ -373,27 +373,29 @@ import type { WorktreeAddOpts } from '../../src/core/repo.js';
 export const witness185: WorktreeAddOpts = {};
 // @ts-expect-error worktreeAdd.branch-detach
 export const witness186: WorktreeAddOpts = {"branch":"","detach":true};
+// @ts-expect-error worktreeAdd.detach-track
+export const witness187: WorktreeAddOpts = {"detach":true,"track":true};
 // @ts-expect-error worktreeAdd.orphan-detach
-export const witness187: WorktreeAddOpts = {"detach":true,"orphan":true};
+export const witness188: WorktreeAddOpts = {"detach":true,"orphan":true};
 // @ts-expect-error worktreeAdd.orphan-track
-export const witness188: WorktreeAddOpts = {"orphan":true,"track":true};
+export const witness189: WorktreeAddOpts = {"orphan":true,"track":true};
 // @ts-expect-error worktreeAdd.orphan-commitish
-export const witness189: WorktreeAddOpts = {"commitish":"","orphan":true};
+export const witness190: WorktreeAddOpts = {"commitish":"","orphan":true};
 // @ts-expect-error worktreeAdd.orphan-no-checkout
-export const witness190: WorktreeAddOpts = {"checkout":false,"orphan":true};
+export const witness191: WorktreeAddOpts = {"checkout":false,"orphan":true};
 import type { RemoteAddOpts } from '../../src/core/repo.js';
-export const witness191: RemoteAddOpts = {};
+export const witness192: RemoteAddOpts = {};
 // @ts-expect-error remoteAdd.push-mirror-track
-export const witness192: RemoteAddOpts = {"mirror":"push","track":""};
+export const witness193: RemoteAddOpts = {"mirror":"push","track":""};
 import type { RemoteSetHeadOpts } from '../../src/core/repo.js';
-export const witness193: RemoteSetHeadOpts = {};
+export const witness194: RemoteSetHeadOpts = {};
 // @ts-expect-error remoteSetHead.auto-delete
-export const witness194: RemoteSetHeadOpts = {"auto":true,"delete":true};
+export const witness195: RemoteSetHeadOpts = {"auto":true,"delete":true};
 import type { ConfigGetOpts } from '../../src/core/repo.js';
-export const witness195: ConfigGetOpts = {};
+export const witness196: ConfigGetOpts = {};
 // @ts-expect-error configGet.all-default
-export const witness196: ConfigGetOpts = {"all":true,"default":""};
+export const witness197: ConfigGetOpts = {"all":true,"default":""};
 import type { ConfigListOpts } from '../../src/core/repo.js';
-export const witness197: ConfigListOpts = {};
+export const witness198: ConfigListOpts = {};
 // @ts-expect-error configList.unsupported
-export const witness198: ConfigListOpts = {"nameOnly":false};
+export const witness199: ConfigListOpts = {"nameOnly":false};
