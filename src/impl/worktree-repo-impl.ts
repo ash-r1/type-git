@@ -199,11 +199,22 @@ const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
 const PRE_UPLOAD_DEFAULT_BATCH_SIZE = 200;
 
 /**
- * Longest `--include` value of one `git lfs fetch` in `lfsExtra.preDownload()`, in characters.
+ * Longest `--include` value of one `git lfs fetch` in `lfsExtra.preDownload()`, in characters
+ * once quoted for a Windows command line (see `quotedLength`).
  * It leaves room for the rest of the command line under the Windows limit of 32,767 characters.
  * A requested object whose path alone is longer throws `GitArgumentError` before any fetch.
  */
 const PRE_DOWNLOAD_MAX_INCLUDE_LENGTH = 24_000;
+
+/**
+ * Upper bound on the characters a pattern takes on a Windows command line. libuv quotes an
+ * argument that holds a space or a quote, escapes each `"` as `\"`, and doubles backslashes before
+ * a quote, so counting every `"` and `\` twice covers the escaping (the surrounding quotes fit
+ * in the headroom left by `PRE_DOWNLOAD_MAX_INCLUDE_LENGTH`).
+ */
+function quotedLength(pattern: string): number {
+  return pattern.length + (pattern.match(/["\\]/g)?.length ?? 0);
+}
 
 /**
  * Default number of `git lfs push` batches run concurrently.
@@ -1141,19 +1152,20 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       };
       for (const oid of missing) {
         const pattern = lfsIncludePattern(before.get(oid)?.path ?? '');
-        if (pattern.length > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH) {
+        const size = quotedLength(pattern);
+        if (size > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH) {
           throw new GitArgumentError(
-            `lfs.preDownload: the path of object ${oid} is too long for a git lfs fetch command line (${pattern.length} characters in --include)`,
+            `lfs.preDownload: the path of object ${oid} is too long for a git lfs fetch command line (${size} characters in --include once quoted)`,
           );
         }
         if (
           patterns.length >= batchSize ||
-          (patterns.length > 0 && length + pattern.length + 1 > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH)
+          (patterns.length > 0 && length + size + 1 > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH)
         ) {
           flush();
         }
         patterns.push(pattern);
-        length += pattern.length + 1;
+        length += size + 1;
       }
       flush();
     }

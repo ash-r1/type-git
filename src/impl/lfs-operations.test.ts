@@ -661,6 +661,30 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       expect(argvOf(adapters).some((argv) => argv[1] === 'fetch')).toBe(false);
     });
 
+    it('counts the quoting of double quotes and backslashes toward the length limit', async () => {
+      const quoted = (c: string) => `${'"'.repeat(7_000)}${c}.bin`;
+      const before = [A, B].map((oid, i) => ({
+        name: quoted('ab'[i] ?? ''),
+        oid,
+        size: 1,
+        downloaded: false,
+      }));
+      const adapters = createMockAdapters([
+        pinned,
+        listing(before),
+        { exitCode: 0 },
+        { exitCode: 0 },
+        listing(before.map((file) => ({ ...file, downloaded: true }))),
+      ]);
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      await repo.lfsExtra.preDownload({ ref: 'main', oids: [A, B] });
+
+      // 7,006 characters each, but about 14,000 once each quote is escaped: one per batch.
+      const fetches = argvOf(adapters).filter((argv) => argv[1] === 'fetch');
+      expect(fetches).toHaveLength(2);
+    });
+
     it('throws when the ref does not name a commit', async () => {
       const adapters = createMockAdapters([
         { exitCode: 128, stderr: 'fatal: Needed a single revision' },

@@ -2332,7 +2332,7 @@ type LfsPreDownloadCommonOpts = {
   /**
    * Most objects per `git lfs fetch --include` invocation when `oids` is given (default: 50).
    * Each object adds one path pattern to the command line; a batch is also split when its
-   * patterns would pass 24,000 characters, and a requested object whose path alone is longer
+   * patterns would pass 24,000 characters once quoted for a Windows command line, and a requested object whose path alone is longer
    * throws `GitArgumentError`.
    */
   batchSize?: number;
