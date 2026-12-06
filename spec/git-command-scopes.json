@@ -110,6 +110,9 @@
       "builtin/rm.c:global:builtin_rm_options"
     ],
     "source": "builtin/rm.c",
+    "initial": {
+      "empty-pathspec": ""
+    },
     "parserExit": {
       "flags": [
         "-h",
@@ -170,6 +173,9 @@
       "builtin/clean.c:cmd_clean:options"
     ],
     "source": "builtin/clean.c",
+    "initial": {
+      "empty-pathspec": ""
+    },
     "parserExit": {
       "flags": [
         "-h",

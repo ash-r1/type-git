@@ -1464,6 +1464,10 @@
       },
       "rules": 3,
       "domains": {
+        "empty-pathspec": [
+          "undefined",
+          "\"\""
+        ],
         "dry-run": [
           "undefined",
           "true",
@@ -1521,7 +1525,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -1533,13 +1539,13 @@
           "true"
         ]
       },
-      "total": "2332800",
-      "accepted": "622080",
-      "nodes": 19,
+      "total": "6531840",
+      "accepted": "1492992",
+      "nodes": 28,
       "isolatedRuleWitnesses": {
-        "cli.rm.pathspec-file-nul": "{\"operands\":[\"value\"],\"pathspec-file-nul\":true}",
+        "cli.rm.pathspec-file-nul": "{\"operands\":[],\"pathspec-file-nul\":true}",
         "cli.rm.pathspec-file-operands": "{\"operands\":[\"value\"],\"pathspec-from-file\":\"\"}",
-        "cli.rm.paths": "{\"operands\":[]}"
+        "cli.rm.empty-pathspec": "{\"empty-pathspec\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
@@ -1960,8 +1966,12 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 1,
+      "rules": 2,
       "domains": {
+        "empty-pathspec": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -2012,7 +2022,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -2024,11 +2036,12 @@
           "true"
         ]
       },
-      "total": "345600",
-      "accepted": "259200",
-      "nodes": 7,
+      "total": "967680",
+      "accepted": "622080",
+      "nodes": 20,
       "isolatedRuleWitnesses": {
-        "cli.clean.ignored": "{\"X\":true,\"operands\":[],\"x\":true}"
+        "cli.clean.ignored": "{\"X\":true,\"operands\":[],\"x\":true}",
+        "cli.clean.empty-pathspec": "{\"empty-pathspec\":\"\",\"operands\":[\"\"]}"
       }
     },
     {

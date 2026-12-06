@@ -1266,6 +1266,162 @@
         }
       }
     },
+    "builtin/clean.c": {
+      "sha256": "2ca8082ccda0f2b2854beb1cae48d1e2bb3b2367d79a103b24aaea6e14f5acc6",
+      "functions": {
+        "ask_each_cmd": {
+          "sites": [],
+          "references": []
+        },
+        "clean_cmd": {
+          "sites": [],
+          "references": []
+        },
+        "clean_get_color": {
+          "sites": [],
+          "references": []
+        },
+        "clean_print_color": {
+          "sites": [],
+          "references": [
+            "clean_get_color"
+          ]
+        },
+        "cmd_clean": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "clean.requireForce is true and -f not given: refusing to clean",
+              "line": 957
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [-x, -X]",
+              "line": 967
+            },
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 1017
+            },
+            {
+              "call": "die_errno",
+              "text": "Cannot lstat '%s'",
+              "line": 1039
+            }
+          ],
+          "references": [
+            "correct_untracked_entries",
+            "exclude_cb",
+            "git_clean_config",
+            "interactive_main_loop",
+            "remove_dirs"
+          ]
+        },
+        "correct_untracked_entries": {
+          "sites": [],
+          "references": []
+        },
+        "exclude_cb": {
+          "sites": [],
+          "references": []
+        },
+        "filter_by_patterns_cmd": {
+          "sites": [],
+          "references": [
+            "clean_print_color",
+            "pretty_print_dels"
+          ]
+        },
+        "find_unique": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Bad type of menu_stuff when parse choice",
+              "line": 418
+            }
+          ],
+          "references": []
+        },
+        "help_cmd": {
+          "sites": [],
+          "references": [
+            "clean_print_color"
+          ]
+        },
+        "interactive_main_loop": {
+          "sites": [],
+          "references": [
+            "ask_each_cmd",
+            "clean_cmd",
+            "clean_print_color",
+            "filter_by_patterns_cmd",
+            "help_cmd",
+            "list_and_choose",
+            "pretty_print_dels",
+            "quit_cmd",
+            "select_by_numbers_cmd"
+          ]
+        },
+        "list_and_choose": {
+          "sites": [],
+          "references": [
+            "clean_get_color",
+            "parse_choice",
+            "print_highlight_menu_stuff",
+            "prompt_help_cmd"
+          ]
+        },
+        "parse_choice": {
+          "sites": [],
+          "references": [
+            "clean_print_color",
+            "find_unique"
+          ]
+        },
+        "pretty_print_dels": {
+          "sites": [],
+          "references": []
+        },
+        "pretty_print_menus": {
+          "sites": [],
+          "references": []
+        },
+        "print_highlight_menu_stuff": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Bad type of menu_stuff when print menu",
+              "line": 364
+            }
+          ],
+          "references": [
+            "clean_get_color",
+            "pretty_print_menus"
+          ]
+        },
+        "prompt_help_cmd": {
+          "sites": [],
+          "references": [
+            "clean_print_color"
+          ]
+        },
+        "quit_cmd": {
+          "sites": [],
+          "references": []
+        },
+        "remove_dirs": {
+          "sites": [],
+          "references": []
+        },
+        "select_by_numbers_cmd": {
+          "sites": [],
+          "references": [
+            "list_and_choose"
+          ]
+        }
+      }
+    },
     "builtin/clone.c": {
       "sha256": "0e19294f7772a71541883d6f66f0ed40e467af81a9571c15713561c36bd3e916",
       "functions": {
@@ -3615,6 +3771,115 @@
         }
       }
     },
+    "builtin/mv.c": {
+      "sha256": "acf2e680a35c0890804bfb58b9c29122de39b82d8660959dcd9e54401bb7e890",
+      "functions": {
+        "add_slash": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_mv": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 248
+            },
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 252
+            },
+            {
+              "call": "die",
+              "text": "destination '%s' is not a directory",
+              "line": 279
+            },
+            {
+              "call": "die",
+              "text": "%s, source=%s, destination=%s",
+              "line": 485
+            },
+            {
+              "call": "die",
+              "text": "cannot move both '%s' and its parent directory '%s'",
+              "line": 518
+            },
+            {
+              "call": "die_errno",
+              "text": "renaming '%s' failed",
+              "line": 552
+            },
+            {
+              "call": "die",
+              "text": "cannot checkout %s",
+              "line": 595
+            },
+            {
+              "call": "die",
+              "text": "Unable to write new index file",
+              "line": 636
+            }
+          ],
+          "references": [
+            "add_slash",
+            "empty_dir_has_sparse_contents",
+            "index_range_of_same_dir",
+            "internal_prefix_pathspec",
+            "pathmap_cmp",
+            "remove_empty_src_dirs",
+            "submodule_gitfile_path"
+          ]
+        },
+        "empty_dir_has_sparse_contents": {
+          "sites": [],
+          "references": [
+            "add_slash"
+          ]
+        },
+        "index_range_of_same_dir": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%.*s is in index",
+              "line": 124
+            }
+          ],
+          "references": [
+            "add_slash"
+          ]
+        },
+        "internal_prefix_pathspec": {
+          "sites": [],
+          "references": []
+        },
+        "pathmap_cmp": {
+          "sites": [],
+          "references": []
+        },
+        "remove_empty_src_dirs": {
+          "sites": [],
+          "references": [
+            "index_range_of_same_dir"
+          ]
+        },
+        "submodule_gitfile_path": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Directory %s is in index and no submodule?",
+              "line": 103
+            },
+            {
+              "call": "die",
+              "text": "Please stage your changes to .gitmodules or stash them to proceed",
+              "line": 105
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "builtin/pull.c": {
       "sha256": "92fa45da7b63e7e91dea45829d4772c26970458cee8fe8622ba65b1f491b3cc3",
       "functions": {
@@ -4868,6 +5133,111 @@
             }
           ],
           "references": []
+        }
+      }
+    },
+    "builtin/rm.c": {
+      "sha256": "2edb7ec26b054f7a43e1ec4231f1f581d26435541c0676b229a18c30cbc88c9a",
+      "functions": {
+        "check_local_mod": {
+          "sites": [],
+          "references": [
+            "get_ours_cache_pos",
+            "print_error_files"
+          ]
+        },
+        "cmd_rm": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "'%s' and pathspec arguments cannot be used together [--pathspec-from-file]",
+              "line": 286
+            },
+            {
+              "call": "die",
+              "text": "the option '%s' requires '%s' [--pathspec-file-nul, --pathspec-from-file]",
+              "line": 292
+            },
+            {
+              "call": "die",
+              "text": "No pathspec was given. Which files should I remove?",
+              "line": 296
+            },
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 306
+            },
+            {
+              "call": "die",
+              "text": "please stage your changes to .gitmodules or stash them to proceed",
+              "line": 329
+            },
+            {
+              "call": "die",
+              "text": "pathspec '%s' did not match any files",
+              "line": 348
+            },
+            {
+              "call": "die",
+              "text": "not removing '%s' recursively without -r",
+              "line": 351
+            },
+            {
+              "call": "exit",
+              "text": "exit ret",
+              "line": 363
+            },
+            {
+              "call": "exit",
+              "text": "exit 1",
+              "line": 386
+            },
+            {
+              "call": "die",
+              "text": "git rm: unable to remove %s",
+              "line": 399
+            },
+            {
+              "call": "die",
+              "text": "could not remove '%s'",
+              "line": 423
+            },
+            {
+              "call": "die_errno",
+              "text": "git rm: '%s'",
+              "line": 435
+            },
+            {
+              "call": "die",
+              "text": "Unable to write new index file",
+              "line": 444
+            }
+          ],
+          "references": [
+            "check_local_mod",
+            "submodules_absorb_gitdir_if_needed"
+          ]
+        },
+        "get_ours_cache_pos": {
+          "sites": [],
+          "references": []
+        },
+        "print_error_files": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s",
+              "line": 69
+            }
+          ],
+          "references": []
+        },
+        "submodules_absorb_gitdir_if_needed": {
+          "sites": [],
+          "references": [
+            "get_ours_cache_pos"
+          ]
         }
       }
     },

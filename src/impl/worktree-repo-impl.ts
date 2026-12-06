@@ -3802,6 +3802,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
   public async clean(opts?: CleanOpts & ExecOpts): Promise<string[]> {
     validateOptions('clean', opts);
+    validatePathInput('clean', opts?.paths ?? []);
     const args = ['clean'];
 
     if (opts?.force) {

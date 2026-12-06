@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1027,6 +1027,55 @@ describe('option constraints against independent Git executions', () => {
     expect(raw(['-C', repo.workdir, 'diff', '--cached', '--quiet']).status).toBe(1);
     raw(['-C', repo.workdir, 'reset', '--hard', '-q', before]);
     expect(head()).toBe(before);
+  });
+
+  it('checks clean and rm pathspecs against Git', async () => {
+    await writeFile(join(repo.workdir, 'untracked.txt'), 'u\n');
+    // Independent of WorktreeRepo: an empty pathspec is refused, also after --.
+    for (const args of [
+      ['clean', '-n', '--', ''],
+      ['rm', '-n', '--', ''],
+    ]) {
+      const result = raw(['-C', repo.workdir, ...args]);
+      expect(result.status, args.join(' ')).toBe(128);
+      expect(result.stderr, args.join(' ')).toMatch(/empty string is not a valid pathspec/);
+    }
+    // Without operands Git takes the current directory below the top level as the pathspec, so
+    // only Git knows whether "No pathspec was given" applies; type-git leaves it to Git.
+    await mkdir(join(repo.workdir, 'sub'));
+    await writeFile(join(repo.workdir, 'sub', 'kept'), 'k\n');
+    raw(['-C', repo.workdir, 'add', '--', 'sub/kept']);
+    raw(['-C', repo.workdir, 'commit', '-qm', 'sub']);
+    for (const args of [
+      ['rm', '-n'],
+      ['rm', '-n', '--pathspec-from-file='],
+    ]) {
+      const result = raw(['-C', repo.workdir, ...args]);
+      expect(result.status, args.join(' ')).toBe(128);
+      expect(result.stderr, args.join(' ')).toMatch(/No pathspec was given/);
+    }
+    const below = raw(['-C', join(repo.workdir, 'sub'), 'rm', '-r', '-n']);
+    expect(below.status, below.stderr).toBe(0);
+    expect(below.stdout).toContain("rm 'sub/kept'");
+    const nested = await git.open(join(repo.workdir, 'sub'));
+    await expect(nested.rm([], { recursive: true, dryRun: true })).resolves.toBeUndefined();
+    const refused = repo.rm([], { dryRun: true });
+    await expect(refused).rejects.toThrow(/No pathspec was given/);
+    await expect(refused).rejects.not.toBeInstanceOf(GitArgumentError);
+    await expect(repo.clean({ dryRun: true, paths: [''] })).rejects.toThrow(/empty-pathspec/);
+    await expect(repo.clean({ dryRun: true, paths: ['untracked.txt', ''] })).rejects.toThrow(
+      /empty-pathspec/,
+    );
+    await expect(repo.rm('')).rejects.toThrow(/empty-pathspec/);
+    // Accepted calls still reach Git.
+    await expect(repo.clean({ dryRun: true, paths: ['untracked.txt'] })).resolves.toEqual([
+      'untracked.txt',
+    ]);
+    await expect(repo.clean({ dryRun: true })).resolves.toEqual(['untracked.txt']);
+    const tracked = raw(['-C', repo.workdir, 'ls-files']).stdout.split('\n')[0] ?? '';
+    expect(tracked).not.toBe('');
+    await expect(repo.rm(tracked, { dryRun: true })).resolves.toBeUndefined();
+    await rm(join(repo.workdir, 'untracked.txt'));
   });
 
   it('checks tag names, deleted names and cleanup modes against Git', async () => {

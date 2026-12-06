@@ -7306,7 +7306,7 @@
       }
     },
     "clean": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "clean"
       ],
@@ -7321,10 +7321,256 @@
         "src/commands/worktree-parser.test.ts",
         "test/types/worktree-parser-clean-corpus.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/path-commands-closure-corpus.test.ts",
+        "test/types/path-commands-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
-      "remaining": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. Configuration, interactive/edit execution, index/worktree state, pathspec and filesystem resolution, completion, other parser modes and remaining command semantics require further audit. Finite native outcomes do not establish completeness.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_clean",
+        "sources": {
+          "builtin/clean.c": [
+            "ask_each_cmd",
+            "clean_cmd",
+            "clean_get_color",
+            "clean_print_color",
+            "cmd_clean",
+            "correct_untracked_entries",
+            "exclude_cb",
+            "filter_by_patterns_cmd",
+            "find_unique",
+            "help_cmd",
+            "interactive_main_loop",
+            "list_and_choose",
+            "parse_choice",
+            "pretty_print_dels",
+            "pretty_print_menus",
+            "print_highlight_menu_stuff",
+            "prompt_help_cmd",
+            "quit_cmd",
+            "remove_dirs",
+            "select_by_numbers_cmd"
+          ]
+        },
+        "waived": {
+          "git_clean_config": "Configuration callback; covered by the configuration obligation."
+        },
+        "obligations": [
+          {
+            "id": "require-force",
+            "kind": "refusal",
+            "sites": [
+              "cmd_clean: clean.requireForce is true and -f not given: refusing to clean"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Without -f, -n or -i clean refuses while clean.requireForce is true, its default; it is checked after option parsing (help, unknown options and value errors come first) and before every other check.",
+            "reason": "clean.requireForce comes from configuration; the corpus replays the remaining argv checks after -n."
+          },
+          {
+            "id": "ignored",
+            "kind": "refusal",
+            "sites": [
+              "cmd_clean: options '%s' and '%s' cannot be used together [-x, -X]"
+            ],
+            "disposition": "modeled",
+            "summary": "-x with -X is refused (cli.clean.ignored; repo.clean takes ignored before onlyIgnored).",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "cmd_clean: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A corrupt index is refused.",
+            "reason": "It depends on the index."
+          },
+          {
+            "id": "lstat",
+            "kind": "refusal",
+            "sites": [
+              "cmd_clean: Cannot lstat '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "A path that cannot be inspected is refused.",
+            "reason": "It depends on the file system."
+          },
+          {
+            "id": "interactive-menu",
+            "kind": "refusal",
+            "sites": [
+              "find_unique: Bad type of menu_stuff when parse choice",
+              "print_highlight_menu_stuff: Bad type of menu_stuff when print menu"
+            ],
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "Internal consistency checks of the -i menu.",
+            "reason": "They guard the interactive menu, which reads its choices from the terminal."
+          },
+          {
+            "id": "exclude-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-e/--exclude takes any pattern, the empty one too, and has no negation (--no-exclude is an unknown option).",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-pathspec",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "parse_pathspec (pathspec.c) refuses an empty pathspec, also after -- (cli.clean.empty-pathspec; repo.clean checks paths at runtime).",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Pathspec magic and its validity ('Invalid pathspec magic', incompatible magic such as literal with glob), including the GIT_*_PATHSPECS defaults.",
+            "reason": "Magic is enabled and checked by parse_pathspec under the inherited environment; GIT_LITERAL_PATHSPECS turns it off."
+          },
+          {
+            "id": "pathspec-location",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "parse_pathspec refuses a pathspec outside the repository ('is outside repository') and one beyond a symbolic link.",
+            "reason": "Both depend on the current directory, the work tree location and symbolic links in the file system."
+          },
+          {
+            "id": "pathspec-resolution",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Which untracked and ignored paths a pathspec selects.",
+            "reason": "It depends on the work tree, the index and the ignore rules."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "clean.requireForce, color.interactive and core.excludesFile come from configuration.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "interactive",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "-i asks on the terminal which paths to remove.",
+            "reason": "Its choices come from standard input at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options for clean: help exits, long prefixes and negations, short clusters, unknown options, attached values and the -- boundary are modeled; every remaining word is a path operand.",
+            "evidence": [
+              "test/fixtures/worktree-parser-corpus.json",
+              "src/commands/worktree-parser.test.ts",
+              "test/types/worktree-parser-clean-corpus.ts",
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the closure vocabulary (short and long spellings, pathspec magic and paths outside the work tree) with each operand shape. Outcomes that Git decides from configuration, the environment, the index, the work tree or the file system are recorded as delegated.",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Case-insensitive or Unicode-normalizing file systems, symbolic links and file modes change which paths match and how they are removed or renamed.",
+            "reason": "They depend on the platform and the file system."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-parser-corpus.json",
+          "src/commands/worktree-parser.test.ts",
+          "test/types/worktree-parser-clean-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/path-commands-closure-corpus.json",
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "test/types/path-commands-closure-corpus.ts",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/path-commands-closure-corpus.json",
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "test/types/path-commands-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "src/commands/worktree-parser.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/path-commands-closure-corpus.mjs",
+          "scripts/worktree-parser-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-parser-clean-corpus.ts",
+          "test/types/path-commands-closure-corpus.ts"
+        ]
+      },
+      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/clean.c records every refusal site; 4,761 independent Git 2.55.0 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
     },
     "rebase": {
       "state": "complete",
@@ -8731,7 +8977,7 @@
       "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. Ordered internal help and sole completion have finite native comparisons. Earlier callbacks and argument representation checks remain active; this does not establish full payload, repository, callback, or platform coverage."
     },
     "rm": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
@@ -8744,13 +8990,264 @@
         "src/commands/worktree-parser.test.ts",
         "test/types/worktree-parser-rm-corpus.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/path-commands-closure-corpus.test.ts",
+        "test/types/path-commands-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. Configuration, interactive/edit execution, index/worktree state, pathspec and filesystem resolution, completion, other parser modes and remaining command semantics require further audit. Finite native outcomes do not establish completeness."
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_rm",
+        "sources": {
+          "builtin/rm.c": [
+            "check_local_mod",
+            "cmd_rm",
+            "get_ours_cache_pos",
+            "print_error_files",
+            "submodules_absorb_gitdir_if_needed"
+          ]
+        },
+        "waived": {},
+        "obligations": [
+          {
+            "id": "pathspec-file-operands",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rm: '%s' and pathspec arguments cannot be used together [--pathspec-from-file]"
+            ],
+            "disposition": "modeled",
+            "summary": "A nonempty --pathspec-from-file with path operands is refused; an empty file name is unset (cli.rm.pathspec-file-operands; repo.rm uses pathspec.file-operands). Below the top level the current directory counts as an operand when none is given; that case is part of no-pathspec.",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec-file-nul",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rm: the option '%s' requires '%s' [--pathspec-file-nul, --pathspec-from-file]"
+            ],
+            "disposition": "modeled",
+            "summary": "--pathspec-file-nul needs a nonempty --pathspec-from-file (cli.rm.pathspec-file-nul).",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "no-pathspec",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rm: No pathspec was given. Which files should I remove?"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Without operands and without a nonempty --pathspec-from-file, rm refuses at the top level of the work tree; below it, parse_pathspec (PATHSPEC_PREFER_CWD) takes the current directory as the pathspec, so rm -r succeeds and a set --pathspec-from-file is refused as combined with pathspec arguments. A file that names no path is refused too (see pathspec-file).",
+            "reason": "It depends on the directory Git runs in relative to the work tree, which a repository opened at a subdirectory keeps; neither cli.rm nor repo.rm requires an operand."
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rm: index file corrupt",
+              "cmd_rm: Unable to write new index file"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The index cannot be read or written.",
+            "reason": "It depends on the index and the repository."
+          },
+          {
+            "id": "submodules",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rm: please stage your changes to .gitmodules or stash them to proceed"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Removing a submodule needs a clean .gitmodules.",
+            "reason": "It depends on the work tree."
+          },
+          {
+            "id": "unmatched",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rm: pathspec '%s' did not match any files",
+              "cmd_rm: not removing '%s' recursively without -r",
+              "cmd_rm: exit ret"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A pathspec must match the index (unless --ignore-unmatch), a directory needs -r, and a pathspec matching only sparse entries without --sparse exits after advice.",
+            "reason": "It depends on the index and the sparse checkout."
+          },
+          {
+            "id": "local-changes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rm: exit 1",
+              "print_error_files: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without -f, files with staged or local changes are refused and listed.",
+            "reason": "It depends on HEAD, the index and the work tree."
+          },
+          {
+            "id": "remove-failed",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rm: git rm: unable to remove %s",
+              "cmd_rm: could not remove '%s'",
+              "cmd_rm: git rm: '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Removing a file from the work tree can fail.",
+            "reason": "It depends on the file system."
+          },
+          {
+            "id": "pathspec-file",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--pathspec-from-file names a file (or - for standard input) whose content is read as pathspecs; an empty value is unset.",
+            "reason": "The file is read at runtime."
+          },
+          {
+            "id": "empty-pathspec",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "parse_pathspec (pathspec.c) refuses an empty pathspec, also after --, before the --pathspec-from-file checks (cli.rm.empty-pathspec; repo.rm checks pathspec.empty-pathspec).",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Pathspec magic and its validity ('Invalid pathspec magic', incompatible magic such as literal with glob), including the GIT_*_PATHSPECS defaults.",
+            "reason": "Magic is enabled and checked by parse_pathspec under the inherited environment; GIT_LITERAL_PATHSPECS turns it off."
+          },
+          {
+            "id": "pathspec-location",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "parse_pathspec refuses a pathspec outside the repository ('is outside repository') and one beyond a symbolic link.",
+            "reason": "Both depend on the current directory, the work tree location and symbolic links in the file system."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "core.* and submodule settings come from configuration.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options for rm: help exits, long prefixes and negations, short clusters, unknown options, attached values and the -- boundary are modeled; every remaining word is a path operand.",
+            "evidence": [
+              "test/fixtures/worktree-parser-corpus.json",
+              "src/commands/worktree-parser.test.ts",
+              "test/types/worktree-parser-rm-corpus.ts",
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the closure vocabulary (short and long spellings, pathspec magic and paths outside the work tree) with each operand shape. Outcomes that Git decides from configuration, the environment, the index, the work tree or the file system are recorded as delegated. rm also runs every single word without operands from a subdirectory.",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Case-insensitive or Unicode-normalizing file systems, symbolic links and file modes change which paths match and how they are removed or renamed.",
+            "reason": "They depend on the platform and the file system."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-parser-corpus.json",
+          "src/commands/worktree-parser.test.ts",
+          "test/types/worktree-parser-rm-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/path-commands-closure-corpus.json",
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "test/types/path-commands-closure-corpus.ts",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/path-commands-closure-corpus.json",
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "test/types/path-commands-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "src/commands/worktree-parser.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/path-commands-closure-corpus.mjs",
+          "scripts/worktree-parser-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-parser-rm-corpus.ts",
+          "test/types/path-commands-closure-corpus.ts"
+        ]
+      },
+      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/rm.c records every refusal site; 4,761 independent Git 2.55.0 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
     },
     "mv": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
@@ -8763,10 +9260,232 @@
         "src/commands/worktree-parser.test.ts",
         "test/types/worktree-parser-mv-corpus.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/path-commands-closure-corpus.test.ts",
+        "test/types/path-commands-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. Configuration, interactive/edit execution, index/worktree state, pathspec and filesystem resolution, completion, other parser modes and remaining command semantics require further audit. Finite native outcomes do not establish completeness."
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_mv",
+        "sources": {
+          "builtin/mv.c": [
+            "add_slash",
+            "cmd_mv",
+            "empty_dir_has_sparse_contents",
+            "index_range_of_same_dir",
+            "internal_prefix_pathspec",
+            "pathmap_cmp",
+            "remove_empty_src_dirs",
+            "submodule_gitfile_path"
+          ]
+        },
+        "waived": {},
+        "obligations": [
+          {
+            "id": "usage",
+            "kind": "refusal",
+            "sites": [
+              "cmd_mv: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "mv needs at least a source and a destination (cli.mv.paths; repo.mv takes both).",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "cmd_mv: index file corrupt",
+              "cmd_mv: Unable to write new index file"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The index cannot be read or written.",
+            "reason": "It depends on the index and the repository."
+          },
+          {
+            "id": "destination-directory",
+            "kind": "refusal",
+            "sites": [
+              "cmd_mv: destination '%s' is not a directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "With several sources the destination must be an existing directory.",
+            "reason": "It depends on the work tree."
+          },
+          {
+            "id": "bad-move",
+            "kind": "refusal",
+            "sites": [
+              "cmd_mv: %s, source=%s, destination=%s",
+              "cmd_mv: cannot move both '%s' and its parent directory '%s'",
+              "index_range_of_same_dir: %.*s is in index"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Bad sources, existing destinations, moves into themselves, conflicts and sources not under version control are refused unless -k skips them. An empty source is always refused unless -k skips it: at the top level lstat of the empty path fails, and below it the source becomes the current directory with a trailing slash, which matches no index entry and is refused as an empty source directory or an existing destination. An empty destination names the current directory.",
+            "reason": "They depend on the index, the work tree and the current directory."
+          },
+          {
+            "id": "rename-failed",
+            "kind": "refusal",
+            "sites": [
+              "cmd_mv: renaming '%s' failed",
+              "cmd_mv: cannot checkout %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Renaming in the work tree or checking out a sparse entry can fail.",
+            "reason": "It depends on the file system and the sparse checkout."
+          },
+          {
+            "id": "submodules",
+            "kind": "refusal",
+            "sites": [
+              "submodule_gitfile_path: Directory %s is in index and no submodule?",
+              "submodule_gitfile_path: Please stage your changes to .gitmodules or stash them to proceed"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Moving a submodule needs a consistent index and a clean .gitmodules.",
+            "reason": "It depends on the index and the work tree."
+          },
+          {
+            "id": "flags",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-f, -n, -k, -v and --sparse take no values; an attached value is refused while parsing options.",
+            "evidence": [
+              "test/fixtures/worktree-parser-corpus.json",
+              "src/commands/worktree-parser.test.ts",
+              "test/types/worktree-parser-mv-corpus.ts",
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "path-resolution",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Sources and the destination are resolved against the current directory and the index.",
+            "reason": "It depends on the index and the work tree."
+          },
+          {
+            "id": "pathspec-location",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Sources and the destination are taken literally (no pathspec magic); prefix_path refuses one outside the repository ('is outside repository').",
+            "reason": "It depends on the current directory and the work tree location."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "core.ignoreCase and sparse checkout settings come from configuration.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "parse_options for mv: help exits, long prefixes and negations, short clusters, unknown options, attached values and the -- boundary are modeled; every remaining word is a path operand.",
+            "evidence": [
+              "test/fixtures/worktree-parser-corpus.json",
+              "src/commands/worktree-parser.test.ts",
+              "test/types/worktree-parser-mv-corpus.ts",
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the closure vocabulary (short and long spellings, pathspec magic and paths outside the work tree) with each operand shape. Outcomes that Git decides from configuration, the environment, the index, the work tree or the file system are recorded as delegated.",
+            "evidence": [
+              "test/fixtures/path-commands-closure-corpus.json",
+              "src/commands/path-commands-closure-corpus.test.ts",
+              "test/types/path-commands-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Case-insensitive or Unicode-normalizing file systems, symbolic links and file modes change which paths match and how they are removed or renamed.",
+            "reason": "They depend on the platform and the file system."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/worktree-parser-corpus.json",
+          "src/commands/worktree-parser.test.ts",
+          "test/types/worktree-parser-mv-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/path-commands-closure-corpus.json",
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "test/types/path-commands-closure-corpus.ts",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/path-commands-closure-corpus.json",
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "test/types/path-commands-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/path-commands-closure-corpus.test.ts",
+          "src/commands/worktree-parser.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/path-commands-closure-corpus.mjs",
+          "scripts/worktree-parser-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/worktree-parser-mv-corpus.ts",
+          "test/types/path-commands-closure-corpus.ts"
+        ]
+      },
+      "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/mv.c records every refusal site; 4,761 independent Git 2.55.0 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
     },
     "remote": {
       "state": "partial",
