@@ -8,7 +8,9 @@
  * for a deleted name, `refs/tags/<tag>:refs/tags/<tag>` for fetch), goes to refspec.c
  * parse_refspec at once, which dies on an invalid one before any transport runs. cmd_push refuses a command-line push option that contains
  * a newline. clone --origin must pass remote.c valid_remote_name, which parses
- * `refs/heads/test:refs/remotes/<name>/test` as a fetch refspec.
+ * `refs/heads/test:refs/remotes/<name>/test` as a fetch refspec; so must the name of
+ * `git remote add` and the new name of `git remote rename`. `git remote set-head` reads
+ * `refs/remotes/<remote>/<branch>` and deletes `refs/remotes/<remote>/HEAD`.
  */
 import { validRefnameFormat } from './refname.js';
 
@@ -20,7 +22,11 @@ export type PushRefspecParser =
   | 'fetch-refspec-operands'
   | 'fetch-refspec-words'
   | 'push-option-text'
-  | 'remote-name';
+  | 'remote-name'
+  | 'remote-rename-operands'
+  | 'remote-head-operands'
+  | 'remote-head-delete'
+  | 'remote-track-branch';
 
 /** Which caller expands the words: push, push --delete, or fetch (and pull, which runs it). */
 type RefspecMode = 'push' | 'delete' | 'fetch';
@@ -136,6 +142,61 @@ export function validRemoteName(value: unknown): boolean {
   return typeof value === 'string' && validRefnameFormat(`refs/remotes/${value}/test`);
 }
 
+/**
+ * Whether `git remote rename <old> <new>` can pass valid_remote_name. Git checks the new name
+ * only when it differs from the old one: renaming a remote to itself migrates a remotes or
+ * branches file instead. Other operand counts belong to the arity rule.
+ */
+export function validRemoteRenameOperands(value: unknown): boolean {
+  if (!Array.isArray(value) || value.length !== 2) {
+    return true;
+  }
+  const [oldName, newName] = value;
+  return oldName === newName || validRemoteName(newName);
+}
+
+/**
+ * Whether `git remote set-head <remote> <branch>` can name an existing ref:
+ * refs_ref_exists() resolves `refs/remotes/<remote>/<branch>` only when it passes
+ * check_refname_format, so any other pair always fails with "Not a valid ref".
+ */
+export function validRemoteHeadOperands(value: unknown): boolean {
+  if (!Array.isArray(value) || value.length !== 2) {
+    return true;
+  }
+  const [remote, branch] = value;
+  return (
+    typeof remote === 'string' &&
+    typeof branch === 'string' &&
+    validRefnameFormat(`refs/remotes/${remote}/${branch}`)
+  );
+}
+
+/**
+ * Whether `git remote set-head --delete <remote>` can delete `refs/remotes/<remote>/HEAD`.
+ * A deletion checks refs.c refname_is_safe, not check_refname_format: every '/'-separated
+ * component of the name must be nonempty and neither '.' nor '..' (normalize_path_copy must keep
+ * the name unchanged). Windows also treats '\\' as a separator there; that stays native.
+ */
+export function validRemoteHeadDelete(value: unknown): boolean {
+  return (
+    typeof value === 'string' &&
+    value.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
+  );
+}
+
+/**
+ * Whether `git remote add -t <branch>` writes a fetch refspec that git fetch can parse.
+ * add_branch() writes `+refs/heads/<branch>:refs/remotes/<name>/<branch>` (or
+ * `+refs/<branch>:refs/<branch>` for a fetch mirror), which parses exactly when the branch does
+ * in the first form for a valid remote name; -f then fetches with it and fails otherwise.
+ */
+export function validRemoteTrackBranch(value: unknown): boolean {
+  return (
+    typeof value === 'string' && validRefspec(`+refs/heads/${value}:refs/remotes/n/${value}`, true)
+  );
+}
+
 /** Runtime check for one of the refspec parsers. */
 export function parsePushRefspecs(parser: PushRefspecParser, value: unknown): boolean {
   switch (parser) {
@@ -155,6 +216,14 @@ export function parsePushRefspecs(parser: PushRefspecParser, value: unknown): bo
       return validPushOptionText(value);
     case 'remote-name':
       return validRemoteName(value);
+    case 'remote-rename-operands':
+      return validRemoteRenameOperands(value);
+    case 'remote-head-operands':
+      return validRemoteHeadOperands(value);
+    case 'remote-head-delete':
+      return value === undefined || validRemoteHeadDelete(value);
+    case 'remote-track-branch':
+      return value === undefined || validRemoteTrackBranch(value);
   }
 }
 
@@ -167,6 +236,10 @@ const PARSERS: readonly string[] = [
   'fetch-refspec-words',
   'push-option-text',
   'remote-name',
+  'remote-rename-operands',
+  'remote-head-operands',
+  'remote-head-delete',
+  'remote-track-branch',
 ];
 /** Whether a scalar parser name selects one of the push parsers. */
 export function isPushRefspecParser(parser: unknown): parser is PushRefspecParser {

@@ -102,25 +102,95 @@ type RemoteNameInvalid<V> = V extends string
       : false
   : false;
 
+/** A rename to a different literal name that valid_remote_name certainly refuses. */
+type RemoteRenameInvalid<V> = V extends readonly [infer A extends string, infer B extends string]
+  ? string extends A
+    ? false
+    : [A] extends [B]
+      ? false
+      : [B] extends [A]
+        ? false
+        : RemoteNameInvalid<B>
+  : false;
+/** A literal set-head pair whose refs/remotes/<remote>/<branch> certainly fails the format. */
+type RemoteHeadInvalid<V> = V extends readonly [infer A extends string, infer B extends string]
+  ? string extends A
+    ? false
+    : string extends B
+      ? false
+      : `${A}/${B}` extends `${string}.`
+        ? true
+        : RemoteNameInvalid<`${A}/${B}`>
+  : false;
+/** A literal remote whose refs/remotes/<remote>/HEAD refname_is_safe refuses. */
+type RemoteHeadDeleteInvalid<V> = V extends string
+  ? string extends V
+    ? false
+    : V extends
+          | ''
+          | '.'
+          | '..'
+          | `/${string}`
+          | `${string}/`
+          | `${string}//${string}`
+          | `./${string}`
+          | `../${string}`
+          | `${string}/.`
+          | `${string}/..`
+          | `${string}/./${string}`
+          | `${string}/../${string}`
+      ? true
+      : false
+  : false;
+
+/** A literal tracked branch whose refs/heads/<branch> refspec side certainly fails. */
+type RemoteTrackInvalid<V> = V extends ''
+  ? true
+  : V extends `${string}*${string}*${string}`
+    ? true
+    : V extends `${string}*${string}`
+      ? false
+      : V extends `${string}.`
+        ? true
+        : RemoteNameInvalid<V>;
 /** Whether a literal value passes the selected push parser. */
 export type PushRefspecLiteral<V, P extends PushRefspecParser> = P extends 'remote-name'
   ? RemoteNameInvalid<V> extends true
     ? false
     : true
-  : P extends 'push-option-text'
-    ? HasNewline<V> extends true
+  : P extends 'remote-rename-operands'
+    ? RemoteRenameInvalid<V> extends true
       ? false
       : true
-    : [AsWords<V>] extends [never]
-      ? true
-      : Words<
-            Skip<
-              AsWords<V>,
-              P extends 'refspec-operands' | 'push-delete-operands' | 'fetch-refspec-operands'
-                ? 1
-                : 0
-            >,
-            P extends 'push-delete-operands' | 'push-delete-refspecs' ? true : false
-          > extends true
-        ? true
-        : false;
+    : P extends 'remote-head-operands'
+      ? RemoteHeadInvalid<V> extends true
+        ? false
+        : true
+      : P extends 'remote-head-delete'
+        ? RemoteHeadDeleteInvalid<V> extends true
+          ? false
+          : true
+        : P extends 'remote-track-branch'
+          ? RemoteTrackInvalid<V> extends true
+            ? false
+            : true
+          : P extends 'push-option-text'
+            ? HasNewline<V> extends true
+              ? false
+              : true
+            : [AsWords<V>] extends [never]
+              ? true
+              : Words<
+                    Skip<
+                      AsWords<V>,
+                      P extends
+                        | 'refspec-operands'
+                        | 'push-delete-operands'
+                        | 'fetch-refspec-operands'
+                        ? 1
+                        : 0
+                    >,
+                    P extends 'push-delete-operands' | 'push-delete-refspecs' ? true : false
+                  > extends true
+                ? true
+                : false;

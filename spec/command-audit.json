@@ -1710,7 +1710,7 @@
       }
     },
     "remote add": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "remoteAdd"
       ],
@@ -1719,10 +1719,257 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Name syntax, mirror modes and -f tracking refspecs are modeled; existing remotes, collisions, transport and ref-store outcomes are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "add",
+        "sources": {
+          "builtin/remote.c": [
+            "add",
+            "add_branch",
+            "check_remote_collision",
+            "fetch_remote",
+            "parse_mirror_opt"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "add: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly a name and a URL are required (usage; cli.remote add.operands).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "mirror-master",
+            "kind": "refusal",
+            "sites": [
+              "add: specifying a master branch makes no sense with --mirror"
+            ],
+            "disposition": "modeled",
+            "summary": "-m with any --mirror mode is refused (cli.remote add.mirror-master).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "mirror-track",
+            "kind": "refusal",
+            "sites": [
+              "add: specifying branches to track makes sense only with fetch mirrors"
+            ],
+            "disposition": "modeled",
+            "summary": "-t with a push-only mirror is refused (cli.remote add.push-track).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "mirror-value",
+            "kind": "refusal",
+            "sites": [
+              "parse_mirror_opt: unknown --mirror argument: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--mirror takes push, fetch or no value (cli.remote add.mirror; the typed value is 'push' | 'fetch').",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "existing-remote",
+            "kind": "refusal",
+            "sites": [
+              "add: remote %s already exists.",
+              "add: exit 3"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A name that is already a configured remote is refused with exit 3, before its syntax is checked.",
+            "reason": "Configured remotes are read at runtime."
+          },
+          {
+            "id": "remote-name",
+            "kind": "refusal",
+            "sites": [
+              "add: '%s' is not a valid remote name"
+            ],
+            "disposition": "modeled",
+            "summary": "The name must pass valid_remote_name: refs/heads/test:refs/remotes/<name>/test must be a valid fetch refspec (cli.remote add.name; repo.remote.add remote.add-name).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "name-collision",
+            "kind": "refusal",
+            "sites": [
+              "check_remote_collision: remote name '%s' is a subset of existing remote '%s'",
+              "check_remote_collision: remote name '%s' is a superset of existing remote '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A name that is a path prefix of an existing remote, or has one as a prefix, is refused.",
+            "reason": "Existing remote names come from configuration."
+          },
+          {
+            "id": "initial-fetch",
+            "kind": "refusal",
+            "sites": [
+              "fetch_remote: Could not fetch %s"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "With -f a failed fetch is reported (\"Could not fetch %s\"). A tracked branch that makes the written fetch refspec unparsable is the separate fetch-track obligation.",
+            "reason": "Fetching contacts the remote through its transport."
+          },
+          {
+            "id": "master-symref",
+            "kind": "refusal",
+            "sites": [
+              "add: Could not setup master '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Pointing refs/remotes/<name>/HEAD at the -m branch can fail in the ref store.",
+            "reason": "The symref update depends on the refs that exist."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-f, --tags, -t, -m, --mirror): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--mirror takes push or fetch or no value; -t and -m take any string; --tags/--no-tags take no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "fetch-track",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "With -f each -t branch must leave +refs/heads/<branch>:refs/remotes/<name>/<branch> parsable, or the fetch fails (cli.remote add.fetch-track).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dash-name",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "type-git restriction: a name starting with '-' (other than a lone -) is refused, because git remote add -f, git fetch --all and git remote update later pass remote names to git fetch without a separator, where such a name is read as an option such as --upload-pack (cli.remote add.dash-name). repo.remote.add refuses it as an option-like operand.",
+            "evidence": [
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-restrictions.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Existing remotes, url.<base>.insteadOf and fetch defaults are configuration.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "submodule update": {
       "state": "partial",
@@ -8915,7 +9162,7 @@
       "typedCommandAPI": true
     },
     "remote set-head": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "remoteSetHead"
       ],
@@ -8923,10 +9170,227 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts",
+        "src/impl/option-constraints.test.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Mode arity and argv-decided ref names are modeled; the remote's advertised HEAD and ref-store outcomes are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "set_head",
+        "sources": {
+          "builtin/remote.c": [
+            "append_ref_to_tracked_list",
+            "clear_push_info",
+            "config_read_branches",
+            "free_remote_ref_states",
+            "get_head_names",
+            "get_push_ref_states",
+            "get_push_ref_states_noquery",
+            "get_ref_states",
+            "get_remote_ref_states",
+            "read_branches",
+            "report_set_head_auto",
+            "set_head"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "set_head: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A remote is always required; an explicit head takes remote and branch, -a or -d take only the remote, and -a with -d is usage (cli.remote set-head.mode/explicit-head/auto/delete).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "explicit-ref",
+            "kind": "refusal",
+            "sites": [
+              "set_head: Not a valid ref: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "An explicit or automatic head must name refs/remotes/<remote>/<branch>, which exists only when it passes check_refname_format; an explicit pair that fails it, or with -a a remote that fails valid_remote_name, is always \"Not a valid ref\" (cli.remote set-head.branch-ref, auto-ref; repo.remote.setHead). A well-formed ref that does not exist is repository state.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "delete-ref",
+            "kind": "refusal",
+            "sites": [
+              "set_head: Could not delete %s"
+            ],
+            "disposition": "modeled",
+            "summary": "-d deletes refs/remotes/<remote>/HEAD, which refname_is_safe refuses for a remote with an empty, '.' or '..' component (cli.remote set-head.delete-ref; repo.remote.setHead remote.set-head-delete); other deletion failures are repository state.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "auto-head",
+            "kind": "refusal",
+            "sites": [
+              "set_head: Cannot determine remote HEAD",
+              "set_head: Multiple remote HEAD branches. Please choose one explicitly with:"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "-a needs exactly one HEAD branch advertised by the remote.",
+            "reason": "The advertised HEAD comes from the remote through its transport."
+          },
+          {
+            "id": "symref-update",
+            "kind": "refusal",
+            "sites": [
+              "set_head: Could not set up %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Writing the symbolic ref can fail in the ref store.",
+            "reason": "The ref store is updated at runtime."
+          },
+          {
+            "id": "remote-lookup",
+            "kind": "refusal",
+            "sites": [
+              "get_remote_ref_states: No such remote: '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A name that remote_get() cannot resolve is refused (\"No such remote: '%s'\"); an unconfigured name is otherwise read as a URL or path.",
+            "reason": "Whether a name is a configured remote, a remotes/branches file or a URL depends on configuration and the file system."
+          },
+          {
+            "id": "fetch-map",
+            "kind": "refusal",
+            "sites": [
+              "get_ref_states: Could not get fetch map for refspec %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A configured fetch refspec that cannot be mapped is refused (\"Could not get fetch map for refspec %s\").",
+            "reason": "Fetch refspecs come from remote.<name>.fetch."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-a/--auto, -d/--delete): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--auto and --delete take no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "head-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The first operand is the remote and the second the branch; their combined ref name is checked as above.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Remote definitions and remote.<name>.followRemoteHEAD are configuration.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Whether a ref name with a backslash is safe to delete differs on Windows, where normalize_path_copy treats '\\\\' as a separator; type-git does not refuse it.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "config get": {
       "state": "partial",
@@ -9488,7 +9952,7 @@
       "notes": "Native ordinary option passes, abbreviated long spellings/negations, short clusters, unknown-option and attached-value errors, callback/help ordering, consumed end markers and literal retained path operands are modeled with 3,935 independent native cases across add/rm/mv/clean. A closure over builtin/mv.c records every refusal site; 4,761 independent Git 2.55.0 outcomes across clean, rm and mv (scripts/path-commands-closure-corpus.mjs) witness the mapping. Completeness rests on the closure (docs/design/audit-completion.md), not on corpus size."
     },
     "remote": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
@@ -9496,118 +9960,1752 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Without a subcommand cmd_remote lists the configured remotes; any other word is an unknown subcommand. Subcommands are separate scopes. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_remote",
+        "sources": {
+          "builtin/remote.c": [
+            "cmd_remote",
+            "get_one_entry",
+            "show_all"
+          ]
+        },
+        "waived": {
+          "add": "Subcommand reached by dispatch; audited by the `remote add` closure.",
+          "get_url": "Subcommand reached by dispatch; audited by the `remote get-url` closure.",
+          "mv": "Subcommand reached by dispatch; audited by the `remote rename` closure.",
+          "prune": "Subcommand reached by dispatch; audited by the `remote prune` closure.",
+          "rm": "Subcommand reached by dispatch; audited by the `remote remove` closure.",
+          "set_branches": "Subcommand reached by dispatch; audited by the `remote set-branches` closure.",
+          "set_head": "Subcommand reached by dispatch; audited by the `remote set-head` closure.",
+          "set_url": "Subcommand reached by dispatch; audited by the `remote set-url` closure.",
+          "show": "Subcommand reached by dispatch; audited by the `remote show` closure.",
+          "update": "Subcommand reached by dispatch; audited by the `remote update` closure."
+        },
+        "obligations": [
+          {
+            "id": "unknown-subcommand",
+            "kind": "refusal",
+            "sites": [
+              "cmd_remote: unknown subcommand: `%s'",
+              "cmd_remote: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A word that is not a subcommand is refused (\"unknown subcommand\", then usage); option parsing stops at it, so a later help word is never read (cli.remote.operands).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-v/--verbose): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-v takes no value and may repeat; it is accepted only before a subcommand.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "listing-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Without a subcommand no operand is accepted; the listing reads configured remotes only.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The listing prints the configured remotes and, with -v, their URLs.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote rename": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts",
+        "src/impl/option-constraints.test.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Arity and the new-name syntax are modeled; remote lookup and the rewrite of refs and configuration are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "mv",
+        "sources": {
+          "builtin/remote.c": [
+            "compute_renamed_ref",
+            "config_read_branches",
+            "config_read_push_default",
+            "handle_push_default",
+            "migrate_file",
+            "mv",
+            "read_branches",
+            "rename_one_ref",
+            "rename_one_reflog",
+            "rename_one_reflog_entry"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "mv: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly an old and a new name are required (usage; cli.remote rename.operands).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "old-remote",
+            "kind": "refusal",
+            "sites": [
+              "mv: No such remote: '%s'",
+              "mv: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The old name must be a configured remote (exit 2).",
+            "reason": "Configured remotes are read at runtime."
+          },
+          {
+            "id": "existing-new",
+            "kind": "refusal",
+            "sites": [
+              "mv: remote %s already exists.",
+              "mv: exit 3"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A new name that is already a configured remote is refused with exit 3.",
+            "reason": "Configured remotes are read at runtime."
+          },
+          {
+            "id": "new-name",
+            "kind": "refusal",
+            "sites": [
+              "mv: '%s' is not a valid remote name"
+            ],
+            "disposition": "modeled",
+            "summary": "A new name that differs from the old one must pass valid_remote_name; renaming a remote to itself migrates a remotes or branches file instead (cli.remote rename.new-name; repo.remote.rename remote.rename-new-name).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "rename-state",
+            "kind": "refusal",
+            "sites": [
+              "mv: Could not rename config section '%s' to '%s'",
+              "mv: queueing remote ref renames failed: %s",
+              "mv: renaming remote references failed: %s",
+              "mv: <NULL>",
+              "mv: renaming remote refs failed: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Renaming the configuration section and the remote-tracking refs can fail in the configuration or ref store.",
+            "reason": "The refs and configuration being rewritten exist only at runtime."
+          },
+          {
+            "id": "push-default",
+            "kind": "refusal",
+            "sites": [
+              "handle_push_default: could not set '%s' [remote.pushDefault]",
+              "handle_push_default: could not unset '%s' [remote.pushDefault]"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Updating remote.pushDefault can fail when the configuration cannot be written.",
+            "reason": "Configuration files are written at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (--progress): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--progress takes no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "dash-name",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "type-git restriction: a new name starting with '-' (other than a lone -) is refused for the same reason as remote add (cli.remote rename.dash-name); the old name is only looked up.",
+            "evidence": [
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-restrictions.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Remote definitions, branch.<name>.remote and remote.pushDefault are configuration.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote rm": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Only arity is decided by argv; the lookup and removal are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "rm",
+        "sources": {
+          "builtin/remote.c": [
+            "add_branch_for_removal",
+            "add_known_remote",
+            "config_read_branches",
+            "config_read_push_default",
+            "handle_push_default",
+            "read_branches",
+            "rm"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "rm: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly one remote name is required (usage; cli.remote rm.operands).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-remote",
+            "kind": "refusal",
+            "sites": [
+              "rm: No such remote: '%s'",
+              "rm: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The name must be a configured remote (exit 2).",
+            "reason": "Configured remotes are read at runtime."
+          },
+          {
+            "id": "remove-state",
+            "kind": "refusal",
+            "sites": [
+              "rm: could not unset '%s'",
+              "rm: Could not remove config section '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Removing branch settings, the configuration section and remote-tracking refs can fail.",
+            "reason": "Configuration and refs are rewritten at runtime."
+          },
+          {
+            "id": "push-default",
+            "kind": "refusal",
+            "sites": [
+              "handle_push_default: could not set '%s' [remote.pushDefault]",
+              "handle_push_default: could not unset '%s' [remote.pushDefault]"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Unsetting remote.pushDefault can fail when the configuration cannot be written.",
+            "reason": "Configuration files are written at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (no options): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The subcommand has no options.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "name-operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Any single word is looked up as a remote name; no name syntax is checked before the lookup.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Remote definitions and branch settings are configuration.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote remove": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Only arity is decided by argv; the lookup and removal are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "rm",
+        "sources": {
+          "builtin/remote.c": [
+            "add_branch_for_removal",
+            "add_known_remote",
+            "config_read_branches",
+            "config_read_push_default",
+            "handle_push_default",
+            "read_branches",
+            "rm"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "rm: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly one remote name is required (usage; cli.remote remove.operands).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-remote",
+            "kind": "refusal",
+            "sites": [
+              "rm: No such remote: '%s'",
+              "rm: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The name must be a configured remote (exit 2).",
+            "reason": "Configured remotes are read at runtime."
+          },
+          {
+            "id": "remove-state",
+            "kind": "refusal",
+            "sites": [
+              "rm: could not unset '%s'",
+              "rm: Could not remove config section '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Removing branch settings, the configuration section and remote-tracking refs can fail.",
+            "reason": "Configuration and refs are rewritten at runtime."
+          },
+          {
+            "id": "push-default",
+            "kind": "refusal",
+            "sites": [
+              "handle_push_default: could not set '%s' [remote.pushDefault]",
+              "handle_push_default: could not unset '%s' [remote.pushDefault]"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Unsetting remote.pushDefault can fail when the configuration cannot be written.",
+            "reason": "Configuration files are written at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (no options): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The subcommand has no options.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "name-operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Any single word is looked up as a remote name; no name syntax is checked before the lookup.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Remote definitions and branch settings are configuration.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote set-branches": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Only the missing remote word is decided by argv; the lookup is delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "set_branches",
+        "sources": {
+          "builtin/remote.c": [
+            "add_branch",
+            "add_branches",
+            "remove_all_fetch_refspecs",
+            "set_branches",
+            "set_remote_branches"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "remote-required",
+            "kind": "refusal",
+            "sites": [
+              "set_branches: no remote specified",
+              "set_branches: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A remote name is required (\"no remote specified\", then usage; cli.remote set-branches.remote).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-remote",
+            "kind": "refusal",
+            "sites": [
+              "set_remote_branches: No such remote '%s'",
+              "set_remote_branches: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The name must be a configured remote (exit 2).",
+            "reason": "Configured remotes are read at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (--add): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--add takes no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "branch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Every operand after the remote is a branch pattern written into a fetch refspec without validation.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Remote definitions and fetch refspecs are configuration.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote get-url": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Only arity is decided by argv; the lookup is delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "get_url",
+        "sources": {
+          "builtin/remote.c": [
+            "get_url"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "get_url: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly one remote name is required (usage; cli.remote get-url.operands).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-remote",
+            "kind": "refusal",
+            "sites": [
+              "get_url: No such remote '%s'",
+              "get_url: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The name must be a configured remote (exit 2; repo.remote.getUrl maps it with allowMissing).",
+            "reason": "Configured remotes are read at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (--push, --all): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--push and --all take no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "name-operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The single operand is looked up as a remote name without a syntax check.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "URLs, push URLs and url.<base>.insteadOf rewriting are configuration.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote set-url": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Mode and arity are modeled, plus the always-refused empty --delete pattern; lookup, matching and the platform regex syntax are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "set_url",
+        "sources": {
+          "builtin/remote.c": [
+            "set_url"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "add-delete",
+            "kind": "refusal",
+            "sites": [
+              "set_url: --add --delete doesn't make sense"
+            ],
+            "disposition": "modeled",
+            "summary": "--add with --delete is refused (cli.remote set-url.mode).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "set_url: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A remote and a URL with an optional old URL are required, and --add or --delete take exactly two operands (cli.remote set-url.operands/add/delete).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-remote",
+            "kind": "refusal",
+            "sites": [
+              "set_url: No such remote '%s'",
+              "set_url: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The name must be a configured remote (exit 2).",
+            "reason": "Configured remotes are read at runtime."
+          },
+          {
+            "id": "old-url-pattern",
+            "kind": "refusal",
+            "sites": [
+              "set_url: Invalid old URL pattern: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "The old URL (or the --delete URL) is compiled as an extended regular expression.",
+            "reason": "regcomp() syntax and error cases belong to the platform's regex library."
+          },
+          {
+            "id": "old-url-match",
+            "kind": "refusal",
+            "sites": [
+              "set_url: No such URL found: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Replacing needs an existing URL that matches the old pattern.",
+            "reason": "The URLs come from configuration."
+          },
+          {
+            "id": "delete-all",
+            "kind": "refusal",
+            "sites": [
+              "set_url: Will not delete all non-push URLs"
+            ],
+            "disposition": "modeled",
+            "summary": "--delete without --push refuses to delete every URL. A pattern that matches every string (for example '', '^', '.*' or 'x*') is always refused once the remote exists; type-git models the empty pattern, which is either such a pattern or (on some regex libraries) not a pattern at all, so --delete '' without --push is always refused (cli.remote set-url.delete-all). Which other patterns match every string is regex semantics, left to native Git with the platform obligation; whether a pattern leaves a URL unmatched depends on the configured URLs.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (--push, --add, --delete): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--push, --add and --delete take no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "url-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The operands are the remote, the new URL and the old URL pattern; URLs are not validated by argv.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "URL lists and push URLs are configuration.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "The old URL and --delete patterns are POSIX extended regular expressions compiled by the platform's regcomp(), so their syntax errors and which patterns match every URL are decided by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote show": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "No refusal is decided by argv alone; lookups and transport queries are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "show",
+        "sources": {
+          "builtin/remote.c": [
+            "add_local_to_show_info",
+            "add_push_to_show_info",
+            "add_remote_to_show_info",
+            "append_ref_to_tracked_list",
+            "clear_push_info",
+            "cmp_string_with_push",
+            "config_read_branches",
+            "free_remote_ref_states",
+            "get_head_names",
+            "get_one_entry",
+            "get_push_ref_states",
+            "get_push_ref_states_noquery",
+            "get_ref_states",
+            "get_remote_ref_states",
+            "read_branches",
+            "show",
+            "show_all",
+            "show_local_info_item",
+            "show_push_info_item",
+            "show_remote_info_item"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "remote-lookup",
+            "kind": "refusal",
+            "sites": [
+              "get_remote_ref_states: No such remote: '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A name that remote_get() cannot resolve is refused (\"No such remote: '%s'\"); an unconfigured name is otherwise read as a URL or path.",
+            "reason": "Whether a name is a configured remote, a remotes/branches file or a URL depends on configuration and the file system."
+          },
+          {
+            "id": "fetch-map",
+            "kind": "refusal",
+            "sites": [
+              "get_ref_states: Could not get fetch map for refspec %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A configured fetch refspec that cannot be mapped is refused (\"Could not get fetch map for refspec %s\").",
+            "reason": "Fetch refspecs come from remote.<name>.fetch."
+          },
+          {
+            "id": "rebase-merge",
+            "kind": "refusal",
+            "sites": [
+              "show_local_info_item: invalid branch.%s.merge; cannot rebase onto > 1 branch"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A branch that rebases onto more than one merge branch is reported.",
+            "reason": "branch.<name>.merge is configuration."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-n): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-n takes no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "remote-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Any number of remote names; none lists all remotes. Git 2.55.0 crashes after reporting a name that remote_get() cannot resolve (the empty name), which is left to native Git with the lookup.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Remote definitions, branch settings and push configuration are read at runtime; without -n the remote is queried through its transport.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote prune": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "Only the missing remote is decided by argv; lookup and transport are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "prune",
+        "sources": {
+          "builtin/remote.c": [
+            "abbrev_ref",
+            "append_ref_to_tracked_list",
+            "clear_push_info",
+            "config_read_branches",
+            "free_remote_ref_states",
+            "get_head_names",
+            "get_push_ref_states",
+            "get_push_ref_states_noquery",
+            "get_ref_states",
+            "get_remote_ref_states",
+            "prune",
+            "prune_remote",
+            "read_branches"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "remote-required",
+            "kind": "refusal",
+            "sites": [
+              "prune: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "At least one remote is required (usage; cli.remote prune.remote).",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "remote-lookup",
+            "kind": "refusal",
+            "sites": [
+              "get_remote_ref_states: No such remote: '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A name that remote_get() cannot resolve is refused (\"No such remote: '%s'\"); an unconfigured name is otherwise read as a URL or path.",
+            "reason": "Whether a name is a configured remote, a remotes/branches file or a URL depends on configuration and the file system."
+          },
+          {
+            "id": "fetch-map",
+            "kind": "refusal",
+            "sites": [
+              "get_ref_states: Could not get fetch map for refspec %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A configured fetch refspec that cannot be mapped is refused (\"Could not get fetch map for refspec %s\").",
+            "reason": "Fetch refspecs come from remote.<name>.fetch."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-n/--dry-run): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--dry-run takes no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "remote-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Each operand is looked up as a remote and queried.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Remote definitions and fetch refspecs are configuration; stale refs are found by querying the remote.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "remote update": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/remote-closure-corpus.test.ts",
+        "test/types/remote-closure-corpus.ts",
+        "test/types/remote-restrictions.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/remote-closure-corpus.json",
+          "src/commands/remote-closure-corpus.test.ts",
+          "test/types/remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/remote-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/remote-closure-corpus.ts",
+          "test/types/remote-restrictions.ts"
+        ]
+      },
+      "notes": "update has no refusal site of its own; the forwarded fetch decides the rest, except dash-prefixed operands, which type-git refuses. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "update",
+        "sources": {
+          "builtin/remote.c": [
+            "get_remote_default",
+            "update"
+          ]
+        },
+        "waived": {
+          "prune": "Not a call: update declares a local integer prune; the prune subcommand is audited by the `remote prune` closure."
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the subcommand table (-p/--prune): long prefixes and negations, short clusters, unknown options, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused deliberately.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--prune takes no value.",
+            "evidence": [
+              "test/fixtures/remote-closure-corpus.json",
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "forwarded-dash-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "type-git restriction: update runs git fetch --multiple with its operands after the options and no separator, so fetch reads a dash-prefixed operand as an option (for example --upload-pack=<cmd>). Such operands, other than a lone -, are refused even after -- (forwardedOperands); repo.remote.update refuses them as option-like operands.",
+            "evidence": [
+              "src/commands/remote-closure-corpus.test.ts",
+              "test/types/remote-restrictions.ts"
+            ]
+          },
+          {
+            "id": "groups",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Operands name remotes or remote groups; an unknown one is refused by git fetch, and remotes.default selects the default group.",
+            "reason": "Remote groups and remotes.default are configuration."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Remote definitions are configuration; fetching contacts each remote through its transport.",
+            "reason": "Remotes, URLs and branch settings are read from configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No argv refusal of this subcommand depends on the platform; ref storage and path spelling of remote names are handled by native Git.",
+            "reason": "Ref backends and file systems differ by platform and are used at runtime."
+          }
+        ]
+      }
     },
     "init-db": {
       "state": "partial",

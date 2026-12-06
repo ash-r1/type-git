@@ -934,6 +934,74 @@ describe('option constraints against independent Git executions', () => {
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
+  it('checks remote names, renames and set-head refs against Git', async () => {
+    const isolated = async (name: string) => {
+      const workdir = join(root, `remote-${name}`);
+      raw(['init', '-q', workdir]);
+      raw(['-C', workdir, 'remote', 'add', 'o', repo.workdir]);
+      raw(['-C', workdir, 'update-ref', 'refs/remotes/o/main', 'HEAD']);
+      return { workdir, opened: await git.open(workdir) };
+    };
+    let index = 0;
+    const outcome = async (args: string[], call: (r: WorktreeRepo) => Promise<unknown>) => {
+      const { workdir } = await isolated(String(index++));
+      const { opened } = await isolated(String(index++));
+      const result = raw(['-C', workdir, ...args]);
+      const typed = await call(opened).then(
+        () => 'ok',
+        (error) => (error instanceof GitArgumentError ? 'argument' : 'git'),
+      );
+      expect(typed, `${args.join(' ')}: ${result.stderr}`).toBe(
+        result.status === 0 ? 'ok' : typed === 'argument' ? 'argument' : 'git',
+      );
+      if (typed === 'argument') {
+        expect(result.status, args.join(' ')).not.toBe(0);
+      }
+      return typed;
+    };
+    // A configured remote is refused as existing before its name is checked.
+    for (const name of ['n', 'a.b', 'a/b', '', 'a b', 'n/', '.n', 'a..b', 'x.lock', 'a:b', '*']) {
+      await outcome(['remote', 'add', name, repo.workdir], (r) => r.remote.add(name, repo.workdir));
+    }
+    expect(
+      await outcome(['remote', 'add', 'a b', repo.workdir], (r) =>
+        r.remote.add('a b', repo.workdir),
+      ),
+    ).toBe('argument');
+    for (const track of ['main', '', 'a:b', '*']) {
+      expect(
+        await outcome(['remote', 'add', '-f', '-t', track, 'n', repo.workdir], (r) =>
+          r.remote.add('n', repo.workdir, { track, fetch: true }),
+        ),
+        track,
+      ).toBe(track === 'main' || track === '*' ? 'ok' : 'argument');
+    }
+    for (const [oldName, newName] of [
+      ['o', 'n'],
+      ['o', ''],
+      ['o', 'a b'],
+      ['o', 'n/'],
+      ['nope', 'a b'],
+    ] as const) {
+      await outcome(['remote', 'rename', oldName, newName], (r) =>
+        r.remote.rename(oldName, newName),
+      );
+    }
+    for (const branch of ['main', 'nope', '', 'a b', 'a..b', 'x.lock']) {
+      await outcome(['remote', 'set-head', 'o', branch], (r) => r.remote.setHead('o', branch));
+    }
+    for (const name of ['o', 'nope', 'a b', '', '.', 'a/../b', 'a//b', 'n/']) {
+      await outcome(['remote', 'set-head', '-d', name], (r) =>
+        r.remote.setHead(name, undefined, { delete: true }),
+      );
+    }
+    expect(
+      await outcome(['remote', 'set-head', '-d', 'a/./b'], (r) =>
+        r.remote.setHead('a/./b', undefined, { delete: true }),
+      ),
+    ).toBe('argument');
+  });
+
   it.runIf(supportsSubmoduleFilter)(
     'accepts successive submodule strategies and requires init for filtering',
     async () => {

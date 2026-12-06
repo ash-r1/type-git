@@ -5059,6 +5059,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     opts?: RemoteAddOpts & ExecOpts,
   ): Promise<void> {
     validateOptions('remoteAdd', opts);
+    validateInput('remoteAdd', { name, track: opts?.track, fetch: opts?.fetch }, 'remote.add');
     const args = ['remote', 'add'];
 
     if (opts?.track !== undefined) {
@@ -5100,6 +5101,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   private async remoteRename(oldName: string, newName: string, opts?: ExecOpts): Promise<void> {
+    validateInput('remoteRename', { operands: [oldName, newName] }, 'remote.rename');
     await this.runner.runOrThrow(
       this.context,
       [
@@ -5179,6 +5181,16 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     opts?: RemoteSetHeadOpts & ExecOpts,
   ): Promise<void> {
     validateOptions('remoteSetHead', opts);
+    validateInput(
+      'remoteSetHead',
+      {
+        remote,
+        operands: branch === undefined ? [remote] : [remote, branch],
+        auto: opts?.auto,
+        delete: opts?.delete,
+      },
+      'remote.setHead',
+    );
     const args = ['remote', 'set-head'];
 
     if (opts?.auto) {

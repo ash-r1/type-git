@@ -255,6 +255,89 @@ export const INPUT_CONSTRAINTS = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/revert.c',
     },
   ],
+  remoteAdd: [
+    {
+      id: 'remote.add-name',
+      kind: 'scalar',
+      key: 'name',
+      parser: 'remote-name',
+      origin: 'git',
+      reason:
+        'The name must pass valid_remote_name: refs/heads/test:refs/remotes/<name>/test must be a ' +
+        'valid fetch refspec.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
+    },
+    {
+      id: 'remote.add-fetch-track',
+      kind: 'scalar',
+      key: 'track',
+      parser: 'remote-track-branch',
+      guard: [{ key: 'fetch', test: 'active' }],
+      origin: 'git',
+      reason:
+        'With fetch, the tracked branch must leave the written fetch refspec ' +
+        '+refs/heads/<branch>:refs/remotes/<name>/<branch> parsable, or the fetch fails.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
+    },
+  ],
+  remoteRename: [
+    {
+      id: 'remote.rename-new-name',
+      kind: 'scalar',
+      key: 'operands',
+      parser: 'remote-rename-operands',
+      origin: 'git',
+      reason: 'A new name that differs from the old one must pass valid_remote_name.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
+    },
+  ],
+  remoteSetHead: [
+    {
+      id: 'remote.set-head-branch',
+      kind: 'scalar',
+      key: 'operands',
+      parser: 'remote-head-operands',
+      guard: [
+        { key: 'auto', test: 'inactive' },
+        { key: 'delete', test: 'inactive' },
+      ],
+      origin: 'git',
+      reason:
+        'refs/remotes/<remote>/<branch> must pass check_refname_format; otherwise Git reports ' +
+        'it as not a valid ref.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
+    },
+    {
+      id: 'remote.set-head-auto',
+      kind: 'scalar',
+      key: 'remote',
+      parser: 'remote-name',
+      guard: [
+        { key: 'auto', test: 'active' },
+        { key: 'delete', test: 'inactive' },
+      ],
+      origin: 'git',
+      reason:
+        'With auto, refs/remotes/<remote>/<head> must pass check_refname_format, which needs a ' +
+        'remote name that passes valid_remote_name.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
+    },
+    {
+      id: 'remote.set-head-delete',
+      kind: 'scalar',
+      key: 'remote',
+      parser: 'remote-head-delete',
+      guard: [
+        { key: 'delete', test: 'active' },
+        { key: 'auto', test: 'inactive' },
+      ],
+      origin: 'git',
+      reason:
+        "Deleting refs/remotes/<remote>/HEAD needs a remote name without an empty, '.' or '..' " +
+        'component.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
+    },
+  ],
 } as const satisfies Record<string, readonly Constraint[]>;
 
 /** Operand equivalence classes include omitted, empty strings, empty lists, and multiple operands. */
@@ -309,5 +392,24 @@ export const INPUT_DOMAINS = {
     create: [undefined, true],
     forceCreate: [undefined, true],
     orphan: [undefined, true],
+  },
+  remoteAdd: {
+    name: ['', 'origin', 'a b', 'n/', 'o/x'],
+    track: [undefined, '', 'main', '*', 'a:b'],
+    fetch: [undefined, false, true],
+  },
+  remoteRename: {
+    operands: [
+      ['o', 'n'],
+      ['o', ''],
+      ['o', 'a b'],
+      ['a b', 'a b'],
+    ],
+  },
+  remoteSetHead: {
+    remote: ['', 'o', 'a/./b'],
+    operands: [['o'], ['o', 'main'], ['o', ''], ['o', 'a b']],
+    auto: [undefined, true],
+    delete: [undefined, true],
   },
 } as const;

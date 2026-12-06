@@ -1,6 +1,7 @@
 import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
 import {
   type ExclusiveQuery,
+  validateInput,
   validateOptions,
   validateRevParseQuery,
   validateRevParseRefOpts,
@@ -656,6 +657,7 @@ export class BareRepoImpl implements BareRepo {
     opts?: RemoteAddOpts & ExecOpts,
   ): Promise<void> {
     validateOptions('remoteAdd', opts);
+    validateInput('remoteAdd', { name, track: opts?.track, fetch: opts?.fetch }, 'remote.add');
     const args = ['remote', 'add'];
 
     if (opts?.track !== undefined) {
@@ -693,6 +695,7 @@ export class BareRepoImpl implements BareRepo {
   }
 
   private async remoteRename(oldName: string, newName: string, opts?: ExecOpts): Promise<void> {
+    validateInput('remoteRename', { operands: [oldName, newName] }, 'remote.rename');
     await this.runner.runOrThrow(
       this.context,
       [
@@ -772,6 +775,16 @@ export class BareRepoImpl implements BareRepo {
     opts?: RemoteSetHeadOpts & ExecOpts,
   ): Promise<void> {
     validateOptions('remoteSetHead', opts);
+    validateInput(
+      'remoteSetHead',
+      {
+        remote,
+        operands: branch === undefined ? [remote] : [remote, branch],
+        auto: opts?.auto,
+        delete: opts?.delete,
+      },
+      'remote.setHead',
+    );
     const args = ['remote', 'set-head'];
 
     if (opts?.auto) {

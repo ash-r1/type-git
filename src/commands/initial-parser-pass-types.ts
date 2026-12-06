@@ -424,5 +424,19 @@ export type InitialParserPass<
   A extends readonly unknown[],
   EmptyRegistered extends boolean = true,
 > = S extends CommandSpec
-  ? PostParseExit<PassSpec<S, EmptyRegistered>, Parsed<PassSpec<S, EmptyRegistered>, A>>
+  ? PostParseExit<
+      PassSpec<S, EmptyRegistered>,
+      Parsed<PassSpec<S, EmptyRegistered>, WithoutParentOptions<S, A>>
+    >
   : Invalid;
+/** Parent options serialized before the subcommand word (remote -v show) are not this pass's. */
+type WithoutParentOptions<S, A extends readonly unknown[]> = A extends readonly [
+  infer H,
+  ...infer R,
+]
+  ? H extends readonly [infer F extends string, ...unknown[]]
+    ? S extends { options: { readonly [K in F]: { before: number } } }
+      ? WithoutParentOptions<S, R>
+      : readonly [H, ...WithoutParentOptions<S, R>]
+    : readonly [H, ...WithoutParentOptions<S, R>]
+  : A;

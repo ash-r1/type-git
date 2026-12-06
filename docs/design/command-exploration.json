@@ -2138,7 +2138,100 @@
     },
     {
       "command": "remote",
-      "rules": 0,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_remote parses with PARSE_OPT_SUBCOMMAND_OPTIONAL: option parsing stops at the first non-option word, which must name a subcommand; a help word after it is never parsed.",
+        "source": "Git 2.55.0 builtin/remote.c:cmd_remote; parse-options.c:parse_options",
+        "exceptFirst": [
+          "--help"
+        ],
+        "unknownOptions": "error",
+        "stopAtOperand": true,
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--n": "--no-verbose",
+            "--no": "--no-verbose",
+            "--no-": null,
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          },
+          "attached": {
+            "--no-": "--no-verbose",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          }
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "--no-verbose",
+          "--verbose",
+          "-h",
+          "-v"
+        ],
+        "firstPassLongNames": [
+          "add",
+          "get-url",
+          "prune",
+          "remove",
+          "rename",
+          "rm",
+          "set-branches",
+          "set-head",
+          "set-url",
+          "show",
+          "update",
+          "verbose"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 1,
       "domains": {
         "verbose": [
           "undefined",
@@ -2168,13 +2261,176 @@
         ]
       },
       "total": "240",
-      "accepted": "240",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "accepted": "48",
+      "nodes": 2,
+      "isolatedRuleWitnesses": {
+        "cli.remote.operands": "{\"operands\":[\"value\"]}"
+      }
     },
     {
       "command": "remote add",
-      "rules": 4,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:add; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--f": "--fetch",
+            "--fe": "--fetch",
+            "--fet": "--fetch",
+            "--fetc": "--fetch",
+            "--fetch": "--fetch",
+            "--m": null,
+            "--ma": "--master",
+            "--mas": "--master",
+            "--mast": "--master",
+            "--maste": "--master",
+            "--master": "--master",
+            "--mi": "--mirror",
+            "--mir": "--mirror",
+            "--mirr": "--mirror",
+            "--mirro": "--mirror",
+            "--mirror": "--mirror",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-f": "--no-fetch",
+            "--no-fe": "--no-fetch",
+            "--no-fet": "--no-fetch",
+            "--no-fetc": "--no-fetch",
+            "--no-fetch": "--no-fetch",
+            "--no-m": null,
+            "--no-ma": "--no-master",
+            "--no-mas": "--no-master",
+            "--no-mast": "--no-master",
+            "--no-maste": "--no-master",
+            "--no-master": "--no-master",
+            "--no-mi": "--no-mirror",
+            "--no-mir": "--no-mirror",
+            "--no-mirr": "--no-mirror",
+            "--no-mirro": "--no-mirror",
+            "--no-mirror": "--no-mirror",
+            "--no-t": null,
+            "--no-ta": "--no-tags",
+            "--no-tag": "--no-tags",
+            "--no-tags": "--no-tags",
+            "--no-tr": "--no-track",
+            "--no-tra": "--no-track",
+            "--no-trac": "--no-track",
+            "--no-track": "--no-track",
+            "--t": null,
+            "--ta": "--tags",
+            "--tag": "--tags",
+            "--tags": "--tags",
+            "--tr": "--track",
+            "--tra": "--track",
+            "--trac": "--track",
+            "--track": "--track"
+          },
+          "attached": {
+            "--f": "--fetch",
+            "--fe": "--fetch",
+            "--fet": "--fetch",
+            "--fetc": "--fetch",
+            "--fetch": "--fetch",
+            "--m": null,
+            "--ma": "--master",
+            "--mas": "--master",
+            "--mast": "--master",
+            "--maste": "--master",
+            "--master": "--master",
+            "--mi": "--mirror",
+            "--mir": "--mirror",
+            "--mirr": "--mirror",
+            "--mirro": "--mirror",
+            "--mirror": "--mirror",
+            "--no-": null,
+            "--no-f": "--no-fetch",
+            "--no-fe": "--no-fetch",
+            "--no-fet": "--no-fetch",
+            "--no-fetc": "--no-fetch",
+            "--no-fetch": "--no-fetch",
+            "--no-m": null,
+            "--no-ma": "--no-master",
+            "--no-mas": "--no-master",
+            "--no-mast": "--no-master",
+            "--no-maste": "--no-master",
+            "--no-master": "--no-master",
+            "--no-mi": "--no-mirror",
+            "--no-mir": "--no-mirror",
+            "--no-mirr": "--no-mirror",
+            "--no-mirro": "--no-mirror",
+            "--no-mirror": "--no-mirror",
+            "--no-t": null,
+            "--no-ta": "--no-tags",
+            "--no-tag": "--no-tags",
+            "--no-tags": "--no-tags",
+            "--no-tr": "--no-track",
+            "--no-tra": "--no-track",
+            "--no-trac": "--no-track",
+            "--no-track": "--no-track",
+            "--t": null,
+            "--ta": "--tags",
+            "--tag": "--tags",
+            "--tags": "--tags",
+            "--tr": "--track",
+            "--tra": "--track",
+            "--trac": "--track",
+            "--track": "--track"
+          }
+        },
+        "firstPassOptions": [
+          "--fetch",
+          "--help",
+          "--help-all",
+          "--master",
+          "--mirror",
+          "--no-fetch",
+          "--no-master",
+          "--no-mirror",
+          "--no-tags",
+          "--no-track",
+          "--tags",
+          "--track",
+          "-f",
+          "-h",
+          "-m",
+          "-t"
+        ],
+        "firstPassLongNames": [
+          "fetch",
+          "master",
+          "mirror",
+          "tags",
+          "track"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 7,
       "domains": {
         "fetch": [
           "undefined",
@@ -2229,8 +2485,15 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"origin\"",
+          "\"a b\"",
+          "\".x\"",
+          "\"a:b\"",
+          "\"-\"",
+          "\"-value\""
         ],
         "inRepository": [
           "undefined",
@@ -2238,19 +2501,104 @@
           "true"
         ]
       },
-      "total": "432000",
-      "accepted": "31104",
-      "nodes": 27,
+      "total": "1944000",
+      "accepted": "58176",
+      "nodes": 131,
       "isolatedRuleWitnesses": {
         "cli.remote add.operands": "{\"operands\":[]}",
         "cli.remote add.mirror": null,
         "cli.remote add.mirror-master": "{\"master\":\"\",\"mirror\":\"fetch\",\"operands\":[\"value\",\"value\"]}",
-        "cli.remote add.push-track": "{\"mirror\":\"push\",\"operands\":[\"value\",\"value\"],\"track\":[\"\"]}"
+        "cli.remote add.push-track": "{\"mirror\":\"push\",\"operands\":[\"value\",\"value\"],\"track\":[\"\"]}",
+        "cli.remote add.name": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.remote add.dash-name": "{\"operand0\":\"-value\",\"operands\":[\"value\",\"value\"]}",
+        "cli.remote add.fetch-track": "{\"fetch\":true,\"operands\":[\"value\",\"value\"],\"track\":[\"\"]}"
       }
     },
     {
       "command": "remote rename",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:mv; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--n": "--no-progress",
+            "--no": "--no-progress",
+            "--no-": null,
+            "--no-p": "--no-progress",
+            "--no-pr": "--no-progress",
+            "--no-pro": "--no-progress",
+            "--no-prog": "--no-progress",
+            "--no-progr": "--no-progress",
+            "--no-progre": "--no-progress",
+            "--no-progres": "--no-progress",
+            "--no-progress": "--no-progress",
+            "--p": "--progress",
+            "--pr": "--progress",
+            "--pro": "--progress",
+            "--prog": "--progress",
+            "--progr": "--progress",
+            "--progre": "--progress",
+            "--progres": "--progress",
+            "--progress": "--progress"
+          },
+          "attached": {
+            "--no-": "--no-progress",
+            "--no-p": "--no-progress",
+            "--no-pr": "--no-progress",
+            "--no-pro": "--no-progress",
+            "--no-prog": "--no-progress",
+            "--no-progr": "--no-progress",
+            "--no-progre": "--no-progress",
+            "--no-progres": "--no-progress",
+            "--no-progress": "--no-progress",
+            "--p": "--progress",
+            "--pr": "--progress",
+            "--pro": "--progress",
+            "--prog": "--progress",
+            "--progr": "--progress",
+            "--progre": "--progress",
+            "--progres": "--progress",
+            "--progress": "--progress"
+          }
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "--no-progress",
+          "--progress",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "progress"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 3,
       "domains": {
         "progress": [
           "undefined",
@@ -2278,21 +2626,70 @@
           "undefined",
           "\"value\""
         ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"-\"",
+          "\"-value\""
+        ],
         "inRepository": [
           "undefined",
           "false",
           "true"
         ]
       },
-      "total": "720",
-      "accepted": "144",
-      "nodes": 2,
+      "total": "3600",
+      "accepted": "576",
+      "nodes": 9,
       "isolatedRuleWitnesses": {
-        "cli.remote rename.operands": "{\"operands\":[]}"
+        "cli.remote rename.operands": "{\"operand1\":\"\",\"operands\":[]}",
+        "cli.remote rename.new-name": null,
+        "cli.remote rename.dash-name": "{\"operand1\":\"-value\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {
       "command": "remote rm",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:rm; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {},
+          "attached": {}
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "-h"
+        ],
+        "firstPassLongNames": [],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "help": [
@@ -2331,6 +2728,46 @@
     },
     {
       "command": "remote remove",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:rm; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {},
+          "attached": {}
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "-h"
+        ],
+        "firstPassLongNames": [],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "help": [
@@ -2369,7 +2806,102 @@
     },
     {
       "command": "remote set-head",
-      "rules": 4,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:set_head; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--a": "--auto",
+            "--au": "--auto",
+            "--aut": "--auto",
+            "--auto": "--auto",
+            "--d": "--delete",
+            "--de": "--delete",
+            "--del": "--delete",
+            "--dele": "--delete",
+            "--delet": "--delete",
+            "--delete": "--delete",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-a": "--no-auto",
+            "--no-au": "--no-auto",
+            "--no-aut": "--no-auto",
+            "--no-auto": "--no-auto",
+            "--no-d": "--no-delete",
+            "--no-de": "--no-delete",
+            "--no-del": "--no-delete",
+            "--no-dele": "--no-delete",
+            "--no-delet": "--no-delete",
+            "--no-delete": "--no-delete"
+          },
+          "attached": {
+            "--a": "--auto",
+            "--au": "--auto",
+            "--aut": "--auto",
+            "--auto": "--auto",
+            "--d": "--delete",
+            "--de": "--delete",
+            "--del": "--delete",
+            "--dele": "--delete",
+            "--delet": "--delete",
+            "--delete": "--delete",
+            "--no-": null,
+            "--no-a": "--no-auto",
+            "--no-au": "--no-auto",
+            "--no-aut": "--no-auto",
+            "--no-auto": "--no-auto",
+            "--no-d": "--no-delete",
+            "--no-de": "--no-delete",
+            "--no-del": "--no-delete",
+            "--no-dele": "--no-delete",
+            "--no-delet": "--no-delete",
+            "--no-delete": "--no-delete"
+          }
+        },
+        "firstPassOptions": [
+          "--auto",
+          "--delete",
+          "--help",
+          "--help-all",
+          "--no-auto",
+          "--no-delete",
+          "-a",
+          "-d",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "auto",
+          "delete"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 7,
       "domains": {
         "auto": [
           "undefined",
@@ -2399,8 +2931,13 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"origin\"",
+          "\"a b\"",
+          "\".x\"",
+          "\"a:b\""
         ],
         "inRepository": [
           "undefined",
@@ -2408,18 +2945,83 @@
           "true"
         ]
       },
-      "total": "2160",
-      "accepted": "384",
-      "nodes": 34,
+      "total": "7560",
+      "accepted": "1104",
+      "nodes": 74,
       "isolatedRuleWitnesses": {
-        "cli.remote set-head.mode": "{\"auto\":true,\"delete\":true,\"operands\":[\"value\"]}",
-        "cli.remote set-head.explicit-head": "{\"operands\":[]}",
+        "cli.remote set-head.mode": "{\"auto\":true,\"delete\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.remote set-head.explicit-head": "{\"operand0\":\"\",\"operands\":[]}",
         "cli.remote set-head.auto": "{\"auto\":true,\"operands\":[]}",
-        "cli.remote set-head.delete": "{\"delete\":true,\"operands\":[]}"
+        "cli.remote set-head.delete": "{\"delete\":true,\"operands\":[]}",
+        "cli.remote set-head.branch-ref": null,
+        "cli.remote set-head.delete-ref": "{\"delete\":true,\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.remote set-head.auto-ref": "{\"auto\":true,\"operand0\":\"\",\"operands\":[\"value\"]}"
       }
     },
     {
       "command": "remote set-branches",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:set_branches; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--a": "--add",
+            "--ad": "--add",
+            "--add": "--add",
+            "--n": "--no-add",
+            "--no": "--no-add",
+            "--no-": null,
+            "--no-a": "--no-add",
+            "--no-ad": "--no-add",
+            "--no-add": "--no-add"
+          },
+          "attached": {
+            "--a": "--add",
+            "--ad": "--add",
+            "--add": "--add",
+            "--no-": "--no-add",
+            "--no-a": "--no-add",
+            "--no-ad": "--no-add",
+            "--no-add": "--no-add"
+          }
+        },
+        "firstPassOptions": [
+          "--add",
+          "--help",
+          "--help-all",
+          "--no-add",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "add"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "add": [
@@ -2463,6 +3065,87 @@
     },
     {
       "command": "remote get-url",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:get_url; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--no-p": "--no-push",
+            "--no-pu": "--no-push",
+            "--no-pus": "--no-push",
+            "--no-push": "--no-push",
+            "--p": "--push",
+            "--pu": "--push",
+            "--pus": "--push",
+            "--push": "--push"
+          },
+          "attached": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--no-": null,
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--no-p": "--no-push",
+            "--no-pu": "--no-push",
+            "--no-pus": "--no-push",
+            "--no-push": "--no-push",
+            "--p": "--push",
+            "--pu": "--push",
+            "--pus": "--push",
+            "--push": "--push"
+          }
+        },
+        "firstPassOptions": [
+          "--all",
+          "--help",
+          "--help-all",
+          "--no-all",
+          "--no-push",
+          "--push",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "all",
+          "push"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "push": [
@@ -2511,7 +3194,115 @@
     },
     {
       "command": "remote set-url",
-      "rules": 4,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:set_url; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--a": "--add",
+            "--ad": "--add",
+            "--add": "--add",
+            "--d": "--delete",
+            "--de": "--delete",
+            "--del": "--delete",
+            "--dele": "--delete",
+            "--delet": "--delete",
+            "--delete": "--delete",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-a": "--no-add",
+            "--no-ad": "--no-add",
+            "--no-add": "--no-add",
+            "--no-d": "--no-delete",
+            "--no-de": "--no-delete",
+            "--no-del": "--no-delete",
+            "--no-dele": "--no-delete",
+            "--no-delet": "--no-delete",
+            "--no-delete": "--no-delete",
+            "--no-p": "--no-push",
+            "--no-pu": "--no-push",
+            "--no-pus": "--no-push",
+            "--no-push": "--no-push",
+            "--p": "--push",
+            "--pu": "--push",
+            "--pus": "--push",
+            "--push": "--push"
+          },
+          "attached": {
+            "--a": "--add",
+            "--ad": "--add",
+            "--add": "--add",
+            "--d": "--delete",
+            "--de": "--delete",
+            "--del": "--delete",
+            "--dele": "--delete",
+            "--delet": "--delete",
+            "--delete": "--delete",
+            "--no-": null,
+            "--no-a": "--no-add",
+            "--no-ad": "--no-add",
+            "--no-add": "--no-add",
+            "--no-d": "--no-delete",
+            "--no-de": "--no-delete",
+            "--no-del": "--no-delete",
+            "--no-dele": "--no-delete",
+            "--no-delet": "--no-delete",
+            "--no-delete": "--no-delete",
+            "--no-p": "--no-push",
+            "--no-pu": "--no-push",
+            "--no-pus": "--no-push",
+            "--no-push": "--no-push",
+            "--p": "--push",
+            "--pu": "--push",
+            "--pus": "--push",
+            "--push": "--push"
+          }
+        },
+        "firstPassOptions": [
+          "--add",
+          "--delete",
+          "--help",
+          "--help-all",
+          "--no-add",
+          "--no-delete",
+          "--no-push",
+          "--push",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "add",
+          "delete",
+          "push"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 5,
       "domains": {
         "push": [
           "undefined",
@@ -2549,24 +3340,71 @@
           "undefined",
           "\"value\""
         ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\""
+        ],
         "inRepository": [
           "undefined",
           "false",
           "true"
         ]
       },
-      "total": "6480",
-      "accepted": "1728",
-      "nodes": 34,
+      "total": "19440",
+      "accepted": "4992",
+      "nodes": 58,
       "isolatedRuleWitnesses": {
-        "cli.remote set-url.mode": "{\"add\":true,\"delete\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.remote set-url.operands": "{\"operands\":[]}",
-        "cli.remote set-url.add": "{\"add\":true,\"operands\":[\"value\",\"value\",\"value\"]}",
-        "cli.remote set-url.delete": "{\"delete\":true,\"operands\":[\"value\",\"value\",\"value\"]}"
+        "cli.remote set-url.mode": "{\"add\":true,\"delete\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"push\":true}",
+        "cli.remote set-url.operands": "{\"operand1\":\"\",\"operands\":[]}",
+        "cli.remote set-url.add": "{\"add\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
+        "cli.remote set-url.delete": "{\"delete\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"],\"push\":true}",
+        "cli.remote set-url.delete-all": "{\"delete\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {
       "command": "remote show",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:show; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {},
+          "attached": {}
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "-h",
+          "-n"
+        ],
+        "firstPassLongNames": [],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 0,
       "domains": {
         "n": [
@@ -2607,6 +3445,85 @@
     },
     {
       "command": "remote prune",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:prune; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--d": "--dry-run",
+            "--dr": "--dry-run",
+            "--dry": "--dry-run",
+            "--dry-": "--dry-run",
+            "--dry-r": "--dry-run",
+            "--dry-ru": "--dry-run",
+            "--dry-run": "--dry-run",
+            "--n": "--no-dry-run",
+            "--no": "--no-dry-run",
+            "--no-": null,
+            "--no-d": "--no-dry-run",
+            "--no-dr": "--no-dry-run",
+            "--no-dry": "--no-dry-run",
+            "--no-dry-": "--no-dry-run",
+            "--no-dry-r": "--no-dry-run",
+            "--no-dry-ru": "--no-dry-run",
+            "--no-dry-run": "--no-dry-run"
+          },
+          "attached": {
+            "--d": "--dry-run",
+            "--dr": "--dry-run",
+            "--dry": "--dry-run",
+            "--dry-": "--dry-run",
+            "--dry-r": "--dry-run",
+            "--dry-ru": "--dry-run",
+            "--dry-run": "--dry-run",
+            "--no-": "--no-dry-run",
+            "--no-d": "--no-dry-run",
+            "--no-dr": "--no-dry-run",
+            "--no-dry": "--no-dry-run",
+            "--no-dry-": "--no-dry-run",
+            "--no-dry-r": "--no-dry-run",
+            "--no-dry-ru": "--no-dry-run",
+            "--no-dry-run": "--no-dry-run"
+          }
+        },
+        "firstPassOptions": [
+          "--dry-run",
+          "--help",
+          "--help-all",
+          "--no-dry-run",
+          "-h",
+          "-n"
+        ],
+        "firstPassLongNames": [
+          "dry-run"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "dry-run": [
@@ -2650,6 +3567,77 @@
     },
     {
       "command": "remote update",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/remote.c:update; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--n": "--no-prune",
+            "--no": "--no-prune",
+            "--no-": null,
+            "--no-p": "--no-prune",
+            "--no-pr": "--no-prune",
+            "--no-pru": "--no-prune",
+            "--no-prun": "--no-prune",
+            "--no-prune": "--no-prune",
+            "--p": "--prune",
+            "--pr": "--prune",
+            "--pru": "--prune",
+            "--prun": "--prune",
+            "--prune": "--prune"
+          },
+          "attached": {
+            "--no-": "--no-prune",
+            "--no-p": "--no-prune",
+            "--no-pr": "--no-prune",
+            "--no-pru": "--no-prune",
+            "--no-prun": "--no-prune",
+            "--no-prune": "--no-prune",
+            "--p": "--prune",
+            "--pr": "--prune",
+            "--pru": "--prune",
+            "--prun": "--prune",
+            "--prune": "--prune"
+          }
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "--no-prune",
+          "--prune",
+          "-h",
+          "-p"
+        ],
+        "firstPassLongNames": [
+          "prune"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 0,
       "domains": {
         "prune": [

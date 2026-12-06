@@ -636,6 +636,49 @@
       "origin": "git",
       "reason": "Explicit tracked branches require a fetch mirror.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote add.name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "remote-name",
+      "origin": "git",
+      "reason": "The name must pass valid_remote_name: refs/heads/test:refs/remotes/<name>/test must be a valid fetch refspec. A configured remote of that name fails earlier as already existing.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote add.dash-name",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "-"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": "-"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: a remote name is later passed to git fetch without a separator (remote add -f runs git fetch <name>, and fetch --all or remote update runs one child fetch per remote name), where a dash-prefixed name such as --upload-pack=<cmd> is read as an option. Such names, other than a lone -, are refused.",
+      "source": "Git 2.55.0 builtin/remote.c:add/fetch_remote; builtin/fetch.c:fetch_multiple"
+    },
+    {
+      "id": "cli.remote add.fetch-track",
+      "kind": "eachScalar",
+      "key": "track",
+      "parser": "remote-track-branch",
+      "guard": [
+        {
+          "key": "fetch",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "With -f, git fetch reads the refspec +refs/heads/<branch>:refs/remotes/<name>/<branch> that each tracked branch adds, and fails on one that does not parse (for example an empty branch).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
     }
   ],
   "remote rename": [
@@ -648,6 +691,34 @@
       "origin": "git",
       "reason": "remote rename requires exactly 2 operands.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote rename.new-name",
+      "kind": "scalar",
+      "key": "operands",
+      "parser": "remote-rename-operands",
+      "origin": "git",
+      "reason": "A new name that differs from the old one must pass valid_remote_name; a missing or existing remote fails earlier.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote rename.dash-name",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "startsWith",
+          "value": "-"
+        },
+        {
+          "key": "operand1",
+          "test": "notEquals",
+          "value": "-"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: a remote name is later passed to git fetch without a separator (remote add -f runs git fetch <name>, and fetch --all or remote update runs one child fetch per remote name), where a dash-prefixed name such as --upload-pack=<cmd> is read as an option. Such names, other than a lone -, are refused.",
+      "source": "Git 2.55.0 builtin/remote.c:add/fetch_remote; builtin/fetch.c:fetch_multiple"
     }
   ],
   "remote rm": [
@@ -749,6 +820,63 @@
       "origin": "git",
       "reason": "Automatic selection or deletion takes one remote.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote set-head.branch-ref",
+      "kind": "scalar",
+      "key": "operands",
+      "parser": "remote-head-operands",
+      "guard": [
+        {
+          "key": "auto",
+          "test": "inactive"
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "An explicit head must name refs/remotes/<remote>/<branch>, which exists only when it passes check_refname_format; otherwise Git reports it as not a valid ref.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote set-head.delete-ref",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "remote-head-delete",
+      "guard": [
+        {
+          "key": "delete",
+          "test": "active"
+        },
+        {
+          "key": "auto",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Deleting refs/remotes/<remote>/HEAD needs a name that refname_is_safe accepts: no empty, '.' or '..' component.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote set-head.auto-ref",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "remote-name",
+      "guard": [
+        {
+          "key": "auto",
+          "test": "active"
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "--auto points refs/remotes/<remote>/HEAD at refs/remotes/<remote>/<head>; for a remote that fails valid_remote_name no such ref can exist, so Git reports it as not a valid ref.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
     }
   ],
   "remote set-branches": [
@@ -825,6 +953,28 @@
       ],
       "origin": "git",
       "reason": "Adding or deleting a URL takes exactly two operands.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote set-url.delete-all",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "delete",
+          "test": "active"
+        },
+        {
+          "key": "push",
+          "test": "inactive"
+        },
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty pattern matches every URL (or is an invalid pattern), and Git will not delete all non-push URLs.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
     }
   ],
@@ -25795,5 +25945,17 @@
   "svn blame": [],
   "svn reset": [],
   "svn gc": [],
-  "svn": []
+  "svn": [],
+  "remote": [
+    {
+      "id": "cli.remote.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 0,
+      "max": 0,
+      "origin": "git",
+      "reason": "A word that is not a subcommand is refused as an unknown subcommand.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    }
+  ]
 }
