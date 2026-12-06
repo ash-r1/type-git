@@ -138,9 +138,11 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
   });
 
   it('reports the git-lfs version through both entry points', async () => {
-    // git.lfs.version() returns the whole line; repo.lfs.version() returns the version number.
-    expect(await git.lfs.version()).toMatch(/^git-lfs\/\d+\.\d+\.\d+/);
-    expect(await source.lfs.version()).toMatch(SEMVER_PREFIX);
+    // Both return the version number alone, without the "git-lfs/" prefix or build details.
+    const version = await git.lfs.version();
+    expect(version).toMatch(SEMVER_PREFIX);
+    expect(version).not.toMatch(/\s/);
+    expect(await source.lfs.version()).toBe(version);
   });
 
   it('lists tracked patterns written by track()', async () => {
@@ -289,6 +291,39 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     expect(await readFile(join(clonePath, 'big.bin'), 'utf8')).toMatch(POINTER_PREFIX);
     await clone.lfs.checkout();
     expect(await hasContent(join(clonePath, 'big.bin'), BIG)).toBe(true);
+  });
+
+  it('pre-downloads the objects of a ref, all or by object ID', async () => {
+    const whole = asWorktree(await skipSmudgeGit.clone(originUrl, join(tempDir, 'pre-whole')));
+    const [big, second] = await whole.lfs.lsFiles();
+    if (!(big && second)) {
+      throw new Error('expected two LFS files');
+    }
+    const result = await whole.lfsExtra.preDownload({ ref: 'origin/main' });
+    expect(result).toEqual({
+      downloadedCount: 2,
+      downloadedBytes: BIG.length + SECOND.length,
+      skippedCount: 0,
+    });
+    expect(existsSync(localObject(whole.workdir, big.oid))).toBe(true);
+    expect(existsSync(localObject(whole.workdir, second.oid))).toBe(true);
+    // Fetching does not touch the working tree.
+    expect(await readFile(join(whole.workdir, 'big.bin'), 'utf8')).toMatch(POINTER_PREFIX);
+    // Everything is local now, so nothing is fetched again.
+    expect(await whole.lfsExtra.preDownload({ ref: 'origin/main' })).toEqual({
+      downloadedCount: 0,
+      downloadedBytes: 0,
+      skippedCount: 2,
+    });
+
+    const picked = asWorktree(await skipSmudgeGit.clone(originUrl, join(tempDir, 'pre-oids')));
+    const subset = await picked.lfsExtra.preDownload({
+      ref: 'origin/main',
+      oids: [second.oid, 'f'.repeat(64)],
+    });
+    expect(subset).toEqual({ downloadedCount: 1, downloadedBytes: SECOND.length, skippedCount: 1 });
+    expect(existsSync(localObject(picked.workdir, second.oid))).toBe(true);
+    expect(existsSync(localObject(picked.workdir, big.oid))).toBe(false);
   });
 
   it('pushes a single object with lfs.push --object-id', async () => {

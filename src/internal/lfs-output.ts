@@ -64,6 +64,49 @@ export function parseLfsFilesJson(stdout: string): LfsFileEntry[] {
   });
 }
 
+/** One LFS object of `git lfs ls-files --json <ref>`, with whether its content is stored locally. */
+export type LfsRefObject = { path: string; oid: string; size: number; downloaded: boolean };
+
+/**
+ * Parse `git lfs ls-files --json` for the objects of a ref, keeping `downloaded`: Git LFS sets it
+ * when the object's content is in the local object store, whatever the working tree holds.
+ */
+export function parseLfsRefObjectsJson(stdout: string): LfsRefObject[] {
+  const files = data(stdout).files;
+  if (files === null) {
+    return []; // Git LFS encodes an empty slice as null.
+  }
+  if (!Array.isArray(files)) {
+    throw new GitError('ParseError', 'Missing Git LFS file list');
+  }
+  return files.map((value: unknown) => {
+    if (
+      !record(value) ||
+      typeof value.name !== 'string' ||
+      typeof value.oid !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(value.oid) ||
+      typeof value.downloaded !== 'boolean' ||
+      !validSize(value.size)
+    ) {
+      throw new GitError('ParseError', 'Invalid Git LFS file entry');
+    }
+    return { path: value.name, oid: value.oid, size: value.size, downloaded: value.downloaded };
+  });
+}
+
+/**
+ * Pattern for `git lfs fetch --include` that selects exactly one repository path.
+ *
+ * Git LFS matches include patterns like gitignore: a pattern without a slash matches the name in
+ * any directory, so the leading `/` anchors it at the root. `*`, `?` and `[` are wildcards, which a
+ * one-character class makes literal (`[*]`); a backslash is escaped with a backslash. Git LFS
+ * splits the option value on commas and has no escape for one, so a comma becomes `?`, which can
+ * also match a path that differs from this one only in that position.
+ */
+export function lfsIncludePattern(path: string): string {
+  return `/${path.replace(/[*?[\\,]/g, (c) => (c === '\\' ? '\\\\' : c === ',' ? '?' : `[${c}]`))}`;
+}
+
 /**
  * Parse `git lfs track --json` (Git LFS 3.2+). Returns the patterns the text listing prints in
  * its first section: those with `filter=lfs` (`tracked`) and those marked only `lockable`.
@@ -162,4 +205,12 @@ export function parseLfsTrackList(stdout: string): LfsTrackEntry[] {
     }
   }
   return entries;
+}
+
+/**
+ * The version number in `git lfs version` output ("git-lfs/3.4.1 (GitHub; linux amd64; go 1.22.2)"
+ * gives "3.4.1"), or the trimmed output when it has no `git-lfs/` prefix.
+ */
+export function parseLfsVersion(stdout: string): string {
+  return stdout.match(/git-lfs\/(\S+)/)?.[1] ?? stdout.trim();
 }

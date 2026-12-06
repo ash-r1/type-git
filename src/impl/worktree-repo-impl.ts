@@ -20,10 +20,14 @@ import { GitArgumentError, GitError } from '../core/types.js';
 import { registerCommandHost } from '../internal/command-host.js';
 import { listConfig, readConfig, readTypedConfig } from '../internal/config.js';
 import {
+  type LfsRefObject,
+  lfsIncludePattern,
   parseLfsFilesJson,
+  parseLfsRefObjectsJson,
   parseLfsStatusJson,
   parseLfsTrackList,
   parseLfsTrackListJson,
+  parseLfsVersion,
 } from '../internal/lfs-output.js';
 import { fetch as fetchRepository, push as pushRepository } from '../internal/transport.js';
 /**
@@ -1044,12 +1048,19 @@ export class WorktreeRepoImpl implements WorktreeRepo {
    * 1. Fetch refs: git fetch
    * 2. Pre-download LFS: await repo.lfsExtra.preDownload({ ref: 'origin/feature' })
    * 3. Checkout: git checkout feature
+   *
+   * `git lfs fetch` takes refs, not object IDs, so the objects are found through the ref's tree:
+   * `git lfs ls-files --json <ref>` lists each object with its path and whether it is already
+   * stored locally. Without `oids` the whole ref is fetched in one `git lfs fetch <remote> <ref>`;
+   * with `oids` only their paths are, through anchored `--include` patterns. The same listing,
+   * read again afterwards, gives the counts and the byte total.
    */
   private async lfsPreDownload(
     opts?: LfsPreDownloadOpts & ExecOpts,
   ): Promise<LfsPreDownloadResult> {
+    const none = { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
     if (this._lfsMode === 'disabled') {
-      return { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
+      return none;
     }
 
     const remote = checkedOperand('lfs.preDownload', 'remote', opts?.remote ?? 'origin');
@@ -1057,68 +1068,81 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     if (!Number.isInteger(batchSize) || batchSize < 1) {
       throw new RangeError(`batchSize must be a positive integer, got: ${batchSize}`);
     }
+    const requested = opts?.oids === undefined ? undefined : [...new Set(opts.oids)];
+    if (requested?.length === 0) {
+      return none;
+    }
+    if (opts?.ref === undefined) {
+      if (requested !== undefined) {
+        throw new GitArgumentError(
+          'lfs.preDownload: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
+        );
+      }
+      return none;
+    }
+    const ref = checkedRevision('lfs.preDownload', 'ref', opts.ref);
 
-    // Get OIDs to download
-    let oids: string[];
-    if (opts?.oids && opts.oids.length > 0) {
-      oids = opts.oids;
-    } else if (opts?.ref) {
-      // Get LFS objects for a specific ref
-      const lsFilesResult = await this.runner.run(
+    const listObjects = async (): Promise<Map<string, LfsRefObject>> => {
+      const result = await this.runner.runOrThrow(
         this.context,
-        ['lfs', 'ls-files', '--long', checkedOperand('lfs.preDownload', 'ref', opts.ref)],
+        ['lfs', 'ls-files', '--json', ref],
         { signal: opts?.signal },
       );
-
-      if (lsFilesResult.exitCode !== 0) {
-        return { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
-      }
-
-      // Parse OIDs from ls-files output
-      oids = [];
-      for (const line of parseLines(lsFilesResult.stdout)) {
-        const match = line.match(/^([a-f0-9]{64})\s+[-*]\s+/);
-        const oid = match?.[1];
-        if (oid !== undefined) {
-          oids.push(oid);
+      const objects = new Map<string, LfsRefObject>();
+      for (const object of parseLfsRefObjectsJson(result.stdout)) {
+        // One object can sit at several paths; prefer one without a comma (see lfsIncludePattern).
+        const known = objects.get(object.oid);
+        if (known === undefined || (known.path.includes(',') && !object.path.includes(','))) {
+          objects.set(object.oid, object);
         }
       }
+      return objects;
+    };
+
+    const before = await listObjects();
+    const wanted = requested ?? [...before.keys()];
+    const missing = wanted.filter((oid) => before.get(oid)?.downloaded === false);
+    if (missing.length === 0) {
+      return { ...none, skippedCount: wanted.length };
+    }
+
+    const fetchArgs: string[][] = [];
+    if (requested === undefined) {
+      fetchArgs.push(['lfs', 'fetch', remote, ref]);
     } else {
-      // No ref specified and no OIDs provided
-      return { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
+      for (let i = 0; i < missing.length; i += batchSize) {
+        const patterns = missing
+          .slice(i, i + batchSize)
+          .map((oid) => lfsIncludePattern(before.get(oid)?.path ?? ''));
+        fetchArgs.push(['lfs', 'fetch', `--include=${patterns.join(',')}`, remote, ref]);
+      }
     }
 
-    if (oids.length === 0) {
-      return { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
-    }
-
-    // Process in batches
-    let downloadedCount = 0;
-    let downloadedBytes = 0;
-    let skippedCount = 0;
-
-    for (let i = 0; i < oids.length; i += batchSize) {
-      const batch = oids.slice(i, i + batchSize);
-      const args = ['lfs', 'fetch', remote, '--', ...batch];
-
+    for (const args of fetchArgs) {
+      // A failed batch is not thrown: its objects stay missing and are reported as skipped.
       const result = await this.runner.run(this.context, args, {
         signal: opts?.signal,
         onProgress: opts?.onProgress,
         onLfsProgress: opts?.onLfsProgress,
-        // The byte count is read from the progress meter, which Git LFS prints only to a terminal.
-        env: { GIT_LFS_FORCE_PROGRESS: '1' },
       });
-
-      if (result.exitCode === 0) {
-        downloadedCount += batch.length;
-
-        downloadedBytes += lfsTransferredBytes(`${result.stdout}\n${result.stderr}`, 'download');
-      } else {
-        skippedCount += batch.length;
+      if (result.aborted) {
+        throw (
+          this.runner.mapError(result, this.context, args) ?? new GitError('Aborted', 'Aborted')
+        );
       }
     }
 
-    return { downloadedCount, downloadedBytes, skippedCount };
+    const after = await listObjects();
+    let downloadedCount = 0;
+    let downloadedBytes = 0;
+    for (const oid of missing) {
+      const object = after.get(oid);
+      if (object?.downloaded) {
+        downloadedCount += 1;
+        downloadedBytes += object.size;
+      }
+    }
+    return { downloadedCount, downloadedBytes, skippedCount: wanted.length - downloadedCount };
   }
 
   /**
@@ -1736,9 +1760,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       signal: opts?.signal,
     });
 
-    // Format: "git-lfs/3.4.0 (GitHub; linux amd64; go 1.21.1)"
-    const match = result.stdout.match(/git-lfs\/(\S+)/);
-    return match?.[1] ?? result.stdout.trim();
+    return parseLfsVersion(result.stdout);
   }
 
   // ==========================================================================

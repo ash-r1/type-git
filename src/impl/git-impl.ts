@@ -9,6 +9,7 @@ import {
 } from '../core/untrusted-repo.js';
 import { registerCommandHost } from '../internal/command-host.js';
 import { listConfig, readConfig, readTypedConfig } from '../internal/config.js';
+import { parseLfsVersion } from '../internal/lfs-output.js';
 /**
  * Git implementation - repository-agnostic operations
  */
@@ -1163,7 +1164,7 @@ export class GitImpl implements Git {
       signal: opts?.signal,
     });
 
-    return result.stdout.trim();
+    return parseLfsVersion(result.stdout);
   }
 }
 

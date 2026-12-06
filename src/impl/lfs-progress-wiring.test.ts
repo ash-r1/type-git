@@ -200,18 +200,28 @@ describe('onLfsProgress wiring', () => {
 
   it('lfsExtra.preDownload forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
+    const progressSpawn = vi.mocked(adapters.exec.spawn).getMockImplementation();
+    const listing = JSON.stringify({
+      files: [{ name: 'a.bin', oid: 'a'.repeat(64), size: 1, checkout: false, downloaded: false }],
+    });
+    // `git lfs ls-files --json` answers with the listing; `git lfs fetch` emits progress.
+    vi.mocked(adapters.exec.spawn).mockImplementation((opts, handlers) =>
+      opts.argv.includes('ls-files')
+        ? Promise.resolve({ stdout: listing, stderr: '', exitCode: 0, aborted: false })
+        : progressSpawn!(opts, handlers),
+    );
     const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
 
-    // Provide explicit OIDs so the batched `git lfs fetch` runs (skips ls-files).
     await repo.lfsExtra.preDownload({
-      oids: ['a'.repeat(64)],
+      ref: 'main',
       onLfsProgress: (p) => events.push(p),
     });
 
     expect(events.length).toBeGreaterThan(0);
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
       expect.objectContaining({
+        argv: expect.arrayContaining(['fetch']),
         env: expect.objectContaining({ GIT_LFS_FORCE_PROGRESS: '1' }),
       }),
       expect.objectContaining({ onStderr: expect.any(Function) }),

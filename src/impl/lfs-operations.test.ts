@@ -4,6 +4,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import type { RuntimeAdapters, SpawnResult } from '../core/adapters.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { CliRunner } from '../runner/cli-runner.js';
 import { WorktreeRepoImpl } from './worktree-repo-impl.js';
 
@@ -452,6 +453,16 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
   });
 
   describe('lfsExtra.preDownload', () => {
+    const A = 'a'.repeat(64);
+    const B = 'b'.repeat(64);
+    const C = 'c'.repeat(64);
+    type Listed = { name: string; oid: string; size: number; downloaded: boolean };
+    const listing = (files: Listed[]) => ({
+      stdout: JSON.stringify({ files: files.map((file) => ({ ...file, checkout: false })) }),
+    });
+    const argvOf = (adapters: RuntimeAdapters) =>
+      vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
+
     it('should return zero counts when LFS is disabled', async () => {
       const adapters = createMockAdapters();
       const runner = new CliRunner(adapters);
@@ -459,150 +470,145 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
       const result = await repo.lfsExtra.preDownload({ ref: 'origin/main' });
 
-      expect(result).toEqual({
-        downloadedCount: 0,
-        downloadedBytes: 0,
-        skippedCount: 0,
-      });
+      expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 });
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
-    it('should execute lfs fetch with object IDs when provided', async () => {
-      const adapters = createMockAdapters([{ exitCode: 0 }]);
-      const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+    it('fetches the whole ref by name, not object IDs, and counts from the listings', async () => {
+      const adapters = createMockAdapters([
+        listing([
+          { name: 'a.bin', oid: A, size: 10, downloaded: false },
+          { name: 'b.bin', oid: B, size: 20, downloaded: true },
+          { name: 'copy/a.bin', oid: A, size: 10, downloaded: false },
+        ]),
+        { exitCode: 0 },
+        listing([
+          { name: 'a.bin', oid: A, size: 10, downloaded: true },
+          { name: 'b.bin', oid: B, size: 20, downloaded: true },
+          { name: 'copy/a.bin', oid: A, size: 10, downloaded: true },
+        ]),
+      ]);
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
 
-      const oids = ['abc123abc123abc123abc123abc123abc123abc123abc123abc123abc123abcd'];
-      const result = await repo.lfsExtra.preDownload({ oids });
+      const result = await repo.lfsExtra.preDownload({ ref: 'origin/feature' });
 
-      expect(adapters.exec.spawn).toHaveBeenCalledWith(
-        expect.objectContaining({
-          argv: expect.arrayContaining([
-            'git',
-            '-C',
-            '/repo',
-            'lfs',
-            'fetch',
-            'origin',
-            '--',
-            oids[0],
-          ]),
-        }),
-        undefined,
-      );
-      expect(result.downloadedCount).toBe(1);
+      expect(argvOf(adapters)).toEqual([
+        ['lfs', 'ls-files', '--json', 'origin/feature'],
+        ['lfs', 'fetch', 'origin', 'origin/feature'],
+        ['lfs', 'ls-files', '--json', 'origin/feature'],
+      ]);
+      // A once (two paths, one object), B was already local.
+      expect(result).toEqual({ downloadedCount: 1, downloadedBytes: 10, skippedCount: 1 });
+    });
+
+    it('does not run git lfs fetch when every object is already local', async () => {
+      const adapters = createMockAdapters([
+        listing([{ name: 'a.bin', oid: A, size: 10, downloaded: true }]),
+      ]);
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      const result = await repo.lfsExtra.preDownload({ ref: 'main' });
+
+      expect(argvOf(adapters)).toEqual([['lfs', 'ls-files', '--json', 'main']]);
+      expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 1 });
+    });
+
+    it('fetches requested object IDs through anchored --include paths in batches', async () => {
+      const adapters = createMockAdapters([
+        listing([
+          { name: 'dir/a*.bin', oid: A, size: 10, downloaded: false },
+          { name: 'x,y.bin', oid: B, size: 20, downloaded: false },
+          { name: 'z.bin', oid: B, size: 20, downloaded: false },
+          { name: 'c.bin', oid: C, size: 30, downloaded: false },
+        ]),
+        { exitCode: 0 },
+        { exitCode: 0 },
+        listing([
+          { name: 'dir/a*.bin', oid: A, size: 10, downloaded: true },
+          { name: 'x,y.bin', oid: B, size: 20, downloaded: true },
+          { name: 'z.bin', oid: B, size: 20, downloaded: true },
+          { name: 'c.bin', oid: C, size: 30, downloaded: false },
+        ]),
+      ]);
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      const result = await repo.lfsExtra.preDownload({
+        ref: 'origin/main',
+        oids: [A, B, A, 'f'.repeat(64)],
+        batchSize: 1,
+        remote: 'upstream',
+      });
+
+      expect(argvOf(adapters)).toEqual([
+        ['lfs', 'ls-files', '--json', 'origin/main'],
+        // A path without a comma is preferred when the object has one.
+        ['lfs', 'fetch', '--include=/dir/a[*].bin', 'upstream', 'origin/main'],
+        ['lfs', 'fetch', '--include=/z.bin', 'upstream', 'origin/main'],
+        ['lfs', 'ls-files', '--json', 'origin/main'],
+      ]);
+      // C was not requested; the unknown OID counts as skipped.
+      expect(result).toEqual({ downloadedCount: 2, downloadedBytes: 30, skippedCount: 1 });
+    });
+
+    it('counts the objects of a failed fetch as skipped', async () => {
+      const adapters = createMockAdapters([
+        listing([{ name: 'a.bin', oid: A, size: 10, downloaded: false }]),
+        { exitCode: 2, stderr: 'batch request failed' },
+        listing([{ name: 'a.bin', oid: A, size: 10, downloaded: false }]),
+      ]);
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      const result = await repo.lfsExtra.preDownload({ ref: 'main', oids: [A] });
+
+      expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 1 });
+    });
+
+    it('rejects oids without a ref before running anything', async () => {
+      const adapters = createMockAdapters();
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      // @ts-expect-error git lfs fetch selects objects by ref and path, so oids needs a ref.
+      await expect(repo.lfsExtra.preDownload({ oids: [A] })).rejects.toThrow(GitArgumentError);
+      expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    });
+
+    it('downloads nothing for an empty oids list', async () => {
+      const adapters = createMockAdapters();
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      const result = await repo.lfsExtra.preDownload({ ref: 'main', oids: [] });
+
+      expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 });
+      expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
     it('should reject a non-positive batchSize before running anything', async () => {
       const adapters = createMockAdapters();
-      const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
 
-      const oids = ['abc123abc123abc123abc123abc123abc123abc123abc123abc123abc123abcd'];
-      await expect(repo.lfsExtra.preDownload({ oids, batchSize: 0 })).rejects.toThrow(RangeError);
+      await expect(
+        repo.lfsExtra.preDownload({ ref: 'main', oids: [A], batchSize: 0 }),
+      ).rejects.toThrow(RangeError);
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
-    });
-
-    it('should auto-detect OIDs from ref when provided', async () => {
-      const adapters = createMockAdapters([
-        // First call: lfs ls-files with ref
-        {
-          stdout: 'abc123abc123abc123abc123abc123abc123abc123abc123abc123abc123abcd * file.bin\n',
-          exitCode: 0,
-        },
-        // Second call: lfs fetch
-        { exitCode: 0 },
-      ]);
-      const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
-
-      const result = await repo.lfsExtra.preDownload({ ref: 'origin/feature' });
-
-      // Should have called ls-files with ref
-      expect(adapters.exec.spawn).toHaveBeenNthCalledWith(
-        1,
-        expect.objectContaining({
-          argv: expect.arrayContaining(['lfs', 'ls-files', '--long', 'origin/feature']),
-        }),
-        undefined,
-      );
-
-      expect(result.downloadedCount).toBe(1);
     });
 
     it('should return zero counts when no ref or OIDs provided', async () => {
       const adapters = createMockAdapters();
-      const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
 
       const result = await repo.lfsExtra.preDownload({});
 
-      expect(result).toEqual({
-        downloadedCount: 0,
-        downloadedBytes: 0,
-        skippedCount: 0,
-      });
+      expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 });
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
-    it('should batch OIDs respecting batchSize', async () => {
-      const oids = Array.from({ length: 5 }, (_, i) => `${i}${'0'.repeat(63)}`.slice(0, 64));
-
+    it('throws when the ref cannot be listed', async () => {
       const adapters = createMockAdapters([
-        { exitCode: 0 }, // First batch
-        { exitCode: 0 }, // Second batch
-        { exitCode: 0 }, // Third batch
+        { exitCode: 2, stderr: 'Could not scan for Git LFS tree' },
       ]);
-      const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
 
-      const result = await repo.lfsExtra.preDownload({ oids, batchSize: 2 });
-
-      // Should have made 3 calls (2 + 2 + 1)
-      expect(adapters.exec.spawn).toHaveBeenCalledTimes(3);
-      expect(result.downloadedCount).toBe(5);
-    });
-
-    it('should use custom remote when specified', async () => {
-      const adapters = createMockAdapters([{ exitCode: 0 }]);
-      const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
-
-      const oids = ['abc123abc123abc123abc123abc123abc123abc123abc123abc123abc123abcd'];
-      await repo.lfsExtra.preDownload({ oids, remote: 'upstream' });
-
-      expect(adapters.exec.spawn).toHaveBeenCalledWith(
-        expect.objectContaining({
-          argv: expect.arrayContaining(['lfs', 'fetch', 'upstream', '--']),
-        }),
-        undefined,
-      );
-    });
-
-    it('should count skipped objects on failure', async () => {
-      const oids = ['abc123abc123abc123abc123abc123abc123abc123abc123abc123abc123abcd'];
-      const adapters = createMockAdapters([{ exitCode: 1, stderr: 'some error' }]);
-      const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
-
-      const result = await repo.lfsExtra.preDownload({ oids });
-
-      expect(result.downloadedCount).toBe(0);
-      expect(result.skippedCount).toBe(1);
-    });
-
-    it('should return zero counts when ls-files for ref fails', async () => {
-      const adapters = createMockAdapters([{ exitCode: 1, stderr: 'ref not found' }]);
-      const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
-
-      const result = await repo.lfsExtra.preDownload({ ref: 'nonexistent' });
-
-      expect(result).toEqual({
-        downloadedCount: 0,
-        downloadedBytes: 0,
-        skippedCount: 0,
-      });
+      await expect(repo.lfsExtra.preDownload({ ref: 'nonexistent' })).rejects.toThrow(GitError);
     });
   });
 });
