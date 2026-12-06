@@ -74,7 +74,8 @@ const CASES: Case[] = [
     method: 'diff',
     command: 'diff',
     samples: DIFF,
-    call: ({ repo }, o) => repo.diff(undefined, o as never),
+    // Git accepts --merge-base only with a revision; every other option is checked without one.
+    call: ({ repo }, o) => repo.diff('mergeBase' in o ? 'HEAD' : undefined, o as never),
   },
   { method: 'show', command: 'show', samples: SHOW, call: ({ repo }, o) => repo.show('HEAD', o) },
   {
@@ -171,8 +172,6 @@ const CASES: Case[] = [
 
 /** `method.key` → why the light API and the strict grammar differ today. */
 const KNOWN_GAPS: Record<string, string> = {
-  'diff.mergeBase':
-    'Git accepts --merge-base only with a revision or --cached; DiffOpts allows it alone, so Git rejects the call at run time',
   'branch.list.verbose':
     'BranchOpts declares verbose, but branch.list never emits -v (its fixed --format would ignore it)',
 };

@@ -2601,6 +2601,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   public diff(target?: string, opts?: DiffOpts & ExecOpts): Promise<DiffResult | string[]>;
   public async diff(target?: string, opts?: DiffOpts & ExecOpts): Promise<DiffResult | string[]> {
     validateOptions('diff', opts);
+    if (opts?.mergeBase && target === undefined && !opts.staged) {
+      throw new GitArgumentError(
+        'diff: mergeBase needs a target revision or staged; Git rejects --merge-base alone',
+      );
+    }
     const args = ['diff', '--no-ext-diff', '--no-textconv', '--no-color'];
     if (opts?.nameOnly || opts?.nameStatus) {
       args.push('-z');
