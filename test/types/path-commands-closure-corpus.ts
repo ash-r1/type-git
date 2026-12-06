@@ -65,10 +65,10 @@ export type NativePathCommandsClosureCases = readonly [
   Check<Accepted<'clean', [["-n"],["-X"],["-x"]]> extends false ? true : false>,
   Check<Accepted<'clean', [["-n"],["-x"],["-X"],{"operand":"u"}]> extends false ? true : false>,
   Check<Accepted<'clean', [["-n"],["-X"],["-x"],{"operand":"u"}]> extends false ? true : false>,
+  Check<Accepted<'clean', [["-n"],["--dry-run"],["--no-dry-run"],{"operand":"u"},{"operand":""}]> extends false ? true : false>,
   Check<Accepted<'clean', [["-n"],["--dry-run"],["-f"],{"operand":"u"},{"operand":""}]> extends false ? true : false>,
-  Check<Accepted<'clean', [["-n"],["--dry-run"],["--force"],{"operand":"u"},{"operand":""}]> extends false ? true : false>,
   Check<Accepted<'clean', [["-n"],["-x"],["-X"],{"operand":"u"},{"operand":""}]> extends false ? true : false>,
   Check<Accepted<'clean', [["-n"],["-X"],["-x"],{"operand":"u"},{"operand":""}]> extends false ? true : false>,
+  Check<Accepted<'clean', [["-n"],["--dry-run"],["--no-dry-run"],["--"],{"operand":"u"}]> extends true ? true : false>,
   Check<Accepted<'clean', [["-n"],["--dry-run"],["-f"],["--"],{"operand":"u"}]> extends true ? true : false>,
-  Check<Accepted<'clean', [["-n"],["--dry-run"],["--force"],["--"],{"operand":"u"}]> extends true ? true : false>,
 ];

@@ -213,10 +213,10 @@ try {
   };
   const cases = [];
   const unexpected = [];
-  const record = async (command, tokens, cwd) => {
+  const record = async (command, tokens, cwd, config) => {
     await reset();
     const argv = [command, ...serialize(tokens)];
-    const result = git(argv, cwd ? join(directory, cwd) : directory);
+    const result = git([...(config ? ['-c', config] : []), ...argv], cwd ? join(directory, cwd) : directory);
     if (![0, 1, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
@@ -234,7 +234,7 @@ try {
     if (result.status !== 0 && !delegated && site === undefined) {
       unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr.split('\n')[0]}`);
     }
-    cases.push({ command, ...(cwd ? { cwd } : {}), tokens, argv, valid: result.status === 0, delegated, status: result.status, diagnostic, ...(site ? { site } : {}) });
+    cases.push({ command, ...(cwd ? { cwd } : {}), ...(config ? { config } : {}), tokens, argv, valid: result.status === 0, delegated, status: result.status, diagnostic, ...(site ? { site } : {}) });
   };
   for (const command of ['clean', 'rm', 'mv']) {
     for (const tail of OPERANDS[command]) {
@@ -250,27 +250,22 @@ try {
   // From a subdirectory rm without operands removes the current directory.
   await record('rm', [], 'dir');
   for (const word of WORDS.rm) await record('rm', [word], 'dir');
-  // clean refuses without -f, -n or -i before any later check, so pairs are replayed after -n.
+  // clean refuses without -f, -n or -i before any later check, so pairs are replayed after -n
+  // with clean.requireForce=false: a later --no-dry-run cancels -n, and the delegated
+  // configuration refusal would otherwise hide the checks that follow it.
   for (const tail of OPERANDS.clean) {
     const words = WORDS.clean.filter((word) => word[0] !== '-n');
     for (const first of words) {
       for (const second of words) {
-        if (first !== second) await record('clean', [['-n'], first, second, ...tail]);
+        if (first !== second) await record('clean', [['-n'], first, second, ...tail], undefined, 'clean.requireForce=false');
       }
     }
-  }
-  if (process.env.DUMP) {
-    const counts = new Map();
-    const examples = new Map();
-    for (const line of unexpected) { const k = line.replace(/^\[.*?\]: /, '').replace(/[0-9a-f]{7,}/g, 'H'); counts.set(k, (counts.get(k) ?? 0) + 1); const e = examples.get(k) ?? []; if (e.length < 4) e.push(line.match(/^\[.*?\]/)[0]); examples.set(k, e); }
-    for (const [k, v] of [...counts].sort((a, b) => b[1] - a[1])) console.log(v, k, '\n    ', examples.get(k).join('\n     '));
-    process.exit(0);
   }
   if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${unexpected.join('\n')}`);
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; isolated repository: one commit with .gitignore (ign), a and dir/b; the commit, an untracked u, an ignored ign and .git/paths (a) restored before every case; run from the top level unless cwd names a subdirectory; default configuration; GIT_EDITOR=true; empty file-backed stdin',
+        'Git 2.55.0; isolated repository: one commit with .gitignore (ign), a and dir/b; the commit, an untracked u, an ignored ign and .git/paths (a) restored before every case; run from the top level unless cwd names a subdirectory; default configuration, except clean.requireForce=false on rows whose config says so; GIT_EDITOR=true; empty file-backed stdin',
       cases,
     },
     null,

@@ -858,6 +858,7 @@ export type NativeWorktreeParserCases = readonly [
   Check<Accepted<[{"operand":"file"},["-h"]]> extends true ? true : false>,
   Check<Accepted<[["-h"],{"operand":"-unknown"}]> extends true ? true : false>,
   Check<Accepted<[["-n"],["--help"]]> extends true ? true : false>,
+  Check<Accepted<[["-n"]]> extends true ? true : false>,
   Check<Accepted<[["-n"],{"operand":"file"}]> extends true ? true : false>,
   Check<Accepted<[["-n"],["--"],["-h"]]> extends true ? true : false>,
   Check<Accepted<[["-n"],{"operand":"--end-of-options"},["-h"]]> extends true ? true : false>,

@@ -9094,7 +9094,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without -f, files with staged or local changes are refused and listed.",
+            "summary": "Without -f, files with staged or local changes are refused and listed, except that with --cached a file whose work tree matches its index is removed from the index even when the index differs from HEAD.",
             "reason": "It depends on HEAD, the index and the work tree."
           },
           {
@@ -9330,7 +9330,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Bad sources, existing destinations, moves into themselves, conflicts and sources not under version control are refused unless -k skips them. An empty source is always refused unless -k skips it: at the top level lstat of the empty path fails, and below it the source becomes the current directory with a trailing slash, which matches no index entry and is refused as an empty source directory or an existing destination. An empty destination names the current directory.",
+            "summary": "Bad sources, moves into themselves, conflicts and sources not under version control are refused unless -k skips them. An existing destination is refused unless -k skips the move or -f replaces a destination file. An empty source is always refused unless -k skips it: at the top level lstat of the empty path fails, and below it the source becomes the current directory with a trailing slash, which matches no index entry and is refused as an empty source directory or an existing destination. An empty destination names the current directory.",
             "reason": "They depend on the index, the work tree and the current directory."
           },
           {

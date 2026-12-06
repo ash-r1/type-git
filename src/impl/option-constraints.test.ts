@@ -1046,14 +1046,16 @@ describe('option constraints against independent Git executions', () => {
     await writeFile(join(repo.workdir, 'sub', 'kept'), 'k\n');
     raw(['-C', repo.workdir, 'add', '--', 'sub/kept']);
     raw(['-C', repo.workdir, 'commit', '-qm', 'sub']);
+    // Git 2.25 (the legacy job) prints the usage for rm without a pathspec in every directory
+    // and has no --pathspec-from-file; the cwd-dependent checks below are for newer Git.
+    const legacy = raw(['-C', repo.workdir, 'rm', '-n']).status === 129;
     for (const args of [
       ['rm', '-n'],
       ['rm', '-n', '--pathspec-from-file='],
     ]) {
       const result = raw(['-C', repo.workdir, ...args]);
-      if (result.status === 129) {
-        // Older Git (the legacy 2.25 job) prints the usage for rm without a pathspec and does
-        // not know --pathspec-from-file; either way Git refuses the call.
+      if (legacy) {
+        expect(result.status, args.join(' ')).toBe(129);
         expect(result.stderr, args.join(' ')).toMatch(/usage: git rm|unknown option/);
         continue;
       }
@@ -1061,10 +1063,17 @@ describe('option constraints against independent Git executions', () => {
       expect(result.stderr, args.join(' ')).toMatch(/No pathspec was given/);
     }
     const below = raw(['-C', join(repo.workdir, 'sub'), 'rm', '-r', '-n']);
-    expect(below.status, below.stderr).toBe(0);
-    expect(below.stdout).toContain("rm 'sub/kept'");
     const nested = await git.open(join(repo.workdir, 'sub'));
-    await expect(nested.rm([], { recursive: true, dryRun: true })).resolves.toBeUndefined();
+    if (legacy) {
+      expect(below.status, below.stderr).toBe(129);
+      await expect(nested.rm([], { recursive: true, dryRun: true })).rejects.toThrow(
+        /usage: git rm/,
+      );
+    } else {
+      expect(below.status, below.stderr).toBe(0);
+      expect(below.stdout).toContain("rm 'sub/kept'");
+      await expect(nested.rm([], { recursive: true, dryRun: true })).resolves.toBeUndefined();
+    }
     const refused = repo.rm([], { dryRun: true });
     await expect(refused).rejects.toThrow(/No pathspec was given|usage: git rm/);
     await expect(refused).rejects.not.toBeInstanceOf(GitArgumentError);
