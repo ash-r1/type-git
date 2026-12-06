@@ -81,6 +81,18 @@ if (nested.length > 0) {
   );
   process.exit(2);
 }
+// tsc follows symlinks and its `*` wildcard skips dot-prefixed names; the plan
+// below does neither, so reject both rather than drift from the project roots.
+const unsupported = entries.filter(
+  (entry) => entry.isSymbolicLink() || (entry.name.startsWith('.') && entry.name.endsWith('.ts')),
+);
+if (unsupported.length > 0) {
+  console.error(
+    'Symlinked or dot-prefixed contract files are not sharded: ' +
+      unsupported.map((entry) => entry.name).join(', '),
+  );
+  process.exit(2);
+}
 // Explicit `files` bypass `exclude`, so apply the inherited `**/*.test.ts` and
 // `**/*.spec.ts` excludes here (the check above pins that exclude list).
 const isExcluded = (name) => name.endsWith('.test.ts') || name.endsWith('.spec.ts');
