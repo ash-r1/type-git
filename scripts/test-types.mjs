@@ -83,12 +83,22 @@ if (nested.length > 0) {
 }
 // tsc follows symlinks and its `*` wildcard skips dot-prefixed names; the plan
 // below does neither, so reject both rather than drift from the project roots.
-const unsupported = entries.filter(
-  (entry) => entry.isSymbolicLink() || (entry.name.startsWith('.') && entry.name.endsWith('.ts')),
+// Only symlinks that could add roots matter: `.ts` names and directories.
+const linksToDirectory = (entry) => {
+  try {
+    return statSync(join(contractsDir, entry.name)).isDirectory();
+  } catch {
+    return false; // A dangling link adds no root.
+  }
+};
+const unsupported = entries.filter((entry) =>
+  entry.isSymbolicLink()
+    ? entry.name.endsWith('.ts') || linksToDirectory(entry)
+    : entry.name.startsWith('.') && entry.name.endsWith('.ts'),
 );
 if (unsupported.length > 0) {
   console.error(
-    'Symlinked or dot-prefixed contract files are not sharded: ' +
+    'Symlinked or dot-prefixed contract entries are not sharded: ' +
       unsupported.map((entry) => entry.name).join(', '),
   );
   process.exit(2);
