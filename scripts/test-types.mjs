@@ -81,8 +81,11 @@ if (nested.length > 0) {
   );
   process.exit(2);
 }
+// Explicit `files` bypass `exclude`, so apply the inherited `**/*.test.ts` and
+// `**/*.spec.ts` excludes here (the check above pins that exclude list).
+const isExcluded = (name) => name.endsWith('.test.ts') || name.endsWith('.spec.ts');
 const files = entries
-  .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.ts') && !isExcluded(entry.name))
   .map((entry) => join(contractsDir, entry.name))
   .sort();
 
