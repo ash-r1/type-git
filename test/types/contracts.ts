@@ -85,6 +85,13 @@ export async function contracts(git: Git, repo: WorktreeRepo, bare: BareRepo, fl
   await repo.diff('HEAD', { nameOnly: true, patch: true });
   // @ts-expect-error Merge-base is a flag, not a string-valued option.
   await repo.diff('HEAD', { mergeBase: 'main' });
+  // @ts-expect-error Git rejects --merge-base without a revision or --cached.
+  await repo.diff(undefined, { mergeBase: true });
+  await repo.diff();
+  await repo.diff(undefined, { mergeBase: true, staged: true });
+  await repo.diff('main', { mergeBase: true });
+  await repo.diff('main', { mergeBase: true, nameOnly: true });
+
   // @ts-expect-error Exclusive checkout modes.
   await repo.checkout('new', { createBranch: true, detach: true });
   // Git accepts this combination; serialization preserves its semantics.
