@@ -272,7 +272,8 @@ export interface GlobalLfsOperations {
    *
    * Wraps: `git lfs version`
    *
-   * @returns LFS version string (e.g., "git-lfs/3.4.0")
+   * @returns The version number (e.g. "3.4.0" for "git-lfs/3.4.0 (GitHub; linux amd64; go 1.21.1)"),
+   *   as `repo.lfs.version()` returns it
    */
   version(opts?: ExecOpts): Promise<string>;
 }

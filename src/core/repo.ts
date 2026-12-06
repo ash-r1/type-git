@@ -2328,30 +2328,58 @@ export type LfsPreUploadResult = {
  * Pre-download allows fetching LFS objects before checkout,
  * useful for controlled large file management.
  */
-export type LfsPreDownloadOpts = {
-  /** Object IDs to download (if omitted, auto-detect from ref) */
-  oids?: string[];
-  /** Git ref to get LFS objects for (branch, tag, or commit) */
-  ref?: string;
-  /** Batch size for download (default: 50) */
+type LfsPreDownloadCommonOpts = {
+  /**
+   * Most objects per `git lfs fetch --include` invocation when `oids` is given (default: 50).
+   * Each object adds one path pattern to the command line; a batch is also split when its
+   * patterns would pass 24,000 characters once quoted for a Windows command line, and a requested object whose path alone is longer
+   * throws `GitArgumentError`.
+   */
   batchSize?: number;
   /** Remote name (default: 'origin') */
   remote?: string;
 };
 
 /**
+ * Options for `repo.lfsExtra.preDownload()`.
+ *
+ * `git lfs fetch` selects objects by ref and path, not by object ID, so `oids` needs the `ref`
+ * whose tree holds them. Without a `ref` nothing is fetched. `ref` is resolved to a commit once,
+ * and `lfs.fetchinclude` / `lfs.fetchexclude` are not applied to the requested objects.
+ */
+export type LfsPreDownloadOpts = LfsPreDownloadCommonOpts &
+  (
+    | {
+        /** Git ref to get LFS objects for (branch, tag, or commit) */
+        ref: string;
+        /**
+         * Download only these objects of `ref` (default: every LFS object of `ref`). An object
+         * ID that `ref` does not hold is counted in `skippedCount`; an empty list downloads
+         * nothing.
+         */
+        oids?: string[];
+      }
+    | { ref?: undefined; oids?: undefined }
+  );
+
+/**
  * Result from LFS pre-download
  */
 export type LfsPreDownloadResult = {
-  /** Number of objects downloaded */
-  downloadedCount: number;
   /**
-   * Total size of the objects fetched, as Git LFS reports it on its progress meter: rounded to
-   * one decimal place in the displayed unit per `git lfs fetch` batch ("1.2 MB"), and lower than the real total when Git
-   * LFS finishes a batch before its meter prints the final figure.
+   * Number of requested objects that were not stored locally before this call and are after it.
+   * It counts objects that became local during the call, not bytes this call transferred: an
+   * object another process stores meanwhile is counted too.
    */
+  downloadedCount: number;
+  /** Total size in bytes of the objects counted in `downloadedCount` */
   downloadedBytes: number;
-  /** Number of objects skipped (already local) */
+  /**
+   * Number of requested objects not downloaded: already stored locally, not held by `ref`, or
+   * still not stored locally after `git lfs fetch` succeeded. `downloadedCount + skippedCount` is
+   * the number of distinct requested objects. A failed `git lfs fetch` (unknown remote,
+   * unreachable LFS server) throws `GitError` instead.
+   */
   skippedCount: number;
 };
 
@@ -2707,6 +2735,9 @@ export interface LfsOperations {
    * Get Git LFS version
    *
    * Wraps: `git lfs version`
+   *
+   * @returns The version number (e.g. "3.4.0" for "git-lfs/3.4.0 (GitHub; linux amd64; go 1.21.1)"),
+   *   as `git.lfs.version()` returns it
    */
   version(opts?: ExecOpts): Promise<string>;
 }
