@@ -4284,7 +4284,8 @@
       }
     },
     "initial": {
-      "S": false
+      "S": false,
+      "empty-operand": ""
     },
     "inheritedOptionMarker": "revision-argument",
     "parserExit": {
@@ -4385,7 +4386,8 @@
       }
     },
     "initial": {
-      "S": false
+      "S": false,
+      "empty-operand": ""
     },
     "inheritedOptionMarker": "revision-argument",
     "parserExit": {

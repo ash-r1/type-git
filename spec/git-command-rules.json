@@ -12246,7 +12246,7 @@
       "kind": "requiresAny",
       "origin": "git",
       "source": "Git 2.55.0 builtin/revert.c:run_sequencer",
-      "reason": "Normal replay requires a remaining revision argument or revision parser option.",
+      "reason": "Normal replay needs a commit from argv: a revision operand or a revision option that adds refs (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --stdin, --bisect); walk options such as --no-walk, --reverse or -1 alone leave an empty commit set.",
       "guard": [
         {
           "key": "quit",
@@ -12275,8 +12275,68 @@
           "test": "nonempty"
         },
         {
-          "key": "revision-argument",
+          "key": "default",
+          "test": "nonempty"
+        },
+        {
+          "key": "all",
           "test": "active"
+        },
+        {
+          "key": "branches",
+          "test": "present"
+        },
+        {
+          "key": "tags",
+          "test": "present"
+        },
+        {
+          "key": "remotes",
+          "test": "present"
+        },
+        {
+          "key": "glob",
+          "test": "present"
+        },
+        {
+          "key": "reflog",
+          "test": "active"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "active"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "active"
+        },
+        {
+          "key": "stdin",
+          "test": "active"
+        },
+        {
+          "key": "bisect",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "cherry-pick.empty-revision",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/revert.c:run_sequencer",
+      "reason": "Every remaining word is read as a revision (setup_revisions with assume_dashdash), and an empty word is a bad revision unless --ignore-missing skips revisions that do not resolve.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
         }
       ]
     },
@@ -12329,6 +12389,10 @@
         },
         {
           "key": "empty",
+          "test": "present"
+        },
+        {
+          "key": "max-count",
           "test": "present"
         }
       ]
@@ -12397,6 +12461,10 @@
         {
           "key": "empty",
           "test": "present"
+        },
+        {
+          "key": "max-count",
+          "test": "present"
         }
       ]
     },
@@ -12464,6 +12532,10 @@
         {
           "key": "empty",
           "test": "present"
+        },
+        {
+          "key": "max-count",
+          "test": "present"
         }
       ]
     },
@@ -12530,6 +12602,10 @@
         },
         {
           "key": "empty",
+          "test": "present"
+        },
+        {
+          "key": "max-count",
           "test": "present"
         }
       ]
@@ -12599,7 +12675,7 @@
       "kind": "requiresAny",
       "origin": "git",
       "source": "Git 2.55.0 builtin/revert.c:run_sequencer",
-      "reason": "Normal replay requires a remaining revision argument or revision parser option.",
+      "reason": "Normal replay needs a commit from argv: a revision operand or a revision option that adds refs (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --stdin, --bisect); walk options such as --no-walk, --reverse or -1 alone leave an empty commit set.",
       "guard": [
         {
           "key": "quit",
@@ -12628,8 +12704,68 @@
           "test": "nonempty"
         },
         {
-          "key": "revision-argument",
+          "key": "default",
+          "test": "nonempty"
+        },
+        {
+          "key": "all",
           "test": "active"
+        },
+        {
+          "key": "branches",
+          "test": "present"
+        },
+        {
+          "key": "tags",
+          "test": "present"
+        },
+        {
+          "key": "remotes",
+          "test": "present"
+        },
+        {
+          "key": "glob",
+          "test": "present"
+        },
+        {
+          "key": "reflog",
+          "test": "active"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "active"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "active"
+        },
+        {
+          "key": "stdin",
+          "test": "active"
+        },
+        {
+          "key": "bisect",
+          "test": "active"
+        }
+      ]
+    },
+    {
+      "id": "revert.empty-revision",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/revert.c:run_sequencer",
+      "reason": "Every remaining word is read as a revision (setup_revisions with assume_dashdash), and an empty word is a bad revision unless --ignore-missing skips revisions that do not resolve.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
         }
       ]
     },
@@ -12667,6 +12803,10 @@
         {
           "key": "revision-argument",
           "test": "active"
+        },
+        {
+          "key": "max-count",
+          "test": "present"
         }
       ]
     },
@@ -12718,6 +12858,10 @@
         {
           "key": "revision-argument",
           "test": "active"
+        },
+        {
+          "key": "max-count",
+          "test": "present"
         }
       ]
     },
@@ -12769,6 +12913,10 @@
         {
           "key": "revision-argument",
           "test": "active"
+        },
+        {
+          "key": "max-count",
+          "test": "present"
         }
       ]
     },
@@ -12820,6 +12968,10 @@
         {
           "key": "revision-argument",
           "test": "active"
+        },
+        {
+          "key": "max-count",
+          "test": "present"
         }
       ]
     },

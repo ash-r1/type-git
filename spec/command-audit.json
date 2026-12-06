@@ -7016,7 +7016,7 @@
       }
     },
     "cherry-pick": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "cherryPick"
       ],
@@ -7057,10 +7057,253 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "src/commands/sequencer-closure-corpus.test.ts",
+        "test/types/sequencer-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
-      "remaining": "Revision/object resolution, multipass ordering, configuration-driven sequencer state, callback grammars and revision shorthand. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Initial KEEP_UNKNOWN_OPT help exits are now modeled from serialized argv and checked against a finite native corpus, including split values and short clusters. completion exits, other callback grammars, global help dispatch, repository/configuration failures and compiler-budget cases remain separate obligations. Residual argv parsing is now modeled with a finite native oracle; broader parser/callback/state audits remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_cherry_pick",
+        "sources": {
+          "builtin/revert.c": [
+            "action_name",
+            "cmd_cherry_pick",
+            "option_parse_m",
+            "parse_opt_empty",
+            "revert_or_cherry_pick_usage",
+            "run_sequencer",
+            "verify_opt_compatible"
+          ]
+        },
+        "waived": {},
+        "obligations": [
+          {
+            "id": "replay-failed",
+            "kind": "refusal",
+            "sites": [
+              "cmd_cherry_pick: cherry-pick failed"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The sequencer can fail to replay: conflicts, a dirty tree, an operation already in progress, nothing in progress for --continue, --skip or --abort, a merge commit without -m or -m on a non-merge.",
+            "reason": "These depend on the repository, its index and work tree, and the commits named."
+          },
+          {
+            "id": "usage",
+            "kind": "refusal",
+            "sites": [
+              "run_sequencer: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Normal replay needs a commit from argv: a revision operand, a nonempty --default (a separate word) or a revision option that adds refs; otherwise Git prints usage, and an empty --default dies in setup_revisions (cherry-pick.revision-input). With --quit, --continue, --abort or --skip any remaining word, an unconsumed revision option or -<n> prints usage (cherry-pick.*-operands, cherry-pick.*-options); unknown options print usage too.",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "mainline",
+            "kind": "refusal",
+            "sites": [
+              "option_parse_m: option `%s' expects a number greater than zero"
+            ],
+            "disposition": "modeled",
+            "summary": "-m takes a parent number read by strtol, so leading blanks and a + sign are accepted; it must end there and be greater than zero as an int, so empty values, trailing characters, 0, negative numbers and values that wrap to them are refused while parsing options (mainline parser).",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts",
+              "src/commands/native-integer.test.ts",
+              "test/types/native-integer-command-api.ts"
+            ]
+          },
+          {
+            "id": "incompatible",
+            "kind": "refusal",
+            "sites": [
+              "verify_opt_compatible: %s: %s cannot be used with %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--quit, --continue, --abort and --skip refuse -n, -s, -m, -X, --rerere-autoupdate and its negation, -x, --ff, --keep-redundant-commits and --empty; --strategy and -S are applied after this check and accepted. --ff also refuses -s, -n, -x and an explicit --edit.",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty",
+            "kind": "refusal",
+            "sites": [
+              "parse_opt_empty: invalid value for '%s': '%s' [--empty, *]"
+            ],
+            "disposition": "modeled",
+            "summary": "--empty accepts stop, drop and keep.",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "cleanup",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--cleanup is checked by get_cleanup_mode (sequencer.c) in every mode: default, verbatim, whitespace, strip, scissors (cherry-pick.cleanup).",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-revision",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Every remaining word, after -- too, is read as a revision (setup_revisions with assume_dashdash); an empty word is a bad revision unless --ignore-missing skips revisions that do not resolve (cherry-pick.empty-revision; repo.cherryPick checks it at runtime).",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "revision-resolution",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Other revisions, ranges, '-' (@{-1}) and ref options must resolve to commits; an empty commit set after them is refused, including a set whose only inputs are negated (--not, ^rev).",
+            "reason": "Resolution depends on the refs and objects of the repository."
+          },
+          {
+            "id": "revision-stdin",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--stdin reads revisions from standard input.",
+            "reason": "The input is read at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The first parse_options pass keeps unknown options for setup_revisions; help exits, long prefixes and negations, short clusters, -S optional values, cmdmode conflicts between --quit, --continue, --abort and --skip, and the -- boundary are modeled.",
+            "evidence": [
+              "test/fixtures/phased-parser-exit-corpus.json",
+              "src/commands/phased-parser-exits.test.ts",
+              "test/fixtures/residual-argv-corpus.json",
+              "src/commands/residual-argv.test.ts",
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the closure vocabulary with each operand shape. Outcomes that Git decides from repository state, object resolution, signing or standard input are recorded as delegated.",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "commit.cleanup, commit.gpgSign, rerere.*, merge.* and the default strategy come from configuration; invalid values are refused by the configuration readers.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "signing",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "-S signs the new commits with the configured signing program, which can fail.",
+            "reason": "Signing depends on gpg.* configuration, keys and the environment."
+          },
+          {
+            "id": "editor",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "--edit runs the editor.",
+            "reason": "The editor runs at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of revisions.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      },
+      "notes": "Revision/object resolution, multipass ordering, configuration-driven sequencer state, callback grammars and revision shorthand. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Initial KEEP_UNKNOWN_OPT help exits are now modeled from serialized argv and checked against a finite native corpus, including split values and short clusters. completion exits, other callback grammars, global help dispatch, repository/configuration failures and compiler-budget cases remain separate obligations. Residual argv parsing is now modeled with a finite native oracle; broader parser/callback/state audits remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. A cherry-pick closure over builtin/revert.c now records every refusal site; 24,804 independent Git 2.55.0 outcomes across cherry-pick and revert (scripts/sequencer-closure-corpus.mjs) witness the mapping. Completeness rests on the closure, not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/phased-parser-exit-corpus.json",
+          "src/commands/phased-parser-exits.test.ts",
+          "test/types/phased-parser-exit-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/sequencer-closure-corpus.json",
+          "src/commands/sequencer-closure-corpus.test.ts",
+          "test/types/sequencer-closure-corpus.ts",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/sequencer-closure-corpus.json",
+          "src/commands/sequencer-closure-corpus.test.ts",
+          "test/types/sequencer-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/sequencer-closure-corpus.test.ts",
+          "src/commands/residual-argv.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/sequencer-closure-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/sequencer-closure-corpus.ts",
+          "test/types/phased-parser-exit-corpus.ts",
+          "test/types/command-api.ts"
+        ]
+      }
     },
     "clean": {
       "state": "partial",
@@ -8050,7 +8293,7 @@
       }
     },
     "revert": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "revert"
       ],
@@ -8091,10 +8334,253 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "src/commands/sequencer-closure-corpus.test.ts",
+        "test/types/sequencer-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
-      "remaining": "Revision/object resolution, multipass ordering, configuration-driven sequencer state, callback grammars and revision shorthand. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Initial KEEP_UNKNOWN_OPT help exits are now modeled from serialized argv and checked against a finite native corpus, including split values and short clusters. completion exits, other callback grammars, global help dispatch, repository/configuration failures and compiler-budget cases remain separate obligations. Residual argv parsing is now modeled with a finite native oracle; broader parser/callback/state audits remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_revert",
+        "sources": {
+          "builtin/revert.c": [
+            "action_name",
+            "cmd_revert",
+            "option_parse_m",
+            "parse_opt_empty",
+            "revert_or_cherry_pick_usage",
+            "run_sequencer",
+            "verify_opt_compatible"
+          ]
+        },
+        "waived": {},
+        "obligations": [
+          {
+            "id": "replay-failed",
+            "kind": "refusal",
+            "sites": [
+              "cmd_revert: revert failed"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The sequencer can fail to replay: conflicts, a dirty tree, an operation already in progress, nothing in progress for --continue, --skip or --abort, a merge commit without -m or -m on a non-merge.",
+            "reason": "These depend on the repository, its index and work tree, and the commits named."
+          },
+          {
+            "id": "usage",
+            "kind": "refusal",
+            "sites": [
+              "run_sequencer: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Normal replay needs a commit from argv: a revision operand, a nonempty --default (a separate word) or a revision option that adds refs; otherwise Git prints usage, and an empty --default dies in setup_revisions (revert.revision-input). With --quit, --continue, --abort or --skip any remaining word, an unconsumed revision option or -<n> prints usage (revert.*-operands, revert.*-options); unknown options print usage too.",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "mainline",
+            "kind": "refusal",
+            "sites": [
+              "option_parse_m: option `%s' expects a number greater than zero"
+            ],
+            "disposition": "modeled",
+            "summary": "-m takes a parent number read by strtol, so leading blanks and a + sign are accepted; it must end there and be greater than zero as an int, so empty values, trailing characters, 0, negative numbers and values that wrap to them are refused while parsing options (mainline parser).",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts",
+              "src/commands/native-integer.test.ts",
+              "test/types/native-integer-command-api.ts"
+            ]
+          },
+          {
+            "id": "incompatible",
+            "kind": "refusal",
+            "sites": [
+              "verify_opt_compatible: %s: %s cannot be used with %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--quit, --continue, --abort and --skip refuse -n, -s, -m, -X, --rerere-autoupdate and its negation; --strategy and -S are applied after this check and accepted.",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty",
+            "kind": "refusal",
+            "sites": [
+              "parse_opt_empty: invalid value for '%s': '%s' [--empty, *]"
+            ],
+            "disposition": "modeled",
+            "summary": "parse_opt_empty is only reachable through cherry-pick's --empty; revert has no --empty option and refuses it as unknown (usage), for example revert --empty=drop HEAD, while cherry-pick --empty=drop side is accepted.",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "cleanup",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--cleanup is checked by get_cleanup_mode (sequencer.c) in every mode: default, verbatim, whitespace, strip, scissors (revert.cleanup).",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-revision",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Every remaining word, after -- too, is read as a revision (setup_revisions with assume_dashdash); an empty word is a bad revision unless --ignore-missing skips revisions that do not resolve (revert.empty-revision; repo.revert checks it at runtime).",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "revision-resolution",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Other revisions, ranges, '-' (@{-1}) and ref options must resolve to commits; an empty commit set after them is refused, including a set whose only inputs are negated (--not, ^rev).",
+            "reason": "Resolution depends on the refs and objects of the repository."
+          },
+          {
+            "id": "revision-stdin",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--stdin reads revisions from standard input.",
+            "reason": "The input is read at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The first parse_options pass keeps unknown options for setup_revisions; help exits, long prefixes and negations, short clusters, -S optional values, cmdmode conflicts between --quit, --continue, --abort and --skip, and the -- boundary are modeled.",
+            "evidence": [
+              "test/fixtures/phased-parser-exit-corpus.json",
+              "src/commands/phased-parser-exits.test.ts",
+              "test/fixtures/residual-argv-corpus.json",
+              "src/commands/residual-argv.test.ts",
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the closure vocabulary with each operand shape. Outcomes that Git decides from repository state, object resolution, signing or standard input are recorded as delegated.",
+            "evidence": [
+              "test/fixtures/sequencer-closure-corpus.json",
+              "src/commands/sequencer-closure-corpus.test.ts",
+              "test/types/sequencer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words.",
+            "evidence": [
+              "test/fixtures/parse-options-completion-corpus.json",
+              "src/commands/parse-options-completion.test.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "commit.cleanup, commit.gpgSign, rerere.*, merge.* and the default strategy come from configuration; invalid values are refused by the configuration readers.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "signing",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "-S signs the new commits with the configured signing program, which can fail.",
+            "reason": "Signing depends on gpg.* configuration, keys and the environment."
+          },
+          {
+            "id": "editor",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "--edit runs the editor.",
+            "reason": "The editor runs at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of revisions.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      },
+      "notes": "Revision/object resolution, multipass ordering, configuration-driven sequencer state, callback grammars and revision shorthand. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations.  Initial KEEP_UNKNOWN_OPT help exits are now modeled from serialized argv and checked against a finite native corpus, including split values and short clusters. completion exits, other callback grammars, global help dispatch, repository/configuration failures and compiler-budget cases remain separate obligations. Residual argv parsing is now modeled with a finite native oracle; broader parser/callback/state audits remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. A revert closure over builtin/revert.c now records every refusal site; 24,804 independent Git 2.55.0 outcomes across cherry-pick and revert (scripts/sequencer-closure-corpus.mjs) witness the mapping. Completeness rests on the closure, not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/phased-parser-exit-corpus.json",
+          "src/commands/phased-parser-exits.test.ts",
+          "test/types/phased-parser-exit-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/sequencer-closure-corpus.json",
+          "src/commands/sequencer-closure-corpus.test.ts",
+          "test/types/sequencer-closure-corpus.ts",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/sequencer-closure-corpus.json",
+          "src/commands/sequencer-closure-corpus.test.ts",
+          "test/types/sequencer-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/sequencer-closure-corpus.test.ts",
+          "src/commands/residual-argv.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/sequencer-closure-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/sequencer-closure-corpus.ts",
+          "test/types/phased-parser-exit-corpus.ts",
+          "test/types/command-api.ts"
+        ]
+      }
     },
     "lfs pull": {
       "state": "partial",

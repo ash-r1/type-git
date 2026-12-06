@@ -223,6 +223,7 @@ describe('reduced ordered decision diagrams', () => {
       'switchTarget',
       'checkoutTarget',
       'checkoutPaths',
+      'sequencerCommits',
     ] as const) {
       const rules = INPUT_CONSTRAINTS[name];
       const domain = INPUT_DOMAINS[name];
