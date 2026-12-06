@@ -550,17 +550,27 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       expect(result).toEqual({ downloadedCount: 2, downloadedBytes: 30, skippedCount: 1 });
     });
 
-    it('counts the objects of a failed fetch as skipped', async () => {
+    it('throws when git lfs fetch fails instead of reporting the objects as skipped', async () => {
       const adapters = createMockAdapters([
         listing([{ name: 'a.bin', oid: A, size: 10, downloaded: false }]),
         { exitCode: 2, stderr: 'batch request failed' },
-        listing([{ name: 'a.bin', oid: A, size: 10, downloaded: false }]),
       ]);
       const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
 
-      const result = await repo.lfsExtra.preDownload({ ref: 'main', oids: [A] });
+      await expect(repo.lfsExtra.preDownload({ ref: 'main', oids: [A] })).rejects.toThrow(GitError);
+    });
 
-      expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 1 });
+    it('checks its arguments before the LFS mode and the oids list', async () => {
+      const adapters = createMockAdapters();
+      const disabled = new WorktreeRepoImpl(new CliRunner(adapters), '/repo', { lfs: 'disabled' });
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      // @ts-expect-error oids needs a ref.
+      await expect(disabled.lfsExtra.preDownload({ oids: [A] })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfsExtra.preDownload({ ref: '-x', oids: [] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
     it('rejects oids without a ref before running anything', async () => {

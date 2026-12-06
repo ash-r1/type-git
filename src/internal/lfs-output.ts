@@ -101,10 +101,15 @@ export function parseLfsRefObjectsJson(stdout: string): LfsRefObject[] {
  * any directory, so the leading `/` anchors it at the root. `*`, `?` and `[` are wildcards, which a
  * one-character class makes literal (`[*]`); a backslash is escaped with a backslash. Git LFS
  * splits the option value on commas and has no escape for one, so a comma becomes `?`, which can
- * also match a path that differs from this one only in that position.
+ * also match a path that differs from this one only in that position. Trailing spaces are dropped
+ * from a pattern as in gitignore, so a final space is written `[ ]`. (A backslash can only occur in
+ * a path committed outside Windows; how Git LFS on Windows reads `\\` in a pattern is unverified.)
  */
 export function lfsIncludePattern(path: string): string {
-  return `/${path.replace(/[*?[\\,]/g, (c) => (c === '\\' ? '\\\\' : c === ',' ? '?' : `[${c}]`))}`;
+  const escaped = path.replace(/[*?[\\,]/g, (c) =>
+    c === '\\' ? '\\\\' : c === ',' ? '?' : `[${c}]`,
+  );
+  return `/${escaped.replace(/ $/, '[ ]')}`;
 }
 
 /**

@@ -2368,9 +2368,9 @@ export type LfsPreDownloadResult = {
   /** Total size in bytes of the objects counted in `downloadedCount` */
   downloadedBytes: number;
   /**
-   * Number of requested objects not downloaded: already stored locally, not held by `ref`, or
-   * left missing by a failed `git lfs fetch`. `downloadedCount + skippedCount` is the number of
-   * distinct requested objects.
+   * Number of requested objects not downloaded: already stored locally, or not held by `ref`.
+   * `downloadedCount + skippedCount` is the number of distinct requested objects. A failed
+   * `git lfs fetch` (unknown remote, unreachable LFS server) throws `GitError` instead.
    */
   skippedCount: number;
 };

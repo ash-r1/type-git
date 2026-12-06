@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { lfsIncludePattern, parseLfsRefObjectsJson, parseLfsVersion } from './lfs-output.js';
 
 describe('lfsIncludePattern', () => {
-  // Each pattern was checked against git-lfs 3.4.1 `git lfs fetch --include`.
+  // lfs-real.test.ts fetches tricky paths through these patterns with a real git-lfs.
   it.each([
     ['a.bin', '/a.bin'],
     ['sub/a.bin', '/sub/a.bin'],
@@ -13,6 +13,8 @@ describe('lfsIncludePattern', () => {
     ['#h.bin', '/#h.bin'],
     ['!x.bin', '/!x.bin'],
     ['sp ace.bin', '/sp ace.bin'],
+    ['trail.bin ', '/trail.bin[ ]'],
+    ['a, .bin  ', '/a? .bin [ ]'],
   ])('anchors and escapes %j', (path, pattern) => {
     expect(lfsIncludePattern(path)).toBe(pattern);
   });

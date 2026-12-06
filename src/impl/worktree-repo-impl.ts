@@ -1059,28 +1059,23 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     opts?: LfsPreDownloadOpts & ExecOpts,
   ): Promise<LfsPreDownloadResult> {
     const none = { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
-    if (this._lfsMode === 'disabled') {
-      return none;
-    }
-
+    // Arguments are checked before anything else, whatever the LFS mode or the oids list.
     const remote = checkedOperand('lfs.preDownload', 'remote', opts?.remote ?? 'origin');
     const batchSize = opts?.batchSize ?? 50;
     if (!Number.isInteger(batchSize) || batchSize < 1) {
       throw new RangeError(`batchSize must be a positive integer, got: ${batchSize}`);
     }
     const requested = opts?.oids === undefined ? undefined : [...new Set(opts.oids)];
-    if (requested?.length === 0) {
+    if (opts?.ref === undefined && requested !== undefined) {
+      throw new GitArgumentError(
+        'lfs.preDownload: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
+      );
+    }
+    const ref =
+      opts?.ref === undefined ? undefined : checkedRevision('lfs.preDownload', 'ref', opts.ref);
+    if (this._lfsMode === 'disabled' || ref === undefined || requested?.length === 0) {
       return none;
     }
-    if (opts?.ref === undefined) {
-      if (requested !== undefined) {
-        throw new GitArgumentError(
-          'lfs.preDownload: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
-        );
-      }
-      return none;
-    }
-    const ref = checkedRevision('lfs.preDownload', 'ref', opts.ref);
 
     const listObjects = async (): Promise<Map<string, LfsRefObject>> => {
       const result = await this.runner.runOrThrow(
@@ -1119,17 +1114,13 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
 
     for (const args of fetchArgs) {
-      // A failed batch is not thrown: its objects stay missing and are reported as skipped.
-      const result = await this.runner.run(this.context, args, {
+      // A failed fetch (unknown remote, unreachable LFS server) throws, so that it is not
+      // mistaken for objects that were already local.
+      await this.runner.runOrThrow(this.context, args, {
         signal: opts?.signal,
         onProgress: opts?.onProgress,
         onLfsProgress: opts?.onLfsProgress,
       });
-      if (result.aborted) {
-        throw (
-          this.runner.mapError(result, this.context, args) ?? new GitError('Aborted', 'Aborted')
-        );
-      }
     }
 
     const after = await listObjects();
