@@ -370,9 +370,10 @@ coverage.
   `commit`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `pull`, `push`,
   `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, and `stash` with all 13 of its
   subcommands.
-- **Typed but not yet audited:** the other 393 scopes, including frequently used commands such
-  as `clean`, `rm`, `mv`, `remote`, `worktree` and `config`, plumbing, and Git LFS. Their strict types follow Git's option tables, but
-  combinations and value grammars may not all be checked yet.
+- **Typed but not yet audited:** the other 393 scopes, including frequently used commands such as
+  `clean`, `rm`, `mv`, `remote`, `worktree` and `config`, plumbing, and Git LFS. Their strict
+  types follow Git's option tables, but combinations and value grammars may not all be checked
+  yet.
 
 The [coverage ledger](docs/design/command-coverage.md) records the state and remaining work of
 every scope, and the [constraint model](docs/design/option-constraints.md) lists Git restrictions

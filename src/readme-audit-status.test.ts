@@ -22,6 +22,8 @@ const completeScopes: string[] = [...ledger.matchAll(/^\| `([^`]+)` \|[^|]*\| co
 
 const NEXT_BULLET = /\n(?:- |\n)/;
 const CODE_SPAN = /`([^`]+)`/g;
+const WHITESPACE = /\s+/g;
+const STASH_ROW = /^\| `stash [^`]+` \|/gm;
 
 /** Text of the README bullet that starts with `**<label>`, up to the next bullet or blank line. */
 function bullet(label: string): string {
@@ -31,7 +33,7 @@ function bullet(label: string): string {
   }
   const rest = readme.slice(start + 2);
   const end = rest.search(NEXT_BULLET);
-  return end < 0 ? rest : rest.slice(0, end);
+  return (end < 0 ? rest : rest.slice(0, end)).replace(WHITESPACE, ' ');
 }
 
 /** Backticked names in a README bullet. */
@@ -55,7 +57,8 @@ describe('README audit status', () => {
   it('names every audited command and no audited command as unaudited', () => {
     const audited = names(bullet('Audited'));
     const unaudited = names(bullet('Typed but not yet audited'));
-    const stashSubcommands = completeScopes.filter((s) => s.startsWith('stash ')).length;
+    const stashSubcommands = [...ledger.matchAll(STASH_ROW)].length;
+    expect(completeScopes.filter((s) => s.startsWith('stash ')).length).toBe(stashSubcommands);
     for (const scope of completeScopes) {
       if (scope.startsWith('stash ')) {
         continue;
