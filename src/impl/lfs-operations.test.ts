@@ -648,6 +648,19 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       expect(result.downloadedCount).toBe(3);
     });
 
+    it('refuses a requested path too long for one command line before fetching', async () => {
+      const adapters = createMockAdapters([
+        pinned,
+        listing([{ name: `${'x'.repeat(24_000)}.bin`, oid: A, size: 1, downloaded: false }]),
+      ]);
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      await expect(repo.lfsExtra.preDownload({ ref: 'main', oids: [A] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      expect(argvOf(adapters).some((argv) => argv[1] === 'fetch')).toBe(false);
+    });
+
     it('throws when the ref does not name a commit', async () => {
       const adapters = createMockAdapters([
         { exitCode: 128, stderr: 'fatal: Needed a single revision' },
