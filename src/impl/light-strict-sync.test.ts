@@ -74,7 +74,8 @@ const CASES: Case[] = [
     method: 'diff',
     command: 'diff',
     samples: DIFF,
-    call: ({ repo }, o) => repo.diff('HEAD', o as never),
+    // Git accepts --merge-base only with a revision; every other option is checked without one.
+    call: ({ repo }, o) => repo.diff('mergeBase' in o ? 'HEAD' : undefined, o as never),
   },
   { method: 'show', command: 'show', samples: SHOW, call: ({ repo }, o) => repo.show('HEAD', o) },
   {

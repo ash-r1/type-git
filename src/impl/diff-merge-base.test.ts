@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
-import type { WorktreeRepo } from '../core/repo.js';
+import type { DiffOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { createGit } from './git-impl.js';
 
@@ -45,6 +45,7 @@ describe('diff mergeBase', () => {
 
   it('Git itself rejects --merge-base without a revision or --cached', () => {
     expect(run('diff', '--merge-base').status).toBe(129);
+    expect(run('diff', '--merge-base', '--', 'a.txt').status).toBe(129);
     expect(run('diff', '--merge-base', '--cached').status).toBe(0);
     expect(run('diff', '--merge-base', 'side').status).toBe(0);
   });
@@ -52,9 +53,17 @@ describe('diff mergeBase', () => {
   it('refuses mergeBase alone before running Git', async () => {
     // @ts-expect-error Git rejects --merge-base without a revision or --cached.
     await expect(repo.diff(undefined, { mergeBase: true })).rejects.toThrow(GitArgumentError);
-    const target: string | undefined = undefined;
+    const target = process.env.TYPE_GIT_NO_SUCH_VARIABLE;
     // @ts-expect-error A target that may be undefined needs staged as well.
     await expect(repo.diff(target, { mergeBase: true, nameOnly: true })).rejects.toThrow(
+      GitArgumentError,
+    );
+    // A mergeBase only known at run time compiles, and is refused at run time.
+    const options: DiffOpts = { mergeBase: target === undefined };
+    await expect(repo.diff(target, options)).rejects.toThrow(GitArgumentError);
+    // So are paths: Git also prints usage for `git diff --merge-base -- a.txt`.
+    // @ts-expect-error mergeBase needs a target or staged.
+    await expect(repo.diff(undefined, { mergeBase: true, paths: ['a.txt'] })).rejects.toThrow(
       GitArgumentError,
     );
   });

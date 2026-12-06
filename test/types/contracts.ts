@@ -91,6 +91,11 @@ export async function contracts(git: Git, repo: WorktreeRepo, bare: BareRepo, fl
   await repo.diff(undefined, { mergeBase: true, staged: true });
   await repo.diff('main', { mergeBase: true });
   await repo.diff('main', { mergeBase: true, nameOnly: true });
+  // A mergeBase typed boolean (an options variable) is left to the run-time check.
+  const diffOptions: DiffOpts = {};
+  await repo.diff(undefined, diffOptions);
+  const forward = (target?: string, options?: DiffOpts) => repo.diff(target, options);
+  void forward;
 
   // @ts-expect-error Exclusive checkout modes.
   await repo.checkout('new', { createBranch: true, detach: true });
