@@ -1051,6 +1051,12 @@ describe('option constraints against independent Git executions', () => {
       ['rm', '-n', '--pathspec-from-file='],
     ]) {
       const result = raw(['-C', repo.workdir, ...args]);
+      if (result.status === 129) {
+        // Older Git (the legacy 2.25 job) prints the usage for rm without a pathspec and does
+        // not know --pathspec-from-file; either way Git refuses the call.
+        expect(result.stderr, args.join(' ')).toMatch(/usage: git rm|unknown option/);
+        continue;
+      }
       expect(result.status, args.join(' ')).toBe(128);
       expect(result.stderr, args.join(' ')).toMatch(/No pathspec was given/);
     }
@@ -1060,7 +1066,7 @@ describe('option constraints against independent Git executions', () => {
     const nested = await git.open(join(repo.workdir, 'sub'));
     await expect(nested.rm([], { recursive: true, dryRun: true })).resolves.toBeUndefined();
     const refused = repo.rm([], { dryRun: true });
-    await expect(refused).rejects.toThrow(/No pathspec was given/);
+    await expect(refused).rejects.toThrow(/No pathspec was given|usage: git rm/);
     await expect(refused).rejects.not.toBeInstanceOf(GitArgumentError);
     await expect(repo.clean({ dryRun: true, paths: [''] })).rejects.toThrow(/empty-pathspec/);
     await expect(repo.clean({ dryRun: true, paths: ['untracked.txt', ''] })).rejects.toThrow(
