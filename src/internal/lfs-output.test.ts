@@ -14,6 +14,8 @@ describe('lfsIncludePattern', () => {
     ['!x.bin', '/!x.bin'],
     ['sp ace.bin', '/sp ace.bin'],
     ['trail.bin ', '/trail.bin[ ]'],
+    ['tab.bin\t', '/tab.bin[\t]'],
+    ['nel.bin\u0085', '/nel.bin[\u0085]'],
     ['a, .bin  ', '/a? .bin [ ]'],
   ])('anchors and escapes %j', (path, pattern) => {
     expect(lfsIncludePattern(path)).toBe(pattern);

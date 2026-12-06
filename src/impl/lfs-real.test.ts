@@ -339,13 +339,14 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
       'dup.bin',
       ...(process.platform === 'win32'
         ? []
-        : ['st*r.bin', 'q?.bin', 'back\\slash.bin', 'trail.bin ']),
+        : ['st*r.bin', 'q?.bin', 'back\\slash.bin', 'trail.bin ', 'tab.bin\t']),
     ];
     const work = asWorktree(await git.init(join(tempDir, 'special'), { initialBranch: 'main' }));
     await work.config.set('user.name', 'LFS test');
     await work.config.set('user.email', 'lfs@example.com');
     await work.lfs.track('*.bin');
     await work.lfs.track('*.bin ');
+    await work.lfs.track('*.bin\t');
     await writeFile(join(work.workdir, '.lfsconfig'), `[lfs]\n\turl = ${server.url}\n`);
     await mkdir(join(work.workdir, 'sub'));
     for (const [i, name] of names.entries()) {
@@ -363,6 +364,8 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     const clone = asWorktree(
       await skipSmudgeGit.clone(pathToFileURL(specialOrigin).href, join(tempDir, 'special-clone')),
     );
+    // Requested objects are fetched even where the fetch filters would leave them out.
+    await clone.config.set('lfs.fetchexclude', '*');
     const files = await clone.lfs.lsFiles();
     const oidOf = (name: string) => files.find((file) => file.path === name)?.oid ?? '';
     // `sub/dup.bin` holds a different object from `dup.bin`; requesting only `dup.bin` must not

@@ -199,6 +199,13 @@ const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
 const PRE_UPLOAD_DEFAULT_BATCH_SIZE = 200;
 
 /**
+ * Longest `--include` value of one `git lfs fetch` in `lfsExtra.preDownload()`, in characters.
+ * It leaves room for the rest of the command line under the Windows limit of 32,767 characters.
+ * A single path longer than this is still passed alone.
+ */
+const PRE_DOWNLOAD_MAX_INCLUDE_LENGTH = 24_000;
+
+/**
  * Default number of `git lfs push` batches run concurrently.
  *
  * Each batch pays its fixed cost before any bytes are transferred; running
@@ -1071,11 +1078,18 @@ export class WorktreeRepoImpl implements WorktreeRepo {
         'lfs.preDownload: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
       );
     }
-    const ref =
+    const refName =
       opts?.ref === undefined ? undefined : checkedRevision('lfs.preDownload', 'ref', opts.ref);
-    if (this._lfsMode === 'disabled' || ref === undefined || requested?.length === 0) {
+    if (this._lfsMode === 'disabled' || refName === undefined || requested?.length === 0) {
       return none;
     }
+    // Pin the ref to one commit, so that the listing before, the fetch and the listing after
+    // see the same tree even if the ref moves meanwhile.
+    const ref = (
+      await this.runner.runOrThrow(this.context, ['rev-parse', '--verify', `${refName}^{commit}`], {
+        signal: opts?.signal,
+      })
+    ).stdout.trim();
 
     const listObjects = async (): Promise<Map<string, LfsRefObject>> => {
       const result = await this.runner.runOrThrow(
@@ -1101,16 +1115,42 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       return { ...none, skippedCount: wanted.length };
     }
 
+    // An empty --include / --exclude clears lfs.fetchinclude / lfs.fetchexclude, which would
+    // otherwise leave requested objects out while git lfs fetch still succeeds.
     const fetchArgs: string[][] = [];
     if (requested === undefined) {
-      fetchArgs.push(['lfs', 'fetch', remote, ref]);
+      fetchArgs.push(['lfs', 'fetch', '--include=', '--exclude=', remote, ref]);
     } else {
-      for (let i = 0; i < missing.length; i += batchSize) {
-        const patterns = missing
-          .slice(i, i + batchSize)
-          .map((oid) => lfsIncludePattern(before.get(oid)?.path ?? ''));
-        fetchArgs.push(['lfs', 'fetch', `--include=${patterns.join(',')}`, remote, ref]);
+      // Batches are bounded by object count and by length: unlike object IDs, paths have no
+      // fixed size, and the Windows command line is limited to 32,767 characters.
+      let patterns: string[] = [];
+      let length = 0;
+      const flush = (): void => {
+        if (patterns.length > 0) {
+          fetchArgs.push([
+            'lfs',
+            'fetch',
+            `--include=${patterns.join(',')}`,
+            '--exclude=',
+            remote,
+            ref,
+          ]);
+          patterns = [];
+          length = 0;
+        }
+      };
+      for (const oid of missing) {
+        const pattern = lfsIncludePattern(before.get(oid)?.path ?? '');
+        if (
+          patterns.length >= batchSize ||
+          (patterns.length > 0 && length + pattern.length + 1 > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH)
+        ) {
+          flush();
+        }
+        patterns.push(pattern);
+        length += pattern.length + 1;
       }
+      flush();
     }
 
     for (const args of fetchArgs) {

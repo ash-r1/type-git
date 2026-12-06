@@ -462,6 +462,10 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     });
     const argvOf = (adapters: RuntimeAdapters) =>
       vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
+    // `git rev-parse --verify <ref>^{commit}` pins the ref before anything is listed.
+    const COMMIT = '1'.repeat(40);
+    const pinned = { stdout: `${COMMIT}\n` };
+    const pin = (ref: string) => ['rev-parse', '--verify', `${ref}^{commit}`];
 
     it('should return zero counts when LFS is disabled', async () => {
       const adapters = createMockAdapters();
@@ -476,6 +480,7 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
     it('fetches the whole ref by name, not object IDs, and counts from the listings', async () => {
       const adapters = createMockAdapters([
+        pinned,
         listing([
           { name: 'a.bin', oid: A, size: 10, downloaded: false },
           { name: 'b.bin', oid: B, size: 20, downloaded: true },
@@ -493,9 +498,11 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       const result = await repo.lfsExtra.preDownload({ ref: 'origin/feature' });
 
       expect(argvOf(adapters)).toEqual([
-        ['lfs', 'ls-files', '--json', 'origin/feature'],
-        ['lfs', 'fetch', 'origin', 'origin/feature'],
-        ['lfs', 'ls-files', '--json', 'origin/feature'],
+        pin('origin/feature'),
+        ['lfs', 'ls-files', '--json', COMMIT],
+        // Empty --include/--exclude clear lfs.fetchinclude/lfs.fetchexclude.
+        ['lfs', 'fetch', '--include=', '--exclude=', 'origin', COMMIT],
+        ['lfs', 'ls-files', '--json', COMMIT],
       ]);
       // A once (two paths, one object), B was already local.
       expect(result).toEqual({ downloadedCount: 1, downloadedBytes: 10, skippedCount: 1 });
@@ -503,18 +510,20 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
     it('does not run git lfs fetch when every object is already local', async () => {
       const adapters = createMockAdapters([
+        pinned,
         listing([{ name: 'a.bin', oid: A, size: 10, downloaded: true }]),
       ]);
       const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
 
       const result = await repo.lfsExtra.preDownload({ ref: 'main' });
 
-      expect(argvOf(adapters)).toEqual([['lfs', 'ls-files', '--json', 'main']]);
+      expect(argvOf(adapters)).toEqual([pin('main'), ['lfs', 'ls-files', '--json', COMMIT]]);
       expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 1 });
     });
 
     it('fetches requested object IDs through anchored --include paths in batches', async () => {
       const adapters = createMockAdapters([
+        pinned,
         listing([
           { name: 'dir/a*.bin', oid: A, size: 10, downloaded: false },
           { name: 'x,y.bin', oid: B, size: 20, downloaded: false },
@@ -540,11 +549,12 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       });
 
       expect(argvOf(adapters)).toEqual([
-        ['lfs', 'ls-files', '--json', 'origin/main'],
+        pin('origin/main'),
+        ['lfs', 'ls-files', '--json', COMMIT],
         // A path without a comma is preferred when the object has one.
-        ['lfs', 'fetch', '--include=/dir/a[*].bin', 'upstream', 'origin/main'],
-        ['lfs', 'fetch', '--include=/z.bin', 'upstream', 'origin/main'],
-        ['lfs', 'ls-files', '--json', 'origin/main'],
+        ['lfs', 'fetch', '--include=/dir/a[*].bin', '--exclude=', 'upstream', COMMIT],
+        ['lfs', 'fetch', '--include=/z.bin', '--exclude=', 'upstream', COMMIT],
+        ['lfs', 'ls-files', '--json', COMMIT],
       ]);
       // C was not requested; the unknown OID counts as skipped.
       expect(result).toEqual({ downloadedCount: 2, downloadedBytes: 30, skippedCount: 1 });
@@ -552,6 +562,7 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
     it('throws when git lfs fetch fails instead of reporting the objects as skipped', async () => {
       const adapters = createMockAdapters([
+        pinned,
         listing([{ name: 'a.bin', oid: A, size: 10, downloaded: false }]),
         { exitCode: 2, stderr: 'batch request failed' },
       ]);
@@ -612,8 +623,43 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
+    it('splits a batch whose --include value would grow too long', async () => {
+      const long = (c: string) => `${c.repeat(9_000)}.bin`;
+      const before = [A, B, C].map((oid, i) => ({
+        name: long('abc'[i] ?? ''),
+        oid,
+        size: 1,
+        downloaded: false,
+      }));
+      const adapters = createMockAdapters([
+        pinned,
+        listing(before),
+        { exitCode: 0 },
+        { exitCode: 0 },
+        listing(before.map((file) => ({ ...file, downloaded: true }))),
+      ]);
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      const result = await repo.lfsExtra.preDownload({ ref: 'main', oids: [A, B, C] });
+
+      const fetches = argvOf(adapters).filter((argv) => argv[1] === 'fetch');
+      // Two 9,005-character patterns fit in 24,000 characters; the third starts a new batch.
+      expect(fetches.map((argv) => argv[2]?.split(',').length)).toEqual([2, 1]);
+      expect(result.downloadedCount).toBe(3);
+    });
+
+    it('throws when the ref does not name a commit', async () => {
+      const adapters = createMockAdapters([
+        { exitCode: 128, stderr: 'fatal: Needed a single revision' },
+      ]);
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+
+      await expect(repo.lfsExtra.preDownload({ ref: 'nonexistent' })).rejects.toThrow(GitError);
+    });
+
     it('throws when the ref cannot be listed', async () => {
       const adapters = createMockAdapters([
+        pinned,
         { exitCode: 2, stderr: 'Could not scan for Git LFS tree' },
       ]);
       const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');

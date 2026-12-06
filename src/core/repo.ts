@@ -2330,8 +2330,9 @@ export type LfsPreUploadResult = {
  */
 type LfsPreDownloadCommonOpts = {
   /**
-   * Number of objects per `git lfs fetch --include` invocation when `oids` is given
-   * (default: 50). Each object adds one path pattern to the command line.
+   * Most objects per `git lfs fetch --include` invocation when `oids` is given (default: 50).
+   * Each object adds one path pattern to the command line; a batch is also split when its
+   * patterns would pass 24,000 characters.
    */
   batchSize?: number;
   /** Remote name (default: 'origin') */
@@ -2342,7 +2343,8 @@ type LfsPreDownloadCommonOpts = {
  * Options for `repo.lfsExtra.preDownload()`.
  *
  * `git lfs fetch` selects objects by ref and path, not by object ID, so `oids` needs the `ref`
- * whose tree holds them. Without a `ref` nothing is fetched.
+ * whose tree holds them. Without a `ref` nothing is fetched. `ref` is resolved to a commit once,
+ * and `lfs.fetchinclude` / `lfs.fetchexclude` are not applied to the requested objects.
  */
 export type LfsPreDownloadOpts = LfsPreDownloadCommonOpts &
   (
@@ -2368,9 +2370,10 @@ export type LfsPreDownloadResult = {
   /** Total size in bytes of the objects counted in `downloadedCount` */
   downloadedBytes: number;
   /**
-   * Number of requested objects not downloaded: already stored locally, or not held by `ref`.
-   * `downloadedCount + skippedCount` is the number of distinct requested objects. A failed
-   * `git lfs fetch` (unknown remote, unreachable LFS server) throws `GitError` instead.
+   * Number of requested objects not downloaded: already stored locally, not held by `ref`, or
+   * still not stored locally after `git lfs fetch` succeeded. `downloadedCount + skippedCount` is
+   * the number of distinct requested objects. A failed `git lfs fetch` (unknown remote,
+   * unreachable LFS server) throws `GitError` instead.
    */
   skippedCount: number;
 };
