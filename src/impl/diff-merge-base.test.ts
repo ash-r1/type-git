@@ -12,6 +12,9 @@ import type { DiffOpts, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { createGit } from './git-impl.js';
 
+// `--merge-base` was added in Git 2.30; the legacy Git job (2.25) only checks the refusals.
+const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+
 describe('diff mergeBase', () => {
   let root: string;
   let repo: WorktreeRepo;
@@ -20,7 +23,11 @@ describe('diff mergeBase', () => {
 
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-merge-base-'));
-    const git = await createGit({ adapters: createNodeAdapters(), home: root });
+    const git = await createGit({
+      adapters: createNodeAdapters(),
+      home: root,
+      useLegacyVersion: USE_LEGACY_VERSION,
+    });
     const opened = await git.init(join(root, 'work'), { initialBranch: 'main' });
     if (!('workdir' in opened)) {
       throw new Error('expected a worktree');
@@ -43,12 +50,15 @@ describe('diff mergeBase', () => {
     await rm(root, { recursive: true, force: true });
   });
 
-  it('Git itself rejects --merge-base without a revision or --cached', () => {
-    expect(run('diff', '--merge-base').status).toBe(129);
-    expect(run('diff', '--merge-base', '--', 'a.txt').status).toBe(129);
-    expect(run('diff', '--merge-base', '--cached').status).toBe(0);
-    expect(run('diff', '--merge-base', 'side').status).toBe(0);
-  });
+  it.skipIf(USE_LEGACY_VERSION)(
+    'Git itself rejects --merge-base without a revision or --cached',
+    () => {
+      expect(run('diff', '--merge-base').status).toBe(129);
+      expect(run('diff', '--merge-base', '--', 'a.txt').status).toBe(129);
+      expect(run('diff', '--merge-base', '--cached').status).toBe(0);
+      expect(run('diff', '--merge-base', 'side').status).toBe(0);
+    },
+  );
 
   it('refuses mergeBase alone before running Git', async () => {
     // @ts-expect-error Git rejects --merge-base without a revision or --cached.
@@ -68,14 +78,14 @@ describe('diff mergeBase', () => {
     );
   });
 
-  it('runs mergeBase with staged and no target', async () => {
+  it.skipIf(USE_LEGACY_VERSION)('runs mergeBase with staged and no target', async () => {
     // merge-base(HEAD, HEAD) is HEAD, so this is the staged diff.
     expect(await repo.diff(undefined, { mergeBase: true, staged: true, nameOnly: true })).toEqual([
       'b.txt',
     ]);
   });
 
-  it('runs mergeBase with a target revision', async () => {
+  it.skipIf(USE_LEGACY_VERSION)('runs mergeBase with a target revision', async () => {
     // The working tree against the merge base of side and HEAD (the base commit).
     expect(await repo.diff('side', { mergeBase: true, nameOnly: true })).toEqual([
       'a.txt',
