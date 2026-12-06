@@ -2,7 +2,8 @@
 // (docs/design/audit-completion.md). Each argv-decided refusal site of run_sequencer is exercised by every single word and every ordered
 // pair of distinct items of a fixed vocabulary (an item is never paired with itself), with each
 // operand shape; a further vocabulary (EXTRA) is paired with every word over the first two
-// operand shapes only. Outcomes that Git decides from repository state, object resolution or signing
+// operand shapes only, and a few explicit cases (SPECIFIC) cover revision options whose value
+// or operand interplay a pair cannot reach. Outcomes that Git decides from repository state, object resolution or signing
 // are recorded as delegated. The corpus witnesses the closure's mappings; it is not a
 // completeness argument.
 //
@@ -57,14 +58,18 @@ function git(args) {
   }
 }
 const operand = (value) => ({ operand: value });
-/** Spell tokens without importing production serialization: long values attach with '='. */
+/**
+ * Spell tokens without importing production serialization: long values attach with '=',
+ * except revision options that setup_revisions reads only as a separate word (--default).
+ */
+const SEPARATE = ['--default'];
 const serialize = (tokens) =>
   tokens.flatMap((token) =>
     !Array.isArray(token)
       ? [token.operand]
       : token.length === 1
         ? token
-        : token[0].startsWith('--')
+        : token[0].startsWith('--') && !SEPARATE.includes(token[0])
           ? [`${token[0]}=${token[1]}`]
           : token,
   );
@@ -78,6 +83,8 @@ const RULES = [
   [/^error: options '.*' and '.*' cannot be used together$/, 'cmdmode'],
   [/^fatal: bad revision ''$/, 'empty-revision'],
   [/^error: empty commit set passed$/, 'empty-set'],
+  // setup_revisions (revision.c) resolves an empty --default only when no revision was given.
+  [/^fatal: your current branch appears to be broken$/, 'empty-default'],
 ];
 /** Outcomes decided from repository state, object resolution or signing. */
 const DELEGATED = [
@@ -127,6 +134,27 @@ const EXTRA = [
   ['-m', '+1'],
   ['--no-ff'],
 ];
+/** Explicit cases: --default supplies a commit, --ignore-missing skips an empty revision. */
+const SPECIFIC = {
+  'cherry-pick': [
+    [['--default', 'side']],
+    [['--default', '']],
+    [['--default', ''], operand('side')],
+    [['--ignore-missing'], operand(''), operand('side')],
+    [['--ignore-missing'], operand('')],
+    [['--ignore-missing'], operand('nope'), operand('side')],
+    [['--empty', 'drop'], operand('side')],
+  ],
+  revert: [
+    [['--default', 'HEAD']],
+    [['--default', '']],
+    [['--default', ''], operand('HEAD')],
+    [['--ignore-missing'], operand(''), operand('HEAD')],
+    [['--ignore-missing'], operand('')],
+    [['--ignore-missing'], operand('nope'), operand('HEAD')],
+    [['--empty', 'drop'], operand('HEAD')],
+  ],
+};
 const WORDS = {
   'cherry-pick': [
     ...COMMON,
@@ -254,6 +282,9 @@ try {
       }
     }
   }
+  for (const command of ['cherry-pick', 'revert']) {
+    for (const tokens of SPECIFIC[command]) record(command, tokens);
+  }
   if (process.env.DUMP) {
     const counts = new Map();
     const examples = new Map();
@@ -275,7 +306,25 @@ try {
   // runtime test replays every case.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated)) {
+  // Every control option with every EXTRA word and every SPECIFIC case is kept first, so a
+  // rule that only those combinations reach keeps a literal check.
+  const controls = ['--quit', '--continue', '--abort', '--skip'];
+  // revert has no --no-ff or --empty, so those rows have no literal argument type.
+  const untyped = (row) =>
+    row.command === 'revert' &&
+    row.tokens.some((token) => Array.isArray(token) && ['--no-ff', '--empty'].includes(token[0]));
+  const pinned = (row) =>
+    !untyped(row) &&
+    (SPECIFIC[row.command].includes(row.tokens) ||
+    (row.tokens.length === 2 &&
+      controls.includes(row.tokens[0][0]) &&
+      EXTRA.includes(row.tokens[1])));
+  for (const row of cases.filter((candidate) => !candidate.delegated && pinned(candidate))) {
+    typeRows.push(row);
+  }
+  for (const row of cases.filter(
+    (candidate) => !candidate.delegated && !pinned(candidate) && !untyped(candidate),
+  )) {
     const family = `${row.command}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}`;
     if ((taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);

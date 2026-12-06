@@ -12275,6 +12275,10 @@
           "test": "nonempty"
         },
         {
+          "key": "default",
+          "test": "nonempty"
+        },
+        {
           "key": "all",
           "test": "active"
         },
@@ -12321,12 +12325,18 @@
       "kind": "forbid",
       "origin": "git",
       "source": "Git 2.55.0 builtin/revert.c:run_sequencer",
-      "reason": "Every remaining word is read as a revision (setup_revisions with assume_dashdash), and an empty word is a bad revision.",
+      "reason": "Every remaining word is read as a revision (setup_revisions with assume_dashdash), and an empty word is a bad revision unless --ignore-missing skips revisions that do not resolve.",
       "when": [
         {
           "key": "operands",
           "test": "includes",
           "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
         }
       ]
     },
@@ -12694,6 +12704,10 @@
           "test": "nonempty"
         },
         {
+          "key": "default",
+          "test": "nonempty"
+        },
+        {
           "key": "all",
           "test": "active"
         },
@@ -12740,12 +12754,18 @@
       "kind": "forbid",
       "origin": "git",
       "source": "Git 2.55.0 builtin/revert.c:run_sequencer",
-      "reason": "Every remaining word is read as a revision (setup_revisions with assume_dashdash), and an empty word is a bad revision.",
+      "reason": "Every remaining word is read as a revision (setup_revisions with assume_dashdash), and an empty word is a bad revision unless --ignore-missing skips revisions that do not resolve.",
       "when": [
         {
           "key": "operands",
           "test": "includes",
           "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
         }
       ]
     },

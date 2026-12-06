@@ -646314,6 +646314,303 @@
       "status": 129,
       "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>...",
       "site": "usage"
+    },
+    {
+      "command": "cherry-pick",
+      "tokens": [
+        [
+          "--default",
+          "side"
+        ]
+      ],
+      "argv": [
+        "cherry-pick",
+        "--default",
+        "side"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "cherry-pick",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ]
+      ],
+      "argv": [
+        "cherry-pick",
+        "--default",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "site": "empty-default"
+    },
+    {
+      "command": "cherry-pick",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "cherry-pick",
+        "--default",
+        "",
+        "side"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "cherry-pick",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "cherry-pick",
+        "--ignore-missing",
+        "",
+        "side"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "cherry-pick",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "cherry-pick",
+        "--ignore-missing",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: empty commit set passed"
+    },
+    {
+      "command": "cherry-pick",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "cherry-pick",
+        "--ignore-missing",
+        "nope",
+        "side"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "cherry-pick",
+      "tokens": [
+        [
+          "--empty",
+          "drop"
+        ],
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "cherry-pick",
+        "--empty=drop",
+        "side"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "revert",
+      "tokens": [
+        [
+          "--default",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "revert",
+        "--default",
+        "HEAD"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "revert",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ]
+      ],
+      "argv": [
+        "revert",
+        "--default",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "site": "empty-default"
+    },
+    {
+      "command": "revert",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "revert",
+        "--default",
+        "",
+        "HEAD"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "revert",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "revert",
+        "--ignore-missing",
+        "",
+        "HEAD"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "revert",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "revert",
+        "--ignore-missing",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: empty commit set passed"
+    },
+    {
+      "command": "revert",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "revert",
+        "--ignore-missing",
+        "nope",
+        "HEAD"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "revert",
+      "tokens": [
+        [
+          "--empty",
+          "drop"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "revert",
+        "--empty=drop",
+        "HEAD"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "usage: git revert [--[no-]edit] [-n] [-m <parent-number>] [-s] [-S[<keyid>]] <commit>...",
+      "site": "usage"
     }
   ]
 }

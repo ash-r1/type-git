@@ -3697,8 +3697,9 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       'cherryPick',
     );
     // Refused before validateMainlineOptions, which may run Git to probe integer widths.
-    // Git ignores --strategy under --abort/--continue/--skip, so only a replay checks its value.
-    if (opts?.strategy !== undefined && !control) {
+    // Git accepts --strategy with every control option; --continue and --skip resume the
+    // sequencer with it, so only --abort leaves the value unused.
+    if (opts?.strategy !== undefined && !opts.abort) {
       checkedOptionValue('cherryPick', 'strategy', opts.strategy);
     }
     await this.runner.validateMainlineOptions(this.context, 'cherryPick', opts, {
@@ -4168,8 +4169,9 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       'revert',
     );
     // Refused before validateMainlineOptions, which may run Git to probe integer widths.
-    // Git ignores --strategy under --abort/--continue/--skip, so only a replay checks its value.
-    if (opts?.strategy !== undefined && !control) {
+    // Git accepts --strategy with every control option; --continue and --skip resume the
+    // sequencer with it, so only --abort leaves the value unused.
+    if (opts?.strategy !== undefined && !opts.abort) {
       checkedOptionValue('revert', 'strategy', opts.strategy);
     }
     await this.runner.validateMainlineOptions(this.context, 'revert', opts, {

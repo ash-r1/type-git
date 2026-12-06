@@ -973,10 +973,6 @@ describe('option constraints against independent Git executions', () => {
   it('checks cherry-pick and revert commits and control options against Git', async () => {
     const head = () => raw(['-C', repo.workdir, 'rev-parse', 'HEAD']).stdout.trim();
     const before = head();
-    const [major = 0, minor = 0] = (/(\d+)\.(\d+)/.exec(raw(['--version']).stdout) ?? [])
-      .slice(1)
-      .map(Number);
-    const legacy = major < 2 || (major === 2 && minor < 55);
     for (const command of ['cherry-pick', 'revert'] as const) {
       const call =
         command === 'cherry-pick'
@@ -990,11 +986,13 @@ describe('option constraints against independent Git executions', () => {
       await expect(call([]), command).rejects.toBeInstanceOf(GitArgumentError);
       await expect(call(''), command).rejects.toBeInstanceOf(GitArgumentError);
       await expect(call(['HEAD', '']), command).rejects.toBeInstanceOf(GitArgumentError);
-      // Git 2.55.0 applies --strategy after the control-option check, so it accepts it with
-      // --quit, and --abort fails only because nothing is in progress. Older Git (the legacy
-      // 2.25 job) still lists --strategy among the control-option conflicts.
+      // Git 2.55.0 (and 2.48) applies --strategy after the control-option check, so it accepts
+      // it with --quit, and --abort fails only because nothing is in progress. Older Git (such
+      // as the legacy 2.25 job) still lists --strategy among the control-option conflicts, so
+      // the installed Git is probed rather than its version compared.
       const quit = raw(['-C', repo.workdir, command, '--quit', '--strategy=ort']);
       const abort = raw(['-C', repo.workdir, command, '--abort', '--strategy=ort']);
+      const legacy = quit.status !== 0;
       if (legacy) {
         expect(quit.stderr).toMatch(/cannot be used with/);
       } else {
@@ -1005,12 +1003,19 @@ describe('option constraints against independent Git executions', () => {
       // Git, not the argument checks, refuses it.
       expect(refused, command).toBeInstanceOf(Error);
       expect(refused, command).not.toBeInstanceOf(GitArgumentError);
-      // Git 2.55.0 also ignores an empty --strategy under a control option.
+      // --quit and --abort leave an empty --strategy unused.
       if (!legacy) {
         expect(raw(['-C', repo.workdir, command, '--quit', '--strategy', '']).status).toBe(0);
       }
       const emptyStrategy = await call([], { abort: true, strategy: '' }).catch((error) => error);
       expect(emptyStrategy, command).not.toBeInstanceOf(GitArgumentError);
+      // --continue and --skip resume the remaining commits with the strategy, so an empty one
+      // is refused before Git runs.
+      for (const control of ['continue', 'skip']) {
+        await expect(call([], { [control]: true, strategy: '' }), command).rejects.toThrow(
+          GitArgumentError,
+        );
+      }
     }
     // A replay without a control option passes the checks and runs.
     await repo.revert('HEAD', { noCommit: true });
