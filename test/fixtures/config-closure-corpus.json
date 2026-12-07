@@ -99289,9 +99289,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -100608,9 +100609,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -101927,9 +101929,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -103246,9 +103249,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -104646,9 +104650,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -106013,9 +106018,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -107392,9 +107398,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -108774,9 +108781,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -123618,9 +123626,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -124932,9 +124941,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -128926,9 +128936,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -130240,9 +130251,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -131554,9 +131566,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -132868,9 +132881,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -134182,9 +134196,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -152882,9 +152897,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -152910,9 +152926,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -152938,9 +152955,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -152966,9 +152984,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -152994,9 +153013,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153024,9 +153044,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153053,9 +153074,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153082,9 +153104,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153111,9 +153134,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153434,9 +153458,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153462,9 +153487,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153548,9 +153574,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153576,9 +153603,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153604,9 +153632,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153632,9 +153661,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -153660,9 +153690,10 @@
         "v"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'v' for 'command line'",
+      "site": "value-type"
     },
     {
       "command": "config",
@@ -628215,6 +628246,69 @@
         ],
         [
           "--default",
+          "red"
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=red",
+        "--regexp",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "red"
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=red",
+        "--value=x",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
           ""
         ],
         {
@@ -628301,6 +628395,69 @@
         ],
         [
           "--default",
+          ""
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=",
+        "--regexp",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=",
+        "--value=x",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
           "nope"
         ],
         {
@@ -628315,9 +628472,10 @@
         ""
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 255,
-      "diagnostic": "error: invalid color value: nope"
+      "diagnostic": "error: invalid color value: nope",
+      "site": "value-color"
     },
     {
       "command": "config get",
@@ -628377,6 +628535,71 @@
       "status": 1,
       "diagnostic": "error: key does not contain a section: ",
       "site": "key"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "nope"
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=nope",
+        "--regexp",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 255,
+      "diagnostic": "error: invalid color value: nope",
+      "site": "value-color"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "nope"
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=nope",
+        "--value=x",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 255,
+      "diagnostic": "error: invalid color value: nope",
+      "site": "value-color"
     },
     {
       "command": "config get",
@@ -628465,6 +628688,132 @@
       "tokens": [
         [
           "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "red"
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": "n.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=red",
+        "--regexp",
+        "n.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "red"
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": "n.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=red",
+        "--value=x",
+        "n.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": "n.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=",
+        "--regexp",
+        "n.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": "n.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=",
+        "--value=x",
+        "n.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
           "int"
         ],
         [
@@ -628486,6 +628835,69 @@
       "delegated": true,
       "status": 128,
       "diagnostic": "fatal: bad numeric config value 'nope' for 'n.k': invalid unit"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "nope"
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": "n.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=nope",
+        "--regexp",
+        "n.k"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: invalid color value: nope"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "nope"
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": "n.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=nope",
+        "--value=x",
+        "n.k"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: invalid color value: nope"
     },
     {
       "command": "config get",
@@ -628636,6 +629048,70 @@
         ],
         [
           "--default",
+          "red"
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=red",
+        "--regexp",
+        "a"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: invalid color value: s"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "red"
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=red",
+        "--value=x",
+        "a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: key does not contain a section: a",
+      "site": "key"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
           ""
         ],
         {
@@ -628723,6 +629199,70 @@
         ],
         [
           "--default",
+          ""
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=",
+        "--regexp",
+        "a"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: invalid color value: s"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=",
+        "--value=x",
+        "a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: key does not contain a section: a",
+      "site": "key"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
           "nope"
         ],
         {
@@ -628793,6 +629333,70 @@
         "--type=color",
         "--default=nope",
         "--get",
+        "a"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: key does not contain a section: a",
+      "site": "key"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "nope"
+        ],
+        [
+          "--regexp"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=nope",
+        "--regexp",
+        "a"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: invalid color value: s"
+    },
+    {
+      "command": "config get",
+      "tokens": [
+        [
+          "--type",
+          "color"
+        ],
+        [
+          "--default",
+          "nope"
+        ],
+        [
+          "--value",
+          "x"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "config",
+        "get",
+        "--type=color",
+        "--default=nope",
+        "--value=x",
         "a"
       ],
       "valid": false,
@@ -630029,6 +630633,30 @@
           "--get-colorbool"
         ],
         {
+          "operand": ""
+        },
+        {
+          "operand": "true"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "true"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
           "operand": "color.ui"
         },
         {
@@ -630039,6 +630667,30 @@
         "config",
         "--get-colorbool",
         "color.ui",
+        "false"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "false"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
         "false"
       ],
       "valid": true,
@@ -630066,9 +630718,1421 @@
         "x"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: bad boolean config value 'x' for 'command line'"
+      "diagnostic": "fatal: bad boolean config value 'x' for 'command line'",
+      "site": "value-type"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value 'x' for 'command line'",
+      "site": "value-type"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": "yes"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        "yes"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "yes"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "yes"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": "1"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        "1"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "1"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "1"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": "-1"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        "-1"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "-1"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "-1"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": "2"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        "2"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "2"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "2"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": "auto"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        "auto"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value 'auto' for 'command line'",
+      "site": "value-type"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "auto"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "auto"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value 'auto' for 'command line'",
+      "site": "value-type"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": "0b1"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        "0b1"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "0b1"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "0b1"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": "2147483648"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        "2147483648"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value '2147483648' for 'command line'",
+      "site": "value-type"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "2147483648"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "2147483648"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value '2147483648' for 'command line'",
+      "site": "value-type"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": "color.ui"
+        },
+        {
+          "operand": "99999999999999"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "color.ui",
+        "99999999999999"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value '99999999999999' for 'command line'",
+      "site": "value-type"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-colorbool"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "99999999999999"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-colorbool",
+        "",
+        "99999999999999"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value '99999999999999' for 'command line'",
+      "site": "value-type"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-color"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "red"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-color",
+        "",
+        "red"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-color"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "nope"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-color",
+        "",
+        "nope"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 255,
+      "diagnostic": "error: invalid color value: nope",
+      "site": "value-color"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-color"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-color",
+        "",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get-color"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "red blue green"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get-color",
+        "",
+        "red blue green"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 255,
+      "diagnostic": "error: invalid color value: red blue green",
+      "site": "value-color"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-l"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-l"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-l"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-l",
+        "a.k"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: wrong number of arguments, should be 0",
+      "site": "argc"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-l"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-l",
+        "a.k",
+        "v"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: wrong number of arguments, should be 0",
+      "site": "argc"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--list"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--list"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--list"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--list",
+        "a.k"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: wrong number of arguments, should be 0",
+      "site": "argc"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--list"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--list",
+        "a.k",
+        "v"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: wrong number of arguments, should be 0",
+      "site": "argc"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "parse-options"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-x",
+        "a.k"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "parse-options"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-x",
+        "a.k",
+        "v"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "parse-options"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--bogus"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--bogus"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--bogus",
+        "a.k"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--bogus"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--bogus",
+        "a.k",
+        "v"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-h"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-h",
+        "a.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-h"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-h",
+        "a.k",
+        "v"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--get"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--get"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: wrong number of arguments, should be from 1 to 2",
+      "site": "argc"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--get"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--get",
+        "a.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--get"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--get",
+        "a.k",
+        "v"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: no action specified",
+      "site": "no-action"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--",
+        "a.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "--",
+        "a.k",
+        "v"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-e"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-e"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-e"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-e",
+        "a.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-e"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-e",
+        "a.k",
+        "v"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: key does not contain a section: -",
+      "site": "key"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-",
+        "a.k"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 2,
+      "diagnostic": "error: key does not contain a section: -",
+      "site": "key"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "-",
+        "a.k",
+        "v"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 2,
+      "diagnostic": "error: key does not contain a section: -",
+      "site": "key"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "a.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "a.k"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "a.k",
+        "a.k"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "v"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "a.k",
+        "a.k",
+        "v"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "a.k"
+        },
+        {
+          "operand": "-l"
+        }
+      ],
+      "argv": [
+        "config",
+        "--",
+        "a.k",
+        "-l"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get",
+        "--",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: key does not contain a section: -x",
+      "site": "key"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--global"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-l"
+        }
+      ],
+      "argv": [
+        "config",
+        "--global",
+        "--",
+        "-l"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: key does not contain a section: -l",
+      "site": "key"
+    },
+    {
+      "command": "config",
+      "tokens": [
+        [
+          "--get"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "config",
+        "--get",
+        "--",
+        "--",
+        "-x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 1,
+      "diagnostic": "error: key does not contain a section: --",
+      "site": "key"
     },
     {
       "command": "config",

@@ -1216,6 +1216,7 @@ describe('option constraints against independent Git executions', () => {
         await repo.config.setRaw(key, 'v');
         expect(await repo.config.getRaw(key)).toBe('v');
         await repo.config.unsetRaw(key);
+        expect(await repo.config.getRaw(key)).toBeUndefined();
       } else {
         // Git exits 1 for an invalid key, the status of a missing key, so getRaw used to return
         // undefined; the key is now refused before Git runs.
@@ -1239,7 +1240,10 @@ describe('option constraints against independent Git executions', () => {
       if (valid) {
         raw(['-C', repo.workdir, 'config', '--rename-section', name, 's']);
         await repo.config.renameSection('s', name);
+        expect(await repo.config.getRaw(`${name}.k`)).toBe('x');
+        expect(await repo.config.getRaw('s.k')).toBeUndefined();
         await repo.config.renameSection(name, 's');
+        expect(await repo.config.getRaw('s.k')).toBe('x');
       } else {
         await expect(repo.config.renameSection('s', name)).rejects.toBeInstanceOf(GitArgumentError);
       }

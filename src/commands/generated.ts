@@ -35395,7 +35395,7 @@ const commandSpec49 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'cmd_config_list parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+      'cmd_config_list parses with flags 0, so options after an operand are still parsed (git config list x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
     source: 'Git 2.55.0 builtin/config.c:cmd_config_list; parse-options.c:parse_options_step',
   },
 } as const satisfies CommandSpec;
@@ -35658,6 +35658,32 @@ const commandSpec50 = {
         {
           key: 'default',
           test: 'inactive',
+        },
+      ],
+    },
+    {
+      id: 'cli.config get.empty-color-default',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'With --type=color and an empty name, cmd_config_get prints the --default value through get_color without reading the configuration (only --url is checked first, so --regexp and --value take the same path), so color.c:color_parse refuses a value that is not a color ("invalid color value", exit 255) whatever the configuration holds.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'default',
+      parser: 'config-value-color',
+      guard: [
+        {
+          key: 'url',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'color',
         },
       ],
     },
@@ -36387,7 +36413,7 @@ const commandSpec55 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'cmd_config_edit parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+      'cmd_config_edit parses with flags 0, so options after an operand are still parsed (git config edit x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
     source: 'Git 2.55.0 builtin/config.c:cmd_config_edit; parse-options.c:parse_options_step',
   },
 } as const satisfies CommandSpec;
@@ -81967,6 +81993,39 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
+      id: 'cli.config.get-color-empty-default',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        '--get-color with an empty name finds no value in any configuration, so get_color always parses the default operand with color.c:color_parse and refuses one that is not a color ("invalid color value", exit 255).',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-color',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'get-color',
+        },
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.get-colorbool-stdout-is-tty',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        "get_colorbool reads the optional second operand with git_config_bool before any configuration is consulted, so text that is neither a boolean nor a 32-bit integer dies (\"bad boolean config value '<value>' for 'command line'\", exit 128).",
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: sharedPredicates160 as typeof sharedPredicates160,
+    },
+    {
       id: 'cli.config.get-colorbool-name-only',
       kind: 'forbid',
       guard: sharedPredicates160 as typeof sharedPredicates160,
@@ -82552,6 +82611,13 @@ const commandSpec308 = {
       'cmd_config parses an optional subcommand first; without one, cmd_config_actions parses the legacy action options. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. A first-word --help is dispatched to git help by git.c.',
     source:
       'Git 2.55.0 builtin/config.c:cmd_config; parse-options.c:parse_options_step; git.c:handle_builtin',
+  },
+  leadingSeparatorOperand: {
+    origin: 'type-git',
+    reason:
+      "cmd_config's optional-subcommand pass drops a leading -- before cmd_config_actions parses the legacy action options, so a dash-prefixed first operand after a leading -- is read as an option (git config -- -l lists the configuration) until the first operand that is not one. type-git keeps -- as the end of options, so such an operand, other than a lone -, is refused; after an option or a non-dash operand, -- ends the options as usual.",
+    source:
+      'Git 2.55.0 builtin/config.c:cmd_config/cmd_config_actions; parse-options.c:parse_subcommand',
   },
 } as const satisfies CommandSpec;
 const commandSpec309 = {

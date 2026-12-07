@@ -123,9 +123,21 @@ const writes = (command, tokens) => {
   const operands = tokens.filter((token) => !Array.isArray(token)).length;
   return action === '--add' || action === '--replace-all' || (action === undefined && (operands === 2 || operands === 3));
 };
+/**
+ * Value failures that no configuration can change: --get-colorbool parses its second operand as
+ * 'command line', and an empty name is never found, so its color default is always parsed.
+ */
+const argvValue = (tokens, diagnostic) =>
+  / for 'command line'$/.test(diagnostic) ||
+  (tokens.find((token) => !Array.isArray(token))?.operand === '' && /^error: invalid color value: /.test(diagnostic));
 /** Root cases with a typed option after --: Git's root parser drops the --, type-git refuses. */
 const restricted = (row) =>
-  row.command === 'config' && row.tokens.some((token, index) => Array.isArray(token) && token[0] === '--' && row.tokens.slice(index + 1).some(Array.isArray));
+  row.command === 'config' &&
+  (row.tokens.some((token, index) => Array.isArray(token) && token[0] === '--' && row.tokens.slice(index + 1).some(Array.isArray)) ||
+    leadingDash(row.tokens));
+/** Git also reads a dash-prefixed first operand after a leading -- as an option; type-git refuses it. */
+const leadingDash = (tokens) =>
+  Array.isArray(tokens[0]) && tokens[0].length === 1 && tokens[0][0] === '--' && !Array.isArray(tokens[1]) && tokens[1] !== undefined && tokens[1].operand.startsWith('-') && tokens[1].operand !== '-';
 const LOCATIONS = [['--global'], ['--system'], ['--local'], ['--worktree'], ['-f', 'f.cfg'], ['--file', 'f.cfg'], ['--file', '-'], ['--blob', 'HEAD:b.cfg']];
 const TYPES = [['--type', 'bool'], ['--type', 'color'], ['--type', 'bogus'], ['-t', 'int'], ['--bool'], ['--int'], ['--bool-or-int'], ['--bool-or-str'], ['--path'], ['--expiry-date'], ['--no-type']];
 const DISPLAY = [['-z'], ['--name-only'], ['--show-origin'], ['--show-scope'], ['--show-names'], ['--no-show-names'], ['--includes'], ['--no-includes']];
@@ -340,6 +352,23 @@ try {
   await mkdir(area);
   await writeFile(join(base, 'oracle-stdin'), '');
   if (git(['--version'], area).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  // The value grammars restate the recorded libc: strtoimax reads the C23 0b prefix, and bool,
+  // bool-or-int and int use 32-bit and 64-bit bounds. Stop when this Git build parses otherwise.
+  for (const [type, value, valid] of [
+    ['bool', '0b1', true],
+    ['bool', '2147483647', true],
+    ['bool', '2147483648', false],
+    ['bool', '-2147483648', true],
+    ['int', '0b1', true],
+    ['int', '9223372036854775807', true],
+    ['int', '9223372036854775808', false],
+    ['int', '-9223372036854775808', true],
+  ]) {
+    const result = git(['-c', `probe.value=${value}`, 'config', 'get', `--type=${type}`, 'probe.value'], area);
+    if ((result.status === 0) !== valid || (!valid && result.status !== 128)) {
+      throw new Error(`Native integer profile differs from the recorded corpus: --type=${type} ${value}: ${result.status}`);
+    }
+  }
   await mkdir(directory);
   await writeFile(join(area, 'global.cfg'), '[a]\n\tk = g\n');
   await writeFile(join(area, 'system.cfg'), '[a]\n\tk = s\n');
@@ -394,7 +423,7 @@ try {
     // outcome decided by the configuration.
     if (result.status !== 0 && diagnostic === '') {
       delegated = true;
-    } else if (result.status !== 0 && !writes(command, tokens) && VALUE_TYPE.test(diagnostic)) {
+    } else if (result.status !== 0 && !writes(command, tokens) && VALUE_TYPE.test(diagnostic) && !argvValue(tokens, diagnostic)) {
       // Reads convert stored values, and a --default or --get-color default only when the key is
       // missing, so these failures depend on the configuration.
       delegated = true;
@@ -405,7 +434,11 @@ try {
         unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
       }
     }
-    cases.push({ command, tokens, argv, valid: result.status === 0, delegated, status: result.status, diagnostic, ...(site ? { site } : {}) });
+    // A help word reached by the parser prints usage on stdout and exits 129.
+    const help = result.status === 129 && result.stdout.startsWith('usage:') && !result.stderr;
+    const row = { command, tokens, argv, valid: result.status === 0 || help, delegated: delegated && !help, status: result.status, diagnostic, ...(site ? { site } : {}) };
+    if (row.valid && leadingDash(tokens)) row.restricted = true;
+    cases.push(row);
   };
   for (const [sub, words] of Object.entries(WORDS)) {
     const command = sub ? `config ${sub}` : 'config';
@@ -476,6 +509,9 @@ try {
       record('config get', [['--type', 'color'], ['--default', def], operand(key)]);
       record('config get', [['--type', 'int'], ['--default', def], operand(key)]);
       record('config', [['--type', 'color'], ['--default', def], ['--get'], operand(key)]);
+      // Only --url is checked before the get_color branch; --regexp and --value take it too.
+      record('config get', [['--type', 'color'], ['--default', def], ['--regexp'], operand(key)]);
+      record('config get', [['--type', 'color'], ['--default', def], ['--value', 'x'], operand(key)]);
     }
     record('config get', [['--type', 'color'], operand(key)]);
     record('config get', [['--type', 'color'], ['--default', 'red'], ['--no-default'], operand(key)]);
@@ -494,7 +530,22 @@ try {
     record('config', [['--get-color'], operand('color.c'), operand(value)]);
     record('config', [['--get-color'], operand('n.k'), operand(value)]);
   }
-  for (const value of ['true', 'false', 'x']) record('config', [['--get-colorbool'], operand('color.ui'), operand(value)]);
+  // get_colorbool parses its second operand with git_config_bool before reading any configuration.
+  for (const value of ['true', 'false', 'x', 'yes', '', '1', '-1', '2', 'auto', '0b1', '2147483648', '99999999999999']) {
+    record('config', [['--get-colorbool'], operand('color.ui'), operand(value)]);
+    record('config', [['--get-colorbool'], operand(''), operand(value)]);
+  }
+  // An empty name is never found, so --get-color always parses its default.
+  for (const value of ['red', 'nope', '', 'red blue green']) record('config', [['--get-color'], operand(''), operand(value)]);
+  // cmd_config's subcommand pass drops a leading --, so cmd_config_actions reads the next words as
+  // options up to the first operand that is not one.
+  for (const word of ['-l', '--list', '-x', '--bogus', '-h', '--get', '--', '-e', '-', 'a.k']) {
+    for (const tail of [[], [operand('a.k')], [operand('a.k'), operand('v')]]) record('config', [['--'], operand(word), ...tail]);
+  }
+  record('config', [['--'], operand('a.k'), operand('-l')]);
+  record('config', [['--get'], ['--'], operand('-x')]);
+  record('config', [['--global'], ['--'], operand('-l')]);
+  record('config', [['--get'], ['--'], operand('--'), operand('-x')]);
   for (const url of ['https://h/x', 'x', '', 'https://']) {
     record('config get', [['--url', url], operand('http.k')]);
     record('config', [['--get-urlmatch'], operand('http.k'), operand(url)]);

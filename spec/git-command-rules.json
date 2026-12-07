@@ -9826,6 +9826,31 @@
       ]
     },
     {
+      "id": "cli.config get.empty-color-default",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "With --type=color and an empty name, cmd_config_get prints the --default value through get_color without reading the configuration (only --url is checked first, so --regexp and --value take the same path), so color.c:color_parse refuses a value that is not a color (\"invalid color value\", exit 255) whatever the configuration holds.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/config.c",
+      "key": "default",
+      "parser": "config-value-color",
+      "guard": [
+        {
+          "key": "url",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": ""
+        },
+        {
+          "key": "type",
+          "test": "equals",
+          "value": "color"
+        }
+      ]
+    },
+    {
       "id": "cli.config get.url",
       "kind": "scalar",
       "origin": "git",
@@ -24756,6 +24781,43 @@
       "origin": "git",
       "reason": "The selected legacy action restricts positional argument count.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/config.c"
+    },
+    {
+      "id": "cli.config.get-color-empty-default",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "--get-color with an empty name finds no value in any configuration, so get_color always parses the default operand with color.c:color_parse and refuses one that is not a color (\"invalid color value\", exit 255).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/config.c",
+      "key": "operand1",
+      "parser": "config-value-color",
+      "guard": [
+        {
+          "key": "action",
+          "test": "equals",
+          "value": "get-color"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "cli.config.get-colorbool-stdout-is-tty",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "get_colorbool reads the optional second operand with git_config_bool before any configuration is consulted, so text that is neither a boolean nor a 32-bit integer dies (\"bad boolean config value '<value>' for 'command line'\", exit 128).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/config.c",
+      "key": "operand1",
+      "parser": "config-value-bool",
+      "guard": [
+        {
+          "key": "action",
+          "test": "equals",
+          "value": "get-colorbool"
+        }
+      ]
     },
     {
       "id": "cli.config.get-colorbool-name-only",

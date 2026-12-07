@@ -21010,7 +21010,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "cmd_config_list parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "reason": "cmd_config_list parses with flags 0, so options after an operand are still parsed (git config list x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
         "source": "Git 2.55.0 builtin/config.c:cmd_config_list; parse-options.c:parse_options_step"
       },
       "transitions": [
@@ -21223,7 +21223,7 @@
           }
         }
       ],
-      "rules": 9,
+      "rules": 10,
       "domains": {
         "global": [
           "undefined",
@@ -21340,7 +21340,14 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"1\"",
+          "\"1k\"",
+          "\"0x10\"",
+          "\"true\"",
+          "\"x\"",
+          "\"red\"",
+          "\"9223372036854775808\""
         ],
         "help": [
           "undefined",
@@ -21380,9 +21387,9 @@
           "true"
         ]
       },
-      "total": "126270381600000",
-      "accepted": "77105571840",
-      "nodes": 1083,
+      "total": "303048915840000",
+      "accepted": "167981755392",
+      "nodes": 1299,
       "isolatedRuleWitnesses": {
         "config-get-arity0": "{\"operand0\":\"\",\"operands\":[],\"url\":\"https://h/x\"}",
         "config-get-location": "{\"operand0\":\"\",\"operands\":[\"value\"],\"system\":true,\"url\":\"https://h/x\",\"worktree\":true}",
@@ -21392,6 +21399,7 @@
         "cli.config get.key": "{\"operand0\":\"value\",\"operands\":[\"value\"]}",
         "cli.config get.empty-key": "{\"operand0\":\"\",\"operands\":[\"value\"]}",
         "cli.config get.empty-color-key": "{\"operand0\":\"\",\"operands\":[\"value\"],\"type\":\"color\"}",
+        "cli.config get.empty-color-default": "{\"default\":\"value\",\"operand0\":\"\",\"operands\":[\"value\"],\"type\":\"color\"}",
         "cli.config get.url": "{\"operand0\":\"\",\"operands\":[\"value\"],\"url\":\"\"}"
       }
     },
@@ -22051,7 +22059,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "cmd_config_edit parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "reason": "cmd_config_edit parses with flags 0, so options after an operand are still parsed (git config edit x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
         "source": "Git 2.55.0 builtin/config.c:cmd_config_edit; parse-options.c:parse_options_step"
       },
       "transitions": [
@@ -119288,7 +119296,7 @@
           }
         }
       ],
-      "rules": 129,
+      "rules": 131,
       "domains": {
         "global": [
           "undefined",
@@ -119466,8 +119474,8 @@
         ]
       },
       "total": "707114136960000",
-      "accepted": "159058391040",
-      "nodes": 5415,
+      "accepted": "157971492864",
+      "nodes": 5782,
       "isolatedRuleWitnesses": {
         "cli.config.implicit-arity": "{\"operand1\":\"\",\"operands\":[]}",
         "cli.config.location": "{\"operand1\":\"\",\"operands\":[\"value\"],\"system\":true,\"worktree\":true}",
@@ -119555,6 +119563,8 @@
         "cli.config.get-color-fixed": "{\"action\":\"get-color\",\"fixed-value\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
         "cli.config.get-color-type": "{\"action\":\"get-color\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"type\":\"bool\"}",
         "cli.config.get-colorbool-arity": "{\"action\":\"get-colorbool\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.get-color-empty-default": "{\"action\":\"get-color\",\"operand0\":\"\",\"operand1\":\"value\",\"operands\":[\"value\"]}",
+        "cli.config.get-colorbool-stdout-is-tty": "{\"action\":\"get-colorbool\",\"operand0\":\"\",\"operand1\":\"value\",\"operands\":[\"value\"]}",
         "cli.config.get-colorbool-name-only": "{\"action\":\"get-colorbool\",\"name-only\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
         "cli.config.get-colorbool-show-origin": "{\"action\":\"get-colorbool\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"show-origin\":true}",
         "cli.config.get-colorbool-default": "{\"action\":\"get-colorbool\",\"default\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",

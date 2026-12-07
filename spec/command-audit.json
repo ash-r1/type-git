@@ -9736,7 +9736,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Option combinations, arity, keys and URLs are modeled; lookups, defaults, stored values and patterns depend on the configuration or the platform. The closure is checked against 31,444 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Option combinations, arity, keys and URLs are modeled; lookups, defaults, stored values and patterns depend on the configuration or the platform. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_config_get",
@@ -9914,7 +9914,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "A --default value (and the default of --get-color) is formatted with the type only when the key is missing, so its failure depends on the configuration.",
+            "summary": "A --default value (and the default of --get-color) is formatted with the type only when the key is missing, so its failure depends on the configuration. An empty name is never found: with --type=color, config get checks its --default as a color (cli.config get.empty-color-default) and --get-color checks its default operand (cli.config.get-color-empty-default).",
             "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
           },
           {
@@ -9933,7 +9933,7 @@
             "id": "keys",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Key operands pass config.c git_config_parse_key: a section and a variable name, ASCII alphanumerics and '-' only, a variable name starting with a letter, and any subsection without a newline (config-key parser; repo.config checkedConfigKey). Without --regexp or --url (cli.config get.key, get.empty-key); with --type=color and a --default, an empty name is printed through get_color without parsing (cli.config get.empty-color-key).",
+            "summary": "Key operands pass config.c git_config_parse_key: a section and a variable name, ASCII alphanumerics and '-' only, a variable name starting with a letter, and any subsection without a newline (config-key parser; repo.config checkedConfigKey). Without --regexp or --url (cli.config get.key, get.empty-key); with --type=color and a --default, an empty name is printed through get_color without parsing (cli.config get.empty-color-key), and the --default must then be a color, also with --regexp or --value (cli.config get.empty-color-default).",
             "evidence": [
               "test/fixtures/config-closure-corpus.json",
               "src/commands/config-closure-corpus.test.ts",
@@ -9980,7 +9980,7 @@
             "id": "option-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Location options take a file or blob name, --type takes a type name, --default, --comment, --value and --url take strings; the other options take no value.",
+            "summary": "Location options take a file or blob name, --type takes a type name, --default, --value and --url take strings; the other options take no value.",
             "evidence": [
               "test/fixtures/config-closure-corpus.json",
               "src/commands/config-closure-corpus.test.ts",
@@ -10032,7 +10032,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Options and arity are modeled; the listing and stored values are configuration. The closure is checked against 31,444 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Options and arity are modeled; the listing and stored values are configuration. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_config_list",
@@ -10063,7 +10063,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior with PARSE_OPT_STOP_AT_NON_OPTION (location, display and type options): long prefixes and negations, short clusters, unknown options, the first operand ending option parsing, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "summary": "Ordinary parse-options behavior with flags 0 (location, display and type options): long prefixes and negations, short clusters, unknown options, options after an operand still parsed (so `x -h` shows usage before the operand count is checked), consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
             "evidence": [
               "test/fixtures/config-closure-corpus.json",
               "src/commands/config-closure-corpus.test.ts",
@@ -16764,7 +16764,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Option combinations, arity, keys and typed values are modeled; existing values and patterns are delegated. The closure is checked against 31,444 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Option combinations, arity, keys and typed values are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_config_set",
@@ -17037,14 +17037,14 @@
             "kind": "platform",
             "disposition": "delegated",
             "basis": "platform",
-            "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
-            "reason": "File locations and path syntax differ by platform."
+            "summary": "Paths of configuration files and --path expansion follow the platform. Typed values from argv are parsed with the platform strtoimax: the C23 0b prefix is modeled only as the recorded glibc accepts it, and the corpus generator stops when the Git under test parses 0b or the integer bounds differently.",
+            "reason": "File locations, path syntax and the integer prefixes accepted by strtoimax differ by platform."
           },
           {
             "id": "option-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Location options take a file or blob name, --type takes a type name, --default, --comment, --value and --url take strings; the other options take no value.",
+            "summary": "Location options take a file or blob name, --type takes a type name, --value and --comment take strings; the other options take no value.",
             "evidence": [
               "test/fixtures/config-closure-corpus.json",
               "src/commands/config-closure-corpus.test.ts",
@@ -17095,7 +17095,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Option combinations, arity and keys are modeled; existing values and patterns are delegated. The closure is checked against 31,444 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Option combinations, arity and keys are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_config_unset",
@@ -17332,7 +17332,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Arity and new section names are modeled; existing sections are delegated. The closure is checked against 31,444 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Arity and new section names are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_config_rename_section",
@@ -17557,7 +17557,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Arity and write sources are modeled; existing sections are delegated. The closure is checked against 31,444 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Arity and write sources are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_config_remove_section",
@@ -17781,7 +17781,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "Arity and edit sources are modeled; the editor and files are delegated. The closure is checked against 31,444 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "Arity and edit sources are modeled; the editor and files are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_config_edit",
@@ -17801,7 +17801,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior with PARSE_OPT_STOP_AT_NON_OPTION (location options): long prefixes and negations, short clusters, unknown options, the first operand ending option parsing, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "summary": "Ordinary parse-options behavior with flags 0 (location options): long prefixes and negations, short clusters, unknown options, options after an operand still parsed (so `x -h` shows usage before the operand count is checked), consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
             "evidence": [
               "test/fixtures/config-closure-corpus.json",
               "src/commands/config-closure-corpus.test.ts",
@@ -17969,7 +17969,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "environment",
-            "summary": "The editor comes from GIT_EDITOR, core.editor, VISUAL or EDITOR and its exit status is reported.",
+            "summary": "The editor comes from GIT_EDITOR, core.editor, VISUAL or EDITOR. show_editor ignores the result of launch_editor, so a failing editor prints \"there was a problem with the editor\" and the command still exits 0.",
             "reason": "The editor is chosen from the environment and configuration at runtime."
           },
           {
@@ -23389,7 +23389,7 @@
           "test/types/config-closure-corpus.ts"
         ]
       },
-      "notes": "The legacy action modes, their option restrictions, operand counts, keys, typed values, URLs and new section names are modeled; configuration contents, stored values and patterns are delegated. The closure is checked against 31,444 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "notes": "The legacy action modes, their option restrictions, operand counts, keys, typed values, URLs and new section names are modeled; configuration contents, stored values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_config",
@@ -23443,11 +23443,13 @@
             "id": "dispatch",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cmd_config parses an optional subcommand first: a registered first word selects its own scope; otherwise the legacy action options are parsed by cmd_config_actions. Git's first pass drops a leading --, so `config -- --get k` runs --get; type-git keeps -- as the end of options and refuses a typed option after it (a restriction checked as restricted rows).",
+            "summary": "cmd_config parses an optional subcommand first: a registered first word selects its own scope; otherwise the legacy action options are parsed by cmd_config_actions. Git's first pass drops a leading --, so the following words are parsed as options up to the first operand that is not one (`config -- --get k` runs --get, `config -- -l` lists, `config -- -x` exits 129). type-git keeps -- as the end of options: it refuses a typed option after it, and after a leading -- it refuses a dash-prefixed first operand other than a lone - (leadingSeparatorOperand). Both restrictions are checked as restricted rows.",
             "evidence": [
-              "test/fixtures/config-closure-corpus.json",
+              "src/commands/build.ts",
               "src/commands/config-closure-corpus.test.ts",
-              "test/types/config-closure-corpus.ts"
+              "test/fixtures/config-closure-corpus.json",
+              "test/types/config-closure-corpus.ts",
+              "test/types/config-leading-separator.ts"
             ]
           },
           {
@@ -23695,7 +23697,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "A --default value (and the default of --get-color) is formatted with the type only when the key is missing, so its failure depends on the configuration.",
+            "summary": "A --default value (and the default of --get-color) is formatted with the type only when the key is missing, so its failure depends on the configuration. An empty name is never found, so --get-color '' checks its default operand as a color (cli.config.get-color-empty-default).",
             "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
           },
           {
@@ -23762,7 +23764,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Operand counts follow the selected action; keys, URLs and new section names are checked as values, value patterns are delegated to regcomp.",
+            "summary": "Operand counts follow the selected action; keys, URLs and new section names are checked as values, value patterns are delegated to regcomp. The second operand of --get-colorbool is read with git_config_bool before any configuration (cli.config.get-colorbool-stdout-is-tty), and with an empty name the default operand of --get-color is always parsed as a color (cli.config.get-color-empty-default).",
             "evidence": [
               "test/fixtures/config-closure-corpus.json",
               "src/commands/config-closure-corpus.test.ts",
@@ -23802,14 +23804,14 @@
             "kind": "platform",
             "disposition": "delegated",
             "basis": "platform",
-            "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
-            "reason": "File locations and path syntax differ by platform."
+            "summary": "Paths of configuration files and --path expansion follow the platform. Typed values from argv are parsed with the platform strtoimax: the C23 0b prefix is modeled only as the recorded glibc accepts it, and the corpus generator stops when the Git under test parses 0b or the integer bounds differently.",
+            "reason": "File locations, path syntax and the integer prefixes accepted by strtoimax differ by platform."
           },
           {
             "id": "option-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Location options take a file or blob name, --type takes a type name, --default, --comment, --value and --url take strings; the other options take no value.",
+            "summary": "Location options take a file or blob name, --type takes a type name, --default and --comment take strings; the other options, including the actions, take no value (the URL of --get-urlmatch is its second operand).",
             "evidence": [
               "test/fixtures/config-closure-corpus.json",
               "src/commands/config-closure-corpus.test.ts",

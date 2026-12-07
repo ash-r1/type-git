@@ -2603,7 +2603,7 @@
         "--git-completion-helper-all"
       ],
       "origin": "git",
-      "reason": "cmd_config_list parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "reason": "cmd_config_list parses with flags 0, so options after an operand are still parsed (git config list x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
       "source": "Git 2.55.0 builtin/config.c:cmd_config_list; parse-options.c:parse_options_step"
     }
   },
@@ -3102,7 +3102,7 @@
         "--git-completion-helper-all"
       ],
       "origin": "git",
-      "reason": "cmd_config_edit parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "reason": "cmd_config_edit parses with flags 0, so options after an operand are still parsed (git config edit x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
       "source": "Git 2.55.0 builtin/config.c:cmd_config_edit; parse-options.c:parse_options_step"
     }
   },
@@ -14884,6 +14884,11 @@
       "origin": "git",
       "reason": "cmd_config parses an optional subcommand first; without one, cmd_config_actions parses the legacy action options. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. A first-word --help is dispatched to git help by git.c.",
       "source": "Git 2.55.0 builtin/config.c:cmd_config; parse-options.c:parse_options_step; git.c:handle_builtin"
+    },
+    "leadingSeparatorOperand": {
+      "origin": "type-git",
+      "reason": "cmd_config's optional-subcommand pass drops a leading -- before cmd_config_actions parses the legacy action options, so a dash-prefixed first operand after a leading -- is read as an option (git config -- -l lists the configuration) until the first operand that is not one. type-git keeps -- as the end of options, so such an operand, other than a lone -, is refused; after an option or a non-dash operand, -- ends the options as usual.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config/cmd_config_actions; parse-options.c:parse_subcommand"
     }
   },
   "stash list": {

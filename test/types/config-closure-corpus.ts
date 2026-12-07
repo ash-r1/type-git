@@ -1455,6 +1455,8 @@ export type NativeConfigClosureCases = readonly [
   Check<Accepted<"config set", [{"operand":"a.k"},{"operand":"v"}]> extends true ? true : false>,
   Check<Accepted<"config unset", [{"operand":"A.K"}]> extends true ? true : false>,
   Check<Accepted<"config rename-section", [{"operand":"s"},{"operand":"s"}]> extends true ? true : false>,
+  Check<Accepted<"config get", [["--type","color"],["--default","red"],["--regexp"],{"operand":""}]> extends true ? true : false>,
+  Check<Accepted<"config get", [["--type","color"],["--default","red"],["--value","x"],{"operand":""}]> extends true ? true : false>,
   Check<Accepted<"config", [{"operand":"x"},["-h"]]> extends false ? true : false>,
   Check<Accepted<"config", [["--git-completion-helper"]]> extends true ? true : false>,
   Check<Accepted<"config", [["--git-completion-helper-all"]]> extends true ? true : false>,

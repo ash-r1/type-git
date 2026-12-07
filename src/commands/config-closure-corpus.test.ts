@@ -29,7 +29,7 @@ describe('config completion closure corpus', () => {
       if ('restricted' in row && row.restricted) {
         // Git's root parser drops a leading -- before the legacy options; type-git keeps it.
         expect(result, JSON.stringify(row.argv)).toMatch(
-          /options cannot follow the end-of-options/,
+          /options cannot follow the end-of-options|after a leading --\]$/,
         );
         continue;
       }
@@ -47,8 +47,30 @@ describe('config completion closure corpus', () => {
     expect(mismatches).toEqual([]);
   });
 
+  it('accepts every argv whose outcome Git decides from the configuration or the file system', () => {
+    // Delegated rows include failures such as a missing key (`config get --global m.k` exits 1):
+    // the builder must not refuse them, as another configuration could make them succeed.
+    const refused: string[] = [];
+    for (const row of corpus.cases.filter(
+      (candidate) => candidate.delegated && !('restricted' in candidate && candidate.restricted),
+    )) {
+      const result = accepts(row.command, row.tokens, row.argv);
+      if (result !== true) {
+        refused.push(
+          `${JSON.stringify(row.argv)}: ${row.status} ${row.diagnostic}; builder: ${result}`,
+        );
+      }
+    }
+    expect(refused).toEqual([]);
+  });
+
   it('accepts every argv that Git accepted, including delegated configuration lookups', () => {
-    for (const row of corpus.cases.filter((candidate) => candidate.valid && !candidate.parser)) {
+    for (const row of corpus.cases.filter(
+      (candidate) =>
+        candidate.valid &&
+        !candidate.parser &&
+        !('restricted' in candidate && candidate.restricted),
+    )) {
       expect(accepts(row.command, row.tokens, row.argv), JSON.stringify(row.argv)).toBe(true);
     }
   });
