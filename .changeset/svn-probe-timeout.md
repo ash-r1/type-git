@@ -2,4 +2,4 @@
 "type-git": patch
 ---
 
-Give the native `git svn` availability probe in the test suite a 45-second budget, so slow Perl start-up on hosted Windows runners no longer fails the suite (test-only; no runtime or type change).
+Make intermittent Windows CI failures in the test suite less likely: the native `git svn` availability probe gets a 45-second budget, and the native help tests retry removing their copied executable while Windows still holds it (test-only; no runtime or type change).
