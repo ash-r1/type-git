@@ -869,7 +869,49 @@ const CURL_NETWORK_ERRORS: readonly string[] = [
 /**
  * Error detection patterns for category classification (§13.3)
  */
-const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
+const MISSING_REPOSITORY_START = "fatal: '";
+const MISSING_REPOSITORY_END = "' does not appear to be a git repository";
+
+/** Next `fatal: '` at the start of a line, at or after `from`. */
+function nextMissingRepositoryStart(stderr: string, from: number): number {
+  if (from === 0 && stderr.startsWith(MISSING_REPOSITORY_START)) {
+    return 0;
+  }
+  const index = stderr.indexOf(`\n${MISSING_REPOSITORY_START}`, Math.max(from - 1, 0));
+  return index === -1 ? -1 : index + 1;
+}
+
+/**
+ * Whether stderr holds Git's `fatal: '<path>' does not appear to be a git repository` line. The
+ * quoted path can span lines, as Git prints it unchanged, so the message ends a line that a
+ * `fatal: '` line start precedes. Both are searched in one forward pass, in linear time.
+ */
+function hasMissingRepositoryMessage(stderr: string): boolean {
+  let start = -1;
+  let nextStart = nextMissingRepositoryStart(stderr, 0);
+  let end = stderr.indexOf(MISSING_REPOSITORY_END);
+  while (end !== -1) {
+    while (nextStart !== -1 && nextStart <= end) {
+      start = nextStart;
+      nextStart = nextMissingRepositoryStart(stderr, nextStart + 1);
+    }
+    const after = end + MISSING_REPOSITORY_END.length;
+    const endsLine =
+      after === stderr.length ||
+      stderr[after] === '\n' ||
+      (stderr[after] === '\r' && (after + 1 === stderr.length || stderr[after + 1] === '\n'));
+    if (start !== -1 && start + MISSING_REPOSITORY_START.length - 1 <= end && endsLine) {
+      return true;
+    }
+    end = stderr.indexOf(MISSING_REPOSITORY_END, end + 1);
+  }
+  return false;
+}
+
+const ERROR_PATTERNS: Array<{
+  pattern: { test(stderr: string): boolean };
+  category: GitErrorCategory;
+}> = [
   // Auth errors
   { pattern: /fatal:\s*Authentication failed/i, category: 'auth' },
   { pattern: /fatal:.*could not read Username/i, category: 'auth' },
@@ -888,10 +930,7 @@ const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
   // `file://` URL and an unknown remote name; ssh servers print their own (GitHub, GitLab,
   // Bitbucket).
   // The quoted path can span lines, as Git prints it unchanged.
-  {
-    pattern: /^fatal: '[\s\S]*?' does not appear to be a git repository\r?$/m,
-    category: 'unknown',
-  },
+  { pattern: { test: hasMissingRepositoryMessage }, category: 'unknown' },
   { pattern: /^ERROR: Repository not found\./m, category: 'unknown' },
   {
     pattern: /^(?:remote: )?(?:ERROR: )?The project you were looking for could not be found/m,
