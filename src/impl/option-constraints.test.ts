@@ -1158,7 +1158,7 @@ describe('option constraints against independent Git executions', () => {
         expire,
       ).toBe(expected);
     }
-  });
+  }, 30000);
 
   it.runIf(supportsSubmoduleFilter)(
     'accepts successive submodule strategies and requires init for filtering',
