@@ -26,6 +26,10 @@ const supportsRebaseUpdateRefs = spawnSync('git', ['rebase', '-h'], {
 // later -h, so only a release that accepts --empty=stop reaches the plain usage exit.
 const emptyStopProbe = spawnSync('git', ['rebase', '--empty=stop', '-h'], { encoding: 'utf8' });
 const supportsRebaseEmptyStop = emptyStopProbe.status === 129 && emptyStopProbe.stderr === '';
+// `git worktree add --orphan` arrived in Git 2.42; older Git (2.25) refuses it as unknown.
+const supportsWorktreeOrphan = spawnSync('git', ['worktree', 'add', '-h'], {
+  encoding: 'utf8',
+}).stdout.includes('--orphan');
 
 describe('option constraints against independent Git executions', () => {
   let root: string;
@@ -1097,13 +1101,15 @@ describe('option constraints against independent Git executions', () => {
     }
     // --orphan -b names the orphan branch instead of dropping -b.
     const orphan = await isolated();
-    await orphan.opened.worktree.add(`${orphan.workdir}-trees/orphan`, {
-      orphan: true,
-      branch: 'named',
-    });
-    expect(raw(['-C', `${orphan.workdir}-trees/orphan`, 'symbolic-ref', 'HEAD']).stdout).toBe(
-      'refs/heads/named\n',
-    );
+    if (supportsWorktreeOrphan) {
+      await orphan.opened.worktree.add(`${orphan.workdir}-trees/orphan`, {
+        orphan: true,
+        branch: 'named',
+      });
+      expect(raw(['-C', `${orphan.workdir}-trees/orphan`, 'symbolic-ref', 'HEAD']).stdout).toBe(
+        'refs/heads/named\n',
+      );
+    }
     // Without -b, --detach or a commit-ish the branch is named after the path.
     for (const [name, expected] of [
       ['topic', 'ok'],
