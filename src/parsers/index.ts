@@ -835,7 +835,7 @@ import type { GitErrorCategory } from '../core/types.js';
  * `fatal: unable to access '<url>': <curl error>` (discovery) or
  * `error: RPC failed; [HTTP <status> ]curl <code> <curl error>` (the pack transfer).
  */
-const CURL_ERROR_LINE = String.raw`^(?:fatal: unable to access '[^'\n]*': |error: RPC failed; (?:HTTP \d+ )?curl \d+ )`;
+const CURL_ERROR_LINE = String.raw`^(?:fatal: unable to access '[^\n]*?': |error: RPC failed; (?:HTTP \d+ )?curl \d+ )`;
 
 /** libcurl errors that mean the server could not be reached or the transfer broke off. */
 const CURL_NETWORK_ERRORS: readonly string[] = [

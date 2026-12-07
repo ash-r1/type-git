@@ -273,6 +273,13 @@ describe('detectErrorCategory', () => {
           'errno 10054',
       ),
     ).toBe('network');
+    // Git prints the URL as it is, so it can contain a quote.
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'http://127.0.0.1:9/it's.git/': Failed to connect to " +
+          "127.0.0.1 port 9 after 0 ms: Couldn't connect to server",
+      ),
+    ).toBe('network');
     // curl 8.6 and later report a reply cut off before its Content-Length this way.
     expect(
       detectErrorCategory(
