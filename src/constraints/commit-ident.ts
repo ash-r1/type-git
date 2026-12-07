@@ -117,3 +117,27 @@ export function validCommitDate(value: unknown): boolean {
   const never = words.lastIndexOf('never');
   return never < 0 ? words.some(touches) : words.slice(never + 1).some(touches);
 }
+
+/**
+ * parse-options-cb.c:parse_opt_expiry_date_cb dies ("malformed expiration date") when
+ * date.c:parse_expiry_date reports an error. "never", "false", "all" and "now" are taken whole;
+ * anything else goes to approxidate_careful, which fails only when parse_date fails (it needs a
+ * digit) and approxidate_str touches nothing: no digit and no touching word (see validCommitDate;
+ * "never" touches here because nothing later checks the resulting epoch).
+ */
+export function validExpiryDate(value: unknown): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  if (value === 'false' || value === 'all' || DIGIT.test(value)) {
+    return true;
+  }
+  return (value.match(ASCII_WORDS) ?? []).some((word) => {
+    const lower = word.toLowerCase();
+    return (
+      lower === 'never' ||
+      WORDS.has(lower) ||
+      (lower.length >= 3 && MONTHS.some((month) => month.startsWith(lower)))
+    );
+  });
+}
