@@ -13,9 +13,16 @@ import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import { svnDispatch } from './svn-dispatch.js';
 
+/**
+ * Probe budget. `git svn --version` starts Perl and loads its SVN modules while the file is
+ * still being collected, outside any test timeout; on hosted Windows runners that start-up has
+ * exceeded 10 seconds, so a slow probe must not be reported as a native failure.
+ */
+const PROBE_TIMEOUT_MS = 60_000;
+
 /** Skip only missing clients or Perl bindings; fail unexpected native probe errors. */
 function nativeAvailable(command: string, args: string[]): boolean {
-  const result = spawnSync(command, args, { encoding: 'utf8', timeout: 10000 });
+  const result = spawnSync(command, args, { encoding: 'utf8', timeout: PROBE_TIMEOUT_MS });
   if (result.error && 'code' in result.error && result.error.code === 'ENOENT') {
     console.warn(`Skipping native SVN comparisons: ${command} is not installed.`);
     return false;
