@@ -45,5 +45,6 @@ export type RemoteRestrictionCases = readonly [
   // A known subcommand word, after the parent's -v, selects that subcommand's grammar.
   Check<Accepted<'remote', [{ operand: 'get-url' }, { operand: 'o' }]> extends true ? true : false>,
   Check<Accepted<'remote', [['-v'], { operand: 'show' }, { operand: 'o' }]> extends true ? true : false>,
+  Check<Accepted<'remote', [['--no-verbose'], { operand: 'show' }, { operand: 'o' }]> extends true ? true : false>,
   Check<Accepted<'remote', [{ operand: 'add' }, { operand: 'a b' }, { operand: 'u' }]> extends false ? true : false>,
 ];

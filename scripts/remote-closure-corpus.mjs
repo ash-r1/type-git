@@ -208,13 +208,13 @@ try {
     }
   }
   // Patterns that match every URL (the empty string) and patterns whose match depends on the URLs.
-  for (const pattern of ['', '^', '$', '.*', 'x*', '(.*)', 'a|.*', 'x{0}', '^$', '^.*$', 'u', '../up', '(a|)', '\\w*', '[', 'a{,2}']) {
+  for (const pattern of ['', '^', '$', '.*', 'x*', '(.*)', 'a|.*', 'x{0}', '^$', '^.*$', 'u', '../up', '(a|)', '\\w*', '[', 'a{,2}', '[[:alpha:]]*', '^(.*)?$', '^(.*){0}$', '^(.)*$', '^(..)*$', '^$|^.+$', '(^.*$){2,}', '(^.*$){1,}|old', 'a{2,1}']) {
     record('remote set-url', [['--delete'], operand('o'), operand(pattern)]);
     record('remote set-url', [['--delete'], ['--push'], operand('o'), operand(pattern)]);
     record('remote set-url', [['--delete'], operand('nope'), operand(pattern)]);
   }
   // A known subcommand word selects its grammar after the parent's --verbose.
-  for (const tail of [[operand('get-url'), operand('o')], [['-v'], operand('show'), operand('o')], [['--verbose'], operand('get-url'), operand('o')], [['-v'], operand('bogus')]]) {
+  for (const tail of [[operand('get-url'), operand('o')], [['-v'], operand('show'), operand('o')], [['--verbose'], operand('get-url'), operand('o')], [['-v'], operand('bogus')], [['--no-verbose'], operand('show'), operand('o')]]) {
     record('remote', tail);
   }
   for (const name of NAMES) {

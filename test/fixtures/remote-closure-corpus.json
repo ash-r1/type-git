@@ -78613,6 +78613,722 @@
       "diagnostic": "error: No such remote 'nope'"
     },
     {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "[[:alpha:]]*"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "[[:alpha:]]*"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: Will not delete all non-push URLs",
+      "site": "delete-all-urls"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "[[:alpha:]]*"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "[[:alpha:]]*"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.pushurl'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "[[:alpha:]]*"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "[[:alpha:]]*"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^(.*)?$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "^(.*)?$"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: Will not delete all non-push URLs",
+      "site": "delete-all-urls"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^(.*)?$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "^(.*)?$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.pushurl'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "^(.*)?$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "^(.*)?$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^(.*){0}$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "^(.*){0}$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.url'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^(.*){0}$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "^(.*){0}$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.pushurl'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "^(.*){0}$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "^(.*){0}$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^(.)*$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "^(.)*$"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: Will not delete all non-push URLs",
+      "site": "delete-all-urls"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^(.)*$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "^(.)*$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.pushurl'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "^(.)*$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "^(.)*$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^(..)*$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "^(..)*$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.url'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^(..)*$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "^(..)*$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.pushurl'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "^(..)*$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "^(..)*$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^$|^.+$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "^$|^.+$"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: Will not delete all non-push URLs",
+      "site": "delete-all-urls"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "^$|^.+$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "^$|^.+$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.pushurl'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "^$|^.+$"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "^$|^.+$"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "(^.*$){2,}"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "(^.*$){2,}"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.url'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "(^.*$){2,}"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "(^.*$){2,}"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.pushurl'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "(^.*$){2,}"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "(^.*$){2,}"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "(^.*$){1,}|old"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "(^.*$){1,}|old"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: Will not delete all non-push URLs",
+      "site": "delete-all-urls"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "(^.*$){1,}|old"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "(^.*$){1,}|old"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not unset 'remote.o.pushurl'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "(^.*$){1,}|old"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "(^.*$){1,}|old"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "a{2,1}"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "o",
+        "a{2,1}"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Invalid old URL pattern: a{2,1}"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        [
+          "--push"
+        ],
+        {
+          "operand": "o"
+        },
+        {
+          "operand": "a{2,1}"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "--push",
+        "o",
+        "a{2,1}"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Invalid old URL pattern: a{2,1}"
+    },
+    {
+      "command": "remote set-url",
+      "tokens": [
+        [
+          "--delete"
+        ],
+        {
+          "operand": "nope"
+        },
+        {
+          "operand": "a{2,1}"
+        }
+      ],
+      "argv": [
+        "remote",
+        "set-url",
+        "--delete",
+        "nope",
+        "a{2,1}"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 2,
+      "diagnostic": "error: No such remote 'nope'"
+    },
+    {
       "command": "remote",
       "tokens": [
         {
@@ -78673,6 +79389,30 @@
         "remote",
         "--verbose",
         "get-url",
+        "o"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "remote",
+      "tokens": [
+        [
+          "--no-verbose"
+        ],
+        {
+          "operand": "show"
+        },
+        {
+          "operand": "o"
+        }
+      ],
+      "argv": [
+        "remote",
+        "--no-verbose",
+        "show",
         "o"
       ],
       "valid": true,

@@ -227,7 +227,8 @@
     },
     "dispatchOptions": [
       "-v",
-      "--verbose"
+      "--verbose",
+      "--no-verbose"
     ],
     "options": {
       "--help-all": {

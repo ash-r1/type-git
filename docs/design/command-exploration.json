@@ -2246,7 +2246,8 @@
       },
       "dispatchOptions": [
         "-v",
-        "--verbose"
+        "--verbose",
+        "--no-verbose"
       ],
       "rules": 1,
       "domains": {

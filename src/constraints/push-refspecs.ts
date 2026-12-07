@@ -202,9 +202,24 @@ export function validRemoteTrackBranch(value: unknown): boolean {
  * What the conservative POSIX extended regex reader knows about a (sub)pattern, or undefined for
  * syntax it does not model: `start` when it can match the empty string at offset 0 (where `^`
  * holds and `$` does not), `end` at the final offset, `any` when it can match the whole of every
- * string, and `dot` for a lone `.`.
+ * string, `nullable` when it can match the whole empty string, `plus` when it can match the whole
+ * of every nonempty string, `dot` for a lone `.` (also in parentheses), and `anchored` when it
+ * contains `^` or `$`.
  */
-type Shape = { start: boolean; end: boolean; any: boolean; dot?: boolean } | undefined;
+type Shape =
+  | {
+      start: boolean;
+      end: boolean;
+      any: boolean;
+      nullable: boolean;
+      plus: boolean;
+      dot?: boolean;
+      anchored?: boolean;
+    }
+  | undefined;
+
+/** The largest repeat count every supported regcomp accepts (POSIX RE_DUP_MAX minimum). */
+const REPEAT_MAX = 255;
 
 /**
  * Read a pattern as regcomp(REG_EXTENDED) does, limited to plain characters, escaped
@@ -215,22 +230,31 @@ type Shape = { start: boolean; end: boolean; any: boolean; dot?: boolean } | und
 function patternShape(pattern: string): Shape {
   let index = 0;
   const alternation = (): Shape => {
-    let result = { start: false, end: false, any: false };
-    for (;;) {
+    const first = sequence();
+    if (first === undefined || pattern[index] !== '|') {
+      return first;
+    }
+    let result: NonNullable<Shape> = { ...first, dot: false };
+    while (pattern[index] === '|') {
+      index++;
       const branch = sequence();
       if (branch === undefined) {
         return undefined;
       }
+      const nullable = result.nullable || branch.nullable;
+      const plus = result.plus || branch.plus;
       result = {
         start: result.start || branch.start,
         end: result.end || branch.end,
-        any: result.any || branch.any,
+        // One branch matching the whole empty string and one matching every nonempty string
+        // (such as `^$|^.+$`) together match every whole string.
+        any: result.any || branch.any || (nullable && plus),
+        nullable,
+        plus,
+        anchored: result.anchored === true || branch.anchored === true,
       };
-      if (pattern[index] !== '|') {
-        return result;
-      }
-      index++;
     }
+    return result;
   };
   const sequence = (): Shape => {
     const pieces: NonNullable<Shape>[] = [];
@@ -244,47 +268,75 @@ function patternShape(pattern: string): Shape {
     if (pieces.length === 0) {
       return undefined;
     }
-    // The whole string: pieces before one `any` piece match empty at offset 0, those after it
-    // match empty at the end.
-    const any = pieces.some(
-      (candidate, k) =>
-        candidate.any &&
-        pieces.slice(0, k).every((before) => before.start) &&
-        pieces.slice(k + 1).every((after) => after.end),
-    );
+    if (pieces.length === 1) {
+      return pieces[0];
+    }
+    // The whole string: pieces before one covering piece match empty at offset 0, those after
+    // it match empty at the end.
+    const covers = (flag: 'any' | 'plus'): boolean =>
+      pieces.some(
+        (candidate, k) =>
+          candidate[flag] &&
+          pieces.slice(0, k).every((before) => before.start) &&
+          pieces.slice(k + 1).every((after) => after.end),
+      );
+    const any = covers('any');
     return {
       start: pieces.every((candidate) => candidate.start),
       end: pieces.every((candidate) => candidate.end),
       any,
+      nullable: pieces.every((candidate) => candidate.nullable),
+      plus: any || covers('plus'),
+      anchored: pieces.some((candidate) => candidate.anchored === true),
     };
   };
   const piece = (): Shape => {
-    const anchor = pattern[index] === '^' || pattern[index] === '$';
+    const bare = pattern[index] === '^' || pattern[index] === '$';
     let result = single();
     while (result !== undefined && '*?+{'.includes(pattern[index] ?? '|')) {
-      // A repeated anchor is read differently across regex libraries; leave it to Git.
-      if (anchor) {
+      // A repeated bare anchor is read differently across regex libraries; leave it to Git.
+      if (bare) {
         return undefined;
       }
       let min = pattern[index] === '+' ? 1 : 0;
-      let unbounded = pattern[index] !== '?';
+      let max = pattern[index] === '?' ? 1 : Number.POSITIVE_INFINITY;
       if (pattern[index] === '{') {
         const bound = /^\{(\d+)(,(\d*))?\}/.exec(pattern.slice(index));
         if (!bound) {
           return undefined;
         }
         min = Number(bound[1]);
-        unbounded = bound[2] !== undefined && bound[3] === '';
+        max = bound[2] === undefined ? min : bound[3] === '' ? max : Number(bound[3]);
+        // Out-of-range or reversed counts are regcomp errors.
+        if (
+          min > REPEAT_MAX ||
+          (max !== Number.POSITIVE_INFINITY && (max > REPEAT_MAX || max < min))
+        ) {
+          return undefined;
+        }
         index += bound[0].length;
       } else {
         index++;
       }
-      const nullable = min === 0;
+      // With at most one required copy the repeat matches whatever one copy (or none) matches.
+      // More required copies of a group with an anchor need the anchor away from its edge, which
+      // regex libraries settle differently (glibc deletes with `(^.*$){2,}`); leave it to Git.
+      if (result.anchored === true && min >= 2) {
+        return undefined;
+      }
+      const empty = min === 0;
+      const dotRun = result.dot === true && max === Number.POSITIVE_INFINITY;
+      // One copy takes the whole string and the others match empty, so a repeat that allows a
+      // copy keeps a whole-string match; `.*` and `.+` build one from a lone `.`.
+      const any = (dotRun && empty) || (result.any && max >= 1);
       result = {
-        start: result.start || nullable,
-        end: result.end || nullable,
-        // `.*` matches every string; an unbounded repeat keeps a whole-string match.
-        any: unbounded && ((result.dot === true && nullable) || result.any),
+        start: result.start || empty,
+        end: result.end || empty,
+        any,
+        nullable: result.nullable || empty,
+        plus:
+          any || (dotRun && min <= 1) || (result.plus && max >= 1 && (min <= 1 || result.nullable)),
+        anchored: result.anchored,
       };
     }
     return result;
@@ -293,11 +345,11 @@ function patternShape(pattern: string): Shape {
     const char = pattern[index];
     if (char === '^') {
       index++;
-      return { start: true, end: false, any: false };
+      return { start: true, end: false, any: false, nullable: true, plus: false, anchored: true };
     }
     if (char === '$') {
       index++;
-      return { start: false, end: true, any: false };
+      return { start: false, end: true, any: false, nullable: true, plus: false, anchored: true };
     }
     if (char === '(') {
       index++;
@@ -309,12 +361,14 @@ function patternShape(pattern: string): Shape {
       return inner;
     }
     if (char === '[') {
-      const close = /^\[\^?\]?[^\][]*\]/.exec(pattern.slice(index));
+      // Plain members and `[:class:]` names; collating elements and equivalence classes are
+      // left to Git.
+      const close = /^\[\^?\]?(?:\[:[a-z]+:\]|[^\][])*\]/.exec(pattern.slice(index));
       if (!close) {
         return undefined;
       }
       index += close[0].length;
-      return { start: false, end: false, any: false };
+      return { start: false, end: false, any: false, nullable: false, plus: false };
     }
     if (char === '\\') {
       const next = pattern[index + 1];
@@ -322,13 +376,20 @@ function patternShape(pattern: string): Shape {
         return undefined;
       }
       index += 2;
-      return { start: false, end: false, any: false };
+      return { start: false, end: false, any: false, nullable: false, plus: false };
     }
     if (char === undefined || '*+?{|)'.includes(char)) {
       return undefined;
     }
     index++;
-    return { start: false, end: false, any: false, dot: char === '.' };
+    return {
+      start: false,
+      end: false,
+      any: false,
+      nullable: false,
+      plus: false,
+      dot: char === '.',
+    };
   };
   const result = alternation();
   return index === pattern.length ? result : undefined;

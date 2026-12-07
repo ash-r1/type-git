@@ -12658,7 +12658,7 @@ const commandSpec6 = {
     prune: 'remote prune',
     update: 'remote update',
   },
-  dispatchOptions: ['-v', '--verbose'],
+  dispatchOptions: ['-v', '--verbose', '--no-verbose'],
   options: {
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
