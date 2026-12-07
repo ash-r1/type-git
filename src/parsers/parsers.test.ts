@@ -273,6 +273,12 @@ describe('detectErrorCategory', () => {
           'errno 10054',
       ),
     ).toBe('network');
+    // curl 8.6 and later report a reply cut off before its Content-Length this way.
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'http://h/r.git/': end of response with 970 bytes missing",
+      ),
+    ).toBe('network');
     // Failures of the pack transfer, after the refs were listed.
     expect(
       detectErrorCategory(

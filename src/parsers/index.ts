@@ -847,6 +847,8 @@ const CURL_NETWORK_ERRORS: readonly string[] = [
   'Operation too slow',
   'Empty reply from server',
   'transfer closed with ',
+  // curl 8.6 and later: a reply cut off before its Content-Length was read.
+  'end of response with .* bytes missing',
   '(?:Recv|Send) failure',
   'The requested URL returned error: 50[234]\\b',
 ];

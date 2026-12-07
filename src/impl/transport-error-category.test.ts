@@ -182,7 +182,7 @@ describe('transport error categories against real Git', () => {
   }
 
   function expectCategory(error: GitError, category: GitErrorCategory): void {
-    expect({ category: error.category, stderr: error.context.stderr }).toMatchObject({ category });
+    expect(error.category, `stderr: ${error.context.stderr}`).toBe(category);
     expect(error.isRetryable()).toBe(category === 'network');
     expect(error.needsAuthentication()).toBe(category === 'auth');
   }
