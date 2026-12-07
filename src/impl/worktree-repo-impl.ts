@@ -1,4 +1,5 @@
 import {
+  checkedExpiryDate,
   checkedNewBranchName,
   checkedNewTagName,
   checkedOperand,
@@ -7,6 +8,7 @@ import {
   checkedRefSortKey,
   checkedRevision,
   checkedTagName,
+  checkedWorktreeDefaultBranch,
 } from '../core/operands.js';
 import {
   type ExclusiveQuery,
@@ -1859,9 +1861,14 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       args.push('--orphan');
     }
 
-    // -b must come before path
-    if (opts?.branch && !(opts.detach || opts.orphan)) {
-      args.push('-b', opts.branch);
+    // -b must come before path. Git hands it to a `git branch` child without `--` (or checks it
+    // directly with --orphan), so it must be a valid new branch name; --orphan -b names the
+    // orphan branch.
+    if (opts?.branch !== undefined) {
+      args.push('-b', checkedNewBranchName('worktree.add', 'branch', opts.branch));
+    } else if (!opts?.detach && opts?.commitish === undefined) {
+      // Without -b, --detach or a commit-ish Git names the branch after the path.
+      checkedWorktreeDefaultBranch('worktree.add', path);
     }
 
     args.push(checkedOperand('worktree.add', 'path', path));
@@ -1907,7 +1914,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     // New options
     if (opts?.expire !== undefined) {
-      args.push(`--expire=${checkedOptionValue('worktree.prune', 'expire', opts.expire)}`);
+      args.push(`--expire=${checkedExpiryDate('worktree.prune', 'expire', opts.expire)}`);
     }
 
     const result = await this.runner.runOrThrow(this.context, args, {

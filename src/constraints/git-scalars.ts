@@ -26,7 +26,7 @@ export { gitBoolean } from './git-boolean.js';
 
 import process from 'node:process';
 import { nativeCLongBits, nativeSizeTBits } from './c-abi.js';
-import { validCommitAuthor, validCommitDate } from './commit-ident.js';
+import { validCommitAuthor, validCommitDate, validExpiryDate } from './commit-ident.js';
 import {
   type ConfigParameterParser,
   isConfigParameterParser,
@@ -54,6 +54,7 @@ import {
   validNewBranchName,
   validRefnameFormat,
   validTagName,
+  validWorktreeDefaultBranch,
 } from './refname.js';
 
 /** Unicode integer tables belong to the selected Python interpreter. */
@@ -137,11 +138,13 @@ export type GitScalarParser =
   | 'push-signed'
   | 'config-type'
   | 'branch-name'
+  | 'worktree-default-branch'
   | 'tag-name'
   | 'tag-refname'
   | 'refname-onelevel'
   | 'commit-author'
   | 'commit-date'
+  | 'expiry-date'
   | 'ref-format'
   | 'ref-sort-key'
   | PushRefspecParser
@@ -290,6 +293,9 @@ export function parseGitScalar(
       value,
     };
   }
+  if (parser === 'worktree-default-branch') {
+    return { valid: value === undefined || validWorktreeDefaultBranch(value), value };
+  }
   if (parser === 'tag-name') {
     // Absent operands (listing) are not names.
     return { valid: value === undefined || validTagName(value), value };
@@ -308,6 +314,9 @@ export function parseGitScalar(
   }
   if (parser === 'commit-author') {
     return { valid: value === undefined || validCommitAuthor(value), value };
+  }
+  if (parser === 'expiry-date') {
+    return { valid: value === undefined || validExpiryDate(value), value };
   }
   if (parser === 'commit-date') {
     // repo.commit converts a valid Date to ISO 8601 text, which parse_date accepts.
