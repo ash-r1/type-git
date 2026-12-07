@@ -282,8 +282,9 @@ describe('no-index native usage and file comparison controls', () => {
         ]);
       }
     } finally {
-      await rm(shadow, { recursive: true, force: true });
-      await rm(blocked, { recursive: true, force: true });
+      // Windows can hold the copied git.exe briefly after it exits (EPERM/ENOTEMPTY).
+      await rm(shadow, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await rm(blocked, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   }, 120_000);
   it('pins equal-file success and unequal-file exit code and patch content', async () => {
