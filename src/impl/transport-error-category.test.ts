@@ -71,6 +71,8 @@ describe('transport error categories against real Git', () => {
   let httpBase: string;
   let rawServer: Server;
   let rawBase: string;
+  let closingServer: Server;
+  let closingPort: number;
   let sourceRepo: string;
   const sockets = new Set<Socket>();
 
@@ -161,13 +163,22 @@ describe('transport error categories against real Git', () => {
       });
     });
     rawBase = `http://127.0.0.1:${await listen(rawServer)}`;
+
+    // Closes every connection as soon as it is accepted, before any TLS handshake.
+    closingServer = createNetServer((socket) => {
+      sockets.add(socket);
+      socket.on('close', () => sockets.delete(socket));
+      socket.on('error', () => undefined);
+      socket.end();
+    });
+    closingPort = await listen(closingServer);
   });
 
   afterAll(async () => {
     for (const socket of sockets) {
       socket.destroy();
     }
-    await Promise.all([close(httpServer), close(rawServer)]);
+    await Promise.all([close(httpServer), close(rawServer), close(closingServer)]);
     await rm(tempDir, { recursive: true, force: true });
   });
 
@@ -197,6 +208,8 @@ describe('transport error categories against real Git', () => {
   });
 
   it.each([
+    ['408', '/408/repo.git'],
+    ['429', '/429/repo.git'],
     ['502', '/502/repo.git'],
     ['503', '/503/repo.git'],
     ['504', '/504/repo.git'],
@@ -257,6 +270,61 @@ describe('transport error categories against real Git', () => {
 
   it('classifies an unresolvable host as network', async () => {
     expectCategory(await failure('http://type-git-test.invalid/repo.git'), 'network');
+  });
+
+  it('classifies a TLS connection closed during the handshake as network', async () => {
+    expectCategory(await failure(`https://127.0.0.1:${closingPort}/repo.git`), 'network');
+  });
+
+  /**
+   * Runs `ls-remote` over ssh with a stand-in for ssh that prints `stderr` and exits 255, as ssh
+   * does when the server refuses the session. Git adds its own lines after it.
+   */
+  async function sshFailure(stderr: string): Promise<GitError> {
+    const error = await git
+      .raw(['ls-remote', 'ssh://git@example.invalid/owner/repo.git'], {
+        throwOnNonZero: true,
+        env: {
+          // Git appends the ssh arguments, which the function ignores.
+          GIT_SSH_COMMAND: `fake_ssh() { printf '%s\\n' "$TYPE_GIT_FAKE_SSH_STDERR" >&2; exit 255; }; fake_ssh`,
+          GIT_SSH_VARIANT: 'ssh',
+          TYPE_GIT_FAKE_SSH_STDERR: stderr,
+        },
+      })
+      .then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).context.stderr).toContain(stderr);
+    return error as GitError;
+  }
+
+  it.each([
+    ['GitHub', 'ERROR: Repository not found.'],
+    [
+      'GitLab',
+      'remote: \nremote: ========================================================================\n' +
+        "remote: \nremote: ERROR: The project you were looking for could not be found or you don't " +
+        'have permission to view it.\n',
+    ],
+    ['Bitbucket', 'conq: repository does not exist.'],
+  ])('does not classify a repository that a %s ssh server does not find as network', async (_host, stderr) => {
+    expectCategory(await sshFailure(stderr), 'unknown');
+  });
+
+  it('classifies a GitHub ssh permission refusal as auth', async () => {
+    expectCategory(
+      await sshFailure('ERROR: Permission to owner/repo.git denied to deploy-key.'),
+      'auth',
+    );
+  });
+
+  it('classifies an ssh connection failure as network', async () => {
+    expectCategory(
+      await sshFailure('ssh: connect to host example.invalid port 22: Connection refused'),
+      'network',
+    );
   });
 
   it('does not classify a missing local repository as network', async () => {

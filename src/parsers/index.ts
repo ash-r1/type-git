@@ -850,13 +850,68 @@ const CURL_NETWORK_ERRORS: readonly string[] = [
   // curl 8.6 and later: a reply cut off before its Content-Length was read.
   'end of response with .* bytes missing',
   '(?:Recv|Send) failure',
-  'The requested URL returned error: 50[234]\\b',
+  // TLS connections closed or reset by the peer: OpenSSL / LibreSSL (`SSL_ERROR_SYSCALL`,
+  // OpenSSL 3 `unexpected eof while reading`), GnuTLS and Windows Schannel.
+  'SSL_ERROR_SYSCALL',
+  'unexpected eof while reading',
+  'TLS connection was non-properly terminated',
+  'GnuTLS recv error \\(-(?:9|54)\\)',
+  'Error in the (?:pull|push) function',
+  'schannel: (?:failed to receive handshake|server closed abruptly)',
+  'schannel: failed to (?:read data from server|send initial handshake data)',
+  // HTTP/2 streams that the server closed or reset.
+  'HTTP/2 stream \\d+ (?:was not closed cleanly|reset by|was closed cleanly, but before getting all response)',
+  'Error in the HTTP2 framing layer',
+  // Server overload or timeouts: 408 Request Timeout, 429 Too Many Requests and 502/503/504.
+  'The requested URL returned error: (?:408|429|50[234])\\b',
 ];
 
 /**
  * Error detection patterns for category classification (§13.3)
  */
-const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
+const MISSING_REPOSITORY_START = "fatal: '";
+const MISSING_REPOSITORY_END = "' does not appear to be a git repository";
+
+/** Next `fatal: '` at the start of a line, at or after `from`. */
+function nextMissingRepositoryStart(stderr: string, from: number): number {
+  if (from === 0 && stderr.startsWith(MISSING_REPOSITORY_START)) {
+    return 0;
+  }
+  const index = stderr.indexOf(`\n${MISSING_REPOSITORY_START}`, Math.max(from - 1, 0));
+  return index === -1 ? -1 : index + 1;
+}
+
+/**
+ * Whether stderr holds Git's `fatal: '<path>' does not appear to be a git repository` line. The
+ * quoted path can span lines, as Git prints it unchanged, so the message ends a line that a
+ * `fatal: '` line start precedes. Both are searched in one forward pass, in linear time.
+ */
+function hasMissingRepositoryMessage(stderr: string): boolean {
+  let start = -1;
+  let nextStart = nextMissingRepositoryStart(stderr, 0);
+  let end = stderr.indexOf(MISSING_REPOSITORY_END);
+  while (end !== -1) {
+    while (nextStart !== -1 && nextStart <= end) {
+      start = nextStart;
+      nextStart = nextMissingRepositoryStart(stderr, nextStart + 1);
+    }
+    const after = end + MISSING_REPOSITORY_END.length;
+    const endsLine =
+      after === stderr.length ||
+      stderr[after] === '\n' ||
+      (stderr[after] === '\r' && (after + 1 === stderr.length || stderr[after + 1] === '\n'));
+    if (start !== -1 && start + MISSING_REPOSITORY_START.length - 1 <= end && endsLine) {
+      return true;
+    }
+    end = stderr.indexOf(MISSING_REPOSITORY_END, end + 1);
+  }
+  return false;
+}
+
+const ERROR_PATTERNS: Array<{
+  pattern: { test(stderr: string): boolean };
+  category: GitErrorCategory;
+}> = [
   // Auth errors
   { pattern: /fatal:\s*Authentication failed/i, category: 'auth' },
   { pattern: /fatal:.*could not read Username/i, category: 'auth' },
@@ -867,11 +922,21 @@ const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
     pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
     category: 'auth',
   },
+  // GitHub over ssh, for a key that may not push or read the repository.
+  { pattern: /^ERROR: Permission to .* denied to /m, category: 'auth' },
 
   // A missing repository is not a network failure: Git prints "Could not read from remote
-  // repository" after it too (for a local path, a `file://` URL or an unknown remote name), but
-  // retrying cannot help.
-  { pattern: /does not appear to be a git repository/i, category: 'unknown' },
+  // repository" after it too, but retrying cannot help. Git's own message covers a local path, a
+  // `file://` URL and an unknown remote name; ssh servers print their own (GitHub, GitLab,
+  // Bitbucket).
+  // The quoted path can span lines, as Git prints it unchanged.
+  { pattern: { test: hasMissingRepositoryMessage }, category: 'unknown' },
+  { pattern: /^ERROR: Repository not found\./m, category: 'unknown' },
+  {
+    pattern: /^(?:remote: )?(?:ERROR: )?The project you were looking for could not be found/m,
+    category: 'unknown',
+  },
+  { pattern: /^conq: repository does not exist\./m, category: 'unknown' },
 
   // Network errors. The curl errors count only on the lines where Git reports a curl failure
   // (anywhere after the prefix, as TLS backends prepend their own name), so that hook output or
