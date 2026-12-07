@@ -212,6 +212,23 @@
       "builtin/remote.c:cmd_remote:options"
     ],
     "source": "builtin/remote.c",
+    "dispatch": {
+      "add": "remote add",
+      "rename": "remote rename",
+      "rm": "remote rm",
+      "remove": "remote remove",
+      "set-head": "remote set-head",
+      "set-branches": "remote set-branches",
+      "get-url": "remote get-url",
+      "set-url": "remote set-url",
+      "show": "remote show",
+      "prune": "remote prune",
+      "update": "remote update"
+    },
+    "dispatchOptions": [
+      "-v",
+      "--verbose"
+    ],
     "options": {
       "--help-all": {
         "key": "help",

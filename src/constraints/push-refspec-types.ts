@@ -148,11 +148,14 @@ type RemoteTrackInvalid<V> = V extends ''
   ? true
   : V extends `${string}*${string}*${string}`
     ? true
-    : V extends `${string}*${string}`
-      ? false
+    : V extends `${infer A}*${infer B}`
+      ? // One '*' is a glob; the rest of the name must still be a valid refname.
+        RemoteTrackInvalid<`${A}x${B}`>
       : V extends `${string}.`
         ? true
         : RemoteNameInvalid<V>;
+/** Literal patterns that certainly match an empty substring of every URL. */
+type UniversalUrlPattern = '' | '^' | '$' | '.*' | '^.*' | '.*$' | '^.*$' | '(.*)';
 /** Whether a literal value passes the selected push parser. */
 export type PushRefspecLiteral<V, P extends PushRefspecParser> = P extends 'remote-name'
   ? RemoteNameInvalid<V> extends true
@@ -174,23 +177,27 @@ export type PushRefspecLiteral<V, P extends PushRefspecParser> = P extends 'remo
           ? RemoteTrackInvalid<V> extends true
             ? false
             : true
-          : P extends 'push-option-text'
-            ? HasNewline<V> extends true
+          : P extends 'remote-url-delete-pattern'
+            ? V extends UniversalUrlPattern
               ? false
               : true
-            : [AsWords<V>] extends [never]
-              ? true
-              : Words<
-                    Skip<
-                      AsWords<V>,
-                      P extends
-                        | 'refspec-operands'
-                        | 'push-delete-operands'
-                        | 'fetch-refspec-operands'
-                        ? 1
-                        : 0
-                    >,
-                    P extends 'push-delete-operands' | 'push-delete-refspecs' ? true : false
-                  > extends true
+            : P extends 'push-option-text'
+              ? HasNewline<V> extends true
+                ? false
+                : true
+              : [AsWords<V>] extends [never]
                 ? true
-                : false;
+                : Words<
+                      Skip<
+                        AsWords<V>,
+                        P extends
+                          | 'refspec-operands'
+                          | 'push-delete-operands'
+                          | 'fetch-refspec-operands'
+                          ? 1
+                          : 0
+                      >,
+                      P extends 'push-delete-operands' | 'push-delete-refspecs' ? true : false
+                    > extends true
+                  ? true
+                  : false;

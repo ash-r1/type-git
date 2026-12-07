@@ -2231,6 +2231,23 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
+      "dispatch": {
+        "add": "remote add",
+        "rename": "remote rename",
+        "rm": "remote rm",
+        "remove": "remote remove",
+        "set-head": "remote set-head",
+        "set-branches": "remote set-branches",
+        "get-url": "remote get-url",
+        "set-url": "remote set-url",
+        "show": "remote show",
+        "prune": "remote prune",
+        "update": "remote update"
+      },
+      "dispatchOptions": [
+        "-v",
+        "--verbose"
+      ],
       "rules": 1,
       "domains": {
         "verbose": [
@@ -3343,7 +3360,12 @@
         "operand1": [
           "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"u1\"",
+          "\"^\"",
+          "\".*\"",
+          "\"x*\"",
+          "\"^$\""
         ],
         "inRepository": [
           "undefined",
@@ -3351,9 +3373,9 @@
           "true"
         ]
       },
-      "total": "19440",
-      "accepted": "4992",
-      "nodes": 58,
+      "total": "51840",
+      "accepted": "13056",
+      "nodes": 60,
       "isolatedRuleWitnesses": {
         "cli.remote set-url.mode": "{\"add\":true,\"delete\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"push\":true}",
         "cli.remote set-url.operands": "{\"operand1\":\"\",\"operands\":[]}",

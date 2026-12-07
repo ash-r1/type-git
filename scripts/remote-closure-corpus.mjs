@@ -8,14 +8,15 @@
 //   node scripts/remote-closure-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, cpSync, openSync, rmSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
-const base = await mkdtemp(join(tmpdir(), 'type-git-remote-closure-'));
+// Diagnostics print the resolved work tree, so a symbolic-link TMPDIR (macOS) is resolved first.
+const base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-remote-closure-')));
 const seed = join(base, 'seed');
 const directory = join(base, 'repo');
 const env = {
@@ -28,6 +29,8 @@ const env = {
   LC_ALL: 'C',
   GIT_PAGER: 'cat',
   GIT_TERMINAL_PROMPT: '0',
+  // An scp-like name must never reach a network: the transport runs this instead of ssh.
+  GIT_SSH_COMMAND: 'false',
   GIT_AUTHOR_NAME: 'Test',
   GIT_AUTHOR_EMAIL: 'test@example.test',
   GIT_COMMITTER_NAME: 'Test',
@@ -93,8 +96,9 @@ const DELEGATED = [
   /^error: Could not fetch /,
   // A fetch mirror of the seed would overwrite its checked-out main.
   /^fatal: refusing to fetch into branch '.*' checked out at '/,
-  // A name with ':' is read as an scp-like URL, and the oracle has no ssh.
+  // A name with ':' is read as an scp-like URL; GIT_SSH_COMMAND=false fails the transport.
   /^error: cannot run ssh: /,
+  /^fatal: Could not read from remote repository\.$/,
   // The transport refuses a dash-prefixed path that an unconfigured name is read as.
   /^fatal: strange pathname '.*' blocked$/,
 ];
@@ -136,6 +140,12 @@ try {
   for (const args of [['init', '-q', '--bare', '-b', 'main', '../up'], ['init', '-qb', 'main'], ['commit', '-q', '--allow-empty', '-m', 'seed'], ['push', '-q', '../up', 'main'], ['remote', 'add', 'o', '../up'], ['fetch', '-q', 'o']]) {
     if (git(args, seed).status !== 0) throw new Error(`Cannot seed oracle: ${args.join(' ')}`);
   }
+  const probe = join(base, 'probe');
+  for (const args of [['init', '-q', probe], ['-C', probe, 'config', 'remote.q.url', '']]) {
+    if (git(args, base).status !== 0) throw new Error(`Cannot seed probe: ${args.join(' ')}`);
+  }
+  const universalPattern = (pattern) =>
+    /^fatal: Will not delete all non-push URLs$/m.test(git(['remote', 'set-url', '--delete', 'q', pattern], probe).stderr);
   const cases = [];
   const unexpected = [];
   const seen = new Set();
@@ -170,8 +180,16 @@ try {
     // A ref that fails the format never exists; a delete of an unsafe ref name is always refused.
     const badRef = /^error: Not a valid ref: (.*)$/.exec(diagnostic)?.[1];
     const malformedRef = badRef !== undefined && !refnameValid(badRef);
-    // An empty pattern matches every URL (or is not a pattern), so a non-push delete always fails.
-    const emptyDelete = /^fatal: Will not delete all non-push URLs$/.test(diagnostic) && operands[1] === '' && !argv.includes('--push');
+    // A pattern that matches the empty string matches every URL, so a non-push delete of it
+    // always fails. Git itself decides that: a remote whose only URL is empty is refused the same
+    // way exactly when the pattern matches the empty string.
+    const emptyDelete =
+      /^fatal: Will not delete all non-push URLs$/.test(diagnostic) &&
+      !argv.includes('--push') &&
+      universalPattern(operands[1]) &&
+      // Empty groups or alternatives, `\\<letter or digit>` and `{` without a leading count are
+      // undefined in POSIX extended regexes; their reading belongs to the platform regcomp.
+      !/\\[A-Za-z0-9]|\(\)|\(\||\|\)|\|\||^\||\|$|\{(?!\d)/.test(operands[1]);
     const delegated = result.status !== 0 && !malformedRef && !emptyDelete && DELEGATED.some((pattern) => pattern.test(diagnostic));
     const site = result.status !== 0 && !delegated ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
     if (result.status !== 0 && !delegated && site === undefined) {
@@ -188,6 +206,16 @@ try {
         for (const second of words) if (first !== second) record(command, [first, second, ...tail]);
       }
     }
+  }
+  // Patterns that match every URL (the empty string) and patterns whose match depends on the URLs.
+  for (const pattern of ['', '^', '$', '.*', 'x*', '(.*)', 'a|.*', 'x{0}', '^$', '^.*$', 'u', '../up', '(a|)', '\\w*', '[', 'a{,2}']) {
+    record('remote set-url', [['--delete'], operand('o'), operand(pattern)]);
+    record('remote set-url', [['--delete'], ['--push'], operand('o'), operand(pattern)]);
+    record('remote set-url', [['--delete'], operand('nope'), operand(pattern)]);
+  }
+  // A known subcommand word selects its grammar after the parent's --verbose.
+  for (const tail of [[operand('get-url'), operand('o')], [['-v'], operand('show'), operand('o')], [['--verbose'], operand('get-url'), operand('o')], [['-v'], operand('bogus')]]) {
+    record('remote', tail);
   }
   for (const name of NAMES) {
     record('remote add', [operand(name), operand('../up')]);

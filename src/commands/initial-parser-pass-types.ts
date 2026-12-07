@@ -429,14 +429,20 @@ export type InitialParserPass<
       Parsed<PassSpec<S, EmptyRegistered>, WithoutParentOptions<S, A>>
     >
   : Invalid;
-/** Parent options serialized before the subcommand word (remote -v show) are not this pass's. */
-type WithoutParentOptions<S, A extends readonly unknown[]> = A extends readonly [
-  infer H,
-  ...infer R,
-]
+/**
+ * Parent options serialized before the subcommand word (remote -v show) are not this pass's.
+ * Tail-recursive with an accumulator, so long operand lists stay within the instantiation depth.
+ */
+type WithoutParentOptions<
+  S,
+  A extends readonly unknown[],
+  Kept extends readonly unknown[] = readonly [],
+> = A extends readonly [infer H, ...infer R]
   ? H extends readonly [infer F extends string, ...unknown[]]
     ? S extends { options: { readonly [K in F]: { before: number } } }
-      ? WithoutParentOptions<S, R>
-      : readonly [H, ...WithoutParentOptions<S, R>]
-    : readonly [H, ...WithoutParentOptions<S, R>]
-  : A;
+      ? WithoutParentOptions<S, R, Kept>
+      : WithoutParentOptions<S, R, readonly [...Kept, H]>
+    : WithoutParentOptions<S, R, readonly [...Kept, H]>
+  : A extends readonly []
+    ? Kept
+    : readonly [...Kept, ...A];

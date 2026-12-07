@@ -24,4 +24,17 @@ export type RemoteRestrictionCases = readonly [
   Check<Accepted<'remote add', [['-f'], ['-t', ''], { operand: 'n' }, { operand: 'u' }]> extends false ? true : false>,
   Check<Accepted<'remote add', [['-t', ''], { operand: 'n' }, { operand: 'u' }]> extends true ? true : false>,
   Check<Accepted<'remote', [{ operand: 'bogus' }]> extends false ? true : false>,
+  Check<Accepted<'remote set-url', [['--delete'], { operand: 'o' }, { operand: '.*' }]> extends false ? true : false>,
+  Check<Accepted<'remote set-url', [['--delete'], { operand: 'o' }, { operand: '^.*$' }]> extends false ? true : false>,
+  Check<Accepted<'remote set-url', [['--delete'], { operand: 'o' }, { operand: 'u' }]> extends true ? true : false>,
+  Check<Accepted<'remote set-url', [['--push'], ['--delete'], { operand: 'o' }, { operand: '.*' }]> extends true ? true : false>,
+  Check<Accepted<'remote add', [['-f'], ['-t', 'a b*'], { operand: 'n' }, { operand: 'u' }]> extends false ? true : false>,
+  Check<Accepted<'remote add', [['-f'], ['-t', 'a..*'], { operand: 'n' }, { operand: 'u' }]> extends false ? true : false>,
+  Check<Accepted<'remote add', [['-f'], ['-t', '*.lock'], { operand: 'n' }, { operand: 'u' }]> extends false ? true : false>,
+  Check<Accepted<'remote add', [['-f'], ['-t', 'topic/*'], { operand: 'n' }, { operand: 'u' }]> extends true ? true : false>,
+  Check<Accepted<'remote add', [['-f'], ['-t', '*'], { operand: 'n' }, { operand: 'u' }]> extends true ? true : false>,
+  // A known subcommand word, after the parent's -v, selects that subcommand's grammar.
+  Check<Accepted<'remote', [{ operand: 'get-url' }, { operand: 'o' }]> extends true ? true : false>,
+  Check<Accepted<'remote', [['-v'], { operand: 'show' }, { operand: 'o' }]> extends true ? true : false>,
+  Check<Accepted<'remote', [{ operand: 'add' }, { operand: 'a b' }, { operand: 'u' }]> extends false ? true : false>,
 ];

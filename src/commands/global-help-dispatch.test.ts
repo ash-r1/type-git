@@ -116,7 +116,8 @@ describe('global first-word documentation dispatch', () => {
       [['--help'], ['--help-all'], ['--unknown', 'value']],
       ['--help', '--help-all', '--unknown', 'value'],
     ],
-    ['remote', [['--help'], ['-h'], ['--track', 'topic']], ['--help', '-h', '--track', 'topic']],
+    // remote dispatches its subcommands, so remote add's --track keeps its local long shape.
+    ['remote', [['--help'], ['-h'], ['--track', 'topic']], ['--help', '-h', '--track=topic']],
     ['log', [['--help'], ['-h'], ['-3']], ['--help', '-h', '-3']],
     [
       'refs',

@@ -1753,7 +1753,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Name syntax, mirror modes and -f tracking refspecs are modeled; existing remotes, collisions, transport and ref-store outcomes are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Name syntax, mirror modes and -f tracking refspecs are modeled; existing remotes, collisions, transport and ref-store outcomes are delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "add",
@@ -9205,7 +9205,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Mode arity and argv-decided ref names are modeled; the remote's advertised HEAD and ref-store outcomes are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Mode arity and argv-decided ref names are modeled; the remote's advertised HEAD and ref-store outcomes are delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "set_head",
@@ -9994,7 +9994,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Without a subcommand cmd_remote lists the configured remotes; any other word is an unknown subcommand. Subcommands are separate scopes. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Without a subcommand cmd_remote lists the configured remotes; any other word is an unknown subcommand. Subcommands are separate scopes. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "cmd_remote",
@@ -10152,7 +10152,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Arity and the new-name syntax are modeled; remote lookup and the rewrite of refs and configuration are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Arity and the new-name syntax are modeled; remote lookup and the rewrite of refs and configuration are delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "mv",
@@ -10368,7 +10368,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Only arity is decided by argv; the lookup and removal are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Only arity is decided by argv; the lookup and removal are delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "rm",
@@ -10552,7 +10552,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Only arity is decided by argv; the lookup and removal are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Only arity is decided by argv; the lookup and removal are delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "rm",
@@ -10736,7 +10736,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Only the missing remote word is decided by argv; the lookup is delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Only the missing remote word is decided by argv; the lookup is delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "set_branches",
@@ -10895,7 +10895,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Only arity is decided by argv; the lookup is delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Only arity is decided by argv; the lookup is delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "get_url",
@@ -11049,7 +11049,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Mode and arity are modeled, plus the always-refused empty --delete pattern; lookup, matching and the platform regex syntax are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Mode and arity are modeled, plus the always-refused empty --delete pattern; lookup, matching and the platform regex syntax are delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "set_url",
@@ -11128,7 +11128,7 @@
               "set_url: Will not delete all non-push URLs"
             ],
             "disposition": "modeled",
-            "summary": "--delete without --push refuses to delete every URL. A pattern that matches every string (for example '', '^', '.*' or 'x*') is always refused once the remote exists; type-git models the empty pattern, which is either such a pattern or (on some regex libraries) not a pattern at all, so --delete '' without --push is always refused (cli.remote set-url.delete-all). Which other patterns match every string is regex semantics, left to native Git with the platform obligation; whether a pattern leaves a URL unmatched depends on the configured URLs.",
+            "summary": "--delete without --push refuses to delete every URL. A pattern that matches every string is always refused once the remote exists (and an unconfigured remote is refused earlier); type-git reads the pattern as a POSIX extended regex limited to plain characters, escaped punctuation, `.`, bracket expressions, nonempty groups and alternatives, anchors and repeats, and refuses one that matches the empty string at the start or end of every string or matches every whole string (for example '', '^', '.*', 'x*' or '^.*$') without --push (cli.remote set-url.delete-all, remote-url-delete-pattern parser). Syntax that POSIX leaves undefined (empty groups or alternatives, backslash before a letter or digit, `{` without a count) is read by the platform regcomp and left to native Git; whether a pattern leaves a URL unmatched otherwise depends on the configured URLs.",
             "evidence": [
               "test/fixtures/remote-closure-corpus.json",
               "src/commands/remote-closure-corpus.test.ts",
@@ -11253,7 +11253,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "No refusal is decided by argv alone; lookups and transport queries are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "No refusal is decided by argv alone; lookups and transport queries are delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "show",
@@ -11433,7 +11433,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "Only the missing remote is decided by argv; lookup and transport are delegated. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "Only the missing remote is decided by argv; lookup and transport are delegated. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "prune",
@@ -11609,7 +11609,7 @@
           "test/types/remote-restrictions.ts"
         ]
       },
-      "notes": "update has no refusal site of its own; the forwarded fetch decides the rest, except dash-prefixed operands, which type-git refuses. The closure is checked against 4,318 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
+      "notes": "update has no refusal site of its own; the forwarded fetch decides the rest, except dash-prefixed operands, which type-git refuses. The closure is checked against 4,365 independent Git 2.55.0 outcomes in test/fixtures/remote-closure-corpus.json (scripts/remote-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/remote.c.",
       "closure": {
         "git": "2.55.0",
         "entry": "update",

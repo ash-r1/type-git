@@ -26,7 +26,8 @@ export type PushRefspecParser =
   | 'remote-rename-operands'
   | 'remote-head-operands'
   | 'remote-head-delete'
-  | 'remote-track-branch';
+  | 'remote-track-branch'
+  | 'remote-url-delete-pattern';
 
 /** Which caller expands the words: push, push --delete, or fetch (and pull, which runs it). */
 type RefspecMode = 'push' | 'delete' | 'fetch';
@@ -197,6 +198,159 @@ export function validRemoteTrackBranch(value: unknown): boolean {
   );
 }
 
+/**
+ * What the conservative POSIX extended regex reader knows about a (sub)pattern, or undefined for
+ * syntax it does not model: `start` when it can match the empty string at offset 0 (where `^`
+ * holds and `$` does not), `end` at the final offset, `any` when it can match the whole of every
+ * string, and `dot` for a lone `.`.
+ */
+type Shape = { start: boolean; end: boolean; any: boolean; dot?: boolean } | undefined;
+
+/**
+ * Read a pattern as regcomp(REG_EXTENDED) does, limited to plain characters, escaped
+ * punctuation, `.`, bracket expressions, nonempty groups and alternatives, `^`, `$` and the `*`,
+ * `+`, `?`, `{m}`, `{m,}` and `{m,n}` repeats. Other syntax is undefined by POSIX or differs
+ * between regex libraries, so the pattern is left to Git.
+ */
+function patternShape(pattern: string): Shape {
+  let index = 0;
+  const alternation = (): Shape => {
+    let result = { start: false, end: false, any: false };
+    for (;;) {
+      const branch = sequence();
+      if (branch === undefined) {
+        return undefined;
+      }
+      result = {
+        start: result.start || branch.start,
+        end: result.end || branch.end,
+        any: result.any || branch.any,
+      };
+      if (pattern[index] !== '|') {
+        return result;
+      }
+      index++;
+    }
+  };
+  const sequence = (): Shape => {
+    const pieces: NonNullable<Shape>[] = [];
+    while (index < pattern.length && pattern[index] !== '|' && pattern[index] !== ')') {
+      const next = piece();
+      if (next === undefined) {
+        return undefined;
+      }
+      pieces.push(next);
+    }
+    if (pieces.length === 0) {
+      return undefined;
+    }
+    // The whole string: pieces before one `any` piece match empty at offset 0, those after it
+    // match empty at the end.
+    const any = pieces.some(
+      (candidate, k) =>
+        candidate.any &&
+        pieces.slice(0, k).every((before) => before.start) &&
+        pieces.slice(k + 1).every((after) => after.end),
+    );
+    return {
+      start: pieces.every((candidate) => candidate.start),
+      end: pieces.every((candidate) => candidate.end),
+      any,
+    };
+  };
+  const piece = (): Shape => {
+    const anchor = pattern[index] === '^' || pattern[index] === '$';
+    let result = single();
+    while (result !== undefined && '*?+{'.includes(pattern[index] ?? '|')) {
+      // A repeated anchor is read differently across regex libraries; leave it to Git.
+      if (anchor) {
+        return undefined;
+      }
+      let min = pattern[index] === '+' ? 1 : 0;
+      let unbounded = pattern[index] !== '?';
+      if (pattern[index] === '{') {
+        const bound = /^\{(\d+)(,(\d*))?\}/.exec(pattern.slice(index));
+        if (!bound) {
+          return undefined;
+        }
+        min = Number(bound[1]);
+        unbounded = bound[2] !== undefined && bound[3] === '';
+        index += bound[0].length;
+      } else {
+        index++;
+      }
+      const nullable = min === 0;
+      result = {
+        start: result.start || nullable,
+        end: result.end || nullable,
+        // `.*` matches every string; an unbounded repeat keeps a whole-string match.
+        any: unbounded && ((result.dot === true && nullable) || result.any),
+      };
+    }
+    return result;
+  };
+  const single = (): Shape => {
+    const char = pattern[index];
+    if (char === '^') {
+      index++;
+      return { start: true, end: false, any: false };
+    }
+    if (char === '$') {
+      index++;
+      return { start: false, end: true, any: false };
+    }
+    if (char === '(') {
+      index++;
+      const inner = alternation();
+      if (inner === undefined || pattern[index] !== ')') {
+        return undefined;
+      }
+      index++;
+      return inner;
+    }
+    if (char === '[') {
+      const close = /^\[\^?\]?[^\][]*\]/.exec(pattern.slice(index));
+      if (!close) {
+        return undefined;
+      }
+      index += close[0].length;
+      return { start: false, end: false, any: false };
+    }
+    if (char === '\\') {
+      const next = pattern[index + 1];
+      if (next === undefined || /[A-Za-z0-9]/.test(next)) {
+        return undefined;
+      }
+      index += 2;
+      return { start: false, end: false, any: false };
+    }
+    if (char === undefined || '*+?{|)'.includes(char)) {
+      return undefined;
+    }
+    index++;
+    return { start: false, end: false, any: false, dot: char === '.' };
+  };
+  const result = alternation();
+  return index === pattern.length ? result : undefined;
+}
+
+/**
+ * Whether `git remote set-url --delete <name> <pattern>` (without --push) can delete a URL.
+ * set_url dies with "Will not delete all non-push URLs" when no URL fails to match, so a pattern
+ * that matches every string, such as '', '^', '.*' or '^.*$', is always refused (and an
+ * unconfigured remote is refused before). Other patterns depend on the URLs.
+ */
+export function validRemoteUrlDeletePattern(value: unknown): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  if (value === '') {
+    return false;
+  }
+  const shape = patternShape(value);
+  return !(shape?.start || shape?.end || shape?.any);
+}
+
 /** Runtime check for one of the refspec parsers. */
 export function parsePushRefspecs(parser: PushRefspecParser, value: unknown): boolean {
   switch (parser) {
@@ -224,6 +378,8 @@ export function parsePushRefspecs(parser: PushRefspecParser, value: unknown): bo
       return value === undefined || validRemoteHeadDelete(value);
     case 'remote-track-branch':
       return value === undefined || validRemoteTrackBranch(value);
+    case 'remote-url-delete-pattern':
+      return value === undefined || validRemoteUrlDeletePattern(value);
   }
 }
 
@@ -240,6 +396,7 @@ const PARSERS: readonly string[] = [
   'remote-head-operands',
   'remote-head-delete',
   'remote-track-branch',
+  'remote-url-delete-pattern',
 ];
 /** Whether a scalar parser name selects one of the push parsers. */
 export function isPushRefspecParser(parser: unknown): parser is PushRefspecParser {

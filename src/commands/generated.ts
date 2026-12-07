@@ -12645,6 +12645,20 @@ const commandSpec5 = {
 } as const satisfies CommandSpec;
 const commandSpec6 = {
   argv: ['remote'],
+  dispatch: {
+    add: 'remote add',
+    rename: 'remote rename',
+    rm: 'remote rm',
+    remove: 'remote remove',
+    'set-head': 'remote set-head',
+    'set-branches': 'remote set-branches',
+    'get-url': 'remote get-url',
+    'set-url': 'remote set-url',
+    show: 'remote show',
+    prune: 'remote prune',
+    update: 'remote update',
+  },
+  dispatchOptions: ['-v', '--verbose'],
   options: {
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
@@ -12663,7 +12677,8 @@ const commandSpec6 = {
       min: 0,
       max: 0,
       origin: 'git',
-      reason: 'A word that is not a subcommand is refused as an unknown subcommand.',
+      reason:
+        'Without a known subcommand word (dispatched to its own grammar), any operand is refused as an unknown subcommand.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
     },
   ],
@@ -13676,8 +13691,14 @@ const commandSpec14 = {
     },
     {
       id: 'cli.remote set-url.delete-all',
-      kind: 'forbid',
-      when: [
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        "set_url dies with \"Will not delete all non-push URLs\" when no URL fails to match the pattern, so without --push a pattern that matches an empty substring of every string ('', '^', '.*', 'x*', ...) is always refused (an unconfigured remote is refused earlier). Patterns whose matches depend on the configured URLs are left to Git.",
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
+      key: 'operand1',
+      parser: 'remote-url-delete-pattern',
+      guard: [
         {
           key: 'delete',
           test: 'active',
@@ -13686,16 +13707,7 @@ const commandSpec14 = {
           key: 'push',
           test: 'inactive',
         },
-        {
-          key: 'operand1',
-          test: 'equals',
-          value: '',
-        },
       ],
-      origin: 'git',
-      reason:
-        'An empty pattern matches every URL (or is an invalid pattern), and Git will not delete all non-push URLs.',
-      source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
     },
   ],
   source: 'builtin/remote.c',
