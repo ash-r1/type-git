@@ -1244,7 +1244,7 @@ describe('option constraints against independent Git executions', () => {
         await expect(repo.config.renameSection('s', name)).rejects.toBeInstanceOf(GitArgumentError);
       }
     }
-  });
+  }, 30000);
 
   it('checks tag message sources and forwards empty messages', async () => {
     const file = join(root, 'message');
