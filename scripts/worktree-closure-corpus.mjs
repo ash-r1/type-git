@@ -211,6 +211,15 @@ try {
       } else if (/^fatal: '.*' is not a valid branch name$/.test(diagnostic) && name?.includes('@{')) {
         // @{-N}, @{upstream} and @{push} are rewritten from the repository first.
         delegated = true;
+      } else if (
+        /^fatal: '.*' is not a valid branch name$/.test(diagnostic) &&
+        pathOnly &&
+        name?.endsWith('/') &&
+        git(['check-ref-format', '--branch', name.replace(/\/+$/, '')], base).status === 0
+      ) {
+        // Git 2.55 keeps trailing separators after an inner separator in the derived name; Git
+        // 2.56 drops them, so only the component itself is certain.
+        delegated = true;
       } else if (/^fatal: '.*' is not a valid branch name$/.test(diagnostic) && pathOnly && (name === undefined || operands[0].includes('\\'))) {
         // An empty or separator-only path names the current subdirectory, and Windows also
         // splits the path at '\\'.
@@ -249,7 +258,7 @@ try {
     record('worktree add', [['-d'], ['--'], operand(`../${name}`)]);
     record('worktree add', [['-b', 'n'], ['--'], operand('../p'), operand(name)]);
   }
-  for (const path of ['', 'q', 'q/', 'q//', '../q/', 'a/-D', '-D/', '../-x', '../q\\-D']) {
+  for (const path of ['', 'q', 'q/', 'q//', '../q/', '../HEAD/', '../x./', 'a/-D', '-D/', '../-x', '../q\\-D']) {
     record('worktree add', [['--'], operand(path)]);
   }
   record('worktree move', [['-f'], ['-f'], operand('../lk'), operand('../moved')]);

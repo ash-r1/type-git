@@ -1121,10 +1121,17 @@ describe('option constraints against independent Git executions', () => {
         name,
       ).toBe(expected);
     }
+    // Git 2.55 keeps the trailing separator in the derived name and refuses it; Git 2.56 drops it.
     expect(
       await outcome(
         (place) => ['worktree', 'add', `${join(place, 'slash')}/`],
         (r, place) => r.worktree.add(`${join(place, 'slash')}/`),
+      ),
+    ).not.toBe('argument');
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', `${join(place, 'HEAD')}/`],
+        (r, place) => r.worktree.add(`${join(place, 'HEAD')}/`),
       ),
     ).toBe('argument');
     for (const [name, opts] of [

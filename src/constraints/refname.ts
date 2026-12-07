@@ -125,13 +125,12 @@ function isDirSeparator(char: string | undefined): boolean {
  * --orphan default), or `undefined` when it depends on the caller's directory.
  *
  * worktree_basename skips trailing separators to find the last component and never takes the
- * first byte as a separator, but the caller copies as many bytes from that component as the
- * whole path has without its trailing separators, so up to that many trailing separators stay
- * in the name. This is the name at the top level of the worktree; below it Git prefixes the
- * subdirectory first, which keeps a trailing separator after a single relative component too
- * ("q/" names q at the top level but q/ below it), so type-git checks only the component there.
- * A path made only of separators (or an empty one) is replaced by the subdirectory and left to
- * Git. Both '/' and '\\' are treated as separators, as on Windows; on POSIX a name containing
+ * first byte as a separator. Git 2.55 then copies as many bytes from that component as the whole
+ * path has without its trailing separators, so trailing separators can stay in the name (and
+ * below the top level also after a single relative component); Git 2.56 copies only the
+ * component. type-git returns the component, the name every version checks, and leaves trailing
+ * separators to Git. A path made only of separators (or an empty one) is replaced by the
+ * subdirectory and left to Git. Both '/' and '\\' are treated as separators, as on Windows; on POSIX a name containing
  * '\\' fails check_refname_format anyway, so this refuses nothing more than Git does.
  */
 export function worktreeDefaultBranchName(path: string): string | undefined {
@@ -149,7 +148,7 @@ export function worktreeDefaultBranchName(path: string): string | undefined {
       break;
     }
   }
-  return path.slice(start, start + end);
+  return path.slice(start, end);
 }
 
 /**

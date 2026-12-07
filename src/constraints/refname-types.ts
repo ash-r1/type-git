@@ -147,29 +147,18 @@ type DefaultBranchName<S extends string> = S extends `${infer H}${infer T}`
     : `${H}${T}`
   : S;
 type StripTrailing<S extends string> = S extends `${infer R}${DirSeparator}` ? StripTrailing<R> : S;
-/** Whether a separator follows the first byte, so that the last component starts later. */
-type HasInnerSeparator<S extends string> = S extends `${string}${infer T}`
-  ? T extends `${string}${DirSeparator}${string}`
-    ? true
-    : false
-  : false;
 
 /**
  * `true` unless `git worktree add <path>` without -b, -B or --detach is refused for every
  * repository because the branch name derived from the literal path fails check_branch_ref.
- * Mirrors refname.ts:validWorktreeDefaultBranch: after an inner separator, trailing separators
- * stay in the name and always fail; a single component keeps them only below the top level, so
- * only the component is checked; an empty or separator-only path depends on the current
- * subdirectory.
+ * Mirrors refname.ts:validWorktreeDefaultBranch: only the last component is checked, because
+ * whether trailing separators stay in the name depends on the Git version (2.55 keeps them, 2.56
+ * drops them); an empty or separator-only path depends on the current subdirectory.
  */
 export type WorktreeDefaultBranchLiteral<V> = V extends string
   ? string extends V
     ? true
     : StripTrailing<V> extends ''
       ? true
-      : StripTrailing<V> extends V
-        ? BranchNameLiteral<DefaultBranchName<V>>
-        : HasInnerSeparator<StripTrailing<V>> extends true
-          ? false
-          : BranchNameLiteral<StripTrailing<V>>
+      : BranchNameLiteral<DefaultBranchName<StripTrailing<V>>>
   : false;

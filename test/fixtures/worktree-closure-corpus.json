@@ -147035,10 +147035,9 @@
         "../n/"
       ],
       "valid": false,
-      "delegated": false,
+      "delegated": true,
       "status": 255,
-      "diagnostic": "fatal: 'n/' is not a valid branch name",
-      "site": "branch-name"
+      "diagnostic": "fatal: 'n/' is not a valid branch name"
     },
     {
       "command": "worktree add",
@@ -147061,10 +147060,9 @@
         "../n/"
       ],
       "valid": false,
-      "delegated": false,
+      "delegated": true,
       "status": 128,
-      "diagnostic": "fatal: 'n/' is not a valid branch name",
-      "site": "branch-name"
+      "diagnostic": "fatal: 'n/' is not a valid branch name"
     },
     {
       "command": "worktree add",
@@ -150154,9 +150152,52 @@
         "../q/"
       ],
       "valid": false,
+      "delegated": true,
+      "status": 255,
+      "diagnostic": "fatal: 'q/' is not a valid branch name"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "../HEAD/"
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "--",
+        "../HEAD/"
+      ],
+      "valid": false,
       "delegated": false,
       "status": 255,
-      "diagnostic": "fatal: 'q/' is not a valid branch name",
+      "diagnostic": "fatal: 'HEAD/' is not a valid branch name",
+      "site": "branch-name"
+    },
+    {
+      "command": "worktree add",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "../x./"
+        }
+      ],
+      "argv": [
+        "worktree",
+        "add",
+        "--",
+        "../x./"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 255,
+      "diagnostic": "fatal: 'x./' is not a valid branch name",
       "site": "branch-name"
     },
     {
