@@ -16,13 +16,20 @@ import { svnDispatch } from './svn-dispatch.js';
 /**
  * Probe budget. `git svn --version` starts Perl and loads its SVN modules while the file is
  * still being collected, outside any test timeout; on hosted Windows runners that start-up has
- * exceeded 10 seconds, so a slow probe must not be reported as a native failure.
+ * exceeded 10 seconds. The budget stays below vitest's 60-second worker RPC timeout.
  */
-const PROBE_TIMEOUT_MS = 60_000;
+const PROBE_TIMEOUT_MS = 45_000;
+/** Probes slower than this are reported, to tell slow start-up from a hang. */
+const SLOW_PROBE_MS = 10_000;
 
 /** Skip only missing clients or Perl bindings; fail unexpected native probe errors. */
 function nativeAvailable(command: string, args: string[]): boolean {
+  const started = Date.now();
   const result = spawnSync(command, args, { encoding: 'utf8', timeout: PROBE_TIMEOUT_MS });
+  const elapsed = Date.now() - started;
+  if (elapsed > SLOW_PROBE_MS) {
+    console.warn(`Slow native SVN probe: ${command} ${args.join(' ')} took ${elapsed} ms.`);
+  }
   if (result.error && 'code' in result.error && result.error.code === 'ENOENT') {
     console.warn(`Skipping native SVN comparisons: ${command} is not installed.`);
     return false;
