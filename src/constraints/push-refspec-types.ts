@@ -154,8 +154,50 @@ type RemoteTrackInvalid<V> = V extends ''
       : V extends `${string}.`
         ? true
         : RemoteNameInvalid<V>;
-/** Literal patterns that certainly match an empty substring of every URL. */
-type UniversalUrlPattern = '' | '^' | '$' | '.*' | '^.*' | '.*$' | '^.*$' | '(.*)';
+/** Characters that are not a plain one-character atom in a POSIX ERE. */
+type RegexSpecial = '\\' | '^' | '$' | '|' | '(' | ')' | '[' | ']' | '{' | '}' | '*' | '+' | '?';
+/**
+ * A body made only of optional one-character pieces (`x*`, `a?`, `.*`): 'dot' when one piece is
+ * `.*`, 'opt' otherwise, false for anything else (left to the runtime check).
+ */
+type OptionalPieces<B, Dot extends boolean = false> = B extends ''
+  ? Dot extends true
+    ? 'dot'
+    : 'opt'
+  : B extends `${infer C}${infer Q}${infer R}`
+    ? C extends RegexSpecial
+      ? false
+      : Q extends '*' | '?'
+        ? OptionalPieces<
+            R,
+            Dot extends true ? true : C extends '.' ? (Q extends '*' ? true : false) : false
+          >
+        : false
+    : false;
+/** Strip one leading `^`; the anchor count decides which optional bodies match every URL. */
+type UrlPatternBody<V extends string> = V extends `^${infer B}`
+  ? B extends `${infer I}$`
+    ? OptionalPieces<I> extends 'dot'
+      ? true
+      : false
+    : OptionalPieces<B> extends false
+      ? false
+      : true
+  : V extends `${infer B}$`
+    ? OptionalPieces<B> extends false
+      ? false
+      : true
+    : OptionalPieces<V> extends false
+      ? false
+      : true;
+/** Literal patterns that certainly match every URL; other shapes stay runtime. */
+type UniversalUrlPattern<V> = V extends string
+  ? string extends V
+    ? false
+    : V extends '(.*)'
+      ? true
+      : UrlPatternBody<V>
+  : false;
 /** Whether a literal value passes the selected push parser. */
 export type PushRefspecLiteral<V, P extends PushRefspecParser> = P extends 'remote-name'
   ? RemoteNameInvalid<V> extends true
@@ -178,7 +220,7 @@ export type PushRefspecLiteral<V, P extends PushRefspecParser> = P extends 'remo
             ? false
             : true
           : P extends 'remote-url-delete-pattern'
-            ? V extends UniversalUrlPattern
+            ? UniversalUrlPattern<V> extends true
               ? false
               : true
             : P extends 'push-option-text'
