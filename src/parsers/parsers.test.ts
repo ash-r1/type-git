@@ -314,6 +314,43 @@ describe('detectErrorCategory', () => {
     ).toBe('network');
   });
 
+  it('should classify TLS and HTTP/2 transport breaks as network errors', () => {
+    for (const curlError of [
+      'OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 ',
+      'LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 ',
+      'OpenSSL SSL_read: error:0A000126:SSL routines::unexpected eof while reading, errno 0',
+      'gnutls_handshake() failed: The TLS connection was non-properly terminated.',
+      'schannel: failed to receive handshake, SSL/TLS connection failed',
+      'Error in the HTTP2 framing layer',
+    ]) {
+      expect(detectErrorCategory(`fatal: unable to access 'https://h/r.git/': ${curlError}`)).toBe(
+        'network',
+      );
+    }
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\n' +
+          'fatal: the remote end hung up unexpectedly\n',
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; curl 92 HTTP/2 stream 1 reset by server (error 0x2 INTERNAL_ERROR)\n',
+      ),
+    ).toBe('network');
+  });
+
+  it('should not classify TLS failures that retrying cannot fix as network errors', () => {
+    for (const curlError of [
+      'SSL certificate problem: unable to get local issuer certificate',
+      'gnutls_handshake() failed: An unexpected TLS packet was received.',
+    ]) {
+      expect(detectErrorCategory(`fatal: unable to access 'https://h/r.git/': ${curlError}`)).toBe(
+        'unknown',
+      );
+    }
+  });
+
   it('should classify HTTP 403 as auth in both curl error forms', () => {
     expect(
       detectErrorCategory(

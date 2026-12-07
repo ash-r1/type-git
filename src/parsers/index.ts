@@ -850,7 +850,17 @@ const CURL_NETWORK_ERRORS: readonly string[] = [
   // curl 8.6 and later: a reply cut off before its Content-Length was read.
   'end of response with .* bytes missing',
   '(?:Recv|Send) failure',
-  'The requested URL returned error: 50[234]\\b',
+  // TLS connections closed or reset by the peer: OpenSSL / LibreSSL (`SSL_ERROR_SYSCALL`,
+  // OpenSSL 3 `unexpected eof while reading`), GnuTLS and Windows Schannel.
+  'SSL_ERROR_SYSCALL',
+  'unexpected eof while reading',
+  'TLS connection was non-properly terminated',
+  'schannel: failed to receive handshake',
+  // HTTP/2 streams that the server closed or reset.
+  'HTTP/2 stream \\d+ (?:was not closed cleanly|reset by)',
+  'Error in the HTTP2 framing layer',
+  // Server overload or timeouts: 408 Request Timeout, 429 Too Many Requests and 502/503/504.
+  'The requested URL returned error: (?:408|429|50[234])\\b',
 ];
 
 /**
@@ -867,11 +877,17 @@ const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
     pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
     category: 'auth',
   },
+  // GitHub over ssh, for a key that may not push or read the repository.
+  { pattern: /^ERROR: Permission to .* denied to /m, category: 'auth' },
 
   // A missing repository is not a network failure: Git prints "Could not read from remote
-  // repository" after it too (for a local path, a `file://` URL or an unknown remote name), but
-  // retrying cannot help.
+  // repository" after it too, but retrying cannot help. Git's own message covers a local path, a
+  // `file://` URL and an unknown remote name; ssh servers print their own (GitHub, GitLab,
+  // Bitbucket).
   { pattern: /does not appear to be a git repository/i, category: 'unknown' },
+  { pattern: /^ERROR: Repository not found\./m, category: 'unknown' },
+  { pattern: /The project you were looking for could not be found/, category: 'unknown' },
+  { pattern: /^conq: repository does not exist\./m, category: 'unknown' },
 
   // Network errors. The curl errors count only on the lines where Git reports a curl failure
   // (anywhere after the prefix, as TLS backends prepend their own name), so that hook output or
