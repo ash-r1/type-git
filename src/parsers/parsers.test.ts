@@ -321,6 +321,9 @@ describe('detectErrorCategory', () => {
       'OpenSSL SSL_read: error:0A000126:SSL routines::unexpected eof while reading, errno 0',
       'gnutls_handshake() failed: The TLS connection was non-properly terminated.',
       'schannel: failed to receive handshake, SSL/TLS connection failed',
+      'GnuTLS recv error (-9): A TLS packet with unexpected length was received.',
+      'GnuTLS recv error (-54): Error in the pull function.',
+      'schannel: server closed abruptly (missing close_notify)',
       'Error in the HTTP2 framing layer',
     ]) {
       expect(detectErrorCategory(`fatal: unable to access 'https://h/r.git/': ${curlError}`)).toBe(
@@ -338,6 +341,31 @@ describe('detectErrorCategory', () => {
         'error: RPC failed; curl 92 HTTP/2 stream 1 reset by server (error 0x2 INTERNAL_ERROR)\n',
       ),
     ).toBe('network');
+  });
+
+  it('should classify ssh server refusals that retrying cannot fix', () => {
+    const after = 'fatal: Could not read from remote repository.\n';
+    expect(detectErrorCategory(`ERROR: Repository not found.\n${after}`)).toBe('unknown');
+    expect(
+      detectErrorCategory(
+        "remote: ERROR: The project you were looking for could not be found or you don't have " +
+          `permission to view it.\n${after}`,
+      ),
+    ).toBe('unknown');
+    expect(detectErrorCategory(`conq: repository does not exist.\n${after}`)).toBe('unknown');
+    expect(
+      detectErrorCategory(`ERROR: Permission to owner/repo.git denied to someone.\n${after}`),
+    ).toBe('auth');
+  });
+
+  it('should classify HTTP 408 and 429 as network errors', () => {
+    for (const status of [408, 429]) {
+      expect(
+        detectErrorCategory(
+          `fatal: unable to access 'https://h/r.git/': The requested URL returned error: ${status}`,
+        ),
+      ).toBe('network');
+    }
   });
 
   it('should not classify TLS failures that retrying cannot fix as network errors', () => {

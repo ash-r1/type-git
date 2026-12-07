@@ -855,9 +855,12 @@ const CURL_NETWORK_ERRORS: readonly string[] = [
   'SSL_ERROR_SYSCALL',
   'unexpected eof while reading',
   'TLS connection was non-properly terminated',
-  'schannel: failed to receive handshake',
+  'GnuTLS recv error \\(-(?:9|54)\\)',
+  'Error in the (?:pull|push) function',
+  'schannel: (?:failed to receive handshake|server closed abruptly)',
+  'schannel: failed to (?:read data from server|send initial handshake data)',
   // HTTP/2 streams that the server closed or reset.
-  'HTTP/2 stream \\d+ (?:was not closed cleanly|reset by)',
+  'HTTP/2 stream \\d+ (?:was not closed cleanly|reset by|was closed cleanly, but before getting all response)',
   'Error in the HTTP2 framing layer',
   // Server overload or timeouts: 408 Request Timeout, 429 Too Many Requests and 502/503/504.
   'The requested URL returned error: (?:408|429|50[234])\\b',
