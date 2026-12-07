@@ -141,7 +141,7 @@ const OPERANDS = {
   move: [[], [operand('../wt')], [operand('../wt'), operand('../moved')], [operand('../lk'), operand('../moved')], [operand('.'), operand('../moved')], [operand('../wt'), operand('../lk')], [operand('../nope'), operand('../m')], [operand('../wt'), operand('../m'), operand('x')]],
   remove: [[], [operand('../wt')], [operand('../lk')], [operand('../dirty')], [operand('.')], [operand('../nope')], [operand('../wt'), operand('x')]],
   repair: [[], [operand('.')], [operand('../wt')], [operand('../nope')], [operand('../wt'), operand('../lk')]],
-  '': [[], [operand('bogus')], [operand('-')]],
+  '': [[], [operand('bogus')], [operand('-')], [operand('list'), ['--porcelain']], [operand('list'), operand('x')]],
 };
 /** Branch names for -b, -B and --orphan, and the last path components of a default branch. */
 const NAMES = ['n', 'a/b', '-D', '-f', '--list', '-x', 'HEAD', 'main', 'other', '@', '@{-1}', 'x@{u}', 'a b', 'n/', '/n', '.n', 'a/.b', 'a..b', 'x.lock', 'x.lock/y', 'a:b', '*', 'a~b', 'a^b', 'a?b', 'a[b', 'a\\b', 'a@{b', 'a//b', 'n.'];
@@ -208,8 +208,9 @@ try {
       if (name?.startsWith('-')) {
         // The `git branch` child reads the name as an option; what it then does varies.
         site = 'branch-child-option';
-      } else if (/^fatal: '.*' is not a valid branch name$/.test(diagnostic) && name?.includes('@{')) {
-        // @{-N}, @{upstream} and @{push} are rewritten from the repository first.
+      } else if (/^fatal: '.*' is not a valid branch name$/.test(diagnostic) && /@\{(?:-\d+|u|upstream|push)\}/i.test(name ?? '')) {
+        // @{-N}, @{upstream} and @{push} are rewritten from the repository first; any other @{
+        // fails the name syntax.
         delegated = true;
       } else if (
         /^fatal: '.*' is not a valid branch name$/.test(diagnostic) &&

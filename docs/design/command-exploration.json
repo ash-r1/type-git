@@ -6899,7 +6899,7 @@
         ]
       },
       "total": "151585344000",
-      "accepted": "556803072",
+      "accepted": "557770752",
       "nodes": 531,
       "isolatedRuleWitnesses": {
         "cli.worktree add.operands": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",

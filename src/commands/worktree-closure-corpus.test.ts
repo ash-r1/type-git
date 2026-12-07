@@ -6,7 +6,7 @@ import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
-function accepts(command: string, tokens: unknown[], argv: string[]): boolean | string {
+function accepts(command: string, tokens: unknown[], argv: string[]): true | string {
   try {
     expect(commandArguments(command as GitCommandName, tokens as never, true)).toEqual(argv);
     return true;
@@ -17,6 +17,17 @@ function accepts(command: string, tokens: unknown[], argv: string[]): boolean | 
     return String(error.message);
   }
 }
+
+const RULE_ID = /\[cli\.worktree add\.([^\]]+)\]/;
+const MASKED_RULES: ReadonlySet<string> = new Set([
+  'b-name-with-commit-ish',
+  'B-name-with-commit-ish',
+  'empty-b',
+  'empty-B',
+  'detach-track',
+  'dash-commit-ish',
+  'default-branch',
+]);
 
 describe('worktree completion closure corpus', () => {
   it('matches every argv-decided Git 2.55.0 outcome and preserves serialized argv', () => {
@@ -53,6 +64,27 @@ describe('worktree completion closure corpus', () => {
     )) {
       expect(accepts(row.command, row.tokens, row.argv), JSON.stringify(row.argv)).toBe(true);
     }
+  });
+
+  it('accepts every argv whose Git refusal was delegated to repository or platform state', () => {
+    const refused: string[] = [];
+    for (const row of corpus.cases.filter(
+      (candidate) => candidate.delegated && !candidate.parser,
+    )) {
+      const result = accepts(row.command, row.tokens, row.argv);
+      // Git reports the repository or platform refusal first, but these type-git rules check
+      // what Git refuses after it whatever the repository holds: an empty or option-like branch
+      // name, --track or --no-track with --detach, a commit-ish the `git branch` child reads as
+      // an option, and a default branch name that every platform refuses.
+      const rule = typeof result === 'string' ? RULE_ID.exec(result) : null;
+      if (rule?.[1] && MASKED_RULES.has(rule[1])) {
+        continue;
+      }
+      if (result !== true) {
+        refused.push(`${JSON.stringify(row.argv)}: ${row.diagnostic}; builder: ${result}`);
+      }
+    }
+    expect(refused).toEqual([]);
   });
 });
 

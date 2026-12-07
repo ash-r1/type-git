@@ -144582,6 +144582,97 @@
       "site": "parse-options"
     },
     {
+      "command": "worktree",
+      "tokens": [
+        {
+          "operand": "list"
+        },
+        [
+          "--porcelain"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "list",
+        "--porcelain"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "worktree",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "list"
+        },
+        [
+          "--porcelain"
+        ]
+      ],
+      "argv": [
+        "worktree",
+        "--bogus",
+        "list",
+        "--porcelain"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "command": "worktree",
+      "tokens": [
+        {
+          "operand": "list"
+        },
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "worktree",
+        "list",
+        "x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "usage: git worktree list [-v | --porcelain [-z]]",
+      "site": "usage"
+    },
+    {
+      "command": "worktree",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "list"
+        },
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "worktree",
+        "--bogus",
+        "list",
+        "x"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
       "command": "worktree add",
       "tokens": [
         [
@@ -149525,9 +149616,10 @@
         "../p"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 255,
-      "diagnostic": "fatal: 'a@{b' is not a valid branch name"
+      "diagnostic": "fatal: 'a@{b' is not a valid branch name",
+      "site": "branch-name"
     },
     {
       "command": "worktree add",
@@ -149552,9 +149644,10 @@
         "main"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 255,
-      "diagnostic": "fatal: 'a@{b' is not a valid branch name"
+      "diagnostic": "fatal: 'a@{b' is not a valid branch name",
+      "site": "branch-name"
     },
     {
       "command": "worktree add",
@@ -149579,9 +149672,10 @@
         "../p"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: 'a@{b' is not a valid branch name"
+      "diagnostic": "fatal: 'a@{b' is not a valid branch name",
+      "site": "branch-name"
     },
     {
       "command": "worktree add",
@@ -149600,9 +149694,10 @@
         "../a@{b"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 255,
-      "diagnostic": "fatal: 'a@{b' is not a valid branch name"
+      "diagnostic": "fatal: 'a@{b' is not a valid branch name",
+      "site": "branch-name"
     },
     {
       "command": "worktree add",
@@ -149625,9 +149720,10 @@
         "../a@{b"
       ],
       "valid": false,
-      "delegated": true,
+      "delegated": false,
       "status": 128,
-      "diagnostic": "fatal: 'a@{b' is not a valid branch name"
+      "diagnostic": "fatal: 'a@{b' is not a valid branch name",
+      "site": "branch-name"
     },
     {
       "command": "worktree add",

@@ -124,12 +124,12 @@ function isDirSeparator(char: string | undefined): boolean {
  * --detach is given (builtin/worktree.c:worktree_basename as used by dwim_branch and the
  * --orphan default), or `undefined` when it depends on the caller's directory.
  *
- * worktree_basename skips trailing separators to find the last component and never takes the
- * first byte as a separator. Git 2.55 then copies as many bytes from that component as the whole
+ * worktree_basename skips trailing separators to find the last component; Git 2.55 never takes
+ * the first byte as a separator (so '/x' names '/x'), Git 2.56 does. Git 2.55 then copies as many bytes from that component as the whole
  * path has without its trailing separators, so trailing separators can stay in the name (and
  * below the top level also after a single relative component); Git 2.56 copies only the
- * component. type-git returns the component, the name every version checks, and leaves trailing
- * separators to Git. A path made only of separators (or an empty one) is replaced by the
+ * component. type-git returns the component, the name every version checks, and leaves leading
+ * and trailing separators to Git. A path made only of separators (or an empty one) is replaced by the
  * subdirectory and left to Git. Both '/' and '\\' are treated as separators, as on Windows; on POSIX a name containing
  * '\\' fails check_refname_format anyway, so this refuses nothing more than Git does.
  */
@@ -142,7 +142,7 @@ export function worktreeDefaultBranchName(path: string): string | undefined {
     return undefined;
   }
   let start = 0;
-  for (let index = end - 1; index > 0; index--) {
+  for (let index = end - 1; index >= 0; index--) {
     if (isDirSeparator(path[index])) {
       start = index + 1;
       break;

@@ -161,6 +161,8 @@ export type NativeWorktreeClosureCases = readonly [
   Check<Accepted<"worktree", []> extends false ? true : false>,
   Check<Accepted<"worktree", [{"operand":"bogus"}]> extends false ? true : false>,
   Check<Accepted<"worktree", [{"operand":"-"}]> extends false ? true : false>,
+  Check<Accepted<"worktree", [{"operand":"list"},["--porcelain"]]> extends true ? true : false>,
+  Check<Accepted<"worktree", [{"operand":"list"},{"operand":"x"}]> extends false ? true : false>,
   Check<Accepted<"worktree add", [["-b","-D"],{"operand":"../p"}]> extends false ? true : false>,
   Check<Accepted<"worktree add", [["-B","-D"],{"operand":"../p"},{"operand":"main"}]> extends false ? true : false>,
   Check<Accepted<"worktree add", [["--orphan"],["-b","-D"],{"operand":"../p"}]> extends false ? true : false>,

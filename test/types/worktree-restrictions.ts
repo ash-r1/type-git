@@ -17,6 +17,8 @@ export type WorktreeRestrictionCases = readonly [
   Check<Accepted<'worktree add', [['--'], { operand: '../-D' }]> extends false ? true : false>,
   Check<Accepted<'worktree add', [{ operand: 'x/q/' }]> extends true ? true : false>,
   Check<Accepted<'worktree add', [{ operand: 'x/HEAD/' }]> extends false ? true : false>,
+  Check<Accepted<'worktree add', [{ operand: '/new-worktree' }]> extends true ? true : false>,
+  Check<Accepted<'worktree add', [{ operand: '/HEAD' }]> extends false ? true : false>,
   Check<Accepted<'worktree add', [{ operand: '../HEAD' }]> extends false ? true : false>,
   Check<Accepted<'worktree add', [{ operand: '../topic' }]> extends true ? true : false>,
   Check<Accepted<'worktree add', [['-d'], ['--'], { operand: '../-D' }]> extends true ? true : false>,

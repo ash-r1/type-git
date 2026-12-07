@@ -17041,7 +17041,7 @@ const commandSpec22 = {
       kind: 'scalar',
       origin: 'git',
       reason:
-        "Without -b, -B, --detach or a commit-ish, the new or checked-out branch is named after the path: worktree_basename's last component plus any trailing separators. check_branch_ref (dwim_branch, validate_new_branchname with --orphan) and the `git branch <name> HEAD` child refuse a name that fails it, and the child reads a leading '-' as an option. An empty or separator-only path is prefixed with the current subdirectory, so it is left to Git.",
+        "Without -b, -B, --detach or a commit-ish, the new or checked-out branch is named after the path: worktree_basename's last component; a leading or trailing separator is left to Git (Git 2.55 keeps it in the name, Git 2.56 drops it). check_branch_ref (dwim_branch, validate_new_branchname with --orphan) and the `git branch <name> HEAD` child refuse a name that fails it, and the child reads a leading '-' as an option. An empty or separator-only path is prefixed with the current subdirectory, so it is left to Git.",
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/worktree.c',
       key: 'operand0',
       parser: 'worktree-default-branch',
