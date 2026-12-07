@@ -2358,8 +2358,10 @@ type LfsPreDownloadCommonOpts = {
  * Options for `repo.lfsExtra.preDownload()`.
  *
  * `git lfs fetch` selects objects by ref and path, not by object ID, so `oids` needs the `ref`
- * whose tree holds them. Without a `ref` nothing is fetched. `ref` is resolved to a commit once,
- * and `lfs.fetchinclude` / `lfs.fetchexclude` are not applied to the requested objects.
+ * whose tree holds them. Without a `ref`, or with LFS disabled (`lfs: 'disabled'`), nothing is
+ * fetched and every count in the result is 0; the arguments are still checked. `ref` is resolved
+ * to a commit once, and `lfs.fetchinclude` / `lfs.fetchexclude` are not applied to the requested
+ * objects.
  */
 export type LfsPreDownloadOpts = LfsPreDownloadCommonOpts &
   (
@@ -2392,7 +2394,8 @@ export type LfsPreDownloadResult = {
    * Number of requested objects not downloaded: already stored locally, not held by `ref`, or
    * still not stored locally after `git lfs fetch` succeeded. `downloadedCount + skippedCount` is
    * the number of distinct requested objects. A failed `git lfs fetch` (unknown remote,
-   * unreachable LFS server) throws `GitError` instead.
+   * unreachable LFS server) throws `GitError` instead. When LFS is disabled for the repository
+   * (`lfs: 'disabled'`), nothing is listed or fetched and every count is 0, even with `oids`.
    */
   skippedCount: number;
 };
