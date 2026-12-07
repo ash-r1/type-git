@@ -358,6 +358,18 @@ describe('detectErrorCategory', () => {
     ).toBe('auth');
   });
 
+  it('should read ssh refusal messages only on their own lines', () => {
+    // A file named after a message must not change the category of the conflict it is in.
+    for (const name of [
+      'The project you were looking for could not be found.txt',
+      'x does not appear to be a git repository.txt',
+    ]) {
+      expect(detectErrorCategory(`CONFLICT (content): Merge conflict in ${name}\n`)).toBe(
+        'conflict',
+      );
+    }
+  });
+
   it('should classify HTTP 408 and 429 as network errors', () => {
     for (const status of [408, 429]) {
       expect(
