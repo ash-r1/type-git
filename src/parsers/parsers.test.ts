@@ -358,6 +358,15 @@ describe('detectErrorCategory', () => {
     ).toBe('auth');
   });
 
+  it('should not report a missing repository whose path has a newline as a network error', () => {
+    expect(
+      detectErrorCategory(
+        "fatal: '/tmp/no\nsuch' does not appear to be a git repository\n" +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('unknown');
+  });
+
   it('should read ssh refusal messages only on their own lines', () => {
     // A file named after a message must not change the category of the conflict it is in.
     for (const name of [

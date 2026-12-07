@@ -887,7 +887,11 @@ const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
   // repository" after it too, but retrying cannot help. Git's own message covers a local path, a
   // `file://` URL and an unknown remote name; ssh servers print their own (GitHub, GitLab,
   // Bitbucket).
-  { pattern: /^fatal: .* does not appear to be a git repository/m, category: 'unknown' },
+  // The quoted path can span lines, as Git prints it unchanged.
+  {
+    pattern: /^fatal: '[\s\S]*?' does not appear to be a git repository\r?$/m,
+    category: 'unknown',
+  },
   { pattern: /^ERROR: Repository not found\./m, category: 'unknown' },
   {
     pattern: /^(?:remote: )?(?:ERROR: )?The project you were looking for could not be found/m,
