@@ -147,7 +147,8 @@ type StripTrailing<S extends string> = S extends `${infer R}${DirSeparator}` ? S
  * repository because the branch name derived from the literal path fails check_branch_ref.
  * Mirrors refname.ts:validWorktreeDefaultBranch: only the last component is checked, because
  * whether leading or trailing separators stay in the name depends on the Git version (2.55 keeps
- * them, 2.56 drops them); an empty or separator-only path depends on the current subdirectory.
+ * a leading one and a trailing one after an inner separator, 2.56 drops them); an empty or
+ * separator-only path depends on the current subdirectory.
  */
 export type WorktreeDefaultBranchLiteral<V> = V extends string
   ? string extends V
