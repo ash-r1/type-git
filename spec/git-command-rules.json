@@ -420,19 +420,18 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rm.c"
     },
     {
-      "id": "cli.rm.paths",
-      "kind": "arity",
-      "key": "operands",
-      "min": 1,
-      "guard": [
+      "id": "cli.rm.empty-pathspec",
+      "kind": "forbid",
+      "when": [
         {
-          "key": "pathspec-from-file",
-          "test": "inactive"
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-pathspec"
         }
       ],
       "origin": "git",
-      "reason": "At least one path is required unless paths are read from a file.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rm.c"
+      "reason": "parse_pathspec rejects an empty pathspec, also after --; rm passes every remaining word to it.",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642"
     }
   ],
   "mv": [
@@ -457,6 +456,20 @@
       "origin": "git",
       "reason": "Removing all untracked files and only ignored files are incompatible.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/clean.c"
+    },
+    {
+      "id": "cli.clean.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-pathspec"
+        }
+      ],
+      "origin": "git",
+      "reason": "parse_pathspec rejects an empty pathspec, also after --; clean passes every remaining word to it.",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642"
     }
   ],
   "init": [

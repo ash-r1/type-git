@@ -71439,6 +71439,7 @@
         "-n"
       ],
       "valid": false,
+      "delegated": true,
       "status": 128,
       "diagnostic": "fatal: No pathspec was given. Which files should I remove?"
     },

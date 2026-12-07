@@ -83,6 +83,13 @@ const sharedPredicates8 = [
 ] as const;
 const sharedPredicates9 = [
   {
+    key: 'operands',
+    test: 'includes',
+    valueKey: 'empty-pathspec',
+  },
+] as const;
+const sharedPredicates10 = [
+  {
     key: 'bare',
     test: 'active',
   },
@@ -91,13 +98,13 @@ const sharedPredicates9 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates10 = [
+const sharedPredicates11 = [
   {
     key: 'delete',
     test: 'active',
   },
 ] as const;
-const sharedPredicates11 = [
+const sharedPredicates12 = [
   {
     key: 'format',
     test: 'equals',
@@ -108,7 +115,7 @@ const sharedPredicates11 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates12 = [
+const sharedPredicates13 = [
   {
     key: 'dry-run',
     test: 'inactive',
@@ -120,13 +127,6 @@ const sharedPredicates12 = [
   {
     key: 'null',
     test: 'inactive',
-  },
-] as const;
-const sharedPredicates13 = [
-  {
-    key: 'operands',
-    test: 'includes',
-    valueKey: 'empty-pathspec',
   },
 ] as const;
 const sharedPredicates14 = [
@@ -11751,6 +11751,9 @@ const commandSpec1 = {
 } as const satisfies CommandSpec;
 const commandSpec2 = {
   argv: ['rm'],
+  initial: {
+    'empty-pathspec': '',
+  },
   options: {
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
@@ -11812,19 +11815,13 @@ const commandSpec2 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rm.c',
     },
     {
-      id: 'cli.rm.paths',
-      kind: 'arity',
-      key: 'operands',
-      min: 1,
-      guard: [
-        {
-          key: 'pathspec-from-file',
-          test: 'inactive',
-        },
-      ],
+      id: 'cli.rm.empty-pathspec',
+      kind: 'forbid',
+      when: sharedPredicates9 as typeof sharedPredicates9,
       origin: 'git',
-      reason: 'At least one path is required unless paths are read from a file.',
-      source: 'https://github.com/git/git/blob/v2.55.0/builtin/rm.c',
+      reason:
+        'parse_pathspec rejects an empty pathspec, also after --; rm passes every remaining word to it.',
+      source: 'https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642',
     },
   ],
   source: 'builtin/rm.c',
@@ -12345,6 +12342,9 @@ const commandSpec3 = {
 } as const satisfies CommandSpec;
 const commandSpec4 = {
   argv: ['clean'],
+  initial: {
+    'empty-pathspec': '',
+  },
   options: {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
@@ -12379,6 +12379,15 @@ const commandSpec4 = {
       origin: 'git',
       reason: 'Removing all untracked files and only ignored files are incompatible.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/clean.c',
+    },
+    {
+      id: 'cli.clean.empty-pathspec',
+      kind: 'forbid',
+      when: sharedPredicates9 as typeof sharedPredicates9,
+      origin: 'git',
+      reason:
+        'parse_pathspec rejects an empty pathspec, also after --; clean passes every remaining word to it.',
+      source: 'https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642',
     },
   ],
   source: 'builtin/clean.c',
@@ -12597,7 +12606,7 @@ const commandSpec5 = {
     {
       id: 'cli.init.bare-directory',
       kind: 'forbid',
-      when: sharedPredicates9 as typeof sharedPredicates9,
+      when: sharedPredicates10 as typeof sharedPredicates10,
       origin: 'git',
       reason: 'A separate Git directory is incompatible with bare initialization.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/init-db.c',
@@ -12879,7 +12888,7 @@ const commandSpec11 = {
       key: 'operands',
       min: 1,
       max: 1,
-      guard: sharedPredicates10 as typeof sharedPredicates10,
+      guard: sharedPredicates11 as typeof sharedPredicates11,
       origin: 'git',
       reason: 'Automatic selection or deletion takes one remote.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
@@ -12997,7 +13006,7 @@ const commandSpec14 = {
       key: 'operands',
       min: 2,
       max: 2,
-      guard: sharedPredicates10 as typeof sharedPredicates10,
+      guard: sharedPredicates11 as typeof sharedPredicates11,
       origin: 'git',
       reason: 'Adding or deleting a URL takes exactly two operands.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/remote.c',
@@ -13099,7 +13108,7 @@ const commandSpec18 = {
     {
       id: 'cli.init-db.bare-directory',
       kind: 'forbid',
-      when: sharedPredicates9 as typeof sharedPredicates9,
+      when: sharedPredicates10 as typeof sharedPredicates10,
       origin: 'git',
       reason: 'A separate Git directory is incompatible with bare initialization.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/init-db.c',
@@ -13310,7 +13319,7 @@ const commandSpec19 = {
     {
       id: 'cli.commit.long-nul',
       kind: 'forbid',
-      when: sharedPredicates11 as typeof sharedPredicates11,
+      when: sharedPredicates12 as typeof sharedPredicates12,
       origin: 'git',
       reason: 'Long output cannot be NUL terminated.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
@@ -13530,7 +13539,7 @@ const commandSpec19 = {
       origin: 'git',
       reason: 'Amend/reword fixup cannot use a literal message.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
-      guard: sharedPredicates12 as typeof sharedPredicates12,
+      guard: sharedPredicates13 as typeof sharedPredicates13,
     },
     {
       id: 'cli.commit.fixup-reword-message',
@@ -13549,7 +13558,7 @@ const commandSpec19 = {
       origin: 'git',
       reason: 'Amend/reword fixup cannot use a literal message.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
-      guard: sharedPredicates12 as typeof sharedPredicates12,
+      guard: sharedPredicates13 as typeof sharedPredicates13,
     },
     {
       id: 'cli.commit.author-ident',
@@ -13561,7 +13570,7 @@ const commandSpec19 = {
         "An --author value containing '>' must split as 'Name <email>' with a name that is neither empty nor only characters ident.c strips; a value without '>' is looked up among existing authors by native Git.",
       source:
         'Git 2.55.0 builtin/commit.c:determine_author_info -> ident.c:split_ident_line/fmt_ident (IDENT_STRICT); --dry-run and the status formats return before prepare_to_commit',
-      guard: sharedPredicates12 as typeof sharedPredicates12,
+      guard: sharedPredicates13 as typeof sharedPredicates13,
     },
     {
       id: 'cli.commit.date',
@@ -13573,7 +13582,7 @@ const commandSpec19 = {
         '--date must be a Git date: parse_date, or approxidate text with a digit or a recognized word (a month prefix of three or more letters, today, now, noon, one to ten, last and the other special words).',
       source:
         'Git 2.55.0 builtin/commit.c:determine_author_info/parse_force_date -> date.c:parse_date/approxidate_careful; --dry-run and the status formats return before prepare_to_commit',
-      guard: sharedPredicates12 as typeof sharedPredicates12,
+      guard: sharedPredicates13 as typeof sharedPredicates13,
     },
     {
       id: 'cli.commit.reword-paths',
@@ -13685,7 +13694,7 @@ const commandSpec19 = {
       source: 'https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642',
       reason:
         'Commit operands are pathspecs, and parse_pathspec rejects an empty one in prepare_index, including dry runs; a help exit happens first.',
-      when: sharedPredicates13 as typeof sharedPredicates13,
+      when: sharedPredicates9 as typeof sharedPredicates9,
     },
     {
       id: 'cli.commit.only-paths',
@@ -15139,7 +15148,7 @@ const commandSpec20 = {
     {
       id: 'cli.status.long-nul',
       kind: 'forbid',
-      when: sharedPredicates11 as typeof sharedPredicates11,
+      when: sharedPredicates12 as typeof sharedPredicates12,
       origin: 'git',
       reason: 'Long output cannot be NUL terminated.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
@@ -15196,7 +15205,7 @@ const commandSpec20 = {
       source: 'https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642',
       reason:
         'Every status operand is a pathspec, and parse_pathspec rejects an empty one after option parsing (builtin/commit.c:cmd_status); a help exit happens first.',
-      when: sharedPredicates13 as typeof sharedPredicates13,
+      when: sharedPredicates9 as typeof sharedPredicates9,
     },
   ],
   source: 'builtin/commit.c',
@@ -16243,7 +16252,7 @@ const commandSpec30 = {
     {
       id: 'cli.clone.bare-directory',
       kind: 'forbid',
-      when: sharedPredicates9 as typeof sharedPredicates9,
+      when: sharedPredicates10 as typeof sharedPredicates10,
       origin: 'git',
       reason: 'Bare clones cannot use a separate Git directory.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
@@ -19875,7 +19884,7 @@ const commandSpec32 = {
       kind: 'scalar',
       key: 'operands',
       parser: 'push-delete-operands',
-      guard: sharedPredicates10 as typeof sharedPredicates10,
+      guard: sharedPredicates11 as typeof sharedPredicates11,
       origin: 'git',
       reason:
         "--delete accepts only nonempty plain ref names without ':' that are valid ref names.",
@@ -26256,7 +26265,7 @@ const commandSpec36 = {
       source: 'https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642',
       reason:
         'Every restore operand is a pathspec, and parse_pathspec rejects an empty one after option parsing (builtin/checkout.c:checkout_main); a help exit happens first.',
-      when: sharedPredicates13 as typeof sharedPredicates13,
+      when: sharedPredicates9 as typeof sharedPredicates9,
     },
     {
       id: 'restore-empty-source',
@@ -30234,7 +30243,7 @@ const commandSpec38 = {
       kind: 'eachScalar',
       key: 'operands',
       parser: 'tag-refname',
-      guard: sharedPredicates10 as typeof sharedPredicates10,
+      guard: sharedPredicates11 as typeof sharedPredicates11,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/tag.c',
       reason:
@@ -31926,7 +31935,7 @@ const commandSpec45 = {
       source: 'https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642',
       reason:
         'parse_pathspec rejects an empty pathspec after option parsing (builtin/stash.c:push_stash); a help exit happens first.',
-      when: sharedPredicates13 as typeof sharedPredicates13,
+      when: sharedPredicates9 as typeof sharedPredicates9,
     },
   ],
   source: 'builtin/stash.c',
@@ -77746,7 +77755,7 @@ const commandSpec307 = {
       source: 'https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642',
       reason:
         'parse_pathspec rejects an empty pathspec after option parsing (builtin/stash.c:push_stash); a help exit happens first.',
-      when: sharedPredicates13 as typeof sharedPredicates13,
+      when: sharedPredicates9 as typeof sharedPredicates9,
     },
   ],
   source: 'builtin/stash.c',
