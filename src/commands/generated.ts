@@ -35666,7 +35666,7 @@ const commandSpec50 = {
       kind: 'scalar',
       origin: 'git',
       reason:
-        'With --type=color and an empty name, cmd_config_get prints the --default value through get_color without reading the configuration (only --url is checked first, so --regexp and --value take the same path), so color.c:color_parse refuses a value that is not a color ("invalid color value", exit 255) whatever the configuration holds.',
+        'With --type=color and an empty name, cmd_config_get prints the --default value through get_color instead of looking the name up (only the --url, --all and --fixed-value checks come first, so --regexp and --value take the same path). No configuration holds a value for an empty name, so color.c:color_parse always parses the default and refuses one that is not a color ("invalid color value", exit 255).',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'default',
       parser: 'config-value-color',
