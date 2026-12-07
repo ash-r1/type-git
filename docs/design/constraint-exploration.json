@@ -56,6 +56,27 @@
     "nodes": 8
   },
   {
+    "command": "remoteAdd",
+    "scope": "operands",
+    "total": "75",
+    "accepted": "26",
+    "nodes": 14
+  },
+  {
+    "command": "remoteRename",
+    "scope": "operands",
+    "total": "4",
+    "accepted": "2",
+    "nodes": 2
+  },
+  {
+    "command": "remoteSetHead",
+    "scope": "operands",
+    "total": "48",
+    "accepted": "26",
+    "nodes": 31
+  },
+  {
     "command": "clone",
     "type": "CloneOpts",
     "domains": {

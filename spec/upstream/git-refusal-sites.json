@@ -4856,6 +4856,594 @@
         }
       }
     },
+    "builtin/remote.c": {
+      "sha256": "bf527ad6707af45a4a1192f12c36a60cb8b17a069e67667cb00a688a4f04b2f9",
+      "functions": {
+        "abbrev_ref": {
+          "sites": [],
+          "references": []
+        },
+        "add": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 208
+            },
+            {
+              "call": "die",
+              "text": "specifying a master branch makes no sense with --mirror",
+              "line": 211
+            },
+            {
+              "call": "die",
+              "text": "specifying branches to track makes sense only with fetch mirrors",
+              "line": 213
+            },
+            {
+              "call": "error",
+              "text": "remote %s already exists.",
+              "line": 220
+            },
+            {
+              "call": "exit",
+              "text": "exit 3",
+              "line": 221
+            },
+            {
+              "call": "die",
+              "text": "'%s' is not a valid remote name",
+              "line": 225
+            },
+            {
+              "call": "error",
+              "text": "Could not setup master '%s'",
+              "line": 269
+            }
+          ],
+          "references": [
+            "add_branch",
+            "check_remote_collision",
+            "fetch_remote",
+            "parse_mirror_opt"
+          ]
+        },
+        "add_branch": {
+          "sites": [],
+          "references": []
+        },
+        "add_branch_for_removal": {
+          "sites": [],
+          "references": []
+        },
+        "add_branches": {
+          "sites": [],
+          "references": [
+            "add_branch"
+          ]
+        },
+        "add_known_remote": {
+          "sites": [],
+          "references": []
+        },
+        "add_local_to_show_info": {
+          "sites": [],
+          "references": []
+        },
+        "add_push_to_show_info": {
+          "sites": [],
+          "references": []
+        },
+        "add_remote_to_show_info": {
+          "sites": [],
+          "references": []
+        },
+        "append_ref_to_tracked_list": {
+          "sites": [],
+          "references": []
+        },
+        "check_remote_collision": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "remote name '%s' is a subset of existing remote '%s'",
+              "line": 168
+            },
+            {
+              "call": "die",
+              "text": "remote name '%s' is a superset of existing remote '%s'",
+              "line": 171
+            }
+          ],
+          "references": []
+        },
+        "clear_push_info": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_remote": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unknown subcommand: `%s'",
+              "line": 1962
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1963
+            }
+          ],
+          "references": [
+            "add",
+            "get_url",
+            "mv",
+            "prune",
+            "rm",
+            "set_branches",
+            "set_head",
+            "set_url",
+            "show",
+            "show_all",
+            "update"
+          ]
+        },
+        "cmp_string_with_push": {
+          "sites": [],
+          "references": []
+        },
+        "compute_renamed_ref": {
+          "sites": [],
+          "references": []
+        },
+        "config_read_branches": {
+          "sites": [],
+          "references": []
+        },
+        "config_read_push_default": {
+          "sites": [],
+          "references": []
+        },
+        "fetch_remote": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Could not fetch %s",
+              "line": 111
+            }
+          ],
+          "references": []
+        },
+        "free_remote_ref_states": {
+          "sites": [],
+          "references": [
+            "clear_push_info"
+          ]
+        },
+        "get_head_names": {
+          "sites": [],
+          "references": []
+        },
+        "get_one_entry": {
+          "sites": [],
+          "references": []
+        },
+        "get_push_ref_states": {
+          "sites": [],
+          "references": []
+        },
+        "get_push_ref_states_noquery": {
+          "sites": [],
+          "references": []
+        },
+        "get_ref_states": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Could not get fetch map for refspec %s",
+              "line": 400
+            }
+          ],
+          "references": []
+        },
+        "get_remote_default": {
+          "sites": [],
+          "references": []
+        },
+        "get_remote_ref_states": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "No such remote: '%s'",
+              "line": 1153
+            }
+          ],
+          "references": [
+            "append_ref_to_tracked_list",
+            "get_head_names",
+            "get_push_ref_states",
+            "get_push_ref_states_noquery",
+            "get_ref_states",
+            "read_branches"
+          ]
+        },
+        "get_url": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1822
+            },
+            {
+              "call": "error",
+              "text": "No such remote '%s'",
+              "line": 1828
+            },
+            {
+              "call": "exit",
+              "text": "exit 2",
+              "line": 1829
+            }
+          ],
+          "references": []
+        },
+        "handle_push_default": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not set '%s' [remote.pushDefault]",
+              "line": 831
+            },
+            {
+              "call": "die",
+              "text": "could not unset '%s' [remote.pushDefault]",
+              "line": 833
+            }
+          ],
+          "references": [
+            "config_read_push_default"
+          ]
+        },
+        "migrate_file": {
+          "sites": [],
+          "references": []
+        },
+        "mv": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 877
+            },
+            {
+              "call": "error",
+              "text": "No such remote: '%s'",
+              "line": 884
+            },
+            {
+              "call": "exit",
+              "text": "exit 2",
+              "line": 885
+            },
+            {
+              "call": "error",
+              "text": "remote %s already exists.",
+              "line": 893
+            },
+            {
+              "call": "exit",
+              "text": "exit 3",
+              "line": 894
+            },
+            {
+              "call": "die",
+              "text": "'%s' is not a valid remote name",
+              "line": 898
+            },
+            {
+              "call": "error",
+              "text": "Could not rename config section '%s' to '%s'",
+              "line": 903
+            },
+            {
+              "call": "die",
+              "text": "queueing remote ref renames failed: %s",
+              "line": 934
+            },
+            {
+              "call": "error",
+              "text": "renaming remote references failed: %s",
+              "line": 938
+            },
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 941
+            },
+            {
+              "call": "die",
+              "text": "renaming remote refs failed: %s",
+              "line": 989
+            }
+          ],
+          "references": [
+            "handle_push_default",
+            "migrate_file",
+            "read_branches",
+            "rename_one_ref"
+          ]
+        },
+        "parse_mirror_opt": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unknown --mirror argument: %s",
+              "line": 158
+            }
+          ],
+          "references": []
+        },
+        "prune": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1682
+            }
+          ],
+          "references": [
+            "prune_remote"
+          ]
+        },
+        "prune_remote": {
+          "sites": [],
+          "references": [
+            "abbrev_ref",
+            "free_remote_ref_states",
+            "get_remote_ref_states"
+          ]
+        },
+        "read_branches": {
+          "sites": [],
+          "references": [
+            "config_read_branches"
+          ]
+        },
+        "remove_all_fetch_refspecs": {
+          "sites": [],
+          "references": []
+        },
+        "rename_one_ref": {
+          "sites": [],
+          "references": [
+            "compute_renamed_ref",
+            "rename_one_reflog"
+          ]
+        },
+        "rename_one_reflog": {
+          "sites": [],
+          "references": [
+            "compute_renamed_ref",
+            "rename_one_reflog_entry"
+          ]
+        },
+        "rename_one_reflog_entry": {
+          "sites": [],
+          "references": [
+            "compute_renamed_ref"
+          ]
+        },
+        "report_set_head_auto": {
+          "sites": [],
+          "references": []
+        },
+        "rm": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1028
+            },
+            {
+              "call": "error",
+              "text": "No such remote: '%s'",
+              "line": 1032
+            },
+            {
+              "call": "exit",
+              "text": "exit 2",
+              "line": 1033
+            },
+            {
+              "call": "die",
+              "text": "could not unset '%s'",
+              "line": 1051
+            },
+            {
+              "call": "die",
+              "text": "could not unset '%s'",
+              "line": 1059
+            },
+            {
+              "call": "error",
+              "text": "Could not remove config section '%s'",
+              "line": 1095
+            }
+          ],
+          "references": [
+            "add_branch_for_removal",
+            "add_known_remote",
+            "handle_push_default",
+            "read_branches"
+          ]
+        },
+        "set_branches": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "no remote specified",
+              "line": 1796
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1797
+            }
+          ],
+          "references": [
+            "set_remote_branches"
+          ]
+        },
+        "set_head": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1567
+            },
+            {
+              "call": "error",
+              "text": "Cannot determine remote HEAD",
+              "line": 1578
+            },
+            {
+              "call": "error",
+              "text": "Multiple remote HEAD branches. Please choose one explicitly with:",
+              "line": 1580
+            },
+            {
+              "call": "error",
+              "text": "Could not delete %s",
+              "line": 1590
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1592
+            },
+            {
+              "call": "error",
+              "text": "Not a valid ref: %s",
+              "line": 1598
+            },
+            {
+              "call": "error",
+              "text": "Could not set up %s",
+              "line": 1604
+            }
+          ],
+          "references": [
+            "free_remote_ref_states",
+            "get_remote_ref_states",
+            "report_set_head_auto"
+          ]
+        },
+        "set_remote_branches": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "No such remote '%s'",
+              "line": 1770
+            },
+            {
+              "call": "exit",
+              "text": "exit 2",
+              "line": 1771
+            }
+          ],
+          "references": [
+            "add_branches",
+            "remove_all_fetch_refspecs"
+          ]
+        },
+        "set_url": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--add --delete doesn't make sense",
+              "line": 1870
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1873
+            },
+            {
+              "call": "error",
+              "text": "No such remote '%s'",
+              "line": 1885
+            },
+            {
+              "call": "exit",
+              "text": "exit 2",
+              "line": 1886
+            },
+            {
+              "call": "die",
+              "text": "Invalid old URL pattern: %s",
+              "line": 1909
+            },
+            {
+              "call": "die",
+              "text": "No such URL found: %s",
+              "line": 1917
+            },
+            {
+              "call": "die",
+              "text": "Will not delete all non-push URLs",
+              "line": 1919
+            }
+          ],
+          "references": []
+        },
+        "show": {
+          "sites": [],
+          "references": [
+            "add_local_to_show_info",
+            "add_push_to_show_info",
+            "add_remote_to_show_info",
+            "cmp_string_with_push",
+            "free_remote_ref_states",
+            "get_remote_ref_states",
+            "show_all",
+            "show_local_info_item",
+            "show_push_info_item",
+            "show_remote_info_item"
+          ]
+        },
+        "show_all": {
+          "sites": [],
+          "references": [
+            "get_one_entry"
+          ]
+        },
+        "show_local_info_item": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid branch.%s.merge; cannot rebase onto > 1 branch",
+              "line": 1263
+            }
+          ],
+          "references": []
+        },
+        "show_push_info_item": {
+          "sites": [],
+          "references": []
+        },
+        "show_remote_info_item": {
+          "sites": [],
+          "references": []
+        },
+        "update": {
+          "sites": [],
+          "references": [
+            "get_remote_default",
+            "prune"
+          ]
+        }
+      }
+    },
     "builtin/reset.c": {
       "sha256": "5074de60017cb736fda6aa96a2544f0d21234441ea029e1ba9f255fe029ece51",
       "functions": {

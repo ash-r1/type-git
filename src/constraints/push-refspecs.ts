@@ -8,7 +8,9 @@
  * for a deleted name, `refs/tags/<tag>:refs/tags/<tag>` for fetch), goes to refspec.c
  * parse_refspec at once, which dies on an invalid one before any transport runs. cmd_push refuses a command-line push option that contains
  * a newline. clone --origin must pass remote.c valid_remote_name, which parses
- * `refs/heads/test:refs/remotes/<name>/test` as a fetch refspec.
+ * `refs/heads/test:refs/remotes/<name>/test` as a fetch refspec; so must the name of
+ * `git remote add` and the new name of `git remote rename`. `git remote set-head` reads
+ * `refs/remotes/<remote>/<branch>` and deletes `refs/remotes/<remote>/HEAD`.
  */
 import { validRefnameFormat } from './refname.js';
 
@@ -20,7 +22,12 @@ export type PushRefspecParser =
   | 'fetch-refspec-operands'
   | 'fetch-refspec-words'
   | 'push-option-text'
-  | 'remote-name';
+  | 'remote-name'
+  | 'remote-rename-operands'
+  | 'remote-head-operands'
+  | 'remote-head-delete'
+  | 'remote-track-branch'
+  | 'remote-url-delete-pattern';
 
 /** Which caller expands the words: push, push --delete, or fetch (and pull, which runs it). */
 type RefspecMode = 'push' | 'delete' | 'fetch';
@@ -136,6 +143,275 @@ export function validRemoteName(value: unknown): boolean {
   return typeof value === 'string' && validRefnameFormat(`refs/remotes/${value}/test`);
 }
 
+/**
+ * Whether `git remote rename <old> <new>` can pass valid_remote_name. Git checks the new name
+ * only when it differs from the old one: renaming a remote to itself migrates a remotes or
+ * branches file instead. Other operand counts belong to the arity rule.
+ */
+export function validRemoteRenameOperands(value: unknown): boolean {
+  if (!Array.isArray(value) || value.length !== 2) {
+    return true;
+  }
+  const [oldName, newName] = value;
+  return oldName === newName || validRemoteName(newName);
+}
+
+/**
+ * Whether `git remote set-head <remote> <branch>` can name an existing ref:
+ * refs_ref_exists() resolves `refs/remotes/<remote>/<branch>` only when it passes
+ * check_refname_format, so any other pair always fails with "Not a valid ref".
+ */
+export function validRemoteHeadOperands(value: unknown): boolean {
+  if (!Array.isArray(value) || value.length !== 2) {
+    return true;
+  }
+  const [remote, branch] = value;
+  return (
+    typeof remote === 'string' &&
+    typeof branch === 'string' &&
+    validRefnameFormat(`refs/remotes/${remote}/${branch}`)
+  );
+}
+
+/**
+ * Whether `git remote set-head --delete <remote>` can delete `refs/remotes/<remote>/HEAD`.
+ * A deletion checks refs.c refname_is_safe, not check_refname_format: every '/'-separated
+ * component of the name must be nonempty and neither '.' nor '..' (normalize_path_copy must keep
+ * the name unchanged). Windows also treats '\\' as a separator there; that stays native.
+ */
+export function validRemoteHeadDelete(value: unknown): boolean {
+  return (
+    typeof value === 'string' &&
+    value.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
+  );
+}
+
+/**
+ * Whether `git remote add -t <branch>` writes a fetch refspec that git fetch can parse.
+ * add_branch() writes `+refs/heads/<branch>:refs/remotes/<name>/<branch>` (or
+ * `+refs/<branch>:refs/<branch>` for a fetch mirror), which parses exactly when the branch does
+ * in the first form for a valid remote name; -f then fetches with it and fails otherwise.
+ */
+export function validRemoteTrackBranch(value: unknown): boolean {
+  return (
+    typeof value === 'string' && validRefspec(`+refs/heads/${value}:refs/remotes/n/${value}`, true)
+  );
+}
+
+/**
+ * What the conservative POSIX extended regex reader knows about a (sub)pattern, or undefined for
+ * syntax it does not model: `start` when it can match the empty string at offset 0 (where `^`
+ * holds and `$` does not), `end` at the final offset, `any` when it can match the whole of every
+ * string, `nullable` when it can match the whole empty string, `plus` when it can match the whole
+ * of every nonempty string, `dot` for a lone `.` (also in parentheses), and `anchored` when it
+ * contains `^` or `$`.
+ */
+type Shape =
+  | {
+      start: boolean;
+      end: boolean;
+      any: boolean;
+      nullable: boolean;
+      plus: boolean;
+      dot?: boolean;
+      anchored?: boolean;
+    }
+  | undefined;
+
+/** The largest repeat count every supported regcomp accepts (POSIX RE_DUP_MAX minimum). */
+const REPEAT_MAX = 255;
+
+/**
+ * Read a pattern as regcomp(REG_EXTENDED) does, limited to plain characters, escaped
+ * punctuation, `.`, bracket expressions, nonempty groups and alternatives, `^`, `$` and the `*`,
+ * `+`, `?`, `{m}`, `{m,}` and `{m,n}` repeats. Other syntax is undefined by POSIX or differs
+ * between regex libraries, so the pattern is left to Git.
+ */
+function patternShape(pattern: string): Shape {
+  let index = 0;
+  const alternation = (): Shape => {
+    const first = sequence();
+    if (first === undefined || pattern[index] !== '|') {
+      return first;
+    }
+    let result: NonNullable<Shape> = { ...first, dot: false };
+    while (pattern[index] === '|') {
+      index++;
+      const branch = sequence();
+      if (branch === undefined) {
+        return undefined;
+      }
+      const nullable = result.nullable || branch.nullable;
+      const plus = result.plus || branch.plus;
+      result = {
+        start: result.start || branch.start,
+        end: result.end || branch.end,
+        // One branch matching the whole empty string and one matching every nonempty string
+        // (such as `^$|^.+$`) together match every whole string.
+        any: result.any || branch.any || (nullable && plus),
+        nullable,
+        plus,
+        anchored: result.anchored === true || branch.anchored === true,
+      };
+    }
+    return result;
+  };
+  const sequence = (): Shape => {
+    const pieces: NonNullable<Shape>[] = [];
+    while (index < pattern.length && pattern[index] !== '|' && pattern[index] !== ')') {
+      const next = piece();
+      if (next === undefined) {
+        return undefined;
+      }
+      pieces.push(next);
+    }
+    if (pieces.length === 0) {
+      return undefined;
+    }
+    if (pieces.length === 1) {
+      return pieces[0];
+    }
+    // The whole string: pieces before one covering piece match empty at offset 0, those after
+    // it match empty at the end.
+    const covers = (flag: 'any' | 'plus'): boolean =>
+      pieces.some(
+        (candidate, k) =>
+          candidate[flag] &&
+          pieces.slice(0, k).every((before) => before.start) &&
+          pieces.slice(k + 1).every((after) => after.end),
+      );
+    const any = covers('any');
+    return {
+      start: pieces.every((candidate) => candidate.start),
+      end: pieces.every((candidate) => candidate.end),
+      any,
+      nullable: pieces.every((candidate) => candidate.nullable),
+      plus: any || covers('plus'),
+      anchored: pieces.some((candidate) => candidate.anchored === true),
+    };
+  };
+  const piece = (): Shape => {
+    const bare = pattern[index] === '^' || pattern[index] === '$';
+    let result = single();
+    while (result !== undefined && '*?+{'.includes(pattern[index] ?? '|')) {
+      // A repeated bare anchor is read differently across regex libraries; leave it to Git.
+      if (bare) {
+        return undefined;
+      }
+      let min = pattern[index] === '+' ? 1 : 0;
+      let max = pattern[index] === '?' ? 1 : Number.POSITIVE_INFINITY;
+      if (pattern[index] === '{') {
+        const bound = /^\{(\d+)(,(\d*))?\}/.exec(pattern.slice(index));
+        if (!bound) {
+          return undefined;
+        }
+        min = Number(bound[1]);
+        max = bound[2] === undefined ? min : bound[3] === '' ? max : Number(bound[3]);
+        // Out-of-range or reversed counts are regcomp errors.
+        if (
+          min > REPEAT_MAX ||
+          (max !== Number.POSITIVE_INFINITY && (max > REPEAT_MAX || max < min))
+        ) {
+          return undefined;
+        }
+        index += bound[0].length;
+      } else {
+        index++;
+      }
+      // With at most one required copy the repeat matches whatever one copy (or none) matches.
+      // More required copies of a group with an anchor need the anchor away from its edge, which
+      // regex libraries settle differently (glibc deletes with `(^.*$){2,}`); leave it to Git.
+      if (result.anchored === true && min >= 2) {
+        return undefined;
+      }
+      const empty = min === 0;
+      const dotRun = result.dot === true && max === Number.POSITIVE_INFINITY;
+      // One copy takes the whole string and the others match empty, so a repeat that allows a
+      // copy keeps a whole-string match; `.*` and `.+` build one from a lone `.`.
+      const any = (dotRun && empty) || (result.any && max >= 1);
+      result = {
+        start: result.start || empty,
+        end: result.end || empty,
+        any,
+        nullable: result.nullable || empty,
+        plus:
+          any || (dotRun && min <= 1) || (result.plus && max >= 1 && (min <= 1 || result.nullable)),
+        anchored: result.anchored,
+      };
+    }
+    return result;
+  };
+  const single = (): Shape => {
+    const char = pattern[index];
+    if (char === '^') {
+      index++;
+      return { start: true, end: false, any: false, nullable: true, plus: false, anchored: true };
+    }
+    if (char === '$') {
+      index++;
+      return { start: false, end: true, any: false, nullable: true, plus: false, anchored: true };
+    }
+    if (char === '(') {
+      index++;
+      const inner = alternation();
+      if (inner === undefined || pattern[index] !== ')') {
+        return undefined;
+      }
+      index++;
+      return inner;
+    }
+    if (char === '[') {
+      // Plain members and `[:class:]` names; collating elements and equivalence classes are
+      // left to Git.
+      const close = /^\[\^?\]?(?:\[:[a-z]+:\]|[^\][])*\]/.exec(pattern.slice(index));
+      if (!close) {
+        return undefined;
+      }
+      index += close[0].length;
+      return { start: false, end: false, any: false, nullable: false, plus: false };
+    }
+    if (char === '\\') {
+      const next = pattern[index + 1];
+      if (next === undefined || /[A-Za-z0-9]/.test(next)) {
+        return undefined;
+      }
+      index += 2;
+      return { start: false, end: false, any: false, nullable: false, plus: false };
+    }
+    if (char === undefined || '*+?{|)'.includes(char)) {
+      return undefined;
+    }
+    index++;
+    return {
+      start: false,
+      end: false,
+      any: false,
+      nullable: false,
+      plus: false,
+      dot: char === '.',
+    };
+  };
+  const result = alternation();
+  return index === pattern.length ? result : undefined;
+}
+
+/**
+ * Whether `git remote set-url --delete <name> <pattern>` (without --push) can delete a URL.
+ * set_url dies with "Will not delete all non-push URLs" when no URL fails to match, so a pattern
+ * that matches every string, such as '', '^', '.*' or '^.*$', is always refused (and an
+ * unconfigured remote is refused before). Other patterns depend on the URLs.
+ */
+export function validRemoteUrlDeletePattern(value: unknown): boolean {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  if (value === '') {
+    return false;
+  }
+  const shape = patternShape(value);
+  return !(shape?.start || shape?.end || shape?.any);
+}
+
 /** Runtime check for one of the refspec parsers. */
 export function parsePushRefspecs(parser: PushRefspecParser, value: unknown): boolean {
   switch (parser) {
@@ -155,6 +431,16 @@ export function parsePushRefspecs(parser: PushRefspecParser, value: unknown): bo
       return validPushOptionText(value);
     case 'remote-name':
       return validRemoteName(value);
+    case 'remote-rename-operands':
+      return validRemoteRenameOperands(value);
+    case 'remote-head-operands':
+      return validRemoteHeadOperands(value);
+    case 'remote-head-delete':
+      return value === undefined || validRemoteHeadDelete(value);
+    case 'remote-track-branch':
+      return value === undefined || validRemoteTrackBranch(value);
+    case 'remote-url-delete-pattern':
+      return value === undefined || validRemoteUrlDeletePattern(value);
   }
 }
 
@@ -167,6 +453,11 @@ const PARSERS: readonly string[] = [
   'fetch-refspec-words',
   'push-option-text',
   'remote-name',
+  'remote-rename-operands',
+  'remote-head-operands',
+  'remote-head-delete',
+  'remote-track-branch',
+  'remote-url-delete-pattern',
 ];
 /** Whether a scalar parser name selects one of the push parsers. */
 export function isPushRefspecParser(parser: unknown): parser is PushRefspecParser {

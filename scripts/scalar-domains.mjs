@@ -30,6 +30,7 @@ export function scalarRepresentatives(parser) {
   if (parser === 'push-delete-refspecs') return ['main', '', 'a:b', 'bad name', ['main', 'a:b']];
   if (parser === 'push-option-text') return ['a', 'a\nb', ['a', 'a\nb']];
   if (parser === 'remote-name') return ['origin', '', 'a b', '.x', 'a:b'];
+  if (parser === 'remote-url-delete-pattern') return ['u1', '', '^', '.*', 'x*', '^$'];
   if (parser === 'clone-config-parameters' || parser === 'clone-config-remote-name') return [['a.b=1'], ['a'], ['clone.defaultRemoteName=up'], ['clone.defaultRemoteName=a b'], ['clone.defaultRemoteName'], ['clone.rejectShallow=maybe']];
   if (parser === 'depth-initial') {
     const numbers = [-4294967295, -1, 0, 1, 2147483648, 4294967297];

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { validateOptions } from '../core/option-rules.js';
 import { parseGitScalar } from './git-scalars.js';
-import { validRemoteName } from './push-refspecs.js';
+import { validRemoteName, validRemoteUrlDeletePattern } from './push-refspecs.js';
 
 describe('refspec words (builtin/push.c set_refspecs, builtin/fetch.c fetch_one)', () => {
   it('requires a tag name after each tag shorthand', () => {
@@ -227,5 +227,39 @@ describe('remote names (remote.c valid_remote_name via builtin/clone.c --origin)
     expect(refused({ origin: 'upstream' })).toBe(false);
     expect(refused({ recurseSubmodules: true, reference: 'a', referenceIfAble: 'b' })).toBe(true);
     expect(refused({ reference: 'a', referenceIfAble: 'b' })).toBe(false);
+  });
+});
+
+describe('remote set-url --delete patterns (builtin/remote.c set_url)', () => {
+  // Checked against Git 2.55.0: refused patterns die with "Will not delete all non-push URLs"
+  // for any configured URLs; accepted ones leave some URL unmatched or are left to regcomp.
+  it.each([
+    '',
+    '^',
+    '$',
+    '.*',
+    'x*',
+    '[[:alpha:]]*',
+    '^(.*)?$',
+    '^(.)*$',
+    '^.*$',
+    '^$|^.+$',
+    '(^.*$){1,}|old',
+  ])('refuses %j, which matches every URL', (pattern) => {
+    expect(validRemoteUrlDeletePattern(pattern)).toBe(false);
+  });
+
+  it.each([
+    'u',
+    '^$',
+    '^x*$',
+    '^(..)*$',
+    '^$|^x+$',
+    '^(.*){0}$',
+    '(^.*$){2,}',
+    '[[.a.]]*',
+    'a{2,1}',
+  ])('leaves %j to Git', (pattern) => {
+    expect(validRemoteUrlDeletePattern(pattern)).toBe(true);
   });
 });

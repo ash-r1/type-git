@@ -419,11 +419,16 @@ function buildArguments(
     );
     // The native passes below see flattened words; keep each operand object's provenance so
     // an executing command never receives one as an option or boundary marker.
-    const literal = serialized.slice(spec.argv.length).map(() => false);
+    // Parent options placed before a subcommand word (remote -v show) belong to the parent
+    // parser, so the subcommand's pass starts after the last command word.
+    const last =
+      spec.argv.length > 1 ? serialized.indexOf(spec.argv.at(-1)!, spec.argv.length - 1) : -1;
+    const start = last < 0 ? spec.argv.length : last + 1;
+    const literal = serialized.slice(start).map(() => false);
     for (const index of serializedOperands) {
       const word = serialized[index]!;
-      if (index >= spec.argv.length && word.startsWith('-') && word !== '-') {
-        literal[index - spec.argv.length] = true;
+      if (index >= start && word.startsWith('-') && word !== '-') {
+        literal[index - start] = true;
       }
     }
     const rejectLiteralOption = (): never => {
@@ -434,7 +439,7 @@ function buildArguments(
     const firstPass = () =>
       initialParserPass(
         spec,
-        serialized.slice(spec.argv.length),
+        serialized.slice(start),
         abi?.firstPassEmpty ?? true,
         spec.parserExit,
         abi?.stopBeforeFilename === undefined

@@ -934,6 +934,119 @@ describe('option constraints against independent Git executions', () => {
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
+  it('checks remote names, renames and set-head refs against Git', async () => {
+    const setup = (args: string[]) => {
+      const result = raw(args);
+      expect(result.status, `${args.join(' ')}: ${result.stderr}`).toBe(0);
+    };
+    const isolated = async (name: string) => {
+      const workdir = join(root, `remote-${name}`);
+      setup(['init', '-q', workdir]);
+      setup(['-C', workdir, 'remote', 'add', 'o', repo.workdir]);
+      // The fetch creates refs/remotes/o/main, so `set-head o main` can succeed.
+      setup(['-C', workdir, 'fetch', '-q', 'o']);
+      return { workdir, opened: await git.open(workdir) };
+    };
+    let index = 0;
+    type Outcome = 'ok' | 'argument' | 'git';
+    /** Each case states its class: an invalid name is 'argument', a state refusal 'git'. */
+    const outcome = async (
+      args: string[],
+      call: (r: WorktreeRepo) => Promise<unknown>,
+      expected: Outcome,
+    ) => {
+      const { workdir } = await isolated(String(index++));
+      const { opened } = await isolated(String(index++));
+      const result = raw(['-C', workdir, ...args]);
+      const typed = await call(opened).then(
+        () => 'ok',
+        (error) => (error instanceof GitArgumentError ? 'argument' : 'git'),
+      );
+      expect(typed, `${args.join(' ')}: ${result.stderr}`).toBe(expected);
+      // Git agrees: it succeeds exactly when the library does.
+      expect(result.status === 0, `${args.join(' ')}: ${result.stderr}`).toBe(expected === 'ok');
+    };
+    for (const [name, expected] of [
+      ['n', 'ok'],
+      ['a.b', 'ok'],
+      ['a/b', 'ok'],
+      ['', 'argument'],
+      ['a b', 'argument'],
+      ['n/', 'argument'],
+      ['.n', 'argument'],
+      ['a..b', 'argument'],
+      ['x.lock', 'argument'],
+      ['a:b', 'argument'],
+      ['*', 'argument'],
+      // A configured remote is refused as existing before its name is checked.
+      ['o', 'git'],
+    ] as const) {
+      await outcome(
+        ['remote', 'add', name, repo.workdir],
+        (r) => r.remote.add(name, repo.workdir),
+        expected,
+      );
+    }
+    for (const [track, expected] of [
+      ['main', 'ok'],
+      ['*', 'ok'],
+      ['', 'argument'],
+      ['a:b', 'argument'],
+    ] as const) {
+      await outcome(
+        ['remote', 'add', '-f', '-t', track, 'n', repo.workdir],
+        (r) => r.remote.add('n', repo.workdir, { track, fetch: true }),
+        expected,
+      );
+    }
+    for (const [oldName, newName, expected] of [
+      ['o', 'n', 'ok'],
+      ['o', '', 'argument'],
+      ['o', 'a b', 'argument'],
+      ['o', 'n/', 'argument'],
+      // Git reports the missing remote first; the library refuses the new name before spawning.
+      ['nope', 'a b', 'argument'],
+      ['nope', 'n', 'git'],
+    ] as const) {
+      await outcome(
+        ['remote', 'rename', oldName, newName],
+        (r) => r.remote.rename(oldName, newName),
+        expected,
+      );
+    }
+    for (const [branch, expected] of [
+      ['main', 'ok'],
+      ['nope', 'git'],
+      ['', 'argument'],
+      ['a b', 'argument'],
+      ['a..b', 'argument'],
+      ['x.lock', 'argument'],
+    ] as const) {
+      await outcome(
+        ['remote', 'set-head', 'o', branch],
+        (r) => r.remote.setHead('o', branch),
+        expected,
+      );
+    }
+    for (const [name, expected] of [
+      ['o', 'ok'],
+      ['nope', 'ok'],
+      ['a b', 'ok'],
+      ['', 'argument'],
+      ['.', 'argument'],
+      ['a/../b', 'argument'],
+      ['a//b', 'argument'],
+      ['n/', 'argument'],
+      ['a/./b', 'argument'],
+    ] as const) {
+      await outcome(
+        ['remote', 'set-head', '-d', name],
+        (r) => r.remote.setHead(name, undefined, { delete: true }),
+        expected,
+      );
+    }
+  }, 60000);
+
   it.runIf(supportsSubmoduleFilter)(
     'accepts successive submodule strategies and requires init for filtering',
     async () => {
