@@ -356,6 +356,42 @@ describe('detectErrorCategory', () => {
     expect(
       detectErrorCategory(`ERROR: Permission to owner/repo.git denied to someone.\n${after}`),
     ).toBe('auth');
+    for (const refusal of [
+      'ERROR: The key you are authenticating with has been marked as read only.',
+      'remote: You are not allowed to push code to this project.',
+      'remote: You are not allowed to download code from this project.',
+      'remote: You are not allowed to upload code for this project.',
+      'remote: You are not allowed to download code.',
+      'remote: You are not allowed to upload code.',
+      'remote: This deploy key does not have write access to this project.',
+      'remote: You are not allowed to push code to this project.\r',
+      'repository access denied. access via a deployment key is read-only.',
+      'repository access denied. deployment key is not associated with the requested repository.',
+      'conq: repository access denied.',
+    ]) {
+      expect(detectErrorCategory(`${refusal}\n${after}`), refusal).toBe('auth');
+    }
+    for (const missing of [
+      'remote: A repository for this project does not exist yet.',
+      "remote: You can't push code to an archived project.",
+      'The requested repository either does not exist or you do not have access. If you believe ' +
+        "this repository exists and you have access, make sure you're authenticated.",
+      'Repository not found\nThe requested repository does not exist, or you do not have ' +
+        'permission to access it.',
+    ]) {
+      expect(detectErrorCategory(`${missing}\n${after}`), missing).toBe('unknown');
+    }
+  });
+
+  it('should leave a GitLab protected-branch rejection out of the auth category', () => {
+    // A pre-receive refusal for one branch: the credentials work, and the push is not retried.
+    expect(
+      detectErrorCategory(
+        'remote: GitLab: You are not allowed to push code to protected branches on this project.\n' +
+          ' ! [remote rejected] main -> main (pre-receive hook declined)\n' +
+          "error: failed to push some refs to 'gitlab.example:group/project.git'\n",
+      ),
+    ).toBe('unknown');
   });
 
   it('should not report a missing repository whose path has a newline as a network error', () => {
@@ -372,6 +408,8 @@ describe('detectErrorCategory', () => {
     for (const name of [
       'The project you were looking for could not be found.txt',
       'x does not appear to be a git repository.txt',
+      'You are not allowed to push code.txt',
+      'repository access denied.txt',
     ]) {
       expect(detectErrorCategory(`CONFLICT (content): Merge conflict in ${name}\n`)).toBe(
         'conflict',
