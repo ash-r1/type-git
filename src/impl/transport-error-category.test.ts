@@ -8,6 +8,7 @@
  * access is needed: the unresolvable host uses the reserved `.invalid` top-level domain.
  */
 
+import { execFileSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createHttpServer, type Server as HttpServer } from 'node:http';
 import {
@@ -26,6 +27,13 @@ import { GitError, type GitErrorCategory } from '../core/types.js';
 import { createGit } from './git-impl.js';
 
 const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+
+const IDENTITY: Record<string, string> = {
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.com',
+};
 
 const PROXY_VARIABLES = [
   'HTTP_PROXY',
@@ -63,6 +71,7 @@ describe('transport error categories against real Git', () => {
   let httpBase: string;
   let rawServer: Server;
   let rawBase: string;
+  let sourceRepo: string;
   const sockets = new Set<Socket>();
 
   beforeAll(async () => {
@@ -74,13 +83,54 @@ describe('transport error categories against real Git', () => {
       home,
       // Proxies would turn every failure into the proxy's own answer, and a prompt would hang.
       inheritEnv: { remove: PROXY_VARIABLES },
-      env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' },
+      // The patterns read Git's English messages.
+      env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C' },
       useLegacyVersion: USE_LEGACY_VERSION,
     });
 
     // `/<status>/repo.git` answers every request with that HTTP status.
+    // A repository with one commit, whose refs `/rpc/<status>/repo.git` lists.
+    sourceRepo = join(tempDir, 'source.git');
+    execFileSync('git', ['init', '-q', '--bare', sourceRepo]);
+    const tree = execFileSync('git', ['--git-dir', sourceRepo, 'mktree'], { input: '' })
+      .toString()
+      .trim();
+    const commit = execFileSync(
+      'git',
+      ['--git-dir', sourceRepo, 'commit-tree', tree, '-m', 'initial'],
+      { env: { ...process.env, ...IDENTITY } },
+    )
+      .toString()
+      .trim();
+    execFileSync('git', ['--git-dir', sourceRepo, 'update-ref', 'refs/heads/main', commit]);
+
+    // `/<status>/repo.git` answers every request with that HTTP status. `/rpc/<status>/repo.git`
+    // lists the refs (protocol v0) and answers the pack request with that status.
     httpServer = createHttpServer((req, res) => {
-      const status = Number((req.url ?? '').split('/')[1]);
+      const segments = (req.url ?? '').split('/');
+      if (segments[1] === 'rpc') {
+        if (req.method === 'GET') {
+          const refs = execFileSync('git', [
+            'upload-pack',
+            '--stateless-rpc',
+            '--advertise-refs',
+            sourceRepo,
+          ]);
+          res.writeHead(200, {
+            'Content-Type': 'application/x-git-upload-pack-advertisement',
+            'Cache-Control': 'no-cache',
+          });
+          res.end(Buffer.concat([Buffer.from('001e# service=git-upload-pack\n0000'), refs]));
+        } else {
+          req.resume();
+          req.on('end', () => {
+            res.writeHead(Number(segments[2]));
+            res.end('refused\n');
+          });
+        }
+        return;
+      }
+      const status = Number(segments[1]);
       const headers: Record<string, string> =
         status === 401 ? { 'WWW-Authenticate': 'Basic realm="test"' } : {};
       res.writeHead(status, headers);
@@ -152,6 +202,22 @@ describe('transport error categories against real Git', () => {
     ['504', '/504/repo.git'],
   ])('classifies HTTP %s as network', async (_name, path) => {
     expectCategory(await failure(`${httpBase}${path}`), 'network');
+  });
+
+  it.each([
+    ['403', 'auth'],
+    ['502', 'network'],
+    ['404', 'unknown'],
+  ] as const)('classifies HTTP %s of the pack request as %s', async (status, category) => {
+    const error = await git
+      .clone(`${httpBase}/rpc/${status}/repo.git`, join(tempDir, `clone-rpc-${status}`))
+      .then(
+        () => undefined,
+        (e: unknown) => e,
+      );
+    expect(error).toBeInstanceOf(GitError);
+    expect((error as GitError).context.stderr).toContain(`RPC failed; HTTP ${status}`);
+    expectCategory(error as GitError, category);
   });
 
   it('does not classify HTTP 404 or 500 as network', async () => {

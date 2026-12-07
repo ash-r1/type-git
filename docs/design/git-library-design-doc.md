@@ -686,11 +686,10 @@ stderr/stdout から category を推定するパターンマッチング：
 | パターン | Category |
 |----------|----------|
 | `fatal: Authentication failed` | auth |
-| `fatal: unable to access '<url>': The requested URL returned error: 403` | auth |
+| `fatal: unable to access '<url>': …` / `error: RPC failed; … curl <code> …` の行の `The requested URL returned error: 403` | auth |
 | `does not appear to be a git repository` | unknown（リトライしても直らないため network にしない） |
-| `Could not resolve host` / `Failed to connect to` / `Couldn't connect to server` | network |
-| `Connection (timed out\|refused\|reset)` / `Operation too slow` / `Empty reply from server` | network |
-| `The requested URL returned error: 502/503/504` / `fatal: unable to connect to`（git://） | network |
+| 同じ curl エラー行の `Could not resolve host/proxy`・`Failed to connect to`・`Couldn't connect to server`・`Connection (was) timed out/refused/reset`・`Operation/Resolving timed out`・`Operation too slow`・`Empty reply from server`・`transfer closed with`・`Recv/Send failure`・`returned error: 502/503/504` | network |
+| `fatal: unable to connect to`（git://）/ `fatal: Could not read from remote repository`（ssh 等） | network |
 | `CONFLICT (content)` | conflict |
 | `LFS: .* 507 Insufficient Storage` | lfs |
 | `error: cannot lock ref` | permission |
