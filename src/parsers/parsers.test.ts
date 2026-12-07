@@ -255,9 +255,99 @@ describe('detectErrorCategory', () => {
   });
 
   it('should detect network errors', () => {
-    expect(detectErrorCategory('fatal: Could not resolve host: github.com')).toBe('network');
-    expect(detectErrorCategory('fatal: unable to access: Connection timed out')).toBe('network');
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'https://github.com/a/b.git/': Could not resolve host: github.com",
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'https://h/r.git/': Failed to connect to h port 443 after " +
+          '21000 ms: Connection timed out',
+      ),
+    ).toBe('network');
+    // Git for Windows with OpenSSL.
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'https://h/r.git/': OpenSSL SSL_read: Connection was reset, " +
+          'errno 10054',
+      ),
+    ).toBe('network');
+    // Git prints the URL as it is, so it can contain a quote.
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'http://127.0.0.1:9/it's.git/': Failed to connect to " +
+          "127.0.0.1 port 9 after 0 ms: Couldn't connect to server",
+      ),
+    ).toBe('network');
+    // curl 8.6 and later report a reply cut off before its Content-Length this way.
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'http://h/r.git/': end of response with 970 bytes missing",
+      ),
+    ).toBe('network');
+    // Failures of the pack transfer, after the refs were listed.
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; curl 18 transfer closed with outstanding read data remaining\n' +
+          'fatal: early EOF\n',
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; HTTP 503 curl 22 The requested URL returned error: 503\n' +
+          'fatal: the remote end hung up unexpectedly\n',
+      ),
+    ).toBe('network');
     expect(detectErrorCategory('fatal: Could not read from remote repository.')).toBe('network');
+    expect(
+      detectErrorCategory(
+        'ssh: connect to host example.com port 22: Connection refused\r\n' +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'ssh: Could not resolve hostname example.invalid: Name or service not known\r\n' +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('network');
+  });
+
+  it('should classify HTTP 403 as auth in both curl error forms', () => {
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'https://h/r.git/': The requested URL returned error: 403",
+      ),
+    ).toBe('auth');
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; HTTP 403 curl 22 The requested URL returned error: 403',
+      ),
+    ).toBe('auth');
+  });
+
+  it('should not read connection errors outside Git transport lines as network errors', () => {
+    // Output of a local hook, or of a server hook relayed on `remote:` lines.
+    expect(
+      detectErrorCategory('Error: connect ECONNREFUSED 127.0.0.1:5432 (Connection refused)\n'),
+    ).toBe('unknown');
+    expect(
+      detectErrorCategory(
+        'remote: Failed to connect to ci.example.com port 443: Connection refused\n' +
+          ' ! [remote rejected] main -> main (pre-receive hook declined)\n',
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should not report a missing repository as a network error', () => {
+    // `git fetch <unknown remote name>` and a missing local path print both lines.
+    expect(
+      detectErrorCategory(
+        "fatal: 'nope' does not appear to be a git repository\n" +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('unknown');
   });
 
   it('should detect conflict errors', () => {

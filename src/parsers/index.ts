@@ -831,6 +831,29 @@ export function parseWorktreeList(stdout: string): ParsedWorktree[] {
 import type { GitErrorCategory } from '../core/types.js';
 
 /**
+ * Start of a line on which Git reports a libcurl failure of an HTTP(S) remote: either
+ * `fatal: unable to access '<url>': <curl error>` (discovery) or
+ * `error: RPC failed; [HTTP <status> ]curl <code> <curl error>` (the pack transfer).
+ */
+const CURL_ERROR_LINE = String.raw`^(?:fatal: unable to access '[^\n]*?': |error: RPC failed; (?:HTTP \d+ )?curl \d+ )`;
+
+/** libcurl errors that mean the server could not be reached or the transfer broke off. */
+const CURL_NETWORK_ERRORS: readonly string[] = [
+  'Could not resolve (?:host|proxy)',
+  'Failed to connect to ',
+  "Couldn't connect to server",
+  'Connection (?:was )?(?:timed out|refused|reset)',
+  '(?:Operation|Resolving) timed out',
+  'Operation too slow',
+  'Empty reply from server',
+  'transfer closed with ',
+  // curl 8.6 and later: a reply cut off before its Content-Length was read.
+  'end of response with .* bytes missing',
+  '(?:Recv|Send) failure',
+  'The requested URL returned error: 50[234]\\b',
+];
+
+/**
  * Error detection patterns for category classification (§13.3)
  */
 const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
@@ -839,11 +862,27 @@ const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
   { pattern: /fatal:.*could not read Username/i, category: 'auth' },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
+  // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
+  {
+    pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
+    category: 'auth',
+  },
 
-  // Network errors
-  { pattern: /fatal:\s*Could not resolve host/i, category: 'network' },
-  { pattern: /fatal:\s*unable to access.*Connection timed out/i, category: 'network' },
-  { pattern: /fatal:\s*unable to access.*Connection refused/i, category: 'network' },
+  // A missing repository is not a network failure: Git prints "Could not read from remote
+  // repository" after it too (for a local path, a `file://` URL or an unknown remote name), but
+  // retrying cannot help.
+  { pattern: /does not appear to be a git repository/i, category: 'unknown' },
+
+  // Network errors. The curl errors count only on the lines where Git reports a curl failure
+  // (anywhere after the prefix, as TLS backends prepend their own name), so that hook output or
+  // `remote:` lines that mention a connection do not.
+  {
+    pattern: new RegExp(`${CURL_ERROR_LINE}.*(?:${CURL_NETWORK_ERRORS.join('|')})`, 'm'),
+    category: 'network',
+  },
+  // git:// remotes: "fatal: unable to connect to <host>:" followed by the errno line.
+  { pattern: /^fatal: unable to connect to /m, category: 'network' },
+  // ssh remotes print their own error, then "Could not read from remote repository" below.
   { pattern: /fatal:\s*Could not read from remote repository/i, category: 'network' },
 
   // Conflict errors
