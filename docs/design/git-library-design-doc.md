@@ -686,8 +686,11 @@ stderr/stdout から category を推定するパターンマッチング：
 | パターン | Category |
 |----------|----------|
 | `fatal: Authentication failed` | auth |
-| `fatal: Could not resolve host` | network |
-| `fatal: unable to access .* Connection timed out` | network |
+| `fatal: unable to access '<url>': The requested URL returned error: 403` | auth |
+| `does not appear to be a git repository` | unknown（リトライしても直らないため network にしない） |
+| `Could not resolve host` / `Failed to connect to` / `Couldn't connect to server` | network |
+| `Connection (timed out\|refused\|reset)` / `Operation too slow` / `Empty reply from server` | network |
+| `The requested URL returned error: 502/503/504` / `fatal: unable to connect to`（git://） | network |
 | `CONFLICT (content)` | conflict |
 | `LFS: .* 507 Insufficient Storage` | lfs |
 | `error: cannot lock ref` | permission |

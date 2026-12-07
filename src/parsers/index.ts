@@ -839,11 +839,34 @@ const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
   { pattern: /fatal:.*could not read Username/i, category: 'auth' },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
+  // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
+  {
+    pattern: /fatal: unable to access '.*': The requested URL returned error: 403/,
+    category: 'auth',
+  },
 
-  // Network errors
-  { pattern: /fatal:\s*Could not resolve host/i, category: 'network' },
-  { pattern: /fatal:\s*unable to access.*Connection timed out/i, category: 'network' },
-  { pattern: /fatal:\s*unable to access.*Connection refused/i, category: 'network' },
+  // A missing repository is not a network failure: Git prints "Could not read from remote
+  // repository" after it too (for a local path or `file://` URL), but retrying cannot help.
+  { pattern: /does not appear to be a git repository/i, category: 'unknown' },
+
+  // Network errors. Git reports HTTP(S) transport failures as
+  // "fatal: unable to access '<url>': <curl error>"; the curl errors below are the ones that
+  // mean the server could not be reached or the transfer broke off.
+  { pattern: /Could not resolve (?:host|proxy|hostname)/i, category: 'network' },
+  { pattern: /Failed to connect to /i, category: 'network' },
+  { pattern: /Couldn't connect to server/i, category: 'network' },
+  { pattern: /Connection (?:timed out|refused|reset)/i, category: 'network' },
+  { pattern: /(?:Operation|Resolving) timed out/i, category: 'network' },
+  { pattern: /Operation too slow/i, category: 'network' },
+  { pattern: /Empty reply from server/i, category: 'network' },
+  { pattern: /transfer closed with .* remaining to read/i, category: 'network' },
+  { pattern: /(?:Recv|Send) failure/i, category: 'network' },
+  {
+    pattern: /fatal: unable to access '.*': The requested URL returned error: 50[234]/,
+    category: 'network',
+  },
+  // git:// remotes: "fatal: unable to connect to <host>:" followed by the errno line.
+  { pattern: /fatal:\s*unable to connect to /i, category: 'network' },
   { pattern: /fatal:\s*Could not read from remote repository/i, category: 'network' },
 
   // Conflict errors

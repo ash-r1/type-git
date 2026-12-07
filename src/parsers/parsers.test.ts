@@ -258,6 +258,28 @@ describe('detectErrorCategory', () => {
     expect(detectErrorCategory('fatal: Could not resolve host: github.com')).toBe('network');
     expect(detectErrorCategory('fatal: unable to access: Connection timed out')).toBe('network');
     expect(detectErrorCategory('fatal: Could not read from remote repository.')).toBe('network');
+    expect(
+      detectErrorCategory(
+        'ssh: connect to host example.com port 22: Connection refused\r\n' +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'ssh: Could not resolve hostname example.invalid: Name or service not known\r\n' +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('network');
+  });
+
+  it('should not report a missing repository as a network error', () => {
+    // `git fetch <unknown remote name>` and a missing local path print both lines.
+    expect(
+      detectErrorCategory(
+        "fatal: 'nope' does not appear to be a git repository\n" +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('unknown');
   });
 
   it('should detect conflict errors', () => {
