@@ -309,15 +309,49 @@ describe('transport error categories against real Git', () => {
         'have permission to view it.\n',
     ],
     ['Bitbucket', 'conq: repository does not exist.'],
+    [
+      'GitLab (no repository yet)',
+      'remote: \nremote: ========================================================================\n' +
+        'remote: \nremote: A repository for this project does not exist yet.\n',
+    ],
+    [
+      'Bitbucket Cloud',
+      'The requested repository either does not exist or you do not have access. If you ' +
+        "believe this repository exists and you have access, make sure you're authenticated.",
+    ],
+    [
+      'Bitbucket Data Center',
+      'Repository not found\n' +
+        'The requested repository does not exist, or you do not have permission to access it.',
+    ],
   ])('does not classify a repository that a %s ssh server does not find as network', async (_host, stderr) => {
     expectCategory(await sshFailure(stderr), 'unknown');
   });
 
-  it('classifies a GitHub ssh permission refusal as auth', async () => {
-    expectCategory(
-      await sshFailure('ERROR: Permission to owner/repo.git denied to deploy-key.'),
-      'auth',
-    );
+  it.each([
+    ['GitHub', 'ERROR: Permission to owner/repo.git denied to deploy-key.'],
+    [
+      'GitHub (read-only deploy key)',
+      'ERROR: The key you are authenticating with has been marked as read only.',
+    ],
+    [
+      'GitLab',
+      'remote: \nremote: ========================================================================\n' +
+        'remote: \nremote: You are not allowed to push code to this project.\n' +
+        'remote: \nremote: ========================================================================\n' +
+        'remote: \n',
+    ],
+    [
+      'Bitbucket Cloud (read-only deploy key)',
+      'repository access denied. access via a deployment key is read-only.',
+    ],
+    ['Bitbucket Cloud (older wording)', 'conq: repository access denied.'],
+    [
+      'GitLab (read-only deploy key)',
+      'remote: \nremote: This deploy key does not have write access to this project.\nremote: \n',
+    ],
+  ])('classifies a %s ssh permission refusal as auth', async (_host, stderr) => {
+    expectCategory(await sshFailure(stderr), 'auth');
   });
 
   it('classifies an ssh connection failure as network', async () => {

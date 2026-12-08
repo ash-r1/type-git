@@ -922,8 +922,25 @@ const ERROR_PATTERNS: Array<{
     pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
     category: 'auth',
   },
-  // GitHub over ssh, for a key that may not push or read the repository.
+  // ssh servers that refuse the key or user: GitHub (a key that may not push or read the repository,
+  // or a read-only deploy key), GitLab (gitlab-shell prints the refusal on `remote: ` lines) and
+  // Bitbucket Cloud (with or without its older `conq: ` prefix).
   { pattern: /^ERROR: Permission to .* denied to /m, category: 'auth' },
+  {
+    pattern: /^ERROR: The key you are authenticating with has been marked as read only\./m,
+    category: 'auth',
+  },
+  {
+    pattern:
+      /^(?:remote: )?(?:ERROR: )?You are not allowed to (?:push|download|upload) code(?: (?:to|from|for) this project)?\./m,
+    category: 'auth',
+  },
+  {
+    pattern:
+      /^(?:remote: )?(?:ERROR: )?This deploy key does not have write access to this project\./m,
+    category: 'auth',
+  },
+  { pattern: /^(?:conq: )?repository access denied\./m, category: 'auth' },
 
   // A missing repository is not a network failure: Git prints "Could not read from remote
   // repository" after it too, but retrying cannot help. Git's own message covers a local path, a
@@ -936,7 +953,27 @@ const ERROR_PATTERNS: Array<{
     pattern: /^(?:remote: )?(?:ERROR: )?The project you were looking for could not be found/m,
     category: 'unknown',
   },
+  {
+    pattern: /^(?:remote: )?(?:ERROR: )?A repository for this project does not exist yet\./m,
+    category: 'unknown',
+  },
+  // GitLab refuses every push to an archived project, whoever pushes.
+  {
+    pattern: /^(?:remote: )?(?:ERROR: )?You can't push code to an archived project\./m,
+    category: 'unknown',
+  },
   { pattern: /^conq: repository does not exist\./m, category: 'unknown' },
+  // Bitbucket Cloud and Bitbucket Data Center, which do not say whether the repository is missing
+  // or hidden from the user.
+  {
+    pattern: /^The requested repository either does not exist or you do not have access\./m,
+    category: 'unknown',
+  },
+  {
+    pattern:
+      /^The requested repository does not exist, or you do not have permission to access it\./m,
+    category: 'unknown',
+  },
 
   // Network errors. The curl errors count only on the lines where Git reports a curl failure
   // (anywhere after the prefix, as TLS backends prepend their own name), so that hook output or

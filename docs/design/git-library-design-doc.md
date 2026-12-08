@@ -688,8 +688,8 @@ stderr/stdout から category を推定するパターンマッチング：
 | `fatal: Authentication failed` | auth |
 | `fatal: unable to access '<url>': …` / `error: RPC failed; … curl <code> …` の行の `The requested URL returned error: 403` | auth |
 | `does not appear to be a git repository` | unknown（リトライしても直らないため network にしない） |
-| ssh サーバーの不存在メッセージ（`ERROR: Repository not found.`・`The project you were looking for could not be found`・`conq: repository does not exist.`） | unknown |
-| `ERROR: Permission to … denied to …`（GitHub の ssh） | auth |
+| ssh サーバーの不存在メッセージ（`ERROR: Repository not found.`・`The project you were looking for could not be found`・`A repository for this project does not exist yet.`・GitLab のアーカイブ済みプロジェクトへの push（`You can't push code to an archived project.`）・`conq: repository does not exist.`・Bitbucket Cloud の `The requested repository either does not exist or you do not have access.`・Bitbucket Data Center の `The requested repository does not exist, or you do not have permission to access it.`） | unknown |
+| ssh サーバーの権限拒否（GitHub の `ERROR: Permission to … denied to …`・`ERROR: The key you are authenticating with has been marked as read only.`、GitLab の `You are not allowed to push/download/upload code …`・`This deploy key does not have write access to this project.`、Bitbucket Cloud の `repository access denied.`（旧 `conq: ` 付きを含む）） | auth |
 | 同じ curl エラー行の `Could not resolve host/proxy`・`Failed to connect to`・`Couldn't connect to server`・`Connection (was) timed out/refused/reset`・`Operation/Resolving timed out`・`Operation too slow`・`Empty reply from server`・`transfer closed with`・`end of response with … bytes missing`・`Recv/Send failure`・TLS の切断（`SSL_ERROR_SYSCALL`・`unexpected eof while reading`・`TLS connection was non-properly terminated`・`schannel: failed to receive handshake`）・GnuTLS・Schannel の転送中切断・HTTP/2 ストリームの切断・`returned error: 408/429/502/503/504` | network |
 | `fatal: unable to connect to`（git://）/ `fatal: Could not read from remote repository`（ssh 等） | network |
 | `CONFLICT (content)` | conflict |
