@@ -255,9 +255,223 @@ describe('detectErrorCategory', () => {
   });
 
   it('should detect network errors', () => {
-    expect(detectErrorCategory('fatal: Could not resolve host: github.com')).toBe('network');
-    expect(detectErrorCategory('fatal: unable to access: Connection timed out')).toBe('network');
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'https://github.com/a/b.git/': Could not resolve host: github.com",
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'https://h/r.git/': Failed to connect to h port 443 after " +
+          '21000 ms: Connection timed out',
+      ),
+    ).toBe('network');
+    // Git for Windows with OpenSSL.
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'https://h/r.git/': OpenSSL SSL_read: Connection was reset, " +
+          'errno 10054',
+      ),
+    ).toBe('network');
+    // Git prints the URL as it is, so it can contain a quote.
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'http://127.0.0.1:9/it's.git/': Failed to connect to " +
+          "127.0.0.1 port 9 after 0 ms: Couldn't connect to server",
+      ),
+    ).toBe('network');
+    // curl 8.6 and later report a reply cut off before its Content-Length this way.
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'http://h/r.git/': end of response with 970 bytes missing",
+      ),
+    ).toBe('network');
+    // Failures of the pack transfer, after the refs were listed.
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; curl 18 transfer closed with outstanding read data remaining\n' +
+          'fatal: early EOF\n',
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; HTTP 503 curl 22 The requested URL returned error: 503\n' +
+          'fatal: the remote end hung up unexpectedly\n',
+      ),
+    ).toBe('network');
     expect(detectErrorCategory('fatal: Could not read from remote repository.')).toBe('network');
+    expect(
+      detectErrorCategory(
+        'ssh: connect to host example.com port 22: Connection refused\r\n' +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'ssh: Could not resolve hostname example.invalid: Name or service not known\r\n' +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('network');
+  });
+
+  it('should classify TLS and HTTP/2 transport breaks as network errors', () => {
+    for (const curlError of [
+      'OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 ',
+      'LibreSSL SSL_connect: SSL_ERROR_SYSCALL in connection to github.com:443 ',
+      'OpenSSL SSL_read: error:0A000126:SSL routines::unexpected eof while reading, errno 0',
+      'gnutls_handshake() failed: The TLS connection was non-properly terminated.',
+      'schannel: failed to receive handshake, SSL/TLS connection failed',
+      'GnuTLS recv error (-9): A TLS packet with unexpected length was received.',
+      'GnuTLS recv error (-54): Error in the pull function.',
+      'schannel: server closed abruptly (missing close_notify)',
+      'Error in the HTTP2 framing layer',
+    ]) {
+      expect(detectErrorCategory(`fatal: unable to access 'https://h/r.git/': ${curlError}`)).toBe(
+        'network',
+      );
+    }
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; curl 92 HTTP/2 stream 5 was not closed cleanly: CANCEL (err 8)\n' +
+          'fatal: the remote end hung up unexpectedly\n',
+      ),
+    ).toBe('network');
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; curl 92 HTTP/2 stream 1 reset by server (error 0x2 INTERNAL_ERROR)\n',
+      ),
+    ).toBe('network');
+  });
+
+  it('should classify ssh server refusals that retrying cannot fix', () => {
+    const after = 'fatal: Could not read from remote repository.\n';
+    expect(detectErrorCategory(`ERROR: Repository not found.\n${after}`)).toBe('unknown');
+    expect(
+      detectErrorCategory(
+        "remote: ERROR: The project you were looking for could not be found or you don't have " +
+          `permission to view it.\n${after}`,
+      ),
+    ).toBe('unknown');
+    expect(detectErrorCategory(`conq: repository does not exist.\n${after}`)).toBe('unknown');
+    expect(
+      detectErrorCategory(`ERROR: Permission to owner/repo.git denied to someone.\n${after}`),
+    ).toBe('auth');
+    for (const refusal of [
+      'ERROR: The key you are authenticating with has been marked as read only.',
+      'remote: You are not allowed to push code to this project.',
+      'remote: You are not allowed to download code from this project.',
+      'remote: You are not allowed to upload code for this project.',
+      'remote: You are not allowed to download code.',
+      'remote: You are not allowed to upload code.',
+      'remote: This deploy key does not have write access to this project.',
+      'remote: You are not allowed to push code to this project.\r',
+      'repository access denied. access via a deployment key is read-only.',
+      'repository access denied. deployment key is not associated with the requested repository.',
+      'conq: repository access denied.',
+    ]) {
+      expect(detectErrorCategory(`${refusal}\n${after}`), refusal).toBe('auth');
+    }
+    for (const missing of [
+      'remote: A repository for this project does not exist yet.',
+      "remote: You can't push code to an archived project.",
+      'The requested repository either does not exist or you do not have access. If you believe ' +
+        "this repository exists and you have access, make sure you're authenticated.",
+      'Repository not found\nThe requested repository does not exist, or you do not have ' +
+        'permission to access it.',
+    ]) {
+      expect(detectErrorCategory(`${missing}\n${after}`), missing).toBe('unknown');
+    }
+  });
+
+  it('should leave a GitLab protected-branch rejection out of the auth category', () => {
+    // A pre-receive refusal for one branch: the credentials work, and the push is not retried.
+    expect(
+      detectErrorCategory(
+        'remote: GitLab: You are not allowed to push code to protected branches on this project.\n' +
+          ' ! [remote rejected] main -> main (pre-receive hook declined)\n' +
+          "error: failed to push some refs to 'gitlab.example:group/project.git'\n",
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should not report a missing repository whose path has a newline as a network error', () => {
+    expect(
+      detectErrorCategory(
+        "fatal: '/tmp/no\nsuch' does not appear to be a git repository\n" +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should read ssh refusal messages only on their own lines', () => {
+    // A file named after a message must not change the category of the conflict it is in.
+    for (const name of [
+      'The project you were looking for could not be found.txt',
+      'x does not appear to be a git repository.txt',
+      'You are not allowed to push code.txt',
+      'repository access denied.txt',
+    ]) {
+      expect(detectErrorCategory(`CONFLICT (content): Merge conflict in ${name}\n`)).toBe(
+        'conflict',
+      );
+    }
+  });
+
+  it('should classify HTTP 408 and 429 as network errors', () => {
+    for (const status of [408, 429]) {
+      expect(
+        detectErrorCategory(
+          `fatal: unable to access 'https://h/r.git/': The requested URL returned error: ${status}`,
+        ),
+      ).toBe('network');
+    }
+  });
+
+  it('should not classify TLS failures that retrying cannot fix as network errors', () => {
+    for (const curlError of [
+      'SSL certificate problem: unable to get local issuer certificate',
+      'gnutls_handshake() failed: An unexpected TLS packet was received.',
+    ]) {
+      expect(detectErrorCategory(`fatal: unable to access 'https://h/r.git/': ${curlError}`)).toBe(
+        'unknown',
+      );
+    }
+  });
+
+  it('should classify HTTP 403 as auth in both curl error forms', () => {
+    expect(
+      detectErrorCategory(
+        "fatal: unable to access 'https://h/r.git/': The requested URL returned error: 403",
+      ),
+    ).toBe('auth');
+    expect(
+      detectErrorCategory(
+        'error: RPC failed; HTTP 403 curl 22 The requested URL returned error: 403',
+      ),
+    ).toBe('auth');
+  });
+
+  it('should not read connection errors outside Git transport lines as network errors', () => {
+    // Output of a local hook, or of a server hook relayed on `remote:` lines.
+    expect(
+      detectErrorCategory('Error: connect ECONNREFUSED 127.0.0.1:5432 (Connection refused)\n'),
+    ).toBe('unknown');
+    expect(
+      detectErrorCategory(
+        'remote: Failed to connect to ci.example.com port 443: Connection refused\n' +
+          ' ! [remote rejected] main -> main (pre-receive hook declined)\n',
+      ),
+    ).toBe('unknown');
+  });
+
+  it('should not report a missing repository as a network error', () => {
+    // `git fetch <unknown remote name>` and a missing local path print both lines.
+    expect(
+      detectErrorCategory(
+        "fatal: 'nope' does not appear to be a git repository\n" +
+          'fatal: Could not read from remote repository.\n',
+      ),
+    ).toBe('unknown');
   });
 
   it('should detect conflict errors', () => {

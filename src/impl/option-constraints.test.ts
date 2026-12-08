@@ -26,6 +26,10 @@ const supportsRebaseUpdateRefs = spawnSync('git', ['rebase', '-h'], {
 // later -h, so only a release that accepts --empty=stop reaches the plain usage exit.
 const emptyStopProbe = spawnSync('git', ['rebase', '--empty=stop', '-h'], { encoding: 'utf8' });
 const supportsRebaseEmptyStop = emptyStopProbe.status === 129 && emptyStopProbe.stderr === '';
+// `git worktree add --orphan` arrived in Git 2.42; older Git (2.25) refuses it as unknown.
+const supportsWorktreeOrphan = spawnSync('git', ['worktree', 'add', '-h'], {
+  encoding: 'utf8',
+}).stdout.includes('--orphan');
 
 describe('option constraints against independent Git executions', () => {
   let root: string;
@@ -1046,6 +1050,128 @@ describe('option constraints against independent Git executions', () => {
       );
     }
   }, 60000);
+
+  it('checks worktree branch names, default branches, tracking and expiry dates against Git', async () => {
+    let index = 0;
+    const isolated = async () => {
+      const workdir = join(root, `worktree-${index++}`);
+      raw(['clone', '-q', repo.workdir, workdir]);
+      return { workdir, opened: await git.open(workdir) };
+    };
+    const outcome = async (
+      args: (place: string) => string[],
+      call: (r: WorktreeRepo, place: string) => Promise<unknown>,
+    ) => {
+      const native = await isolated();
+      const typed = await isolated();
+      const result = raw(['-C', native.workdir, ...args(`${native.workdir}-trees`)]);
+      const verdict = await call(typed.opened, `${typed.workdir}-trees`).then(
+        () => 'ok',
+        (error) => (error instanceof GitArgumentError ? 'argument' : 'git'),
+      );
+      const label = `${args('<place>').join(' ')}: ${result.stderr}`;
+      expect(verdict, label).toBe(
+        result.status === 0 ? 'ok' : verdict === 'argument' ? 'argument' : 'git',
+      );
+      if (verdict === 'argument') {
+        expect(result.status, label).not.toBe(0);
+      }
+      return verdict;
+    };
+    // -b reaches a `git branch` child without `--`; '' was dropped before and is now refused.
+    for (const [branch, expected] of [
+      ['n', 'ok'],
+      ['-D', 'argument'],
+      ['--list', 'argument'],
+      ['', 'argument'],
+      ['a b', 'argument'],
+      ['HEAD', 'argument'],
+      ['x.lock', 'argument'],
+      ['main', 'git'],
+      ['@{-1}', 'git'],
+    ] as const) {
+      const at = `b-${index}`;
+      expect(
+        await outcome(
+          (place) => ['worktree', 'add', '-b', branch, join(place, at)],
+          (r, place) => r.worktree.add(join(place, at), { branch }),
+        ),
+        branch,
+      ).toBe(expected);
+    }
+    // --orphan -b names the orphan branch instead of dropping -b.
+    const orphan = await isolated();
+    if (supportsWorktreeOrphan) {
+      await orphan.opened.worktree.add(`${orphan.workdir}-trees/orphan`, {
+        orphan: true,
+        branch: 'named',
+      });
+      expect(raw(['-C', `${orphan.workdir}-trees/orphan`, 'symbolic-ref', 'HEAD']).stdout).toBe(
+        'refs/heads/named\n',
+      );
+    }
+    // Without -b, --detach or a commit-ish the branch is named after the path.
+    for (const [name, expected] of [
+      ['topic', 'ok'],
+      ['-D', 'argument'],
+      ['--list', 'argument'],
+      ['HEAD', 'argument'],
+      ['a b', 'argument'],
+      ['x.', 'argument'],
+    ] as const) {
+      expect(
+        await outcome(
+          (place) => ['worktree', 'add', '--', join(place, name)],
+          (r, place) => r.worktree.add(join(place, name)),
+        ),
+        name,
+      ).toBe(expected);
+    }
+    // Git 2.55 keeps the trailing separator in the derived name and refuses it; Git 2.56 drops it.
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', `${join(place, 'slash')}/`],
+        (r, place) => r.worktree.add(`${join(place, 'slash')}/`),
+      ),
+    ).not.toBe('argument');
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', `${join(place, 'HEAD')}/`],
+        (r, place) => r.worktree.add(`${join(place, 'HEAD')}/`),
+      ),
+    ).toBe('argument');
+    for (const [name, opts] of [
+      ['detached-D', { detach: true }],
+      ['commit-D', { commitish: 'main', force: true }],
+      ['branch-D', { branch: 'b' }],
+    ] as const) {
+      await expect(
+        orphan.opened.worktree.add(join(`${orphan.workdir}-trees`, name, '-D'), opts),
+      ).resolves.toBeDefined();
+    }
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', '--detach', '--track', join(place, 'tracked')],
+        (r, place) => r.worktree.add(join(place, 'tracked'), { detach: true, track: true }),
+      ),
+    ).toBe('argument');
+    for (const [expire, expected] of [
+      ['2.weeks.ago', 'ok'],
+      ['never', 'ok'],
+      ['jan', 'ok'],
+      ['bogus', 'argument'],
+      ['', 'argument'],
+      ['ja', 'argument'],
+    ] as const) {
+      expect(
+        await outcome(
+          () => ['worktree', 'prune', '-n', `--expire=${expire}`],
+          (r) => r.worktree.prune({ dryRun: true, expire }),
+        ),
+        expire,
+      ).toBe(expected);
+    }
+  }, 30000);
 
   it.runIf(supportsSubmoduleFilter)(
     'accepts successive submodule strategies and requires init for filtering',

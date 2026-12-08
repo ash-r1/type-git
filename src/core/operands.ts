@@ -8,8 +8,15 @@
  * values before spawning Git; callers that really mean an option use the typed
  * option fields or `raw()`.
  */
+import { validExpiryDate } from '../constraints/commit-ident.js';
 import { validRefSortKey } from '../constraints/ref-format.js';
-import { branchNameSyntax, validRefnameFormat, validTagName } from '../constraints/refname.js';
+import {
+  branchNameSyntax,
+  validRefnameFormat,
+  validTagName,
+  validWorktreeDefaultBranch,
+  worktreeDefaultBranchName,
+} from '../constraints/refname.js';
 import { GitArgumentError } from './types.js';
 
 /** Whether Git would read this argv word as an option. A lone `-` is an operand. */
@@ -46,6 +53,32 @@ export function checkedNewBranchName(command: string, name: string, value: strin
     throw new GitArgumentError(
       `${command}: ${name} is not a valid branch name (got ${JSON.stringify(value)}); ` +
         'see git check-ref-format --branch.',
+    );
+  }
+  return value;
+}
+
+/**
+ * Return a `git worktree add` path unchanged, or throw when the branch name Git derives from it
+ * (without -b, -B, --detach or a commit-ish) is refused in every repository.
+ */
+export function checkedWorktreeDefaultBranch(command: string, value: string): string {
+  if (!validWorktreeDefaultBranch(value)) {
+    throw new GitArgumentError(
+      `${command}: without branch, detach or commitish Git names the branch after the path, ` +
+        `and ${JSON.stringify(worktreeDefaultBranchName(value))} (from ${JSON.stringify(value)}) ` +
+        'is not a valid branch name; pass branch, commitish or detach.',
+    );
+  }
+  return value;
+}
+
+/** Return an --expire value unchanged, or throw when parse_expiry_date refuses it. */
+export function checkedExpiryDate(command: string, name: string, value: string): string {
+  if (!validExpiryDate(value)) {
+    throw new GitArgumentError(
+      `${command}: ${name} is not a Git expiry date (got ${JSON.stringify(value)}); use never, ` +
+        'all, now, or approxidate text such as 2.weeks.ago or 2026-01-01.',
     );
   }
   return value;

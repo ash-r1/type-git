@@ -831,19 +831,160 @@ export function parseWorktreeList(stdout: string): ParsedWorktree[] {
 import type { GitErrorCategory } from '../core/types.js';
 
 /**
+ * Start of a line on which Git reports a libcurl failure of an HTTP(S) remote: either
+ * `fatal: unable to access '<url>': <curl error>` (discovery) or
+ * `error: RPC failed; [HTTP <status> ]curl <code> <curl error>` (the pack transfer).
+ */
+const CURL_ERROR_LINE = String.raw`^(?:fatal: unable to access '[^\n]*?': |error: RPC failed; (?:HTTP \d+ )?curl \d+ )`;
+
+/** libcurl errors that mean the server could not be reached or the transfer broke off. */
+const CURL_NETWORK_ERRORS: readonly string[] = [
+  'Could not resolve (?:host|proxy)',
+  'Failed to connect to ',
+  "Couldn't connect to server",
+  'Connection (?:was )?(?:timed out|refused|reset)',
+  '(?:Operation|Resolving) timed out',
+  'Operation too slow',
+  'Empty reply from server',
+  'transfer closed with ',
+  // curl 8.6 and later: a reply cut off before its Content-Length was read.
+  'end of response with .* bytes missing',
+  '(?:Recv|Send) failure',
+  // TLS connections closed or reset by the peer: OpenSSL / LibreSSL (`SSL_ERROR_SYSCALL`,
+  // OpenSSL 3 `unexpected eof while reading`), GnuTLS and Windows Schannel.
+  'SSL_ERROR_SYSCALL',
+  'unexpected eof while reading',
+  'TLS connection was non-properly terminated',
+  'GnuTLS recv error \\(-(?:9|54)\\)',
+  'Error in the (?:pull|push) function',
+  'schannel: (?:failed to receive handshake|server closed abruptly)',
+  'schannel: failed to (?:read data from server|send initial handshake data)',
+  // HTTP/2 streams that the server closed or reset.
+  'HTTP/2 stream \\d+ (?:was not closed cleanly|reset by|was closed cleanly, but before getting all response)',
+  'Error in the HTTP2 framing layer',
+  // Server overload or timeouts: 408 Request Timeout, 429 Too Many Requests and 502/503/504.
+  'The requested URL returned error: (?:408|429|50[234])\\b',
+];
+
+/**
  * Error detection patterns for category classification (§13.3)
  */
-const ERROR_PATTERNS: Array<{ pattern: RegExp; category: GitErrorCategory }> = [
+const MISSING_REPOSITORY_START = "fatal: '";
+const MISSING_REPOSITORY_END = "' does not appear to be a git repository";
+
+/** Next `fatal: '` at the start of a line, at or after `from`. */
+function nextMissingRepositoryStart(stderr: string, from: number): number {
+  if (from === 0 && stderr.startsWith(MISSING_REPOSITORY_START)) {
+    return 0;
+  }
+  const index = stderr.indexOf(`\n${MISSING_REPOSITORY_START}`, Math.max(from - 1, 0));
+  return index === -1 ? -1 : index + 1;
+}
+
+/**
+ * Whether stderr holds Git's `fatal: '<path>' does not appear to be a git repository` line. The
+ * quoted path can span lines, as Git prints it unchanged, so the message ends a line that a
+ * `fatal: '` line start precedes. Both are searched in one forward pass, in linear time.
+ */
+function hasMissingRepositoryMessage(stderr: string): boolean {
+  let start = -1;
+  let nextStart = nextMissingRepositoryStart(stderr, 0);
+  let end = stderr.indexOf(MISSING_REPOSITORY_END);
+  while (end !== -1) {
+    while (nextStart !== -1 && nextStart <= end) {
+      start = nextStart;
+      nextStart = nextMissingRepositoryStart(stderr, nextStart + 1);
+    }
+    const after = end + MISSING_REPOSITORY_END.length;
+    const endsLine =
+      after === stderr.length ||
+      stderr[after] === '\n' ||
+      (stderr[after] === '\r' && (after + 1 === stderr.length || stderr[after + 1] === '\n'));
+    if (start !== -1 && start + MISSING_REPOSITORY_START.length - 1 <= end && endsLine) {
+      return true;
+    }
+    end = stderr.indexOf(MISSING_REPOSITORY_END, end + 1);
+  }
+  return false;
+}
+
+const ERROR_PATTERNS: Array<{
+  pattern: { test(stderr: string): boolean };
+  category: GitErrorCategory;
+}> = [
   // Auth errors
   { pattern: /fatal:\s*Authentication failed/i, category: 'auth' },
   { pattern: /fatal:.*could not read Username/i, category: 'auth' },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
+  // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
+  {
+    pattern: new RegExp(`${CURL_ERROR_LINE}The requested URL returned error: 403\\b`, 'm'),
+    category: 'auth',
+  },
+  // ssh servers that refuse the key or user: GitHub (a key that may not push or read the repository,
+  // or a read-only deploy key), GitLab (gitlab-shell prints the refusal on `remote: ` lines) and
+  // Bitbucket Cloud (with or without its older `conq: ` prefix).
+  { pattern: /^ERROR: Permission to .* denied to /m, category: 'auth' },
+  {
+    pattern: /^ERROR: The key you are authenticating with has been marked as read only\./m,
+    category: 'auth',
+  },
+  {
+    pattern:
+      /^(?:remote: )?(?:ERROR: )?You are not allowed to (?:push|download|upload) code(?: (?:to|from|for) this project)?\./m,
+    category: 'auth',
+  },
+  {
+    pattern:
+      /^(?:remote: )?(?:ERROR: )?This deploy key does not have write access to this project\./m,
+    category: 'auth',
+  },
+  { pattern: /^(?:conq: )?repository access denied\./m, category: 'auth' },
 
-  // Network errors
-  { pattern: /fatal:\s*Could not resolve host/i, category: 'network' },
-  { pattern: /fatal:\s*unable to access.*Connection timed out/i, category: 'network' },
-  { pattern: /fatal:\s*unable to access.*Connection refused/i, category: 'network' },
+  // A missing repository is not a network failure: Git prints "Could not read from remote
+  // repository" after it too, but retrying cannot help. Git's own message covers a local path, a
+  // `file://` URL and an unknown remote name; ssh servers print their own (GitHub, GitLab,
+  // Bitbucket).
+  // The quoted path can span lines, as Git prints it unchanged.
+  { pattern: { test: hasMissingRepositoryMessage }, category: 'unknown' },
+  { pattern: /^ERROR: Repository not found\./m, category: 'unknown' },
+  {
+    pattern: /^(?:remote: )?(?:ERROR: )?The project you were looking for could not be found/m,
+    category: 'unknown',
+  },
+  {
+    pattern: /^(?:remote: )?(?:ERROR: )?A repository for this project does not exist yet\./m,
+    category: 'unknown',
+  },
+  // GitLab refuses every push to an archived project, whoever pushes.
+  {
+    pattern: /^(?:remote: )?(?:ERROR: )?You can't push code to an archived project\./m,
+    category: 'unknown',
+  },
+  { pattern: /^conq: repository does not exist\./m, category: 'unknown' },
+  // Bitbucket Cloud and Bitbucket Data Center, which do not say whether the repository is missing
+  // or hidden from the user.
+  {
+    pattern: /^The requested repository either does not exist or you do not have access\./m,
+    category: 'unknown',
+  },
+  {
+    pattern:
+      /^The requested repository does not exist, or you do not have permission to access it\./m,
+    category: 'unknown',
+  },
+
+  // Network errors. The curl errors count only on the lines where Git reports a curl failure
+  // (anywhere after the prefix, as TLS backends prepend their own name), so that hook output or
+  // `remote:` lines that mention a connection do not.
+  {
+    pattern: new RegExp(`${CURL_ERROR_LINE}.*(?:${CURL_NETWORK_ERRORS.join('|')})`, 'm'),
+    category: 'network',
+  },
+  // git:// remotes: "fatal: unable to connect to <host>:" followed by the errno line.
+  { pattern: /^fatal: unable to connect to /m, category: 'network' },
+  // ssh remotes print their own error, then "Could not read from remote repository" below.
   { pattern: /fatal:\s*Could not read from remote repository/i, category: 'network' },
 
   // Conflict errors

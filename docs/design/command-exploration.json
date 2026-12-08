@@ -6110,6 +6110,266 @@
     },
     {
       "command": "worktree",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help-all",
+          "--help"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "unknownOptions": "error",
+        "keepEndOfOptions": false,
+        "mandatorySubcommand": true,
+        "origin": "git",
+        "reason": "cmd_worktree parses with a mandatory OPTION_SUBCOMMAND table: parsing stops at the first exact registered operation; an unknown operand fails before later help, and argv without a subcommand is refused (\"need a subcommand\"). A first-word --help is dispatched to git help by git.c.",
+        "source": "Git 2.55.0 builtin/worktree.c:cmd_worktree; parse-options.c:parse_options",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {},
+          "attached": {}
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "add",
+          "list",
+          "lock",
+          "move",
+          "prune",
+          "remove",
+          "repair",
+          "unlock"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": [],
+        "argumentOptions": {
+          "--help": {
+            "key": "help",
+            "value": "flag"
+          },
+          "-h": {
+            "key": "help",
+            "value": "flag"
+          },
+          "--help-all": {
+            "key": "help",
+            "value": "flag"
+          },
+          "--git-completion-helper": {
+            "key": "help",
+            "value": "flag"
+          },
+          "--git-completion-helper-all": {
+            "key": "help",
+            "value": "flag"
+          },
+          "--force": {
+            "key": "force",
+            "value": "flag",
+            "repeat": true
+          },
+          "-f": {
+            "key": "force",
+            "value": "flag",
+            "repeat": true
+          },
+          "-b": {
+            "key": "b",
+            "value": "string"
+          },
+          "-B": {
+            "key": "B",
+            "value": "string"
+          },
+          "--orphan": {
+            "key": "orphan",
+            "value": "flag"
+          },
+          "--detach": {
+            "key": "detach",
+            "value": "flag"
+          },
+          "-d": {
+            "key": "detach",
+            "value": "flag"
+          },
+          "--checkout": {
+            "key": "checkout",
+            "value": "flag"
+          },
+          "--lock": {
+            "key": "lock",
+            "value": "flag"
+          },
+          "--reason": {
+            "key": "reason",
+            "value": "string"
+          },
+          "--quiet": {
+            "key": "quiet",
+            "value": "flag",
+            "repeat": true
+          },
+          "-q": {
+            "key": "quiet",
+            "value": "flag",
+            "repeat": true
+          },
+          "--track": {
+            "key": "track",
+            "value": "flag"
+          },
+          "--guess-remote": {
+            "key": "guess-remote",
+            "value": "flag"
+          },
+          "--relative-paths": {
+            "key": "relative-paths",
+            "value": "flag"
+          },
+          "--no-force": {
+            "key": "force",
+            "value": "flag",
+            "repeat": true,
+            "set": false
+          },
+          "--no-orphan": {
+            "key": "orphan",
+            "value": "flag",
+            "set": false
+          },
+          "--no-detach": {
+            "key": "detach",
+            "value": "flag",
+            "set": false
+          },
+          "--no-checkout": {
+            "key": "checkout",
+            "value": "flag",
+            "set": false
+          },
+          "--no-lock": {
+            "key": "lock",
+            "value": "flag",
+            "set": false
+          },
+          "--no-reason": {
+            "key": "reason",
+            "value": "flag",
+            "clear": true
+          },
+          "--no-quiet": {
+            "key": "quiet",
+            "value": "flag",
+            "repeat": true,
+            "set": false
+          },
+          "--no-track": {
+            "key": "track",
+            "value": "flag",
+            "set": false
+          },
+          "--no-guess-remote": {
+            "key": "guess-remote",
+            "value": "flag",
+            "set": false
+          },
+          "--no-relative-paths": {
+            "key": "relative-paths",
+            "value": "flag",
+            "set": false
+          },
+          "--dry-run": {
+            "key": "dry-run",
+            "value": "flag"
+          },
+          "-n": {
+            "key": "dry-run",
+            "value": "flag"
+          },
+          "--verbose": {
+            "key": "verbose",
+            "value": "flag",
+            "repeat": true
+          },
+          "-v": {
+            "key": "verbose",
+            "value": "flag",
+            "repeat": true
+          },
+          "--expire": {
+            "key": "expire",
+            "value": "string",
+            "checks": [
+              {
+                "id": "cli.worktree.expire-date",
+                "kind": "scalar",
+                "key": "$value",
+                "parser": "expiry-date",
+                "origin": "git",
+                "reason": "parse_opt_expiry_date_cb dies (\"malformed expiration date\") while options are parsed unless the value is never, false, all, now, or approxidate text with a digit or a recognized word (a month prefix of three or more letters, today, yesterday, noon, one to ten, last and the other special words).",
+                "source": "Git 2.55.0 parse-options-cb.c:parse_opt_expiry_date_cb -> date.c:parse_expiry_date/approxidate_careful"
+              }
+            ]
+          },
+          "--no-dry-run": {
+            "key": "dry-run",
+            "value": "flag",
+            "set": false
+          },
+          "--no-verbose": {
+            "key": "verbose",
+            "value": "flag",
+            "repeat": true,
+            "set": false
+          },
+          "--no-expire": {
+            "key": "expire",
+            "value": "flag",
+            "clear": true
+          },
+          "--porcelain": {
+            "key": "porcelain",
+            "value": "flag"
+          },
+          "-z": {
+            "key": "z",
+            "value": "flag"
+          },
+          "--no-porcelain": {
+            "key": "porcelain",
+            "value": "flag",
+            "set": false
+          }
+        }
+      },
+      "dispatch": {
+        "add": "worktree add",
+        "prune": "worktree prune",
+        "list": "worktree list",
+        "lock": "worktree lock",
+        "unlock": "worktree unlock",
+        "move": "worktree move",
+        "remove": "worktree remove",
+        "repair": "worktree repair"
+      },
       "rules": 0,
       "domains": {
         "help": [
@@ -6140,7 +6400,365 @@
     },
     {
       "command": "worktree add",
-      "rules": 5,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/worktree.c:add; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--c": "--checkout",
+            "--ch": "--checkout",
+            "--che": "--checkout",
+            "--chec": "--checkout",
+            "--check": "--checkout",
+            "--checko": "--checkout",
+            "--checkou": "--checkout",
+            "--checkout": "--checkout",
+            "--d": "--detach",
+            "--de": "--detach",
+            "--det": "--detach",
+            "--deta": "--detach",
+            "--detac": "--detach",
+            "--detach": "--detach",
+            "--f": "--force",
+            "--fo": "--force",
+            "--for": "--force",
+            "--forc": "--force",
+            "--force": "--force",
+            "--g": "--guess-remote",
+            "--gu": "--guess-remote",
+            "--gue": "--guess-remote",
+            "--gues": "--guess-remote",
+            "--guess": "--guess-remote",
+            "--guess-": "--guess-remote",
+            "--guess-r": "--guess-remote",
+            "--guess-re": "--guess-remote",
+            "--guess-rem": "--guess-remote",
+            "--guess-remo": "--guess-remote",
+            "--guess-remot": "--guess-remote",
+            "--guess-remote": "--guess-remote",
+            "--l": "--lock",
+            "--lo": "--lock",
+            "--loc": "--lock",
+            "--lock": "--lock",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-c": "--no-checkout",
+            "--no-ch": "--no-checkout",
+            "--no-che": "--no-checkout",
+            "--no-chec": "--no-checkout",
+            "--no-check": "--no-checkout",
+            "--no-checko": "--no-checkout",
+            "--no-checkou": "--no-checkout",
+            "--no-checkout": "--no-checkout",
+            "--no-d": "--no-detach",
+            "--no-de": "--no-detach",
+            "--no-det": "--no-detach",
+            "--no-deta": "--no-detach",
+            "--no-detac": "--no-detach",
+            "--no-detach": "--no-detach",
+            "--no-f": "--no-force",
+            "--no-fo": "--no-force",
+            "--no-for": "--no-force",
+            "--no-forc": "--no-force",
+            "--no-force": "--no-force",
+            "--no-g": "--no-guess-remote",
+            "--no-gu": "--no-guess-remote",
+            "--no-gue": "--no-guess-remote",
+            "--no-gues": "--no-guess-remote",
+            "--no-guess": "--no-guess-remote",
+            "--no-guess-": "--no-guess-remote",
+            "--no-guess-r": "--no-guess-remote",
+            "--no-guess-re": "--no-guess-remote",
+            "--no-guess-rem": "--no-guess-remote",
+            "--no-guess-remo": "--no-guess-remote",
+            "--no-guess-remot": "--no-guess-remote",
+            "--no-guess-remote": "--no-guess-remote",
+            "--no-l": "--no-lock",
+            "--no-lo": "--no-lock",
+            "--no-loc": "--no-lock",
+            "--no-lock": "--no-lock",
+            "--no-o": "--no-orphan",
+            "--no-or": "--no-orphan",
+            "--no-orp": "--no-orphan",
+            "--no-orph": "--no-orphan",
+            "--no-orpha": "--no-orphan",
+            "--no-orphan": "--no-orphan",
+            "--no-q": "--no-quiet",
+            "--no-qu": "--no-quiet",
+            "--no-qui": "--no-quiet",
+            "--no-quie": "--no-quiet",
+            "--no-quiet": "--no-quiet",
+            "--no-r": null,
+            "--no-re": null,
+            "--no-rea": "--no-reason",
+            "--no-reas": "--no-reason",
+            "--no-reaso": "--no-reason",
+            "--no-reason": "--no-reason",
+            "--no-rel": "--no-relative-paths",
+            "--no-rela": "--no-relative-paths",
+            "--no-relat": "--no-relative-paths",
+            "--no-relati": "--no-relative-paths",
+            "--no-relativ": "--no-relative-paths",
+            "--no-relative": "--no-relative-paths",
+            "--no-relative-": "--no-relative-paths",
+            "--no-relative-p": "--no-relative-paths",
+            "--no-relative-pa": "--no-relative-paths",
+            "--no-relative-pat": "--no-relative-paths",
+            "--no-relative-path": "--no-relative-paths",
+            "--no-relative-paths": "--no-relative-paths",
+            "--no-t": "--no-track",
+            "--no-tr": "--no-track",
+            "--no-tra": "--no-track",
+            "--no-trac": "--no-track",
+            "--no-track": "--no-track",
+            "--o": "--orphan",
+            "--or": "--orphan",
+            "--orp": "--orphan",
+            "--orph": "--orphan",
+            "--orpha": "--orphan",
+            "--orphan": "--orphan",
+            "--q": "--quiet",
+            "--qu": "--quiet",
+            "--qui": "--quiet",
+            "--quie": "--quiet",
+            "--quiet": "--quiet",
+            "--r": null,
+            "--re": null,
+            "--rea": "--reason",
+            "--reas": "--reason",
+            "--reaso": "--reason",
+            "--reason": "--reason",
+            "--rel": "--relative-paths",
+            "--rela": "--relative-paths",
+            "--relat": "--relative-paths",
+            "--relati": "--relative-paths",
+            "--relativ": "--relative-paths",
+            "--relative": "--relative-paths",
+            "--relative-": "--relative-paths",
+            "--relative-p": "--relative-paths",
+            "--relative-pa": "--relative-paths",
+            "--relative-pat": "--relative-paths",
+            "--relative-path": "--relative-paths",
+            "--relative-paths": "--relative-paths",
+            "--t": "--track",
+            "--tr": "--track",
+            "--tra": "--track",
+            "--trac": "--track",
+            "--track": "--track"
+          },
+          "attached": {
+            "--c": "--checkout",
+            "--ch": "--checkout",
+            "--che": "--checkout",
+            "--chec": "--checkout",
+            "--check": "--checkout",
+            "--checko": "--checkout",
+            "--checkou": "--checkout",
+            "--checkout": "--checkout",
+            "--d": "--detach",
+            "--de": "--detach",
+            "--det": "--detach",
+            "--deta": "--detach",
+            "--detac": "--detach",
+            "--detach": "--detach",
+            "--f": "--force",
+            "--fo": "--force",
+            "--for": "--force",
+            "--forc": "--force",
+            "--force": "--force",
+            "--g": "--guess-remote",
+            "--gu": "--guess-remote",
+            "--gue": "--guess-remote",
+            "--gues": "--guess-remote",
+            "--guess": "--guess-remote",
+            "--guess-": "--guess-remote",
+            "--guess-r": "--guess-remote",
+            "--guess-re": "--guess-remote",
+            "--guess-rem": "--guess-remote",
+            "--guess-remo": "--guess-remote",
+            "--guess-remot": "--guess-remote",
+            "--guess-remote": "--guess-remote",
+            "--l": "--lock",
+            "--lo": "--lock",
+            "--loc": "--lock",
+            "--lock": "--lock",
+            "--no-": null,
+            "--no-c": "--no-checkout",
+            "--no-ch": "--no-checkout",
+            "--no-che": "--no-checkout",
+            "--no-chec": "--no-checkout",
+            "--no-check": "--no-checkout",
+            "--no-checko": "--no-checkout",
+            "--no-checkou": "--no-checkout",
+            "--no-checkout": "--no-checkout",
+            "--no-d": "--no-detach",
+            "--no-de": "--no-detach",
+            "--no-det": "--no-detach",
+            "--no-deta": "--no-detach",
+            "--no-detac": "--no-detach",
+            "--no-detach": "--no-detach",
+            "--no-f": "--no-force",
+            "--no-fo": "--no-force",
+            "--no-for": "--no-force",
+            "--no-forc": "--no-force",
+            "--no-force": "--no-force",
+            "--no-g": "--no-guess-remote",
+            "--no-gu": "--no-guess-remote",
+            "--no-gue": "--no-guess-remote",
+            "--no-gues": "--no-guess-remote",
+            "--no-guess": "--no-guess-remote",
+            "--no-guess-": "--no-guess-remote",
+            "--no-guess-r": "--no-guess-remote",
+            "--no-guess-re": "--no-guess-remote",
+            "--no-guess-rem": "--no-guess-remote",
+            "--no-guess-remo": "--no-guess-remote",
+            "--no-guess-remot": "--no-guess-remote",
+            "--no-guess-remote": "--no-guess-remote",
+            "--no-l": "--no-lock",
+            "--no-lo": "--no-lock",
+            "--no-loc": "--no-lock",
+            "--no-lock": "--no-lock",
+            "--no-o": "--no-orphan",
+            "--no-or": "--no-orphan",
+            "--no-orp": "--no-orphan",
+            "--no-orph": "--no-orphan",
+            "--no-orpha": "--no-orphan",
+            "--no-orphan": "--no-orphan",
+            "--no-q": "--no-quiet",
+            "--no-qu": "--no-quiet",
+            "--no-qui": "--no-quiet",
+            "--no-quie": "--no-quiet",
+            "--no-quiet": "--no-quiet",
+            "--no-r": null,
+            "--no-re": null,
+            "--no-rea": "--no-reason",
+            "--no-reas": "--no-reason",
+            "--no-reaso": "--no-reason",
+            "--no-reason": "--no-reason",
+            "--no-rel": "--no-relative-paths",
+            "--no-rela": "--no-relative-paths",
+            "--no-relat": "--no-relative-paths",
+            "--no-relati": "--no-relative-paths",
+            "--no-relativ": "--no-relative-paths",
+            "--no-relative": "--no-relative-paths",
+            "--no-relative-": "--no-relative-paths",
+            "--no-relative-p": "--no-relative-paths",
+            "--no-relative-pa": "--no-relative-paths",
+            "--no-relative-pat": "--no-relative-paths",
+            "--no-relative-path": "--no-relative-paths",
+            "--no-relative-paths": "--no-relative-paths",
+            "--no-t": "--no-track",
+            "--no-tr": "--no-track",
+            "--no-tra": "--no-track",
+            "--no-trac": "--no-track",
+            "--no-track": "--no-track",
+            "--o": "--orphan",
+            "--or": "--orphan",
+            "--orp": "--orphan",
+            "--orph": "--orphan",
+            "--orpha": "--orphan",
+            "--orphan": "--orphan",
+            "--q": "--quiet",
+            "--qu": "--quiet",
+            "--qui": "--quiet",
+            "--quie": "--quiet",
+            "--quiet": "--quiet",
+            "--r": null,
+            "--re": null,
+            "--rea": "--reason",
+            "--reas": "--reason",
+            "--reaso": "--reason",
+            "--reason": "--reason",
+            "--rel": "--relative-paths",
+            "--rela": "--relative-paths",
+            "--relat": "--relative-paths",
+            "--relati": "--relative-paths",
+            "--relativ": "--relative-paths",
+            "--relative": "--relative-paths",
+            "--relative-": "--relative-paths",
+            "--relative-p": "--relative-paths",
+            "--relative-pa": "--relative-paths",
+            "--relative-pat": "--relative-paths",
+            "--relative-path": "--relative-paths",
+            "--relative-paths": "--relative-paths",
+            "--t": "--track",
+            "--tr": "--track",
+            "--tra": "--track",
+            "--trac": "--track",
+            "--track": "--track"
+          }
+        },
+        "firstPassOptions": [
+          "--checkout",
+          "--detach",
+          "--force",
+          "--guess-remote",
+          "--help",
+          "--help-all",
+          "--lock",
+          "--no-checkout",
+          "--no-detach",
+          "--no-force",
+          "--no-guess-remote",
+          "--no-lock",
+          "--no-orphan",
+          "--no-quiet",
+          "--no-reason",
+          "--no-relative-paths",
+          "--no-track",
+          "--orphan",
+          "--quiet",
+          "--reason",
+          "--relative-paths",
+          "--track",
+          "-B",
+          "-b",
+          "-d",
+          "-f",
+          "-h",
+          "-q"
+        ],
+        "firstPassLongNames": [
+          "checkout",
+          "detach",
+          "force",
+          "guess-remote",
+          "lock",
+          "orphan",
+          "quiet",
+          "reason",
+          "relative-paths",
+          "track"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 14,
       "domains": {
         "force": [
           "undefined",
@@ -6153,14 +6771,42 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"topic\"",
+          "\"a/b\"",
+          "\"@\"",
+          "\"x/HEAD\"",
+          "\"-x\"",
+          "\"HEAD\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\".a\"",
+          "\"a b\"",
+          "\"a@{b\"",
+          "\"@{-1}\"",
+          "\"x@{u}\""
         ],
         "B": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"topic\"",
+          "\"a/b\"",
+          "\"@\"",
+          "\"x/HEAD\"",
+          "\"-x\"",
+          "\"HEAD\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\".a\"",
+          "\"a b\"",
+          "\"a@{b\"",
+          "\"@{-1}\"",
+          "\"x@{u}\""
         ],
         "orphan": [
           "undefined",
@@ -6222,8 +6868,29 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"../topic\"",
+          "\"topic\"",
+          "\"../-D\"",
+          "\"-D\"",
+          "\"../HEAD\"",
+          "\"../a.lock\"",
+          "\"../a b\"",
+          "\"dir/\"",
+          "\"/\"",
+          "\"/x\"",
+          "\"a\\\\b\"",
+          "\"../@{-1}\"",
+          "\"../x.\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"-\"",
+          "\"-value\""
         ],
         "inRepository": [
           "undefined",
@@ -6231,19 +6898,188 @@
           "true"
         ]
       },
-      "total": "262440000",
-      "accepted": "8709120",
-      "nodes": 166,
+      "total": "151585344000",
+      "accepted": "557770752",
+      "nodes": 531,
       "isolatedRuleWitnesses": {
-        "cli.worktree add.operands": "{\"operands\":[]}",
-        "cli.worktree add.branch-mode": "{\"b\":\"\",\"detach\":true,\"operands\":[\"value\"]}",
-        "cli.worktree add.orphan-options": "{\"operands\":[\"value\"],\"orphan\":true,\"track\":true}",
-        "cli.worktree add.orphan-commit": "{\"operands\":[\"value\",\"value\"],\"orphan\":true}",
-        "cli.worktree add.reason-lock": "{\"operands\":[\"value\"],\"reason\":\"\"}"
+        "cli.worktree add.operands": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.worktree add.branch-mode": "{\"b\":\"value\",\"detach\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.orphan-options": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"orphan\":true,\"track\":true}",
+        "cli.worktree add.orphan-commit": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"orphan\":true}",
+        "cli.worktree add.reason-lock": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"reason\":\"\"}",
+        "cli.worktree add.empty-b": "{\"b\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.b-name": "{\"b\":\"-x\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.empty-B": "{\"B\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.B-name": "{\"B\":\"-x\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.b-name-with-commit-ish": "{\"b\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.worktree add.B-name-with-commit-ish": "{\"B\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.worktree add.default-branch": "{\"operand0\":\"../-D\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.worktree add.dash-commit-ish": "{\"operand0\":\"\",\"operand1\":\"-value\",\"operands\":[\"value\"]}",
+        "cli.worktree add.detach-track": "{\"detach\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"track\":true}"
       }
     },
     {
       "command": "worktree prune",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/worktree.c:prune; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--d": "--dry-run",
+            "--dr": "--dry-run",
+            "--dry": "--dry-run",
+            "--dry-": "--dry-run",
+            "--dry-r": "--dry-run",
+            "--dry-ru": "--dry-run",
+            "--dry-run": "--dry-run",
+            "--e": "--expire",
+            "--ex": "--expire",
+            "--exp": "--expire",
+            "--expi": "--expire",
+            "--expir": "--expire",
+            "--expire": "--expire",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-d": "--no-dry-run",
+            "--no-dr": "--no-dry-run",
+            "--no-dry": "--no-dry-run",
+            "--no-dry-": "--no-dry-run",
+            "--no-dry-r": "--no-dry-run",
+            "--no-dry-ru": "--no-dry-run",
+            "--no-dry-run": "--no-dry-run",
+            "--no-e": "--no-expire",
+            "--no-ex": "--no-expire",
+            "--no-exp": "--no-expire",
+            "--no-expi": "--no-expire",
+            "--no-expir": "--no-expire",
+            "--no-expire": "--no-expire",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          },
+          "attached": {
+            "--d": "--dry-run",
+            "--dr": "--dry-run",
+            "--dry": "--dry-run",
+            "--dry-": "--dry-run",
+            "--dry-r": "--dry-run",
+            "--dry-ru": "--dry-run",
+            "--dry-run": "--dry-run",
+            "--e": "--expire",
+            "--ex": "--expire",
+            "--exp": "--expire",
+            "--expi": "--expire",
+            "--expir": "--expire",
+            "--expire": "--expire",
+            "--no-": null,
+            "--no-d": "--no-dry-run",
+            "--no-dr": "--no-dry-run",
+            "--no-dry": "--no-dry-run",
+            "--no-dry-": "--no-dry-run",
+            "--no-dry-r": "--no-dry-run",
+            "--no-dry-ru": "--no-dry-run",
+            "--no-dry-run": "--no-dry-run",
+            "--no-e": "--no-expire",
+            "--no-ex": "--no-expire",
+            "--no-exp": "--no-expire",
+            "--no-expi": "--no-expire",
+            "--no-expir": "--no-expire",
+            "--no-expire": "--no-expire",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          }
+        },
+        "firstPassOptions": [
+          "--dry-run",
+          "--expire",
+          "--help",
+          "--help-all",
+          "--no-dry-run",
+          "--no-expire",
+          "--no-verbose",
+          "--verbose",
+          "-h",
+          "-n",
+          "-v"
+        ],
+        "firstPassLongNames": [
+          "dry-run",
+          "expire",
+          "verbose"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "transitions": [
+        {
+          "flag": "--expire",
+          "rules": [
+            "cli.worktree.expire-date"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ]
+          },
+          "total": "5",
+          "accepted": "3",
+          "isolatedRuleWitnesses": {
+            "cli.worktree.expire-date": "{\"$value\":\"\"}"
+          }
+        }
+      ],
       "rules": 1,
       "domains": {
         "dry-run": [
@@ -6294,6 +7130,174 @@
     },
     {
       "command": "worktree list",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/worktree.c:list; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--e": "--expire",
+            "--ex": "--expire",
+            "--exp": "--expire",
+            "--expi": "--expire",
+            "--expir": "--expire",
+            "--expire": "--expire",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-e": "--no-expire",
+            "--no-ex": "--no-expire",
+            "--no-exp": "--no-expire",
+            "--no-expi": "--no-expire",
+            "--no-expir": "--no-expire",
+            "--no-expire": "--no-expire",
+            "--no-p": "--no-porcelain",
+            "--no-po": "--no-porcelain",
+            "--no-por": "--no-porcelain",
+            "--no-porc": "--no-porcelain",
+            "--no-porce": "--no-porcelain",
+            "--no-porcel": "--no-porcelain",
+            "--no-porcela": "--no-porcelain",
+            "--no-porcelai": "--no-porcelain",
+            "--no-porcelain": "--no-porcelain",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--p": "--porcelain",
+            "--po": "--porcelain",
+            "--por": "--porcelain",
+            "--porc": "--porcelain",
+            "--porce": "--porcelain",
+            "--porcel": "--porcelain",
+            "--porcela": "--porcelain",
+            "--porcelai": "--porcelain",
+            "--porcelain": "--porcelain",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          },
+          "attached": {
+            "--e": "--expire",
+            "--ex": "--expire",
+            "--exp": "--expire",
+            "--expi": "--expire",
+            "--expir": "--expire",
+            "--expire": "--expire",
+            "--no-": null,
+            "--no-e": "--no-expire",
+            "--no-ex": "--no-expire",
+            "--no-exp": "--no-expire",
+            "--no-expi": "--no-expire",
+            "--no-expir": "--no-expire",
+            "--no-expire": "--no-expire",
+            "--no-p": "--no-porcelain",
+            "--no-po": "--no-porcelain",
+            "--no-por": "--no-porcelain",
+            "--no-porc": "--no-porcelain",
+            "--no-porce": "--no-porcelain",
+            "--no-porcel": "--no-porcelain",
+            "--no-porcela": "--no-porcelain",
+            "--no-porcelai": "--no-porcelain",
+            "--no-porcelain": "--no-porcelain",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--p": "--porcelain",
+            "--po": "--porcelain",
+            "--por": "--porcelain",
+            "--porc": "--porcelain",
+            "--porce": "--porcelain",
+            "--porcel": "--porcelain",
+            "--porcela": "--porcelain",
+            "--porcelai": "--porcelain",
+            "--porcelain": "--porcelain",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          }
+        },
+        "firstPassOptions": [
+          "--expire",
+          "--help",
+          "--help-all",
+          "--no-expire",
+          "--no-porcelain",
+          "--no-verbose",
+          "--porcelain",
+          "--verbose",
+          "-h",
+          "-v",
+          "-z"
+        ],
+        "firstPassLongNames": [
+          "expire",
+          "porcelain",
+          "verbose"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "transitions": [
+        {
+          "flag": "--expire",
+          "rules": [
+            "cli.worktree.expire-date"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ]
+          },
+          "total": "5",
+          "accepted": "3",
+          "isolatedRuleWitnesses": {
+            "cli.worktree.expire-date": "{\"$value\":\"\"}"
+          }
+        }
+      ],
       "rules": 3,
       "domains": {
         "porcelain": [
@@ -6350,6 +7354,80 @@
     },
     {
       "command": "worktree lock",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/worktree.c:lock_worktree; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--n": "--no-reason",
+            "--no": "--no-reason",
+            "--no-": null,
+            "--no-r": "--no-reason",
+            "--no-re": "--no-reason",
+            "--no-rea": "--no-reason",
+            "--no-reas": "--no-reason",
+            "--no-reaso": "--no-reason",
+            "--no-reason": "--no-reason",
+            "--r": "--reason",
+            "--re": "--reason",
+            "--rea": "--reason",
+            "--reas": "--reason",
+            "--reaso": "--reason",
+            "--reason": "--reason"
+          },
+          "attached": {
+            "--no-": "--no-reason",
+            "--no-r": "--no-reason",
+            "--no-re": "--no-reason",
+            "--no-rea": "--no-reason",
+            "--no-reas": "--no-reason",
+            "--no-reaso": "--no-reason",
+            "--no-reason": "--no-reason",
+            "--r": "--reason",
+            "--re": "--reason",
+            "--rea": "--reason",
+            "--reas": "--reason",
+            "--reaso": "--reason",
+            "--reason": "--reason"
+          }
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "--no-reason",
+          "--reason",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "reason"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "reason": [
@@ -6389,6 +7467,46 @@
     },
     {
       "command": "worktree unlock",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/worktree.c:unlock_worktree; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {},
+          "attached": {}
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "-h"
+        ],
+        "firstPassLongNames": [],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "help": [
@@ -6421,6 +7539,136 @@
     },
     {
       "command": "worktree move",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/worktree.c:move_worktree; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--f": "--force",
+            "--fo": "--force",
+            "--for": "--force",
+            "--forc": "--force",
+            "--force": "--force",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-f": "--no-force",
+            "--no-fo": "--no-force",
+            "--no-for": "--no-force",
+            "--no-forc": "--no-force",
+            "--no-force": "--no-force",
+            "--no-r": "--no-relative-paths",
+            "--no-re": "--no-relative-paths",
+            "--no-rel": "--no-relative-paths",
+            "--no-rela": "--no-relative-paths",
+            "--no-relat": "--no-relative-paths",
+            "--no-relati": "--no-relative-paths",
+            "--no-relativ": "--no-relative-paths",
+            "--no-relative": "--no-relative-paths",
+            "--no-relative-": "--no-relative-paths",
+            "--no-relative-p": "--no-relative-paths",
+            "--no-relative-pa": "--no-relative-paths",
+            "--no-relative-pat": "--no-relative-paths",
+            "--no-relative-path": "--no-relative-paths",
+            "--no-relative-paths": "--no-relative-paths",
+            "--r": "--relative-paths",
+            "--re": "--relative-paths",
+            "--rel": "--relative-paths",
+            "--rela": "--relative-paths",
+            "--relat": "--relative-paths",
+            "--relati": "--relative-paths",
+            "--relativ": "--relative-paths",
+            "--relative": "--relative-paths",
+            "--relative-": "--relative-paths",
+            "--relative-p": "--relative-paths",
+            "--relative-pa": "--relative-paths",
+            "--relative-pat": "--relative-paths",
+            "--relative-path": "--relative-paths",
+            "--relative-paths": "--relative-paths"
+          },
+          "attached": {
+            "--f": "--force",
+            "--fo": "--force",
+            "--for": "--force",
+            "--forc": "--force",
+            "--force": "--force",
+            "--no-": null,
+            "--no-f": "--no-force",
+            "--no-fo": "--no-force",
+            "--no-for": "--no-force",
+            "--no-forc": "--no-force",
+            "--no-force": "--no-force",
+            "--no-r": "--no-relative-paths",
+            "--no-re": "--no-relative-paths",
+            "--no-rel": "--no-relative-paths",
+            "--no-rela": "--no-relative-paths",
+            "--no-relat": "--no-relative-paths",
+            "--no-relati": "--no-relative-paths",
+            "--no-relativ": "--no-relative-paths",
+            "--no-relative": "--no-relative-paths",
+            "--no-relative-": "--no-relative-paths",
+            "--no-relative-p": "--no-relative-paths",
+            "--no-relative-pa": "--no-relative-paths",
+            "--no-relative-pat": "--no-relative-paths",
+            "--no-relative-path": "--no-relative-paths",
+            "--no-relative-paths": "--no-relative-paths",
+            "--r": "--relative-paths",
+            "--re": "--relative-paths",
+            "--rel": "--relative-paths",
+            "--rela": "--relative-paths",
+            "--relat": "--relative-paths",
+            "--relati": "--relative-paths",
+            "--relativ": "--relative-paths",
+            "--relative": "--relative-paths",
+            "--relative-": "--relative-paths",
+            "--relative-p": "--relative-paths",
+            "--relative-pa": "--relative-paths",
+            "--relative-pat": "--relative-paths",
+            "--relative-path": "--relative-paths",
+            "--relative-paths": "--relative-paths"
+          }
+        },
+        "firstPassOptions": [
+          "--force",
+          "--help",
+          "--help-all",
+          "--no-force",
+          "--no-relative-paths",
+          "--relative-paths",
+          "-f",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "force",
+          "relative-paths"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "force": [
@@ -6464,6 +7712,77 @@
     },
     {
       "command": "worktree remove",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/worktree.c:remove_worktree; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--f": "--force",
+            "--fo": "--force",
+            "--for": "--force",
+            "--forc": "--force",
+            "--force": "--force",
+            "--n": "--no-force",
+            "--no": "--no-force",
+            "--no-": null,
+            "--no-f": "--no-force",
+            "--no-fo": "--no-force",
+            "--no-for": "--no-force",
+            "--no-forc": "--no-force",
+            "--no-force": "--no-force"
+          },
+          "attached": {
+            "--f": "--force",
+            "--fo": "--force",
+            "--for": "--force",
+            "--forc": "--force",
+            "--force": "--force",
+            "--no-": "--no-force",
+            "--no-f": "--no-force",
+            "--no-fo": "--no-force",
+            "--no-for": "--no-force",
+            "--no-forc": "--no-force",
+            "--no-force": "--no-force"
+          }
+        },
+        "firstPassOptions": [
+          "--force",
+          "--help",
+          "--help-all",
+          "--no-force",
+          "-f",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "force"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "force": [
@@ -6502,6 +7821,112 @@
     },
     {
       "command": "worktree repair",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+        "source": "Git 2.55.0 builtin/worktree.c:repair; parse-options.c:parse_options",
+        "exceptFirst": [],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--n": "--no-relative-paths",
+            "--no": "--no-relative-paths",
+            "--no-": null,
+            "--no-r": "--no-relative-paths",
+            "--no-re": "--no-relative-paths",
+            "--no-rel": "--no-relative-paths",
+            "--no-rela": "--no-relative-paths",
+            "--no-relat": "--no-relative-paths",
+            "--no-relati": "--no-relative-paths",
+            "--no-relativ": "--no-relative-paths",
+            "--no-relative": "--no-relative-paths",
+            "--no-relative-": "--no-relative-paths",
+            "--no-relative-p": "--no-relative-paths",
+            "--no-relative-pa": "--no-relative-paths",
+            "--no-relative-pat": "--no-relative-paths",
+            "--no-relative-path": "--no-relative-paths",
+            "--no-relative-paths": "--no-relative-paths",
+            "--r": "--relative-paths",
+            "--re": "--relative-paths",
+            "--rel": "--relative-paths",
+            "--rela": "--relative-paths",
+            "--relat": "--relative-paths",
+            "--relati": "--relative-paths",
+            "--relativ": "--relative-paths",
+            "--relative": "--relative-paths",
+            "--relative-": "--relative-paths",
+            "--relative-p": "--relative-paths",
+            "--relative-pa": "--relative-paths",
+            "--relative-pat": "--relative-paths",
+            "--relative-path": "--relative-paths",
+            "--relative-paths": "--relative-paths"
+          },
+          "attached": {
+            "--no-": "--no-relative-paths",
+            "--no-r": "--no-relative-paths",
+            "--no-re": "--no-relative-paths",
+            "--no-rel": "--no-relative-paths",
+            "--no-rela": "--no-relative-paths",
+            "--no-relat": "--no-relative-paths",
+            "--no-relati": "--no-relative-paths",
+            "--no-relativ": "--no-relative-paths",
+            "--no-relative": "--no-relative-paths",
+            "--no-relative-": "--no-relative-paths",
+            "--no-relative-p": "--no-relative-paths",
+            "--no-relative-pa": "--no-relative-paths",
+            "--no-relative-pat": "--no-relative-paths",
+            "--no-relative-path": "--no-relative-paths",
+            "--no-relative-paths": "--no-relative-paths",
+            "--r": "--relative-paths",
+            "--re": "--relative-paths",
+            "--rel": "--relative-paths",
+            "--rela": "--relative-paths",
+            "--relat": "--relative-paths",
+            "--relati": "--relative-paths",
+            "--relativ": "--relative-paths",
+            "--relative": "--relative-paths",
+            "--relative-": "--relative-paths",
+            "--relative-p": "--relative-paths",
+            "--relative-pa": "--relative-paths",
+            "--relative-pat": "--relative-paths",
+            "--relative-path": "--relative-paths",
+            "--relative-paths": "--relative-paths"
+          }
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "--no-relative-paths",
+          "--relative-paths",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "relative-paths"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 0,
       "domains": {
         "relative-paths": [
