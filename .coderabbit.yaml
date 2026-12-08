@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Keep the organization settings (language, review profile, ...) and only add
+# repository-specific filters on top of them.
+inheritance: true
+reviews:
+  # Generator output: review the generator scripts and spec inputs instead.
+  # `pnpm commands:check` / `pnpm constraints:check` verify these files match.
+  path_filters:
+    - "!src/commands/generated.ts"
+    - "!src/commands/generated-data.ts"
+    - "!src/constraints/*.generated.ts"
+    - "!src/constraints/integer-type-tables.ts"
+    - "!src/constraints/url-byte-types.ts"
