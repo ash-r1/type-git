@@ -64,7 +64,7 @@ describe('option constraints against independent Git executions', () => {
     await repo.commit({ message: 'initial' });
   });
   afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   function raw(args: string[]) {
@@ -938,6 +938,8 @@ describe('option constraints against independent Git executions', () => {
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
+  // Each case builds and fetches two repositories; hosted Windows runners take 25-30 s for the
+  // whole set and have exceeded 60 s when slow.
   it('checks remote names, renames and set-head refs against Git', async () => {
     const setup = (args: string[]) => {
       const result = raw(args);
@@ -1049,7 +1051,7 @@ describe('option constraints against independent Git executions', () => {
         expected,
       );
     }
-  }, 60000);
+  }, 180_000);
 
   it('checks worktree branch names, default branches, tracking and expiry dates against Git', async () => {
     let index = 0;

@@ -132,6 +132,14 @@ function payload(body: string, kind: Kind, signatureFormat: SignatureFormat): st
 }
 
 const signatureFormats: SignatureFormat[] = ['ssh', 'openpgp'];
+/**
+ * Signing spawns gpg or ssh-keygen through Git. A single signed commit has taken over 15 s on
+ * hosted Windows runners, so native calls and the fixture setup get a wider budget.
+ */
+const NATIVE_TIMEOUT_MS = 60_000;
+const SETUP_TIMEOUT_MS = 300_000;
+const CASE_TIMEOUT_MS = 120_000;
+
 describe.each(signatureFormats)('fast-import real %s signatures', (signatureFormat) => {
   let root: string;
   let env: NodeJS.ProcessEnv;
@@ -147,7 +155,13 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
 
   /** Execute an independent native command and reject spawn failures or signals. */
   function run(binary: string, cwd: string, args: string[], input?: string): Result {
-    const result = spawnSync(binary, args, { cwd, env, input, encoding: 'utf8', timeout: 15000 });
+    const result = spawnSync(binary, args, {
+      cwd,
+      env,
+      input,
+      encoding: 'utf8',
+      timeout: NATIVE_TIMEOUT_MS,
+    });
     expect(result.error).toBeUndefined();
     expect(result.signal).toBeNull();
     expect(result.status).not.toBeNull();
@@ -235,7 +249,7 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
       const ssh = spawnSync('ssh-keygen', ['-l', '-f', join(root, 'missing')], {
         env,
         encoding: 'utf8',
-        timeout: 15000,
+        timeout: NATIVE_TIMEOUT_MS,
       });
       if (ssh.error && 'code' in ssh.error && ssh.error.code === 'ENOENT') {
         unavailable = 'ssh-keygen is not installed';
@@ -266,7 +280,11 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
       env.GNUPGHOME = join(root, 'gnupg');
       await mkdir(env.GNUPGHOME, { mode: 0o700 });
       for (const tool of ['gpg', 'gpgconf']) {
-        const probe = spawnSync(tool, ['--version'], { env, encoding: 'utf8', timeout: 15000 });
+        const probe = spawnSync(tool, ['--version'], {
+          env,
+          encoding: 'utf8',
+          timeout: NATIVE_TIMEOUT_MS,
+        });
         if (probe.error && 'code' in probe.error && probe.error.code === 'ENOENT') {
           unavailable = `${tool} is not installed`;
           return;
@@ -370,7 +388,7 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
         });
       }
     }
-  }, 30000);
+  }, SETUP_TIMEOUT_MS);
 
   afterAll(async () => {
     try {
@@ -491,9 +509,9 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
           }
         }
       } finally {
-        await rm(caseDir, { recursive: true, force: true });
+        await rm(caseDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       }
     },
-    30000,
+    CASE_TIMEOUT_MS,
   );
 });
