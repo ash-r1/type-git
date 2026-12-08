@@ -134,7 +134,8 @@ function payload(body: string, kind: Kind, signatureFormat: SignatureFormat): st
 const signatureFormats: SignatureFormat[] = ['ssh', 'openpgp'];
 /**
  * Signing spawns gpg or ssh-keygen through Git. A single signed commit has taken over 15 s on
- * hosted Windows runners, so native calls and the fixture setup get a wider budget.
+ * hosted Windows runners. NATIVE_TIMEOUT_MS only guards one native call against a hang; the hook
+ * and case budgets cover a slow run as a whole, not every call reaching that limit.
  */
 const NATIVE_TIMEOUT_MS = 60_000;
 const SETUP_TIMEOUT_MS = 300_000;
@@ -398,10 +399,10 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
       }
     } finally {
       if (root) {
-        await rm(root, { recursive: true, force: true, maxRetries: 3 });
+        await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       }
     }
-  });
+  }, NATIVE_TIMEOUT_MS + 30_000);
 
   it.for(cases)(
     '$format $kind tampered=$tampered $mode',

@@ -68,7 +68,8 @@ describe('option constraints against independent Git executions', () => {
   });
 
   function raw(args: string[]) {
-    const result = spawnSync('git', args, { env: environment, encoding: 'utf8', timeout: 15000 });
+    // A single Git call has exceeded 15 s on hosted Windows runners.
+    const result = spawnSync('git', args, { env: environment, encoding: 'utf8', timeout: 60_000 });
     if (result.error) {
       throw result.error;
     }
