@@ -293,7 +293,6 @@ describe('typed commands against Git LFS', () => {
       ['add', [['--chmod', 'invalid']], ['--chmod=invalid']],
       ['add', [['--dry-run'], ['--interactive']], ['--dry-run', '--interactive']],
       ['add', [['--no-auto-advance']], ['--no-auto-advance']],
-      ['rm', [], []],
       ['mv', [{ operand: 'old' }], ['old']],
       ['clean', [['--dry-run'], ['-x'], ['-X']], ['--dry-run', '-x', '-X']],
       [

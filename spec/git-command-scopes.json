@@ -110,6 +110,9 @@
       "builtin/rm.c:global:builtin_rm_options"
     ],
     "source": "builtin/rm.c",
+    "initial": {
+      "empty-pathspec": ""
+    },
     "parserExit": {
       "flags": [
         "-h",
@@ -170,6 +173,9 @@
       "builtin/clean.c:cmd_clean:options"
     ],
     "source": "builtin/clean.c",
+    "initial": {
+      "empty-pathspec": ""
+    },
     "parserExit": {
       "flags": [
         "-h",
@@ -205,7 +211,57 @@
     "tables": [
       "builtin/remote.c:cmd_remote:options"
     ],
-    "source": "builtin/remote.c"
+    "source": "builtin/remote.c",
+    "dispatch": {
+      "add": "remote add",
+      "rename": "remote rename",
+      "rm": "remote rm",
+      "remove": "remote remove",
+      "set-head": "remote set-head",
+      "set-branches": "remote set-branches",
+      "get-url": "remote get-url",
+      "set-url": "remote set-url",
+      "show": "remote show",
+      "prune": "remote prune",
+      "update": "remote update"
+    },
+    "dispatchOptions": [
+      "-v",
+      "--verbose",
+      "--no-verbose"
+    ],
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_remote parses with PARSE_OPT_SUBCOMMAND_OPTIONAL: option parsing stops at the first non-option word, which must name a subcommand; a help word after it is never parsed.",
+      "source": "Git 2.55.0 builtin/remote.c:cmd_remote; parse-options.c:parse_options",
+      "exceptFirst": [
+        "--help"
+      ],
+      "firstPassTables": [
+        "builtin/remote.c:cmd_remote:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "stopAtOperand": true,
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "remote add": {
     "tables": [
@@ -239,7 +295,34 @@
           "fetch",
           "push"
         ]
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:add; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:add:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote rename": {
@@ -266,7 +349,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:mv; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:mv:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote rm": {
@@ -293,7 +403,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:rm; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:rm:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote remove": {
@@ -320,7 +457,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:rm; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:rm:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote set-head": {
@@ -347,7 +511,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:set_head; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:set_head:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote set-branches": {
@@ -374,7 +565,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:set_branches; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:set_branches:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote get-url": {
@@ -401,7 +619,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:get_url; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:get_url:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote set-url": {
@@ -428,7 +673,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:set_url; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:set_url:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote show": {
@@ -455,7 +727,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:show; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:show:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote prune": {
@@ -482,7 +781,34 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:prune; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:prune:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "remote update": {
@@ -509,7 +835,39 @@
         "repeat": true,
         "before": 1,
         "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
       }
+    },
+    "forwardedOperands": {
+      "origin": "type-git",
+      "reason": "remote update runs git fetch --multiple with its operands after the options and no separator, so fetch reads a dash-prefixed operand as an option (for example --upload-pack=<cmd>); such operands are rejected even after --.",
+      "source": "Git 2.55.0 builtin/remote.c:update"
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/remote.c:update; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/remote.c:update:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
     }
   },
   "init-db": {
@@ -695,55 +1053,358 @@
     "tables": [
       "builtin/worktree.c:cmd_worktree:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "separator": false,
+    "dispatch": {
+      "add": "worktree add",
+      "prune": "worktree prune",
+      "list": "worktree list",
+      "lock": "worktree lock",
+      "unlock": "worktree unlock",
+      "move": "worktree move",
+      "remove": "worktree remove",
+      "repair": "worktree repair"
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help-all",
+        "--help"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "firstPassTables": [
+        "builtin/worktree.c:cmd_worktree:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepEndOfOptions": false,
+      "mandatorySubcommand": true,
+      "origin": "git",
+      "reason": "cmd_worktree parses with a mandatory OPTION_SUBCOMMAND table: parsing stops at the first exact registered operation; an unknown operand fails before later help, and argv without a subcommand is refused (\"need a subcommand\"). A first-word --help is dispatched to git help by git.c.",
+      "source": "Git 2.55.0 builtin/worktree.c:cmd_worktree; parse-options.c:parse_options",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "worktree add": {
     "tables": [
       "builtin/worktree.c:add:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/worktree.c:add; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/worktree.c:add:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "worktree prune": {
     "tables": [
       "builtin/worktree.c:prune:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "options": {
+      "--expire": {
+        "key": "expire",
+        "value": "string",
+        "checks": [
+          {
+            "id": "cli.worktree.expire-date",
+            "kind": "scalar",
+            "key": "$value",
+            "parser": "expiry-date",
+            "origin": "git",
+            "reason": "parse_opt_expiry_date_cb dies (\"malformed expiration date\") while options are parsed unless the value is never, false, all, now, or approxidate text with a digit or a recognized word (a month prefix of three or more letters, today, yesterday, noon, one to ten, last and the other special words).",
+            "source": "Git 2.55.0 parse-options-cb.c:parse_opt_expiry_date_cb -> date.c:parse_expiry_date/approxidate_careful"
+          }
+        ]
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/worktree.c:prune; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/worktree.c:prune:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "worktree list": {
     "tables": [
       "builtin/worktree.c:list:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "options": {
+      "--expire": {
+        "key": "expire",
+        "value": "string",
+        "checks": [
+          {
+            "id": "cli.worktree.expire-date",
+            "kind": "scalar",
+            "key": "$value",
+            "parser": "expiry-date",
+            "origin": "git",
+            "reason": "parse_opt_expiry_date_cb dies (\"malformed expiration date\") while options are parsed unless the value is never, false, all, now, or approxidate text with a digit or a recognized word (a month prefix of three or more letters, today, yesterday, noon, one to ten, last and the other special words).",
+            "source": "Git 2.55.0 parse-options-cb.c:parse_opt_expiry_date_cb -> date.c:parse_expiry_date/approxidate_careful"
+          }
+        ]
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/worktree.c:list; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/worktree.c:list:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "worktree lock": {
     "tables": [
       "builtin/worktree.c:lock_worktree:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/worktree.c:lock_worktree; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/worktree.c:lock_worktree:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "worktree unlock": {
     "tables": [
       "builtin/worktree.c:unlock_worktree:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/worktree.c:unlock_worktree; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/worktree.c:unlock_worktree:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "worktree move": {
     "tables": [
       "builtin/worktree.c:move_worktree:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/worktree.c:move_worktree; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/worktree.c:move_worktree:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "worktree remove": {
     "tables": [
       "builtin/worktree.c:remove_worktree:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/worktree.c:remove_worktree; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/worktree.c:remove_worktree:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "worktree repair": {
     "tables": [
       "builtin/worktree.c:repair:options"
     ],
-    "source": "builtin/worktree.c"
+    "source": "builtin/worktree.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes, negations and clusters before help or the subcommand checks. Both end markers are consumed.",
+      "source": "Git 2.55.0 builtin/worktree.c:repair; parse-options.c:parse_options",
+      "exceptFirst": [],
+      "firstPassTables": [
+        "builtin/worktree.c:repair:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "clone": {
     "tables": [

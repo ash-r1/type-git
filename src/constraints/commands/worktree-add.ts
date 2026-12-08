@@ -11,6 +11,14 @@ export const worktreeAddConstraints = [
     source: git('builtin/worktree.c'),
   },
   {
+    id: 'worktreeAdd.detach-track',
+    kind: 'exclusive',
+    keys: ['detach', 'track'],
+    origin: 'git',
+    reason: '--track only applies to a branch that -b creates; Git refuses it with --detach.',
+    source: git('builtin/worktree.c'),
+  },
+  {
     id: 'worktreeAdd.orphan-detach',
     kind: 'exclusive',
     keys: ['orphan', 'detach'],
