@@ -31,6 +31,7 @@ export function scalarRepresentatives(parser) {
   if (parser === 'rev-parse-verify-one' || parser === 'rev-parse-verify-default' || parser === 'rev-parse-verify-at-most-one') return [[], ['HEAD'], ['HEAD', 'main'], ['HEAD..main'], ['HEAD^@', 'HEAD'], ['HEAD^!', 'HEAD^-1', 'a...b'], ['HEAD:x..y'], ['^'], ['^', 'HEAD']];
   if (parser === 'symbolic-ref-update-name') return ['HEAD', 'FOO_BAR', 'foo', 'FETCH_HEAD', 'MERGE_HEAD', '', 'refs/heads/x', 'refs/heads/a..b', 'refs/', 'refs/a/../b', 'refs/heads//x', 'refs/heads/', 'main-worktree/FOO', '@'];
   if (parser === 'show-ref-verify-name') return ['HEAD', 'FOO_BAR', 'refs/heads/main', 'main', '', 'refs/heads/a..b', 'refs/', '-x', 'refs/heads/@', 'A.B'];
+  if (parser === 'ident-line') return [true, 'A <a@example.test>', '<>', 'a<b>', '', 'bogus', 'A <a', 'a>b', 'a>b<c', '<a> <b'];
   if (parser === 'commit-author') return ['A <a@example.test>', 'nickname', 'x>', '<>', ' <a>', 'A <a', 'a>b<c', ',;: <a>', 'é <a>'];
   if (parser === 'config-key') return ['a.k', 'a.Sub sec.k', 'a', '.k', 'a.', 'a.1k', 'a_b.k', '', '-a.k'];
   if (parser === 'config-url') return ['https://h/x', 'file:///x', 'x', 'https://', 'http://h:0/', 'https://h/..', 'https://h/%zz'];
@@ -50,6 +51,7 @@ export function scalarRepresentatives(parser) {
   if (parser === 'clone-config-parameters' || parser === 'clone-config-remote-name') return [['a.b=1'], ['a'], ['clone.defaultRemoteName=up'], ['clone.defaultRemoteName=a b'], ['clone.defaultRemoteName'], ['clone.rejectShallow=maybe']];
   if (parser === 'expiry-date') return ['', 'now', 'never', 'all', 'false', 'bogus', 'x never', '2.weeks.ago', 'jan', 'ja', 'NOW', 'one'];
   if (parser === 'gc-prune') return [true, '', 'now', 'never', 'bogus', '2.weeks.ago', 'ja'];
+  if (parser === 'apply-directory') return ['sub', '', '.', '..', '../x', 'a/..', 'a/../..', '/..', '/a/../b', './..', 'a//..//..', '...', '.a/..'];
   if (parser === 'archive-virtual-file') return ['a:b', 'a:', ':b', 'ab', '', '"a":b', '"a', '""', '"":b', '"a\\q":b', '"a\\101":b', '"a"b:c'];
   if (parser === 'archive-output-format') return [undefined, 'out', 'out.tar', '.tar', 'x.tar.gz', 'out.zip', 'a.b/out', 'x.', '-'];
   if (parser === 'bisect-term') return ['fixed', 'a/b', '', 'a..b', 'x.lock', '.x', 'a b', 'x/', 'a@{b', '-x'];

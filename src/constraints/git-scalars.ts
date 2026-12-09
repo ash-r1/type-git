@@ -1,3 +1,4 @@
+import { normalizablePath } from './apply-directory.js';
 import { archiveOutputLeavesFormatOpen, validArchiveVirtualFile } from './archive.js';
 import { asciiLower } from './ascii.js';
 import { validBlameLineRange } from './blame-line-range.js';
@@ -33,7 +34,12 @@ export { gitBoolean } from './git-boolean.js';
 
 import process from 'node:process';
 import { nativeCLongBits, nativeSizeTBits } from './c-abi.js';
-import { validCommitAuthor, validCommitDate, validExpiryDate } from './commit-ident.js';
+import {
+  validCommitAuthor,
+  validCommitDate,
+  validExpiryDate,
+  validIdentLine,
+} from './commit-ident.js';
 import {
   type ConfigParameterParser,
   canonicalConfigKey,
@@ -188,10 +194,12 @@ export type GitScalarParser =
   | 'rev-parse-verify-at-most-one'
   | 'show-ref-verify-name'
   | 'commit-author'
+  | 'ident-line'
   | 'commit-date'
   | 'expiry-date'
   | 'gc-prune'
   | 'archive-virtual-file'
+  | 'apply-directory'
   | 'archive-output-format'
   | 'sparse-cone-directory'
   | 'notes-ref'
@@ -461,6 +469,9 @@ export function parseGitScalar(
       value,
     };
   }
+  if (parser === 'ident-line') {
+    return { valid: validIdentLine(value), value };
+  }
   if (parser === 'commit-author') {
     return { valid: value === undefined || validCommitAuthor(value), value };
   }
@@ -510,6 +521,9 @@ export function parseGitScalar(
   }
   if (parser === 'notes-ref') {
     return { valid: validNotesRef(value), value };
+  }
+  if (parser === 'apply-directory') {
+    return { valid: normalizablePath(value), value };
   }
   if (parser === 'archive-virtual-file') {
     return { valid: validArchiveVirtualFile(value), value };

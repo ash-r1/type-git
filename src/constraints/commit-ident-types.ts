@@ -148,3 +148,13 @@ export type ExpiryDateLiteral<V> = V extends string
       ? true
       : ExpiryScan<V>
   : false;
+/** Literal form of commit-ident.ts:validIdentLine for `format-patch --from=<ident>`. */
+export type IdentLineLiteral<V> = V extends string
+  ? string extends V
+    ? true
+    : V extends `${string}<${infer Mail}`
+      ? Mail extends `${string}>${string}`
+        ? true
+        : false
+      : false
+  : true;
