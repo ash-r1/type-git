@@ -71599,9 +71599,12 @@
       "command": "rev-list",
       "transitions": [
         {
-          "flag": "-S",
+          "flag": "-I",
           "rules": [
-            "revision.pickaxe-nonempty-S"
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
           ],
           "domains": {
             "$value": [
@@ -71609,19 +71612,64 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
             ]
           },
-          "total": "5",
+          "total": "10",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+          }
+        },
+        {
+          "flag": "-S",
+          "rules": [
+            "revision.pickaxe-nonempty-S",
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
+            ]
+          },
+          "total": "10",
           "accepted": "3",
           "isolatedRuleWitnesses": {
-            "revision.pickaxe-nonempty-S": "{}"
+            "revision.pickaxe-nonempty-S": "{}",
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
           }
         },
         {
           "flag": "-G",
           "rules": [
-            "revision.pickaxe-nonempty-G"
+            "revision.pickaxe-nonempty-G",
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
           ],
           "domains": {
             "$value": [
@@ -71629,13 +71677,72 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
             ]
           },
-          "total": "5",
+          "total": "10",
           "accepted": "3",
           "isolatedRuleWitnesses": {
-            "revision.pickaxe-nonempty-G": "{}"
+            "revision.pickaxe-nonempty-G": "{}",
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+          }
+        },
+        {
+          "flag": "-O",
+          "rules": [
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
+            ]
+          },
+          "total": "10",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+          }
+        },
+        {
+          "flag": "-h",
+          "rules": [
+            "cli.rev-list.short-help-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.short-help-one-word": "{}"
           }
         },
         {
@@ -71687,6 +71794,37 @@
           "accepted": "1",
           "isolatedRuleWitnesses": {
             "revision.cherry-pick-prior-conflict": "{\"cherry-mark\":true}"
+          }
+        },
+        {
+          "flag": "--default",
+          "rules": [
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
+            ]
+          },
+          "total": "10",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
           }
         },
         {
@@ -71854,7 +71992,7 @@
           }
         }
       ],
-      "rules": 49,
+      "rules": 58,
       "domains": {
         "missing": [
           "undefined",
@@ -71863,6 +72001,38 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\""
+        ],
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
+        "raw-nul-word": [
+          "undefined",
+          "\"-z\""
+        ],
+        "raw-promisor-word": [
+          "undefined",
+          "\"--exclude-promisor-objects\""
+        ],
+        "raw-missing-error-word": [
+          "undefined",
+          "\"--missing=error\""
+        ],
+        "raw-missing-allow-any-word": [
+          "undefined",
+          "\"--missing=allow-any\""
+        ],
+        "raw-missing-print-word": [
+          "undefined",
+          "\"--missing=print\""
+        ],
+        "raw-missing-print-info-word": [
+          "undefined",
+          "\"--missing=print-info\""
+        ],
+        "raw-missing-allow-promisor-word": [
+          "undefined",
+          "\"--missing=allow-promisor\""
         ],
         "no-output": [
           "undefined",
@@ -73050,61 +73220,77 @@
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\",\"value\"]"
+        ],
+        "pathsAfterSeparator": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "5870636217277622994319333178226473425546122704489712453113244580577280000000000000000000000000000000000000",
-      "accepted": "3834797905707555098370102829344361405977032575120067498902440313044231782400000000000000000000000000000",
+      "total": "7514414358115357432728746468129885984699037061746831939984953063138918400000000000000000000000000000000000000",
+      "accepted": "4908541319305670525913731621560782599650601696153686398595123600696616681472000000000000000000000000000000",
       "nodes": 653060,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"verify-objects\":true}",
-        "diff.pickaxe-kinds": "{\"S\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"test-bitmap\":true}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pickaxe-regex\":true,\"test-bitmap\":true}",
-        "diff.object-pickaxe-all": "{\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true,\"verify-objects\":true}",
-        "revision.graph-walk-order": "{\"argumentTokens\":[],\"operands\":[],\"reverse\":true,\"verify-objects\":true,\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"argumentTokens\":[],\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"verify-objects\":true}",
-        "revision.no-walk-graph": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"verify-objects\":true}",
-        "revision.graph-lanes": "{\"argumentTokens\":[],\"graph-lane-limit\":1,\"operands\":[],\"verify-objects\":true}",
-        "revision.grep-reflog": "{\"argumentTokens\":[],\"grep-reflog\":[\"\"],\"operands\":[],\"verify-objects\":true}",
-        "revision.linear-graph": "{\"argumentTokens\":[],\"graph\":true,\"operands\":[],\"show-linear-break\":\"\",\"verify-objects\":true}",
-        "revision.children-parents": "{\"argumentTokens\":[],\"children\":true,\"operands\":[],\"rewrite-parents\":true,\"verify-objects\":true}",
-        "revision.limited-reflog": "{\"argumentTokens\":[],\"limited\":true,\"operands\":[],\"verify-objects\":true,\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"argumentTokens\":[],\"combined-all-paths\":true,\"operands\":[],\"verify-objects\":true}",
-        "revision.object-filter": "{\"argumentTokens\":[],\"filter\":\"\",\"operands\":[],\"test-bitmap\":true}",
-        "cli.rev-list.missing-promisor": "{\"argumentTokens\":[],\"exclude-promisor-objects\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.nul-output": "{\"argumentTokens\":[],\"operands\":[],\"rev-list-nul\":true,\"verbose-header\":true,\"verify-objects\":true}",
-        "cli.rev-list.notes": "{\"argumentTokens\":[],\"notes-enabled\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.default-notes": "{\"argumentTokens\":[],\"operands\":[],\"show-notes-by-default\":true,\"verify-objects\":true}",
-        "cli.rev-list.marked-count-objects": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects\":true,\"operands\":[]}",
-        "cli.rev-list.marked-count-objects-edge": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects-edge\":true,\"operands\":[]}",
-        "cli.rev-list.marked-count-objects-edge-aggressive": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects-edge-aggressive\":true,\"operands\":[]}",
-        "cli.rev-list.marked-count-verify-objects": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.input": "{\"argumentTokens\":[],\"operands\":[]}",
-        "cli.rev-list.revision-diff": "{\"argumentTokens\":[],\"operands\":[],\"revision-diff\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-patch": "{\"argumentTokens\":[],\"operands\":[],\"patch\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-u": "{\"argumentTokens\":[],\"operands\":[],\"u\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-unified": "{\"argumentTokens\":[],\"operands\":[],\"unified\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-raw": "{\"argumentTokens\":[],\"operands\":[],\"raw\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-patch-with-raw": "{\"argumentTokens\":[],\"operands\":[],\"patch-with-raw\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-patch-with-stat": "{\"argumentTokens\":[],\"operands\":[],\"patch-with-stat\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-numstat": "{\"argumentTokens\":[],\"numstat\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-shortstat": "{\"argumentTokens\":[],\"operands\":[],\"shortstat\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-summary": "{\"argumentTokens\":[],\"operands\":[],\"summary\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-stat": "{\"argumentTokens\":[],\"operands\":[],\"stat\":\"\",\"verify-objects\":true}",
-        "cli.rev-list.diff-stat-width": "{\"argumentTokens\":[],\"operands\":[],\"stat-width\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-stat-name-width": "{\"argumentTokens\":[],\"operands\":[],\"stat-name-width\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-stat-graph-width": "{\"argumentTokens\":[],\"operands\":[],\"stat-graph-width\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-stat-count": "{\"argumentTokens\":[],\"operands\":[],\"stat-count\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-compact-summary": "{\"argumentTokens\":[],\"compact-summary\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-binary": "{\"argumentTokens\":[],\"binary\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-dirstat": "{\"argumentTokens\":[],\"dirstat\":\"\",\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-cumulative": "{\"argumentTokens\":[],\"cumulative\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-dirstat-by-file": "{\"argumentTokens\":[],\"dirstat-by-file\":\"\",\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-name-only": "{\"argumentTokens\":[],\"name-only\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-name-status": "{\"argumentTokens\":[],\"name-status\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-check": "{\"argumentTokens\":[],\"check\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.search-S": "{\"S\":\"\",\"argumentTokens\":[],\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.search-G": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.search-follow": "{\"argumentTokens\":[],\"follow\":true,\"operands\":[],\"verify-objects\":true}"
+        "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "diff.pickaxe-kinds": "{\"S\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-regex\":true,\"test-bitmap\":true}",
+        "diff.object-pickaxe-all": "{\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-all\":true,\"verify-objects\":true}",
+        "revision.graph-walk-order": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"verify-objects\":true,\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"argumentTokens\":[],\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.no-walk-graph": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.graph-lanes": "{\"argumentTokens\":[],\"graph-lane-limit\":1,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.grep-reflog": "{\"argumentTokens\":[],\"grep-reflog\":[\"\"],\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.linear-graph": "{\"argumentTokens\":[],\"graph\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"show-linear-break\":\"\",\"verify-objects\":true}",
+        "revision.children-parents": "{\"argumentTokens\":[],\"children\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"rewrite-parents\":true,\"verify-objects\":true}",
+        "revision.limited-reflog": "{\"argumentTokens\":[],\"limited\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true,\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"argumentTokens\":[],\"combined-all-paths\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.object-filter": "{\"argumentTokens\":[],\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
+        "cli.rev-list.missing-promisor": "{\"argumentTokens\":[],\"exclude-promisor-objects\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.nul-output": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"rev-list-nul\":true,\"verbose-header\":true,\"verify-objects\":true}",
+        "cli.rev-list.notes": "{\"argumentTokens\":[],\"notes-enabled\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.default-notes": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"show-notes-by-default\":true,\"verify-objects\":true}",
+        "cli.rev-list.marked-count-objects": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.marked-count-objects-edge": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects-edge\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.marked-count-objects-edge-aggressive": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects-edge-aggressive\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.marked-count-verify-objects": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.input": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.revision-diff": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"revision-diff\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-patch": "{\"argumentTokens\":[],\"operands\":[],\"patch\":true,\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-u": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"u\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-unified": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"unified\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-raw": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"raw\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-patch-with-raw": "{\"argumentTokens\":[],\"operands\":[],\"patch-with-raw\":true,\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-patch-with-stat": "{\"argumentTokens\":[],\"operands\":[],\"patch-with-stat\":true,\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-numstat": "{\"argumentTokens\":[],\"numstat\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-shortstat": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"shortstat\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-summary": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"summary\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-stat": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat\":\"\",\"verify-objects\":true}",
+        "cli.rev-list.diff-stat-width": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat-width\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-stat-name-width": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat-name-width\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-stat-graph-width": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat-graph-width\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-stat-count": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat-count\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-compact-summary": "{\"argumentTokens\":[],\"compact-summary\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-binary": "{\"argumentTokens\":[],\"binary\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-dirstat": "{\"argumentTokens\":[],\"dirstat\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-cumulative": "{\"argumentTokens\":[],\"cumulative\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-dirstat-by-file": "{\"argumentTokens\":[],\"dirstat-by-file\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-name-only": "{\"argumentTokens\":[],\"name-only\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-name-status": "{\"argumentTokens\":[],\"name-status\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-check": "{\"argumentTokens\":[],\"check\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.search-S": "{\"S\":\"\",\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.search-G": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.search-follow": "{\"argumentTokens\":[],\"follow\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.empty-revision": null,
+        "cli.rev-list.empty-pathspec": null,
+        "cli.rev-list.raw-path-nul": null,
+        "cli.rev-list.raw-path-promisor": null,
+        "cli.rev-list.raw-path-missing-error": null,
+        "cli.rev-list.raw-path-missing-allow-any": null,
+        "cli.rev-list.raw-path-missing-print": null,
+        "cli.rev-list.raw-path-missing-print-info": null,
+        "cli.rev-list.raw-path-missing-allow-promisor": null
       }
     },
     {

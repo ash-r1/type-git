@@ -9465,7 +9465,15 @@
       "color-flag"
     ],
     "initial": {
-      "missing": "error"
+      "missing": "error",
+      "empty-operand": "",
+      "raw-nul-word": "-z",
+      "raw-promisor-word": "--exclude-promisor-objects",
+      "raw-missing-error-word": "--missing=error",
+      "raw-missing-allow-any-word": "--missing=allow-any",
+      "raw-missing-print-word": "--missing=print",
+      "raw-missing-print-info-word": "--missing=print-info",
+      "raw-missing-allow-promisor-word": "--missing=allow-promisor"
     },
     "options": {
       "--header": {
@@ -9648,7 +9656,86 @@
             "source": "Git2.25.1 builtin/rev-list.c revision setup/usage; Git2.55.0 builtin/rev-list.c show_usage_if_asked and usage.c"
           }
         ]
+      },
+      "-h": {
+        "key": "help",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-list.short-help-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "show_usage_if_asked exits on -h only when it is the sole argument; elsewhere -h is left over after setup_revisions and the rev-list loop prints usage and exits 129.",
+            "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (show_usage_if_asked and the leftover-argument loop)"
+          }
+        ]
       }
+    },
+    "detachedWordScan": {
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions); revision.c:setup_revisions (first \"--\" search)",
+      "reason": "cmd_rev_list scans every raw argv word for -z, --exclude-promisor-objects and --missing=<action> before setup_revisions, so a detached option value spelled like one of them also switches the option on; setup_revisions takes the first raw \"--\" as the path separator before any option consumes its value.",
+      "checks": [
+        {
+          "id": "cli.rev-list.detached-dashdash",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--"
+            }
+          ],
+          "origin": "git",
+          "source": "Git 2.55.0 revision.c:setup_revisions",
+          "reason": "setup_revisions takes a detached \"--\" value as the path separator, so the option loses its value."
+        },
+        {
+          "id": "cli.rev-list.detached-nul",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "-z"
+            }
+          ],
+          "origin": "type-git",
+          "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+          "reason": "The raw pre-scan reads a detached -z value as -z and switches the output to NUL termination; type-git refuses the value instead of letting it change the output format."
+        },
+        {
+          "id": "cli.rev-list.detached-promisor",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--exclude-promisor-objects"
+            }
+          ],
+          "origin": "type-git",
+          "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+          "reason": "The raw pre-scan reads a detached --exclude-promisor-objects value as the option; type-git refuses the value instead of letting it change object traversal."
+        },
+        {
+          "id": "cli.rev-list.detached-missing",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "startsWith",
+              "value": "--missing="
+            }
+          ],
+          "origin": "type-git",
+          "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+          "reason": "The raw pre-scan reads a detached --missing=<action> value as the option; type-git refuses every such value instead of letting it change missing-object handling."
+        }
+      ]
     },
     "numericOption": {
       "key": "max-count",

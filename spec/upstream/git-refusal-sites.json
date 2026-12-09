@@ -6468,6 +6468,197 @@
         }
       }
     },
+    "builtin/rev-list.c": {
+      "sha256": "c56a783e7d8298efbcd91847ad78146864f2a337750703a1d71c8139692c30a4",
+      "functions": {
+        "add_missing_object_entry": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_rev_list": {
+          "sites": [
+            {
+              "call": "show_usage_if_asked",
+              "text": null,
+              "line": 711
+            },
+            {
+              "call": "die_for_incompatible_opt2",
+              "text": "--exclude_promisor_objects / --missing",
+              "line": 758
+            },
+            {
+              "call": "die",
+              "text": "invalid value for '%s': '%s', the only allowed format is '%s' [--disk-usage=<format>, *, human]",
+              "line": 852
+            },
+            {
+              "call": "usage",
+              "text": "<rev_list_usage>",
+              "line": 860
+            },
+            {
+              "call": "usage",
+              "text": "<rev_list_usage>",
+              "line": 867
+            },
+            {
+              "call": "die",
+              "text": "-z option used with unsupported option",
+              "line": 881
+            },
+            {
+              "call": "usage",
+              "text": "<rev_list_usage>",
+              "line": 903
+            },
+            {
+              "call": "die",
+              "text": "rev-list does not support display of notes",
+              "line": 906
+            },
+            {
+              "call": "die",
+              "text": "marked counting and '%s' cannot be used together [--objects]",
+              "line": 911
+            },
+            {
+              "call": "die",
+              "text": "revision walk setup failed",
+              "line": 933
+            }
+          ],
+          "references": [
+            "add_missing_object_entry",
+            "missing_objects_map_entry_free",
+            "parse_missing_action_value",
+            "prepare_maximal_independent",
+            "print_disk_usage",
+            "print_missing_object",
+            "show_bisect_vars",
+            "show_commit",
+            "show_edge",
+            "show_object",
+            "try_bitmap_count",
+            "try_bitmap_disk_usage",
+            "try_bitmap_traversal"
+          ]
+        },
+        "finish_commit": {
+          "sites": [],
+          "references": []
+        },
+        "finish_object": {
+          "sites": [],
+          "references": [
+            "finish_object__ma"
+          ]
+        },
+        "finish_object__ma": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "missing %s object '%s'",
+              "line": 203
+            },
+            {
+              "call": "die",
+              "text": "unexpected missing %s object '%s'",
+              "line": 218
+            }
+          ],
+          "references": [
+            "add_missing_object_entry"
+          ]
+        },
+        "get_object_disk_usage": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to get disk usage of %s",
+              "line": 134
+            }
+          ],
+          "references": []
+        },
+        "missing_objects_map_entry_free": {
+          "sites": [],
+          "references": []
+        },
+        "parse_missing_action_value": {
+          "sites": [],
+          "references": []
+        },
+        "prepare_maximal_independent": {
+          "sites": [],
+          "references": []
+        },
+        "print_disk_usage": {
+          "sites": [],
+          "references": []
+        },
+        "print_missing_object": {
+          "sites": [],
+          "references": []
+        },
+        "print_var_int": {
+          "sites": [],
+          "references": []
+        },
+        "print_var_str": {
+          "sites": [],
+          "references": []
+        },
+        "show_bisect_vars": {
+          "sites": [],
+          "references": [
+            "print_var_int",
+            "print_var_str",
+            "show_commit",
+            "show_object"
+          ]
+        },
+        "show_commit": {
+          "sites": [],
+          "references": [
+            "finish_commit",
+            "finish_object__ma",
+            "get_object_disk_usage"
+          ]
+        },
+        "show_edge": {
+          "sites": [],
+          "references": []
+        },
+        "show_object": {
+          "sites": [],
+          "references": [
+            "finish_object",
+            "get_object_disk_usage"
+          ]
+        },
+        "show_object_fast": {
+          "sites": [],
+          "references": []
+        },
+        "try_bitmap_count": {
+          "sites": [],
+          "references": []
+        },
+        "try_bitmap_disk_usage": {
+          "sites": [],
+          "references": [
+            "print_disk_usage"
+          ]
+        },
+        "try_bitmap_traversal": {
+          "sites": [],
+          "references": [
+            "show_object_fast"
+          ]
+        }
+      }
+    },
     "builtin/revert.c": {
       "sha256": "85cb66e32c147b0f3526dbf0350484058f91688c765461c9b1eb5c78e47dfde9",
       "functions": {

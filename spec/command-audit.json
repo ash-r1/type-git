@@ -22262,7 +22262,7 @@
       "typedCommandAPI": true
     },
     "rev-list": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/history-walk.test.ts",
@@ -22295,10 +22295,406 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "src/commands/rev-list-closure-corpus.test.ts",
+        "test/types/rev-list-closure-corpus.ts"
       ],
-      "remaining": "Repository/ref state, delegated revision/filter/format grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Raw pre-scan of option-looking operands and bitmap early-return parsing need phase-aware modeling; finite state counts do not prove argv reachability. Object-filter grammar now checked against Git 2.55; other unsigned-long/libc profiles, object resolution and command-specific help timing remain open. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Raw and nested decoded high-byte behavior is selected by a readonly Git probe and checked against separate signed/unsigned-char corpora; untested ABI/libc combinations and command-specific behavior remain open. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "A rev-list closure over builtin/rev-list.c records every refusal site. 5,648 independent Git 2.55.0 outcomes (scripts/rev-list-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with ten operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences that place the raw-scanned words after \"--\" and as detached values. Shared setup_revisions value grammars keep their own suites. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/rev-list-closure-corpus.json",
+          "src/commands/rev-list-closure-corpus.test.ts",
+          "test/types/rev-list-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/rev-list-closure-corpus.json",
+          "src/commands/rev-list-closure-corpus.test.ts",
+          "test/types/rev-list-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/rev-list-closure-corpus.json",
+          "src/commands/rev-list-closure-corpus.test.ts",
+          "test/types/rev-list-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/rev-list-closure-corpus.json",
+          "src/commands/rev-list-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/rev-list-closure-corpus.mjs",
+          "src/commands/rev-list-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/rev-list-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_rev_list",
+        "sources": {
+          "builtin/rev-list.c": [
+            "add_missing_object_entry",
+            "cmd_rev_list",
+            "finish_commit",
+            "finish_object",
+            "finish_object__ma",
+            "get_object_disk_usage",
+            "missing_objects_map_entry_free",
+            "parse_missing_action_value",
+            "prepare_maximal_independent",
+            "print_disk_usage",
+            "print_missing_object",
+            "print_var_int",
+            "print_var_str",
+            "show_bisect_vars",
+            "show_commit",
+            "show_edge",
+            "show_object",
+            "show_object_fast",
+            "try_bitmap_count",
+            "try_bitmap_disk_usage",
+            "try_bitmap_traversal"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "help-exits",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: show_usage_if_asked"
+            ],
+            "disposition": "modeled",
+            "summary": "-h or --help-all as the only argument prints usage on stdout and exits 129 (show_usage_if_asked); in any other position the word is left over after setup_revisions and refused by the usage below (cli.rev-list.short-help-one-word, cli.rev-list.full-help-one-word).",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "usage",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: <rev_list_usage>"
+            ],
+            "disposition": "modeled",
+            "summary": "usage (exit 129) is printed for every word left over after setup_revisions that the rev-list loop does not know (unknown or abbreviated options, -h and --help-all beside other words, --disk-usage<suffix>, --progress without =), when no revision, ref selector, object mode or --stdin is given (cli.rev-list.input), and when a diff output format is requested (cli.rev-list.revision-diff and the cli.rev-list.diff-* rules). The typed API has no spelling for unknown or abbreviated words.",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-promisor",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: --exclude_promisor_objects / --missing"
+            ],
+            "disposition": "modeled",
+            "summary": "--exclude-promisor-objects with a recognized --missing action other than error is refused by the raw pre-scan before setup_revisions (cli.rev-list.missing-promisor); an unknown action leaves the previous one in place, and a later --missing=error clears the conflict.",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "raw-scan",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The pre-scan reads -z, --exclude-promisor-objects and --missing=<action> in every argv position, including paths after \"--\" and the detached values of -I, -O and --default. The typed API refuses those words as paths (cli.rev-list.raw-path-*) and as detached values (cli.rev-list.detached-nul, -promisor, -missing), so a path or a value cannot switch an option on; Git would accept some of them (a restriction). Joined values such as --grep=-z are not seen by the scan and are accepted.",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "disk-usage",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: invalid value for '%s': '%s', the only allowed format is '%s' [--disk-usage=<format>, *, human]"
+            ],
+            "disposition": "modeled",
+            "summary": "--disk-usage accepts no value or =human; any other value is refused, and --disk-usage<suffix> is refused by usage.",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "nul-output",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: -z option used with unsupported option"
+            ],
+            "disposition": "modeled",
+            "summary": "-z is refused with --graph, a verbose header (--header, --pretty, --format, --oneline), --disk-usage, --timestamp, --bisect, --bisect-all, --bisect-vars, --use-bitmap-index, --objects-edge(-aggressive), --left-right and --cherry-mark (cli.rev-list.nul-output); --test-bitmap exits before the check.",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "notes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: rev-list does not support display of notes"
+            ],
+            "disposition": "modeled",
+            "summary": "--notes and --show-notes (and the default notes display) are refused unless a later --no-notes clears them (cli.rev-list.notes, cli.rev-list.default-notes).",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "marked-count",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: marked counting and '%s' cannot be used together [--objects]"
+            ],
+            "disposition": "modeled",
+            "summary": "--count with an object mode (--objects, --objects-edge, --objects-edge-aggressive, --verify-objects) and --left-right or --cherry-mark is refused (cli.rev-list.marked-count-*).",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "walk-setup",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_list: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "summary": "prepare_revision_walk fails on missing or unreadable objects.",
+            "basis": "repository-state",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "missing-objects",
+            "kind": "refusal",
+            "sites": [
+              "finish_object__ma: missing %s object '%s'",
+              "finish_object__ma: unexpected missing %s object '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "With --missing=error (the default) a missing object found during the walk is fatal; with allow-promisor only promisor objects may be missing.",
+            "basis": "repository-state",
+            "reason": "It depends on which objects the repository holds."
+          },
+          {
+            "id": "disk-usage-read",
+            "kind": "refusal",
+            "sites": [
+              "get_object_disk_usage: unable to get disk usage of %s"
+            ],
+            "disposition": "delegated",
+            "summary": "--disk-usage dies when the size of an object cannot be read.",
+            "basis": "repository-state",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "bitmap",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "--test-bitmap dies without a bitmap (failed to load bitmap indexes) and otherwise needs exactly one commit and exits at its position in the rev-list loop; --use-bitmap-index falls back to a walk. The rules after the loop are guarded by --test-bitmap, while -h, --help-all and --disk-usage values after it are still checked (a restriction).",
+            "basis": "repository-state",
+            "reason": "The outcome depends on the bitmap files of the repository."
+          },
+          {
+            "id": "empty-operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty word before \"--\" is refused as an ambiguous argument (cli.rev-list.empty-revision) and an empty path after \"--\" by parse_pathspec (cli.rev-list.empty-pathspec).",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "detached-dashdash",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "setup_revisions takes the first raw \"--\" as the separator, so a detached -I, -O or --default value \"--\" leaves the option without a value and Git refuses it (cli.rev-list.detached-dashdash).",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "setup_revisions and the rev-list loop accept no abbreviated long names; every rev-list word, sampled values, ordered pairs over the rev-list, output, object, marking and ref-selection words, and the revision conflicts they reach (such as --graph with --reverse) are compared with Git 2.55.0.",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts",
+              "src/commands/history-walk.test.ts",
+              "test/types/history-walk-command-api.ts"
+            ]
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The typed API has no --end-of-options spelling, and an operand starting with \"-\" must follow an explicit \"--\". Git accepts --end-of-options before revisions; the typed API refuses it (a restriction).",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper alone prints the diff option list and exits 0, and beside other words it is left over for usage. The typed API has no spelling for it (a restriction).",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--missing takes any value (unknown actions are ignored), --progress any label, --disk-usage only human; --date modes and --filter specs are compared with Git here and in their own suites.",
+            "evidence": [
+              "test/fixtures/rev-list-closure-corpus.json",
+              "src/commands/rev-list-closure-corpus.test.ts",
+              "test/types/rev-list-closure-corpus.ts",
+              "src/commands/object-filter.test.ts",
+              "src/commands/revision-date-format.test.ts"
+            ]
+          },
+          {
+            "id": "count-shorthand",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-<n> count shorthand follows setup_revisions.",
+            "evidence": [
+              "src/commands/revision-count-shorthand.test.ts",
+              "test/types/revision-count-shorthand.ts"
+            ]
+          },
+          {
+            "id": "date-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--date modes, --since/--until/--before/--after spellings and timestamp grammars are compared with native Git; arbitrary strftime payloads are passed through.",
+            "evidence": [
+              "src/commands/revision-date-format.test.ts",
+              "src/commands/revision-age.test.ts",
+              "src/constraints/git-timestamp.test.ts",
+              "test/fixtures/rev-list-closure-corpus.json"
+            ]
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "approxidate and strftime results depend on the clock, timezone and C library.",
+            "basis": "environment",
+            "reason": "They read the current time, TZ and locale."
+          },
+          {
+            "id": "object-filter",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--filter specs follow list-objects-filter-options.c, including combined and percent-encoded forms, for the pinned signed/unsigned-char profiles.",
+            "evidence": [
+              "src/commands/object-filter.test.ts",
+              "test/types/object-filter.ts",
+              "src/commands/object-filter-char-profile.test.ts",
+              "test/fixtures/rev-list-closure-corpus.json"
+            ]
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER/OPTION_UNSIGNED and decimal callback values (counts, ages, widths) follow the pinned LP64 compiler/libc profile, including saturation, narrowing and validation order.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "numeric-profile",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Numbers are modeled for the pinned LP64 profile; ILP32 or LLP64 builds saturate and narrow differently.",
+            "basis": "platform",
+            "reason": "C long width is a property of the Git build, not of argv."
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Whether --grep, --author, --committer and -I patterns compile is decided by the platform regcomp; a native acceptance is never refused.",
+            "basis": "platform",
+            "reason": "POSIX regcomp acceptance differs between C libraries."
+          },
+          {
+            "id": "revision-words",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Words before \"--\", the --default revision, --stdin input and ref selectors (--all, --branches, --glob, --reflog and similar) resolve against the repository; acceptances are witnessed for soundness, and an argv-decided refusal hidden behind a failed resolution is still reported.",
+            "basis": "object-resolution",
+            "reason": "Word meaning depends on the repository."
+          },
+          {
+            "id": "output-files",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "The -O order file must be readable.",
+            "basis": "filesystem",
+            "reason": "It is opened at run time."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "Configured defaults (core.*, log.showSignature, notes refs and pretty.<name> aliases) change which arguments are accepted; refusals of invalid configuration values belong to Git.",
+            "basis": "configuration",
+            "reason": "Configuration is read from the repository and user files at run time."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled, so the typed API passes pathspecs after \"--\" unchanged.",
+            "basis": "environment",
+            "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "The option list printed by the completion helper is not typed.",
+            "exclusion": "completion-output"
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only.",
+            "exclusion": "other-git-versions"
+          }
+        ]
+      }
     },
     "bundle create": {
       "state": "partial",

@@ -18403,6 +18403,132 @@
       "origin": "git",
       "reason": "Diff-dependent searching is unsupported by rev-list.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c"
+    },
+    {
+      "id": "cli.rev-list.empty-revision",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
+      "reason": "An empty word before \"--\" names no object, and setup_revisions refuses it as an ambiguous argument because no path is empty.",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.empty-pathspec",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c",
+      "reason": "parse_pathspec rejects an empty path after \"--\".",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-nul",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled -z as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-nul-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-promisor",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --exclude-promisor-objects as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-promisor-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-error",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=error as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-error-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-allow-any",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=allow-any as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-allow-any-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-print",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=print as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-print-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-print-info",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=print-info as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-print-info-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-allow-promisor",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=allow-promisor as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-allow-promisor-word"
+        }
+      ]
     }
   ],
   "bundle create": [
