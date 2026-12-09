@@ -293,17 +293,31 @@ type EffectCondition<
       },
     ]
   >,
-> = S extends C
-  ? true
-  : {
-        [K in Extract<P[number]['key'], keyof S>]: K extends keyof C
-          ? [C[K]] extends [never]
-            ? K
-            : never
-          : K;
-      }[Extract<P[number]['key'], keyof S>] extends never
-    ? 'unknown'
-    : false;
+> = true extends WideMembership<S, P[number]>
+  ? false
+  : S extends C
+    ? true
+    : {
+          [K in Extract<EffectReadKeys<P[number]>, keyof S>]: K extends keyof C
+            ? [C[K]] extends [never]
+              ? K
+              : never
+            : K;
+        }[Extract<EffectReadKeys<P[number]>, keyof S>] extends never
+      ? 'unknown'
+      : false;
+/** An includes predicate constrains its compared key, so that key decides the effect too. */
+type EffectReadKeys<P> = P extends { key: infer K extends string }
+  ? K | (P extends { valueKey: infer V extends string } ? V : never)
+  : never;
+/** Membership in a list of runtime strings stays a runtime decision: the effect is not assumed. */
+type WideMembership<S, P> = P extends { test: 'includes'; key: infer K extends keyof S }
+  ? S[K] extends readonly (infer E)[]
+    ? string extends E
+      ? true
+      : false
+    : false
+  : false;
 type Effects<S, E extends NonNullable<OptionSpec['effects']>> = [S] extends [never]
   ? never
   : E extends readonly [

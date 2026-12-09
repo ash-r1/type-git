@@ -3358,7 +3358,8 @@
         "--no-compact-summary",
         "--no-no-patch",
         "--no-patch",
-        "-s"
+        "-s",
+        "--ignore-missing"
       ]
     },
     "options": {
@@ -3621,6 +3622,33 @@
             "set": false
           }
         ]
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
       }
     },
     "numericOption": {
@@ -3639,6 +3667,9 @@
           "set": false
         }
       ]
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "show": {
@@ -3689,7 +3720,8 @@
         "--no-compact-summary",
         "--no-no-patch",
         "--no-patch",
-        "-s"
+        "-s",
+        "--ignore-missing"
       ]
     },
     "options": {
@@ -3952,6 +3984,33 @@
             "set": false
           }
         ]
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
       }
     },
     "numericOption": {
@@ -3972,7 +4031,8 @@
       ]
     },
     "initial": {
-      "no-walk": true
+      "no-walk": true,
+      "empty-operand": ""
     }
   },
   "diff": {
@@ -4389,6 +4449,33 @@
             "source": "Git2.25.1 builtin/diff-tree.c revision setup/usage; Git2.55.0 builtin/diff-tree.c show_usage_if_asked and usage.c"
           }
         ]
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
       }
     },
     "numericOption": {
@@ -4407,6 +4494,32 @@
           "set": false
         }
       ]
+    },
+    "detachedWordScan": {
+      "stopKey": "revision-prescan-stopped",
+      "wordKey": "revision-prescan-word",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree; revision.c:setup_revisions (first \"--\" search)",
+      "reason": "setup_revisions takes the first raw \"--\" as the path separator before any option consumes its value, so detached option values are raw words in that search.",
+      "checks": [
+        {
+          "id": "diff-tree.detached-dashdash",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--"
+            }
+          ],
+          "origin": "git",
+          "source": "Git 2.55.0 revision.c:setup_revisions",
+          "reason": "setup_revisions takes a detached \"--\" value as the path separator, so the option loses its value (\"switch `O' requires a value\", \"bad --default argument\")."
+        }
+      ]
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "diff --no-index": {
@@ -11115,6 +11228,9 @@
       "remainingSingleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
+      ],
+      "remainingOverrides": [
+        "--ignore-missing"
       ]
     },
     "options": {
@@ -11132,6 +11248,33 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
       }
     },
     "numericOption": {
@@ -11150,6 +11293,9 @@
           "set": false
         }
       ]
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "shortlog": {
@@ -11217,6 +11363,9 @@
           "set": false
         }
       ]
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "show-branch": {

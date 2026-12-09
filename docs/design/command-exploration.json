@@ -24241,7 +24241,30 @@
           },
           "--ignore-missing": {
             "key": "ignore-missing",
-            "value": "flag"
+            "value": "flag",
+            "effects": [
+              {
+                "key": "empty-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "includes",
+                      "valueKey": "empty-operand"
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "ignore-missing-seen",
+                "set": true
+              }
+            ]
           },
           "--in-commit-order": {
             "key": "in-commit-order",
@@ -25440,8 +25463,12 @@
           }
         }
       ],
-      "rules": 25,
+      "rules": 28,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "no-output": [
           "undefined",
           "true",
@@ -26366,6 +26393,14 @@
           "[\"1kb\"]",
           "[\"1kb\",\"1kb\"]"
         ],
+        "empty-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "ignore-missing-seen": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing": [
           "undefined",
           "true"
@@ -26680,9 +26715,9 @@
           "true"
         ]
       },
-      "total": "398308046902536820863152228707406500723531844271167739225147633838325760000000000000000000000000000000000000",
-      "accepted": "22095936277015000443192854515697969076810129845753571061856975764989149184000000000000000000000000000000",
-      "nodes": 146562,
+      "total": "3186464375220294566905217829659252005788254754169341913801181070706606080000000000000000000000000000000000000",
+      "accepted": "88383745108060001772771418062791876307240519383014284247427903059956596736000000000000000000000000000000",
+      "nodes": 149897,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -26708,7 +26743,10 @@
         "log.line-check": "{\"L\":[],\"check\":true,\"operands\":[]}",
         "log.line-stat": "{\"L\":[],\"operands\":[],\"stat-width\":-2}",
         "log.line-range-syntax": "{\"L\":[\"\"],\"operands\":[]}",
-        "log.oldest-negative-count": "{\"max-count-mode\":\"oldest\",\"operands\":[]}"
+        "log.oldest-negative-count": "{\"max-count-mode\":\"oldest\",\"operands\":[]}",
+        "log.empty-revision": null,
+        "log.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[]}",
+        "log.empty-pathspec": null
       }
     },
     {
@@ -28087,7 +28125,30 @@
           },
           "--ignore-missing": {
             "key": "ignore-missing",
-            "value": "flag"
+            "value": "flag",
+            "effects": [
+              {
+                "key": "empty-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "includes",
+                      "valueKey": "empty-operand"
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "ignore-missing-seen",
+                "set": true
+              }
+            ]
           },
           "--in-commit-order": {
             "key": "in-commit-order",
@@ -29286,7 +29347,7 @@
           }
         }
       ],
-      "rules": 25,
+      "rules": 28,
       "domains": {
         "no-walk": [
           "undefined",
@@ -29294,6 +29355,10 @@
           "false",
           "\"sorted\"",
           "\"unsorted\""
+        ],
+        "empty-operand": [
+          "undefined",
+          "\"\""
         ],
         "no-output": [
           "undefined",
@@ -30212,6 +30277,14 @@
           "[\"1kb\"]",
           "[\"1kb\",\"1kb\"]"
         ],
+        "empty-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "ignore-missing-seen": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing": [
           "undefined",
           "true"
@@ -30526,9 +30599,9 @@
           "true"
         ]
       },
-      "total": "398308046902536820863152228707406500723531844271167739225147633838325760000000000000000000000000000000000000",
-      "accepted": "22095936277015000443192854515697969076810129845753571061856975764989149184000000000000000000000000000000",
-      "nodes": 146562,
+      "total": "3186464375220294566905217829659252005788254754169341913801181070706606080000000000000000000000000000000000000",
+      "accepted": "88383745108060001772771418062791876307240519383014284247427903059956596736000000000000000000000000000000",
+      "nodes": 149897,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -30554,7 +30627,10 @@
         "show.line-check": "{\"L\":[],\"check\":true,\"operands\":[]}",
         "show.line-stat": "{\"L\":[],\"operands\":[],\"stat-width\":-2}",
         "show.line-range-syntax": "{\"L\":[\"\"],\"operands\":[]}",
-        "show.oldest-negative-count": "{\"max-count-mode\":\"oldest\",\"operands\":[]}"
+        "show.oldest-negative-count": "{\"max-count-mode\":\"oldest\",\"operands\":[]}",
+        "show.empty-revision": null,
+        "show.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[]}",
+        "show.empty-pathspec": null
       }
     },
     {
@@ -35036,9 +35112,9 @@
       "command": "diff-tree",
       "transitions": [
         {
-          "flag": "-S",
+          "flag": "-I",
           "rules": [
-            "revision.pickaxe-nonempty-S"
+            "diff-tree.detached-dashdash"
           ],
           "domains": {
             "$value": [
@@ -35046,19 +35122,44 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"--\""
             ]
           },
-          "total": "5",
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "diff-tree.detached-dashdash": "{\"$value\":\"--\"}"
+          }
+        },
+        {
+          "flag": "-S",
+          "rules": [
+            "revision.pickaxe-nonempty-S",
+            "diff-tree.detached-dashdash"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
           "accepted": "3",
           "isolatedRuleWitnesses": {
-            "revision.pickaxe-nonempty-S": "{}"
+            "revision.pickaxe-nonempty-S": "{}",
+            "diff-tree.detached-dashdash": "{\"$value\":\"--\"}"
           }
         },
         {
           "flag": "-G",
           "rules": [
-            "revision.pickaxe-nonempty-G"
+            "revision.pickaxe-nonempty-G",
+            "diff-tree.detached-dashdash"
           ],
           "domains": {
             "$value": [
@@ -35066,13 +35167,36 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"--\""
             ]
           },
-          "total": "5",
+          "total": "6",
           "accepted": "3",
           "isolatedRuleWitnesses": {
-            "revision.pickaxe-nonempty-G": "{}"
+            "revision.pickaxe-nonempty-G": "{}",
+            "diff-tree.detached-dashdash": "{\"$value\":\"--\"}"
+          }
+        },
+        {
+          "flag": "-O",
+          "rules": [
+            "diff-tree.detached-dashdash"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "diff-tree.detached-dashdash": "{\"$value\":\"--\"}"
           }
         },
         {
@@ -35124,6 +35248,27 @@
           "accepted": "1",
           "isolatedRuleWitnesses": {
             "revision.cherry-pick-prior-conflict": "{\"cherry-mark\":true}"
+          }
+        },
+        {
+          "flag": "--default",
+          "rules": [
+            "diff-tree.detached-dashdash"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "diff-tree.detached-dashdash": "{\"$value\":\"--\"}"
           }
         },
         {
@@ -35274,8 +35419,12 @@
           }
         }
       ],
-      "rules": 15,
+      "rules": 18,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "no-output": [
           "undefined",
           "false",
@@ -35546,6 +35695,10 @@
           "true",
           "false"
         ],
+        "revision-prescan-stopped": [
+          "undefined",
+          "true"
+        ],
         "l": [
           "undefined",
           "-2",
@@ -35584,6 +35737,11 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\""
+        ],
+        "revision-prescan-word": [
+          "undefined",
+          "true",
+          "false"
         ],
         "indent-heuristic": [
           "undefined",
@@ -36090,6 +36248,14 @@
           "[\"1kb\"]",
           "[\"1kb\",\"1kb\"]"
         ],
+        "empty-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "ignore-missing-seen": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing": [
           "undefined",
           "true"
@@ -36400,27 +36566,37 @@
           "undefined",
           "[]",
           "[\"value\"]"
+        ],
+        "pathsAfterSeparator": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "3774843246706290505606567115629162439265768199903364488884545126400000000000000000000000000000000000",
-      "accepted": "6322163343409671729008330218692006329146444582860626772796454429786112000000000000000000000000000",
-      "nodes": 17956,
+      "total": "905962379209509721345576107750998985423784367976807477332290830336000000000000000000000000000000000000",
+      "accepted": "758659601209160607480999626243040759497573349943275212735574531574333440000000000000000000000000000",
+      "nodes": 19149,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
-        "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"operands\":[],\"pickaxe-regex\":true}",
-        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true}",
-        "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
-        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
-        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
-        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
-        "revision.linear-graph": "{\"graph\":true,\"operands\":[],\"show-linear-break\":\"\"}",
-        "revision.children-parents": "{\"children\":true,\"operands\":[],\"rewrite-parents\":true}",
-        "revision.limited-reflog": "{\"limited\":true,\"operands\":[],\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[]}",
-        "revision.object-filter": "{\"filter\":\"\",\"operands\":[]}",
-        "revision.tree-stdin-base": "{\"merge-base\":true,\"operands\":[],\"stdin\":true}"
+        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-regex\":true}",
+        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-all\":true}",
+        "revision.graph-walk-order": "{\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
+        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.linear-graph": "{\"graph\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"show-linear-break\":\"\"}",
+        "revision.children-parents": "{\"children\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"rewrite-parents\":true}",
+        "revision.limited-reflog": "{\"limited\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.tree-stdin-base": "{\"merge-base\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"stdin\":true}",
+        "diff-tree.empty-revision": null,
+        "diff-tree.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff-tree.empty-pathspec": null
       }
     },
     {
@@ -95658,7 +95834,30 @@
           },
           "--ignore-missing": {
             "key": "ignore-missing",
-            "value": "flag"
+            "value": "flag",
+            "effects": [
+              {
+                "key": "empty-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "includes",
+                      "valueKey": "empty-operand"
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "ignore-missing-seen",
+                "set": true
+              }
+            ]
           },
           "--in-commit-order": {
             "key": "in-commit-order",
@@ -96857,8 +97056,12 @@
           }
         }
       ],
-      "rules": 17,
+      "rules": 20,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -97732,6 +97935,14 @@
           "[\"1kb\"]",
           "[\"1kb\",\"1kb\"]"
         ],
+        "empty-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "ignore-missing-seen": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing": [
           "undefined",
           "true"
@@ -98041,9 +98252,9 @@
           "[\"value\"]"
         ]
       },
-      "total": "611524605966419061908263872731924315161054448384345047199296310476800000000000000000000000000000000000000",
-      "accepted": "212424688756697469644107821723538785206720904199083838910537936711083622400000000000000000000000000000",
-      "nodes": 34067,
+      "total": "4892196847731352495266110981855394521288435587074760377594370483814400000000000000000000000000000000000000",
+      "accepted": "849698755026789878576431286894155140826883616796335355642151746844334489600000000000000000000000000000",
+      "nodes": 36621,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"i-still-use-this\":true,\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"i-still-use-this\":true,\"operands\":[]}",
@@ -98061,7 +98272,10 @@
         "revision.object-filter": "{\"filter\":\"\",\"i-still-use-this\":true,\"operands\":[]}",
         "revision.line-pathspec": "{\"L\":\"\",\"i-still-use-this\":true,\"operands\":[],\"pathsAfterSeparator\":[\"value\"]}",
         "revision.line-full-diff": "{\"L\":\"\",\"full-diff\":true,\"i-still-use-this\":true,\"operands\":[]}",
-        "cli.whatchanged.deprecated-opt-in": "{\"operands\":[]}"
+        "cli.whatchanged.deprecated-opt-in": "{\"operands\":[]}",
+        "whatchanged.empty-revision": null,
+        "whatchanged.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"i-still-use-this\":true,\"operands\":[]}",
+        "whatchanged.empty-pathspec": null
       }
     },
     {
@@ -98317,8 +98531,12 @@
           }
         }
       ],
-      "rules": 15,
+      "rules": 17,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "no-output": [
           "undefined",
           "false",
@@ -99459,27 +99677,36 @@
           "undefined",
           "[]",
           "[\"value\"]"
+        ],
+        "pathsAfterSeparator": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "229321727237407148215598952274471618185395418144129392699736116428800000000000000000000000000000000000",
-      "accepted": "375536503337733026692262041975541780990453027066237500931129566685665689600000000000000000000000000",
-      "nodes": 20719,
+      "total": "2293217272374071482155989522744716181853954181441293926997361164288000000000000000000000000000000000000",
+      "accepted": "3755365033377330266922620419755417809904530270662375009311295666856656896000000000000000000000000000",
+      "nodes": 20721,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
-        "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"operands\":[],\"pickaxe-regex\":true}",
-        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true}",
-        "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
-        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
-        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
-        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
-        "revision.linear-graph": "{\"graph\":true,\"operands\":[],\"show-linear-break\":\"\"}",
-        "revision.children-parents": "{\"children\":true,\"operands\":[],\"rewrite-parents\":true}",
-        "revision.limited-reflog": "{\"limited\":true,\"operands\":[],\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[]}",
-        "revision.object-filter": "{\"filter\":\"\",\"operands\":[]}",
-        "cli.shortlog.outside-repository": "{\"inRepository\":false,\"operands\":[\"value\"]}"
+        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-regex\":true}",
+        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-all\":true}",
+        "revision.graph-walk-order": "{\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
+        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.linear-graph": "{\"graph\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"show-linear-break\":\"\"}",
+        "revision.children-parents": "{\"children\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"rewrite-parents\":true}",
+        "revision.limited-reflog": "{\"limited\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.shortlog.outside-repository": "{\"inRepository\":false,\"operands\":[\"value\"],\"pathsAfterSeparator\":[]}",
+        "shortlog.empty-revision": null,
+        "shortlog.empty-pathspec": null
       }
     },
     {
@@ -120140,6 +120367,10 @@
       ],
       "rules": 0,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "no-output": [
           "undefined",
           "true",
@@ -121033,6 +121264,14 @@
           "[\"1kb\"]",
           "[\"1kb\",\"1kb\"]"
         ],
+        "empty-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "ignore-missing-seen": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing": [
           "undefined",
           "true"
@@ -121332,8 +121571,8 @@
           "true"
         ]
       },
-      "total": "4047846005107081512836912893367952243125323620641948569361256441446400000000000000000000000000000000000000",
-      "accepted": "4047846005107081512836912893367952243125323620641948569361256441446400000000000000000000000000000000000000",
+      "total": "32382768040856652102695303146943617945002588965135588554890051531571200000000000000000000000000000000000000",
+      "accepted": "32382768040856652102695303146943617945002588965135588554890051531571200000000000000000000000000000000000000",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },

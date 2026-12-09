@@ -10762,6 +10762,53 @@
           "value": 0
         }
       ]
+    },
+    {
+      "id": "log.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "log.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "log.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "show": [
@@ -11016,6 +11063,53 @@
           "value": 0
         }
       ]
+    },
+    {
+      "id": "show.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "show.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "show.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "diff": [
@@ -12061,6 +12155,53 @@
         "stdin",
         "merge-base"
       ]
+    },
+    {
+      "id": "diff-tree.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "diff-tree.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "diff-tree.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "diff --no-index": [
@@ -19390,6 +19531,53 @@
       "reason": "Git 2.55 requires explicit opt-in; earlier selected Git executables permit this command without it.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/log.c",
       "nativeWhatchangedOptIn": true
+    },
+    {
+      "id": "whatchanged.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "whatchanged.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "whatchanged.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "shortlog": [
@@ -19407,6 +19595,40 @@
       "origin": "git",
       "reason": "Native parser requires this number of arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/shortlog.c"
+    },
+    {
+      "id": "shortlog.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "cmd_shortlog parses every option before setup_revisions reads the remaining words, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). --ignore-missing anywhere on the command line skips it."
+    },
+    {
+      "id": "shortlog.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "show-branch": [

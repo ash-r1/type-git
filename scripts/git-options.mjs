@@ -133,6 +133,8 @@ export function gitOptions(upstream, scopes, rules, groups = {}, numericSnapshot
     const target = result[scope.inheritOptions];
     if (!target || scopes[scope.inheritOptions].inheritOptions || scope.conditionalCommand?.invoke.command !== scope.inheritOptions) throw new Error(`${command}: option inheritance requires a direct conditional target`);
     result[command].options = { ...target.options, ...result[command].options };
+    // Inherited effects may read the target's constant inputs.
+    if (target.initial) result[command].initial = { ...target.initial, ...result[command].initial };
     if (target.numericOption) result[command].numericOption = target.numericOption;
   }
   for (const command of Object.keys(rules)) if (!result[command]) throw new Error(`Rules for unknown Git scope: ${command}`);

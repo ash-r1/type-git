@@ -1,0 +1,27 @@
+import type { StrictGit } from '../../src/strict/index.js';
+declare const git: StrictGit;
+// @ts-expect-error setup_revisions refuses an empty revision word.
+git.command('log', [{ operand: '' }]);
+// @ts-expect-error parse_pathspec refuses an empty pathspec after "--".
+git.command('log', [{ operand: 'HEAD' }, ['--'], { operand: '' }]);
+// An earlier --ignore-missing skips the empty word.
+git.command('log', [['--ignore-missing'], { operand: '' }]);
+git.command('log', [['--ignore-missing'], { operand: '' }, ['--ignore-missing']]);
+// @ts-expect-error A later --ignore-missing does not reach back to the empty word.
+git.command('log', [{ operand: '' }, ['--ignore-missing']]);
+// @ts-expect-error --ignore-missing never skips an empty pathspec.
+git.command('log', [['--ignore-missing'], ['--'], { operand: '' }]);
+// @ts-expect-error setup_revisions refuses an empty revision word.
+git.command('show', [{ operand: '' }]);
+git.command('show', [['--ignore-missing'], { operand: '' }]);
+// @ts-expect-error A later --ignore-missing does not reach back to the empty word.
+git.command('diff-tree', [{ operand: '' }, ['--ignore-missing'], { operand: 'HEAD' }]);
+git.command('diff-tree', [{ operand: 'HEAD' }, ['--ignore-missing'], { operand: '' }]);
+// @ts-expect-error parse_pathspec refuses an empty pathspec after "--".
+git.command('diff-tree', [{ operand: 'HEAD' }, ['--'], { operand: '' }]);
+// shortlog parses every option before the revision words.
+git.command('shortlog', [{ operand: '' }, ['--ignore-missing']]);
+// @ts-expect-error setup_revisions refuses an empty revision word.
+git.command('shortlog', [{ operand: '' }]);
+// @ts-expect-error parse_pathspec refuses an empty pathspec after "--".
+git.command('whatchanged', [['--i-still-use-this'], ['--'], { operand: '' }]);
