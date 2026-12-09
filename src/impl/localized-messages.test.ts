@@ -5,10 +5,14 @@
  *
  * The test needs no installed translation: it compiles a locale into a temporary `LOCPATH`
  * (glibc does not translate under `C` or `C.UTF-8`) and writes a catalog with one translated
- * message into a temporary `GIT_TEXTDOMAINDIR`, so it runs on Linux only.
+ * message into a temporary `GIT_TEXTDOMAINDIR`, so it runs on Linux only. When `localedef` (or
+ * the locale sources it reads) is missing the suite is skipped, unless
+ * `TYPE_GIT_REQUIRE_LOCALEDEF=true` (set in CI), in which case it fails so that a skipped run
+ * cannot be mistaken for a passing one.
  */
 
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -19,6 +23,36 @@ import { GitError } from '../core/types.js';
 import { createGit } from './git-impl.js';
 
 const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+const REQUIRE_LOCALEDEF = process.env.TYPE_GIT_REQUIRE_LOCALEDEF === 'true';
+
+/**
+ * Compiles `en_US.UTF-8` into a new temporary directory for `LOCPATH`, or returns `undefined`
+ * when this is not Linux or `localedef` cannot build it. Any real locale works, as the catalog
+ * the tests use is their own.
+ */
+function compileLocale(): string | undefined {
+  if (process.platform !== 'linux') {
+    return undefined;
+  }
+  const locales = mkdtempSync(join(tmpdir(), 'type-git-locales-'));
+  try {
+    execFileSync('localedef', ['-i', 'en_US', '-f', 'UTF-8', join(locales, 'en_US.UTF-8')], {
+      stdio: 'ignore',
+    });
+    return locales;
+  } catch {
+    rmSync(locales, { recursive: true, force: true });
+    return undefined;
+  }
+}
+
+const LOCALES = compileLocale();
+
+if (REQUIRE_LOCALEDEF && process.platform === 'linux' && LOCALES === undefined) {
+  throw new Error(
+    'TYPE_GIT_REQUIRE_LOCALEDEF=true but `localedef -i en_US -f UTF-8` failed: install locales',
+  );
+}
 
 /** The message remote-curl.c prints for a failed HTTP request, and its "translation". */
 const MSGID = "unable to access '%s': %s";
@@ -67,22 +101,18 @@ function closedPort(): Promise<number> {
   });
 }
 
-describe.runIf(process.platform === 'linux')('localizedMessages against real Git', () => {
+describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () => {
   let tempDir: string;
   let env: Record<string, string>;
   let url: string;
 
   beforeAll(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-localized-'));
-    const locales = join(tempDir, 'locales');
-    await mkdir(locales);
-    // Any real locale works, as the catalog below is ours.
-    execFileSync('localedef', ['-i', 'en_US', '-f', 'UTF-8', join(locales, 'en_US.UTF-8')]);
     const catalogDir = join(tempDir, 'textdomain', 'en', 'LC_MESSAGES');
     await mkdir(catalogDir, { recursive: true });
     await writeFile(join(catalogDir, 'git.mo'), compileCatalog({ [MSGID]: MSGSTR }));
     env = {
-      LOCPATH: locales,
+      LOCPATH: LOCALES as string,
       LC_ALL: 'en_US.UTF-8',
       // glibc prefers LANGUAGE to LC_ALL, so a developer's own setting must not pick a language.
       LANGUAGE: 'en',
@@ -95,6 +125,9 @@ describe.runIf(process.platform === 'linux')('localizedMessages against real Git
 
   afterAll(async () => {
     await rm(tempDir, { recursive: true, force: true });
+    if (LOCALES !== undefined) {
+      await rm(LOCALES, { recursive: true, force: true });
+    }
   });
 
   async function lsRemoteError(localizedMessages: boolean | undefined): Promise<GitError> {
