@@ -24315,7 +24315,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule absorbgitdirs is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper absorbgitdirs` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule absorbgitdirs is the git-submodule.sh frontend, which forwards its words unchanged to `git submodule--helper absorbgitdirs`, whose parse-options pass reads them. The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
