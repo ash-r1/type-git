@@ -2276,7 +2276,7 @@
             "kind": "values",
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "A nonempty relative --separate-git-dir is resolved with real_pathdup (abspath.c), which dies with \"Invalid path\" when a leading directory does not exist. When the repository already has a .git, separate_git_dir (setup.c) renames it to the resolved path and dies with \"unable to move\" when the rename fails, for example across file systems, before it writes the gitfile.",
+            "summary": "A nonempty relative --separate-git-dir is resolved with real_pathdup (abspath.c), which dies with \"Invalid path\" when a leading directory does not exist. When the repository already has a .git, separate_git_dir (setup.c) reads it first: a regular file that is not a gitfile dies with \"invalid gitfile format\" (read_gitfile_gently). It then renames the existing directory to the resolved path and dies with \"unable to move\" when the rename fails, for example across file systems, before it writes the gitfile. Without a .git, nothing is moved.",
             "reason": "It depends on the file system."
           },
           {
@@ -2307,7 +2307,7 @@
             "kind": "values",
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "When the template directory opens, copy_templates_1 (setup.c) dies on an entry it cannot stat, a subdirectory it cannot open, or a file it cannot copy.",
+            "summary": "When the template directory opens, copy_templates_1 (setup.c) dies on an entry it cannot stat, a subdirectory it cannot open, a symbolic link it cannot read (\"cannot readlink\") or recreate (\"cannot symlink\"), or a regular file it cannot copy (\"cannot copy\").",
             "reason": "It depends on the contents and permissions of the template directory."
           },
           {
@@ -2336,7 +2336,7 @@
             "id": "completion-exits",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "--git-completion-helper and --git-completion-helper-all each exit successfully as a single word and are unknown options after another word.",
+            "summary": "--git-completion-helper and --git-completion-helper-all each exit successfully as the single word. After another word they exit only if parsing reaches them, as unknown options (for example after -q); an earlier word that ends parsing, such as -h, exits first. The literal type cases check both spellings alone and after -q.",
             "evidence": [
               "test/fixtures/init-closure-corpus.json",
               "src/commands/init-closure-corpus.test.ts",
@@ -2373,7 +2373,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "init.defaultBranch, init.templateDir, core.sharedRepository and the default object and ref formats from configuration or the environment set defaults that argv overrides; reinitializing an existing repository keeps its formats, and an explicit --object-format or --ref-format that differs from the existing repository's is refused (\"attempt to reinitialize repository with different hash\" or \"... different reference storage format\").",
+            "summary": "init.defaultBranch, init.templateDir, core.sharedRepository and the default object and ref formats from configuration or the environment set defaults that argv overrides; when an existing repository is reinitialized, an explicit --object-format or --ref-format that differs from its format is refused (\"attempt to reinitialize repository with different hash\" or \"... different reference storage format\"), while a format chosen from configuration (init.defaultObjectFormat, init.defaultRefFormat) or the environment is not compared and is written over the existing one.",
             "reason": "Configuration and the existing repository are read by native Git at runtime."
           },
           {

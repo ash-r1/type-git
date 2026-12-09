@@ -40,4 +40,8 @@ export type NativeInitClosureCases = readonly [
   Check<Accepted<[["-q"],["--ref-format",""],{"operand":"r"}]> extends false ? true : false>,
   Check<Accepted<[["--bare"],["--separate-git-dir","../sep"],{"operand":"r"}]> extends false ? true : false>,
   Check<Accepted<[["--bare"],["--separate-git-dir",""],{"operand":"r"}]> extends false ? true : false>,
+  Check<Accepted<[["--git-completion-helper"]]> extends true ? true : false>,
+  Check<Accepted<[["-q"],["--git-completion-helper"]]> extends false ? true : false>,
+  Check<Accepted<[["--git-completion-helper-all"]]> extends true ? true : false>,
+  Check<Accepted<[["-q"],["--git-completion-helper-all"]]> extends false ? true : false>,
 ];
