@@ -21,11 +21,19 @@ type Row = { command: string; tokens: Token[]; help?: boolean; completion?: bool
 
 /**
  * Whether the --ref in effect expands (notes.c:expand_notes_ref) to an invalid ref name, in a
- * subcommand that writes the notes ref (not get-ref, list or show, which only print or read it). Decided here from the tokens with a small independent check that covers the corpus
- * vocabulary: an empty last component, '..' and '@{'.
+ * subcommand that writes the notes ref (not get-ref, list or show, which only print or read it,
+ * nor merge --commit or --abort). Decided here from the tokens with a small independent check
+ * that covers the corpus vocabulary: an empty last component, '..' and '@{'.
  */
 function invalidNotesRef(row: Row): boolean {
   if (['notes get-ref', 'notes list', 'notes show'].includes(row.command)) {
+    return false;
+  }
+  // notes merge --commit and --abort finish or drop the merge in progress without --ref.
+  if (
+    row.command === 'notes merge' &&
+    row.tokens.some((token) => Array.isArray(token) && ['--commit', '--abort'].includes(token[0]))
+  ) {
     return false;
   }
   let ref: string | undefined;

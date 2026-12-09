@@ -68,6 +68,7 @@ const serialize = (tokens) =>
   );
 /** Refusals decided by argv in Git 2.55.0, labeled by refusal site. */
 const RULES = [
+  [/^fatal: Cannot stat '': /, 'empty-contents'],
   [/^fatal: --progress can't be used with --incremental or porcelain formats$/, 'progress'],
   // usage() for an -L value prints only the synopsis; usage_with_options lists the options too.
   [/^usage: git blame /, 'usage'],
@@ -94,7 +95,7 @@ const DELEGATED = [
   /^fatal: --reverse and --first-parent together require specified latest commit$/,
   /^fatal: --reverse --first-parent together require range along first-parent chain$/,
   /^fatal: reading graft file '.+' failed: /,
-  /^fatal: Cannot stat '.*': /,
+  /^fatal: Cannot stat '.+': /,
   /^fatal: cannot find revision .+ to ignore$/,
   /^fatal: could not open object name list: /,
 ];

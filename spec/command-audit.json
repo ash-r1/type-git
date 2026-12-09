@@ -18008,7 +18008,7 @@
             "id": "notes-ref",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "type-git restriction: cmd_notes expands --ref with expand_notes_ref (refs/notes/ is prefixed unless the value starts with refs/notes/; notes/ gets refs/) and exports it as GIT_NOTES_REF. An expansion that is not a valid ref name (for example from '', 'a..b' or 'x/') is refused (wrapper.notes.merge-ref): this subcommand writes or merges into that ref, and Git refuses to write it, so the command fails or changes nothing. Revision syntax that resolves to a tree (for example other@{0}) is refused by notes.c:init_notes (Cannot use notes ref) when the ref is opened for writing; it is not a valid ref name either, so the same rule refuses it. --no-ref restores the default; a help or completion exit happens first.",
+            "summary": "type-git restriction: cmd_notes expands --ref with expand_notes_ref (refs/notes/ is prefixed unless the value starts with refs/notes/; notes/ gets refs/) and exports it as GIT_NOTES_REF. An expansion that is not a valid ref name (for example from '', 'a..b' or 'x/') is refused (wrapper.notes.merge-ref): this subcommand writes or merges into that ref, and Git refuses to write it, so the command fails or changes nothing. Revision syntax that resolves to a tree (for example other@{0}) is refused by notes.c:init_notes (Cannot use notes ref) when the ref is opened for writing; it is not a valid ref name either, so the same rule refuses it. --no-ref restores the default; a help or completion exit happens first. The check is skipped with --commit or --abort, which finish or drop the merge in progress without reading --ref.",
             "evidence": [
               "test/fixtures/notes-closure-corpus.json",
               "src/commands/notes-closure-corpus.test.ts",
@@ -25026,6 +25026,17 @@
             ]
           },
           {
+            "id": "empty-contents",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "An empty final --contents value is refused (cli.blame.empty-contents): setup_scoreboard always stats the --contents file, and the empty name can never be stat'ed (blame.c:fake_working_tree_commit, \"Cannot stat ''\").",
+            "evidence": [
+              "test/fixtures/blame-closure-corpus.json",
+              "src/commands/blame-closure-corpus.test.ts",
+              "test/types/blame-closure-corpus.ts"
+            ]
+          },
+          {
             "id": "object-operands",
             "kind": "operands",
             "disposition": "delegated",
@@ -25046,7 +25057,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "The path must exist in the final commit, or in the work tree or --contents file for the working-tree pseudo commit; blobs must be readable.",
+            "summary": "The path must exist in the final commit, or in the work tree or a nonempty --contents file for the working-tree pseudo commit; blobs must be readable.",
             "reason": "It depends on the repository, the work tree and the file system."
           },
           {
@@ -26972,7 +26983,7 @@
               "sanitize_paths: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
             ],
             "disposition": "modeled",
-            "summary": "With --cone as the last cone word and no --skip-checks, every pattern word that contains any of *?[] is refused (cli.sparse-checkout-set.cone-directory), even with --stdin, which still checks the words. A subdirectory prefix keeps these characters, so the refusal holds in every working directory.",
+            "summary": "With --cone as the last cone word and no --skip-checks, every pattern word that contains any of *?[] is refused (cli.sparse-checkout-set.cone-directory), even with --stdin, which still checks the words. A word with a .. component is left to Git, because from a subdirectory Git prefixes and normalizes it, which can remove the component that holds the character; otherwise a subdirectory prefix keeps these characters, so the refusal holds in every working directory.",
             "evidence": [
               "test/fixtures/sparse-checkout-closure-corpus.json",
               "src/commands/sparse-checkout-closure-corpus.test.ts",

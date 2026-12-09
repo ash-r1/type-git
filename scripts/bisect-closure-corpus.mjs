@@ -36,7 +36,8 @@ const env = {
   GIT_COMMITTER_EMAIL: 'test@example.test',
   GIT_COMMITTER_DATE: '2001-01-01T00:00:00Z',
 };
-delete env.DISPLAY;
+// bisect visualize starts gitk when any of these is set and gitk is on PATH (bisect.c:bisect_visualize).
+for (const name of ['DISPLAY', 'SESSIONNAME', 'MSYSTEM', 'SECURITYSESSIONID']) delete env[name];
 /** Execute native Git with empty file-backed stdin and report abnormal termination. */
 function git(args, cwd = directory) {
   const input = openSync(join(base, 'oracle-stdin'), 'r');

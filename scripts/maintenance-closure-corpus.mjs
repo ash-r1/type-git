@@ -167,6 +167,12 @@ try {
       }
     }
   }
+  // A repeated --task with the same spelling (refused) and with another case (accepted).
+  for (const subcommand of ['run', 'is-needed']) {
+    for (const tokens of [[['--task', 'gc'], ['--task', 'gc']], [['--task', 'gc'], ['--task', 'GC']]]) {
+      record(subcommand, tokens);
+    }
+  }
   restore();
   if (unexpected.length > 0) {
     const first = new Map(unexpected.map((line) => [line.split(' <- ')[0], line]).reverse());

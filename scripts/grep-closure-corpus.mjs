@@ -157,6 +157,10 @@ try {
   for (const args of [['add', '--', 'file'], ['commit', '-qm', 'one']]) {
     if (git(args).status !== 0) throw new Error(`Cannot seed oracle: ${args.join(' ')}`);
   }
+  // The recorded outcomes assume -P works; a build without PCRE2 refuses every -P row.
+  if (git(['grep', '-P', 'one']).status !== 0) {
+    throw new Error('The oracle requires Git 2.55.0 built with USE_LIBPCRE2=1 (git grep -P failed)');
+  }
   const cases = [];
   const unexpected = [];
   const record = (tokens) => {
@@ -178,10 +182,18 @@ try {
       .filter((token) => !Array.isArray(token) || (token.length === 1 && token[0] === '--'))
       .map((token) => (Array.isArray(token) ? '--' : token.operand));
     const asPattern = (words[0] === '--' ? words.slice(1) : words).slice(1);
+    // Another list item (-e, parentheses, --and, --not) makes the list nonempty whatever the
+    // file holds, so the first operand is never the pattern and only the expression stays open.
+    const listItem = tokens.some(
+      (token) => Array.isArray(token) && ['-e', '(', ')', '--and', '--not'].includes(token[0]),
+    );
     const fromFile =
       withFile &&
-      (['pattern-expression', 'no-pattern'].includes(matched) ||
-        (matched === 'revs-without-index' && words.indexOf('--') > 0 !== asPattern.indexOf('--') > 0));
+      (matched === 'pattern-expression' ||
+        (!listItem && matched === 'no-pattern') ||
+        (!listItem &&
+          matched === 'revs-without-index' &&
+          words.indexOf('--') > 0 !== asPattern.indexOf('--') > 0));
     // -O with a tree refuses only when the word resolves; with --cached it always refuses.
     const pagerTree =
       matched === 'pager-worktree' &&
@@ -200,6 +212,19 @@ try {
     for (const first of WORDS) {
       record([first, ...tail]);
       for (const second of WORDS) if (first !== second) record([first, second, ...tail]);
+    }
+  }
+  // -e with -f fixes the role of the first operand whatever the file holds; with --no-index a
+  // revision before -- is then refused (three words, outside the pair sweep).
+  for (const file of [['-f', '../empty'], ['-f', '../patterns']]) {
+    for (const tail of [
+      [operand('one'), operand('HEAD'), operand('--'), operand('file')],
+      [operand('HEAD'), operand('--'), operand('file')],
+      [operand('one'), operand('--'), operand('file')],
+      [operand('one'), operand('file')],
+    ]) {
+      record([['--no-index'], ['-e', 'one'], file, ...tail]);
+      record([['--no-index'], ['--not'], file, ...tail]);
     }
   }
   if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${unexpected.join('\n')}`);

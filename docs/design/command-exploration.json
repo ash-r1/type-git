@@ -21732,7 +21732,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/list; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -21840,7 +21840,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/add; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -22014,7 +22014,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/append_edit; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -22182,7 +22182,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/append_edit; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -22350,7 +22350,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/show; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -22458,7 +22458,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/copy; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -22595,7 +22595,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/merge; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -22721,8 +22721,8 @@
         ]
       },
       "total": "3144960",
-      "accepted": "76032",
-      "nodes": 124,
+      "accepted": "84672",
+      "nodes": 127,
       "isolatedRuleWitnesses": {
         "notes-merge-mode": "{\"commit\":true,\"operands\":[],\"strategy\":\"manual\"}",
         "notes-merge-arity1": "{\"operands\":[]}",
@@ -22746,7 +22746,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/remove_cmd; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -22872,7 +22872,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/prune; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -22993,7 +22993,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/notes.c:cmd_notes/get_ref; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
       "transitions": [
@@ -32368,6 +32368,15 @@
           "[\"value\",\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
+        "operandsBeforeSeparator": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"-\"]",
+          "[\"value\",\"-\"]"
+        ],
         "operand0": [
           "undefined",
           "\"value\""
@@ -32376,11 +32385,6 @@
           "undefined",
           "false",
           "true"
-        ],
-        "operandsBeforeSeparator": [
-          "undefined",
-          "[]",
-          "[\"value\"]"
         ],
         "pathsAfterSeparator": [
           "undefined",
@@ -32393,24 +32397,24 @@
           "true"
         ]
       },
-      "total": "27058076392390690344187873084829836364657026456907316656324419466035200000000000000000000000000000000000",
-      "accepted": "43848638552577780622177919341852981425116735591804590426885695713201199513600000000000000000000000000",
-      "nodes": 241005,
+      "total": "63135511582244944136438370531269618184199728399450405531423645420748800000000000000000000000000000000000",
+      "accepted": "87697290614127260496854309048174155445289277413427003247974338011745327513600000000000000000000000000",
+      "nodes": 432916,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
-        "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"operands\":[],\"pickaxe-regex\":true}",
-        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true}",
-        "revision.graph-walk-order": "{\"operands\":[],\"reverse\":true,\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[]}",
+        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pickaxe-regex\":true}",
+        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pickaxe-all\":true}",
+        "revision.graph-walk-order": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
-        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[]}",
-        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[]}",
-        "revision.linear-graph": "{\"graph\":true,\"operands\":[],\"show-linear-break\":\"\"}",
-        "revision.children-parents": "{\"children\":true,\"operands\":[],\"rewrite-parents\":true}",
-        "revision.limited-reflog": "{\"limited\":true,\"operands\":[],\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[]}",
-        "revision.object-filter": "{\"filter\":\"\",\"operands\":[]}",
+        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.linear-graph": "{\"graph\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"show-linear-break\":\"\"}",
+        "revision.children-parents": "{\"children\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"rewrite-parents\":true}",
+        "revision.limited-reflog": "{\"limited\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.files-residual-option": "{\"diff-files-residual-error\":true,\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.cached-residual-option": "{\"cached\":true,\"diff-index-residual-misuse\":true,\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.cached-revision-count": "{\"cached\":true,\"max-count\":-2,\"operands\":[],\"operandsBeforeSeparator\":[]}",
@@ -32418,14 +32422,14 @@
         "diff.cached-max-age": "{\"cached\":true,\"max-age\":-2,\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.cached-until": "{\"cached\":true,\"min-age\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.cached-since": "{\"cached\":true,\"max-age\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
-        "diff.follow-without-path": "{\"follow\":true,\"operands\":[]}",
-        "diff.follow-separated-paths": "{\"follow\":true,\"hasSeparator\":true,\"operands\":[\"value\"]}",
-        "diff.follow-full-diff": "{\"follow\":true,\"full-diff\":true,\"operands\":[],\"stdin\":true}",
+        "diff.follow-without-path": "{\"follow\":true,\"operands\":[],\"operandsBeforeSeparator\":[]}",
+        "diff.follow-separated-paths": "{\"follow\":true,\"hasSeparator\":true,\"operands\":[\"value\"],\"operandsBeforeSeparator\":[]}",
+        "diff.follow-full-diff": "{\"follow\":true,\"full-diff\":true,\"operands\":[],\"operandsBeforeSeparator\":[],\"stdin\":true}",
         "diff.max-depth-without-trees": "{\"max-depth\":1,\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.max-depth-zero-without-trees": "{\"max-depth\":0,\"operands\":[],\"operandsBeforeSeparator\":[]}",
-        "diff.object-pickaxe-regex": "{\"find-object\":\"\",\"operands\":[],\"pickaxe-regex\":true}",
-        "diff.object-pickaxe-ignore-case": "{\"find-object\":\"\",\"operands\":[],\"regexp-ignore-case\":true}",
-        "diff.dash-word": null
+        "diff.object-pickaxe-regex": "{\"find-object\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pickaxe-regex\":true}",
+        "diff.object-pickaxe-ignore-case": "{\"find-object\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"regexp-ignore-case\":true}",
+        "diff.dash-word": "{\"dash-word\":\"-\",\"operands\":[],\"operandsBeforeSeparator\":[\"-\"]}"
       }
     },
     {
@@ -87007,7 +87011,7 @@
           }
         }
       ],
-      "rules": 26,
+      "rules": 27,
       "domains": {
         "S": [
           "undefined",
@@ -88323,8 +88327,8 @@
         ]
       },
       "total": "145876038063273268563018776382089503188354677299022951020258492096685958758400000000000000000000000000000000000000",
-      "accepted": "36100572583301791317272326965330113423745216723104881428126881626485292057755648000000000000000000000000000000",
-      "nodes": 554365,
+      "accepted": "30083801647441983993114761173715288121394645790179375512840043577998006145777664000000000000000000000000000000",
+      "nodes": 556959,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[\"value\"]}",
         "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operands\":[\"value\"]}",
@@ -88341,7 +88345,7 @@
         "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[\"value\"]}",
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[\"value\"]}",
         "cli.blame.progress": "{\"operands\":[\"value\"],\"porcelain\":true,\"progress\":true}",
-        "cli.blame.reverse-contents": "{\"blame-reverse\":true,\"contents\":\"\",\"operands\":[\"value\"],\"tags\":\"\"}",
+        "cli.blame.reverse-contents": "{\"blame-reverse\":true,\"contents\":\"value\",\"operands\":[\"value\"],\"tags\":\"\"}",
         "cli.blame.stdin": "{\"operands\":[\"value\"],\"stdin\":true}",
         "cli.blame.path": "{\"operands\":[]}",
         "cli.blame.separator-path": "{\"hasSeparator\":true,\"operands\":[\"value\"]}",
@@ -88350,6 +88354,7 @@
         "cli.blame.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
         "cli.blame.empty-ignore-rev": "{\"empty-operand\":\"\",\"ignore-rev\":[\"\"],\"operands\":[\"value\"]}",
         "cli.blame.empty-revs-file": "{\"operands\":[\"value\"],\"revs-file\":\"\"}",
+        "cli.blame.empty-contents": "{\"contents\":\"\",\"operands\":[\"value\"]}",
         "cli.blame.reverse-start": "{\"blame-reverse\":true,\"operands\":[\"value\"]}",
         "cli.blame.old-path-rev-pseudo": "{\"operands\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"],\"tags\":\"\"}"
       }
@@ -94293,7 +94298,7 @@
           "--git-completion-helper-all"
         ],
         "origin": "git",
-        "reason": "cmd_archive's first parser (KEEP_ALL, no usage) only takes -o, --remote and --exec; parse_archive_args then runs an ordinary parse-options pass, whose internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A leading --help is rewritten by Git's dispatcher.",
+        "reason": "cmd_archive's first parser (KEEP_ALL, no usage) only takes -o, --remote and --exec; parse_archive_args then runs an ordinary parse-options pass, whose internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A leading --help is rewritten by Git's dispatcher. Git counts the words left after the first pass; type-git restriction: argumentTokens counts the words before it, so a completion helper after -o, --remote or --exec is refused although Git accepts it.",
         "source": "Git 2.55.0 builtin/archive.c:cmd_archive; archive.c:parse_archive_args; parse-options.c:parse_options_step"
       },
       "transitions": [
@@ -106650,6 +106655,15 @@
           "[\"value\",\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
+        "operandsBeforeSeparator": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
+        ],
         "operand0": [
           "undefined",
           "\"value\""
@@ -106662,18 +106676,11 @@
         "hasSeparator": [
           "undefined",
           "true"
-        ],
-        "operandsBeforeSeparator": [
-          "[]",
-          "[\"value\"]",
-          "[\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "2018400",
-      "accepted": "139200",
-      "nodes": 618,
+      "total": "2825760",
+      "accepted": "180960",
+      "nodes": 895,
       "isolatedRuleWitnesses": {
         "cli.bisect-start.distinct-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"value\",\"term-good\":\"value\"}",
         "cli.bisect-start.nonempty-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-good\":\"good\"}",
@@ -106705,7 +106712,7 @@
         "cli.bisect-start.term-bad-old": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"old\",\"term-good\":\"good\"}",
         "cli.bisect-start.term-good-refname": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"a..b\"}",
         "cli.bisect-start.term-bad-refname": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"a..b\",\"term-good\":\"good\"}",
-        "cli.bisect-start.empty-revision": null
+        "cli.bisect-start.empty-revision": "{\"empty-operand\":\"\",\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"term-bad\":\"bad\",\"term-good\":\"good\"}"
       }
     },
     {

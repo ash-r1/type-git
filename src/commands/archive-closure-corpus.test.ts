@@ -42,3 +42,17 @@ describe('archive completion closure corpus', () => {
     }
   });
 });
+
+describe('archive documentation dispatch', () => {
+  // Git rewrites a leading --help to `git help --exclude-guides archive ...`, whose own parser
+  // refuses the trailing archive options (exit 129), so the archive first pass never runs.
+  it('does not report the archive first-pass rule behind a leading --help', () => {
+    const run = () =>
+      commandArguments('archive', [['--help'], ['--remote', '.'], ['--no-exec']], true);
+    expect(run).toThrow(GitArgumentError);
+    expect(run).not.toThrow(/cli\.archive\.remote-no-exec/);
+    expect(() => commandArguments('archive', [['--remote', '.'], ['--no-exec']], true)).toThrow(
+      /cli\.archive\.remote-no-exec/,
+    );
+  });
+});

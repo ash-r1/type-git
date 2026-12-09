@@ -35963,7 +35963,7 @@ const commandSpec57 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/list; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36074,7 +36074,7 @@ const commandSpec58 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/add; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36182,7 +36182,7 @@ const commandSpec59 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/append_edit; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36290,7 +36290,7 @@ const commandSpec60 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/append_edit; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36370,7 +36370,7 @@ const commandSpec61 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/show; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36513,7 +36513,7 @@ const commandSpec62 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/copy; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36662,7 +36662,17 @@ const commandSpec63 = {
       source:
         'Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format',
       reason:
-        'type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing.',
+        'type-git restriction: a notes merge (without --commit or --abort, which work on the merge in progress and do not use --ref) writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing.',
+      guard: [
+        {
+          key: 'abort',
+          test: 'inactive',
+        },
+        {
+          key: 'commit',
+          test: 'inactive',
+        },
+      ],
     },
   ],
   source: 'builtin/notes.c',
@@ -36672,7 +36682,7 @@ const commandSpec63 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/merge; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36758,7 +36768,7 @@ const commandSpec64 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/remove_cmd; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36844,7 +36854,7 @@ const commandSpec65 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/prune; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -36913,7 +36923,7 @@ const commandSpec66 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.',
+      'Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here. Git counts only the words handed to the subcommand parser; type-git restriction: argumentTokens counts every word of the call, so a completion helper after a parent --ref is refused although Git accepts it.',
     source:
       'Git 2.55.0 builtin/notes.c:cmd_notes/get_ref; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
   },
@@ -66434,6 +66444,21 @@ const commandSpec199 = {
       source: 'Git 2.55.0 builtin/blame.c:cmd_blame/read_ancestry',
     },
     {
+      id: 'cli.blame.empty-contents',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'contents',
+          test: 'equals',
+          value: '',
+        },
+      ],
+      origin: 'git',
+      reason:
+        "With a final --contents value, setup_scoreboard always builds the fake working-tree commit and stats that file; the empty name can never be stat'ed (\"Cannot stat ''\"). Whether another file exists is decided at runtime.",
+      source: 'Git 2.55.0 blame.c:setup_scoreboard/fake_working_tree_commit',
+    },
+    {
       id: 'cli.blame.reverse-start',
       kind: 'forbid',
       when: [
@@ -69136,7 +69161,7 @@ const commandSpec203 = {
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     origin: 'git',
     reason:
-      "cmd_archive's first parser (KEEP_ALL, no usage) only takes -o, --remote and --exec; parse_archive_args then runs an ordinary parse-options pass, whose internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A leading --help is rewritten by Git's dispatcher.",
+      "cmd_archive's first parser (KEEP_ALL, no usage) only takes -o, --remote and --exec; parse_archive_args then runs an ordinary parse-options pass, whose internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A leading --help is rewritten by Git's dispatcher. Git counts the words left after the first pass; type-git restriction: argumentTokens counts the words before it, so a completion helper after -o, --remote or --exec is refused although Git accepts it.",
     source:
       'Git 2.55.0 builtin/archive.c:cmd_archive; archive.c:parse_archive_args; parse-options.c:parse_options_step',
   },
@@ -74920,7 +74945,7 @@ const commandSpec244 = {
       source:
         'Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_set/update_modes/sanitize_paths',
       reason:
-        'With --cone as the last cone word and no --skip-checks, every pattern word must name a directory: a word containing any of *?[] is refused ("specify directories rather than patterns"), even with --stdin, which still checks the words. Prefixing a subdirectory keeps these characters, so the refusal holds in every working directory; the leading / and ! checks and path normalization depend on the working directory and are left to Git.',
+        'With --cone as the last cone word and no --skip-checks, every pattern word must name a directory: a word containing any of *?[] is refused ("specify directories rather than patterns"), even with --stdin, which still checks the words. A word with a \'..\' component is left to Git, because from a subdirectory Git prefixes and normalizes it first, which can remove the component that holds the character; otherwise prefixing keeps these characters, so the refusal holds in every working directory; the leading / and ! checks and path normalization depend on the working directory and are left to Git.',
     },
   ],
   source: 'builtin/sparse-checkout.c',

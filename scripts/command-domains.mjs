@@ -35,11 +35,15 @@ export function commandDomains(spec, referencedKeys) {
   domains.operands = [[], ['value'], ['value', 'value'], ['value', 'value', 'value'], ['value', 'value', 'value', 'value']];
   // A rule that tests operands for a declared initial value (an empty pathspec) needs that
   // value in the operand domain, or exploration never reaches the rule.
+  // The same holds for the operand lists split at the separator (bisect start's revisions).
+  const operandLists = ['operands', 'operandsBeforeSeparator', 'pathsAfterSeparator', 'argumentTokens'];
   const operandIncludes = spec.rules.flatMap(rule => [rule.when, rule.guard].flat().filter(Boolean))
-    .filter(predicate => predicate.key === 'operands' && predicate.test === 'includes' && predicate.valueKey in (spec.initial ?? {}));
-  for (const { valueKey } of operandIncludes) {
-    add('operands', [spec.initial[valueKey]]);
-    add('operands', ['value', spec.initial[valueKey]]);
+    .filter(predicate => operandLists.includes(predicate.key) && predicate.test === 'includes' && predicate.valueKey in (spec.initial ?? {}));
+  const baseOperands = [...domains.operands];
+  for (const { key, valueKey } of operandIncludes) {
+    domains[key] ??= [...baseOperands];
+    add(key, [spec.initial[valueKey]]);
+    add(key, ['value', spec.initial[valueKey]]);
   }
   if (spec.parserExit?.remainingPartition) domains[spec.parserExit.remainingPartition.operandKey] = [...domains.operands, [''], ['', 'value']];
   domains.operand0 = spec.rules.some(rule => referencedKeys(rule).includes('operand0'))

@@ -75,7 +75,7 @@ const DELEGATED = [
 ];
 const HELP = [['-h'], ['--help-all'], ['--git-completion-helper']];
 const NONE = [[], [operand('x')], [operand('')], [['--'], operand('x')]];
-const PATTERNS = [[], [operand('dir')], [operand('/dir')], [operand('!dir')], [operand('d*r')], [operand('d]')], [operand('..')], [operand('file')], [operand('')], [['--'], operand('d?r')]];
+const PATTERNS = [[], [operand('dir')], [operand('/dir')], [operand('!dir')], [operand('d*r')], [operand('d]')], [operand('..')], [operand('d*r/..')], [operand('file')], [operand('')], [['--'], operand('d?r')]];
 const MODES = [['--cone'], ['--no-cone'], ['--sparse-index'], ['--no-sparse-index']];
 const SUBCOMMANDS = {
   list: { words: HELP, operands: NONE },
@@ -123,7 +123,10 @@ try {
     let site = failed ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
     // Without an explicit --cone, cone mode comes from the repository configuration.
     let delegated = failed && site === undefined && DELEGATED.some((pattern) => pattern.test(diagnostic));
-    if (site === 'cone-glob' && (subcommand !== 'set' || !explicitCone(tokens))) {
+    // A pattern word with a .. component is normalized from a subdirectory, which can remove the
+    // component that holds the glob, so its outcome depends on the working directory.
+    const parentWord = tokens.some((token) => !Array.isArray(token) && token.operand.split('/').includes('..'));
+    if (site === 'cone-glob' && (subcommand !== 'set' || !explicitCone(tokens) || parentWord)) {
       site = undefined;
       delegated = true;
     }

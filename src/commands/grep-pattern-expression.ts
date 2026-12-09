@@ -6,13 +6,16 @@ type Item = 'pattern' | 'open' | 'close' | 'and' | 'not';
  * The pattern list of git grep in argv order, as builtin/grep.c builds it: -e adds a pattern,
  * ( and ) add parentheses, --and and --not add operators (--or is a no-op), and only when the list
  * is still empty after option parsing does the first operand become the pattern (`positional`).
- * Returns `undefined` when an -f file contributes patterns, which only its content decides.
+ * Returns `undefined` when an -f file contributes patterns and nothing else does, so only the
+ * file's content decides whether the first operand is read as the pattern. With -f and any other
+ * list item (-e, parentheses, --and, --not) the operand is never the pattern, and `expression` is
+ * false because the file's lines join the expression.
  */
 export function grepPatternList(
   spec: CommandSpec,
   args: readonly unknown[],
   firstOperand: string | undefined,
-): { items: Item[]; positional: boolean } | undefined {
+): { items: Item[]; positional: boolean; expression: boolean } | undefined {
   const items: Item[] = [];
   let fromFile = false;
   for (const token of args) {
@@ -36,13 +39,13 @@ export function grepPatternList(
     }
   }
   if (fromFile) {
-    return undefined;
+    return items.length === 0 ? undefined : { items, positional: false, expression: false };
   }
   const positional = items.length === 0 && firstOperand !== undefined;
   if (positional) {
     items.push('pattern');
   }
-  return { items, positional };
+  return { items, positional, expression: true };
 }
 
 /**

@@ -373,11 +373,18 @@ coverage.
   `remote prune`, `remote remove`, `remote rename`, `remote rm`, `remote set-branches`,
   `remote set-head`, `remote set-url`, `remote show`, `remote update`, `worktree` with its 8
   subcommands `worktree add`, `worktree list`, `worktree lock`, `worktree move`,
-  `worktree prune`, `worktree remove`, `worktree repair`, `worktree unlock`, the `reflog`
-  subcommands `list`, `exists`, `write`, `delete`, `drop` and `expire`, the 10 `notes`
-  subcommands, the `maintenance` subcommands `run`, `start`, `stop`, `register`, `unregister`
-  and `is-needed`, the 8 `sparse-checkout` subcommands, the 10 `bisect` subcommands with its
-  `good`, `bad`, `old` and `new` words, and `stash` with all 13 of its subcommands.
+  `worktree prune`, `worktree remove`, `worktree repair`, `worktree unlock`, the reflog
+  subcommands `reflog list`, `reflog exists`, `reflog write`, `reflog delete`, `reflog drop`,
+  `reflog expire`, the notes subcommands `notes add`, `notes append`, `notes copy`, `notes edit`,
+  `notes get-ref`, `notes list`, `notes merge`, `notes prune`, `notes remove`, `notes show`, the
+  maintenance subcommands `maintenance run`, `maintenance start`, `maintenance stop`,
+  `maintenance register`, `maintenance unregister`, `maintenance is-needed`, the sparse-checkout
+  subcommands `sparse-checkout add`, `sparse-checkout check-rules`, `sparse-checkout clean`,
+  `sparse-checkout disable`, `sparse-checkout init`, `sparse-checkout list`,
+  `sparse-checkout reapply`, `sparse-checkout set`, the bisect subcommands `bisect start`,
+  `bisect good`, `bisect bad`, `bisect old`, `bisect new`, `bisect skip`, `bisect next`,
+  `bisect reset`, `bisect terms`, `bisect log`, `bisect replay`, `bisect run`, `bisect view`,
+  `bisect visualize`, and `stash` with all 13 of its subcommands.
 - **Typed but not yet audited:** the other 320 scopes, including frequently used commands such as
   `config`, plumbing, and Git LFS. Their strict types follow Git's option tables, but
   combinations and value grammars may not all be checked yet.

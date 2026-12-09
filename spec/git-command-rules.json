@@ -10401,7 +10401,17 @@
       "parser": "notes-ref",
       "origin": "type-git",
       "source": "Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format",
-      "reason": "type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing."
+      "reason": "type-git restriction: a notes merge (without --commit or --abort, which work on the merge in progress and do not use --ref) writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing.",
+      "guard": [
+        {
+          "key": "abort",
+          "test": "inactive"
+        },
+        {
+          "key": "commit",
+          "test": "inactive"
+        }
+      ]
     }
   ],
   "notes prune": [
@@ -18873,6 +18883,20 @@
       "source": "Git 2.55.0 builtin/blame.c:cmd_blame/read_ancestry"
     },
     {
+      "id": "cli.blame.empty-contents",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "contents",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "With a final --contents value, setup_scoreboard always builds the fake working-tree commit and stats that file; the empty name can never be stat'ed (\"Cannot stat ''\"). Whether another file exists is decided at runtime.",
+      "source": "Git 2.55.0 blame.c:setup_scoreboard/fake_working_tree_commit"
+    },
+    {
       "id": "cli.blame.reverse-start",
       "kind": "forbid",
       "when": [
@@ -20531,7 +20555,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_set/update_modes/sanitize_paths",
-      "reason": "With --cone as the last cone word and no --skip-checks, every pattern word must name a directory: a word containing any of *?[] is refused (\"specify directories rather than patterns\"), even with --stdin, which still checks the words. Prefixing a subdirectory keeps these characters, so the refusal holds in every working directory; the leading / and ! checks and path normalization depend on the working directory and are left to Git."
+      "reason": "With --cone as the last cone word and no --skip-checks, every pattern word must name a directory: a word containing any of *?[] is refused (\"specify directories rather than patterns\"), even with --stdin, which still checks the words. A word with a '..' component is left to Git, because from a subdirectory Git prefixes and normalizes it first, which can remove the component that holds the character; otherwise prefixing keeps these characters, so the refusal holds in every working directory; the leading / and ! checks and path normalization depend on the working directory and are left to Git."
     }
   ],
   "sparse-checkout add": [],

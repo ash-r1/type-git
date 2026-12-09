@@ -509586,6 +509586,642 @@
       "delegated": false,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "-e",
+          "one"
+        ],
+        [
+          "-f",
+          "../empty"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "-e",
+        "one",
+        "-f",
+        "../empty",
+        "one",
+        "HEAD",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--not"
+        ],
+        [
+          "-f",
+          "../empty"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "--not",
+        "-f",
+        "../empty",
+        "one",
+        "HEAD",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "-e",
+          "one"
+        ],
+        [
+          "-f",
+          "../empty"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "-e",
+        "one",
+        "-f",
+        "../empty",
+        "HEAD",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--not"
+        ],
+        [
+          "-f",
+          "../empty"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "--not",
+        "-f",
+        "../empty",
+        "HEAD",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "-e",
+          "one"
+        ],
+        [
+          "-f",
+          "../empty"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "-e",
+        "one",
+        "-f",
+        "../empty",
+        "one",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--not"
+        ],
+        [
+          "-f",
+          "../empty"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "--not",
+        "-f",
+        "../empty",
+        "one",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "-e",
+          "one"
+        ],
+        [
+          "-f",
+          "../empty"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "-e",
+        "one",
+        "-f",
+        "../empty",
+        "one",
+        "file"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: one: no such path in the working tree."
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--not"
+        ],
+        [
+          "-f",
+          "../empty"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "--not",
+        "-f",
+        "../empty",
+        "one",
+        "file"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: one: no such path in the working tree."
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "-e",
+          "one"
+        ],
+        [
+          "-f",
+          "../patterns"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "-e",
+        "one",
+        "-f",
+        "../patterns",
+        "one",
+        "HEAD",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--not"
+        ],
+        [
+          "-f",
+          "../patterns"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "--not",
+        "-f",
+        "../patterns",
+        "one",
+        "HEAD",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "-e",
+          "one"
+        ],
+        [
+          "-f",
+          "../patterns"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "-e",
+        "one",
+        "-f",
+        "../patterns",
+        "HEAD",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--not"
+        ],
+        [
+          "-f",
+          "../patterns"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "--not",
+        "-f",
+        "../patterns",
+        "HEAD",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "-e",
+          "one"
+        ],
+        [
+          "-f",
+          "../patterns"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "-e",
+        "one",
+        "-f",
+        "../patterns",
+        "one",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--not"
+        ],
+        [
+          "-f",
+          "../patterns"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "--"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "--not",
+        "-f",
+        "../patterns",
+        "one",
+        "--",
+        "file"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: --no-index or --untracked cannot be used with revs",
+      "site": "revs-without-index"
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "-e",
+          "one"
+        ],
+        [
+          "-f",
+          "../patterns"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "-e",
+        "one",
+        "-f",
+        "../patterns",
+        "one",
+        "file"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: one: no such path in the working tree."
+    },
+    {
+      "command": "grep",
+      "tokens": [
+        [
+          "--no-index"
+        ],
+        [
+          "--not"
+        ],
+        [
+          "-f",
+          "../patterns"
+        ],
+        {
+          "operand": "one"
+        },
+        {
+          "operand": "file"
+        }
+      ],
+      "argv": [
+        "grep",
+        "--no-index",
+        "--not",
+        "-f",
+        "../patterns",
+        "one",
+        "file"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: one: no such path in the working tree."
     }
   ]
 }
