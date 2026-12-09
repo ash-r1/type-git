@@ -1440,7 +1440,7 @@ export function commandUsesNativeABI(
       option?.parser ??
       (remaining && Object.hasOwn(remaining, arg[0]) ? remaining[arg[0]]?.parser : undefined);
     return (
-      (typeof parser === 'string' && isBooleanCallback(parser)) ||
+      (typeof parser === 'string' && usesBooleanGrammar(parser)) ||
       option?.nativeEnumCallback === 'conflict-style' ||
       typeof parser === 'object' ||
       parser === 'abbrev' ||

@@ -2306,7 +2306,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the init table: help exits (-h, --help-all; --help in first position is documentation dispatch), long prefixes and negations (--no-shared is unknown because the option is NONEG), short clusters, attached and detached values, unknown-option errors and consumed end markers.",
+            "summary": "Ordinary parse-options behavior of the init table: help exits (-h, --help-all; --help in first position is documentation dispatch), long prefixes and negations (--no-shared is unknown because the option is NONEG), short clusters, attached and detached values, unknown-option errors and consumed end markers. The typed API spells only the \"--\" marker: --end-of-options has no spelling and is refused as an unknown option or a dash operand (a restriction), and [\"--\"] gives a dash-leading directory the same operand handling.",
             "evidence": [
               "test/fixtures/init-closure-corpus.json",
               "src/commands/init-closure-corpus.test.ts",

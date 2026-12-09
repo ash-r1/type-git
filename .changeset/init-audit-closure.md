@@ -9,4 +9,4 @@ still written in octal), an empty directory or `--separate-git-dir`, and an init
 whose `refs/heads/<name>` is not a valid ref name. Git refuses such a branch name only after it
 has created the repository files, and ignores it with a warning when it reinitializes; type-git
 refuses it in both cases. Strict `init` also exits at `-h`, `--help-all` and a lone
-`--git-completion-helper` like Git, without checking later words.
+`--git-completion-helper` like Git, without checking later words. The strict runner now also observes Git's boolean grammar for `init --shared`, so a value such as `--shared=0b1` is checked against the binary-integer support of the Git that will run it.
