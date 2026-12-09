@@ -20097,7 +20097,241 @@
       "source": "Git 2.25.1/2.55.0 builtin/pull.c:run_fetch; builtin/fetch.c:cmd_fetch"
     }
   ],
-  "rev-parse": [],
+  "rev-parse": [
+    {
+      "id": "cli.rev-parse.empty-file",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "revs-only",
+          "test": "inactive"
+        },
+        {
+          "key": "flags",
+          "test": "inactive"
+        },
+        {
+          "key": "prefix",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "An empty word before \"--\" names no revision, and as a file argument verify_filename refuses it (ambiguous argument), unless --revs-only or --flags hides file arguments or --prefix names the directory it stands for."
+    },
+    {
+      "id": "cli.rev-parse.empty-verify",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "verify",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "Under --verify an empty word is a revision that does not resolve."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "With a \"--\" anywhere in argv a word before it that does not resolve is a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-default",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "default",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --default value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-prefix",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "prefix",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --prefix value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-git-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "git-path",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --git-path value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-resolve-git-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "resolve-git-dir",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --resolve-git-dir value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-n",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "n",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a -n value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.verify-none",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "--verify (or --short) with no revision before \"--\" and no --default has nothing to show and fails (Needed a single revision)."
+    },
+    {
+      "id": "cli.rev-parse.verify-one",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-one",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "Without --default, --verify needs exactly one plain revision; range and parent shorthands are counted only when they do not resolve."
+    },
+    {
+      "id": "cli.rev-parse.verify-empty-default",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-one",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "An empty --default never resolves, so --verify still needs exactly one plain revision."
+    },
+    {
+      "id": "cli.rev-parse.verify-at-most-one",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-at-most-one",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "--verify fails with more than one plain revision, whatever the default."
+    }
+  ],
   "rev-parse --parseopt": [
     {
       "id": "cli.rev-parse---parseopt.separator",

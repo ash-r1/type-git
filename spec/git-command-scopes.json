@@ -11381,6 +11381,9 @@
   "rev-parse": {
     "tables": [],
     "source": "builtin/rev-parse.c",
+    "initial": {
+      "empty-operand": ""
+    },
     "options": {
       "--local-env-vars": {
         "key": "local-env-vars",
@@ -11404,11 +11407,43 @@
       "--prefix": {
         "key": "prefix",
         "value": "string",
-        "separateValue": true
+        "separateValue": true,
+        "checks": [
+          {
+            "id": "cli.rev-parse.empty-before-prefix",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "includes",
+                "valueKey": "empty-operand"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An empty word before --prefix was already refused as a file argument when it was reached."
+          }
+        ]
       },
       "--revs-only": {
         "key": "revs-only",
-        "value": "flag"
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-parse.empty-before-revs-only",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "includes",
+                "valueKey": "empty-operand"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An empty word before --revs-only was already refused as a file argument when it was reached."
+          }
+        ]
       },
       "--no-revs": {
         "key": "no-revs",
@@ -11416,7 +11451,23 @@
       },
       "--flags": {
         "key": "flags",
-        "value": "flag"
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-parse.empty-before-flags",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "includes",
+                "valueKey": "empty-operand"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An empty word before --flags was already refused as a file argument when it was reached."
+          }
+        ]
       },
       "--no-flags": {
         "key": "no-flags",
@@ -11424,7 +11475,22 @@
       },
       "--verify": {
         "key": "verify",
-        "value": "flag"
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-parse.verify-after-revision",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "nonempty"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "--verify and --short count only the revisions after them, and a revision before them is printed unverified; type-git requires --verify and --short before every revision."
+          }
+        ]
       },
       "--quiet": {
         "key": "quiet",
@@ -11448,7 +11514,13 @@
       },
       "--all": {
         "key": "all",
-        "value": "flag"
+        "value": "flag",
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ]
       },
       "--bisect": {
         "key": "bisect",
@@ -11520,7 +11592,13 @@
       },
       "--glob": {
         "key": "glob",
-        "value": "string"
+        "value": "string",
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ]
       },
       "--exclude": {
         "key": "exclude",
@@ -11544,19 +11622,103 @@
       },
       "--branches": {
         "key": "branches",
-        "value": "optional-string"
+        "value": "optional-string",
+        "checks": [
+          {
+            "id": "cli.rev-parse.exclude-hidden-branches",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "exclude-hidden",
+                "test": "active"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An --exclude-hidden still pending when --branches is reached is refused, because hidden-ref exclusions do not apply to --branches (exit 255)."
+          }
+        ],
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ]
       },
       "--tags": {
         "key": "tags",
-        "value": "optional-string"
+        "value": "optional-string",
+        "checks": [
+          {
+            "id": "cli.rev-parse.exclude-hidden-tags",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "exclude-hidden",
+                "test": "active"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An --exclude-hidden still pending when --tags is reached is refused, because hidden-ref exclusions do not apply to --tags (exit 255)."
+          }
+        ],
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ]
       },
       "--remotes": {
         "key": "remotes",
-        "value": "optional-string"
+        "value": "optional-string",
+        "checks": [
+          {
+            "id": "cli.rev-parse.exclude-hidden-remotes",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "exclude-hidden",
+                "test": "active"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An --exclude-hidden still pending when --remotes is reached is refused, because hidden-ref exclusions do not apply to --remotes (exit 255)."
+          }
+        ],
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ]
       },
       "--short": {
         "key": "short",
-        "value": "optional-string"
+        "value": "optional-string",
+        "effects": [
+          {
+            "key": "verify",
+            "set": true
+          }
+        ],
+        "checks": [
+          {
+            "id": "cli.rev-parse.verify-after-revision",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "nonempty"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "--verify and --short count only the revisions after them, and a revision before them is printed unverified; type-git requires --verify and --short before every revision."
+          }
+        ]
       },
       "--path-format": {
         "key": "path-format",
@@ -11600,6 +11762,21 @@
           "fetch",
           "receive",
           "uploadpack"
+        ],
+        "checks": [
+          {
+            "id": "cli.rev-parse.exclude-hidden-repeat",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "exclude-hidden",
+                "test": "active"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "A second --exclude-hidden before a ref selector consumes the first is refused (--exclude-hidden= passed more than once)."
+          }
         ]
       },
       "--help-all": {

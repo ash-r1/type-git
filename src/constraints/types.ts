@@ -376,87 +376,122 @@ type TrackStartPointLiteral<V> = [V] extends [string]
     ? false
     : true
   : false;
+/** A rev-parse word that is a range or parent shorthand when its ends resolve. */
+type RevParseShorthand<W extends string> = W extends
+  | `${string}..${string}`
+  | `${string}^!${string}`
+  | `${string}^@${string}`
+  | `${string}^-${string}`
+  ? true
+  : false;
+/** Mirrors validRevParseVerifyWords; a non-literal word leaves the count to runtime. */
+type RevParseVerifyWords<
+  V,
+  One extends boolean,
+  Plain extends readonly unknown[] = readonly [],
+  Shorthand extends boolean = false,
+> = V extends readonly [infer H, ...infer R]
+  ? H extends string
+    ? string extends H
+      ? true
+      : RevParseShorthand<H> extends true
+        ? RevParseVerifyWords<R, One, Plain, true>
+        : Plain['length'] extends 1
+          ? false
+          : RevParseVerifyWords<R, One, readonly [...Plain, H], Shorthand>
+    : true
+  : V extends readonly []
+    ? Plain['length'] extends 1
+      ? true
+      : One extends true
+        ? Shorthand
+        : true
+    : true;
 type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
   ? V
-  : P extends 'blame-line-range'
-    ? BlameLineRangeLiteral<V> extends true
+  : P extends 'rev-parse-verify-one' | 'rev-parse-verify-at-most-one'
+    ? RevParseVerifyWords<V, P extends 'rev-parse-verify-one' ? true : false> extends true
       ? V
       : never
-    : P extends 'log-line-range'
-      ? LogLineRangeLiteral<V> extends true
+    : P extends 'blame-line-range'
+      ? BlameLineRangeLiteral<V> extends true
         ? V
         : never
-      : P extends 'track-start-point'
-        ? TrackStartPointLiteral<V> extends true
+      : P extends 'log-line-range'
+        ? LogLineRangeLiteral<V> extends true
           ? V
           : never
-        : P extends GitBooleanCallback
-          ? GitBooleanCallbackLiteral<V, P> extends true
+        : P extends 'track-start-point'
+          ? TrackStartPointLiteral<V> extends true
             ? V
             : never
-          : P extends GitNumericParser
-            ? GitNumericLiteral<V, P> extends true
+          : P extends GitBooleanCallback
+            ? GitBooleanCallbackLiteral<V, P> extends true
               ? V
               : never
-            : P extends 'depth-initial'
-              ? DepthInitialLiteral<V> extends true
+            : P extends GitNumericParser
+              ? GitNumericLiteral<V, P> extends true
                 ? V
                 : never
-              : P extends 'branch-name'
-                ? BranchNameLiteral<V> extends true
+              : P extends 'depth-initial'
+                ? DepthInitialLiteral<V> extends true
                   ? V
                   : never
-                : P extends 'worktree-default-branch'
-                  ? WorktreeDefaultBranchLiteral<V> extends true
+                : P extends 'branch-name'
+                  ? BranchNameLiteral<V> extends true
                     ? V
                     : never
-                  : P extends 'tag-name'
-                    ? TagNameLiteral<V> extends true
+                  : P extends 'worktree-default-branch'
+                    ? WorktreeDefaultBranchLiteral<V> extends true
                       ? V
                       : never
-                    : P extends 'tag-refname'
-                      ? TagRefnameLiteral<V> extends true
+                    : P extends 'tag-name'
+                      ? TagNameLiteral<V> extends true
                         ? V
                         : never
-                      : P extends 'refname-onelevel'
-                        ? RefnameOnelevelLiteral<V> extends true
+                      : P extends 'tag-refname'
+                        ? TagRefnameLiteral<V> extends true
                           ? V
                           : never
-                        : P extends 'refs-prefix'
-                          ? string extends V
+                        : P extends 'refname-onelevel'
+                          ? RefnameOnelevelLiteral<V> extends true
                             ? V
-                            : V extends `refs/${string}`
+                            : never
+                          : P extends 'refs-prefix'
+                            ? string extends V
                               ? V
-                              : never
-                          : P extends 'commit-author'
-                            ? CommitAuthorLiteral<V> extends true
-                              ? V
-                              : never
-                            : P extends 'object-filter' | 'object-filter-auto'
-                              ? V extends undefined
+                              : V extends `refs/${string}`
                                 ? V
-                                : V extends string
-                                  ? ObjectFilterLiteral<
-                                      V,
-                                      P extends 'object-filter-auto' ? true : false,
-                                      Negative
-                                    > extends true
-                                    ? V
-                                    : never
-                                  : never
-                              : P extends StringCallbackParser
-                                ? StringCallbackLiteral<V, P> extends true
+                                : never
+                            : P extends 'commit-author'
+                              ? CommitAuthorLiteral<V> extends true
+                                ? V
+                                : never
+                              : P extends 'object-filter' | 'object-filter-auto'
+                                ? V extends undefined
                                   ? V
-                                  : never
-                                : P extends PushRefspecParser
-                                  ? PushRefspecLiteral<V, P> extends true
-                                    ? V
-                                    : never
-                                  : P extends ConfigParameterParser
-                                    ? ConfigParameterLiteral<V, P> extends true
+                                  : V extends string
+                                    ? ObjectFilterLiteral<
+                                        V,
+                                        P extends 'object-filter-auto' ? true : false,
+                                        Negative
+                                      > extends true
                                       ? V
                                       : never
-                                    : V;
+                                    : never
+                                : P extends StringCallbackParser
+                                  ? StringCallbackLiteral<V, P> extends true
+                                    ? V
+                                    : never
+                                  : P extends PushRefspecParser
+                                    ? PushRefspecLiteral<V, P> extends true
+                                      ? V
+                                      : never
+                                    : P extends ConfigParameterParser
+                                      ? ConfigParameterLiteral<V, P> extends true
+                                        ? V
+                                        : never
+                                      : V;
 type ScalarList<V, P> = V extends undefined
   ? V
   : V extends readonly unknown[]

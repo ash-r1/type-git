@@ -6659,6 +6659,251 @@
         }
       }
     },
+    "builtin/rev-parse.c": {
+      "sha256": "1e77dfa6479d38301ac791288be9b81ff86ea5b4d88232f4af4c3c1fab0e88e5",
+      "functions": {
+        "anti_reference": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "cmd_rev_parse": {
+          "sites": [
+            {
+              "call": "show_usage_if_asked",
+              "text": null,
+              "line": 723
+            },
+            {
+              "call": "usage",
+              "text": "<builtin_rev_parse_usage>",
+              "line": 732
+            },
+            {
+              "call": "die",
+              "text": "--resolve-git-dir requires an argument",
+              "line": 767
+            },
+            {
+              "call": "die",
+              "text": "not a gitdir '%s'",
+              "line": 770
+            },
+            {
+              "call": "die",
+              "text": "--git-path requires an argument",
+              "line": 798
+            },
+            {
+              "call": "die",
+              "text": "-n requires an argument",
+              "line": 808
+            },
+            {
+              "call": "die",
+              "text": "--path-format requires an argument",
+              "line": 822
+            },
+            {
+              "call": "die",
+              "text": "unknown argument to --path-format: %s",
+              "line": 828
+            },
+            {
+              "call": "die",
+              "text": "--default requires an argument",
+              "line": 835
+            },
+            {
+              "call": "die",
+              "text": "--prefix requires an argument",
+              "line": 841
+            },
+            {
+              "call": "die",
+              "text": "no object format specified",
+              "line": 874
+            },
+            {
+              "call": "die",
+              "text": "unsupported object format: %s",
+              "line": 886
+            },
+            {
+              "call": "die",
+              "text": "unknown mode for --abbrev-ref: %s",
+              "line": 927
+            },
+            {
+              "call": "error",
+              "text": "options '%s' and '%s' cannot be used together [--exclude-hidden, --branches]",
+              "line": 965
+            },
+            {
+              "call": "error",
+              "text": "options '%s' and '%s' cannot be used together [--exclude-hidden, --tags]",
+              "line": 972
+            },
+            {
+              "call": "error",
+              "text": "options '%s' and '%s' cannot be used together [--exclude-hidden, --remotes]",
+              "line": 983
+            },
+            {
+              "call": "die",
+              "text": "this operation must be run in a work tree",
+              "line": 1001
+            },
+            {
+              "call": "die",
+              "text": "Could not read the index",
+              "line": 1099
+            },
+            {
+              "call": "die",
+              "text": "unknown mode for --show-object-format: %s",
+              "line": 1130
+            },
+            {
+              "call": "die",
+              "text": "bad revision '%s'",
+              "line": 1183
+            }
+          ],
+          "references": [
+            "anti_reference",
+            "cmd_parseopt",
+            "cmd_sq_quote",
+            "die_no_single_rev",
+            "handle_ref_opt",
+            "opt_with_value",
+            "print_path",
+            "show",
+            "show_abbrev",
+            "show_datestring",
+            "show_default",
+            "show_file",
+            "show_flag",
+            "show_reference",
+            "show_rev",
+            "try_difference",
+            "try_parent_shorthands"
+          ]
+        },
+        "die_no_single_rev": {
+          "sites": [
+            {
+              "call": "exit",
+              "text": "exit 1",
+              "line": 584
+            },
+            {
+              "call": "die",
+              "text": "Needed a single revision",
+              "line": 586
+            }
+          ],
+          "references": []
+        },
+        "handle_ref_opt": {
+          "sites": [],
+          "references": [
+            "show_reference"
+          ]
+        },
+        "is_rev_argument": {
+          "sites": [],
+          "references": []
+        },
+        "opt_with_value": {
+          "sites": [],
+          "references": []
+        },
+        "print_path": {
+          "sites": [],
+          "references": []
+        },
+        "show": {
+          "sites": [],
+          "references": []
+        },
+        "show_abbrev": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "show_datestring": {
+          "sites": [],
+          "references": [
+            "show"
+          ]
+        },
+        "show_default": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "show_file": {
+          "sites": [],
+          "references": [
+            "show",
+            "show_default"
+          ]
+        },
+        "show_flag": {
+          "sites": [],
+          "references": [
+            "is_rev_argument",
+            "show"
+          ]
+        },
+        "show_reference": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "show_rev": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "refname '%s' is ambiguous",
+              "line": 178
+            }
+          ],
+          "references": [
+            "show_with_type"
+          ]
+        },
+        "show_with_type": {
+          "sites": [],
+          "references": [
+            "show"
+          ]
+        },
+        "try_difference": {
+          "sites": [
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 315
+            }
+          ],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "try_parent_shorthands": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        }
+      }
+    },
     "builtin/revert.c": {
       "sha256": "85cb66e32c147b0f3526dbf0350484058f91688c765461c9b1eb5c78e47dfde9",
       "functions": {

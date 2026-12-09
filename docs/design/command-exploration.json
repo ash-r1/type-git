@@ -102540,8 +102540,206 @@
     },
     {
       "command": "rev-parse",
-      "rules": 0,
+      "transitions": [
+        {
+          "flag": "--prefix",
+          "rules": [
+            "cli.rev-parse.empty-before-prefix"
+          ],
+          "domains": {
+            "empty-operand": [
+              "undefined",
+              "\"\""
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]"
+            ]
+          },
+          "total": "10",
+          "accepted": "10",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.empty-before-prefix": null
+          }
+        },
+        {
+          "flag": "--revs-only",
+          "rules": [
+            "cli.rev-parse.empty-before-revs-only"
+          ],
+          "domains": {
+            "empty-operand": [
+              "undefined",
+              "\"\""
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]"
+            ]
+          },
+          "total": "10",
+          "accepted": "10",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.empty-before-revs-only": null
+          }
+        },
+        {
+          "flag": "--flags",
+          "rules": [
+            "cli.rev-parse.empty-before-flags"
+          ],
+          "domains": {
+            "empty-operand": [
+              "undefined",
+              "\"\""
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]"
+            ]
+          },
+          "total": "10",
+          "accepted": "10",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.empty-before-flags": null
+          }
+        },
+        {
+          "flag": "--verify",
+          "rules": [
+            "cli.rev-parse.verify-after-revision"
+          ],
+          "domains": {
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]"
+            ]
+          },
+          "total": "5",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.verify-after-revision": "{\"operandsBeforeSeparator\":[\"value\"]}"
+          }
+        },
+        {
+          "flag": "--branches",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-branches"
+          ],
+          "domains": {
+            "exclude-hidden": [
+              "undefined",
+              "false",
+              "\"fetch\"",
+              "\"receive\"",
+              "\"uploadpack\""
+            ]
+          },
+          "total": "5",
+          "accepted": "2",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.exclude-hidden-branches": "{\"exclude-hidden\":\"fetch\"}"
+          }
+        },
+        {
+          "flag": "--tags",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-tags"
+          ],
+          "domains": {
+            "exclude-hidden": [
+              "undefined",
+              "false",
+              "\"fetch\"",
+              "\"receive\"",
+              "\"uploadpack\""
+            ]
+          },
+          "total": "5",
+          "accepted": "2",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.exclude-hidden-tags": "{\"exclude-hidden\":\"fetch\"}"
+          }
+        },
+        {
+          "flag": "--remotes",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-remotes"
+          ],
+          "domains": {
+            "exclude-hidden": [
+              "undefined",
+              "false",
+              "\"fetch\"",
+              "\"receive\"",
+              "\"uploadpack\""
+            ]
+          },
+          "total": "5",
+          "accepted": "2",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.exclude-hidden-remotes": "{\"exclude-hidden\":\"fetch\"}"
+          }
+        },
+        {
+          "flag": "--short",
+          "rules": [
+            "cli.rev-parse.verify-after-revision"
+          ],
+          "domains": {
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]"
+            ]
+          },
+          "total": "5",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.verify-after-revision": "{\"operandsBeforeSeparator\":[\"value\"]}"
+          }
+        },
+        {
+          "flag": "--exclude-hidden",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-repeat"
+          ],
+          "domains": {
+            "exclude-hidden": [
+              "undefined",
+              "false",
+              "\"fetch\"",
+              "\"receive\"",
+              "\"uploadpack\""
+            ]
+          },
+          "total": "5",
+          "accepted": "2",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.exclude-hidden-repeat": "{\"exclude-hidden\":\"fetch\"}"
+          }
+        }
+      ],
+      "rules": 12,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "help": [
           "undefined",
           "true"
@@ -102555,28 +102753,32 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "git-path": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "default": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "prefix": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "revs-only": [
           "undefined",
@@ -102617,6 +102819,13 @@
         "symbolic-full-name": [
           "undefined",
           "true"
+        ],
+        "exclude-hidden": [
+          "undefined",
+          "false",
+          "\"fetch\"",
+          "\"receive\"",
+          "\"uploadpack\""
         ],
         "all": [
           "undefined",
@@ -102683,7 +102892,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "disambiguate": [
           "undefined",
@@ -102791,12 +103001,6 @@
           "\"loose\"",
           "true"
         ],
-        "exclude-hidden": [
-          "undefined",
-          "\"fetch\"",
-          "\"receive\"",
-          "\"uploadpack\""
-        ],
         "full-help": [
           "undefined",
           "true"
@@ -102816,12 +103020,39 @@
           "undefined",
           "false",
           "true"
+        ],
+        "operandsBeforeSeparator": [
+          "undefined",
+          "[]",
+          "[\"value\"]",
+          "[\"HEAD\"]",
+          "[\"HEAD\",\"main\"]",
+          "[\"HEAD..main\"]",
+          "[\"HEAD^@\",\"HEAD\"]",
+          "[\"HEAD^!\",\"HEAD^-1\",\"a...b\"]"
+        ],
+        "hasSeparator": [
+          "undefined",
+          "true"
         ]
       },
-      "total": "2935341711360000000000000",
-      "accepted": "2935341711360000000000000",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "292162779488452608000000000",
+      "accepted": "267815881197748224000000000",
+      "nodes": 40,
+      "isolatedRuleWitnesses": {
+        "cli.rev-parse.empty-file": null,
+        "cli.rev-parse.empty-verify": null,
+        "cli.rev-parse.empty-dashdash": null,
+        "cli.rev-parse.empty-dashdash-default": null,
+        "cli.rev-parse.empty-dashdash-prefix": null,
+        "cli.rev-parse.empty-dashdash-git-path": null,
+        "cli.rev-parse.empty-dashdash-resolve-git-dir": null,
+        "cli.rev-parse.empty-dashdash-n": null,
+        "cli.rev-parse.verify-none": null,
+        "cli.rev-parse.verify-one": null,
+        "cli.rev-parse.verify-empty-default": "{\"default\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-at-most-one": "{\"default\":\"value\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD\",\"main\"],\"verify\":true}"
+      }
     },
     {
       "command": "rev-parse --parseopt",

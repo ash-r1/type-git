@@ -1,0 +1,369 @@
+// Independent native oracle for the rev-parse completion closure
+// (docs/design/audit-completion.md). cmd_rev_parse walks argv by hand: options are recognized
+// until --end-of-options, unknown dash words are passed through, and every other word before
+// "--" is a revision or (when it does not resolve) the first of the file arguments. --verify and
+// --short count the plain revisions after them. Every single word of a fixed vocabulary runs
+// with each operand shape, and every ordered pair of distinct words runs with zero to two
+// revisions; fixed sequences cover range and parent shorthands under --verify and the
+// --exclude-hidden order rules. Outcomes decided by object resolution or the file system are
+// recorded as delegated. The corpus witnesses the closure's mappings; it is not a completeness
+// argument.
+//
+//   node scripts/rev-parse-closure-corpus.mjs [--check]
+import { spawnSync } from 'node:child_process';
+import { closeSync, openSync } from 'node:fs';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
+
+const check = process.argv.includes('--check');
+const root = new URL('../', import.meta.url);
+const base = await mkdtemp(join(tmpdir(), 'type-git-rev-parse-closure-'));
+const directory = join(base, 'repo');
+const env = {
+  ...nativeOracleBaseEnv(),
+  HOME: base,
+  XDG_CONFIG_HOME: base,
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CEILING_DIRECTORIES: base,
+  LC_ALL: 'C',
+  GIT_PAGER: 'cat',
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.test',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.test',
+  GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z',
+  GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z',
+};
+/** Execute native Git with empty file-backed stdin and report abnormal termination. */
+function git(args, cwd = directory) {
+  const input = openSync(join(base, 'oracle-stdin'), 'r');
+  try {
+    const result = spawnSync('git', args, {
+      cwd,
+      env,
+      stdio: [input, 'pipe', 'pipe'],
+      encoding: 'utf8',
+      timeout: 60000,
+    });
+    if (result.error || result.signal) throw result.error ?? new Error(`Git terminated: ${result.signal}`);
+    return result;
+  } finally {
+    closeSync(input);
+  }
+}
+const operand = (value) => ({ operand: value });
+/** Options whose value is a separate word; the others join theirs with "=". */
+const SEPARATE = ['--resolve-git-dir', '--git-path', '--default', '--prefix', '-n'];
+const serialize = (tokens) =>
+  tokens.flatMap((token) => {
+    if (!Array.isArray(token)) return [token.operand];
+    if (token.length === 1) return token;
+    return SEPARATE.includes(token[0]) ? [token[0], String(token[1])] : [`${token[0]}=${token[1]}`];
+  });
+/** Refusals decided by argv in Git 2.55.0, labeled by obligation. */
+const RULES = [
+  [/^fatal: Needed a single revision$/, 'verify'],
+  [/^fatal: ambiguous argument '': unknown revision or path not in the working tree\.$/, 'empty-operand'],
+  [/^fatal: bad revision ''$/, 'empty-operand'],
+  [/^fatal: unknown argument to --path-format: /, 'option-values'],
+  [/^fatal: unknown mode for --abbrev-ref: /, 'option-values'],
+  [/^fatal: unknown mode for --show-object-format: /, 'option-values'],
+  [/^fatal: unsupported object format: bogus$/, 'option-values'],
+  [/^fatal: unsupported section for hidden refs: /, 'option-values'],
+  [/^fatal: --exclude-hidden= passed more than once$/, 'exclude-hidden'],
+  [/^error: options '--exclude-hidden' and '--(branches|tags|remotes)' cannot be used together$/, 'exclude-hidden'],
+  [/^usage: git rev-parse /, 'usage'],
+];
+/** Refusals decided by the repository or the file system, recorded but not compared with the builder. */
+const DELEGATED = [
+  [/^fatal: (ambiguous argument|bad revision) '(?!')/, 'revisions'],
+  [/^fatal: unsupported object format: sha256$/, 'object-format'],
+  [/^fatal: not a gitdir /, 'filesystem'],
+];
+const WORDS = [
+  ['--local-env-vars'],
+  ['--resolve-git-dir', '.git'],
+  ['--git-path', 'x'],
+  ['--default', 'HEAD'],
+  ['--default', 'nope'],
+  ['--prefix', 'sub/'],
+  ['--revs-only'],
+  ['--no-revs'],
+  ['--flags'],
+  ['--no-flags'],
+  ['--verify'],
+  ['--quiet'],
+  ['-q'],
+  ['--sq'],
+  ['--not'],
+  ['--symbolic'],
+  ['--symbolic-full-name'],
+  ['--all'],
+  ['--bisect'],
+  ['--show-toplevel'],
+  ['--show-prefix'],
+  ['--show-cdup'],
+  ['--git-dir'],
+  ['--absolute-git-dir'],
+  ['--git-common-dir'],
+  ['--is-inside-work-tree'],
+  ['--is-bare-repository'],
+  ['--shared-index-path'],
+  ['--show-ref-format'],
+  ['-n', '1'],
+  ['--disambiguate', '8'],
+  ['--glob', 'refs/heads/*'],
+  ['--exclude', 'refs/heads/side'],
+  ['--since', '2020-01-01'],
+  ['--branches'],
+  ['--tags', 'v*'],
+  ['--remotes'],
+  ['--short'],
+  ['--short', '7'],
+  ['--path-format', 'absolute'],
+  ['--path-format', 'bogus'],
+  ['--output-object-format', 'sha1'],
+  ['--output-object-format', 'sha256'],
+  ['--output-object-format', 'bogus'],
+  ['--show-object-format'],
+  ['--show-object-format', 'compat'],
+  ['--show-object-format', 'bogus'],
+  ['--abbrev-ref'],
+  ['--abbrev-ref', 'strict'],
+  ['--abbrev-ref', 'bogus'],
+  ['--exclude-hidden', 'fetch'],
+  ['--exclude-hidden', 'bogus'],
+  ['--help-all'],
+  ['--'],
+];
+const HEAD = operand('HEAD');
+const OPERANDS = [
+  [],
+  [HEAD],
+  [HEAD, operand('side')],
+  [operand('HEAD..side')],
+  [operand('HEAD^@')],
+  [operand('')],
+  [operand('nope')],
+  [HEAD, ['--'], operand('a')],
+  [['--'], operand('')],
+];
+/** Words the typed API cannot spell, and values outside its vocabulary. */
+const untyped = (token) =>
+  Array.isArray(token) && ['--path-format:bogus', '--output-object-format:bogus', '--show-object-format:bogus', '--abbrev-ref:bogus', '--exclude-hidden:bogus'].includes(`${token[0]}:${token[1]}`);
+
+function classify(tokens, result) {
+  const help = result.status === 129 && /^usage: git rev-parse /.test(result.stdout);
+  const refused = result.status !== 0 && !help;
+  // --quiet turns "Needed a single revision" into a silent exit 1.
+  const diagnostic =
+    result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ??
+    (result.status === 1 && result.stderr === '' ? 'fatal: Needed a single revision' : '');
+  const resolving = tokens.some(
+    (token) => token.operand === 'nope' || (Array.isArray(token) && token[0] === '--default' && token[1] === 'nope'),
+  );
+  let site = refused ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
+  // A revision that does not resolve also fails --verify; the re-run with HEAD decides. A range
+  // or parent shorthand is not counted only when its ends resolve, so a failure with no plain
+  // revision but a shorthand is left to Git.
+  if (site === 'verify' && resolving) site = undefined;
+  const shorthand = (word) => ['..', '^!', '^@', '^-'].some((mark) => word.includes(mark));
+  const verify = tokens.findIndex((token) => Array.isArray(token) && ['--verify', '--short'].includes(token[0]));
+  const separator = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--');
+  const words = tokens
+    .slice(verify + 1, separator < 0 || separator < verify ? undefined : separator)
+    .filter((token) => !Array.isArray(token))
+    .map((token) => token.operand);
+  const unresolvedShorthand =
+    site === 'verify' && words.filter((word) => !shorthand(word)).length === 0 && words.some(shorthand);
+  if (unresolvedShorthand) site = undefined;
+  const delegated =
+    refused && site === undefined
+      ? unresolvedShorthand
+        ? 'shorthand'
+        : resolving && /^fatal: Needed a single revision$/.test(diagnostic)
+        ? 'revisions'
+        : DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1]
+      : undefined;
+  return { help, refused, diagnostic, site, delegated };
+}
+/** type-git refuses --verify or --short after a revision (a restriction). */
+function restricted(tokens) {
+  const verify = tokens.findIndex((token) => Array.isArray(token) && ['--verify', '--short'].includes(token[0]));
+  const separator = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--');
+  const before = tokens.slice(0, verify < 0 ? 0 : verify);
+  return verify >= 0 && (separator < 0 || separator > verify) && before.some((token) => !Array.isArray(token))
+    ? 'verify-after-revision'
+    : undefined;
+}
+
+try {
+  await writeFile(join(base, 'oracle-stdin'), '');
+  if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
+  await mkdir(join(directory, 'sub'), { recursive: true });
+  await writeFile(join(directory, 'a'), 'a\n');
+  await writeFile(join(directory, 'sub', 'b'), 'b\n');
+  for (const args of [
+    ['init', '-q', '-b', 'main'],
+    ['commit', '-q', '--allow-empty', '-m', 'a'],
+    ['branch', 'side'],
+    ['add', 'a', 'sub/b'],
+    ['commit', '-q', '-m', 'b'],
+    ['tag', 'v1'],
+  ]) {
+    if (git(args).status !== 0) throw new Error(`Cannot seed the repository: ${args.join(' ')}`);
+  }
+  const cases = [];
+  const unexpected = [];
+  const seen = new Set();
+  const record = (tokens) => {
+    const key = JSON.stringify(tokens);
+    if (seen.has(key)) return;
+    seen.add(key);
+    const argv = ['rev-parse', ...serialize(tokens)];
+    const result = git(argv);
+    if (![0, 1, 128, 129, 255].includes(result.status)) {
+      throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
+    }
+    const { help, refused, diagnostic, site, delegated } = classify(tokens, result);
+    let masked;
+    if (delegated !== undefined && delegated !== 'shorthand') {
+      // The same words with a resolvable revision, the storage object format and a real git
+      // directory show whether an argv-decided refusal is masked.
+      const resolvable = tokens.map((token) =>
+        token.operand === 'nope'
+          ? HEAD
+          : !Array.isArray(token)
+            ? token
+            : token[0] === '--default' && token[1] === 'nope'
+              ? ['--default', 'HEAD']
+              : token[0] === '--output-object-format' && token[1] === 'sha256'
+                ? ['--output-object-format', 'sha1']
+                : token[0] === '--resolve-git-dir'
+                  ? ['--resolve-git-dir', '.git']
+                  : token,
+      );
+      const other = classify(resolvable, git(['rev-parse', ...serialize(resolvable)]));
+      if (other.refused) {
+        masked = other.site;
+        if (masked === undefined && other.delegated === undefined) unexpected.push(`masked ${JSON.stringify(argv)}: ${other.diagnostic}`);
+      }
+    }
+    if (refused && site === undefined && delegated === undefined) {
+      unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
+    }
+    cases.push({
+      command: 'rev-parse',
+      tokens,
+      argv,
+      valid: !refused,
+      ...(help ? { exit: 'help' } : {}),
+      status: result.status,
+      diagnostic,
+      ...(site ? { site } : {}),
+      ...(delegated ? { delegated } : {}),
+      ...(restricted(tokens) ? { restricted: restricted(tokens) } : {}),
+      ...(masked ? { masked } : {}),
+    });
+  };
+  const separated = (tail) => tail.some((token) => Array.isArray(token) && token[0] === '--');
+  for (const tail of OPERANDS) {
+    record(tail);
+    for (const first of WORDS) if (first[0] !== '--' || !separated(tail)) record([first, ...tail]);
+  }
+  for (const tail of OPERANDS.slice(0, 3)) {
+    for (const first of WORDS) {
+      if (first[0] === '--') continue;
+      for (const second of WORDS) if (first !== second && second[0] !== '--') record([first, second, ...tail]);
+    }
+  }
+  for (const tokens of [
+    [['--verify'], HEAD, operand('HEAD..side')],
+    [['--verify'], operand('HEAD..side'), HEAD],
+    [['--verify'], HEAD, operand('HEAD^!')],
+    [['--verify'], HEAD, operand('HEAD^-')],
+    [['--verify'], HEAD, operand('HEAD^-1')],
+    [['--verify'], operand('HEAD^-x')],
+    [['--verify'], operand('HEAD...side')],
+    [['--verify'], operand('^HEAD')],
+    [['--verify'], operand('HEAD^{tree}')],
+    [['--verify'], operand('HEAD:a')],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD..side')],
+    [['--verify'], ['--default', 'HEAD'], HEAD, operand('side')],
+    [['--verify'], ['--quiet'], HEAD, operand('side')],
+    [['--verify'], ['--'], HEAD],
+    [['--verify'], HEAD, ['--'], operand('side')],
+    [['--short', '4'], HEAD, operand('side')],
+    [['--short'], ['--default', 'side']],
+    [HEAD, ['--verify'], HEAD],
+    [HEAD, ['--short']],
+    [['--exclude-hidden', 'fetch'], ['--all'], ['--exclude-hidden', 'receive'], ['--branches']],
+    [['--exclude-hidden', 'fetch'], ['--glob', 'refs/*'], ['--exclude-hidden', 'receive']],
+    [['--exclude-hidden', 'fetch'], ['--glob', 'refs/*'], ['--branches']],
+    [['--exclude-hidden', 'fetch'], ['--bisect'], ['--branches']],
+    [['--exclude-hidden', 'fetch'], ['--tags']],
+    [['--exclude-hidden', 'fetch'], ['--remotes'], HEAD],
+    [['--exclude-hidden', 'fetch'], HEAD, ['--branches']],
+    [['--branches'], ['--exclude-hidden', 'fetch'], ['--exclude-hidden', 'fetch']],
+    [['--exclude-hidden', 'fetch'], ['--'], operand('--branches')],
+    [operand(''), ['--verify']],
+    [HEAD, operand('')],
+    [['--default', ''], ['--verify']],
+    [['--default', '--'], operand('nope')],
+    [['--prefix', 'sub/'], ['--'], operand('b')],
+    [['--revs-only'], operand('')],
+    [operand(''), ['--revs-only']],
+    [['--flags'], HEAD, operand('')],
+    [operand(''), ['--flags']],
+    [['--prefix', 'sub/'], operand('')],
+    [operand(''), ['--prefix', 'sub/']],
+    [['--revs-only'], operand(''), ['--']],
+    [['--revs-only'], ['--default', '--'], operand('')],
+    [['--flags'], ['-n', '--'], operand('')],
+    [['--revs-only'], ['--verify'], operand('')],
+    [['--no-revs'], operand('')],
+    [['--resolve-git-dir', 'nope']],
+    [['--resolve-git-dir', 'nope'], ['--verify']],
+    [['--help-all']],
+    [['--help-all'], HEAD],
+  ]) {
+    record(tokens);
+  }
+  if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${unexpected.join('\n')}`);
+  const fixture = `${JSON.stringify(
+    {
+      profile:
+        'Git 2.55.0; one SHA-1 repository with two commits on main (the second adds a and sub/b, tagged v1) and a branch side at the first commit; no global or system configuration; empty file-backed stdin',
+      cases,
+    },
+    null,
+    2,
+  )}\n`;
+  const typeRows = [];
+  const taken = new Map();
+  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.tokens.some(untyped))) {
+    const family = `${row.restricted ?? ''}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}:${row.site ?? ''}:${row.valid}`;
+    if ((taken.get(family) ?? 0) < 2) {
+      taken.set(family, (taken.get(family) ?? 0) + 1);
+      typeRows.push(row);
+    }
+  }
+  const types = `// Generated by node scripts/rev-parse-closure-corpus.mjs from independent Git outcomes.\nimport type { CheckedCommandArguments, GitCommandArgument } from '../../src/commands/types.js';\ntype Check<T extends true> = T;\ntype Accepted<A extends readonly GitCommandArgument<'rev-parse'>[]> = [CheckedCommandArguments<'rev-parse', A, { integerProfile: 'bounded'; firstPassEmpty: true; booleanSource: 'modern' }>] extends [never] ? false : true;\nexport type NativeRevParseClosureCases = readonly [\n${typeRows.map((row) => `  Check<Accepted<${JSON.stringify(row.tokens)}> extends ${row.valid && !row.restricted} ? true : false>,`).join('\n')}\n];\n`;
+  const outputs = [
+    [new URL('test/fixtures/rev-parse-closure-corpus.json', root), fixture],
+    [new URL('test/types/rev-parse-closure-corpus.ts', root), types],
+  ];
+  for (const [url, text] of outputs) {
+    if (check) {
+      if ((await readFile(url, 'utf8')) !== text) throw new Error(`${url.pathname} is stale`);
+    } else {
+      await writeFile(url, text);
+    }
+  }
+  console.log(`Generated/checked ${cases.length} independent rev-parse closure outcomes (${typeRows.length} literal).`);
+} finally {
+  await rm(base, { recursive: true, force: true });
+}

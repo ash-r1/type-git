@@ -30,3 +30,19 @@ export function validSymbolicRefUpdateName(name: string): boolean {
 export function validShowRefVerifyName(name: string): boolean {
   return (name.startsWith('refs/') || /^[A-Z_]+$/.test(name)) && validRefnameFormat(name, true);
 }
+
+/**
+ * rev-parse --verify counts the plain revisions after it (builtin/rev-parse.c:cmd_rev_parse).
+ * A word with "..", "^!", "^@" or "^-" is shown as a range or parent shorthand when its ends
+ * resolve and is not counted; otherwise it is counted, so whether it counts is left to Git. More
+ * than one plain word always fails, and with nothing to show (no default) so does none.
+ */
+export function validRevParseVerifyWords(words: readonly string[], requireOne: boolean): boolean {
+  const shorthand = (word: string) =>
+    word.includes('..') || word.includes('^!') || word.includes('^@') || word.includes('^-');
+  const plain = words.filter((word) => !shorthand(word)).length;
+  if (plain > 1) {
+    return false;
+  }
+  return !requireOne || plain === 1 || words.length > plain;
+}

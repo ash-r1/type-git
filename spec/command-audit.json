@@ -23330,7 +23330,7 @@
       "typedCommandAPI": true
     },
     "rev-parse": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/revision-query.test.ts",
@@ -23340,10 +23340,296 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/rev-parse-closure-corpus.test.ts",
+        "test/types/rev-parse-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. Unknown flag passthrough, --end-of-options, deferred hidden-ref state and revision counting depend on argument position and object resolution.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "A rev-parse closure over builtin/rev-parse.c (without the --parseopt and --sq-quote modes, which are separate scopes) records every refusal site. 8,800 independent Git 2.55.0 outcomes (scripts/rev-parse-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with nine operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences for range and parent shorthands under --verify, empty words and the --exclude-hidden order. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/rev-parse-closure-corpus.json",
+          "src/commands/rev-parse-closure-corpus.test.ts",
+          "test/types/rev-parse-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/rev-parse-closure-corpus.json",
+          "src/commands/rev-parse-closure-corpus.test.ts",
+          "test/types/rev-parse-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/rev-parse-closure-corpus.json",
+          "src/commands/rev-parse-closure-corpus.test.ts",
+          "test/types/rev-parse-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/rev-parse-closure-corpus.json",
+          "src/commands/rev-parse-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/rev-parse-closure-corpus.mjs",
+          "src/commands/rev-parse-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/rev-parse-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_rev_parse",
+        "sources": {
+          "builtin/rev-parse.c": [
+            "anti_reference",
+            "cmd_rev_parse",
+            "die_no_single_rev",
+            "handle_ref_opt",
+            "is_rev_argument",
+            "opt_with_value",
+            "print_path",
+            "show",
+            "show_abbrev",
+            "show_datestring",
+            "show_default",
+            "show_file",
+            "show_flag",
+            "show_reference",
+            "show_rev",
+            "show_with_type",
+            "try_difference",
+            "try_parent_shorthands"
+          ]
+        },
+        "waived": {
+          "cmd_parseopt": "Reached only when --parseopt is the first word; audited as the rev-parse --parseopt scope.",
+          "cmd_sq_quote": "Reached only when --sq-quote is the first word; audited as the rev-parse --sq-quote scope."
+        },
+        "obligations": [
+          {
+            "id": "help-exits",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_parse: show_usage_if_asked",
+              "cmd_rev_parse: <builtin_rev_parse_usage>"
+            ],
+            "disposition": "modeled",
+            "summary": "-h or --help-all as the only argument prints usage on stdout and exits 129 (show_usage_if_asked); -h as the first of several words prints usage on stderr and exits 129. The typed API has no -h spelling for rev-parse, and --help-all beside other words is passed through as a flag, as Git does.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-values",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_parse: --resolve-git-dir requires an argument",
+              "cmd_rev_parse: --git-path requires an argument",
+              "cmd_rev_parse: -n requires an argument",
+              "cmd_rev_parse: --path-format requires an argument",
+              "cmd_rev_parse: --default requires an argument",
+              "cmd_rev_parse: --prefix requires an argument",
+              "cmd_rev_parse: no object format specified"
+            ],
+            "disposition": "modeled",
+            "summary": "--resolve-git-dir, --git-path, -n, --default and --prefix take the next word whatever it is, and --path-format= and --output-object-format= need a value; the typed API always supplies one, so these refusals are unreachable from it.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "option-values",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_parse: unknown argument to --path-format: %s",
+              "cmd_rev_parse: unknown mode for --abbrev-ref: %s",
+              "cmd_rev_parse: unknown mode for --show-object-format: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--path-format accepts absolute and relative, --abbrev-ref strict and loose, --show-object-format storage, compat, input and output, and --exclude-hidden fetch, receive and uploadpack; other values are outside the typed vocabulary. --output-object-format accepts storage and the hash names sha1 and sha256; any other name is refused.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "value-grammar",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Free values (--git-path, -n, --disambiguate, --glob, --exclude, --since/--after/--before/--until, --branches/--tags/--remotes patterns and --short lengths, which strtoul reads without failing) are passed through unchecked, as Git does.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-format",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_parse: unsupported object format: %s"
+            ],
+            "disposition": "delegated",
+            "summary": "Which of sha1 and sha256 --output-object-format accepts depends on the repository's storage and compatibility hash; storage is always accepted. A refusal it hides is re-run with sha1 in the corpus.",
+            "basis": "repository-state",
+            "reason": "The object format is a property of the repository."
+          },
+          {
+            "id": "git-dir",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_parse: not a gitdir '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "--resolve-git-dir dies when its value is not a git directory.",
+            "basis": "filesystem",
+            "reason": "It inspects the file system at run time."
+          },
+          {
+            "id": "exclude-hidden",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_parse: options '%s' and '%s' cannot be used together [--exclude-hidden, --branches]",
+              "cmd_rev_parse: options '%s' and '%s' cannot be used together [--exclude-hidden, --tags]",
+              "cmd_rev_parse: options '%s' and '%s' cannot be used together [--exclude-hidden, --remotes]"
+            ],
+            "disposition": "modeled",
+            "summary": "--exclude-hidden is refused when an earlier one has not been consumed by a ref selector (--all, --glob, --branches, --tags, --remotes) and makes --branches, --tags and --remotes fail (exit 255) while it is pending (cli.rev-parse.exclude-hidden-*); the order is modeled with option checks and effects.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "verify",
+            "kind": "refusal",
+            "sites": [
+              "die_no_single_rev: exit 1",
+              "die_no_single_rev: Needed a single revision"
+            ],
+            "disposition": "modeled",
+            "summary": "--verify and --short count the plain revisions after them: more than one always fails, and none fails without a --default (cli.rev-parse.verify-none, verify-one, verify-at-most-one, verify-empty-default). A word with .., ^!, ^@ or ^- is not counted when its ends resolve, so a failure with only such words is left to Git. --quiet turns the failure into a silent exit 1. type-git requires --verify and --short before every revision (cli.rev-parse.verify-after-revision, a restriction), because revisions before them are printed unverified.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty word before \"--\" is refused as a file argument unless --revs-only, --flags or --prefix came first, and always under --verify or when \"--\" occurs anywhere in argv, including as a detached value (cli.rev-parse.empty-*). After \"--\" it is a file and is accepted.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "revisions",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_parse: bad revision '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "A word before \"--\" that does not resolve is a bad revision when \"--\" occurs in argv, otherwise the first file argument, which must exist; words after it are files too. A refusal hidden by a failed resolution is re-run with HEAD in the corpus.",
+            "basis": "object-resolution",
+            "reason": "Word meaning depends on the repository and the work tree."
+          },
+          {
+            "id": "worktree-state",
+            "kind": "refusal",
+            "sites": [
+              "cmd_rev_parse: this operation must be run in a work tree",
+              "cmd_rev_parse: Could not read the index"
+            ],
+            "disposition": "delegated",
+            "summary": "--show-toplevel needs a work tree and --shared-index-path a readable index.",
+            "basis": "repository-state",
+            "reason": "They depend on the repository layout."
+          },
+          {
+            "id": "ambiguous-refname",
+            "kind": "refusal",
+            "sites": [
+              "show_rev: refname '%s' is ambiguous"
+            ],
+            "disposition": "delegated",
+            "summary": "--symbolic-full-name and --abbrev-ref report an ambiguous refname as an error without failing.",
+            "basis": "repository-state",
+            "reason": "It depends on the refs present."
+          },
+          {
+            "id": "merge-bases",
+            "kind": "refusal",
+            "sites": [
+              "try_difference: exit 128"
+            ],
+            "disposition": "delegated",
+            "summary": "A symmetric difference A...B exits 128 when the merge-base walk fails.",
+            "basis": "repository-state",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "passthrough",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_rev_parse has no option parser: unknown dash words, abbreviations and --end-of-options pass through or are printed. The typed API spells only the options of the scope and refuses the rest (a restriction); --end-of-options has no spelling.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "separator",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The first \"--\" ends option parsing and the words after it are files that are not verified; a \"--\" anywhere in argv, even as the value of --default, --prefix, --git-path, --resolve-git-dir or -n, makes a word that does not resolve a bad revision.",
+            "evidence": [
+              "test/fixtures/rev-parse-closure-corpus.json",
+              "src/commands/rev-parse-closure-corpus.test.ts",
+              "test/types/rev-parse-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "core.warnAmbiguousRefs and similar settings change how names resolve; refusals of invalid configuration values belong to Git.",
+            "basis": "configuration",
+            "reason": "Configuration is read from the repository and user files at run time."
+          },
+          {
+            "id": "environment",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "GIT_DIR, GIT_WORK_TREE and the current directory decide where the repository is; outside a repository every option after --local-env-vars and --resolve-git-dir fails.",
+            "basis": "environment",
+            "reason": "They are read at run time."
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "--since, --after, --before and --until values are passed through approxidate, which never fails but depends on the clock.",
+            "basis": "environment",
+            "reason": "They read the current time and TZ."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only.",
+            "exclusion": "other-git-versions"
+          }
+        ]
+      }
     },
     "rev-parse --parseopt": {
       "state": "partial",
