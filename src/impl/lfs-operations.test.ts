@@ -477,6 +477,12 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       const result = await repo.lfsExtra.preDownload({ ref: 'origin/main' });
 
       expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 });
+      // With oids too: nothing is listed, so the requested objects are not counted as skipped.
+      expect(await repo.lfsExtra.preDownload({ ref: 'origin/main', oids: [A, B] })).toEqual({
+        downloadedCount: 0,
+        downloadedBytes: 0,
+        skippedCount: 0,
+      });
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 

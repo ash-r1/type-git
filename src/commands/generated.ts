@@ -2325,6 +2325,12 @@ const sharedEffects37 = [
 ] as const;
 const sharedEffects38 = [
   {
+    key: 'help',
+    set: true,
+  },
+] as const;
+const sharedEffects39 = [
+  {
     key: 'combined-all-paths',
     set: false,
   },
@@ -2333,39 +2339,33 @@ const sharedEffects38 = [
     set: true,
   },
 ] as const;
-const sharedEffects39 = [
+const sharedEffects40 = [
   {
     key: 'explicit-diff-merges',
     set: true,
   },
 ] as const;
-const sharedEffects40 = [
-  {
-    key: 'children',
-    set: true,
-  },
-] as const;
 const sharedEffects41 = [
   {
-    key: 'porcelain',
+    key: 'children',
     set: true,
   },
 ] as const;
 const sharedEffects42 = [
   {
     key: 'porcelain',
-    set: false,
+    set: true,
   },
 ] as const;
 const sharedEffects43 = [
   {
-    key: 'ordinary-options',
-    set: true,
+    key: 'porcelain',
+    set: false,
   },
 ] as const;
 const sharedEffects44 = [
   {
-    key: 'help',
+    key: 'ordinary-options',
     set: true,
   },
 ] as const;
@@ -8004,18 +8004,18 @@ const sharedOption1069 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'dense-combined',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects39 as typeof sharedEffects39,
 } as const;
 const sharedOption1070 = {
   key: 'combined-all-paths',
   value: 'flag',
-  effects: sharedEffects39 as typeof sharedEffects39,
+  effects: sharedEffects40 as typeof sharedEffects40,
 } as const;
 const sharedOption1071 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'first-parent',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects39 as typeof sharedEffects39,
 } as const;
 const sharedOption1072 = {
   key: 'diff-merges',
@@ -8035,31 +8035,31 @@ const sharedOption1072 = {
     'm',
     'on',
   ],
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects39 as typeof sharedEffects39,
 } as const;
 const sharedOption1073 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'none',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects39 as typeof sharedEffects39,
 } as const;
 const sharedOption1074 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'remerge',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects39 as typeof sharedEffects39,
 } as const;
 const sharedOption1075 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'combined',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects39 as typeof sharedEffects39,
 } as const;
 const sharedOption1076 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'on',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects39 as typeof sharedEffects39,
 } as const;
 const sharedOption1077 = {
   key: 'max-depth',
@@ -8121,7 +8121,7 @@ const sharedOption1087 = {
 const sharedOption1088 = {
   key: 'blame-reverse',
   value: 'flag',
-  effects: sharedEffects40 as typeof sharedEffects40,
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
 const sharedOption1089 = {
   key: 'c',
@@ -8146,7 +8146,7 @@ const sharedOption1093 = {
 const sharedOption1094 = {
   key: 'line-porcelain',
   value: 'flag',
-  effects: sharedEffects41 as typeof sharedEffects41,
+  effects: sharedEffects42 as typeof sharedEffects42,
 } as const;
 const sharedOption1095 = {
   key: 'show-email',
@@ -8198,7 +8198,7 @@ const sharedOption1105 = {
   key: 'line-porcelain',
   value: 'flag',
   set: false,
-  effects: sharedEffects42 as typeof sharedEffects42,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1106 = {
   key: 'show-email',
@@ -8933,99 +8933,99 @@ const sharedOption1250 = {
 const sharedOption1251 = {
   key: 'sender',
   value: 'string',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
 } as const;
 const sharedOption1252 = {
   key: 'chain-reply-to',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1253 = {
   key: 'use-imap-only',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1254 = {
   key: 'annotate',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1255 = {
   key: 'suppress-from',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1256 = {
   key: 'signed-off-cc',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
 } as const;
 const sharedOption1257 = {
   key: 'signed-off-cc',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1258 = {
   key: 'cc-cover',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1259 = {
   key: 'to-cover',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1260 = {
   key: 'thread',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1261 = {
   key: 'validate',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1262 = {
   key: 'mailmap',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
 } as const;
 const sharedOption1263 = {
   key: 'mailmap',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1264 = {
   key: 'format-patch',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1265 = {
   key: 'xmailer',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1266 = {
   key: 'v',
   value: 'string',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
 } as const;
 const sharedOption1267 = {
   key: 'outlook-id-fix',
   value: 'flag',
-  effects: sharedEffects43 as typeof sharedEffects43,
+  effects: sharedEffects44 as typeof sharedEffects44,
   set: false,
 } as const;
 const sharedOption1268 = {
@@ -9225,7 +9225,7 @@ const sharedOption1313 = {
 const sharedOption1314 = {
   key: 'version',
   value: 'flag',
-  effects: sharedEffects44 as typeof sharedEffects44,
+  effects: sharedEffects38 as typeof sharedEffects38,
 } as const;
 const sharedOption1315 = {
   key: 'minimize-connections',
@@ -61117,6 +61117,45 @@ const commandSpec185 = {
     },
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'git-completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.bundle-create.git-completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only as the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects38 as typeof sharedEffects38,
+    },
+    '--git-completion-helper-all': {
+      key: 'git-completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.bundle-create.git-completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only as the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects38 as typeof sharedEffects38,
+    },
   },
   rules: [
     {
@@ -61142,6 +61181,14 @@ const commandSpec185 = {
   source: 'builtin/bundle.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  usageExit: {
+    flags: ['-h', '--help', '--help-all'],
+    origin: 'git',
+    reason:
+      'The shared bundle option parser stops at the first file operand. Help reached before that boundary exits before later callbacks and the file/revision checks; preceding callback errors remain invalid.',
+    source:
+      'Git 2.55.0 builtin/bundle.c:parse_options_cmd_bundle PARSE_OPT_STOP_AT_NON_OPTION; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec186 = {
   argv: ['bundle', 'verify'],
@@ -61151,6 +61198,45 @@ const commandSpec186 = {
     '--no-quiet': sharedOption67 as typeof sharedOption67,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'git-completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.bundle-verify.git-completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only as the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects38 as typeof sharedEffects38,
+    },
+    '--git-completion-helper-all': {
+      key: 'git-completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.bundle-verify.git-completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only as the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects38 as typeof sharedEffects38,
+    },
   },
   rules: [
     {
@@ -61166,12 +61252,59 @@ const commandSpec186 = {
   source: 'builtin/bundle.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  usageExit: {
+    flags: ['-h', '--help', '--help-all'],
+    origin: 'git',
+    reason:
+      'The shared bundle option parser stops at the first file operand. Help reached before that boundary exits before later callbacks and the file/revision checks; preceding callback errors remain invalid.',
+    source:
+      'Git 2.55.0 builtin/bundle.c:parse_options_cmd_bundle PARSE_OPT_STOP_AT_NON_OPTION; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec187 = {
   argv: ['bundle', 'list-heads'],
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'git-completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.bundle-list-heads.git-completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only as the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects38 as typeof sharedEffects38,
+    },
+    '--git-completion-helper-all': {
+      key: 'git-completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.bundle-list-heads.git-completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only as the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects38 as typeof sharedEffects38,
+    },
   },
   rules: [
     {
@@ -61187,6 +61320,14 @@ const commandSpec187 = {
   source: 'builtin/bundle.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  usageExit: {
+    flags: ['-h', '--help', '--help-all'],
+    origin: 'git',
+    reason:
+      'The shared bundle option parser stops at the first file operand. Help reached before that boundary exits before later callbacks and the file/revision checks; preceding callback errors remain invalid.',
+    source:
+      'Git 2.55.0 builtin/bundle.c:parse_options_cmd_bundle PARSE_OPT_STOP_AT_NON_OPTION; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec188 = {
   argv: ['bundle', 'unbundle'],
@@ -61195,6 +61336,45 @@ const commandSpec188 = {
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'git-completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.bundle-unbundle.git-completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only as the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects38 as typeof sharedEffects38,
+    },
+    '--git-completion-helper-all': {
+      key: 'git-completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.bundle-unbundle.git-completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only as the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects38 as typeof sharedEffects38,
+    },
   },
   rules: [
     {
@@ -61210,6 +61390,14 @@ const commandSpec188 = {
   source: 'builtin/bundle.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  usageExit: {
+    flags: ['-h', '--help', '--help-all'],
+    origin: 'git',
+    reason:
+      'The shared bundle option parser stops at the first file operand. Help reached before that boundary exits before later callbacks and the file/revision checks; preceding callback errors remain invalid.',
+    source:
+      'Git 2.55.0 builtin/bundle.c:parse_options_cmd_bundle PARSE_OPT_STOP_AT_NON_OPTION; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec189 = {
   argv: ['history', 'fixup'],
@@ -83995,126 +84183,126 @@ const commandSpec336 = {
     '--in-reply-to': {
       key: 'in-reply-to',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--reply-to': {
       key: 'reply-to',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--subject': {
       key: 'subject',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--to': {
       key: 'to',
       value: 'string',
       repeat: true,
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--to-cmd': {
       key: 'to-cmd',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-to': {
       key: 'no-to',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--cc': {
       key: 'cc',
       value: 'string',
       repeat: true,
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-cc': {
       key: 'no-cc',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--bcc': {
       key: 'bcc',
       value: 'string',
       repeat: true,
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-bcc': {
       key: 'no-bcc',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--chain-reply-to': {
       key: 'chain-reply-to',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-chain-reply-to': sharedOption1252 as typeof sharedOption1252,
     '--nochain-reply-to': sharedOption1252 as typeof sharedOption1252,
     '--sendmail-cmd': {
       key: 'sendmail-cmd',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-server': {
       key: 'smtp-server',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-server-option': {
       key: 'smtp-server-option',
       value: 'string',
       repeat: true,
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-server-port': {
       key: 'smtp-server-port',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-user': {
       key: 'smtp-user',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-pass': {
       key: 'smtp-pass',
       value: 'optional-string',
       set: '',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-ssl': {
       key: 'smtp-encryption',
       value: 'flag',
       set: 'ssl',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-encryption': {
       key: 'smtp-encryption',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-ssl-cert-path': {
       key: 'smtp-ssl-cert-path',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-ssl-client-cert': {
       key: 'smtp-ssl-client-cert',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-ssl-client-key': {
       key: 'smtp-ssl-client-key',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-debug': {
       key: 'smtp-debug',
       value: 'optional-integer',
       set: 0,
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
       parser: 'perl-int-gnu',
       parserErrorKey: 'invalid-integer',
     },
@@ -84122,67 +84310,67 @@ const commandSpec336 = {
       key: 'smtp-domain',
       value: 'optional-string',
       set: '',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--smtp-auth': {
       key: 'smtp-auth',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-smtp-auth': {
       key: 'smtp-auth',
       value: 'flag',
       set: 'none',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--imap-sent-folder': {
       key: 'imap-sent-folder',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--use-imap-only': {
       key: 'use-imap-only',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-use-imap-only': sharedOption1253 as typeof sharedOption1253,
     '--nouse-imap-only': sharedOption1253 as typeof sharedOption1253,
     '--annotate': {
       key: 'annotate',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-annotate': sharedOption1254 as typeof sharedOption1254,
     '--noannotate': sharedOption1254 as typeof sharedOption1254,
     '--compose': {
       key: 'compose',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--quiet': {
       key: 'quiet',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--cc-cmd': {
       key: 'cc-cmd',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--header-cmd': {
       key: 'header-cmd',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-header-cmd': {
       key: 'no-header-cmd',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--suppress-from': {
       key: 'suppress-from',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-suppress-from': sharedOption1255 as typeof sharedOption1255,
     '--nosuppress-from': sharedOption1255 as typeof sharedOption1255,
@@ -84190,7 +84378,7 @@ const commandSpec336 = {
       key: 'suppress-cc',
       value: 'string',
       repeat: true,
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--signed-off-cc': sharedOption1256 as typeof sharedOption1256,
     '--no-signed-off-cc': sharedOption1257 as typeof sharedOption1257,
@@ -84201,50 +84389,50 @@ const commandSpec336 = {
     '--cc-cover': {
       key: 'cc-cover',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-cc-cover': sharedOption1258 as typeof sharedOption1258,
     '--nocc-cover': sharedOption1258 as typeof sharedOption1258,
     '--to-cover': {
       key: 'to-cover',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-to-cover': sharedOption1259 as typeof sharedOption1259,
     '--noto-cover': sharedOption1259 as typeof sharedOption1259,
     '--confirm': {
       key: 'confirm',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--dry-run': {
       key: 'dry-run',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--envelope-sender': {
       key: 'envelope-sender',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--thread': {
       key: 'thread',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-thread': sharedOption1260 as typeof sharedOption1260,
     '--nothread': sharedOption1260 as typeof sharedOption1260,
     '--validate': {
       key: 'validate',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-validate': sharedOption1261 as typeof sharedOption1261,
     '--novalidate': sharedOption1261 as typeof sharedOption1261,
     '--transfer-encoding': {
       key: 'transfer-encoding',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--mailmap': sharedOption1262 as typeof sharedOption1262,
     '--no-mailmap': sharedOption1263 as typeof sharedOption1263,
@@ -84255,57 +84443,57 @@ const commandSpec336 = {
     '--format-patch': {
       key: 'format-patch',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-format-patch': sharedOption1264 as typeof sharedOption1264,
     '--noformat-patch': sharedOption1264 as typeof sharedOption1264,
     '--8bit-encoding': {
       key: '8bit-encoding',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--compose-encoding': {
       key: 'compose-encoding',
       value: 'string',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--force': {
       key: 'force',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--xmailer': {
       key: 'xmailer',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-xmailer': sharedOption1265 as typeof sharedOption1265,
     '--noxmailer': sharedOption1265 as typeof sharedOption1265,
     '--batch-size': {
       key: 'batch-size',
       value: 'integer',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
       parser: 'perl-int',
       parserErrorKey: 'invalid-integer',
     },
     '--relogin-delay': {
       key: 'relogin-delay',
       value: 'integer',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
       parser: 'perl-int',
       parserErrorKey: 'invalid-integer',
     },
     '--git-completion-helper': {
       key: 'git-completion-helper',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '-v': sharedOption1266 as typeof sharedOption1266,
     '--v': sharedOption1266 as typeof sharedOption1266,
     '--outlook-id-fix': {
       key: 'outlook-id-fix',
       value: 'flag',
-      effects: sharedEffects43 as typeof sharedEffects43,
+      effects: sharedEffects44 as typeof sharedEffects44,
     },
     '--no-outlook-id-fix': sharedOption1267 as typeof sharedOption1267,
     '--nooutlook-id-fix': sharedOption1267 as typeof sharedOption1267,
