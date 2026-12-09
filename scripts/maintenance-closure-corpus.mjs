@@ -167,10 +167,13 @@ try {
       }
     }
   }
-  // A repeated --task with the same spelling (refused) and with another case (accepted).
+  // A repeated --task with the same spelling (refused) and with another case (accepted). These
+  // rows are always kept as literal type checks.
+  const repeatedTask = new Set();
   for (const subcommand of ['run', 'is-needed']) {
     for (const tokens of [[['--task', 'gc'], ['--task', 'gc']], [['--task', 'gc'], ['--task', 'GC']]]) {
       record(subcommand, tokens);
+      repeatedTask.add(cases.at(-1));
     }
   }
   restore();
@@ -191,7 +194,8 @@ try {
   // runtime test replays every case.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated)) {
+  typeRows.push(...repeatedTask);
+  for (const row of cases.filter((candidate) => !candidate.delegated && !repeatedTask.has(candidate))) {
     const family = `${row.command}:${row.valid}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}`;
     if ((taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);

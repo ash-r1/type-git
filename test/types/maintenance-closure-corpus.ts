@@ -3,6 +3,10 @@ import type { CheckedCommandArguments, GitCommandArgument, GitCommandName } from
 type Check<T extends true> = T;
 type Accepted<C extends GitCommandName, A extends readonly GitCommandArgument<C>[]> = [CheckedCommandArguments<C, A, { integerProfile: 'bounded'; firstPassEmpty: true; booleanSource: 'modern'; filenameProfile: 'optional'; decimalCallbacks: { 'unified-context': 'modern'; 'revision-count': 'modern'; 'strip-count': 'modern'; 'daemon-count': 'modern'; 'daemon-timeout': 'modern'; 'daemon-init-timeout': 'modern' } }>] extends [never] ? false : true;
 export type NativeMaintenanceClosureCases = readonly [
+  Check<Accepted<"maintenance run", [["--task","gc"],["--task","gc"]]> extends false ? true : false>,
+  Check<Accepted<"maintenance run", [["--task","gc"],["--task","GC"]]> extends true ? true : false>,
+  Check<Accepted<"maintenance is-needed", [["--task","gc"],["--task","gc"]]> extends false ? true : false>,
+  Check<Accepted<"maintenance is-needed", [["--task","gc"],["--task","GC"]]> extends true ? true : false>,
   Check<Accepted<"maintenance run", []> extends true ? true : false>,
   Check<Accepted<"maintenance run", [["-h"]]> extends true ? true : false>,
   Check<Accepted<"maintenance run", [["-h"],["--help-all"]]> extends true ? true : false>,
@@ -207,6 +211,4 @@ export type NativeMaintenanceClosureCases = readonly [
   Check<Accepted<"maintenance stop", [["-h"],["--git-completion-helper"],["--"],{"operand":"x"}]> extends true ? true : false>,
   Check<Accepted<"maintenance stop", [["--git-completion-helper"],["-h"],["--"],{"operand":"x"}]> extends false ? true : false>,
   Check<Accepted<"maintenance stop", [["--git-completion-helper"],["--help-all"],["--"],{"operand":"x"}]> extends false ? true : false>,
-  Check<Accepted<"maintenance run", [["--task","gc"],["--task","gc"]]> extends false ? true : false>,
-  Check<Accepted<"maintenance is-needed", [["--task","gc"],["--task","gc"]]> extends false ? true : false>,
 ];
