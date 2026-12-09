@@ -84,6 +84,8 @@ describe.runIf(process.platform === 'linux')('localizedMessages against real Git
     env = {
       LOCPATH: locales,
       LC_ALL: 'en_US.UTF-8',
+      // glibc prefers LANGUAGE to LC_ALL, so a developer's own setting must not pick a language.
+      LANGUAGE: 'en',
       GIT_TEXTDOMAINDIR: join(tempDir, 'textdomain'),
       GIT_TERMINAL_PROMPT: '0',
       GIT_CONFIG_NOSYSTEM: '1',
@@ -99,7 +101,16 @@ describe.runIf(process.platform === 'linux')('localizedMessages against real Git
     const git = await createGit({
       adapters: createNodeAdapters(),
       home: tempDir,
-      inheritEnv: { remove: ['HTTP_PROXY', 'HTTPS_PROXY', 'http_proxy', 'https_proxy'] },
+      inheritEnv: {
+        remove: [
+          'HTTP_PROXY',
+          'HTTPS_PROXY',
+          'http_proxy',
+          'https_proxy',
+          'ALL_PROXY',
+          'all_proxy',
+        ],
+      },
       env,
       ...(localizedMessages === undefined ? {} : { localizedMessages }),
       useLegacyVersion: USE_LEGACY_VERSION,

@@ -697,7 +697,7 @@ stderr/stdout から category を推定するパターンマッチング：
 | `error: cannot lock ref` | permission |
 | `fatal: bad object` | corruption |
 
-これらのパターンは Git 本体の英語メッセージを読む。Git は `LANG` / `LC_*` に合わせてメッセージを翻訳するため、type-git は既定で `GIT_TEXTDOMAINDIR` をディレクトリになり得ないパス（実行中のランタイムの実行ファイルの下）に向ける。Git はこの変数がディレクトリを指すときだけ翻訳を設定する（gettext.c の `git_setup_gettext`）。そのため翻訳されず、`LC_TIME` も設定されない。`LC_CTYPE` など他のロケール設定はそのままになる。翻訳を残したい場合は `localizedMessages: true` を指定する。この場合、翻訳されたメッセージの category は unknown になる。ssh・curl・Git LFS・ホスト側のメッセージは、もともと翻訳されない。
+これらのパターンは Git 本体の英語メッセージを読む。Git は `LANG` / `LC_*` に合わせてメッセージを翻訳するため、type-git は既定で `GIT_TEXTDOMAINDIR` をディレクトリになり得ないパス（実行中のランタイムの実行ファイルの下）に向ける。Git はこの変数がディレクトリを指すときだけ翻訳を設定する（gettext.c の `git_setup_gettext`）。そのため翻訳されず、`LC_TIME` も設定されない。Git 2.39 未満では `LC_CTYPE` も同じ処理の中で設定されるため C のままになり、`grep -i` などで非 ASCII 文字の大文字小文字を区別しない照合が C ロケールに従う。翻訳を残したい場合は `localizedMessages: true` を指定する。この場合、翻訳されたメッセージの category は unknown になる。ssh・curl・Git LFS・ホスト側のメッセージは、もともと翻訳されない。
 
 ---
 

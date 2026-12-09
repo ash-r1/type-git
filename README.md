@@ -289,9 +289,10 @@ lists what each API level checks and what stays the caller's responsibility.
   `inheritEnv: { remove: ['SSH_AUTH_SOCK', 'SSH_AGENT_PID'] }`.
 - Git's own messages stay untranslated whatever `LANG` / `LC_*` say, because `GitError.category`
   (`isRetryable()`, `needsAuthentication()`) is read from them: type-git points
-  `GIT_TEXTDOMAINDIR` at a path that cannot be a directory. Pass `localizedMessages: true` to
-  `createGit()` (or `git.open()`) to keep Git's translations; translated messages then leave the
-  category `unknown`.
+  `GIT_TEXTDOMAINDIR` at a path that cannot be a directory. Git then also skips `LC_TIME`, and
+  Git before 2.39 skips `LC_CTYPE`. Pass `localizedMessages: true` to `createGit()`, `TypeGit` or
+  `git.open()` to keep Git's translations; translated messages then leave the category
+  `unknown`.
 
 **Untrusted repositories** (`git.open(path, { untrusted: true })`)
 
