@@ -68,7 +68,7 @@ const RULES = [
   [/^error: no reflog specified to delete$/, 'delete-arity'],
   [/^error: not a reflog: /, 'delete-selector'],
   [/^error: no reflog for '@\{/, 'delete-selector'],
-  [/^fatal: references specified along with --all$/, 'drop-all'],
+  [/^(fatal|usage): references specified along with --all$/, 'drop-all'],
   [/^error: reflog could not be found: ''$/, 'empty-operand'],
   [/^fatal: invalid timestamp '.*' given to '--expire(-unreachable)?'$/, 'expiry-date'],
   [/^error: (option|switch|unknown option|unknown switch|did you mean) /, 'parse-options'],

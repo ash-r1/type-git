@@ -207,4 +207,6 @@ export type NativeMaintenanceClosureCases = readonly [
   Check<Accepted<"maintenance stop", [["-h"],["--git-completion-helper"],["--"],{"operand":"x"}]> extends true ? true : false>,
   Check<Accepted<"maintenance stop", [["--git-completion-helper"],["-h"],["--"],{"operand":"x"}]> extends false ? true : false>,
   Check<Accepted<"maintenance stop", [["--git-completion-helper"],["--help-all"],["--"],{"operand":"x"}]> extends false ? true : false>,
+  Check<Accepted<"maintenance run", [["--task","gc"],["--task","gc"]]> extends false ? true : false>,
+  Check<Accepted<"maintenance is-needed", [["--task","gc"],["--task","gc"]]> extends false ? true : false>,
 ];

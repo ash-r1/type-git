@@ -27055,6 +27055,3089 @@
       "command": "sparse-checkout set",
       "tokens": [
         {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "-h",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--help-all",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--git-completion-helper",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--cone"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--cone",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-cone"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-cone",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--sparse-index"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--sparse-index",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-sparse-index"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-sparse-index",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--skip-checks",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-skip-checks",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--stdin",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--no-cone"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--no-cone",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--no-sparse-index"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--no-sparse-index",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "set",
+        "--no-stdin",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-stdin'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout set",
+      "tokens": [
+        {
           "operand": "file"
         }
       ],
@@ -45372,6 +48455,1260 @@
       "delegated": false,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "-h",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "-h",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "-h",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "-h",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "-h",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "-h",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--help-all",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--help-all",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--help-all",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--help-all",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--help-all",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--help-all",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--git-completion-helper",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--git-completion-helper",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--git-completion-helper",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--git-completion-helper",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--git-completion-helper",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--git-completion-helper",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--skip-checks",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--skip-checks",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--skip-checks",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--skip-checks",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--skip-checks",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--skip-checks"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--skip-checks",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-skip-checks",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-skip-checks",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-skip-checks",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-skip-checks",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-skip-checks",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-skip-checks"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-skip-checks",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--stdin",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--stdin",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--stdin",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--stdin",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--stdin",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--stdin",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-stdin",
+        "-h",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-stdin",
+        "--help-all",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-stdin",
+        "--git-completion-helper",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-stdin",
+        "--skip-checks",
+        "d*r/.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--no-skip-checks"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-stdin",
+        "--no-skip-checks",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-skip-checks'",
+      "site": "parse-options"
+    },
+    {
+      "command": "sparse-checkout add",
+      "tokens": [
+        [
+          "--no-stdin"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "d*r/.."
+        }
+      ],
+      "argv": [
+        "sparse-checkout",
+        "add",
+        "--no-stdin",
+        "--stdin",
+        "d*r/.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
     },
     {
       "command": "sparse-checkout add",
