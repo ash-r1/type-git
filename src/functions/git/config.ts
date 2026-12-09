@@ -1,5 +1,5 @@
 import type { GlobalConfigListOpts } from '../../core/git.js';
-import { checkedOperand } from '../../core/operands.js';
+import { checkedConfigKey } from '../../core/operands.js';
 import type {
   ConfigEntry,
   ConfigGetOpts,
@@ -48,7 +48,7 @@ export async function configSet<K extends ConfigKey>(
   const { runner } = gitStateOf(git);
   await runner.runOrThrow(
     { type: 'global' },
-    ['config', '--global', '--', checkedOperand('config.set', 'key', key), String(value)],
+    ['config', '--global', '--', checkedConfigKey('config.set', 'key', key), String(value)],
     {
       signal: opts?.signal,
     },
@@ -67,7 +67,14 @@ export async function configAdd<K extends ConfigKey>(
   const { runner } = gitStateOf(git);
   await runner.runOrThrow(
     { type: 'global' },
-    ['config', '--global', '--add', '--', checkedOperand('config.add', 'key', key), String(value)],
+    [
+      'config',
+      '--global',
+      '--add',
+      '--',
+      checkedConfigKey('config.add', 'key', key),
+      String(value),
+    ],
     { signal: opts?.signal },
   );
 }
@@ -83,7 +90,7 @@ export async function configUnset<K extends ConfigKey>(
   const { runner } = gitStateOf(git);
   await runner.runOrThrow(
     { type: 'global' },
-    ['config', '--global', '--unset', checkedOperand('config.unset', 'key', key)],
+    ['config', '--global', '--unset', checkedConfigKey('config.unset', 'key', key)],
     {
       signal: opts?.signal,
     },
@@ -136,7 +143,7 @@ export async function configSetRaw(
     args.push('--add');
   }
 
-  args.push('--', checkedOperand('config.setRaw', 'key', key), value);
+  args.push('--', checkedConfigKey('config.setRaw', 'key', key), value);
 
   await runner.runOrThrow({ type: 'global' }, args, {
     signal: opts?.signal,
@@ -150,7 +157,7 @@ export async function configUnsetRaw(git: GitHandle, key: string, opts?: ExecOpt
   const { runner } = gitStateOf(git);
   await runner.runOrThrow(
     { type: 'global' },
-    ['config', '--global', '--unset', checkedOperand('config.unsetRaw', 'key', key)],
+    ['config', '--global', '--unset', checkedConfigKey('config.unsetRaw', 'key', key)],
     {
       signal: opts?.signal,
     },

@@ -1199,6 +1199,60 @@ describe('option constraints against independent Git executions', () => {
     },
   );
 
+  it('checks config keys and new section names against Git before spawning', async () => {
+    const keys: [string, boolean][] = [
+      ['a.k', true],
+      ['A.Sub Section.K-1', true],
+      ['a', false],
+      ['.k', false],
+      ['a.', false],
+      ['a.1k', false],
+      ['a_b.k', false],
+      ['a.k_1', false],
+      ['', false],
+    ];
+    for (const [key, valid] of keys) {
+      const native = raw(['-C', repo.workdir, 'config', '--', key, 'v']);
+      expect(native.status === 0, `${key}: ${native.stderr}`).toBe(valid);
+      raw(['-C', repo.workdir, 'config', '--unset', key]);
+      if (valid) {
+        await repo.config.setRaw(key, 'v');
+        expect(await repo.config.getRaw(key)).toBe('v');
+        await repo.config.unsetRaw(key);
+        expect(await repo.config.getRaw(key)).toBeUndefined();
+      } else {
+        // Git exits 1 for an invalid key, the status of a missing key, so getRaw used to return
+        // undefined; the key is now refused before Git runs.
+        expect(raw(['-C', repo.workdir, 'config', '--get', key]).status).toBe(1);
+        await expect(repo.config.getRaw(key)).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(repo.config.setRaw(key, 'v')).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(repo.config.unsetRaw(key)).rejects.toBeInstanceOf(GitArgumentError);
+      }
+    }
+    for (const [name, valid] of [
+      ['t', true],
+      ['t-1.Sub', true],
+      ['t.a b', true],
+      ['', false],
+      ['t_x', false],
+      ['t x', false],
+    ] as const) {
+      raw(['-C', repo.workdir, 'config', 's.k', 'x']);
+      const native = raw(['-C', repo.workdir, 'config', '--rename-section', 's', name]);
+      expect(native.status === 0, `${name}: ${native.stderr}`).toBe(valid);
+      if (valid) {
+        raw(['-C', repo.workdir, 'config', '--rename-section', name, 's']);
+        await repo.config.renameSection('s', name);
+        expect(await repo.config.getRaw(`${name}.k`)).toBe('x');
+        expect(await repo.config.getRaw('s.k')).toBeUndefined();
+        await repo.config.renameSection(name, 's');
+        expect(await repo.config.getRaw('s.k')).toBe('x');
+      } else {
+        await expect(repo.config.renameSection('s', name)).rejects.toBeInstanceOf(GitArgumentError);
+      }
+    }
+  }, 30000);
+
   it('checks tag message sources and forwards empty messages', async () => {
     const file = join(root, 'message');
     await writeFile(file, 'annotation');

@@ -706,6 +706,23 @@ function buildArguments(
           `${command}: ${spec.forwardedOperands.reason} [forwarded operand ${JSON.stringify(operand)}]`,
         );
       }
+      // Git drops a leading -- and parses the next words as options up to the first operand.
+      if (
+        spec.leadingSeparatorOperand &&
+        ended &&
+        operands.length === 0 &&
+        Array.isArray(args[0]) &&
+        args[0].length === 1 &&
+        args[0][0] === '--' &&
+        !(helpExited || (evaluationMode === 'shape' ? guard && guardExited : parserExited)) &&
+        state.help !== true &&
+        operand.startsWith('-') &&
+        operand !== '-'
+      ) {
+        throw new GitArgumentError(
+          `${command}: ${spec.leadingSeparatorOperand.reason} [operand ${JSON.stringify(operand)} after a leading --]`,
+        );
+      }
       if (!retainedWords.has(arg as object)) {
         operandIndexes?.push(argv.length);
       }

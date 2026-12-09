@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 59.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 67.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -62,14 +62,14 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `commit-graph verify` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. |
 | `commit-graph write` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. |
 | `commit-tree` | documented | partial | yes |  | Tree and parent object validity, signing/configuration, message-file and binary stdin protocols, abbreviations. |
-| `config` | documented | partial | yes |  | Exact first-word child dispatch and legacy fallback actions are modeled. Full key/value/path/configuration languages, callback ordering, action/type/source selectors, abbreviations and help precedence across selected Git versions remain pending. Native old-profile modern selector cases omitted by the fixture are not claimed covered; finite counts do not prove argv reachability. |
-| `config edit` | reviewed-scope | partial | yes |  | Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit. |
-| `config get` | reviewed-scope | partial | yes | configGet | Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit. |
-| `config list` | reviewed-scope | partial | yes | configList | Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit. |
-| `config remove-section` | reviewed-scope | partial | yes |  | Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit. |
-| `config rename-section` | reviewed-scope | partial | yes |  | Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit. |
-| `config set` | reviewed-scope | partial | yes |  | Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit. |
-| `config unset` | reviewed-scope | partial | yes |  | Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit. |
+| `config` | documented | complete | yes |  | None; the audit closure is complete. |
+| `config edit` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `config get` | reviewed-scope | complete | yes | configGet | None; the audit closure is complete. |
+| `config list` | reviewed-scope | complete | yes | configList | None; the audit closure is complete. |
+| `config remove-section` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `config rename-section` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `config set` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `config unset` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `count-objects` | documented | partial | yes |  | Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Positional operand handling and conditional delegated parsers require further audit. Ordered internal help and sole-word completion have native/API and literal-contract controls. Payload, repository/configuration, other parser forms and platform coverage remain partial. |
 | `credential` | documented | partial | yes |  | Repository and environment state, paths and URL validation, stdin/binary protocols, scalar lexical forms, abbreviations and independent witnesses for every rule. Native Git baseline is 2.55. |
 | `credential approve` | reviewed-scope | partial | yes |  | Repository and environment state, paths and URL validation, stdin/binary protocols, scalar lexical forms, abbreviations and independent witnesses for every rule. Native Git baseline is 2.55. |

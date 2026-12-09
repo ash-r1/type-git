@@ -9,6 +9,8 @@
  * option fields or `raw()`.
  */
 import { validExpiryDate } from '../constraints/commit-ident.js';
+import { canonicalConfigKey } from '../constraints/config-parameters.js';
+import { validConfigSectionName } from '../constraints/config-values.js';
 import { validRefSortKey } from '../constraints/ref-format.js';
 import {
   branchNameSyntax,
@@ -148,6 +150,34 @@ export function checkedOptionValue(command: string, name: string, value: string)
   if (value === '') {
     throw new GitArgumentError(
       `${command}: ${name} must not be empty; Git rejects an empty value here.`,
+    );
+  }
+  return value;
+}
+
+/**
+ * Return a config key unchanged, or throw when it is option-like or config.c git_config_parse_key
+ * refuses it (Git reports that with exit 1, the same status as a missing key).
+ */
+export function checkedConfigKey(command: string, name: string, value: string): string {
+  checkedOperand(command, name, value);
+  if (canonicalConfigKey(value) === undefined) {
+    throw new GitArgumentError(
+      `${command}: ${name} is not a valid config key (got ${JSON.stringify(value)}); ` +
+        'use <section>[.<subsection>].<name> with alphanumerics and - in the section and name, ' +
+        'and a name that starts with a letter.',
+    );
+  }
+  return value;
+}
+
+/** Return a new config section name unchanged, or throw when section_name_is_ok refuses it. */
+export function checkedConfigSectionName(command: string, name: string, value: string): string {
+  checkedOperand(command, name, value);
+  if (!validConfigSectionName(value)) {
+    throw new GitArgumentError(
+      `${command}: ${name} is not a valid section name (got ${JSON.stringify(value)}); ` +
+        "it must be nonempty with only alphanumerics and '-' before the first dot.",
     );
   }
   return value;

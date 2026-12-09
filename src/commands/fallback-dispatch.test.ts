@@ -200,11 +200,15 @@ describe('native fallback and first-word dispatch', () => {
     expect(Buffer.from(bytes.stdout).toString()).toBe(result.stdout);
 
     // A preceding legacy option stops root dispatch even when the next word names a subcommand.
-    expect(commandArguments('config', [['--get'], { operand: 'get' }], true)).toEqual([
+    expect(commandArguments('config', [['--get-regexp'], { operand: 'get' }], true)).toEqual([
       'config',
-      '--get',
+      '--get-regexp',
       'get',
     ]);
+    // The word is then a key, and Git refuses a key without a section.
+    expect(() => commandArguments('config', [['--get'], { operand: 'get' }], true)).toThrow(
+      /key does not contain a section/,
+    );
   });
   it('keeps implicit stash paths distinct from explicit push and dispatches list', () => {
     compare('stash', [], [], true);

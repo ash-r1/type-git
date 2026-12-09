@@ -1,4 +1,4 @@
-import { checkedOperand } from '../core/operands.js';
+import { checkedConfigKey, checkedConfigSectionName, checkedOperand } from '../core/operands.js';
 import type {
   ConfigEntry,
   ConfigGetOpts,
@@ -48,7 +48,7 @@ export async function configSet<K extends ConfigKey>(
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
-    ['config', '--', checkedOperand('config.set', 'key', key), String(value)],
+    ['config', '--', checkedConfigKey('config.set', 'key', key), String(value)],
     {
       signal: opts?.signal,
     },
@@ -67,7 +67,7 @@ export async function configAdd<K extends ConfigKey>(
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
-    ['config', '--add', '--', checkedOperand('config.add', 'key', key), String(value)],
+    ['config', '--add', '--', checkedConfigKey('config.add', 'key', key), String(value)],
     {
       signal: opts?.signal,
     },
@@ -85,7 +85,7 @@ export async function configUnset<K extends ConfigKey>(
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
-    ['config', '--unset', checkedOperand('config.unset', 'key', key)],
+    ['config', '--unset', checkedConfigKey('config.unset', 'key', key)],
     {
       signal: opts?.signal,
     },
@@ -138,7 +138,7 @@ export async function configSetRaw(
     args.push('--add');
   }
 
-  args.push('--', checkedOperand('config.setRaw', 'key', key), value);
+  args.push('--', checkedConfigKey('config.setRaw', 'key', key), value);
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -156,7 +156,7 @@ export async function configUnsetRaw(
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
-    ['config', '--unset', checkedOperand('config.unsetRaw', 'key', key)],
+    ['config', '--unset', checkedConfigKey('config.unsetRaw', 'key', key)],
     {
       signal: opts?.signal,
     },
@@ -187,7 +187,7 @@ export async function configRenameSection(
       'config',
       '--rename-section',
       checkedOperand('config.renameSection', 'oldName', oldName),
-      checkedOperand('config.renameSection', 'newName', newName),
+      checkedConfigSectionName('config.renameSection', 'newName', newName),
     ],
     {
       signal: opts?.signal,
