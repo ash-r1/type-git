@@ -75,6 +75,7 @@ const RULES = [
   [/^fatal: invalid filter-spec '/, 'object-filter'],
   [/^fatal: unknown date format /, 'date-values'],
   [/^fatal: ambiguous argument '': unknown revision or path not in the working tree\.$/, 'empty-operand'],
+  [/^fatal: bad revision ''$/, 'empty-operand'],
 ];
 /** Refusals decided by object resolution or the bitmap, recorded but not compared with the builder. */
 const DELEGATED = [
@@ -138,7 +139,7 @@ function restricted(tokens) {
     .filter((token) => Array.isArray(token) && token.length === 2 && ['-I', '-O', '--default'].includes(token[0]))
     .map((token) => token[1]);
   // Without a bitmap Git dies at --test-bitmap; with one it exits there. The builder still checks
-  // a later -h, --help-all or --disk-usage value wherever it appears.
+  // a later --help-all or --disk-usage value wherever it appears.
   const bitmap = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--test-bitmap');
   const tail = bitmap < 0 ? [] : tokens.slice(bitmap + 1);
   if (tokens.some((token) => Array.isArray(token) && token[0] === '--git-completion-helper')) return 'completion-helper';
@@ -147,10 +148,16 @@ function restricted(tokens) {
     tail.some(
       (token) =>
         Array.isArray(token) &&
-        (['-h', '--help-all'].includes(token[0]) || (token[0] === '--disk-usage' && token[1] === 'bogus')),
+        (token[0] === '--help-all' || (token[0] === '--disk-usage' && token[1] === 'bogus')),
     )
   ) {
     return 'test-bitmap-tail';
+  }
+  // A help word exits in the rev-list loop at its position; the builder still checks a later
+  // --disk-usage value.
+  const help = tokens.findIndex((token) => Array.isArray(token) && ['-h', '--help'].includes(token[0]));
+  if (help >= 0 && tokens.slice(help + 1).some((token) => Array.isArray(token) && token[0] === '--disk-usage' && token[1] === 'bogus')) {
+    return 'help-tail';
   }
   return (
     paths.some((path) => RAW.includes(path)) ||
@@ -171,6 +178,31 @@ const OPERANDS = [
   [HEAD, ['--'], operand('--missing=allow-any')],
   [HEAD, ['--'], operand('--exclude-promisor-objects')],
 ];
+
+/**
+ * -h, --help-all or -h alone print usage on stdout; -h or --help beside other words is a help
+ * request too: Git leaves it over and prints usage on stderr (exit 129), and the typed API passes
+ * it through like any help word. --help-all beside other words stays a refusal.
+ */
+function classify(tokens, result) {
+  const usage = result.status === 129 && /^usage: git rev-list /.test(result.stderr);
+  const helpWord = tokens.some((token) => Array.isArray(token) && ['-h', '--help'].includes(token[0]));
+  const fullHelp = tokens.some((token) => Array.isArray(token) && token[0] === '--help-all');
+  const help =
+    result.status === 129 && (/^usage: git rev-list /.test(result.stdout) || (usage && helpWord && !fullHelp));
+  const refused = result.status >= 128 && !help;
+  const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
+  const emptyDefault =
+    /^fatal: your current branch appears to be broken$/.test(diagnostic) &&
+    tokens.some((token) => Array.isArray(token) && token[0] === '--default' && token[1] === '');
+  // With --stdin the revisions come from the input, which is empty here.
+  const stdin = tokens.some((token) => Array.isArray(token) && token[0] === '--stdin');
+  if (refused && emptyDefault && stdin) return { help, refused, diagnostic, site: undefined, delegated: 'stdin-input' };
+  const site = refused ? (emptyDefault ? 'empty-default' : RULES.find(([pattern]) => pattern.test(diagnostic))?.[1]) : undefined;
+  const delegated =
+    refused && site === undefined ? DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
+  return { help, refused, diagnostic, site, delegated };
+}
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
@@ -198,21 +230,22 @@ try {
     if (![0, 1, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    // -h and --help-all as the only word print usage on stdout; other usage goes to stderr.
-    const help = result.status === 129 && /^usage: git rev-list /.test(result.stdout);
-    const refused = result.status >= 128 && !help;
-    const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
-    const site = refused ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
-    const delegated = refused && site === undefined ? DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
-    // An unresolvable revision dies in setup_revisions before rev-list's own checks; the same
-    // words with HEAD show whether an argv-decided refusal is masked.
+    const { help, refused, diagnostic, site, delegated } = classify(tokens, result);
+    // A failed resolution (an unknown revision or --default name) dies in setup_revisions before
+    // rev-list's own checks; the same words with HEAD show whether an argv-decided refusal is masked.
     let masked;
-    if (delegated === 'revisions' && tokens.some((token) => token.operand === 'nope')) {
-      const alternative = git(['rev-list', ...serialize(tokens.map((token) => (token.operand === 'nope' ? HEAD : token)))]);
-      const line = alternative.stderr.split('\n').find((text) => /^(fatal|error|usage):/.test(text)) ?? '';
-      if (alternative.status >= 128 && !/^usage: git rev-list /.test(alternative.stdout)) {
-        masked = RULES.find(([pattern]) => pattern.test(line))?.[1];
-        if (masked === undefined && !DELEGATED.some(([pattern]) => pattern.test(line))) unexpected.push(`masked ${JSON.stringify(argv)}: ${line}`);
+    if (delegated === 'revisions') {
+      const resolvable = tokens.map((token) =>
+        token.operand === 'nope'
+          ? HEAD
+          : Array.isArray(token) && token[0] === '--default' && token[1] !== ''
+            ? ['--default', 'HEAD']
+            : token,
+      );
+      const other = classify(resolvable, git(['rev-list', ...serialize(resolvable)]));
+      if (other.refused) {
+        masked = other.site;
+        if (masked === undefined && other.delegated === undefined) unexpected.push(`masked ${JSON.stringify(argv)}: ${other.diagnostic}`);
       }
     }
     if (refused && site === undefined && delegated === undefined) {
@@ -289,6 +322,22 @@ try {
     [['--help-all'], HEAD],
     [['--git-completion-helper']],
     [['--end-of-options'], HEAD],
+    [HEAD, ['--help']],
+    [['--count'], ['--help'], HEAD],
+    [['--exclude-promisor-objects'], ['--missing', 'print'], ['-h']],
+    [['-h'], ['--disk-usage', 'bogus'], HEAD],
+    [['--disk-usage', 'bogus'], ['-h'], HEAD],
+    [['-h'], ['--graph'], ['--reverse'], HEAD],
+    [operand(''), ['--'], operand('a')],
+    [['--default', 'nope'], ['-z'], ['--graph']],
+    [['--default', '']],
+    [['--default', ''], ['--count']],
+    [['--default', ''], ['--objects']],
+    [['--default', ''], ['--all']],
+    [['--default', ''], ['--glob', 'nomatch']],
+    [['--default', ''], ['--bisect']],
+    [['--default', ''], HEAD],
+    [['--default', ''], ['--stdin']],
     [['--git-completion-helper'], HEAD],
     [['--head'], HEAD],
     [['--objec'], HEAD],

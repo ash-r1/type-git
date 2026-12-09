@@ -17505,6 +17505,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": {
@@ -17576,6 +17580,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": [
@@ -17594,6 +17602,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         }
       ],
@@ -17617,6 +17629,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17651,6 +17667,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "count",
           "test": "active"
         }
@@ -17679,6 +17699,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17713,6 +17737,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "count",
           "test": "active"
         }
@@ -17741,6 +17769,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17829,6 +17861,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": [
@@ -17847,6 +17883,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17873,6 +17913,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -17893,6 +17937,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17919,6 +17967,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -17939,6 +17991,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17965,6 +18021,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -17985,6 +18045,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18011,6 +18075,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18031,6 +18099,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18057,6 +18129,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18077,6 +18153,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18103,6 +18183,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18123,6 +18207,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18149,6 +18237,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18169,6 +18261,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18195,6 +18291,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18215,6 +18315,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18241,6 +18345,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18261,6 +18369,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18287,6 +18399,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18307,6 +18423,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18333,6 +18453,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18354,6 +18478,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": [
@@ -18373,6 +18501,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": [
@@ -18391,6 +18523,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         }
       ],
@@ -18431,6 +18567,64 @@
           "valueKey": "empty-operand"
         }
       ]
+    },
+    {
+      "id": "cli.rev-list.empty-default",
+      "kind": "requiresAny",
+      "when": {
+        "key": "default",
+        "test": "equals",
+        "value": ""
+      },
+      "choices": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "stdin",
+          "test": "active"
+        },
+        {
+          "key": "all",
+          "test": "active"
+        },
+        {
+          "key": "branches",
+          "test": "active"
+        },
+        {
+          "key": "tags",
+          "test": "active"
+        },
+        {
+          "key": "remotes",
+          "test": "active"
+        },
+        {
+          "key": "glob",
+          "test": "active"
+        },
+        {
+          "key": "reflog",
+          "test": "active"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "active"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "active"
+        },
+        {
+          "key": "bisect",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty --default names no revision; when no revision operand, ref selector or --stdin input is given, setup_revisions falls back to it and dies (diagnose_missing_default).",
+      "source": "https://github.com/git/git/blob/v2.55.0/revision.c"
     },
     {
       "id": "cli.rev-list.raw-path-nul",

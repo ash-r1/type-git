@@ -741,10 +741,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -1605,10 +1605,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -3526,8 +3526,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument 'nope': unknown revision or path not in the working tree.",
-      "delegated": "revisions",
-      "masked": "usage"
+      "delegated": "revisions"
     },
     {
       "command": "rev-list",
@@ -4436,10 +4435,10 @@
         "--",
         "a"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -6834,10 +6833,10 @@
         "--",
         "-z"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -8068,10 +8067,10 @@
         "--",
         "--missing=allow-any"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -9290,10 +9289,10 @@
         "--",
         "--exclude-promisor-objects"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -10500,10 +10499,10 @@
         "-h",
         "--header"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10520,10 +10519,10 @@
         "-h",
         "--timestamp"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10540,10 +10539,10 @@
         "-h",
         "--bisect"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10560,10 +10559,10 @@
         "-h",
         "--bisect-all"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10580,10 +10579,10 @@
         "-h",
         "--bisect-vars"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10600,10 +10599,10 @@
         "-h",
         "--use-bitmap-index"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10620,10 +10619,10 @@
         "-h",
         "--test-bitmap"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10641,10 +10640,10 @@
         "-h",
         "--progress=x"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10661,10 +10660,10 @@
         "-h",
         "--filter-provided-objects"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10681,10 +10680,10 @@
         "-h",
         "--filter-print-omitted"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10701,10 +10700,10 @@
         "-h",
         "--exclude-promisor-objects"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10722,10 +10721,10 @@
         "-h",
         "--missing=print"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10743,10 +10742,10 @@
         "-h",
         "--missing=error"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10764,10 +10763,10 @@
         "-h",
         "--missing=bogus"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10784,10 +10783,10 @@
         "-h",
         "--object-names"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10804,10 +10803,10 @@
         "-h",
         "--no-object-names"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10824,10 +10823,10 @@
         "-h",
         "--commit-header"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10844,10 +10843,10 @@
         "-h",
         "--no-commit-header"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10864,10 +10863,10 @@
         "-h",
         "--disk-usage"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10885,10 +10884,10 @@
         "-h",
         "--disk-usage=human"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10906,10 +10905,11 @@
         "-h",
         "--disk-usage=bogus"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "restricted": "help-tail"
     },
     {
       "command": "rev-list",
@@ -10926,10 +10926,10 @@
         "-h",
         "-z"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10946,10 +10946,10 @@
         "-h",
         "--notes"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10966,10 +10966,10 @@
         "-h",
         "--no-notes"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -10986,10 +10986,10 @@
         "-h",
         "--objects"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11006,10 +11006,10 @@
         "-h",
         "--objects-edge"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11026,10 +11026,10 @@
         "-h",
         "--verify-objects"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11046,10 +11046,10 @@
         "-h",
         "--count"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11066,10 +11066,10 @@
         "-h",
         "--left-right"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11086,10 +11086,10 @@
         "-h",
         "--cherry-mark"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11106,10 +11106,10 @@
         "-h",
         "--graph"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11126,10 +11126,10 @@
         "-h",
         "--all"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11146,10 +11146,10 @@
         "-h",
         "--stdin"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11166,10 +11166,10 @@
         "-h",
         "-p"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11187,10 +11187,10 @@
         "-h",
         "--pretty=oneline"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11208,10 +11208,10 @@
         "-h",
         "--format=%H"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11228,10 +11228,10 @@
         "-h",
         "--reverse"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -11250,10 +11250,10 @@
         "-O",
         "-z"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -11273,10 +11273,10 @@
         "-I",
         "--exclude-promisor-objects"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -12137,7 +12137,8 @@
       "status": 128,
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
-      "restricted": "raw-scan"
+      "restricted": "raw-scan",
+      "masked": "usage"
     },
     {
       "command": "rev-list",
@@ -12154,10 +12155,10 @@
         "--header",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -12985,10 +12986,10 @@
         "--timestamp",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -13816,10 +13817,10 @@
         "--bisect",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -14620,10 +14621,10 @@
         "--bisect-all",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -15451,10 +15452,10 @@
         "--bisect-vars",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -16282,10 +16283,10 @@
         "--use-bitmap-index",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -17116,8 +17117,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: failed to load bitmap indexes",
-      "delegated": "bitmap",
-      "restricted": "test-bitmap-tail"
+      "delegated": "bitmap"
     },
     {
       "command": "rev-list",
@@ -17954,10 +17954,10 @@
         "--progress=x",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -18824,10 +18824,10 @@
         "--filter-provided-objects",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -19655,10 +19655,10 @@
         "--filter-print-omitted",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -20486,10 +20486,10 @@
         "--exclude-promisor-objects",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -21318,10 +21318,10 @@
         "--missing=print",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -22189,10 +22189,10 @@
         "--missing=error",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -23060,10 +23060,10 @@
         "--missing=bogus",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -23930,10 +23930,10 @@
         "--object-names",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -24761,10 +24761,10 @@
         "--no-object-names",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -25592,10 +25592,10 @@
         "--commit-header",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -26423,10 +26423,10 @@
         "--no-commit-header",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -27254,10 +27254,10 @@
         "--disk-usage",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -28086,10 +28086,10 @@
         "--disk-usage=human",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -29816,7 +29816,8 @@
       "status": 128,
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
-      "restricted": "raw-scan"
+      "restricted": "raw-scan",
+      "masked": "disk-usage"
     },
     {
       "command": "rev-list",
@@ -29833,10 +29834,10 @@
         "-z",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -30666,10 +30667,10 @@
         "--notes",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -31486,7 +31487,8 @@
       "status": 128,
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
-      "restricted": "raw-scan"
+      "restricted": "raw-scan",
+      "masked": "notes"
     },
     {
       "command": "rev-list",
@@ -31503,10 +31505,10 @@
         "--no-notes",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -32334,10 +32336,10 @@
         "--objects",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -33137,10 +33139,10 @@
         "--objects-edge",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -33942,10 +33944,10 @@
         "--verify-objects",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -34745,10 +34747,10 @@
         "--count",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -35576,10 +35578,10 @@
         "--left-right",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -36407,10 +36409,10 @@
         "--cherry-mark",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -37238,10 +37240,10 @@
         "--graph",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -38069,10 +38071,10 @@
         "--all",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -38871,10 +38873,10 @@
         "--stdin",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -39674,10 +39676,10 @@
         "-p",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -40494,7 +40496,8 @@
       "status": 128,
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
-      "restricted": "raw-scan"
+      "restricted": "raw-scan",
+      "masked": "usage"
     },
     {
       "command": "rev-list",
@@ -40512,10 +40515,10 @@
         "--pretty=oneline",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -41383,10 +41386,10 @@
         "--format=%H",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -42253,10 +42256,10 @@
         "--reverse",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -43086,10 +43089,10 @@
         "-z",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -44037,10 +44040,10 @@
         "--exclude-promisor-objects",
         "-h"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -45013,7 +45016,8 @@
       "status": 128,
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
-      "restricted": "raw-scan"
+      "restricted": "raw-scan",
+      "masked": "usage"
     },
     {
       "command": "rev-list",
@@ -45501,7 +45505,8 @@
       "status": 128,
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
-      "restricted": "raw-scan"
+      "restricted": "raw-scan",
+      "masked": "disk-usage"
     },
     {
       "command": "rev-list",
@@ -45547,7 +45552,8 @@
       "status": 128,
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
-      "restricted": "raw-scan"
+      "restricted": "raw-scan",
+      "masked": "notes"
     },
     {
       "command": "rev-list",
@@ -45799,7 +45805,8 @@
       "status": 128,
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
-      "restricted": "raw-scan"
+      "restricted": "raw-scan",
+      "masked": "usage"
     },
     {
       "command": "rev-list",
@@ -45965,10 +45972,10 @@
         "--header",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -45989,10 +45996,10 @@
         "--timestamp",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46013,10 +46020,10 @@
         "--bisect",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46037,10 +46044,10 @@
         "--bisect-all",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46061,10 +46068,10 @@
         "--bisect-vars",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46085,10 +46092,10 @@
         "--use-bitmap-index",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46109,10 +46116,10 @@
         "--test-bitmap",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46134,10 +46141,10 @@
         "--progress=x",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46158,10 +46165,10 @@
         "--filter-provided-objects",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46182,10 +46189,10 @@
         "--filter-print-omitted",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46206,10 +46213,10 @@
         "--exclude-promisor-objects",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46231,10 +46238,10 @@
         "--missing=print",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46256,10 +46263,10 @@
         "--missing=error",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46281,10 +46288,10 @@
         "--missing=bogus",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46305,10 +46312,10 @@
         "--object-names",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46329,10 +46336,10 @@
         "--no-object-names",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46353,10 +46360,10 @@
         "--commit-header",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46377,10 +46384,10 @@
         "--no-commit-header",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46401,10 +46408,10 @@
         "--disk-usage",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46426,10 +46433,10 @@
         "--disk-usage=human",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46451,10 +46458,11 @@
         "--disk-usage=bogus",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "restricted": "help-tail"
     },
     {
       "command": "rev-list",
@@ -46475,10 +46483,10 @@
         "-z",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46499,10 +46507,10 @@
         "--notes",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46523,10 +46531,10 @@
         "--no-notes",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46547,10 +46555,10 @@
         "--objects",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46571,10 +46579,10 @@
         "--objects-edge",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46595,10 +46603,10 @@
         "--verify-objects",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46619,10 +46627,10 @@
         "--count",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46643,10 +46651,10 @@
         "--left-right",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46667,10 +46675,10 @@
         "--cherry-mark",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46691,10 +46699,10 @@
         "--graph",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46715,10 +46723,10 @@
         "--all",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46739,10 +46747,10 @@
         "--stdin",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46763,10 +46771,10 @@
         "-p",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46788,10 +46796,10 @@
         "--pretty=oneline",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46813,10 +46821,10 @@
         "--format=%H",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46837,10 +46845,10 @@
         "--reverse",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -46863,10 +46871,10 @@
         "-z",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -46890,10 +46898,10 @@
         "--exclude-promisor-objects",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -46917,10 +46925,10 @@
         "--missing=print",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -47943,10 +47951,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -48911,10 +48919,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -49879,10 +49887,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -50847,10 +50855,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -51815,10 +51823,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -52783,10 +52791,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -53749,6 +53757,30 @@
         "rev-list",
         "--test-bitmap",
         "-h",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: failed to load bitmap indexes",
+      "delegated": "bitmap"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--test-bitmap"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--test-bitmap",
+        "--help-all",
         "HEAD"
       ],
       "valid": false,
@@ -53764,31 +53796,6 @@
           "--test-bitmap"
         ],
         [
-          "--help-all"
-        ],
-        {
-          "operand": "HEAD"
-        }
-      ],
-      "argv": [
-        "rev-list",
-        "--test-bitmap",
-        "--help-all",
-        "HEAD"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: failed to load bitmap indexes",
-      "delegated": "bitmap",
-      "restricted": "test-bitmap-tail"
-    },
-    {
-      "command": "rev-list",
-      "tokens": [
-        [
-          "--test-bitmap"
-        ],
-        [
           "--header"
         ],
         {
@@ -54756,10 +54763,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -55761,10 +55768,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -56727,10 +56734,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -57693,10 +57700,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -58662,10 +58669,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -59670,10 +59677,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -60676,10 +60683,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -61681,10 +61688,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -62647,10 +62654,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -63613,10 +63620,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -64579,10 +64586,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -65545,10 +65552,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -66514,10 +66521,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -68562,10 +68569,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -69542,10 +69549,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -70542,10 +70549,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -71508,10 +71515,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -72474,10 +72481,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -73442,10 +73449,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -74408,10 +74415,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -75374,10 +75381,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -76342,10 +76349,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -77310,10 +77317,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -78279,10 +78286,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -79245,10 +79252,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -80211,10 +80218,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -81213,10 +81220,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -82221,10 +82228,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -83228,10 +83235,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -84197,10 +84204,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -85295,10 +85302,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -86381,10 +86388,10 @@
         "-h",
         "HEAD"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -87497,10 +87504,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87525,10 +87532,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87553,10 +87560,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87581,10 +87588,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87609,10 +87616,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87637,10 +87644,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87665,10 +87672,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87694,10 +87701,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87722,10 +87729,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87750,10 +87757,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87778,10 +87785,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87807,10 +87814,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87836,10 +87843,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87865,10 +87872,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87893,10 +87900,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87921,10 +87928,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87949,10 +87956,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -87977,10 +87984,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88005,10 +88012,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88034,10 +88041,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88063,10 +88070,11 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "restricted": "help-tail"
     },
     {
       "command": "rev-list",
@@ -88091,10 +88099,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88119,10 +88127,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88147,10 +88155,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88175,10 +88183,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88203,10 +88211,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88231,10 +88239,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88259,10 +88267,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88287,10 +88295,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88315,10 +88323,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88343,10 +88351,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88371,10 +88379,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88399,10 +88407,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88427,10 +88435,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88456,10 +88464,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88485,10 +88493,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88513,10 +88521,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -88543,10 +88551,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -88574,10 +88582,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -88605,10 +88613,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -89799,10 +89807,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -90931,10 +90939,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -92063,10 +92071,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -93195,10 +93203,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -94327,10 +94335,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -95459,10 +95467,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -96588,6 +96596,34 @@
         "rev-list",
         "--test-bitmap",
         "-h",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: failed to load bitmap indexes",
+      "delegated": "bitmap"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--test-bitmap"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--test-bitmap",
+        "--help-all",
         "HEAD",
         "side"
       ],
@@ -96604,35 +96640,6 @@
           "--test-bitmap"
         ],
         [
-          "--help-all"
-        ],
-        {
-          "operand": "HEAD"
-        },
-        {
-          "operand": "side"
-        }
-      ],
-      "argv": [
-        "rev-list",
-        "--test-bitmap",
-        "--help-all",
-        "HEAD",
-        "side"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: failed to load bitmap indexes",
-      "delegated": "bitmap",
-      "restricted": "test-bitmap-tail"
-    },
-    {
-      "command": "rev-list",
-      "tokens": [
-        [
-          "--test-bitmap"
-        ],
-        [
           "--header"
         ],
         {
@@ -97760,10 +97767,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -98929,10 +98936,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -100059,10 +100066,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -101189,10 +101196,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -102322,10 +102329,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -103494,10 +103501,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -104664,10 +104671,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -105833,10 +105840,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -106963,10 +106970,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -108093,10 +108100,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -109223,10 +109230,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -110353,10 +110360,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -111486,10 +111493,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -113862,10 +113869,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -115006,10 +115013,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -116170,10 +116177,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -117300,10 +117307,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -118430,10 +118437,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -119562,10 +119569,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -120692,10 +120699,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -121822,10 +121829,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -122954,10 +122961,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -124086,10 +124093,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -125219,10 +125226,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -126349,10 +126356,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -127479,10 +127486,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -128645,10 +128652,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -129817,10 +129824,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -130988,10 +130995,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
-      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage"
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
     },
     {
       "command": "rev-list",
@@ -132121,10 +132128,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -133383,10 +133390,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -134633,10 +134640,10 @@
         "HEAD",
         "side"
       ],
-      "valid": false,
+      "valid": true,
+      "exit": "help",
       "status": 129,
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
-      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -136745,6 +136752,323 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "end-of-options"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "HEAD",
+        "--help"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--count"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--count",
+        "--help",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--exclude-promisor-objects"
+        ],
+        [
+          "--missing",
+          "print"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--exclude-promisor-objects",
+        "--missing=print",
+        "-h"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '--exclude_promisor_objects' and '--missing' cannot be used together",
+      "site": "missing-promisor"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--graph"
+        ],
+        [
+          "--reverse"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-h",
+        "--graph",
+        "--reverse",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: options '--graph' and '--reverse' cannot be used together",
+      "site": "revision-options"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        {
+          "operand": ""
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision ''",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          "nope"
+        ],
+        [
+          "-z"
+        ],
+        [
+          "--graph"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "nope",
+        "-z",
+        "--graph"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "delegated": "revisions",
+      "masked": "nul-output"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        ""
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "site": "empty-default"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--count"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "",
+        "--count"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "site": "empty-default"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--objects"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "",
+        "--objects"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "site": "empty-default"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--all"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--glob",
+          "nomatch"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "",
+        "--glob=nomatch"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--bisect"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "",
+        "--bisect"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          ""
+        ],
+        [
+          "--stdin"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "",
+        "--stdin"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "delegated": "stdin-input"
     },
     {
       "command": "rev-list",

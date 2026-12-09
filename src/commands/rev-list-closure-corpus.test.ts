@@ -40,11 +40,13 @@ describe('rev-list completion closure corpus', () => {
     }
   });
 
-  it('leaves object resolution and the bitmap to Git', () => {
+  it('leaves object resolution, the bitmap and stdin input to Git', () => {
     const rows = corpus.cases.filter(
       (candidate) => 'delegated' in candidate && !('restricted' in candidate),
     );
-    expect(new Set(rows.map((row) => row.delegated))).toEqual(new Set(['revisions', 'bitmap']));
+    expect(new Set(rows.map((row) => row.delegated))).toEqual(
+      new Set(['revisions', 'bitmap', 'stdin-input']),
+    );
     // An argv-decided refusal that the failed resolution masks is still the builder's to report.
     for (const row of rows.filter((candidate) => 'masked' in candidate)) {
       expect(accepts(row.tokens, row.argv), JSON.stringify(row.argv)).not.toBe(true);

@@ -71727,25 +71727,6 @@
           }
         },
         {
-          "flag": "-h",
-          "rules": [
-            "cli.rev-list.short-help-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.rev-list.short-help-one-word": "{}"
-          }
-        },
-        {
           "flag": "--cherry",
           "rules": [
             "revision.cherry-prior-conflict"
@@ -71992,7 +71973,7 @@
           }
         }
       ],
-      "rules": 58,
+      "rules": 59,
       "domains": {
         "missing": [
           "undefined",
@@ -72549,6 +72530,10 @@
           "true"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "rev-list-help": [
           "undefined",
           "true"
         ],
@@ -73229,9 +73214,9 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "7514414358115357432728746468129885984699037061746831939984953063138918400000000000000000000000000000000000000",
-      "accepted": "4908541319305670525913731621560782599650601696153686398595123600696616681472000000000000000000000000000000",
-      "nodes": 653060,
+      "total": "15028828716230714865457492936259771969398074123493663879969906126277836800000000000000000000000000000000000000",
+      "accepted": "14697042626376893064427328325816040728345853092294804905178399401191611039744000000000000000000000000000000",
+      "nodes": 926316,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
@@ -73284,6 +73269,7 @@
         "cli.rev-list.search-follow": "{\"argumentTokens\":[],\"follow\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
         "cli.rev-list.empty-revision": null,
         "cli.rev-list.empty-pathspec": null,
+        "cli.rev-list.empty-default": "{\"argumentTokens\":[],\"default\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.rev-list.raw-path-nul": null,
         "cli.rev-list.raw-path-promisor": null,
         "cli.rev-list.raw-path-missing-error": null,

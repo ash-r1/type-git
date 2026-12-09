@@ -22300,7 +22300,7 @@
         "test/types/rev-list-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A rev-list closure over builtin/rev-list.c records every refusal site. 5,648 independent Git 2.55.0 outcomes (scripts/rev-list-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with ten operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences that place the raw-scanned words after \"--\" and as detached values. Shared setup_revisions value grammars keep their own suites. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A rev-list closure over builtin/rev-list.c records every refusal site. 5,662 independent Git 2.55.0 outcomes (scripts/rev-list-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with ten operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences that place the raw-scanned words after \"--\" and as detached values. Shared setup_revisions value grammars keep their own suites. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/rev-list-closure-corpus.json",
@@ -22365,7 +22365,7 @@
               "cmd_rev_list: show_usage_if_asked"
             ],
             "disposition": "modeled",
-            "summary": "-h or --help-all as the only argument prints usage on stdout and exits 129 (show_usage_if_asked); in any other position the word is left over after setup_revisions and refused by the usage below (cli.rev-list.short-help-one-word, cli.rev-list.full-help-one-word).",
+            "summary": "-h or --help-all as the only argument prints usage on stdout and exits 129 (show_usage_if_asked). -h, or --help after the first word, beside other words is left over after setup_revisions, and the rev-list loop prints usage at its position; the typed API passes it through as a help request, so the checks that follow the loop do not apply to it (the rules guarded by rev-list-help), while the raw pre-scan and setup_revisions refusals still do. --help-all beside other words is refused (cli.rev-list.full-help-one-word).",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",
@@ -22379,7 +22379,7 @@
               "cmd_rev_list: <rev_list_usage>"
             ],
             "disposition": "modeled",
-            "summary": "usage (exit 129) is printed for every word left over after setup_revisions that the rev-list loop does not know (unknown or abbreviated options, -h and --help-all beside other words, --disk-usage<suffix>, --progress without =), when no revision, ref selector, object mode or --stdin is given (cli.rev-list.input), and when a diff output format is requested (cli.rev-list.revision-diff and the cli.rev-list.diff-* rules). The typed API has no spelling for unknown or abbreviated words.",
+            "summary": "usage (exit 129) is printed for every word left over after setup_revisions that the rev-list loop does not know (unknown or abbreviated options, --disk-usage<suffix>, --progress without =), when no revision, ref selector, object mode or --stdin is given (cli.rev-list.input), and when a diff output format is requested (cli.rev-list.revision-diff and the cli.rev-list.diff-* rules). The typed API has no spelling for unknown or abbreviated words.",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",
@@ -22404,7 +22404,7 @@
             "id": "raw-scan",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The pre-scan reads -z, --exclude-promisor-objects and --missing=<action> in every argv position, including paths after \"--\" and the detached values of -I, -O and --default. The typed API refuses those words as paths (cli.rev-list.raw-path-*) and as detached values (cli.rev-list.detached-nul, -promisor, -missing), so a path or a value cannot switch an option on; Git would accept some of them (a restriction). Joined values such as --grep=-z are not seen by the scan and are accepted.",
+            "summary": "The pre-scan reads -z, --exclude-promisor-objects and --missing=<action> in every argv position, including paths after \"--\" and the detached values of -I, -O, -S, -G and --default (the only string options of rev-list emitted as a separate word). The typed API refuses those words as paths when they name a recognized action (cli.rev-list.raw-path-*) and refuses every detached value spelled -z, --exclude-promisor-objects or starting with --missing= (cli.rev-list.detached-nul, -promisor, -missing), so a path or a value cannot switch an option on; Git would accept some of them, for example an unknown --missing= value (a restriction). Joined values such as --grep=-z are not seen by the scan and are accepted.",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",
@@ -22505,7 +22505,7 @@
             "id": "bitmap",
             "kind": "state",
             "disposition": "delegated",
-            "summary": "--test-bitmap dies without a bitmap (failed to load bitmap indexes) and otherwise needs exactly one commit and exits at its position in the rev-list loop; --use-bitmap-index falls back to a walk. The rules after the loop are guarded by --test-bitmap, while -h, --help-all and --disk-usage values after it are still checked (a restriction).",
+            "summary": "--test-bitmap dies without a bitmap (failed to load bitmap indexes) and otherwise needs exactly one commit and exits at its position in the rev-list loop; --use-bitmap-index falls back to a walk. The rules after the loop are guarded by --test-bitmap, while --help-all and --disk-usage values after it are still checked (a restriction); the corpus runs without a bitmap.",
             "basis": "repository-state",
             "reason": "The outcome depends on the bitmap files of the repository."
           },
@@ -22513,7 +22513,7 @@
             "id": "empty-operand",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "An empty word before \"--\" is refused as an ambiguous argument (cli.rev-list.empty-revision) and an empty path after \"--\" by parse_pathspec (cli.rev-list.empty-pathspec).",
+            "summary": "An empty word before \"--\" is refused as an ambiguous argument or bad revision (cli.rev-list.empty-revision), an empty path after \"--\" by parse_pathspec (cli.rev-list.empty-pathspec), and an empty --default by diagnose_missing_default when no revision operand or ref selector replaces it (cli.rev-list.empty-default); with --stdin the input decides.",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",
@@ -22524,7 +22524,7 @@
             "id": "detached-dashdash",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "setup_revisions takes the first raw \"--\" as the separator, so a detached -I, -O or --default value \"--\" leaves the option without a value and Git refuses it (cli.rev-list.detached-dashdash).",
+            "summary": "setup_revisions takes the first raw \"--\" as the separator, so a detached -I, -O, -S, -G or --default value \"--\" leaves the option without a value and Git refuses it (cli.rev-list.detached-dashdash).",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",
@@ -22651,7 +22651,7 @@
             "id": "revision-words",
             "kind": "state",
             "disposition": "delegated",
-            "summary": "Words before \"--\", the --default revision, --stdin input and ref selectors (--all, --branches, --glob, --reflog and similar) resolve against the repository; acceptances are witnessed for soundness, and an argv-decided refusal hidden behind a failed resolution is still reported.",
+            "summary": "Words before \"--\", the --default revision, --stdin input and ref selectors (--all, --branches, --glob, --reflog and similar) resolve against the repository; acceptances are witnessed for soundness, and the corpus re-runs each failed resolution with HEAD to check that the argv-decided refusal it hides is still reported.",
             "basis": "object-resolution",
             "reason": "Word meaning depends on the repository."
           },

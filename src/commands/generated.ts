@@ -1368,10 +1368,18 @@ const sharedPredicates121 = [
     key: 'test-bitmap',
     test: 'inactive',
   },
+  {
+    key: 'rev-list-help',
+    test: 'inactive',
+  },
 ] as const;
 const sharedPredicates122 = [
   {
     key: 'test-bitmap',
+    test: 'inactive',
+  },
+  {
+    key: 'rev-list-help',
     test: 'inactive',
   },
   {
@@ -1392,6 +1400,10 @@ const sharedPredicates123 = [
 const sharedPredicates124 = [
   {
     key: 'test-bitmap',
+    test: 'inactive',
+  },
+  {
+    key: 'rev-list-help',
     test: 'inactive',
   },
   {
@@ -60867,22 +60879,8 @@ const commandSpec184 = {
     '--no-textconv': sharedOption475 as typeof sharedOption475,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': {
-      key: 'help',
+      key: 'rev-list-help',
       value: 'flag',
-      checks: [
-        {
-          id: 'cli.rev-list.short-help-one-word',
-          kind: 'arity',
-          key: 'argumentTokens',
-          min: 1,
-          max: 1,
-          origin: 'git',
-          reason:
-            'show_usage_if_asked exits on -h only when it is the sole argument; elsewhere -h is left over after setup_revisions and the rev-list loop prints usage and exits 129.',
-          source:
-            'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (show_usage_if_asked and the leftover-argument loop)',
-        },
-      ],
     },
     '--abbrev-commit': sharedOption476 as typeof sharedOption476,
     '--after': sharedOption477 as typeof sharedOption477,
@@ -61507,6 +61505,10 @@ const commandSpec184 = {
           test: 'inactive',
         },
         {
+          key: 'rev-list-help',
+          test: 'inactive',
+        },
+        {
           key: 'sole-full-help',
           test: 'inactive',
         },
@@ -61938,6 +61940,65 @@ const commandSpec184 = {
           valueKey: 'empty-operand',
         },
       ],
+    },
+    {
+      id: 'cli.rev-list.empty-default',
+      kind: 'requiresAny',
+      when: {
+        key: 'default',
+        test: 'equals',
+        value: '',
+      },
+      choices: [
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'nonempty',
+        },
+        {
+          key: 'stdin',
+          test: 'active',
+        },
+        {
+          key: 'all',
+          test: 'active',
+        },
+        {
+          key: 'branches',
+          test: 'active',
+        },
+        {
+          key: 'tags',
+          test: 'active',
+        },
+        {
+          key: 'remotes',
+          test: 'active',
+        },
+        {
+          key: 'glob',
+          test: 'active',
+        },
+        {
+          key: 'reflog',
+          test: 'active',
+        },
+        {
+          key: 'alternate-refs',
+          test: 'active',
+        },
+        {
+          key: 'indexed-objects',
+          test: 'active',
+        },
+        {
+          key: 'bisect',
+          test: 'active',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'An empty --default names no revision; when no revision operand, ref selector or --stdin input is given, setup_revisions falls back to it and dies (diagnose_missing_default).',
+      source: 'https://github.com/git/git/blob/v2.55.0/revision.c',
     },
     {
       id: 'cli.rev-list.raw-path-nul',
