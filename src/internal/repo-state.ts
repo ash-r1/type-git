@@ -1,3 +1,4 @@
+import type { RuntimeAdapters } from '../core/adapters.js';
 import type { ExecutionContext, LfsMode } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
 import type { CliRunner } from '../runner/cli-runner.js';
@@ -70,4 +71,38 @@ export function bindRepo<R, A extends unknown[], T>(
   repo: R,
 ): (...args: A) => T {
   return (...args: A) => fn(repo, ...args);
+}
+
+/**
+ * What repository-independent commands (`clone`, `init`, `open`, `lsRemote`, `version`, global
+ * config and LFS) need from a Git client: its runner, the runtime adapters that inspect paths
+ * before a repository is opened, and the Git version once it has been read.
+ */
+export type GitState = {
+  readonly runner: CliRunner;
+  readonly adapters: RuntimeAdapters;
+  /** Mutable: the first `version()` call stores the answer for later calls. */
+  cachedVersion: string | null;
+};
+
+/** A Git client value whose state type-git registered. */
+export type GitHandle = object;
+
+const GIT_STATE: unique symbol = Symbol.for('type-git.git-state');
+
+/** Attach the client state to a Git client value. */
+export function registerGitState(target: GitHandle, state: GitState): void {
+  Object.defineProperty(target, GIT_STATE, { value: state });
+}
+
+/** The state of a Git client that type-git created. */
+export function gitStateOf(git: GitHandle): GitState {
+  const state =
+    typeof git === 'object' && git !== null
+      ? (git as { [GIT_STATE]?: GitState })[GIT_STATE]
+      : undefined;
+  if (state === undefined) {
+    throw new GitArgumentError('Expected a Git client created by type-git');
+  }
+  return state;
 }
