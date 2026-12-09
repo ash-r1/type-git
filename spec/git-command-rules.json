@@ -14631,6 +14631,63 @@
       "origin": "git",
       "reason": "HEAD cannot be deleted as a symbolic reference.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/symbolic-ref.c"
+    },
+    {
+      "id": "cli.symbolic-ref.head-target",
+      "kind": "scalar",
+      "key": "operand1",
+      "parser": "refs-prefix",
+      "guard": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "HEAD"
+        }
+      ],
+      "origin": "git",
+      "reason": "cmd_symbolic_ref refuses to point HEAD (the exact name) at a target outside refs/ before the format check.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/symbolic-ref.c"
+    },
+    {
+      "id": "cli.symbolic-ref.target",
+      "kind": "scalar",
+      "key": "operand1",
+      "parser": "refname-onelevel",
+      "origin": "git",
+      "reason": "cmd_symbolic_ref refuses a target that fails check_refname_format with REFNAME_ALLOW_ONELEVEL before updating the reference.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/symbolic-ref.c"
+    },
+    {
+      "id": "cli.symbolic-ref.lookup-name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "refname-onelevel",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        }
+      ],
+      "origin": "git",
+      "reason": "With one name (reading or -d), check_symref resolves it with refs_resolve_ref_unsafe, which returns nothing for a name that fails check_refname_format with REFNAME_ALLOW_ONELEVEL, so Git dies with No such ref.",
+      "source": "https://github.com/git/git/blob/v2.55.0/refs.c#L2123-L2126"
+    },
+    {
+      "id": "cli.symbolic-ref.update-name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "symbolic-ref-update-name",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 2
+        }
+      ],
+      "origin": "git",
+      "reason": "With a target, refs_update_symref refuses a pseudoref or a name that fails refname_is_safe (transaction_refname_valid) before any backend is involved.",
+      "source": "https://github.com/git/git/blob/v2.55.0/refs.c#L1360-L1382"
     }
   ],
   "write-tree": [],

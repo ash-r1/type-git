@@ -1,0 +1,20 @@
+/**
+ * Name checks of `git symbolic-ref <name> <ref>` that every repository makes.
+ *
+ * refs_update_symref goes through transaction_refname_valid (Git 2.55.0 refs.c), which refuses the
+ * pseudorefs FETCH_HEAD and MERGE_HEAD and any name that fails refname_is_safe. That check is
+ * weaker than check_refname_format: under refs/ the rest must be nonempty, must not start or end
+ * with '/', and must be unchanged by normalize_path_copy (no empty, '.' or '..' component); any
+ * other name must consist of ASCII capital letters and underscores. A backslash is a directory
+ * separator only on Windows, where Git refuses such a name itself.
+ */
+export function validSymbolicRefUpdateName(name: string): boolean {
+  if (name === 'FETCH_HEAD' || name === 'MERGE_HEAD') {
+    return false;
+  }
+  if (name.startsWith('refs/')) {
+    const rest = name.slice(5);
+    return rest.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
+  }
+  return /^[A-Z_]+$/.test(name);
+}

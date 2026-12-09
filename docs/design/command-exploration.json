@@ -61278,7 +61278,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 4,
+      "rules": 8,
       "domains": {
         "quiet": [
           "undefined",
@@ -61323,7 +61323,47 @@
           "\"\"",
           "undefined",
           "\"value\"",
-          "\"HEAD\""
+          "\"HEAD\"",
+          "\"topic\"",
+          "\"refs/x\"",
+          "\"@\"",
+          "\".a\"",
+          "\"/a\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\"a@{b\"",
+          "\"FOO_BAR\"",
+          "\"foo\"",
+          "\"FETCH_HEAD\"",
+          "\"MERGE_HEAD\"",
+          "\"refs/heads/x\"",
+          "\"refs/heads/a..b\"",
+          "\"refs/\"",
+          "\"refs/a/../b\"",
+          "\"refs/heads//x\"",
+          "\"refs/heads/\"",
+          "\"main-worktree/FOO\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"refs/heads/x\"",
+          "\"refs/\"",
+          "\"refs\"",
+          "\"heads/x\"",
+          "\"Refs/x\"",
+          "\" refs/x\"",
+          "\"topic\"",
+          "\"refs/x\"",
+          "\"@\"",
+          "\".a\"",
+          "\"/a\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\"a@{b\""
         ],
         "inRepository": [
           "undefined",
@@ -61331,14 +61371,18 @@
           "true"
         ]
       },
-      "total": "64800",
-      "accepted": "16416",
-      "nodes": 40,
+      "total": "6998400",
+      "accepted": "286848",
+      "nodes": 121,
       "isolatedRuleWitnesses": {
         "cli.symbolic-ref.operands": "{\"operand0\":\"\",\"operands\":[]}",
-        "cli.symbolic-ref.delete": "{\"delete\":true,\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.symbolic-ref.message": "{\"m\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
-        "cli.symbolic-ref.delete-head": "{\"delete\":true,\"operand0\":\"HEAD\",\"operands\":[\"value\"]}"
+        "cli.symbolic-ref.delete": "{\"delete\":true,\"operands\":[\"value\",\"value\"]}",
+        "cli.symbolic-ref.message": "{\"m\":\"\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.delete-head": "{\"delete\":true,\"operand0\":\"HEAD\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.head-target": "{\"operand0\":\"HEAD\",\"operand1\":\"value\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.target": "{\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.lookup-name": "{\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.update-name": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {

@@ -20391,9 +20391,8 @@
       "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Finite internal-help/sole-completion controls preserve reached abbreviation and exclude-file callbacks while bypassing later callbacks and final-mode checks. Native index read precedes option parsing; repository/index corruption and full payload/platform grammar remain unverified."
     },
     "symbolic-ref": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
-      "typedCommandAPI": true,
       "tests": [
         "src/commands/inspection.test.ts",
         "test/types/command-api.ts",
@@ -20406,9 +20405,237 @@
         "scripts/ref-subcommand-corpus.mjs",
         "test/types/ref-subcommand-symbolic-ref-corpus-1.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/symbolic-ref-closure-corpus.test.ts",
+        "test/types/symbolic-ref-closure-corpus.ts"
       ],
-      "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. The ordinary pass now models long prefixes, short clusters, reached callbacks, help and consumed end markers. A finite independent native corpus covers the recorded passes. Parent refs dispatcher/marker paths, repository/configuration/ref/storage/keyring state, signature validity, formats, stdin languages, completion and other modes remain open."
+      "typedCommandAPI": true,
+      "notes": "A symbolic-ref closure over builtin/symbolic-ref.c and the name checks it reaches in refs.c records every refusal site. 1,115 independent Git 2.55.0 outcomes (scripts/symbolic-ref-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with thirty-three operand shapes, ordered pairs of distinct known words with a name and with a name and a target, and five fixed sequences, each in a fresh copy of one repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/symbolic-ref-closure-corpus.json",
+          "src/commands/symbolic-ref-closure-corpus.test.ts",
+          "test/types/symbolic-ref-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/symbolic-ref-closure-corpus.json",
+          "src/commands/symbolic-ref-closure-corpus.test.ts",
+          "test/types/symbolic-ref-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/symbolic-ref-closure-corpus.json",
+          "src/commands/symbolic-ref-closure-corpus.test.ts",
+          "test/types/symbolic-ref-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/symbolic-ref-closure-corpus.json",
+          "src/commands/symbolic-ref-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/symbolic-ref-closure-corpus.mjs",
+          "src/commands/symbolic-ref-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/symbolic-ref-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_symbolic_ref",
+        "sources": {
+          "builtin/symbolic-ref.c": [
+            "check_symref",
+            "cmd_symbolic_ref"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "message",
+            "kind": "refusal",
+            "sites": [
+              "cmd_symbolic_ref: Refusing to perform update with empty message"
+            ],
+            "disposition": "modeled",
+            "summary": "A final empty -m is refused in every mode, even for a query (cli.symbolic-ref.message); a later nonempty -m replaces it.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "cmd_symbolic_ref: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "usage is printed (exit 129) for no name, more than two operands (cli.symbolic-ref.operands) or, with a final -d, anything but one name (cli.symbolic-ref.delete). A help exit happens first.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "delete-head",
+            "kind": "refusal",
+            "sites": [
+              "cmd_symbolic_ref: deleting '%s' is not allowed"
+            ],
+            "disposition": "modeled",
+            "summary": "-d HEAD is always refused: a symbolic HEAD cannot be deleted, and a detached HEAD is not a symbolic ref (cli.symbolic-ref.delete-head).",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "head-target",
+            "kind": "refusal",
+            "sites": [
+              "cmd_symbolic_ref: Refusing to point HEAD outside of refs/"
+            ],
+            "disposition": "modeled",
+            "summary": "With two operands, the exact name HEAD may only point at a target that starts with refs/ (cli.symbolic-ref.head-target). repo.symbolicRef() leaves this to Git, which reports it as a GitError.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "target-format",
+            "kind": "refusal",
+            "sites": [
+              "cmd_symbolic_ref: Refusing to set '%s' to invalid ref '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "With two operands, the target must pass check_refname_format with REFNAME_ALLOW_ONELEVEL (cli.symbolic-ref.target): an empty target, @, a..b, * or a .lock component is refused, while refs/heads/@ and a dash target after -- are accepted. repo.symbolicRef() leaves this to Git, which reports it as a GitError.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "lookup",
+            "kind": "refusal",
+            "sites": [
+              "check_symref: No such ref: %s",
+              "check_symref: ref %s is not a symbolic ref",
+              "cmd_symbolic_ref: Cannot delete %s, not a symbolic ref"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "With one name (reading, -q or -d), a name that check-ref-format accepts can still be missing in a way the refs decide: a symbolic ref loop or a too-deep chain gives No such ref; reading without -q, and -d, need a symbolic ref. Names that fail the format check are modeled by lookup-name.",
+            "reason": "Whether a ref exists and is symbolic is repository state."
+          },
+          {
+            "id": "update",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "refs_update_symref and refs_delete_ref can still fail on lock files, conflicts with existing refs, or, on Windows, a name with a backslash; a refused name is modeled by update-name.",
+            "reason": "The ref transaction is checked by the configured ref backend against the current refs."
+          },
+          {
+            "id": "lookup-name",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "With one name, refs_resolve_ref_unsafe finds nothing for a name that fails check_refname_format with REFNAME_ALLOW_ONELEVEL (an empty name, a..b, @, refs/heads/), so reading, -q and -d die with No such ref (cli.symbolic-ref.lookup-name). The corpus classifies each No such ref with an independent git check-ref-format --allow-onelevel. repo.symbolicRef() leaves this to Git, which reports it as a GitError.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "update-name",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "With a target, transaction_refname_valid (refs.c) refuses the pseudorefs FETCH_HEAD and MERGE_HEAD and a name that fails refname_is_safe, on every ref backend: under refs/ the rest must be nonempty, must not start or end with '/' and must have no empty, '.' or '..' component; any other name must be ASCII capital letters and underscores (an empty name, foo, @ and main-worktree/FOO are refused, while refs/heads/a..b, refs/heads/a b and ORIG_HEAD are accepted). The strict builder checks it at runtime (cli.symbolic-ref.update-name); the compiler accepts the string. repo.symbolicRef() leaves this to Git, which reports it as a GitError.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-m takes any text (an empty final value is refused by message); --short, --recurse, -q and -d are flags, and an attached value (--short=1) is refused by parse-options.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the symbolic-ref table: help exits (-h, --help-all; --help in first position is documentation dispatch), negations of the boolean flags (-m has no long name, so --no-m is unknown), detached -m values, options after operands and a consumed -- end marker. Git also accepts long prefixes, short clusters and --end-of-options; the typed arguments name each option exactly and have no spelling for them (a type-git restriction).",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each of thirty-three operand shapes, every ordered pair of distinct known words (unknown spellings, --short=1 and --git-completion-helper-all are not paired, and -- only precedes operands) with a symbolic name and with HEAD and a target, and five fixed sequences with options after operands or a dash target after --. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as a single word; the first is an unknown option before an operand or after another word.",
+            "evidence": [
+              "test/fixtures/symbolic-ref-closure-corpus.json",
+              "src/commands/symbolic-ref-closure-corpus.test.ts",
+              "test/types/symbolic-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_symbolic_ref reads the configuration with git_default_config before parsing options, so an invalid value is refused before any help exit; core.logAllRefUpdates decides whether -m is recorded.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Ref name case folding on case-insensitive file systems and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          }
+        ]
+      }
     },
     "name-rev": {
       "state": "partial",

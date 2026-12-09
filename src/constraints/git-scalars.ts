@@ -20,6 +20,7 @@ import {
   parseStringCallback,
   type StringCallbackParser,
 } from './string-callback.js';
+import { validSymbolicRefUpdateName } from './symbolic-ref.js';
 
 export { asciiLower } from './ascii.js';
 export { gitBoolean } from './git-boolean.js';
@@ -144,6 +145,8 @@ export type GitScalarParser =
   | 'tag-name'
   | 'tag-refname'
   | 'refname-onelevel'
+  | 'refs-prefix'
+  | 'symbolic-ref-update-name'
   | 'commit-author'
   | 'commit-date'
   | 'expiry-date'
@@ -318,6 +321,19 @@ export function parseGitScalar(
   if (parser === 'refname-onelevel') {
     return {
       valid: value === undefined || (typeof value === 'string' && validRefnameFormat(value, true)),
+      value,
+    };
+  }
+  if (parser === 'refs-prefix') {
+    return {
+      valid: value === undefined || (typeof value === 'string' && value.startsWith('refs/')),
+      value,
+    };
+  }
+  if (parser === 'symbolic-ref-update-name') {
+    return {
+      valid:
+        value === undefined || (typeof value === 'string' && validSymbolicRefUpdateName(value)),
       value,
     };
   }

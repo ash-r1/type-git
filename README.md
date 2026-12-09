@@ -366,7 +366,7 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (69 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (70 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `pull`, `push`,
   `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `remote` with its 11
   subcommands `remote add`, `remote get-url`, `remote prune`, `remote remove`, `remote rename`,
@@ -375,8 +375,9 @@ coverage.
   `worktree lock`, `worktree move`, `worktree prune`, `worktree remove`, `worktree repair`,
   `worktree unlock`, `stash` with all 13 of its subcommands, `config` with its 7 subcommands
   (`config list`, `config get`, `config set`, `config unset`, `config rename-section`,
-  `config remove-section` and `config edit`), `check-ignore` and `merge-base`.
-- **Typed but not yet audited:** the other 359 scopes, including plumbing and Git LFS. Their
+  `config remove-section` and `config edit`), `check-ignore`, `merge-base`
+  and `symbolic-ref`.
+- **Typed but not yet audited:** the other 358 scopes, including plumbing and Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 
