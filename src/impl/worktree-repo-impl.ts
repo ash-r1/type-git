@@ -1,9 +1,8 @@
-import type { ExclusiveQuery } from '../core/option-rules.js';
-import { registerCommandHost } from '../internal/command-host.js';
 /**
  * WorktreeRepo implementation - repository with working directory
  */
 
+import type { ExclusiveQuery } from '../core/option-rules.js';
 import type {
   // High-level API types
   AddOpts,
@@ -184,6 +183,7 @@ import {
   worktreeRepair,
   worktreeUnlock,
 } from '../functions/worktree.js';
+import { registerCommandHost } from '../internal/command-host.js';
 import { bindRepo, type RepoState, registerRepoState } from '../internal/repo-state.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 

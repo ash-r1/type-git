@@ -1,4 +1,3 @@
-import { registerCommandHost } from '../internal/command-host.js';
 /**
  * Git implementation - repository-agnostic operations
  */
@@ -34,9 +33,12 @@ import { lsRemote } from '../functions/git/ls-remote.js';
 import { open, openBare, openRaw } from '../functions/git/open.js';
 import { raw } from '../functions/git/raw.js';
 import { version } from '../functions/git/version.js';
+import { registerCommandHost } from '../internal/command-host.js';
 import { bindRepo, registerGitState } from '../internal/repo-state.js';
 import { compareVersions, parseVersion } from '../internal/version.js';
 import { CliRunner, type CliRunnerOptions } from '../runner/cli-runner.js';
+
+export { compareVersions, parseVersion };
 
 /**
  * Default minimum supported Git version.
@@ -44,8 +46,6 @@ import { CliRunner, type CliRunnerOptions } from '../runner/cli-runner.js';
  * This is the minimum version required when `useLegacyVersion` is false (the default).
  * Use `useLegacyVersion: true` to allow older Git versions (2.25.0+).
  */
-export { compareVersions, parseVersion };
-
 export const MIN_GIT_VERSION = '2.30.0';
 
 /**

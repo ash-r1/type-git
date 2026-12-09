@@ -25,7 +25,11 @@ src/
 │   ├── node/       # Node.js adapter (child_process, fs/promises)
 │   ├── bun/        # Bun adapter (Bun.spawn, Bun.file)
 │   └── deno/       # Deno adapter (Deno.Command)
-├── impl/           # Implementation layer
+├── functions/      # One standalone function per command (`status(repo, opts)`); the classes delegate here
+│   └── git/        # Repository-independent commands (open, clone, init, lsRemote, version, global config/LFS)
+├── internal/
+│   └── repo-state.ts # Runner/context/LFS mode registered on repository and client values
+├── impl/           # Implementation layer (classes that delegate to src/functions/)
 │   ├── git-impl.ts           # GitImpl class
 │   ├── worktree-repo-impl.ts # WorktreeRepoImpl (standard repos)
 │   └── bare-repo-impl.ts     # BareRepoImpl (bare repos)

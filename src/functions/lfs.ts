@@ -42,22 +42,6 @@ export function setLfsMode(repo: WorktreeRepoHandle, mode: LfsMode): void {
   state.lfsMode = mode;
 }
 
-/**
- * Per-command environment overrides derived from the configured LFS mode.
- *
- * When the repository was opened (or reconfigured) with an object-form LFS
- * mode requesting `skipSmudge` and/or `skipDownload`, working-tree-populating
- * operations (checkout, switch, reset, merge, pull, rebase, restore) run with
- * `GIT_LFS_SKIP_SMUDGE=1`. Git then leaves LFS pointer files in place instead
- * of downloading their contents during the implicit checkout.
- *
- * The objects can be materialized later via the explicit `repo.lfs.pull()` /
- * `repo.lfs.checkout()` helpers, which use dedicated git-lfs commands and are
- * not affected by `GIT_LFS_SKIP_SMUDGE`.
- *
- * Returns `undefined` for the `'enabled'` / `'disabled'` string modes so the
- * runner environment is left untouched.
- */
 export async function lfsPull(
   repo: WorktreeRepoHandle,
   opts?: LfsPullOpts & ExecOpts,

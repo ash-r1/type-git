@@ -1,4 +1,27 @@
+/**
+ * BareRepo implementation - repository without working directory
+ */
+
 import type { ExclusiveQuery } from '../core/option-rules.js';
+import type {
+  BareRepo,
+  ConfigOperations,
+  FetchOpts,
+  LsTreeEntry,
+  LsTreeOpts,
+  PushOpts,
+  RemoteOperations,
+  RepoLsRemoteOpts,
+  RepoLsRemoteResult,
+  RevParseAnyRefOpts,
+  RevParseBooleanQuery,
+  RevParseListQuery,
+  RevParsePathOpts,
+  RevParsePathQuery,
+  RevParseQuietRefOpts,
+  RevParseRefOpts,
+} from '../core/repo.js';
+import type { ExecOpts, ExecutionContext, RawExecOpts, RawResult } from '../core/types.js';
 import {
   configAdd,
   configGet,
@@ -32,30 +55,7 @@ import {
 import { isBare, isWorktree, raw } from '../functions/repository.js';
 import { revParse } from '../functions/rev-parse.js';
 import { registerCommandHost } from '../internal/command-host.js';
-import { bindRepo, registerRepoState } from '../internal/repo-state.js';
-/**
- * BareRepo implementation - repository without working directory
- */
-
-import type {
-  BareRepo,
-  ConfigOperations,
-  FetchOpts,
-  LsTreeEntry,
-  LsTreeOpts,
-  PushOpts,
-  RemoteOperations,
-  RepoLsRemoteOpts,
-  RepoLsRemoteResult,
-  RevParseAnyRefOpts,
-  RevParseBooleanQuery,
-  RevParseListQuery,
-  RevParsePathOpts,
-  RevParsePathQuery,
-  RevParseQuietRefOpts,
-  RevParseRefOpts,
-} from '../core/repo.js';
-import type { ExecOpts, ExecutionContext, RawExecOpts, RawResult } from '../core/types.js';
+import { bindRepo, type RepoState, registerRepoState } from '../internal/repo-state.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 
 /**
@@ -65,17 +65,15 @@ export class BareRepoImpl implements BareRepo {
   public readonly kind = 'bare' as const;
   public readonly gitDir: string;
   private readonly runner: CliRunner;
+  private readonly state: RepoState;
   public readonly remote: RemoteOperations;
   public readonly config: ConfigOperations;
 
   public constructor(runner: CliRunner, gitDir: string, _options?: unknown) {
     this.runner = runner;
     this.gitDir = gitDir;
-    registerRepoState(this, {
-      runner,
-      context: { type: 'bare', gitDir },
-      lfsMode: 'enabled',
-    });
+    this.state = { runner, context: { type: 'bare', gitDir }, lfsMode: 'enabled' };
+    registerRepoState(this, this.state);
     registerCommandHost(this, () => ({
       runner: this.runner,
       context: this.context,
@@ -114,7 +112,7 @@ export class BareRepoImpl implements BareRepo {
   }
 
   private get context(): ExecutionContext {
-    return { type: 'bare', gitDir: this.gitDir };
+    return this.state.context;
   }
 
   /** Execute a raw Git command without typed argument validation. */
