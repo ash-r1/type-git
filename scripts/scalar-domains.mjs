@@ -24,6 +24,11 @@ export function scalarRepresentatives(parser) {
   if (parser === 'ref-sort-key') return ['refname', '-refname', 'v:refname', 'version:-refname', '', '-', 'foo', 'objectname:short=0', 'color:red', 'rest'];
   if (parser === 'refname-onelevel') return ['topic', 'refs/x', '@', '', '.a', '/a', 'a..b', 'a.lock', 'a/', 'a@{b'];
   if (parser === 'commit-author') return ['A <a@example.test>', 'nickname', 'x>', '<>', ' <a>', 'A <a', 'a>b<c', ',;: <a>', 'é <a>'];
+  if (parser === 'config-key') return ['a.k', 'a.Sub sec.k', 'a', '.k', 'a.', 'a.1k', 'a_b.k', '', '-a.k'];
+  if (parser === 'config-url') return ['https://h/x', 'file:///x', 'x', 'https://', 'http://h:0/', 'https://h/..', 'https://h/%zz'];
+  if (parser === 'config-comment') return ['c', '# c', '', 'a\nb'];
+  if (parser === 'config-section-name') return ['s', 's.sub', 's.a b', '', 's_x', '-s'];
+  if (parser === 'config-value-int' || parser === 'config-value-bool' || parser === 'config-value-color') return ['1', '1k', '0x10', 'true', '', 'x', 'red', '9223372036854775808'];
   if (parser === 'commit-date') return ['', 'now', 'jan', 'ja', 'Mayo', 'friday', 'last', 'zero', 'one', '1', '2005-04-07T22:13:13', 'x'];
   // Refspec words, push options, remote names and clone -c parameters (push-refspecs.ts,
   // config-parameters.ts): one accepted value and the refusals each parser adds.

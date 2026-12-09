@@ -1,5 +1,5 @@
 import { cloneConfigArgs } from '../core/clone-config.js';
-import { checkedOperand, checkedOptionValue } from '../core/operands.js';
+import { checkedConfigKey, checkedOperand, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import {
   parseScopedConfigList,
@@ -1000,7 +1000,7 @@ export class GitImpl implements Git {
   ): Promise<void> {
     await this.runner.runOrThrow(
       { type: 'global' },
-      ['config', '--global', '--', checkedOperand('config.set', 'key', key), String(value)],
+      ['config', '--global', '--', checkedConfigKey('config.set', 'key', key), String(value)],
       {
         signal: opts?.signal,
       },
@@ -1022,7 +1022,7 @@ export class GitImpl implements Git {
         '--global',
         '--add',
         '--',
-        checkedOperand('config.add', 'key', key),
+        checkedConfigKey('config.add', 'key', key),
         String(value),
       ],
       { signal: opts?.signal },
@@ -1035,7 +1035,7 @@ export class GitImpl implements Git {
   private async configUnset<K extends ConfigKey>(key: K, opts?: ExecOpts): Promise<void> {
     await this.runner.runOrThrow(
       { type: 'global' },
-      ['config', '--global', '--unset', checkedOperand('config.unset', 'key', key)],
+      ['config', '--global', '--unset', checkedConfigKey('config.unset', 'key', key)],
       {
         signal: opts?.signal,
       },
@@ -1078,7 +1078,7 @@ export class GitImpl implements Git {
       args.push('--add');
     }
 
-    args.push('--', checkedOperand('config.setRaw', 'key', key), value);
+    args.push('--', checkedConfigKey('config.setRaw', 'key', key), value);
 
     await this.runner.runOrThrow({ type: 'global' }, args, {
       signal: opts?.signal,
@@ -1091,7 +1091,7 @@ export class GitImpl implements Git {
   private async configUnsetRaw(key: string, opts?: ExecOpts): Promise<void> {
     await this.runner.runOrThrow(
       { type: 'global' },
-      ['config', '--global', '--unset', checkedOperand('config.unsetRaw', 'key', key)],
+      ['config', '--global', '--unset', checkedConfigKey('config.unsetRaw', 'key', key)],
       {
         signal: opts?.signal,
       },
