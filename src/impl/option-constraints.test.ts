@@ -77,6 +77,34 @@ describe('option constraints against independent Git executions', () => {
     return result;
   }
 
+  it('checks ls-remote sort keys like Git', async () => {
+    for (const sort of [
+      'refname',
+      '-refname',
+      'v:refname',
+      'objectname:short',
+      '',
+      '-',
+      'foo',
+      'refname:bogus',
+      'objectname:short=0',
+    ]) {
+      const native = raw(['ls-remote', `--sort=${sort}`, repo.workdir]);
+      const label = `${JSON.stringify(sort)}: ${native.stderr}`;
+      if (native.status === 0) {
+        await expect(git.lsRemote(repo.workdir, { sort }), label).resolves.toBeDefined();
+        await expect(repo.lsRemote(repo.workdir, { sort }), label).resolves.toBeDefined();
+      } else {
+        await expect(git.lsRemote(repo.workdir, { sort }), label).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
+        await expect(repo.lsRemote(repo.workdir, { sort }), label).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
+      }
+    }
+  });
+
   it('preserves boolean ls-tree abbreviation for worktree and bare repositories', async () => {
     const bare = await git.clone(repo.workdir, join(root, 'bare'), { bare: true });
     for (const client of [repo, bare]) {

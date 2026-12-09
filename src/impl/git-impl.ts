@@ -1,5 +1,5 @@
 import { cloneConfigArgs } from '../core/clone-config.js';
-import { checkedOperand, checkedOptionValue } from '../core/operands.js';
+import { checkedOperand, checkedOptionValue, checkedRefSortKey } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import {
   parseScopedConfigList,
@@ -911,7 +911,7 @@ export class GitImpl implements Git {
     // New options
 
     if (opts?.sort !== undefined) {
-      args.push('--sort', checkedOptionValue('lsRemote', 'sort', opts.sort));
+      args.push('--sort', checkedRefSortKey('lsRemote', opts.sort));
     }
 
     args.push(checkedOperand('lsRemote', 'url', url));

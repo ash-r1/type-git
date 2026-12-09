@@ -474,7 +474,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     // Output options
 
     if (opts?.sort !== undefined) {
-      args.push('--sort', checkedOptionValue('lsRemote', 'sort', opts.sort));
+      args.push('--sort', checkedRefSortKey('lsRemote', opts.sort));
     }
 
     // Add remote name

@@ -58913,7 +58913,7 @@
           }
         }
       ],
-      "rules": 0,
+      "rules": 1,
       "domains": {
         "quiet": [
           "undefined",
@@ -58970,7 +58970,26 @@
           "[\"0b\"]",
           "[\"0b\",\"0b\"]",
           "[\"1kb\"]",
-          "[\"1kb\",\"1kb\"]"
+          "[\"1kb\",\"1kb\"]",
+          "[\"refname\"]",
+          "[\"1\",\"refname\"]",
+          "[\"-refname\"]",
+          "[\"1\",\"-refname\"]",
+          "[\"v:refname\"]",
+          "[\"1\",\"v:refname\"]",
+          "[\"version:-refname\"]",
+          "[\"1\",\"version:-refname\"]",
+          "[\"1\",\"\"]",
+          "[\"-\"]",
+          "[\"1\",\"-\"]",
+          "[\"foo\"]",
+          "[\"1\",\"foo\"]",
+          "[\"objectname:short=0\"]",
+          "[\"1\",\"objectname:short=0\"]",
+          "[\"color:red\"]",
+          "[\"1\",\"color:red\"]",
+          "[\"rest\"]",
+          "[\"1\",\"rest\"]"
         ],
         "exit-code": [
           "undefined",
@@ -59023,10 +59042,12 @@
           "true"
         ]
       },
-      "total": "5248800000",
-      "accepted": "5248800000",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "15221520000",
+      "accepted": "7523280000",
+      "nodes": 6,
+      "isolatedRuleWitnesses": {
+        "cli.ls-remote.sort": "{\"operands\":[],\"sort\":[\"\"]}"
+      }
     },
     {
       "command": "ls-tree",
