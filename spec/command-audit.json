@@ -2170,7 +2170,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -22616,7 +22616,7 @@
               "die_on_index_match: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read for the path; a corrupt index or a path already present in it fails.",
             "basis": "repository-state",
             "reason": "Whether the path is already in the index (or the index is corrupt) is read at runtime."
           },
@@ -22861,7 +22861,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -23066,7 +23066,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -23264,7 +23264,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -24025,7 +24025,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -24229,7 +24229,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -24381,7 +24381,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -24700,7 +24700,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
