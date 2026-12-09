@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,6 +26,10 @@ const supportsRebaseUpdateRefs = spawnSync('git', ['rebase', '-h'], {
 // later -h, so only a release that accepts --empty=stop reaches the plain usage exit.
 const emptyStopProbe = spawnSync('git', ['rebase', '--empty=stop', '-h'], { encoding: 'utf8' });
 const supportsRebaseEmptyStop = emptyStopProbe.status === 129 && emptyStopProbe.stderr === '';
+// `git worktree add --orphan` arrived in Git 2.42; older Git (2.25) refuses it as unknown.
+const supportsWorktreeOrphan = spawnSync('git', ['worktree', 'add', '-h'], {
+  encoding: 'utf8',
+}).stdout.includes('--orphan');
 
 describe('option constraints against independent Git executions', () => {
   let root: string;
@@ -60,11 +64,12 @@ describe('option constraints against independent Git executions', () => {
     await repo.commit({ message: 'initial' });
   });
   afterEach(async () => {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   function raw(args: string[]) {
-    const result = spawnSync('git', args, { env: environment, encoding: 'utf8', timeout: 15000 });
+    // A single Git call has exceeded 15 s on hosted Windows runners.
+    const result = spawnSync('git', args, { env: environment, encoding: 'utf8', timeout: 60_000 });
     if (result.error) {
       throw result.error;
     }
@@ -934,6 +939,243 @@ describe('option constraints against independent Git executions', () => {
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
+  // Each case builds and fetches two repositories; hosted Windows runners take 25-30 s for the
+  // whole set and have exceeded 60 s when slow.
+  it('checks remote names, renames and set-head refs against Git', async () => {
+    const setup = (args: string[]) => {
+      const result = raw(args);
+      expect(result.status, `${args.join(' ')}: ${result.stderr}`).toBe(0);
+    };
+    const isolated = async (name: string) => {
+      const workdir = join(root, `remote-${name}`);
+      setup(['init', '-q', workdir]);
+      setup(['-C', workdir, 'remote', 'add', 'o', repo.workdir]);
+      // The fetch creates refs/remotes/o/main, so `set-head o main` can succeed.
+      setup(['-C', workdir, 'fetch', '-q', 'o']);
+      return { workdir, opened: await git.open(workdir) };
+    };
+    let index = 0;
+    type Outcome = 'ok' | 'argument' | 'git';
+    /** Each case states its class: an invalid name is 'argument', a state refusal 'git'. */
+    const outcome = async (
+      args: string[],
+      call: (r: WorktreeRepo) => Promise<unknown>,
+      expected: Outcome,
+    ) => {
+      const { workdir } = await isolated(String(index++));
+      const { opened } = await isolated(String(index++));
+      const result = raw(['-C', workdir, ...args]);
+      const typed = await call(opened).then(
+        () => 'ok',
+        (error) => (error instanceof GitArgumentError ? 'argument' : 'git'),
+      );
+      expect(typed, `${args.join(' ')}: ${result.stderr}`).toBe(expected);
+      // Git agrees: it succeeds exactly when the library does.
+      expect(result.status === 0, `${args.join(' ')}: ${result.stderr}`).toBe(expected === 'ok');
+    };
+    for (const [name, expected] of [
+      ['n', 'ok'],
+      ['a.b', 'ok'],
+      ['a/b', 'ok'],
+      ['', 'argument'],
+      ['a b', 'argument'],
+      ['n/', 'argument'],
+      ['.n', 'argument'],
+      ['a..b', 'argument'],
+      ['x.lock', 'argument'],
+      ['a:b', 'argument'],
+      ['*', 'argument'],
+      // A configured remote is refused as existing before its name is checked.
+      ['o', 'git'],
+    ] as const) {
+      await outcome(
+        ['remote', 'add', name, repo.workdir],
+        (r) => r.remote.add(name, repo.workdir),
+        expected,
+      );
+    }
+    for (const [track, expected] of [
+      ['main', 'ok'],
+      ['*', 'ok'],
+      ['', 'argument'],
+      ['a:b', 'argument'],
+    ] as const) {
+      await outcome(
+        ['remote', 'add', '-f', '-t', track, 'n', repo.workdir],
+        (r) => r.remote.add('n', repo.workdir, { track, fetch: true }),
+        expected,
+      );
+    }
+    for (const [oldName, newName, expected] of [
+      ['o', 'n', 'ok'],
+      ['o', '', 'argument'],
+      ['o', 'a b', 'argument'],
+      ['o', 'n/', 'argument'],
+      // Git reports the missing remote first; the library refuses the new name before spawning.
+      ['nope', 'a b', 'argument'],
+      ['nope', 'n', 'git'],
+    ] as const) {
+      await outcome(
+        ['remote', 'rename', oldName, newName],
+        (r) => r.remote.rename(oldName, newName),
+        expected,
+      );
+    }
+    for (const [branch, expected] of [
+      ['main', 'ok'],
+      ['nope', 'git'],
+      ['', 'argument'],
+      ['a b', 'argument'],
+      ['a..b', 'argument'],
+      ['x.lock', 'argument'],
+    ] as const) {
+      await outcome(
+        ['remote', 'set-head', 'o', branch],
+        (r) => r.remote.setHead('o', branch),
+        expected,
+      );
+    }
+    for (const [name, expected] of [
+      ['o', 'ok'],
+      ['nope', 'ok'],
+      ['a b', 'ok'],
+      ['', 'argument'],
+      ['.', 'argument'],
+      ['a/../b', 'argument'],
+      ['a//b', 'argument'],
+      ['n/', 'argument'],
+      ['a/./b', 'argument'],
+    ] as const) {
+      await outcome(
+        ['remote', 'set-head', '-d', name],
+        (r) => r.remote.setHead(name, undefined, { delete: true }),
+        expected,
+      );
+    }
+  }, 180_000);
+
+  it('checks worktree branch names, default branches, tracking and expiry dates against Git', async () => {
+    let index = 0;
+    const isolated = async () => {
+      const workdir = join(root, `worktree-${index++}`);
+      raw(['clone', '-q', repo.workdir, workdir]);
+      return { workdir, opened: await git.open(workdir) };
+    };
+    const outcome = async (
+      args: (place: string) => string[],
+      call: (r: WorktreeRepo, place: string) => Promise<unknown>,
+    ) => {
+      const native = await isolated();
+      const typed = await isolated();
+      const result = raw(['-C', native.workdir, ...args(`${native.workdir}-trees`)]);
+      const verdict = await call(typed.opened, `${typed.workdir}-trees`).then(
+        () => 'ok',
+        (error) => (error instanceof GitArgumentError ? 'argument' : 'git'),
+      );
+      const label = `${args('<place>').join(' ')}: ${result.stderr}`;
+      expect(verdict, label).toBe(
+        result.status === 0 ? 'ok' : verdict === 'argument' ? 'argument' : 'git',
+      );
+      if (verdict === 'argument') {
+        expect(result.status, label).not.toBe(0);
+      }
+      return verdict;
+    };
+    // -b reaches a `git branch` child without `--`; '' was dropped before and is now refused.
+    for (const [branch, expected] of [
+      ['n', 'ok'],
+      ['-D', 'argument'],
+      ['--list', 'argument'],
+      ['', 'argument'],
+      ['a b', 'argument'],
+      ['HEAD', 'argument'],
+      ['x.lock', 'argument'],
+      ['main', 'git'],
+      ['@{-1}', 'git'],
+    ] as const) {
+      const at = `b-${index}`;
+      expect(
+        await outcome(
+          (place) => ['worktree', 'add', '-b', branch, join(place, at)],
+          (r, place) => r.worktree.add(join(place, at), { branch }),
+        ),
+        branch,
+      ).toBe(expected);
+    }
+    // --orphan -b names the orphan branch instead of dropping -b.
+    const orphan = await isolated();
+    if (supportsWorktreeOrphan) {
+      await orphan.opened.worktree.add(`${orphan.workdir}-trees/orphan`, {
+        orphan: true,
+        branch: 'named',
+      });
+      expect(raw(['-C', `${orphan.workdir}-trees/orphan`, 'symbolic-ref', 'HEAD']).stdout).toBe(
+        'refs/heads/named\n',
+      );
+    }
+    // Without -b, --detach or a commit-ish the branch is named after the path.
+    for (const [name, expected] of [
+      ['topic', 'ok'],
+      ['-D', 'argument'],
+      ['--list', 'argument'],
+      ['HEAD', 'argument'],
+      ['a b', 'argument'],
+      ['x.', 'argument'],
+    ] as const) {
+      expect(
+        await outcome(
+          (place) => ['worktree', 'add', '--', join(place, name)],
+          (r, place) => r.worktree.add(join(place, name)),
+        ),
+        name,
+      ).toBe(expected);
+    }
+    // Git 2.55 keeps the trailing separator in the derived name and refuses it; Git 2.56 drops it.
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', `${join(place, 'slash')}/`],
+        (r, place) => r.worktree.add(`${join(place, 'slash')}/`),
+      ),
+    ).not.toBe('argument');
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', `${join(place, 'HEAD')}/`],
+        (r, place) => r.worktree.add(`${join(place, 'HEAD')}/`),
+      ),
+    ).toBe('argument');
+    for (const [name, opts] of [
+      ['detached-D', { detach: true }],
+      ['commit-D', { commitish: 'main', force: true }],
+      ['branch-D', { branch: 'b' }],
+    ] as const) {
+      await expect(
+        orphan.opened.worktree.add(join(`${orphan.workdir}-trees`, name, '-D'), opts),
+      ).resolves.toBeDefined();
+    }
+    expect(
+      await outcome(
+        (place) => ['worktree', 'add', '--detach', '--track', join(place, 'tracked')],
+        (r, place) => r.worktree.add(join(place, 'tracked'), { detach: true, track: true }),
+      ),
+    ).toBe('argument');
+    for (const [expire, expected] of [
+      ['2.weeks.ago', 'ok'],
+      ['never', 'ok'],
+      ['jan', 'ok'],
+      ['bogus', 'argument'],
+      ['', 'argument'],
+      ['ja', 'argument'],
+    ] as const) {
+      expect(
+        await outcome(
+          () => ['worktree', 'prune', '-n', `--expire=${expire}`],
+          (r) => r.worktree.prune({ dryRun: true, expire }),
+        ),
+        expire,
+      ).toBe(expected);
+    }
+  }, 30000);
+
   it.runIf(supportsSubmoduleFilter)(
     'accepts successive submodule strategies and requires init for filtering',
     async () => {
@@ -1027,6 +1269,70 @@ describe('option constraints against independent Git executions', () => {
     expect(raw(['-C', repo.workdir, 'diff', '--cached', '--quiet']).status).toBe(1);
     raw(['-C', repo.workdir, 'reset', '--hard', '-q', before]);
     expect(head()).toBe(before);
+  });
+
+  it('checks clean and rm pathspecs against Git', async () => {
+    await writeFile(join(repo.workdir, 'untracked.txt'), 'u\n');
+    // Independent of WorktreeRepo: an empty pathspec is refused, also after --.
+    for (const args of [
+      ['clean', '-n', '--', ''],
+      ['rm', '-n', '--', ''],
+    ]) {
+      const result = raw(['-C', repo.workdir, ...args]);
+      expect(result.status, args.join(' ')).toBe(128);
+      expect(result.stderr, args.join(' ')).toMatch(/empty string is not a valid pathspec/);
+    }
+    // Without operands Git takes the current directory below the top level as the pathspec, so
+    // only Git knows whether "No pathspec was given" applies; type-git leaves it to Git.
+    await mkdir(join(repo.workdir, 'sub'));
+    await writeFile(join(repo.workdir, 'sub', 'kept'), 'k\n');
+    raw(['-C', repo.workdir, 'add', '--', 'sub/kept']);
+    raw(['-C', repo.workdir, 'commit', '-qm', 'sub']);
+    // Git 2.25 (the legacy job) prints the usage for rm without a pathspec in every directory
+    // and has no --pathspec-from-file; the cwd-dependent checks below are for newer Git.
+    const legacy = raw(['-C', repo.workdir, 'rm', '-n']).status === 129;
+    for (const args of [
+      ['rm', '-n'],
+      ['rm', '-n', '--pathspec-from-file='],
+    ]) {
+      const result = raw(['-C', repo.workdir, ...args]);
+      if (legacy) {
+        expect(result.status, args.join(' ')).toBe(129);
+        expect(result.stderr, args.join(' ')).toMatch(/usage: git rm|unknown option/);
+        continue;
+      }
+      expect(result.status, args.join(' ')).toBe(128);
+      expect(result.stderr, args.join(' ')).toMatch(/No pathspec was given/);
+    }
+    const below = raw(['-C', join(repo.workdir, 'sub'), 'rm', '-r', '-n']);
+    const nested = await git.open(join(repo.workdir, 'sub'));
+    if (legacy) {
+      expect(below.status, below.stderr).toBe(129);
+      await expect(nested.rm([], { recursive: true, dryRun: true })).rejects.toThrow(
+        /usage: git rm/,
+      );
+    } else {
+      expect(below.status, below.stderr).toBe(0);
+      expect(below.stdout).toContain("rm 'sub/kept'");
+      await expect(nested.rm([], { recursive: true, dryRun: true })).resolves.toBeUndefined();
+    }
+    const refused = repo.rm([], { dryRun: true });
+    await expect(refused).rejects.toThrow(/No pathspec was given|usage: git rm/);
+    await expect(refused).rejects.not.toBeInstanceOf(GitArgumentError);
+    await expect(repo.clean({ dryRun: true, paths: [''] })).rejects.toThrow(/empty-pathspec/);
+    await expect(repo.clean({ dryRun: true, paths: ['untracked.txt', ''] })).rejects.toThrow(
+      /empty-pathspec/,
+    );
+    await expect(repo.rm('')).rejects.toThrow(/empty-pathspec/);
+    // Accepted calls still reach Git.
+    await expect(repo.clean({ dryRun: true, paths: ['untracked.txt'] })).resolves.toEqual([
+      'untracked.txt',
+    ]);
+    await expect(repo.clean({ dryRun: true })).resolves.toEqual(['untracked.txt']);
+    const tracked = raw(['-C', repo.workdir, 'ls-files']).stdout.split('\n')[0] ?? '';
+    expect(tracked).not.toBe('');
+    await expect(repo.rm(tracked, { dryRun: true })).resolves.toBeUndefined();
+    await rm(join(repo.workdir, 'untracked.txt'));
   });
 
   it('checks tag names, deleted names and cleanup modes against Git', async () => {

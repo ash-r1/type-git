@@ -11,6 +11,10 @@ describe('native worktree option parsers', () => {
   it('matches the independent native corpus and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases) {
+      if ('delegated' in row && row.delegated) {
+        // Git decides "No pathspec was given" from the directory it runs in; see the rm closure.
+        continue;
+      }
       let accepted = false;
       let refused = false;
       try {

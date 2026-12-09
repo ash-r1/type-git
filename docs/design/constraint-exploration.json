@@ -56,6 +56,27 @@
     "nodes": 8
   },
   {
+    "command": "remoteAdd",
+    "scope": "operands",
+    "total": "75",
+    "accepted": "26",
+    "nodes": 14
+  },
+  {
+    "command": "remoteRename",
+    "scope": "operands",
+    "total": "4",
+    "accepted": "2",
+    "nodes": 2
+  },
+  {
+    "command": "remoteSetHead",
+    "scope": "operands",
+    "total": "48",
+    "accepted": "26",
+    "nodes": 31
+  },
+  {
     "command": "clone",
     "type": "CloneOpts",
     "domains": {
@@ -3820,10 +3841,11 @@
       ]
     },
     "total": "6561",
-    "accepted": "3618",
-    "nodes": 62,
+    "accepted": "3456",
+    "nodes": 78,
     "isolatedRuleWitnesses": {
       "worktreeAdd.branch-detach": "{\"branch\":\"\",\"detach\":true}",
+      "worktreeAdd.detach-track": "{\"detach\":true,\"track\":true}",
       "worktreeAdd.orphan-detach": "{\"detach\":true,\"orphan\":true}",
       "worktreeAdd.orphan-track": "{\"orphan\":true,\"track\":true}",
       "worktreeAdd.orphan-commitish": "{\"commitish\":\"\",\"orphan\":true}",

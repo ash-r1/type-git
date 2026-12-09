@@ -81,8 +81,33 @@ if (nested.length > 0) {
   );
   process.exit(2);
 }
+// tsc follows symlinks and its `*` wildcard skips dot-prefixed names; the plan
+// below does neither, so reject both rather than drift from the project roots.
+// Only symlinks that could add roots matter: `.ts` names and directories.
+const linksToDirectory = (entry) => {
+  try {
+    return statSync(join(contractsDir, entry.name)).isDirectory();
+  } catch {
+    return false; // A dangling link adds no root.
+  }
+};
+const unsupported = entries.filter((entry) =>
+  entry.isSymbolicLink()
+    ? entry.name.endsWith('.ts') || linksToDirectory(entry)
+    : entry.name.startsWith('.') && entry.name.endsWith('.ts'),
+);
+if (unsupported.length > 0) {
+  console.error(
+    'Symlinked or dot-prefixed contract entries are not sharded: ' +
+      unsupported.map((entry) => entry.name).join(', '),
+  );
+  process.exit(2);
+}
+// Explicit `files` bypass `exclude`, so apply the inherited `**/*.test.ts` and
+// `**/*.spec.ts` excludes here (the check above pins that exclude list).
+const isExcluded = (name) => name.endsWith('.test.ts') || name.endsWith('.spec.ts');
 const files = entries
-  .filter((entry) => entry.isFile() && entry.name.endsWith('.ts'))
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.ts') && !isExcluded(entry.name))
   .map((entry) => join(contractsDir, entry.name))
   .sort();
 

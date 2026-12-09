@@ -17,6 +17,7 @@ export function scalarRepresentatives(parser) {
   if (parser === 'tag-refname') return ['v1', 'a/b', '-x', 'HEAD', '', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@'];
   if (parser === 'tag-name') return ['v1', 'a/b', '@', 'x/HEAD', '', '-x', 'HEAD', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@{-1}', 'x@{u}'];
   if (parser === 'branch-name') return ['topic', 'a/b', '@', 'x/HEAD', '', '-x', 'HEAD', 'a..b', 'a.lock', 'a/', '.a', 'a b', 'a@{b', '@{-1}', 'x@{u}'];
+  if (parser === 'worktree-default-branch') return ['../topic', 'topic', '../-D', '-D', '../HEAD', '../a.lock', '../a b', 'dir/', '/', '', '/x', 'a\\b', '../@{-1}', '../x.'];
   if (parser === 'ref-format') return ['', '%(refname)', '%(refname:short)', '%(foo)', '%(', '%%(', '%(rest)', '%(color:red)', '%(color:bogus)', '%(align:10)', '%(align)'];
   if (parser === 'ref-sort-key') return ['refname', '-refname', 'v:refname', 'version:-refname', '', '-', 'foo', 'objectname:short=0', 'color:red', 'rest'];
   if (parser === 'refname-onelevel') return ['topic', 'refs/x', '@', '', '.a', '/a', 'a..b', 'a.lock', 'a/', 'a@{b'];
@@ -30,6 +31,7 @@ export function scalarRepresentatives(parser) {
   if (parser === 'push-delete-refspecs') return ['main', '', 'a:b', 'bad name', ['main', 'a:b']];
   if (parser === 'push-option-text') return ['a', 'a\nb', ['a', 'a\nb']];
   if (parser === 'remote-name') return ['origin', '', 'a b', '.x', 'a:b'];
+  if (parser === 'remote-url-delete-pattern') return ['u1', '', '^', '.*', 'x*', '^$'];
   if (parser === 'clone-config-parameters' || parser === 'clone-config-remote-name') return [['a.b=1'], ['a'], ['clone.defaultRemoteName=up'], ['clone.defaultRemoteName=a b'], ['clone.defaultRemoteName'], ['clone.rejectShallow=maybe']];
   if (parser === 'depth-initial') {
     const numbers = [-4294967295, -1, 0, 1, 2147483648, 4294967297];

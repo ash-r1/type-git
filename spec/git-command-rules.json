@@ -420,19 +420,18 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rm.c"
     },
     {
-      "id": "cli.rm.paths",
-      "kind": "arity",
-      "key": "operands",
-      "min": 1,
-      "guard": [
+      "id": "cli.rm.empty-pathspec",
+      "kind": "forbid",
+      "when": [
         {
-          "key": "pathspec-from-file",
-          "test": "inactive"
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-pathspec"
         }
       ],
       "origin": "git",
-      "reason": "At least one path is required unless paths are read from a file.",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rm.c"
+      "reason": "parse_pathspec rejects an empty pathspec, also after --; rm passes every remaining word to it.",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642"
     }
   ],
   "mv": [
@@ -457,6 +456,20 @@
       "origin": "git",
       "reason": "Removing all untracked files and only ignored files are incompatible.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/clean.c"
+    },
+    {
+      "id": "cli.clean.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-pathspec"
+        }
+      ],
+      "origin": "git",
+      "reason": "parse_pathspec rejects an empty pathspec, also after --; clean passes every remaining word to it.",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642"
     }
   ],
   "init": [
@@ -623,6 +636,49 @@
       "origin": "git",
       "reason": "Explicit tracked branches require a fetch mirror.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote add.name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "remote-name",
+      "origin": "git",
+      "reason": "The name must pass valid_remote_name: refs/heads/test:refs/remotes/<name>/test must be a valid fetch refspec. A configured remote of that name fails earlier as already existing.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote add.dash-name",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "-"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": "-"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: a remote name is later passed to git fetch without a separator (remote add -f runs git fetch <name>, and fetch --all or remote update runs one child fetch per remote name), where a dash-prefixed name such as --upload-pack=<cmd> is read as an option. Such names, other than a lone -, are refused.",
+      "source": "Git 2.55.0 builtin/remote.c:add/fetch_remote; builtin/fetch.c:fetch_multiple"
+    },
+    {
+      "id": "cli.remote add.fetch-track",
+      "kind": "eachScalar",
+      "key": "track",
+      "parser": "remote-track-branch",
+      "guard": [
+        {
+          "key": "fetch",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "With -f, git fetch reads the refspec +refs/heads/<branch>:refs/remotes/<name>/<branch> that each tracked branch adds, and fails on one that does not parse (for example an empty branch).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
     }
   ],
   "remote rename": [
@@ -635,6 +691,34 @@
       "origin": "git",
       "reason": "remote rename requires exactly 2 operands.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote rename.new-name",
+      "kind": "scalar",
+      "key": "operands",
+      "parser": "remote-rename-operands",
+      "origin": "git",
+      "reason": "A new name that differs from the old one must pass valid_remote_name; a missing or existing remote fails earlier.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote rename.dash-name",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "startsWith",
+          "value": "-"
+        },
+        {
+          "key": "operand1",
+          "test": "notEquals",
+          "value": "-"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: a remote name is later passed to git fetch without a separator (remote add -f runs git fetch <name>, and fetch --all or remote update runs one child fetch per remote name), where a dash-prefixed name such as --upload-pack=<cmd> is read as an option. Such names, other than a lone -, are refused.",
+      "source": "Git 2.55.0 builtin/remote.c:add/fetch_remote; builtin/fetch.c:fetch_multiple"
     }
   ],
   "remote rm": [
@@ -736,6 +820,63 @@
       "origin": "git",
       "reason": "Automatic selection or deletion takes one remote.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote set-head.branch-ref",
+      "kind": "scalar",
+      "key": "operands",
+      "parser": "remote-head-operands",
+      "guard": [
+        {
+          "key": "auto",
+          "test": "inactive"
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "An explicit head must name refs/remotes/<remote>/<branch>, which exists only when it passes check_refname_format; otherwise Git reports it as not a valid ref.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote set-head.delete-ref",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "remote-head-delete",
+      "guard": [
+        {
+          "key": "delete",
+          "test": "active"
+        },
+        {
+          "key": "auto",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Deleting refs/remotes/<remote>/HEAD needs a name that refname_is_safe accepts: no empty, '.' or '..' component.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote set-head.auto-ref",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "remote-name",
+      "guard": [
+        {
+          "key": "auto",
+          "test": "active"
+        },
+        {
+          "key": "delete",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "--auto points refs/remotes/<remote>/HEAD at refs/remotes/<remote>/<head>; for a remote that fails valid_remote_name no such ref can exist, so Git reports it as not a valid ref.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
     }
   ],
   "remote set-branches": [
@@ -813,6 +954,25 @@
       "origin": "git",
       "reason": "Adding or deleting a URL takes exactly two operands.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    },
+    {
+      "id": "cli.remote set-url.delete-all",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "set_url dies with \"Will not delete all non-push URLs\" when no URL fails to match the pattern, so without --push a pattern that matches an empty substring of every string ('', '^', '.*', 'x*', ...) is always refused (an unconfigured remote is refused earlier). Patterns whose matches depend on the configured URLs are left to Git.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c",
+      "key": "operand1",
+      "parser": "remote-url-delete-pattern",
+      "guard": [
+        {
+          "key": "delete",
+          "test": "active"
+        },
+        {
+          "key": "push",
+          "test": "inactive"
+        }
+      ]
     }
   ],
   "worktree add": [
@@ -894,6 +1054,188 @@
       "origin": "git",
       "reason": "A lock reason requires locking the new worktree.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c"
+    },
+    {
+      "id": "cli.worktree add.empty-b",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty -b name fails the branch-name check (\"'' is not a valid branch name\"); with a commit-ish see the with-commit-ish rule.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "when": [
+        {
+          "key": "b",
+          "test": "equals",
+          "value": ""
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.b-name",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "A nonempty -b name is created by a `git branch <name> <commit-ish>` child (or validated by validate_new_branchname with --orphan), which refuses a name that fails check_branch_ref: no leading '-', not HEAD, a valid refs/heads/<name>; a leading @{-N} or an @{u}/@{push} mark is rewritten from the repository first. The child gets no `--`, so a leading '-' would be read as a git branch option (for example -D deletes the commit-ish branch).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "key": "b",
+      "parser": "branch-name",
+      "guard": [
+        {
+          "key": "b",
+          "test": "nonempty"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.empty-B",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty -B name fails the branch-name check (\"'' is not a valid branch name\"); with a commit-ish see the with-commit-ish rule.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "when": [
+        {
+          "key": "B",
+          "test": "equals",
+          "value": ""
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.B-name",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "A nonempty -B name is created by a `git branch --force <name> <commit-ish>` child (or validated by validate_new_branchname with --orphan), which refuses a name that fails check_branch_ref: no leading '-', not HEAD, a valid refs/heads/<name>; a leading @{-N} or an @{u}/@{push} mark is rewritten from the repository first. The child gets no `--`, so a leading '-' would be read as a git branch option (for example -D deletes the commit-ish branch).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "key": "B",
+      "parser": "branch-name",
+      "guard": [
+        {
+          "key": "B",
+          "test": "nonempty"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.b-name-with-commit-ish",
+      "kind": "scalar",
+      "origin": "type-git",
+      "reason": "With a commit-ish, the -b name is used whenever the commit-ish resolves, and Git then refuses it like a name without one (a leading '-' reaching the `git branch` child as an option). Only when the commit-ish does not resolve and names a unique remote-tracking branch does Git silently replace the -b name with the commit-ish; type-git still refuses a name that Git would otherwise reject.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "key": "b",
+      "parser": "branch-name",
+      "guard": [
+        {
+          "key": "b",
+          "test": "present"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.B-name-with-commit-ish",
+      "kind": "scalar",
+      "origin": "type-git",
+      "reason": "With a commit-ish, the -B name is used whenever the commit-ish resolves, and Git then refuses it like a name without one (a leading '-' reaching the `git branch` child as an option). Only when the commit-ish does not resolve and names a unique remote-tracking branch does Git silently replace the -B name with the commit-ish; type-git still refuses a name that Git would otherwise reject.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "key": "B",
+      "parser": "branch-name",
+      "guard": [
+        {
+          "key": "B",
+          "test": "present"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.default-branch",
+      "kind": "scalar",
+      "origin": "git",
+      "reason": "Without -b, -B, --detach or a commit-ish, the new or checked-out branch is named after the path: worktree_basename's last component; a leading separator, or a trailing one after an inner separator, is left to Git (Git 2.55 keeps it in the name, so ../dir/ fails while dir/ names dir; Git 2.56 drops it). A backslash counts as a separator on every platform, so a POSIX name such as foo\\bar, which Git keeps whole and refuses, is left to Git too. check_branch_ref (dwim_branch, validate_new_branchname with --orphan) and the `git branch <name> HEAD` child refuse a name that fails it, and the child reads a leading '-' as an option. An empty or separator-only path is prefixed with the current subdirectory, so it is left to Git.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "key": "operand0",
+      "parser": "worktree-default-branch",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "b",
+          "test": "inactive"
+        },
+        {
+          "key": "B",
+          "test": "inactive"
+        },
+        {
+          "key": "detach",
+          "test": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.dash-commit-ish",
+      "kind": "forbid",
+      "origin": "type-git",
+      "reason": "The commit-ish is passed to the `git branch` child after the new branch name with no `--` (with -b or -B, or when a remote-tracking branch of that name is guessed), where a leading '-' is read as an option; a lone '-' means @{-1} and is kept.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "startsWith",
+          "value": "-"
+        },
+        {
+          "key": "operand1",
+          "test": "notEquals",
+          "value": "-"
+        }
+      ]
+    },
+    {
+      "id": "cli.worktree add.detach-track",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "--track and --no-track are passed to the branch that -b or -B creates; with --detach no branch is created, so Git dies with \"--[no-]track can only be used if a new branch is created\".",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/worktree.c",
+      "when": [
+        {
+          "key": "track",
+          "test": "present"
+        },
+        {
+          "key": "detach",
+          "test": "active"
+        }
+      ]
     }
   ],
   "worktree prune": [
@@ -25782,5 +26124,17 @@
   "svn blame": [],
   "svn reset": [],
   "svn gc": [],
-  "svn": []
+  "svn": [],
+  "remote": [
+    {
+      "id": "cli.remote.operands",
+      "kind": "arity",
+      "key": "operands",
+      "min": 0,
+      "max": 0,
+      "origin": "git",
+      "reason": "Without a known subcommand word (dispatched to its own grammar), any operand is refused as an unknown subcommand.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    }
+  ]
 }
