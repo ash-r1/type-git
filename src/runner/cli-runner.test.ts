@@ -460,6 +460,33 @@ describe('CliRunner', () => {
       expect(spawnCall[0].env.SHARED_VAR).toBe('derived');
     });
 
+    it('should keep Git messages untranslated unless localizedMessages is set', async () => {
+      const lastEnv = async (runner: CliRunner, adapters: RuntimeAdapters) => {
+        await runner.run({ type: 'global' }, ['version']);
+        const calls = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls;
+        return calls[calls.length - 1][0].env as Record<string, string>;
+      };
+      const own = { GIT_TEXTDOMAINDIR: '/own/locale' };
+
+      const defaults = createMockAdapters();
+      const textDomainDir = (await lastEnv(new CliRunner(defaults, { env: own }), defaults))
+        .GIT_TEXTDOMAINDIR;
+      // A path below the runtime's executable file, which cannot be a directory.
+      expect(textDomainDir).toBe(`${process.execPath}/type-git-untranslated`);
+
+      const localized = createMockAdapters();
+      const base = new CliRunner(localized, { env: own, localizedMessages: true });
+      expect((await lastEnv(base, localized)).GIT_TEXTDOMAINDIR).toBe('/own/locale');
+      // A derived runner keeps the setting unless it sets its own.
+      expect((await lastEnv(base.withOptions({}), localized)).GIT_TEXTDOMAINDIR).toBe(
+        '/own/locale',
+      );
+      expect(
+        (await lastEnv(base.withOptions({ localizedMessages: false }), localized))
+          .GIT_TEXTDOMAINDIR,
+      ).toBe(textDomainDir);
+    });
+
     it('should apply the PATH prefix to the platform PATH key without orphaning it', async () => {
       // On Windows the PATH variable is commonly named `Path` and matched
       // case-insensitively, so the prefix logic must reuse that key. On other platforms

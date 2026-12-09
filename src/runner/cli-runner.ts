@@ -247,6 +247,28 @@ export type CredentialHelperConfig = {
 /**
  * Options for CliRunner
  */
+/**
+ * A `GIT_TEXTDOMAINDIR` that cannot be a directory: a path below the runtime's executable,
+ * which is a file. Git sets up message translation only when this variable names a
+ * directory (`git_setup_gettext` in gettext.c), and its shell scripts read it the same way,
+ * so Git prints its messages untranslated.
+ */
+function untranslatedTextDomainDir(): string {
+  return `${process.execPath || '/dev/null'}/type-git-untranslated`;
+}
+
+/** Set `name`, replacing every key that names the same variable (any case on Windows). */
+function setEnvValue(env: Record<string, string>, name: string, value: string): void {
+  if (process.platform === 'win32') {
+    for (const key of Object.keys(env)) {
+      if (key.toUpperCase() === name) {
+        delete env[key];
+      }
+    }
+  }
+  env[name] = value;
+}
+
 export type CliRunnerOptions = {
   /** Paths for upstream standalone programs; gitweb defaults to gitweb.cgi on PATH. */
   companionBinaries?: Partial<Record<CompanionExecutable, string>>;
@@ -264,6 +286,19 @@ export type CliRunnerOptions = {
    * @default undefined (inherit the default allowlist)
    */
   inheritEnv?: EnvInheritance;
+  /**
+   * Let Git print its own messages in the language of `LANG` / `LC_*`.
+   *
+   * By default type-git sets `GIT_TEXTDOMAINDIR` to a path that cannot be a directory, so Git
+   * leaves its messages untranslated (and `LC_TIME` unset) whatever the locale is. The error
+   * category (`GitError.category`, `isRetryable()`, `needsAuthentication()`) is read from
+   * Git's English messages, so a translated message would leave it `unknown`. Other locale
+   * settings, such as `LC_CTYPE`, and the output of ssh, curl and Git LFS are not affected.
+   * Set `true` to keep Git's translations (and any `GIT_TEXTDOMAINDIR` you pass in `env`).
+   *
+   * @default false
+   */
+  localizedMessages?: boolean;
   /** Directories to prepend to PATH */
   pathPrefix?: string[];
   /** Custom HOME directory for git config isolation */
@@ -455,6 +490,7 @@ export class CliRunner {
   private readonly companionBinaries: Record<CompanionExecutable, string>;
   private readonly baseEnv: Record<string, string>;
   private readonly inheritEnv: EnvInheritance | undefined;
+  private readonly localizedMessages: boolean;
   private readonly pathPrefix: string[];
   private readonly home: string | undefined;
   private readonly credential: CredentialHelperConfig | undefined;
@@ -472,6 +508,7 @@ export class CliRunner {
     };
     this.baseEnv = options?.env ?? {};
     this.inheritEnv = options?.inheritEnv;
+    this.localizedMessages = options?.localizedMessages ?? false;
     this.pathPrefix = options?.pathPrefix ?? [];
     this.home = options?.home;
     this.credential = options?.credential;
@@ -506,6 +543,7 @@ export class CliRunner {
         },
         env: mergedEnv,
         inheritEnv,
+        localizedMessages: options.localizedMessages ?? this.localizedMessages,
         pathPrefix: mergedPathPrefix,
         home,
         credential,
@@ -575,6 +613,10 @@ export class CliRunner {
       ...resolveInheritedEnv(process.env, inheritEnv, process.platform),
       ...this.baseEnv,
     };
+
+    if (!this.localizedMessages) {
+      setEnvValue(env, 'GIT_TEXTDOMAINDIR', untranslatedTextDomainDir());
+    }
 
     // Apply home directory override
     if (this.home) {
