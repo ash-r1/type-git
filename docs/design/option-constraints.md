@@ -168,6 +168,12 @@ The inventory is the explicit list. Current categories are:
   limits, skip, and abbreviation lengths). Git-enforced lower bounds are separate
   `git` rules; the safe-integer representation is the wrapper exception.
 
+- Names Git only warns about: an `init` initial branch whose `refs/heads/<name>` is not a
+  valid refname is refused even though Git, when it reinitializes an existing repository,
+  only warns and ignores it. For a new repository Git refuses the name only after it has
+  created the repository files, leaving a partial repository behind
+  (`cli.init.initial-branch`, `init.initialBranch`).
+
 Git options with precedence are forwarded in a stable, documented argv order,
 independent of JavaScript object insertion order: IPv4 before IPv6; fetch tags
 before no-tags; status no-renames before find-renames; log since before after and

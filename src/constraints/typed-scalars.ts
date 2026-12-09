@@ -6,6 +6,8 @@ import { type GitScalarParser, validInitialDepth, validTrackStartPoint } from '.
 import type { ScalarContext } from './model.js';
 import { validObjectFilter } from './object-filter.js';
 import { isPushRefspecParser, parsePushRefspecs } from './push-refspecs.js';
+import { validRefnameFormat } from './refname.js';
+import { validSharedPermission } from './shared-permission.js';
 import { isStringCallback, parseStringCallback } from './string-callback.js';
 
 /**
@@ -65,6 +67,20 @@ export function checkTypedScalar(
   }
   if (parser === 'track-start-point') {
     return validTrackStartPoint(value);
+  }
+  if (parser === 'initial-branch') {
+    return (
+      value === undefined ||
+      (typeof value === 'string' && validRefnameFormat(`refs/heads/${value}`))
+    );
+  }
+  if (parser === 'shared-permission') {
+    return validSharedPermission(
+      value,
+      cLongBits,
+      scalarContext?.booleanSource,
+      scalarContext?.booleanBinaryIntegers,
+    );
   }
   if (typeof parser === 'string' && isStringCallback(parser)) {
     return parseStringCallback(parser, value).valid;

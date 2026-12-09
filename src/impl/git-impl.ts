@@ -787,6 +787,9 @@ export class GitImpl implements Git {
   public init(path: string, opts?: InitOpts & ExecOpts): Promise<WorktreeRepo | BareRepo>;
   public async init(path: string, opts?: InitOpts & ExecOpts): Promise<WorktreeRepo | BareRepo> {
     validateOptions('init', opts);
+    if (path === '') {
+      throw new GitArgumentError('init: path must not be empty; Git cannot create an empty path.');
+    }
     const args = ['init'];
 
     // Quiet mode

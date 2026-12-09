@@ -292,7 +292,18 @@
       "initialBranch": [
         "undefined",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "\"main\"",
+        "\"a/b\"",
+        "\"-x\"",
+        "\"HEAD\"",
+        "\"a..b\"",
+        "\"a.lock\"",
+        "\"a/\"",
+        "\".a\"",
+        "\"a b\"",
+        "\"a@{b\"",
+        "\"@\""
       ],
       "separateGitDir": [
         "undefined",
@@ -313,6 +324,7 @@
         "undefined",
         "false",
         "true",
+        "\"umask\"",
         "\"group\"",
         "\"all\"",
         "\"world\"",
@@ -322,7 +334,23 @@
         "1",
         "2",
         "1.5",
-        "9007199254740992"
+        "9007199254740992",
+        "\"\"",
+        "\"Group\"",
+        "\"true\"",
+        "\"1k\"",
+        "\"0x10\"",
+        "\"08\"",
+        "\"0\"",
+        "\"2\"",
+        "\"3\"",
+        "\"0660\"",
+        "\"0400\"",
+        "\"-1\"",
+        "\" 0660\"",
+        "\"0660 \"",
+        "\"077777777777\"",
+        "\"bogus\""
       ],
       "quiet": [
         "undefined",
@@ -335,11 +363,13 @@
         "\"sha256\""
       ]
     },
-    "total": "28431",
-    "accepted": "22113",
-    "nodes": 7,
+    "total": "306180",
+    "accepted": "87318",
+    "nodes": 28,
     "isolatedRuleWitnesses": {
-      "init.bare-separateGitDir": "{\"bare\":true,\"separateGitDir\":\"\"}"
+      "init.bare-separateGitDir": "{\"bare\":true,\"separateGitDir\":\"\"}",
+      "init.shared": "{\"shared\":1.5}",
+      "init.initialBranch": "{\"initialBranch\":\"\"}"
     }
   },
   {

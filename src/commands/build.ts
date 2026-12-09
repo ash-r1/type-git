@@ -1792,6 +1792,11 @@ export function commandUsesConflictStyle(
   );
 }
 
+/** Parsers that read Git's configuration boolean grammar (init --shared falls back to it). */
+function usesBooleanGrammar(parser: string): boolean {
+  return isBooleanCallback(parser) || parser === 'shared-permission';
+}
+
 /** Boolean source traits used before an audited parser exit. */
 export function commandUsesBooleanSource(
   command: GitCommandName,
@@ -1809,7 +1814,7 @@ export function commandUsesBooleanSource(
       typeof arg[0] === 'string' &&
       Object.hasOwn(spec.options, arg[0]) &&
       typeof spec.options[arg[0]]?.parser === 'string' &&
-      isBooleanCallback(spec.options[arg[0]]!.parser as string),
+      usesBooleanGrammar(spec.options[arg[0]]!.parser as string),
   );
 }
 /** Binary-prefix configuration integers depend on the selected libc, separately from filter parsing. */
@@ -1829,7 +1834,7 @@ export function commandUsesBooleanBinary(
       typeof arg[0] === 'string' &&
       Object.hasOwn(spec.options, arg[0]) &&
       typeof spec.options[arg[0]]?.parser === 'string' &&
-      isBooleanCallback(spec.options[arg[0]]!.parser as string) &&
+      usesBooleanGrammar(spec.options[arg[0]]!.parser as string) &&
       typeof arg[1] === 'string' &&
       /^[ \t\r\n\v\f]*[+-]?0[bB]/.test(arg[1]),
   );
