@@ -20998,6 +20998,61 @@
     },
     {
       "command": "config list",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_config_list parses with flags 0, so options after an operand are still parsed (git config list x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "source": "Git 2.55.0 builtin/config.c:cmd_config_list; parse-options.c:parse_options_step"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.config-list.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-list.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.config-list.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-list.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 2,
       "domains": {
         "global": [
@@ -21078,6 +21133,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -21095,8 +21158,8 @@
           "true"
         ]
       },
-      "total": "708588000",
-      "accepted": "12317184",
+      "total": "2834352000",
+      "accepted": "49268736",
       "nodes": 114,
       "isolatedRuleWitnesses": {
         "config-list-arity0": "{\"operands\":[\"value\"]}",
@@ -21105,7 +21168,62 @@
     },
     {
       "command": "config get",
-      "rules": 5,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_config_get parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "source": "Git 2.55.0 builtin/config.c:cmd_config_get; parse-options.c:parse_options_step"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.config-get.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-get.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.config-get.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-get.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 10,
       "domains": {
         "global": [
           "undefined",
@@ -21168,7 +21286,14 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"https://h/x\"",
+          "\"file:///x\"",
+          "\"x\"",
+          "\"https://\"",
+          "\"http://h:0/\"",
+          "\"https://h/..\"",
+          "\"https://h/%zz\""
         ],
         "null": [
           "undefined",
@@ -21215,9 +21340,24 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"1\"",
+          "\"1k\"",
+          "\"0x10\"",
+          "\"true\"",
+          "\"x\"",
+          "\"red\"",
+          "\"9223372036854775808\""
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -21229,8 +21369,17 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"a.k\"",
+          "\"a.Sub sec.k\"",
+          "\"a\"",
+          "\".k\"",
+          "\"a.\"",
+          "\"a.1k\"",
+          "\"a_b.k\"",
+          "\"-a.k\""
         ],
         "inRepository": [
           "undefined",
@@ -21238,20 +21387,80 @@
           "true"
         ]
       },
-      "total": "2391484500000",
-      "accepted": "6084688896",
-      "nodes": 430,
+      "total": "303048915840000",
+      "accepted": "167981755392",
+      "nodes": 1299,
       "isolatedRuleWitnesses": {
-        "config-get-arity0": "{\"operands\":[]}",
-        "config-get-location": "{\"operands\":[\"value\"],\"system\":true,\"worktree\":true}",
-        "config-get-fixed-value": "{\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "config-get-default": "{\"default\":\"\",\"operands\":[\"value\"],\"url\":\"\"}",
-        "config-get-url": "{\"operands\":[\"value\"],\"url\":\"\",\"value\":\"\"}"
+        "config-get-arity0": "{\"operand0\":\"\",\"operands\":[],\"url\":\"https://h/x\"}",
+        "config-get-location": "{\"operand0\":\"\",\"operands\":[\"value\"],\"system\":true,\"url\":\"https://h/x\",\"worktree\":true}",
+        "config-get-fixed-value": "{\"fixed-value\":true,\"operand0\":\"\",\"operands\":[\"value\"],\"url\":\"https://h/x\"}",
+        "config-get-default": "{\"default\":\"\",\"operand0\":\"\",\"operands\":[\"value\"],\"url\":\"https://h/x\"}",
+        "config-get-url": "{\"operand0\":\"\",\"operands\":[\"value\"],\"url\":\"https://h/x\",\"value\":\"\"}",
+        "cli.config get.key": "{\"operand0\":\"value\",\"operands\":[\"value\"]}",
+        "cli.config get.empty-key": "{\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.config get.empty-color-key": "{\"operand0\":\"\",\"operands\":[\"value\"],\"type\":\"color\"}",
+        "cli.config get.empty-color-default": "{\"default\":\"value\",\"operand0\":\"\",\"operands\":[\"value\"],\"type\":\"color\"}",
+        "cli.config get.url": "{\"operand0\":\"\",\"operands\":[\"value\"],\"url\":\"\"}"
       }
     },
     {
       "command": "config set",
-      "rules": 6,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_config_set parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "source": "Git 2.55.0 builtin/config.c:cmd_config_set; parse-options.c:parse_options_step"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.config-set.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-set.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.config-set.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-set.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 12,
       "domains": {
         "global": [
           "undefined",
@@ -21320,7 +21529,10 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"c\"",
+          "\"# c\"",
+          "\"a\\nb\""
         ],
         "append": [
           "undefined",
@@ -21328,6 +21540,14 @@
           "false"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -21339,8 +21559,29 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"a.k\"",
+          "\"a.Sub sec.k\"",
+          "\"a\"",
+          "\".k\"",
+          "\"a.\"",
+          "\"a.1k\"",
+          "\"a_b.k\"",
+          "\"-a.k\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"1\"",
+          "\"1k\"",
+          "\"0x10\"",
+          "\"true\"",
+          "\"x\"",
+          "\"red\"",
+          "\"9223372036854775808\""
         ],
         "inRepository": [
           "undefined",
@@ -21348,21 +21589,82 @@
           "true"
         ]
       },
-      "total": "787320000",
-      "accepted": "4838400",
-      "nodes": 263,
+      "total": "277136640000",
+      "accepted": "406425600",
+      "nodes": 1235,
       "isolatedRuleWitnesses": {
-        "config-set-arity0": "{\"operands\":[]}",
-        "config-set-location": "{\"operands\":[\"value\",\"value\"],\"system\":true,\"worktree\":true}",
-        "config-set-fixed-value": "{\"fixed-value\":true,\"operands\":[\"value\",\"value\"]}",
-        "config-set-append-value": "{\"append\":true,\"operands\":[\"value\",\"value\"],\"value\":\"\"}",
-        "config-set-write-blob": "{\"blob\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "config-set-write-stdin": "{\"file\":\"-\",\"operands\":[\"value\",\"value\"]}"
+        "config-set-arity0": "{\"operand1\":\"\",\"operands\":[]}",
+        "config-set-location": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"system\":true,\"worktree\":true}",
+        "config-set-fixed-value": "{\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "config-set-append-value": "{\"append\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"value\":\"\"}",
+        "config-set-write-blob": "{\"blob\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "config-set-write-stdin": "{\"file\":\"-\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config set.key": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config set.value-int": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"type\":\"int\"}",
+        "cli.config set.value-bool": "{\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"bool\"}",
+        "cli.config set.value-bool-or-int": "{\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"bool-or-int\"}",
+        "cli.config set.value-color": "{\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"color\"}",
+        "cli.config set.comment": "{\"comment\":\"a\\nb\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {
       "command": "config unset",
-      "rules": 5,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_config_unset parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "source": "Git 2.55.0 builtin/config.c:cmd_config_unset; parse-options.c:parse_options_step"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.config-unset.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-unset.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.config-unset.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-unset.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 6,
       "domains": {
         "global": [
           "undefined",
@@ -21420,6 +21722,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -21428,8 +21738,17 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"a.k\"",
+          "\"a.Sub sec.k\"",
+          "\"a\"",
+          "\".k\"",
+          "\"a.\"",
+          "\"a.1k\"",
+          "\"a_b.k\"",
+          "\"-a.k\""
         ],
         "inRepository": [
           "undefined",
@@ -21437,20 +21756,76 @@
           "true"
         ]
       },
-      "total": "6561000",
-      "accepted": "56448",
-      "nodes": 190,
+      "total": "144342000",
+      "accepted": "451584",
+      "nodes": 250,
       "isolatedRuleWitnesses": {
         "config-unset-arity0": "{\"operands\":[]}",
         "config-unset-location": "{\"operands\":[\"value\"],\"system\":true,\"worktree\":true}",
         "config-unset-fixed-value": "{\"fixed-value\":true,\"operands\":[\"value\"]}",
         "config-unset-write-blob": "{\"blob\":\"\",\"operands\":[\"value\"]}",
-        "config-unset-write-stdin": "{\"file\":\"-\",\"operands\":[\"value\"]}"
+        "config-unset-write-stdin": "{\"file\":\"-\",\"operands\":[\"value\"]}",
+        "cli.config unset.key": "{\"operand0\":\"\",\"operands\":[\"value\"]}"
       }
     },
     {
       "command": "config rename-section",
-      "rules": 4,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_config_rename_section parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "source": "Git 2.55.0 builtin/config.c:cmd_config_rename_section; parse-options.c:parse_options_step"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.config-rename-section.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-rename-section.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.config-rename-section.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-rename-section.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 5,
       "domains": {
         "global": [
           "undefined",
@@ -21491,6 +21866,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -21502,24 +21885,90 @@
           "undefined",
           "\"value\""
         ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"s\"",
+          "\"s.sub\"",
+          "\"s.a b\"",
+          "\"s_x\"",
+          "\"-s\""
+        ],
         "inRepository": [
           "undefined",
           "false",
           "true"
         ]
       },
-      "total": "145800",
-      "accepted": "1344",
-      "nodes": 126,
+      "total": "4665600",
+      "accepted": "32256",
+      "nodes": 159,
       "isolatedRuleWitnesses": {
         "config-rename-section-arity0": "{\"operands\":[]}",
         "config-rename-section-location": "{\"operands\":[\"value\",\"value\"],\"system\":true,\"worktree\":true}",
         "config-rename-section-write-blob": "{\"blob\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "config-rename-section-write-stdin": "{\"file\":\"-\",\"operands\":[\"value\",\"value\"]}"
+        "config-rename-section-write-stdin": "{\"file\":\"-\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config rename-section.section": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {
       "command": "config remove-section",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_config_remove_section parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "source": "Git 2.55.0 builtin/config.c:cmd_config_remove_section; parse-options.c:parse_options_step"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.config-remove-section.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-remove-section.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.config-remove-section.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-remove-section.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 4,
       "domains": {
         "global": [
@@ -21561,6 +22010,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -21578,8 +22035,8 @@
           "true"
         ]
       },
-      "total": "145800",
-      "accepted": "1344",
+      "total": "583200",
+      "accepted": "5376",
       "nodes": 126,
       "isolatedRuleWitnesses": {
         "config-remove-section-arity0": "{\"operands\":[]}",
@@ -21590,6 +22047,61 @@
     },
     {
       "command": "config edit",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_config_edit parses with flags 0, so options after an operand are still parsed (git config edit x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+        "source": "Git 2.55.0 builtin/config.c:cmd_config_edit; parse-options.c:parse_options_step"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.config-edit.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-edit.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.config-edit.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config-edit.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 4,
       "domains": {
         "global": [
@@ -21631,6 +22143,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -21648,8 +22168,8 @@
           "true"
         ]
       },
-      "total": "145800",
-      "accepted": "1344",
+      "total": "583200",
+      "accepted": "5376",
       "nodes": 126,
       "isolatedRuleWitnesses": {
         "config-edit-arity0": "{\"operands\":[\"value\"]}",
@@ -118760,6 +119280,23 @@
     },
     {
       "command": "config",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_config parses an optional subcommand first; without one, cmd_config_actions parses the legacy action options. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. A first-word --help is dispatched to git help by git.c.",
+        "source": "Git 2.55.0 builtin/config.c:cmd_config; parse-options.c:parse_options_step; git.c:handle_builtin"
+      },
       "dispatch": {
         "list": "config list",
         "get": "config get",
@@ -118951,7 +119488,47 @@
           ]
         }
       ],
-      "rules": 107,
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.config.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.config.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.config.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 131,
       "domains": {
         "global": [
           "undefined",
@@ -119052,7 +119629,10 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"c\"",
+          "\"# c\"",
+          "\"a\\nb\""
         ],
         "fixed-value": [
           "undefined",
@@ -119068,6 +119648,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -119076,8 +119664,40 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"a.k\"",
+          "\"a.Sub sec.k\"",
+          "\"a\"",
+          "\".k\"",
+          "\"a.\"",
+          "\"a.1k\"",
+          "\"a_b.k\"",
+          "\"-a.k\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"1\"",
+          "\"1k\"",
+          "\"0x10\"",
+          "\"true\"",
+          "\"x\"",
+          "\"red\"",
+          "\"9223372036854775808\"",
+          "\"https://h/x\"",
+          "\"file:///x\"",
+          "\"https://\"",
+          "\"http://h:0/\"",
+          "\"https://h/..\"",
+          "\"https://h/%zz\"",
+          "\"s\"",
+          "\"s.sub\"",
+          "\"s.a b\"",
+          "\"s_x\"",
+          "\"-s\""
         ],
         "inRepository": [
           "undefined",
@@ -119085,117 +119705,141 @@
           "true"
         ]
       },
-      "total": "956593800000",
-      "accepted": "762918912",
-      "nodes": 2788,
+      "total": "707114136960000",
+      "accepted": "157971492864",
+      "nodes": 5782,
       "isolatedRuleWitnesses": {
-        "cli.config.implicit-arity": "{\"operands\":[]}",
-        "cli.config.location": "{\"operands\":[\"value\"],\"system\":true,\"worktree\":true}",
-        "cli.config.get-arity": "{\"action\":\"get\",\"operands\":[]}",
-        "cli.config.get-name-only": "{\"action\":\"get\",\"name-only\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-comment": "{\"action\":\"get\",\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-fixed": "{\"action\":\"get\",\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-all-arity": "{\"action\":\"get-all\",\"operands\":[]}",
-        "cli.config.get-all-name-only": "{\"action\":\"get-all\",\"name-only\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-all-default": "{\"action\":\"get-all\",\"default\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-all-comment": "{\"action\":\"get-all\",\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-all-fixed": "{\"action\":\"get-all\",\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-regexp-arity": "{\"action\":\"get-regexp\",\"operands\":[]}",
-        "cli.config.get-regexp-default": "{\"action\":\"get-regexp\",\"default\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-regexp-comment": "{\"action\":\"get-regexp\",\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-regexp-fixed": "{\"action\":\"get-regexp\",\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-urlmatch-arity": "{\"action\":\"get-urlmatch\",\"operands\":[]}",
-        "cli.config.get-urlmatch-name-only": "{\"action\":\"get-urlmatch\",\"name-only\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.get-urlmatch-show-origin": "{\"action\":\"get-urlmatch\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
-        "cli.config.get-urlmatch-default": "{\"action\":\"get-urlmatch\",\"default\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.get-urlmatch-comment": "{\"action\":\"get-urlmatch\",\"comment\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.get-urlmatch-fixed": "{\"action\":\"get-urlmatch\",\"fixed-value\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.replace-all-arity": "{\"action\":\"replace-all\",\"operands\":[]}",
-        "cli.config.replace-all-name-only": "{\"action\":\"replace-all\",\"name-only\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.replace-all-show-origin": "{\"action\":\"replace-all\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
-        "cli.config.replace-all-default": "{\"action\":\"replace-all\",\"default\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.replace-all-write-blob": "{\"action\":\"replace-all\",\"blob\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.replace-all-write-file": "{\"action\":\"replace-all\",\"file\":\"-\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.replace-all-fixed": "{\"action\":\"replace-all\",\"fixed-value\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.add-arity": "{\"action\":\"add\",\"operands\":[]}",
-        "cli.config.add-name-only": "{\"action\":\"add\",\"name-only\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.add-show-origin": "{\"action\":\"add\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
-        "cli.config.add-default": "{\"action\":\"add\",\"default\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.add-write-blob": "{\"action\":\"add\",\"blob\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.add-write-file": "{\"action\":\"add\",\"file\":\"-\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.add-fixed": "{\"action\":\"add\",\"fixed-value\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.unset-arity": "{\"action\":\"unset\",\"operands\":[]}",
-        "cli.config.unset-name-only": "{\"action\":\"unset\",\"name-only\":true,\"operands\":[\"value\"]}",
-        "cli.config.unset-show-origin": "{\"action\":\"unset\",\"operands\":[\"value\"],\"show-origin\":true}",
-        "cli.config.unset-default": "{\"action\":\"unset\",\"default\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.unset-comment": "{\"action\":\"unset\",\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.unset-write-blob": "{\"action\":\"unset\",\"blob\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.unset-write-file": "{\"action\":\"unset\",\"file\":\"-\",\"operands\":[\"value\"]}",
-        "cli.config.unset-fixed": "{\"action\":\"unset\",\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.unset-all-arity": "{\"action\":\"unset-all\",\"operands\":[]}",
-        "cli.config.unset-all-name-only": "{\"action\":\"unset-all\",\"name-only\":true,\"operands\":[\"value\"]}",
-        "cli.config.unset-all-show-origin": "{\"action\":\"unset-all\",\"operands\":[\"value\"],\"show-origin\":true}",
-        "cli.config.unset-all-default": "{\"action\":\"unset-all\",\"default\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.unset-all-comment": "{\"action\":\"unset-all\",\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.unset-all-write-blob": "{\"action\":\"unset-all\",\"blob\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.unset-all-write-file": "{\"action\":\"unset-all\",\"file\":\"-\",\"operands\":[\"value\"]}",
-        "cli.config.unset-all-fixed": "{\"action\":\"unset-all\",\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.rename-section-arity": "{\"action\":\"rename-section\",\"operands\":[]}",
-        "cli.config.rename-section-name-only": "{\"action\":\"rename-section\",\"name-only\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.rename-section-show-origin": "{\"action\":\"rename-section\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
-        "cli.config.rename-section-default": "{\"action\":\"rename-section\",\"default\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.rename-section-comment": "{\"action\":\"rename-section\",\"comment\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.rename-section-write-blob": "{\"action\":\"rename-section\",\"blob\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.rename-section-write-file": "{\"action\":\"rename-section\",\"file\":\"-\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.rename-section-fixed": "{\"action\":\"rename-section\",\"fixed-value\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.remove-section-arity": "{\"action\":\"remove-section\",\"operands\":[]}",
-        "cli.config.remove-section-name-only": "{\"action\":\"remove-section\",\"name-only\":true,\"operands\":[\"value\"]}",
-        "cli.config.remove-section-show-origin": "{\"action\":\"remove-section\",\"operands\":[\"value\"],\"show-origin\":true}",
-        "cli.config.remove-section-default": "{\"action\":\"remove-section\",\"default\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.remove-section-comment": "{\"action\":\"remove-section\",\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.remove-section-write-blob": "{\"action\":\"remove-section\",\"blob\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.remove-section-write-file": "{\"action\":\"remove-section\",\"file\":\"-\",\"operands\":[\"value\"]}",
-        "cli.config.remove-section-fixed": "{\"action\":\"remove-section\",\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.list-arity": "{\"action\":\"list\",\"operands\":[\"value\"]}",
-        "cli.config.list-default": "{\"action\":\"list\",\"default\":\"\",\"operands\":[]}",
-        "cli.config.list-comment": "{\"action\":\"list\",\"comment\":\"\",\"operands\":[]}",
-        "cli.config.list-fixed": "{\"action\":\"list\",\"fixed-value\":true,\"operands\":[]}",
-        "cli.config.edit-name-only": "{\"action\":\"edit\",\"name-only\":true,\"operands\":[]}",
-        "cli.config.edit-show-origin": "{\"action\":\"edit\",\"operands\":[],\"show-origin\":true}",
-        "cli.config.edit-default": "{\"action\":\"edit\",\"default\":\"\",\"operands\":[]}",
-        "cli.config.edit-comment": "{\"action\":\"edit\",\"comment\":\"\",\"operands\":[]}",
-        "cli.config.edit-write-blob": "{\"action\":\"edit\",\"blob\":\"\",\"operands\":[]}",
-        "cli.config.edit-write-file": "{\"action\":\"edit\",\"file\":\"-\",\"operands\":[]}",
-        "cli.config.edit-fixed": "{\"action\":\"edit\",\"fixed-value\":true,\"operands\":[]}",
-        "cli.config.get-color-arity": "{\"action\":\"get-color\",\"operands\":[]}",
-        "cli.config.get-color-name-only": "{\"action\":\"get-color\",\"name-only\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-color-show-origin": "{\"action\":\"get-color\",\"operands\":[\"value\"],\"show-origin\":true}",
-        "cli.config.get-color-default": "{\"action\":\"get-color\",\"default\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-color-comment": "{\"action\":\"get-color\",\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-color-fixed": "{\"action\":\"get-color\",\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-color-type": "{\"action\":\"get-color\",\"operands\":[\"value\"],\"type\":\"bool\"}",
-        "cli.config.get-colorbool-arity": "{\"action\":\"get-colorbool\",\"operands\":[]}",
-        "cli.config.get-colorbool-name-only": "{\"action\":\"get-colorbool\",\"name-only\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-colorbool-show-origin": "{\"action\":\"get-colorbool\",\"operands\":[\"value\"],\"show-origin\":true}",
-        "cli.config.get-colorbool-default": "{\"action\":\"get-colorbool\",\"default\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-colorbool-comment": "{\"action\":\"get-colorbool\",\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.get-colorbool-fixed": "{\"action\":\"get-colorbool\",\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.get-colorbool-type": "{\"action\":\"get-colorbool\",\"operands\":[\"value\"],\"type\":\"bool\"}",
-        "cli.config.implicit-get-name-only": "{\"name-only\":true,\"operands\":[\"value\"]}",
-        "cli.config.implicit-get-comment": "{\"comment\":\"\",\"operands\":[\"value\"]}",
-        "cli.config.implicit-get-fixed": "{\"fixed-value\":true,\"operands\":[\"value\"]}",
-        "cli.config.set-name-only": "{\"name-only\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.set-show-origin": "{\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
-        "cli.config.set-default": "{\"default\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.set-write-blob": "{\"blob\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.set-write-file": "{\"file\":\"-\",\"operands\":[\"value\",\"value\"]}",
-        "cli.config.set-fixed": "{\"fixed-value\":true,\"operands\":[\"value\",\"value\"]}",
-        "cli.config.set-all-name-only": "{\"name-only\":true,\"operands\":[\"value\",\"value\",\"value\"]}",
-        "cli.config.set-all-show-origin": "{\"operands\":[\"value\",\"value\",\"value\"],\"show-origin\":true}",
-        "cli.config.set-all-default": "{\"default\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
-        "cli.config.set-all-write-blob": "{\"blob\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
-        "cli.config.set-all-write-file": "{\"file\":\"-\",\"operands\":[\"value\",\"value\",\"value\"]}",
-        "cli.config.set-all-fixed": null
+        "cli.config.implicit-arity": "{\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.location": "{\"operand1\":\"\",\"operands\":[\"value\"],\"system\":true,\"worktree\":true}",
+        "cli.config.get-arity": "{\"action\":\"get\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.get-name-only": "{\"action\":\"get\",\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-comment": "{\"action\":\"get\",\"comment\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-fixed": "{\"action\":\"get\",\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-all-arity": "{\"action\":\"get-all\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.get-all-name-only": "{\"action\":\"get-all\",\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-all-default": "{\"action\":\"get-all\",\"default\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-all-comment": "{\"action\":\"get-all\",\"comment\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-all-fixed": "{\"action\":\"get-all\",\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-regexp-arity": "{\"action\":\"get-regexp\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.get-regexp-default": "{\"action\":\"get-regexp\",\"default\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-regexp-comment": "{\"action\":\"get-regexp\",\"comment\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-regexp-fixed": "{\"action\":\"get-regexp\",\"fixed-value\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-urlmatch-arity": "{\"action\":\"get-urlmatch\",\"operand0\":\"\",\"operands\":[]}",
+        "cli.config.get-urlmatch-name-only": "{\"action\":\"get-urlmatch\",\"name-only\":true,\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.get-urlmatch-show-origin": "{\"action\":\"get-urlmatch\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
+        "cli.config.get-urlmatch-default": "{\"action\":\"get-urlmatch\",\"default\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.get-urlmatch-comment": "{\"action\":\"get-urlmatch\",\"comment\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.get-urlmatch-fixed": "{\"action\":\"get-urlmatch\",\"fixed-value\":true,\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.replace-all-arity": "{\"action\":\"replace-all\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.replace-all-name-only": "{\"action\":\"replace-all\",\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.replace-all-show-origin": "{\"action\":\"replace-all\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
+        "cli.config.replace-all-default": "{\"action\":\"replace-all\",\"default\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.replace-all-write-blob": "{\"action\":\"replace-all\",\"blob\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.replace-all-write-file": "{\"action\":\"replace-all\",\"file\":\"-\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.replace-all-fixed": "{\"action\":\"replace-all\",\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.add-arity": "{\"action\":\"add\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.add-name-only": "{\"action\":\"add\",\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.add-show-origin": "{\"action\":\"add\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
+        "cli.config.add-default": "{\"action\":\"add\",\"default\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.add-write-blob": "{\"action\":\"add\",\"blob\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.add-write-file": "{\"action\":\"add\",\"file\":\"-\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.add-fixed": "{\"action\":\"add\",\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.unset-arity": "{\"action\":\"unset\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.unset-name-only": "{\"action\":\"unset\",\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-show-origin": "{\"action\":\"unset\",\"operand1\":\"\",\"operands\":[\"value\"],\"show-origin\":true}",
+        "cli.config.unset-default": "{\"action\":\"unset\",\"default\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-comment": "{\"action\":\"unset\",\"comment\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-write-blob": "{\"action\":\"unset\",\"blob\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-write-file": "{\"action\":\"unset\",\"file\":\"-\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-fixed": "{\"action\":\"unset\",\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-all-arity": "{\"action\":\"unset-all\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.unset-all-name-only": "{\"action\":\"unset-all\",\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-all-show-origin": "{\"action\":\"unset-all\",\"operand1\":\"\",\"operands\":[\"value\"],\"show-origin\":true}",
+        "cli.config.unset-all-default": "{\"action\":\"unset-all\",\"default\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-all-comment": "{\"action\":\"unset-all\",\"comment\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-all-write-blob": "{\"action\":\"unset-all\",\"blob\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-all-write-file": "{\"action\":\"unset-all\",\"file\":\"-\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-all-fixed": "{\"action\":\"unset-all\",\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.rename-section-arity": "{\"action\":\"rename-section\",\"operand0\":\"\",\"operands\":[]}",
+        "cli.config.rename-section-name-only": "{\"action\":\"rename-section\",\"name-only\":true,\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.rename-section-show-origin": "{\"action\":\"rename-section\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
+        "cli.config.rename-section-default": "{\"action\":\"rename-section\",\"default\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.rename-section-comment": "{\"action\":\"rename-section\",\"comment\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.rename-section-write-blob": "{\"action\":\"rename-section\",\"blob\":\"\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.rename-section-write-file": "{\"action\":\"rename-section\",\"file\":\"-\",\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.rename-section-fixed": "{\"action\":\"rename-section\",\"fixed-value\":true,\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.remove-section-arity": "{\"action\":\"remove-section\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.remove-section-name-only": "{\"action\":\"remove-section\",\"name-only\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.remove-section-show-origin": "{\"action\":\"remove-section\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"show-origin\":true}",
+        "cli.config.remove-section-default": "{\"action\":\"remove-section\",\"default\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.remove-section-comment": "{\"action\":\"remove-section\",\"comment\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.remove-section-write-blob": "{\"action\":\"remove-section\",\"blob\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.remove-section-write-file": "{\"action\":\"remove-section\",\"file\":\"-\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.remove-section-fixed": "{\"action\":\"remove-section\",\"fixed-value\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.list-arity": "{\"action\":\"list\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.list-default": "{\"action\":\"list\",\"default\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.list-comment": "{\"action\":\"list\",\"comment\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.list-fixed": "{\"action\":\"list\",\"fixed-value\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.edit-name-only": "{\"action\":\"edit\",\"name-only\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.edit-show-origin": "{\"action\":\"edit\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"show-origin\":true}",
+        "cli.config.edit-default": "{\"action\":\"edit\",\"default\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.edit-comment": "{\"action\":\"edit\",\"comment\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.edit-write-blob": "{\"action\":\"edit\",\"blob\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.edit-write-file": "{\"action\":\"edit\",\"file\":\"-\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.edit-fixed": "{\"action\":\"edit\",\"fixed-value\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.get-color-arity": "{\"action\":\"get-color\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.get-color-name-only": "{\"action\":\"get-color\",\"name-only\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-color-show-origin": "{\"action\":\"get-color\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"show-origin\":true}",
+        "cli.config.get-color-default": "{\"action\":\"get-color\",\"default\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-color-comment": "{\"action\":\"get-color\",\"comment\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-color-fixed": "{\"action\":\"get-color\",\"fixed-value\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-color-type": "{\"action\":\"get-color\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"type\":\"bool\"}",
+        "cli.config.get-colorbool-arity": "{\"action\":\"get-colorbool\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.config.get-color-empty-default": "{\"action\":\"get-color\",\"operand0\":\"\",\"operand1\":\"value\",\"operands\":[\"value\"]}",
+        "cli.config.get-colorbool-stdout-is-tty": "{\"action\":\"get-colorbool\",\"operand0\":\"\",\"operand1\":\"value\",\"operands\":[\"value\"]}",
+        "cli.config.get-colorbool-name-only": "{\"action\":\"get-colorbool\",\"name-only\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-colorbool-show-origin": "{\"action\":\"get-colorbool\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"show-origin\":true}",
+        "cli.config.get-colorbool-default": "{\"action\":\"get-colorbool\",\"default\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-colorbool-comment": "{\"action\":\"get-colorbool\",\"comment\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-colorbool-fixed": "{\"action\":\"get-colorbool\",\"fixed-value\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-colorbool-type": "{\"action\":\"get-colorbool\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"],\"type\":\"bool\"}",
+        "cli.config.implicit-get-name-only": "{\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.implicit-get-comment": "{\"comment\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.implicit-get-fixed": "{\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.set-name-only": "{\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.set-show-origin": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"show-origin\":true}",
+        "cli.config.set-default": "{\"default\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.set-write-blob": "{\"blob\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.set-write-file": "{\"file\":\"-\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.set-fixed": "{\"fixed-value\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.set-all-name-only": "{\"name-only\":true,\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
+        "cli.config.set-all-show-origin": "{\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"],\"show-origin\":true}",
+        "cli.config.set-all-default": "{\"default\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
+        "cli.config.set-all-write-blob": "{\"blob\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
+        "cli.config.set-all-write-file": "{\"file\":\"-\",\"operand1\":\"\",\"operands\":[\"value\",\"value\",\"value\"]}",
+        "cli.config.set-all-fixed": null,
+        "cli.config.get-key": "{\"action\":\"get\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.get-all-key": "{\"action\":\"get-all\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-key": "{\"action\":\"unset\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.unset-all-key": "{\"action\":\"unset-all\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.add-key": "{\"action\":\"add\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.replace-all-key": "{\"action\":\"replace-all\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.implicit-key": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.config.add-value-int": "{\"action\":\"add\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"type\":\"int\"}",
+        "cli.config.add-value-bool": "{\"action\":\"add\",\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"bool\"}",
+        "cli.config.add-value-bool-or-int": "{\"action\":\"add\",\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"bool-or-int\"}",
+        "cli.config.add-value-color": "{\"action\":\"add\",\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"color\"}",
+        "cli.config.replace-all-value-int": "{\"action\":\"replace-all\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"],\"type\":\"int\"}",
+        "cli.config.replace-all-value-bool": "{\"action\":\"replace-all\",\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"bool\"}",
+        "cli.config.replace-all-value-bool-or-int": "{\"action\":\"replace-all\",\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"bool-or-int\"}",
+        "cli.config.replace-all-value-color": "{\"action\":\"replace-all\",\"operand1\":\"value\",\"operands\":[\"value\",\"value\"],\"type\":\"color\"}",
+        "cli.config.implicit-value-int": "{\"operand1\":\"\",\"operands\":[\"value\"],\"type\":\"int\"}",
+        "cli.config.implicit-value-bool": "{\"operand1\":\"value\",\"operands\":[\"value\"],\"type\":\"bool\"}",
+        "cli.config.implicit-value-bool-or-int": "{\"operand1\":\"value\",\"operands\":[\"value\"],\"type\":\"bool-or-int\"}",
+        "cli.config.implicit-value-color": "{\"operand1\":\"value\",\"operands\":[\"value\"],\"type\":\"color\"}",
+        "cli.config.get-urlmatch-url": "{\"action\":\"get-urlmatch\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.rename-section-section": "{\"action\":\"rename-section\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.config.comment-line": "{\"comment\":\"a\\nb\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {
