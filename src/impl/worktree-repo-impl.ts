@@ -39,11 +39,7 @@ import { fetch as fetchRepository, push as pushRepository } from '../internal/tr
 import type {
   // High-level API types
   AddOpts,
-  BranchCreateOpts,
-  BranchDeleteOpts,
-  BranchInfo,
   BranchOperations,
-  BranchOpts,
   CheckIgnoreOpts,
   CheckoutBranchOpts,
   CheckoutPathOpts,
@@ -60,7 +56,6 @@ import type {
   ConfigOperations,
   ConfigSchema,
   ConfigSetOpts,
-  DiffEntry,
   DiffOpts,
   DiffResult,
   FetchOpts,
@@ -163,10 +158,25 @@ import type {
   RawExecOpts,
   RawResult,
 } from '../core/types.js';
-import { runWithConcurrency } from '../internal/concurrency.js';
+import { add } from '../functions/add.js';
 import {
-  GIT_LOG_FORMAT,
-  parseGitLog,
+  branchCreate,
+  branchCurrent,
+  branchDelete,
+  branchList,
+  branchRename,
+} from '../functions/branch.js';
+import { commit as commitCommand } from '../functions/commit.js';
+import { diff, hasDiff } from '../functions/diff.js';
+import { log } from '../functions/log.js';
+import { restore } from '../functions/restore.js';
+import { checkedPathList, exitCodeAnswer } from '../functions/shared.js';
+import { show } from '../functions/show.js';
+import { status } from '../functions/status.js';
+import { switchBranch } from '../functions/switch.js';
+import { runWithConcurrency } from '../internal/concurrency.js';
+import { bindRepo, lfsModeEnv, type RepoState, registerRepoState } from '../internal/repo-state.js';
+import {
   parseLfsStderrProgress,
   parseLines,
   parseLsRemote,
@@ -275,7 +285,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   public readonly kind = 'worktree' as const;
   public readonly workdir: string;
   private readonly runner: CliRunner;
-  private _lfsMode: LfsMode = 'enabled';
+  private readonly state: RepoState;
 
   public readonly lfs: LfsOperations;
   public readonly lfsExtra: LfsExtraOperations;
@@ -296,9 +306,12 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       inRepository: true,
     }));
 
-    if (options?.lfs) {
-      this._lfsMode = options.lfs;
-    }
+    this.state = {
+      runner,
+      context: { type: 'worktree', workdir },
+      lfsMode: options?.lfs ? options.lfs : 'enabled',
+    };
+    registerRepoState(this, this.state);
 
     // Initialize LFS operations
     this.lfs = {
@@ -344,11 +357,11 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     // Initialize branch operations
     this.branch = {
-      list: this.branchList.bind(this),
-      current: this.branchCurrent.bind(this),
-      create: this.branchCreate.bind(this),
-      delete: this.branchDelete.bind(this),
-      rename: this.branchRename.bind(this),
+      list: bindRepo(branchList, this),
+      current: bindRepo(branchCurrent, this),
+      create: bindRepo(branchCreate, this),
+      delete: bindRepo(branchDelete, this),
+      rename: bindRepo(branchRename, this),
     };
 
     // Initialize stash operations
@@ -417,7 +430,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   private get context(): ExecutionContext {
-    return { type: 'worktree', workdir: this.workdir };
+    return this.state.context;
   }
 
   /** Execute a raw Git command without typed argument validation. */
@@ -572,239 +585,15 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   /**
    * Get repository status
    */
-  public async status(opts?: StatusOpts & ExecOpts): Promise<StatusPorcelain> {
-    validateOptions('status', opts);
-    const args = ['status', '--porcelain=v2', '-z'];
-
-    // Verbosity options
-
-    // Untracked files handling
-    if (opts?.untracked) {
-      switch (opts.untracked) {
-        case 'no':
-          args.push('-uno');
-          break;
-        case 'normal':
-          args.push('-unormal');
-          break;
-        case 'all':
-          args.push('-uall');
-          break;
-      }
-    }
-
-    // Add branch info
-    args.push('--branch');
-
-    // Show stash information
-    if (opts?.showStash) {
-      args.push('--show-stash');
-    }
-
-    // Ahead/behind tracking
-    if (opts?.aheadBehind === false) {
-      args.push('--no-ahead-behind');
-    }
-
-    // Ignored files handling
-    if (opts?.ignored) {
-      switch (opts.ignored) {
-        case 'traditional':
-          args.push('--ignored=traditional');
-          break;
-        case 'no':
-          args.push('--ignored=no');
-          break;
-        case 'matching':
-          args.push('--ignored=matching');
-          break;
-      }
-    }
-
-    // Submodule handling
-    if (opts?.ignoreSubmodules) {
-      args.push(`--ignore-submodules=${opts.ignoreSubmodules}`);
-    }
-
-    // Rename detection
-    if (opts?.noRenames) {
-      args.push('--no-renames');
-    }
-    if (opts?.findRenames !== undefined) {
-      if (opts.findRenames === true) {
-        args.push('--find-renames');
-      } else if (typeof opts.findRenames === 'number') {
-        // Without '%' Git reads digits as a fraction (100 would mean 10%), so spell a percentage.
-        args.push(`--find-renames=${opts.findRenames}%`);
-      }
-    }
-
-    const result = await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-
-    return this.parseStatus(result.stdout);
-  }
-
-  private parseStatus(stdout: string): StatusPorcelain {
-    const result: StatusPorcelain = {
-      entries: parsePorcelainV2(stdout).map((entry) => {
-        if (entry.type === 'untracked' || entry.type === 'ignored') {
-          const status = entry.type === 'untracked' ? '?' : '!';
-          return { path: entry.path, index: status, workdir: status };
-        }
-        return {
-          path: entry.path,
-          index: entry.xy[0]!,
-          workdir: entry.xy[1]!,
-          ...('origPath' in entry && entry.origPath !== undefined
-            ? { originalPath: entry.origPath }
-            : {}),
-        };
-      }),
-    };
-    const records = stdout.includes('\0')
-      ? parseRecords(stdout)
-      : parseLines(stdout, { trim: false });
-    for (let i = 0; i < records.length; i++) {
-      const line = records[i]!;
-      if (line.startsWith('2 ') && stdout.includes('\0')) {
-        i++;
-        continue;
-      }
-      if (line.startsWith('# branch.head ')) {
-        result.branch = line.slice(14);
-      }
-      if (line.startsWith('# branch.upstream ')) {
-        result.upstream = line.slice(18);
-      }
-      const ab = line.match(/^# branch\.ab \+(\d+) -(\d+)$/);
-      if (ab) {
-        result.ahead = Number(ab[1]);
-        result.behind = Number(ab[2]);
-      }
-      if (line.startsWith('# stash ')) {
-        result.stash = Number(line.slice(8));
-      }
-    }
-    return result;
+  public status(opts?: StatusOpts & ExecOpts): Promise<StatusPorcelain> {
+    return status(this, opts);
   }
 
   /**
    * Get commit log
    */
-  public async log(opts?: LogOpts & ExecOpts): Promise<Commit[]> {
-    validateOptions('log', opts);
-    const format = opts?.useMailmap
-      ? GIT_LOG_FORMAT.replace('%an', '%aN')
-          .replace('%ae', '%aE')
-          .replace('%cn', '%cN')
-          .replace('%ce', '%cE')
-      : GIT_LOG_FORMAT;
-    const args = [
-      'log',
-      '-z',
-      '--no-patch',
-      '--no-notes',
-      '--no-show-signature',
-      '--no-color',
-      '--encoding=UTF-8',
-      `--format=${format}`,
-    ];
-
-    if (opts?.maxCount !== undefined) {
-      args.push(`-n${opts.maxCount}`);
-    }
-
-    if (opts?.skip !== undefined) {
-      args.push(`--skip=${opts.skip}`);
-    }
-
-    // Date filters (since/after and until/before are aliases)
-    if (opts?.since !== undefined) {
-      const since = opts.since instanceof Date ? opts.since.toISOString() : opts.since;
-      args.push(`--since=${since}`);
-    }
-    if (opts?.after !== undefined) {
-      const after = opts.after instanceof Date ? opts.after.toISOString() : opts.after;
-      args.push(`--after=${after}`);
-    }
-
-    if (opts?.until !== undefined) {
-      const until = opts.until instanceof Date ? opts.until.toISOString() : opts.until;
-      args.push(`--until=${until}`);
-    }
-    if (opts?.before !== undefined) {
-      const before = opts.before instanceof Date ? opts.before.toISOString() : opts.before;
-      args.push(`--before=${before}`);
-    }
-
-    if (opts?.author) {
-      args.push(`--author=${opts.author}`);
-    }
-
-    if (opts?.grep) {
-      args.push(`--grep=${opts.grep}`);
-    }
-
-    if (opts?.all) {
-      args.push('--all');
-    }
-
-    if (opts?.firstParent) {
-      args.push('--first-parent');
-    }
-
-    // New options
-
-    if (opts?.useMailmap) {
-      args.push('--use-mailmap');
-    }
-
-    if (opts?.merges) {
-      args.push('--merges');
-    }
-
-    if (opts?.noMerges) {
-      args.push('--no-merges');
-    }
-
-    if (opts?.ancestryPath) {
-      args.push('--ancestry-path');
-    }
-
-    if (opts?.reverse) {
-      args.push('--reverse');
-    }
-
-    // ref must be placed after all options (positional argument)
-    if (opts?.ref !== undefined) {
-      args.push(checkedRevision('log', 'ref', opts.ref));
-    }
-
-    const result = await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-
-    const parsed = parseGitLog(result.stdout);
-
-    return parsed.map((p) => ({
-      hash: p.hash,
-      abbrevHash: p.abbrevHash,
-      parents: p.parents,
-      author: {
-        name: p.authorName,
-        email: p.authorEmail,
-        timestamp: p.authorTimestamp,
-      },
-      committer: {
-        name: p.committerName,
-        email: p.committerEmail,
-        timestamp: p.committerTimestamp,
-      },
-      subject: p.subject,
-      body: p.body,
-    }));
+  public log(opts?: LogOpts & ExecOpts): Promise<Commit[]> {
+    return log(this, opts);
   }
 
   /**
@@ -825,7 +614,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
    * Configure LFS mode for this repository
    */
   public setLfsMode(mode: LfsMode): void {
-    this._lfsMode = mode;
+    this.state.lfsMode = mode;
   }
 
   /**
@@ -844,21 +633,13 @@ export class WorktreeRepoImpl implements WorktreeRepo {
    * Returns `undefined` for the `'enabled'` / `'disabled'` string modes so the
    * runner environment is left untouched.
    */
-  private lfsModeEnv(): Record<string, string> | undefined {
-    const mode = this._lfsMode;
-    if (typeof mode === 'object' && (mode.skipSmudge === true || mode.skipDownload === true)) {
-      return { GIT_LFS_SKIP_SMUDGE: '1' };
-    }
-    return undefined;
-  }
-
   // ==========================================================================
   // LFS Operations
   // ==========================================================================
 
   private async lfsPull(opts?: LfsPullOpts & ExecOpts): Promise<void> {
     validateOptions('lfsPull', opts);
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return;
     }
 
@@ -885,7 +666,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
   private async lfsPush(opts?: LfsPushOpts & ExecOpts): Promise<void> {
     validateOptions('lfsPush', opts);
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return;
     }
 
@@ -957,7 +738,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
    * 4. Push refs: git push (only refs, objects already uploaded)
    */
   private async lfsPreUpload(opts?: LfsPreUploadOpts & ExecOpts): Promise<LfsPreUploadResult> {
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
     }
 
@@ -1093,7 +874,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     }
     const refName =
       opts?.ref === undefined ? undefined : checkedRevision('lfs.preDownload', 'ref', opts.ref);
-    if (this._lfsMode === 'disabled' || refName === undefined || requested?.length === 0) {
+    if (this.state.lfsMode === 'disabled' || refName === undefined || requested?.length === 0) {
       return none;
     }
     // Pin the ref to one commit, so that the listing before, the fetch and the listing after
@@ -1201,7 +982,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
    * Prune old and unreferenced LFS objects from local storage
    */
   private async lfsPrune(opts?: LfsPruneOpts & ExecOpts): Promise<void> {
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return;
     }
 
@@ -1243,7 +1024,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
   private async lfsFetch(opts?: LfsFetchOpts & ExecOpts): Promise<void> {
     validateOptions('lfsFetch', opts);
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return;
     }
 
@@ -1337,7 +1118,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
   private async lfsLsFiles(opts?: LfsLsFilesOpts & ExecOpts): Promise<LfsFileEntry[]> {
     validateOptions('lfsLsFiles', opts);
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return [];
     }
 
@@ -1416,7 +1197,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   private async lfsTrackList(opts?: ExecOpts): Promise<LfsTrackEntry[]> {
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return [];
     }
 
@@ -1447,7 +1228,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   private async lfsLock(path: string, opts?: LfsLockOpts & ExecOpts): Promise<LfsLockEntry> {
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       throw new Error('LFS is disabled');
     }
 
@@ -1480,7 +1261,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   private async lfsUnlock(pathOrId: string, opts?: LfsUnlockOpts & ExecOpts): Promise<void> {
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return;
     }
 
@@ -1506,7 +1287,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   private async lfsLocks(opts?: LfsLocksOpts & ExecOpts): Promise<LfsLockEntry[]> {
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return [];
     }
 
@@ -1585,7 +1366,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     patterns?: string | string[],
     opts?: LfsCheckoutOpts & ExecOpts,
   ): Promise<void> {
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return;
     }
 
@@ -1616,7 +1397,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
   private async lfsMigrateInfo(opts?: LfsMigrateInfoOpts & ExecOpts): Promise<string> {
     validateOptions('lfsMigrateInfo', opts);
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return '';
     }
     const args = ['lfs', 'migrate', 'info'];
@@ -1638,7 +1419,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
   private async lfsMigrateImport(opts?: LfsMigrateImportOpts & ExecOpts): Promise<void> {
     validateOptions('lfsMigrateImport', opts);
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return;
     }
     const args = ['lfs', 'migrate', 'import'];
@@ -1673,7 +1454,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
   private async lfsMigrateExport(opts: LfsMigrateExportOpts & ExecOpts): Promise<void> {
     validateOptions('lfsMigrateExport', opts);
-    if (this._lfsMode === 'disabled') {
+    if (this.state.lfsMode === 'disabled') {
       return;
     }
     const args = ['lfs', 'migrate', 'export'];
@@ -1884,7 +1665,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     });
 
     // Return a new WorktreeRepo for the newly created worktree, preserving LFS mode
-    return new WorktreeRepoImpl(this.runner, path, { lfs: this._lfsMode });
+    return new WorktreeRepoImpl(this.runner, path, { lfs: this.state.lfsMode });
   }
 
   private async worktreeRemove(path: string, opts?: WorktreeRemoveOpts & ExecOpts): Promise<void> {
@@ -1970,7 +1751,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     });
 
     // Return a new WorktreeRepo for the worktree at the new location, preserving LFS mode
-    return new WorktreeRepoImpl(this.runner, dst, { lfs: this._lfsMode });
+    return new WorktreeRepoImpl(this.runner, dst, { lfs: this.state.lfsMode });
   }
 
   private async worktreeRepair(paths?: string[], opts?: ExecOpts): Promise<void> {
@@ -1994,265 +1775,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     paths: string | string[],
     opts?: AddOpts & { pathspecFromFile?: never } & ExecOpts,
   ): Promise<void>;
-  public async add(paths: string | string[], opts?: AddOpts & ExecOpts): Promise<void> {
-    // repo.add has no edit mode, so every emitted path reaches parse_pathspec.
-    validatePathInput('add', paths, opts);
-    validateOptions('add', opts);
-    const args = ['add'];
-
-    // Verbosity
-    if (opts?.verbose) {
-      args.push('--verbose');
-    }
-
-    // Main options
-    if (opts?.all) {
-      args.push('--all');
-    }
-
-    if (opts?.dryRun) {
-      args.push('--dry-run');
-    }
-
-    if (opts?.update) {
-      args.push('--update');
-    }
-
-    if (opts?.force) {
-      args.push('--force');
-    }
-
-    // New options
-    if (opts?.intentToAdd) {
-      args.push('--intent-to-add');
-    }
-
-    if (opts?.renormalize) {
-      args.push('--renormalize');
-    }
-
-    if (opts?.ignoreRemoval) {
-      args.push('--ignore-removal');
-    }
-
-    if (opts?.refresh) {
-      args.push('--refresh');
-    }
-
-    if (opts?.ignoreErrors) {
-      args.push('--ignore-errors');
-    }
-
-    if (opts?.ignoreMissing) {
-      args.push('--ignore-missing');
-    }
-
-    if (opts?.sparse) {
-      args.push('--sparse');
-    }
-
-    if (opts?.chmod) {
-      args.push(`--chmod=${opts.chmod}`);
-    }
-
-    if (opts?.pathspecFromFile !== undefined) {
-      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
-    }
-
-    const pathList = Array.isArray(paths) ? paths : [paths];
-    args.push('--', ...pathList);
-
-    await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-  }
-
-  // ==========================================================================
-  // High-level API - Branch Operations
-  // ==========================================================================
-
-  private async branchList(opts?: BranchOpts & ExecOpts): Promise<BranchInfo[]> {
-    const args = [
-      'branch',
-      '--list',
-      '--format=%(refname:short)%00%(objectname:short)%00%(upstream:short)%00%(upstream:track,nobracket)%00%(HEAD)',
-    ];
-
-    // Existing options
-    if (opts?.all) {
-      args.push('--all');
-    }
-
-    if (opts?.remotes) {
-      args.push('--remotes');
-    }
-
-    // New options
-    if (opts?.quiet) {
-      args.push('--quiet');
-    }
-
-    if (opts?.contains !== undefined) {
-      args.push(`--contains=${checkedOptionValue('branch.list', 'contains', opts.contains)}`);
-    }
-
-    if (opts?.noContains !== undefined) {
-      args.push(
-        `--no-contains=${checkedOptionValue('branch.list', 'noContains', opts.noContains)}`,
-      );
-    }
-
-    if (opts?.abbrev !== undefined) {
-      args.push(`--abbrev=${opts.abbrev}`);
-    }
-
-    if (opts?.merged !== undefined) {
-      args.push(`--merged=${checkedOptionValue('branch.list', 'merged', opts.merged)}`);
-    }
-
-    if (opts?.noMerged !== undefined) {
-      args.push(`--no-merged=${checkedOptionValue('branch.list', 'noMerged', opts.noMerged)}`);
-    }
-
-    if (opts?.sort !== undefined) {
-      args.push(`--sort=${checkedRefSortKey('branch.list', opts.sort)}`);
-    }
-
-    if (opts?.pointsAt !== undefined) {
-      args.push(`--points-at=${checkedOptionValue('branch.list', 'pointsAt', opts.pointsAt)}`);
-    }
-
-    if (opts?.ignoreCase) {
-      args.push('--ignore-case');
-    }
-
-    const result = await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-
-    const branches: BranchInfo[] = [];
-    for (const line of parseLines(result.stdout)) {
-      const parts = line.split('\0');
-      const name = parts[0];
-      const commit = parts[1];
-      const upstream = parts[2];
-      const trackInfo = parts[3];
-      const head = parts[4];
-      if (name !== undefined && commit !== undefined) {
-        branches.push({
-          name,
-          commit,
-          current: head === '*',
-          upstream: upstream || undefined,
-          gone: trackInfo?.includes('gone'),
-        });
-      }
-    }
-
-    return branches;
-  }
-
-  private async branchCurrent(opts?: ExecOpts): Promise<string | null> {
-    const args = ['symbolic-ref', '--quiet', '--short', 'HEAD'];
-    const result = await this.runner.run(this.context, args, opts);
-    if (result.exitCode === 1 && !result.aborted) {
-      return null;
-    }
-    this.runner.checkResult(this.context, args, result);
-    return result.stdout.trim();
-  }
-
-  private async branchCreate(name: string, opts?: BranchCreateOpts & ExecOpts): Promise<void> {
-    const args = ['branch'];
-    if (opts?.setUpstreamTo && opts.recurseSubmodules) {
-      // The upstream would be set in the superproject only, after creating the branch in
-      // every submodule; Git itself refuses --set-upstream-to with --recurse-submodules.
-      throw new GitArgumentError(
-        'branch.create: setUpstreamTo cannot be combined with recurseSubmodules',
-      );
-    }
-
-    // Existing options
-    if (opts?.force) {
-      args.push('--force');
-    }
-
-    if (opts?.track) {
-      args.push('--track');
-    }
-
-    // New options
-    if (opts?.createReflog) {
-      args.push('--create-reflog');
-    }
-
-    if (opts?.recurseSubmodules) {
-      args.push('--recurse-submodules');
-    }
-
-    args.push(checkedOperand('branch.create', 'name', name));
-    checkedNewBranchName('branch.create', 'name', name);
-
-    if (opts?.startPoint !== undefined) {
-      args.push(checkedRevision('branch.create', 'startPoint', opts.startPoint));
-    }
-
-    await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-
-    // --set-upstream-to is its own branch action: Git refuses it together with creation (with
-    // a start point) or treats the name as an existing branch, so it runs as a second command.
-    if (opts?.setUpstreamTo) {
-      await this.runner.runOrThrow(
-        this.context,
-        [
-          'branch',
-          `--set-upstream-to=${opts.setUpstreamTo}`,
-          checkedOperand('branch.create', 'name', name),
-        ],
-        { signal: opts?.signal },
-      );
-    }
-  }
-
-  private async branchDelete(name: string, opts?: BranchDeleteOpts & ExecOpts): Promise<void> {
-    const args = ['branch'];
-
-    if (opts?.remote) {
-      args.push('-r');
-    }
-
-    if (opts?.force) {
-      args.push('-D');
-    } else {
-      args.push('-d');
-    }
-
-    args.push(checkedOperand('branch.delete', 'name', name));
-
-    await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-  }
-
-  private async branchRename(oldName: string, newName: string, opts?: ExecOpts): Promise<void> {
-    await this.runner.runOrThrow(
-      this.context,
-      [
-        'branch',
-        '-m',
-        checkedOperand('branch.rename', 'oldName', oldName),
-        checkedNewBranchName(
-          'branch.rename',
-          'newName',
-          checkedOperand('branch.rename', 'newName', newName),
-        ),
-      ],
-      {
-        signal: opts?.signal,
-      },
-    );
+  public add(paths: string | string[], opts?: AddOpts & ExecOpts): Promise<void> {
+    return (add as unknown as (...args: unknown[]) => Promise<void>)(this, paths, opts);
   }
 
   // ==========================================================================
@@ -2411,7 +1935,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     await this.runner.runOrThrow(this.context, args, {
       signal: opts?.signal,
-      env: this.lfsModeEnv(),
+      env: lfsModeEnv(this.state),
     });
   }
 
@@ -2419,178 +1943,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   // High-level API - commit
   // ==========================================================================
 
-  public async commit(opts?: CommitOpts & ExecOpts): Promise<CommitResult> {
-    validateOptions('commit', opts);
-    validateInput('commitPaths', { ...opts }, 'commit');
-    const args = ['commit'];
-
-    // Existing options
-    // An empty message is forwarded: Git honors `-m ''` (with allowEmptyMessage) instead of
-    // opening an editor.
-    if (opts?.message !== undefined) {
-      args.push('-m', opts.message);
-    }
-
-    if (opts?.allowEmpty) {
-      args.push('--allow-empty');
-    }
-
-    if (opts?.amend) {
-      args.push('--amend');
-    }
-
-    if (opts?.all) {
-      args.push('-a');
-    }
-
-    // An empty author is forwarded: Git matches it against existing authors.
-    if (opts?.author !== undefined) {
-      args.push('--author', opts.author);
-    }
-
-    if (opts?.date !== undefined) {
-      const date = opts.date instanceof Date ? opts.date.toISOString() : opts.date;
-      args.push('--date', checkedOptionValue('commit', 'date', date));
-    }
-
-    if (opts?.noVerify) {
-      args.push('--no-verify');
-    }
-
-    if (opts?.gpgSign) {
-      args.push('-S');
-    }
-    if (opts?.noGpgSign) {
-      args.push('--no-gpg-sign');
-    }
-
-    // New options
-    if (opts?.quiet) {
-      args.push('--quiet');
-    }
-
-    if (opts?.verbose) {
-      args.push('--verbose');
-    }
-
-    if (opts?.file !== undefined) {
-      args.push('--file', checkedOptionValue('commit', 'file', opts.file));
-    }
-
-    if (opts?.reuseMessage !== undefined) {
-      args.push('--reuse-message', checkedOptionValue('commit', 'reuseMessage', opts.reuseMessage));
-    }
-
-    if (opts?.fixup !== undefined) {
-      args.push('--fixup', checkedOptionValue('commit', 'fixup', opts.fixup));
-    }
-
-    if (opts?.squash !== undefined) {
-      args.push('--squash', checkedOptionValue('commit', 'squash', opts.squash));
-    }
-
-    if (opts?.resetAuthor) {
-      args.push('--reset-author');
-    }
-
-    if (opts?.trailer) {
-      const trailers = Array.isArray(opts.trailer) ? opts.trailer : [opts.trailer];
-      for (const trailer of trailers) {
-        args.push('--trailer', trailer);
-      }
-    }
-
-    if (opts?.signoff) {
-      args.push('--signoff');
-    }
-
-    if (opts?.cleanup) {
-      args.push(`--cleanup=${opts.cleanup}`);
-    }
-
-    if (opts?.include) {
-      args.push('--include');
-    }
-
-    if (opts?.only) {
-      args.push('--only');
-    }
-
-    if (opts?.noPostRewrite) {
-      args.push('--no-post-rewrite');
-    }
-
-    if (opts?.untrackedFiles) {
-      args.push(`--untracked-files=${opts.untrackedFiles}`);
-    }
-
-    if (opts?.pathspecFromFile !== undefined) {
-      args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
-    }
-
-    if (opts?.allowEmptyMessage) {
-      args.push('--allow-empty-message');
-    }
-
-    await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-
-    // Parse commit output
-    let hash = '';
-    let branch = '';
-    let summary = '';
-    let filesChanged = 0;
-    let insertions = 0;
-    let deletions = 0;
-
-    // Get the commit hash
-    const hashResult = await this.runner.runOrThrow(this.context, ['rev-parse', 'HEAD'], {
-      signal: opts?.signal,
-    });
-    hash = hashResult.stdout.trim();
-
-    branch = (await this.branchCurrent(opts)) ?? 'HEAD';
-
-    const stats = await this.runner.runOrThrow(
-      this.context,
-      ['diff-tree', '--root', '--no-commit-id', '--numstat', '-r', '-z', '-M', hash],
-      opts,
-    );
-    const records = parseRecords(stats.stdout);
-    // biome-ignore lint/style/useForOf: rename records consume two additional paths
-    for (let i = 0; i < records.length; i++) {
-      const record = records[i]!;
-      const match = record.match(/^(\d+|-)\t(\d+|-)\t([\s\S]*)$/);
-      if (!match) {
-        throw new GitError('ParseError', 'Invalid commit numstat record');
-      }
-      filesChanged++;
-      if (match[1] !== '-') {
-        insertions += Number(match[1]);
-      }
-      if (match[2] !== '-') {
-        deletions += Number(match[2]);
-      }
-      if (match[3] === '') {
-        i += 2; // Rename source and destination are separate NUL records.
-      }
-    }
-
-    // Get subject from log
-    const logResult = await this.runner.runOrThrow(this.context, ['log', '-1', '--format=%s'], {
-      signal: opts?.signal,
-    });
-    summary = logResult.stdout.trim();
-
-    return {
-      hash,
-      branch,
-      summary,
-      filesChanged,
-      insertions,
-      deletions,
-    };
+  public commit(opts?: CommitOpts & ExecOpts): Promise<CommitResult> {
+    return commitCommand(this, opts);
   }
 
   // ==========================================================================
@@ -2606,167 +1960,12 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     opts?: DiffOpts & { nameOnly?: false } & ExecOpts,
   ): Promise<DiffResult>;
   public diff(target?: string, opts?: DiffOpts & ExecOpts): Promise<DiffResult | string[]>;
-  public async diff(target?: string, opts?: DiffOpts & ExecOpts): Promise<DiffResult | string[]> {
-    validateOptions('diff', opts);
-    if (opts?.mergeBase && target === undefined && !opts.staged) {
-      throw new GitArgumentError(
-        'diff: mergeBase needs a target revision or staged; Git rejects --merge-base alone',
-      );
-    }
-    const args = ['diff', '--no-ext-diff', '--no-textconv', '--no-color'];
-    if (opts?.nameOnly || opts?.nameStatus) {
-      args.push('-z');
-    }
-
-    // Existing options
-    if (opts?.staged) {
-      args.push('--staged');
-    }
-
-    if (opts?.nameOnly) {
-      args.push('--name-only');
-    }
-    if (opts?.nameStatus) {
-      args.push('--name-status');
-    }
-    if (opts?.stat) {
-      args.push('--stat');
-    }
-
-    if (opts?.context !== undefined) {
-      args.push(`-U${opts.context}`);
-    }
-
-    if (opts?.ignoreWhitespace) {
-      args.push('-w');
-    }
-
-    // New options
-    if (opts?.nullTerminated) {
-      args.push('-z');
-    }
-
-    if (opts?.patch) {
-      args.push('-p');
-    }
-
-    if (opts?.patchWithRaw) {
-      args.push('--patch-with-raw');
-    }
-
-    if (opts?.numstat) {
-      args.push('--numstat');
-    }
-
-    if (opts?.patchWithStat) {
-      args.push('--patch-with-stat');
-    }
-
-    if (opts?.fullIndex) {
-      args.push('--full-index');
-    }
-
-    if (opts?.abbrev !== undefined) {
-      args.push(`--abbrev=${opts.abbrev}`);
-    }
-
-    if (opts?.reverse) {
-      args.push('-R');
-    }
-
-    if (opts?.detectRewrites !== undefined) {
-      if (opts.detectRewrites === true) {
-        args.push('-B');
-      } else if (typeof opts.detectRewrites === 'string') {
-        args.push(`-B${opts.detectRewrites}`);
-      }
-    }
-
-    if (opts?.detectRenames !== undefined) {
-      if (opts.detectRenames === true) {
-        args.push('-M');
-      } else if (typeof opts.detectRenames === 'string') {
-        args.push(`-M${opts.detectRenames}`);
-      }
-    }
-
-    if (opts?.detectCopies !== undefined) {
-      if (opts.detectCopies === true) {
-        args.push('-C');
-      } else if (typeof opts.detectCopies === 'string') {
-        args.push(`-C${opts.detectCopies}`);
-      }
-    }
-
-    if (opts?.findCopiesHarder) {
-      args.push('--find-copies-harder');
-    }
-
-    if (opts?.renameLimit !== undefined) {
-      args.push(`-l${opts.renameLimit}`);
-    }
-
-    // An empty pickaxe is forwarded as its own word (`-S ''`; a bare `-S` would take the next
-    // word). Git's own handling varies by version (2.43 aborts in diffcore-pickaxe, newer Git
-    // refuses it), and omitting it would run a diff without pickaxe, so the executing Git decides.
-    if (opts?.pickaxe !== undefined) {
-      args.push(...(opts.pickaxe === '' ? ['-S', ''] : [`-S${opts.pickaxe}`]));
-    }
-
-    if (opts?.pickaxeAll) {
-      args.push('--pickaxe-all');
-    }
-
-    if (opts?.text) {
-      args.push('--text');
-    }
-
-    if (opts?.mergeBase) {
-      args.push('--merge-base');
-    }
-
-    if (opts?.wordDiff) {
-      args.push(`--word-diff=${opts.wordDiff}`);
-    }
-
-    if (target !== undefined) {
-      args.push(checkedRevision('diff', 'target', target));
-    }
-
-    if (opts?.paths && opts.paths.length > 0) {
-      args.push('--', ...opts.paths);
-    }
-
-    const result = await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-
-    if (opts?.nameOnly) {
-      return parseRecords(result.stdout);
-    }
-    if (opts?.nameStatus) {
-      const records = parseRecords(result.stdout);
-      const files: DiffEntry[] = [];
-      for (let i = 0; i < records.length; ) {
-        const code = records[i++]!;
-        if (!/^[AMDRTCUXB][0-9]*$/.test(code)) {
-          throw new GitError('ParseError', 'Invalid diff status');
-        }
-        const oldPath = records[i++];
-        const renamed = code[0] === 'R' || code[0] === 'C';
-        const path = renamed ? records[i++] : oldPath;
-        if (oldPath === undefined || path === undefined) {
-          throw new GitError('ParseError', 'Missing diff path');
-        }
-        files.push({
-          status: code[0] as DiffEntry['status'],
-          path,
-          ...(renamed ? { oldPath, similarity: Number(code.slice(1)) } : {}),
-        });
-      }
-      return { files };
-    }
-    return { files: [], raw: result.stdout };
+  public diff(target?: string, opts?: DiffOpts & ExecOpts): Promise<DiffResult | string[]> {
+    return (diff as unknown as (...args: unknown[]) => Promise<DiffResult | string[]>)(
+      this,
+      target,
+      opts,
+    );
   }
 
   // ==========================================================================
@@ -2907,7 +2106,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     const result = await this.runner.run(this.context, args, {
       signal: opts?.signal,
-      env: this.lfsModeEnv(),
+      env: lfsModeEnv(this.state),
     });
 
     if (result.aborted) {
@@ -3154,7 +2353,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
       signal: opts?.signal,
       onProgress: opts?.onProgress,
       onLfsProgress: opts?.onLfsProgress,
-      env: this.lfsModeEnv(),
+      env: lfsModeEnv(this.state),
     });
   }
 
@@ -3205,7 +2404,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     await this.runner.runOrThrow(this.context, args, {
       signal: opts?.signal,
-      env: this.lfsModeEnv(),
+      env: lfsModeEnv(this.state),
     });
   }
 
@@ -3395,90 +2594,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   // High-level API - switch
   // ==========================================================================
 
-  public async switch(branch: string, opts?: SwitchOpts & ExecOpts): Promise<void> {
-    // An empty startPoint is refused below by checkedRevision, before Git runs.
-    validateInput(
-      'switchTarget',
-      {
-        branch,
-        track: opts?.track,
-        create: opts?.create,
-        forceCreate: opts?.forceCreate,
-        orphan: opts?.orphan,
-      },
-      'switch',
-    );
-    validateOptions('switch', opts);
-    const args = ['switch'];
-
-    if (opts?.discard) {
-      args.push('--discard-changes');
-    }
-
-    if (opts?.track) {
-      args.push('--track');
-    }
-
-    if (opts?.detach) {
-      args.push('--detach');
-    }
-
-    // New options
-    if (opts?.guess !== undefined) {
-      args.push(opts.guess ? '--guess' : '--no-guess');
-    }
-
-    if (opts?.quiet) {
-      args.push('--quiet');
-    }
-
-    if (opts?.recurseSubmodules) {
-      args.push('--recurse-submodules');
-    }
-
-    if (opts?.merge) {
-      args.push('--merge');
-    }
-
-    if (opts?.conflict) {
-      args.push(`--conflict=${opts.conflict}`);
-    }
-
-    if (opts?.force) {
-      args.push('--force');
-    }
-
-    if (opts?.overwriteIgnore === false) {
-      args.push('--no-overwrite-ignore');
-    }
-
-    if (opts?.ignoreOtherWorktrees) {
-      args.push('--ignore-other-worktrees');
-    }
-
-    // -c, -C and --orphan take the branch as their value, so it must follow them directly.
-    const target = checkedOperand('switch', 'branch', branch);
-    if (opts?.create || opts?.forceCreate || opts?.orphan) {
-      checkedNewBranchName('switch', 'branch', target);
-    }
-    if (opts?.create) {
-      args.push('-c', target);
-    } else if (opts?.forceCreate) {
-      args.push('-C', target);
-    } else if (opts?.orphan) {
-      args.push('--orphan', target);
-    } else {
-      args.push(target);
-    }
-
-    if (opts?.startPoint !== undefined) {
-      args.push(checkedRevision('switch', 'startPoint', opts.startPoint));
-    }
-
-    await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-      env: this.lfsModeEnv(),
-    });
+  public switch(branch: string, opts?: SwitchOpts & ExecOpts): Promise<void> {
+    return switchBranch(this, branch, opts);
   }
 
   // ==========================================================================
@@ -4065,7 +3182,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
 
     await this.runner.runOrThrow(this.context, args, {
       signal: opts?.signal,
-      env: this.lfsModeEnv(),
+      env: lfsModeEnv(this.state),
     });
   }
 
@@ -4081,89 +3198,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     paths: string | string[],
     opts?: RestoreOpts & { pathspecFromFile?: never } & ExecOpts,
   ): Promise<void>;
-  public async restore(paths: string | string[], opts?: RestoreOpts & ExecOpts): Promise<void> {
-    validatePathInput('restore', paths, opts);
-    validateInput(
-      'restorePaths',
-      {
-        paths: Array.isArray(paths) ? paths : [paths],
-        pathspecFromFile: opts?.pathspecFromFile,
-        source: opts?.source,
-      },
-      'restore',
-    );
-    validateOptions('restore', opts);
-    const args = ['restore'];
-
-    if (opts?.staged) {
-      args.push('--staged');
-    }
-
-    if (opts?.worktree) {
-      args.push('--worktree');
-    }
-
-    if (opts?.source !== undefined) {
-      args.push('--source', checkedOptionValue('restore', 'source', opts.source));
-    }
-
-    if (opts?.ours) {
-      args.push('--ours');
-    }
-    if (opts?.theirs) {
-      args.push('--theirs');
-    }
-
-    // New options
-    if (opts?.ignoreUnmerged) {
-      args.push('--ignore-unmerged');
-    }
-
-    if (opts?.overlay === true) {
-      args.push('--overlay');
-    } else if (opts?.overlay === false) {
-      args.push('--no-overlay');
-    }
-
-    if (opts?.quiet) {
-      args.push('--quiet');
-    }
-
-    if (opts?.recurseSubmodules === true) {
-      args.push('--recurse-submodules');
-    } else if (opts?.recurseSubmodules === false) {
-      args.push('--no-recurse-submodules');
-    }
-
-    if (opts?.progress === true) {
-      args.push('--progress');
-    } else if (opts?.progress === false) {
-      args.push('--no-progress');
-    }
-
-    if (opts?.merge) {
-      args.push('--merge');
-    }
-
-    if (opts?.conflict) {
-      args.push('--conflict', opts.conflict);
-    }
-
-    if (opts?.ignoreSkipWorktreeBits) {
-      args.push('--ignore-skip-worktree-bits');
-    }
-
-    if (opts?.pathspecFromFile !== undefined) {
-      args.push('--pathspec-from-file', opts.pathspecFromFile);
-    }
-
-    const pathList = Array.isArray(paths) ? paths : [paths];
-    args.push('--', ...pathList);
-
-    await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-      env: this.lfsModeEnv(),
-    });
+  public restore(paths: string | string[], opts?: RestoreOpts & ExecOpts): Promise<void> {
+    return (restore as unknown as (...args: unknown[]) => Promise<void>)(this, paths, opts);
   }
 
   // ==========================================================================
@@ -4264,58 +3300,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   // Medium Priority - show
   // ==========================================================================
 
-  public async show(object: string, opts?: ShowOpts & ExecOpts): Promise<string> {
-    validateOptions('show', opts);
-    const args = ['show'];
-
-    if (opts?.stat) {
-      args.push('--stat');
-    }
-
-    if (opts?.nameOnly) {
-      args.push('--name-only');
-    }
-
-    if (opts?.nameStatus) {
-      args.push('--name-status');
-    }
-
-    if (opts?.format !== undefined) {
-      args.push(`--format=${opts.format}`);
-    }
-
-    // New options
-    if (opts?.quiet) {
-      args.push('--quiet');
-    }
-
-    if (opts?.source) {
-      args.push('--source');
-    }
-
-    if (opts?.useMailmap) {
-      args.push('--use-mailmap');
-    }
-
-    if (opts?.decorateRefs !== undefined) {
-      args.push('--decorate-refs', opts.decorateRefs);
-    }
-
-    if (opts?.decorateRefsExclude !== undefined) {
-      args.push('--decorate-refs-exclude', opts.decorateRefsExclude);
-    }
-
-    if (opts?.decorate) {
-      args.push(`--decorate=${opts.decorate}`);
-    }
-
-    args.push(checkedOperand('show', 'object', object));
-
-    const result = await this.runner.runOrThrow(this.context, args, {
-      signal: opts?.signal,
-    });
-
-    return result.stdout;
+  public show(object: string, opts?: ShowOpts & ExecOpts): Promise<string> {
+    return show(this, object, opts);
   }
 
   // ==========================================================================
@@ -4540,33 +3526,9 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     return output;
   }
 
-  /**
-   * Run a command whose exit code is the answer: `whenZero` on exit 0, `!whenZero` on exit 1.
-   * Any other exit, an abort, or a native signal throws the usual `GitError`.
-   */
-  private async exitCodeAnswer(
-    args: string[],
-    whenZero: boolean,
-    opts?: ExecOpts,
-  ): Promise<boolean> {
-    const result = await this.runner.run(this.context, args, { signal: opts?.signal });
-    if (!(result.aborted || result.signal)) {
-      if (result.exitCode === 0) {
-        return whenZero;
-      }
-      if (result.exitCode === 1) {
-        return !whenZero;
-      }
-    }
-    this.runner.checkResult(this.context, args, result);
-    // checkResult throws for every non-zero exit, abort and signal.
-    throw new GitError('NonZeroExit', `Unexpected result from git ${args[0]}`, {
-      exitCode: result.exitCode,
-    });
-  }
-
   public async isAncestor(ancestor: string, descendant: string, opts?: ExecOpts): Promise<boolean> {
-    return await this.exitCodeAnswer(
+    return await exitCodeAnswer(
+      this,
       [
         'merge-base',
         '--is-ancestor',
@@ -4579,7 +3541,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   }
 
   public async refExists(ref: string, opts?: ExecOpts): Promise<boolean> {
-    return await this.exitCodeAnswer(
+    return await exitCodeAnswer(
+      this,
       ['show-ref', '--verify', '--quiet', checkedRevision('refExists', 'ref', ref)],
       true,
       opts,
@@ -4634,23 +3597,8 @@ export class WorktreeRepoImpl implements WorktreeRepo {
     return ignored;
   }
 
-  public async hasDiff(target?: string, opts?: HasDiffOpts & ExecOpts): Promise<boolean> {
-    const paths = opts?.paths === undefined ? [] : checkedPathList('hasDiff', 'paths', opts.paths);
-    // `--no-renames`: with `-w`, a pure rename compares equal contents and would answer "no
-    // difference"; a yes/no answer needs no rename detection anyway.
-    const args = ['diff', '--quiet', '--no-ext-diff', '--no-textconv', '--no-renames'];
-    if (opts?.staged) {
-      args.push('--staged');
-    }
-    if (opts?.ignoreWhitespace) {
-      args.push('-w');
-    }
-    if (target !== undefined) {
-      args.push(checkedRevision('hasDiff', 'target', target));
-    }
-    // Always end the revisions with `--`, so a target that names a file is not read as a path.
-    args.push('--', ...paths);
-    return await this.exitCodeAnswer(args, false, opts);
+  public hasDiff(target?: string, opts?: HasDiffOpts & ExecOpts): Promise<boolean> {
+    return hasDiff(this, target, opts);
   }
 
   /**
@@ -5493,23 +4441,4 @@ function checkRebaseBackend(opts: RebaseOpts | undefined): void {
       `rebase: ${implied} implies the merge backend, which apply options cannot use [rebase.apply-implied-merge]`,
     );
   }
-}
-
-/** Refuse a path list that is not an array of strings, or a path that holds a NUL character. */
-function checkedPathList(
-  method: string,
-  name: string,
-  paths: readonly string[],
-): readonly string[] {
-  if (!Array.isArray(paths) || paths.some((path) => typeof path !== 'string')) {
-    throw new GitArgumentError(`${method}: ${name} must be an array of strings`);
-  }
-  for (const path of paths) {
-    if (path.includes('\0')) {
-      throw new GitArgumentError(
-        `${method}: a path must not contain a NUL character (got ${JSON.stringify(path)})`,
-      );
-    }
-  }
-  return paths;
 }
