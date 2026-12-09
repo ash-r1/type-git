@@ -2257,7 +2257,7 @@
             "kind": "values",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "show_tree_fmt expands --format for each listed entry and dies through strbuf_expand_bad_format for an unknown or malformed placeholder (%(bogus), %x); when no entry is listed, as with a path that matches nothing, Git accepts any format.",
+            "summary": "show_tree_fmt expands --format for each listed entry and dies through strbuf_expand_bad_format for an unknown or malformed placeholder (such as %(bogus)); when no entry is listed, as with a path that matches nothing, Git accepts any format.",
             "reason": "Whether the format is expanded depends on the entries the tree holds."
           },
           {
@@ -2265,7 +2265,7 @@
             "kind": "operands",
             "disposition": "delegated",
             "basis": "environment",
-            "summary": "Path operands accept only top and literal magic; other magic is refused as not supported by this command, and with GIT_LITERAL_PATHSPECS the same words are literal paths.",
+            "summary": "Path operands accept only top, literal and prefix magic; other magic is refused as not supported by this command, unknown magic as invalid, and with GIT_LITERAL_PATHSPECS the same words are literal paths.",
             "reason": "Which magic is parsed depends on GIT_*_PATHSPECS inherited at runtime."
           },
           {
@@ -2284,14 +2284,15 @@
             "evidence": [
               "test/fixtures/ls-tree-closure-corpus.json",
               "src/commands/ls-tree-closure-corpus.test.ts",
-              "test/types/ls-tree-closure-corpus.ts"
+              "test/types/ls-tree-closure-corpus.ts",
+              "test/types/ls-tree-profile.ts"
             ]
           },
           {
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the ls-tree table: help exits (-h, --help-all; --help in first position is documentation dispatch), the OPT_CMDMODE words -l/--long, --name-only, --name-status and --object-only (a repeated mode, including -l with --long, is accepted; two different modes are refused before a later help word; the modes cannot be negated), --full-name and --full-tree negations, options after operands and a consumed -- end marker. Git also accepts long prefixes, short clusters and --end-of-options; the typed arguments name each option exactly and have no spelling for them (a type-git restriction).",
+            "summary": "Ordinary parse-options behavior of the ls-tree table: help exits (-h, --help-all; --help in first position is documentation dispatch), the OPT_CMDMODE words -l/--long, --name-only, --name-status and --object-only (a repeated mode, including -l with --long, is accepted; two different modes are refused, before a later help word as the native help tests show; the modes cannot be negated), --full-name and --full-tree negations, options after operands and a consumed -- end marker. Git also accepts long prefixes, short clusters and --end-of-options; the typed arguments name each option exactly and have no spelling for them (a type-git restriction).",
             "evidence": [
               "test/fixtures/ls-tree-closure-corpus.json",
               "src/commands/ls-tree-closure-corpus.test.ts",
@@ -2317,7 +2318,8 @@
             "evidence": [
               "test/fixtures/ls-tree-closure-corpus.json",
               "src/commands/ls-tree-closure-corpus.test.ts",
-              "test/types/ls-tree-closure-corpus.ts"
+              "test/types/ls-tree-closure-corpus.ts",
+              "test/types/ls-tree-profile.ts"
             ]
           },
           {
