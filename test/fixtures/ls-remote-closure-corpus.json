@@ -1,5 +1,5 @@
 {
-  "profile": "Git 2.55.0; a clone (state clone) whose origin is a local bare repository with main and the annotated tag v1, or a directory outside any repository (state outside); no global or system configuration; empty file-backed stdin",
+  "profile": "Git 2.55.0; a clone (state clone) whose origin is a local bare repository with main and the annotated tag v1, a second clone whose configuration rewrites the empty URL to that bare repository with an empty url.<base>.insteadOf (state rewrite), or a directory outside any repository (state outside); no global or system configuration; empty file-backed stdin",
   "cases": [
     {
       "command": "ls-remote",
@@ -53412,6 +53412,234 @@
       "tokens": [
         [
           "--sort",
+          "color:"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=color:",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: expected format: %(color:<color>)",
+      "site": "sort-values"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--get-url"
+        ],
+        [
+          "--sort",
+          "color:"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--get-url",
+        "--sort=color:",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--upload-pack",
+          "bogus-upload-pack"
+        ],
+        [
+          "--sort",
+          "color:"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--upload-pack=bogus-upload-pack",
+        "--sort=color:",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Could not read from remote repository."
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "color"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=color",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: expected format: %(color:<color>)",
+      "site": "sort-values"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--get-url"
+        ],
+        [
+          "--sort",
+          "color"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--get-url",
+        "--sort=color",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--upload-pack",
+          "bogus-upload-pack"
+        ],
+        [
+          "--sort",
+          "color"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--upload-pack=bogus-upload-pack",
+        "--sort=color",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Could not read from remote repository."
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
+          "color:bogus"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=color:bogus",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "error: invalid color value: bogus",
+      "site": "sort-values"
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--get-url"
+        ],
+        [
+          "--sort",
+          "color:bogus"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--get-url",
+        "--sort=color:bogus",
+        "origin"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--upload-pack",
+          "bogus-upload-pack"
+        ],
+        [
+          "--sort",
+          "color:bogus"
+        ],
+        {
+          "operand": "origin"
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--upload-pack=bogus-upload-pack",
+        "--sort=color:bogus",
+        "origin"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Could not read from remote repository."
+    },
+    {
+      "command": "ls-remote",
+      "state": "clone",
+      "tokens": [
+        [
+          "--sort",
           "rest"
         ],
         {
@@ -53716,6 +53944,110 @@
       "exit": "help",
       "status": 129,
       "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "rewrite",
+      "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "rewrite",
+      "tokens": [
+        [
+          "--get-url"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--get-url",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "rewrite",
+      "tokens": [
+        [
+          "--tags"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--tags",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "rewrite",
+      "tokens": [
+        [
+          "--sort",
+          "refname"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=refname",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "ls-remote",
+      "state": "rewrite",
+      "tokens": [
+        [
+          "--sort",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "ls-remote",
+        "--sort=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown field name: bogus",
+      "site": "sort-values"
     }
   ]
 }

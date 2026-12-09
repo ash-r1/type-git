@@ -19,6 +19,7 @@ const root = new URL('../', import.meta.url);
 const base = await mkdtemp(join(tmpdir(), 'type-git-ls-remote-closure-'));
 const directory = join(base, 'repo');
 const outside = join(base, 'outside');
+const rewrite = join(base, 'rewrite');
 const env = {
   ...nativeOracleBaseEnv(),
   HOME: base,
@@ -67,6 +68,9 @@ const RULES = [
   [/^(fatal|error): (unknown|malformed) field name: /, 'sort-values'],
   [/^fatal: unrecognized %\(.*\) argument: /, 'sort-values'],
   [/^fatal: positive value expected /, 'sort-values'],
+  // ref-filter.c color_atom_parser and color.c color_parse_mem.
+  [/^fatal: expected format: %\(color:<color>\)$/, 'sort-values'],
+  [/^error: invalid color value: /, 'sort-values'],
   [/^error: (option|switch|unknown option|unknown switch|did you mean) /, 'parse-options'],
 ];
 /** Outcomes decided by the transport, the remote, the configuration or the environment. */
@@ -124,7 +128,7 @@ const OPERANDS = [
   [operand('origin'), operand('-h')],
 ];
 /** Sort keys, checked independently by ls-remote itself on the configured remote. */
-const SORT_KEYS = ['refname', '-refname', 'v:refname', 'version:-refname', 'objectname', 'objectname:short', 'creatordate', '', '-', 'foo', 'refname:bogus', 'objectname:short=0', 'color:red', 'rest', 'upstream', 'HEAD'];
+const SORT_KEYS = ['refname', '-refname', 'v:refname', 'version:-refname', 'objectname', 'objectname:short', 'creatordate', '', '-', 'foo', 'refname:bogus', 'objectname:short=0', 'color:red', 'color:', 'color', 'color:bogus', 'rest', 'upstream', 'HEAD'];
 
 try {
   await mkdir(outside);
@@ -136,6 +140,9 @@ try {
     [['commit', '-q', '--allow-empty', '-m', 'seed'], directory],
     [['tag', '-a', '-m', 'v1', 'v1'], directory],
     [['push', '-q', 'origin', 'main', 'v1'], directory],
+    [['clone', '-q', 'remote.git', 'rewrite'], base],
+    // An empty insteadOf rewrites the empty repository word to the bare repository.
+    [['config', `url.${join(base, 'remote.git')}.insteadOf`, ''], rewrite],
   ]) {
     const result = git(args, cwd);
     if (result.status !== 0) throw new Error(`Cannot seed oracle: ${args.join(' ')}: ${result.stderr}`);
@@ -144,7 +151,7 @@ try {
   const unexpected = [];
   const record = (tokens, state = 'clone') => {
     const argv = ['ls-remote', ...serialize(tokens)];
-    const result = git(argv, state === 'clone' ? directory : outside);
+    const result = git(argv, { clone: directory, outside, rewrite }[state]);
     if (![0, 2, 128, 129].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
@@ -189,11 +196,15 @@ try {
   record([['--'], operand('-x')]);
   // Without a repository operand Git needs a configured remote.
   for (const words of [[], [['--get-url']], [['--sort', 'bogus']], [['-h']]]) record(words, 'outside');
+  // The empty repository word is decided by the configuration, not by argv: rewritten, Git runs.
+  for (const words of [[], [['--get-url']], [['--tags']], [['--sort', 'refname']], [['--sort', 'bogus']]]) {
+    record([...words, operand('')], 'rewrite');
+  }
   if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${unexpected.join('\n')}`);
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; a clone (state clone) whose origin is a local bare repository with main and the annotated tag v1, or a directory outside any repository (state outside); no global or system configuration; empty file-backed stdin',
+        'Git 2.55.0; a clone (state clone) whose origin is a local bare repository with main and the annotated tag v1, a second clone whose configuration rewrites the empty URL to that bare repository with an empty url.<base>.insteadOf (state rewrite), or a directory outside any repository (state outside); no global or system configuration; empty file-backed stdin',
       cases,
     },
     null,
