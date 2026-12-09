@@ -9694,7 +9694,7 @@
       }
     },
     "config get": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "configGet"
       ],
@@ -9704,13 +9704,294 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/config-closure-corpus.test.ts",
+        "test/types/config-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
-      "remaining": "Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "src/constraints/config-values.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/config-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/config-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/config-closure-corpus.ts"
+        ]
+      },
+      "notes": "Option combinations, arity, keys and URLs are modeled; lookups, defaults, stored values and patterns depend on the configuration or the platform. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_config_get",
+        "sources": {
+          "builtin/config.c": [
+            "check_argc",
+            "cmd_config_get",
+            "collect_config",
+            "display_options_init",
+            "format_config",
+            "format_config_bool",
+            "format_config_bool_or_int",
+            "format_config_bool_or_str",
+            "format_config_color",
+            "format_config_expiry_date",
+            "format_config_int64",
+            "format_config_path",
+            "get_color",
+            "get_urlmatch",
+            "get_value",
+            "git_get_color_config",
+            "location_options_init",
+            "location_options_release",
+            "option_parse_type",
+            "show_config_origin",
+            "show_config_scope",
+            "urlmatch_collect_fn"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior with PARSE_OPT_STOP_AT_NON_OPTION (location, display, type, --all, --regexp, --value, --fixed-value, --url and --default): long prefixes and negations, short clusters, unknown options, the first operand ending option parsing, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words (cli.config-*.completion-helper*-one-word).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option or subcommand list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example older int ranges, colors and option parsing of negative values) are covered by regression tests only."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "check_argc: wrong number of arguments, should be %d",
+              "check_argc: wrong number of arguments, should be from %d to %d",
+              "check_argc: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "check_argc refuses a wrong operand count for the selected operation (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-exclusive",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: only one config file at a time",
+              "location_options_init: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of --global, --system, --local, --worktree, --file and --blob is accepted (location exclusive rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-repository",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: --local can only be used inside a git repository",
+              "location_options_init: --blob can only be used inside a git repository",
+              "location_options_init: --worktree can only be used inside a git repository",
+              "location_options_init: --worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--local, --blob and --worktree need a repository, and --worktree needs extensions.worktreeConfig when there are linked worktrees.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "home",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: $HOME not set"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--global needs $HOME (or XDG_CONFIG_HOME) to locate the global file.",
+            "reason": "The global file location comes from the environment."
+          },
+          {
+            "id": "type-option",
+            "kind": "refusal",
+            "sites": [
+              "option_parse_type: unrecognized --type argument, %s",
+              "option_parse_type: only one type at a time",
+              "option_parse_type: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "--type takes bool, int, bool-or-int, bool-or-str, path, expiry-date or color, and differing --type/--<type> options are refused; --no-type clears the type (config-type parser).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_get: --fixed-value only applies with 'value-pattern'",
+              "cmd_config_get: --default= cannot be used with --all or --url=",
+              "cmd_config_get: --url= cannot be used with --all, --regexp or --value"
+            ],
+            "disposition": "modeled",
+            "summary": "--fixed-value needs --value, --default is refused with --all or --url, and --url with --all, --regexp or --value (config-get-fixed-value, config-get-default, config-get-url).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "url",
+            "kind": "refusal",
+            "sites": [
+              "get_urlmatch: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--url and --get-urlmatch URLs pass urlmatch.c url_normalize: a scheme and '://', a host unless file:, host characters, a port from 1 to 65535, valid escapes and no '..' above the root (config-url parser).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts"
+            ]
+          },
+          {
+            "id": "defaults",
+            "kind": "refusal",
+            "sites": [
+              "get_value: failed to format default config value: %s",
+              "get_color: unable to parse default color value"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A --default value (and the default of --get-color) is formatted with the type only when the key is missing, so its failure depends on the configuration. An empty name is never found: with --type=color, config get checks its --default as a color (cli.config get.empty-color-default) and --get-color checks its default operand (cli.config.get-color-empty-default).",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "patterns",
+            "kind": "refusal",
+            "sites": [
+              "get_value: invalid key pattern: %s",
+              "get_value: invalid pattern: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Key patterns (--regexp, --get-regexp) and value patterns compile with the platform regcomp; a native acceptance is never refused.",
+            "reason": "Regular expression syntax is that of the platform regcomp."
+          },
+          {
+            "id": "keys",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Key operands pass config.c git_config_parse_key: a section and a variable name, ASCII alphanumerics and '-' only, a variable name starting with a letter, and any subsection without a newline (config-key parser; repo.config checkedConfigKey). Without --regexp or --url (cli.config get.key, get.empty-key); with --type=color and a --default, an empty name is printed through get_color without parsing (cli.config get.empty-color-key), and the --default must then be a color, also with --regexp or --value (cli.config get.empty-color-default).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "get takes exactly one name (config-get-arity0).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stored-values",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Stored values are converted for --type and --get-color output ('%s' for '%s' is not a valid timestamp, bad boolean or numeric config value, invalid color value).",
+            "reason": "Stored values and configuration file syntax are read at runtime."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "get exits 1 when nothing matches.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
+            "reason": "File locations and path syntax differ by platform."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Location options take a file or blob name, --type takes a type name, --default, --value and --url take strings; the other options take no value.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          }
+        ]
+      }
     },
     "config list": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "configList"
       ],
@@ -9720,10 +10001,224 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/config-closure-corpus.test.ts",
+        "test/types/config-closure-corpus.ts"
       ],
-      "remaining": "Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "src/constraints/config-values.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/config-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/config-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/config-closure-corpus.ts"
+        ]
+      },
+      "notes": "Options and arity are modeled; the listing and stored values are configuration. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_config_list",
+        "sources": {
+          "builtin/config.c": [
+            "check_argc",
+            "cmd_config_list",
+            "display_options_init",
+            "display_options_init_list",
+            "format_config",
+            "format_config_bool",
+            "format_config_bool_or_int",
+            "format_config_bool_or_str",
+            "format_config_color",
+            "format_config_expiry_date",
+            "format_config_int64",
+            "format_config_path",
+            "location_options_init",
+            "location_options_release",
+            "option_parse_type",
+            "show_all_config",
+            "show_config_origin",
+            "show_config_scope"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior with flags 0 (location, display and type options): long prefixes and negations, short clusters, unknown options, options after an operand still parsed (so `x -h` shows usage before the operand count is checked), consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words (cli.config-*.completion-helper*-one-word).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option or subcommand list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example older int ranges, colors and option parsing of negative values) are covered by regression tests only."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "check_argc: wrong number of arguments, should be %d",
+              "check_argc: wrong number of arguments, should be from %d to %d",
+              "check_argc: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "check_argc refuses a wrong operand count for the selected operation (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-exclusive",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: only one config file at a time",
+              "location_options_init: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of --global, --system, --local, --worktree, --file and --blob is accepted (location exclusive rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-repository",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: --local can only be used inside a git repository",
+              "location_options_init: --blob can only be used inside a git repository",
+              "location_options_init: --worktree can only be used inside a git repository",
+              "location_options_init: --worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--local, --blob and --worktree need a repository, and --worktree needs extensions.worktreeConfig when there are linked worktrees.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "home",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: $HOME not set"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--global needs $HOME (or XDG_CONFIG_HOME) to locate the global file.",
+            "reason": "The global file location comes from the environment."
+          },
+          {
+            "id": "type-option",
+            "kind": "refusal",
+            "sites": [
+              "option_parse_type: unrecognized --type argument, %s",
+              "option_parse_type: only one type at a time",
+              "option_parse_type: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "--type takes bool, int, bool-or-int, bool-or-str, path, expiry-date or color, and differing --type/--<type> options are refused; --no-type clears the type (config-type parser).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "read-files",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_list: unable to read config file '%s'",
+              "cmd_config_list: error processing config file(s)"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Listing fails when a configuration file cannot be read or parsed.",
+            "reason": "Stored values and configuration file syntax are read at runtime."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--file and --blob take a name; --type takes the names above; the other options take no value.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "list takes no operands (config-list-arity0).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stored-values",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Stored values are converted for --type and --get-color output ('%s' for '%s' is not a valid timestamp, bad boolean or numeric config value, invalid color value) when listing with a type.",
+            "reason": "Stored values and configuration file syntax are read at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
+            "reason": "File locations and path syntax differ by platform."
+          }
+        ]
+      }
     },
     "hash-object": {
       "state": "partial",
@@ -16229,7 +16724,7 @@
       }
     },
     "config set": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -16237,13 +16732,330 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/config-closure-corpus.test.ts",
+        "test/types/config-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "src/constraints/config-values.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/config-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/config-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/config-closure-corpus.ts"
+        ]
+      },
+      "notes": "Option combinations, arity, keys and typed values are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_config_set",
+        "sources": {
+          "builtin/config.c": [
+            "check_argc",
+            "check_write",
+            "cmd_config_set",
+            "die_missing_set_value",
+            "location_options_init",
+            "location_options_release",
+            "normalize_value",
+            "option_parse_type"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior with PARSE_OPT_STOP_AT_NON_OPTION (location, type, --all, --value, --fixed-value, --comment and --append): long prefixes and negations, short clusters, unknown options, the first operand ending option parsing, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words (cli.config-*.completion-helper*-one-word).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option or subcommand list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example older int ranges, colors and option parsing of negative values) are covered by regression tests only."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "check_argc: wrong number of arguments, should be %d",
+              "check_argc: wrong number of arguments, should be from %d to %d",
+              "check_argc: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "check_argc refuses a wrong operand count for the selected operation (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-exclusive",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: only one config file at a time",
+              "location_options_init: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of --global, --system, --local, --worktree, --file and --blob is accepted (location exclusive rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-repository",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: --local can only be used inside a git repository",
+              "location_options_init: --blob can only be used inside a git repository",
+              "location_options_init: --worktree can only be used inside a git repository",
+              "location_options_init: --worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--local, --blob and --worktree need a repository, and --worktree needs extensions.worktreeConfig when there are linked worktrees.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "home",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: $HOME not set"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--global needs $HOME (or XDG_CONFIG_HOME) to locate the global file.",
+            "reason": "The global file location comes from the environment."
+          },
+          {
+            "id": "type-option",
+            "kind": "refusal",
+            "sites": [
+              "option_parse_type: unrecognized --type argument, %s",
+              "option_parse_type: only one type at a time",
+              "option_parse_type: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "--type takes bool, int, bool-or-int, bool-or-str, path, expiry-date or color, and differing --type/--<type> options are refused; --no-type clears the type (config-type parser).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-value",
+            "kind": "refusal",
+            "sites": [
+              "die_missing_set_value: missing value to set to the variable '%s'",
+              "die_missing_set_value: missing value to set to a variable with an invalid name '%s'",
+              "die_missing_set_value: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "A set without a value is refused (exit 129), with a hint for name=value (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "write-source",
+            "kind": "refusal",
+            "sites": [
+              "check_write: writing to stdin is not supported",
+              "check_write: writing config blobs is not supported"
+            ],
+            "disposition": "modeled",
+            "summary": "Writes refuse --file - (stdin) and --blob (config-set-write-blob, config-set-write-stdin).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "write-repository",
+            "kind": "refusal",
+            "sites": [
+              "check_write: not in a git directory"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Writing the repository configuration without a location needs a repository.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_set: --fixed-value only applies with --value=<pattern>",
+              "cmd_config_set: --append cannot be used with --value=<pattern>"
+            ],
+            "disposition": "modeled",
+            "summary": "--fixed-value needs --value, and --append is refused with --value (config-set-fixed-value, config-set-append-value).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "existing",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_set: cannot overwrite multiple values with a single value\n       Use --value=<pattern>, --append or --all to change %s."
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "set without --all, --value or --append refuses a key with several values.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "color-value",
+            "kind": "refusal",
+            "sites": [
+              "normalize_value: cannot parse color '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "With --type int, bool, bool-or-int or color, normalize_value converts the value from argv and dies on a malformed one: int64 with a k/m/g unit, boolean text or a C int (base 0 strtoimax, including the C23 0b prefix of the recorded glibc), color_parse (config-value-* parsers in src/constraints/config-values.ts).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts"
+            ]
+          },
+          {
+            "id": "keys",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Key operands pass config.c git_config_parse_key: a section and a variable name, ASCII alphanumerics and '-' only, a variable name starting with a letter, and any subsection without a newline (config-key parser; repo.config checkedConfigKey). (cli.config set.key).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "typed-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "With --type int, bool, bool-or-int or color, normalize_value converts the value from argv and dies on a malformed one: int64 with a k/m/g unit, boolean text or a C int (base 0 strtoimax, including the C23 0b prefix of the recorded glibc), color_parse (config-value-* parsers in src/constraints/config-values.ts). (cli.config set.value-*).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts"
+            ]
+          },
+          {
+            "id": "comment",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "config.c git_config_prepare_comment_string dies on a --comment value with a newline (\"no multi-line comment allowed\") before the value is normalized or written (config-comment parser; cli.config set.comment).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "set takes a name and a value (config-set-arity0).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patterns",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "A --value pattern compiles with the platform regcomp.",
+            "reason": "Regular expression syntax is that of the platform regcomp."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Existing values decide which entries are replaced.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths of configuration files and --path expansion follow the platform. Typed values from argv are parsed with the platform strtoimax: the C23 0b prefix is modeled only as the recorded glibc accepts it, and the corpus generator stops when the Git under test parses 0b or the integer bounds differently.",
+            "reason": "File locations, path syntax and the integer prefixes accepted by strtoimax differ by platform."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Location options take a file or blob name, --type takes a type name, --value and --comment take strings; the other options take no value.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          }
+        ]
+      }
     },
     "config unset": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -16251,13 +17063,236 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/config-closure-corpus.test.ts",
+        "test/types/config-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "src/constraints/config-values.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/config-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/config-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/config-closure-corpus.ts"
+        ]
+      },
+      "notes": "Option combinations, arity and keys are modeled; existing values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_config_unset",
+        "sources": {
+          "builtin/config.c": [
+            "check_argc",
+            "check_write",
+            "cmd_config_unset",
+            "location_options_init",
+            "location_options_release"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior with PARSE_OPT_STOP_AT_NON_OPTION (location, --all, --value and --fixed-value): long prefixes and negations, short clusters, unknown options, the first operand ending option parsing, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words (cli.config-*.completion-helper*-one-word).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option or subcommand list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example older int ranges, colors and option parsing of negative values) are covered by regression tests only."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "check_argc: wrong number of arguments, should be %d",
+              "check_argc: wrong number of arguments, should be from %d to %d",
+              "check_argc: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "check_argc refuses a wrong operand count for the selected operation (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-exclusive",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: only one config file at a time",
+              "location_options_init: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of --global, --system, --local, --worktree, --file and --blob is accepted (location exclusive rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-repository",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: --local can only be used inside a git repository",
+              "location_options_init: --blob can only be used inside a git repository",
+              "location_options_init: --worktree can only be used inside a git repository",
+              "location_options_init: --worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--local, --blob and --worktree need a repository, and --worktree needs extensions.worktreeConfig when there are linked worktrees.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "home",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: $HOME not set"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--global needs $HOME (or XDG_CONFIG_HOME) to locate the global file.",
+            "reason": "The global file location comes from the environment."
+          },
+          {
+            "id": "write-source",
+            "kind": "refusal",
+            "sites": [
+              "check_write: writing to stdin is not supported",
+              "check_write: writing config blobs is not supported"
+            ],
+            "disposition": "modeled",
+            "summary": "Writes refuse --file - (stdin) and --blob (config-unset write rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "write-repository",
+            "kind": "refusal",
+            "sites": [
+              "check_write: not in a git directory"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Writing the repository configuration without a location needs a repository.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_unset: --fixed-value only applies with 'value-pattern'"
+            ],
+            "disposition": "modeled",
+            "summary": "--fixed-value needs --value (config-unset fixed-value rule).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "keys",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Key operands pass config.c git_config_parse_key: a section and a variable name, ASCII alphanumerics and '-' only, a variable name starting with a letter, and any subsection without a newline (config-key parser; repo.config checkedConfigKey). (cli.config unset.key).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "unset takes exactly one name.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patterns",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "A --value pattern compiles with the platform regcomp.",
+            "reason": "Regular expression syntax is that of the platform regcomp."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "unset exits 5 when nothing matches and refuses several values without --all.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
+            "reason": "File locations and path syntax differ by platform."
+          }
+        ]
+      }
     },
     "config rename-section": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -16265,13 +17300,225 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/config-closure-corpus.test.ts",
+        "test/types/config-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "src/constraints/config-values.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/config-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/config-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/config-closure-corpus.ts"
+        ]
+      },
+      "notes": "Arity and new section names are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_config_rename_section",
+        "sources": {
+          "builtin/config.c": [
+            "check_argc",
+            "check_write",
+            "cmd_config_rename_section",
+            "location_options_init",
+            "location_options_release"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior with PARSE_OPT_STOP_AT_NON_OPTION (location options): long prefixes and negations, short clusters, unknown options, the first operand ending option parsing, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words (cli.config-*.completion-helper*-one-word).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option or subcommand list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example older int ranges, colors and option parsing of negative values) are covered by regression tests only."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "check_argc: wrong number of arguments, should be %d",
+              "check_argc: wrong number of arguments, should be from %d to %d",
+              "check_argc: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "check_argc refuses a wrong operand count for the selected operation (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-exclusive",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: only one config file at a time",
+              "location_options_init: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of --global, --system, --local, --worktree, --file and --blob is accepted (location exclusive rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-repository",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: --local can only be used inside a git repository",
+              "location_options_init: --blob can only be used inside a git repository",
+              "location_options_init: --worktree can only be used inside a git repository",
+              "location_options_init: --worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--local, --blob and --worktree need a repository, and --worktree needs extensions.worktreeConfig when there are linked worktrees.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "home",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: $HOME not set"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--global needs $HOME (or XDG_CONFIG_HOME) to locate the global file.",
+            "reason": "The global file location comes from the environment."
+          },
+          {
+            "id": "write-source",
+            "kind": "refusal",
+            "sites": [
+              "check_write: writing to stdin is not supported",
+              "check_write: writing config blobs is not supported"
+            ],
+            "disposition": "modeled",
+            "summary": "Writes refuse --file - (stdin) and --blob (rename-section write rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "write-repository",
+            "kind": "refusal",
+            "sites": [
+              "check_write: not in a git directory"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Writing the repository configuration without a location needs a repository.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "existing",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_rename_section: no such section: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The old section must exist.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "section-names",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The new name of rename-section passes section_name_is_ok: nonempty, only alphanumerics and '-' before the first dot (config-section-name parser; repo.config.renameSection checkedConfigSectionName). (cli.config rename-section.section).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "rename-section takes the old and the new name; the old name is looked up at runtime.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Which sections exist is configuration.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
+            "reason": "File locations and path syntax differ by platform."
+          }
+        ]
+      }
     },
     "config remove-section": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -16279,13 +17526,223 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/config-closure-corpus.test.ts",
+        "test/types/config-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "src/constraints/config-values.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/config-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/config-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/config-closure-corpus.ts"
+        ]
+      },
+      "notes": "Arity and write sources are modeled; existing sections are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_config_remove_section",
+        "sources": {
+          "builtin/config.c": [
+            "check_argc",
+            "check_write",
+            "cmd_config_remove_section",
+            "location_options_init",
+            "location_options_release"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior with PARSE_OPT_STOP_AT_NON_OPTION (location options): long prefixes and negations, short clusters, unknown options, the first operand ending option parsing, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words (cli.config-*.completion-helper*-one-word).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option or subcommand list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example older int ranges, colors and option parsing of negative values) are covered by regression tests only."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "check_argc: wrong number of arguments, should be %d",
+              "check_argc: wrong number of arguments, should be from %d to %d",
+              "check_argc: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "check_argc refuses a wrong operand count for the selected operation (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-exclusive",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: only one config file at a time",
+              "location_options_init: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of --global, --system, --local, --worktree, --file and --blob is accepted (location exclusive rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-repository",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: --local can only be used inside a git repository",
+              "location_options_init: --blob can only be used inside a git repository",
+              "location_options_init: --worktree can only be used inside a git repository",
+              "location_options_init: --worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--local, --blob and --worktree need a repository, and --worktree needs extensions.worktreeConfig when there are linked worktrees.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "home",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: $HOME not set"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--global needs $HOME (or XDG_CONFIG_HOME) to locate the global file.",
+            "reason": "The global file location comes from the environment."
+          },
+          {
+            "id": "write-source",
+            "kind": "refusal",
+            "sites": [
+              "check_write: writing to stdin is not supported",
+              "check_write: writing config blobs is not supported"
+            ],
+            "disposition": "modeled",
+            "summary": "Writes refuse --file - (stdin) and --blob (remove-section write rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "write-repository",
+            "kind": "refusal",
+            "sites": [
+              "check_write: not in a git directory"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Writing the repository configuration without a location needs a repository.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "existing",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_remove_section: no such section: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The section must exist.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--file and --blob take a name; the section name is looked up at runtime.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "remove-section takes exactly one name.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Which sections exist is configuration.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
+            "reason": "File locations and path syntax differ by platform."
+          }
+        ]
+      }
     },
     "config edit": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/config-notes.test.ts",
@@ -16293,10 +17750,238 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/config-closure-corpus.test.ts",
+        "test/types/config-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Config key/regexp/URL/comment grammars; value normalization; environment-provided sources; repository/file state; abbreviations. Legacy root dispatch is a separate audit."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "src/constraints/config-values.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/config-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/config-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/config-closure-corpus.ts"
+        ]
+      },
+      "notes": "Arity and edit sources are modeled; the editor and files are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_config_edit",
+        "sources": {
+          "builtin/config.c": [
+            "check_argc",
+            "check_write",
+            "cmd_config_edit",
+            "default_user_config",
+            "location_options_init",
+            "location_options_release",
+            "show_editor"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior with flags 0 (location options): long prefixes and negations, short clusters, unknown options, options after an operand still parsed (so `x -h` shows usage before the operand count is checked), consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words (cli.config-*.completion-helper*-one-word).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option or subcommand list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example older int ranges, colors and option parsing of negative values) are covered by regression tests only."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "check_argc: wrong number of arguments, should be %d",
+              "check_argc: wrong number of arguments, should be from %d to %d",
+              "check_argc: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "check_argc refuses a wrong operand count for the selected operation (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-exclusive",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: only one config file at a time",
+              "location_options_init: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of --global, --system, --local, --worktree, --file and --blob is accepted (location exclusive rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-repository",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: --local can only be used inside a git repository",
+              "location_options_init: --blob can only be used inside a git repository",
+              "location_options_init: --worktree can only be used inside a git repository",
+              "location_options_init: --worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--local, --blob and --worktree need a repository, and --worktree needs extensions.worktreeConfig when there are linked worktrees.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "home",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: $HOME not set"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--global needs $HOME (or XDG_CONFIG_HOME) to locate the global file.",
+            "reason": "The global file location comes from the environment."
+          },
+          {
+            "id": "write-source",
+            "kind": "refusal",
+            "sites": [
+              "check_write: writing to stdin is not supported",
+              "check_write: writing config blobs is not supported"
+            ],
+            "disposition": "modeled",
+            "summary": "Writes refuse --file - (stdin) and --blob (edit write rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "write-repository",
+            "kind": "refusal",
+            "sites": [
+              "check_write: not in a git directory"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Writing the repository configuration without a location needs a repository.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "edit-source",
+            "kind": "refusal",
+            "sites": [
+              "show_editor: editing stdin is not supported",
+              "show_editor: editing blobs is not supported"
+            ],
+            "disposition": "modeled",
+            "summary": "edit refuses --file - and --blob.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "edit-repository",
+            "kind": "refusal",
+            "sites": [
+              "show_editor: not in a git directory",
+              "show_editor: cannot create configuration file %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "edit without a location needs a repository, and creating a missing global file can fail.",
+            "reason": "Repository discovery and file creation happen at runtime."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--file and --blob take a name; the other options take no value.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "edit takes no operands.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "editor",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "The editor comes from GIT_EDITOR, core.editor, VISUAL or EDITOR. show_editor ignores the result of launch_editor, so a failing editor prints \"there was a problem with the editor\" and the command still exits 0.",
+            "reason": "The editor is chosen from the environment and configuration at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths of configuration files and --path expansion follow the platform; no argv refusal of this scope depends on it otherwise.",
+            "reason": "File locations and path syntax differ by platform."
+          }
+        ]
+      }
     },
     "notes": {
       "state": "partial",
@@ -31682,7 +33367,7 @@
       "remaining": "Mailbox/message input, folder/flag selection, credentials/authentication, curl/TLS and server/configuration-dependent behavior remain pending. Current tests distinguish parser rejection from missing configuration and send no mail; list/folder support is probed on the selected executable."
     },
     "config": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "typedCommandAPI": true,
       "tests": [
@@ -31693,9 +33378,468 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/config-closure-corpus.test.ts",
+        "test/types/config-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
-      "remaining": "Exact first-word child dispatch and legacy fallback actions are modeled. Full key/value/path/configuration languages, callback ordering, action/type/source selectors, abbreviations and help precedence across selected Git versions remain pending. Native old-profile modern selector cases omitted by the fixture are not claimed covered; finite counts do not prove argv reachability."
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "src/constraints/config-values.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/config-closure-corpus.json",
+          "src/commands/config-closure-corpus.test.ts",
+          "test/types/config-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/config-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/config-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/config-closure-corpus.ts"
+        ]
+      },
+      "notes": "The legacy action modes, their option restrictions, operand counts, keys, typed values, URLs and new section names are modeled; configuration contents, stored values and patterns are delegated. The closure is checked against 31,521 independent Git 2.55.0 outcomes in test/fixtures/config-closure-corpus.json (scripts/config-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over builtin/config.c. Keys, URLs, section names and typed values are checked at run time only, like commit dates.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_config",
+        "sources": {
+          "builtin/config.c": [
+            "check_argc",
+            "check_write",
+            "cmd_config",
+            "cmd_config_actions",
+            "collect_config",
+            "default_user_config",
+            "die_missing_set_value",
+            "display_options_init",
+            "display_options_init_list",
+            "format_config",
+            "format_config_bool",
+            "format_config_bool_or_int",
+            "format_config_bool_or_str",
+            "format_config_color",
+            "format_config_expiry_date",
+            "format_config_int64",
+            "format_config_path",
+            "get_color",
+            "get_colorbool",
+            "get_urlmatch",
+            "get_value",
+            "git_get_color_config",
+            "git_get_colorbool_config",
+            "location_options_init",
+            "location_options_release",
+            "normalize_value",
+            "option_parse_type",
+            "show_all_config",
+            "show_config_origin",
+            "show_config_scope",
+            "show_editor",
+            "urlmatch_collect_fn"
+          ]
+        },
+        "waived": {
+          "cmd_config_edit": "Subcommand reached by dispatch; audited by the `config edit` closure.",
+          "cmd_config_get": "Subcommand reached by dispatch; audited by the `config get` closure.",
+          "cmd_config_list": "Subcommand reached by dispatch; audited by the `config list` closure.",
+          "cmd_config_remove_section": "Subcommand reached by dispatch; audited by the `config remove-section` closure.",
+          "cmd_config_rename_section": "Subcommand reached by dispatch; audited by the `config rename-section` closure.",
+          "cmd_config_set": "Subcommand reached by dispatch; audited by the `config set` closure.",
+          "cmd_config_unset": "Subcommand reached by dispatch; audited by the `config unset` closure."
+        },
+        "obligations": [
+          {
+            "id": "dispatch",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_config parses an optional subcommand first: a registered first word selects its own scope; otherwise the legacy action options are parsed by cmd_config_actions. Git's first pass drops a leading --, so the following words are parsed as options up to the first operand that is not one (`config -- --get k` runs --get, `config -- -l` lists, `config -- -x` exits 129). type-git keeps -- as the end of options: it refuses a typed option after it, and after a leading -- it refuses a dash-prefixed first operand other than a lone - (leadingSeparatorOperand). Both restrictions are checked as restricted rows.",
+            "evidence": [
+              "src/commands/build.ts",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/fixtures/config-closure-corpus.json",
+              "test/types/config-closure-corpus.ts",
+              "test/types/config-leading-separator.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior with PARSE_OPT_STOP_AT_NON_OPTION (location, action, display, type and other options of cmd_config_actions): long prefixes and negations, short clusters, unknown options, the first operand ending option parsing, consumed end markers and help timing. Typed options are spelled as tuples; a raw word that Git would read as an option is refused at run time (the type level does not parse raw option words for config).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as single words (cli.config.completion-helper*-one-word).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option or subcommand list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example older int ranges, colors and option parsing of negative values) are covered by regression tests only."
+          },
+          {
+            "id": "modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_actions: --get-color and variable type are incoherent",
+              "cmd_config_actions: exit 129",
+              "cmd_config_actions: no action specified",
+              "cmd_config_actions: --name-only is only applicable to --list or --get-regexp",
+              "cmd_config_actions: --show-origin is only applicable to --get, --get-all, --get-regexp, and --list",
+              "cmd_config_actions: --default is only applicable to --get",
+              "cmd_config_actions: --comment is only applicable to add/set/replace operations",
+              "cmd_config_actions: --fixed-value only applies with 'value-pattern'"
+            ],
+            "disposition": "modeled",
+            "summary": "The legacy actions are an OPT_CMDMODE group; without one, one to three operands mean get, set or set-all and none is refused (\"no action specified\"). --get-color and --get-colorbool refuse a type; --name-only, --show-origin, --default, --comment and --fixed-value are refused outside the actions that use them (cli.config.* action rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "check_argc: wrong number of arguments, should be %d",
+              "check_argc: wrong number of arguments, should be from %d to %d",
+              "check_argc: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "check_argc refuses a wrong operand count for the selected operation (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "type-option",
+            "kind": "refusal",
+            "sites": [
+              "option_parse_type: unrecognized --type argument, %s",
+              "option_parse_type: only one type at a time",
+              "option_parse_type: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "--type takes bool, int, bool-or-int, bool-or-str, path, expiry-date or color, and differing --type/--<type> options are refused; --no-type clears the type (config-type parser).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "missing-value",
+            "kind": "refusal",
+            "sites": [
+              "die_missing_set_value: missing value to set to the variable '%s'",
+              "die_missing_set_value: missing value to set to a variable with an invalid name '%s'",
+              "die_missing_set_value: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "A set without a value is refused (exit 129), with a hint for name=value (arity rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-exclusive",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: only one config file at a time",
+              "location_options_init: exit 129"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one of --global, --system, --local, --worktree, --file and --blob is accepted (location exclusive rules).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "location-repository",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: --local can only be used inside a git repository",
+              "location_options_init: --blob can only be used inside a git repository",
+              "location_options_init: --worktree can only be used inside a git repository",
+              "location_options_init: --worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--local, --blob and --worktree need a repository, and --worktree needs extensions.worktreeConfig when there are linked worktrees.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "home",
+            "kind": "refusal",
+            "sites": [
+              "location_options_init: $HOME not set"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--global needs $HOME (or XDG_CONFIG_HOME) to locate the global file.",
+            "reason": "The global file location comes from the environment."
+          },
+          {
+            "id": "write-source",
+            "kind": "refusal",
+            "sites": [
+              "check_write: writing to stdin is not supported",
+              "check_write: writing config blobs is not supported"
+            ],
+            "disposition": "modeled",
+            "summary": "Writes refuse --file - (stdin) and --blob (cli.config.*-write-blob, *-write-file).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "write-repository",
+            "kind": "refusal",
+            "sites": [
+              "check_write: not in a git directory"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Writing the repository configuration without a location needs a repository.",
+            "reason": "Whether Git runs inside a repository, and its worktrees and extensions, are known at runtime."
+          },
+          {
+            "id": "edit-source",
+            "kind": "refusal",
+            "sites": [
+              "show_editor: editing stdin is not supported",
+              "show_editor: editing blobs is not supported"
+            ],
+            "disposition": "modeled",
+            "summary": "--edit refuses --file - and --blob (cli.config.edit-write-*).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "edit-repository",
+            "kind": "refusal",
+            "sites": [
+              "show_editor: not in a git directory",
+              "show_editor: cannot create configuration file %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "--edit without a location needs a repository, and creating a missing global file can fail.",
+            "reason": "Repository discovery and file creation happen at runtime."
+          },
+          {
+            "id": "read-files",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_actions: unable to read config file '%s'",
+              "cmd_config_actions: error processing config file(s)"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Listing fails when a configuration file cannot be read or parsed.",
+            "reason": "Stored values and configuration file syntax are read at runtime."
+          },
+          {
+            "id": "existing",
+            "kind": "refusal",
+            "sites": [
+              "cmd_config_actions: cannot overwrite multiple values with a single value\n       Use a regexp, --add or --replace-all to change %s.",
+              "cmd_config_actions: no such section: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A plain set refuses a key with several values, and rename-section and remove-section need an existing section.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "url",
+            "kind": "refusal",
+            "sites": [
+              "get_urlmatch: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--url and --get-urlmatch URLs pass urlmatch.c url_normalize: a scheme and '://', a host unless file:, host characters, a port from 1 to 65535, valid escapes and no '..' above the root (config-url parser).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts"
+            ]
+          },
+          {
+            "id": "defaults",
+            "kind": "refusal",
+            "sites": [
+              "get_value: failed to format default config value: %s",
+              "get_color: unable to parse default color value"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A --default value (and the default of --get-color) is formatted with the type only when the key is missing, so its failure depends on the configuration. An empty name is never found, so --get-color '' checks its default operand as a color (cli.config.get-color-empty-default).",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "color-value",
+            "kind": "refusal",
+            "sites": [
+              "normalize_value: cannot parse color '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "With --type int, bool, bool-or-int or color, normalize_value converts the value from argv and dies on a malformed one: int64 with a k/m/g unit, boolean text or a C int (base 0 strtoimax, including the C23 0b prefix of the recorded glibc), color_parse (config-value-* parsers in src/constraints/config-values.ts).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts"
+            ]
+          },
+          {
+            "id": "keys",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Key operands pass config.c git_config_parse_key: a section and a variable name, ASCII alphanumerics and '-' only, a variable name starting with a letter, and any subsection without a newline (config-key parser; repo.config checkedConfigKey). The legacy --get, --get-all, --unset, --unset-all, --add, --replace-all and implicit get/set/set-all check the key (cli.config.*-key); --get-regexp compiles it as a pattern, --get-urlmatch and --get-color(bool) take section or slot names.",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "typed-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "With --type int, bool, bool-or-int or color, normalize_value converts the value from argv and dies on a malformed one: int64 with a k/m/g unit, boolean text or a C int (base 0 strtoimax, including the C23 0b prefix of the recorded glibc), color_parse (config-value-* parsers in src/constraints/config-values.ts). (cli.config.implicit-value-*, add-value-*, replace-all-value-*).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts"
+            ]
+          },
+          {
+            "id": "section-names",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The new name of rename-section passes section_name_is_ok: nonempty, only alphanumerics and '-' before the first dot (config-section-name parser; repo.config.renameSection checkedConfigSectionName). (cli.config.rename-section-section).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "comment",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "config.c git_config_prepare_comment_string dies on a --comment value with a newline (\"no multi-line comment allowed\") before the value is normalized or written (config-comment parser; cli.config.comment-line).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "src/constraints/config-values.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Operand counts follow the selected action; keys, URLs and new section names are checked as values, value patterns are delegated to regcomp. The second operand of --get-colorbool is read with git_config_bool before any configuration (cli.config.get-colorbool-stdout-is-tty), and with an empty name the default operand of --get-color is always parsed as a color (cli.config.get-color-empty-default).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patterns",
+            "kind": "refusal",
+            "sites": [
+              "get_value: invalid key pattern: %s",
+              "get_value: invalid pattern: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Key patterns (--regexp, --get-regexp) and value patterns compile with the platform regcomp; a native acceptance is never refused.",
+            "reason": "Regular expression syntax is that of the platform regcomp."
+          },
+          {
+            "id": "stored-values",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Stored values are converted for --type and --get-color output ('%s' for '%s' is not a valid timestamp, bad boolean or numeric config value, invalid color value).",
+            "reason": "Stored values and configuration file syntax are read at runtime."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Lookups exit 1 when nothing matches and unset exits 5 when nothing is removed; existing values and sections decide the outcome.",
+            "reason": "Which keys, values and sections exist is read from the configuration files at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths of configuration files and --path expansion follow the platform. Typed values from argv are parsed with the platform strtoimax: the C23 0b prefix is modeled only as the recorded glibc accepts it, and the corpus generator stops when the Git under test parses 0b or the integer bounds differently.",
+            "reason": "File locations, path syntax and the integer prefixes accepted by strtoimax differ by platform."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Location options take a file or blob name, --type takes a type name, --default and --comment take strings; the other options, including the actions, take no value (the URL of --get-urlmatch is its second operand).",
+            "evidence": [
+              "test/fixtures/config-closure-corpus.json",
+              "src/commands/config-closure-corpus.test.ts",
+              "test/types/config-closure-corpus.ts"
+            ]
+          }
+        ]
+      }
     },
     "stash": {
       "state": "complete",

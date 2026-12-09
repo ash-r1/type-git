@@ -2553,7 +2553,58 @@
         "value": "flag",
         "clear": true,
         "parser": "config-type"
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-list.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-list.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_config_list parses with flags 0, so options after an operand are still parsed (git config list x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config_list; parse-options.c:parse_options_step"
     }
   },
   "config get": {
@@ -2631,9 +2682,60 @@
         "value": "flag",
         "clear": true,
         "parser": "config-type"
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-get.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-get.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
     },
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_config_get parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config_get; parse-options.c:parse_options_step"
+    }
   },
   "config set": {
     "source": "builtin/config.c",
@@ -2710,40 +2812,299 @@
         "value": "flag",
         "clear": true,
         "parser": "config-type"
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-set.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-set.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
     },
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_config_set parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config_set; parse-options.c:parse_options_step"
+    }
   },
   "config unset": {
     "source": "builtin/config.c",
     "tables": [
       "builtin/config.c:cmd_config_unset:opts"
     ],
-    "options": {},
-    "optionParsing": "stop-at-operand"
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-unset.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-unset.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "optionParsing": "stop-at-operand",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_config_unset parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config_unset; parse-options.c:parse_options_step"
+    }
   },
   "config rename-section": {
     "source": "builtin/config.c",
     "tables": [
       "builtin/config.c:cmd_config_rename_section:opts"
     ],
-    "options": {},
-    "optionParsing": "stop-at-operand"
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-rename-section.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-rename-section.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "optionParsing": "stop-at-operand",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_config_rename_section parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config_rename_section; parse-options.c:parse_options_step"
+    }
   },
   "config remove-section": {
     "source": "builtin/config.c",
     "tables": [
       "builtin/config.c:cmd_config_remove_section:opts"
     ],
-    "options": {},
-    "optionParsing": "stop-at-operand"
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-remove-section.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-remove-section.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "optionParsing": "stop-at-operand",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_config_remove_section parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config_remove_section; parse-options.c:parse_options_step"
+    }
   },
   "config edit": {
     "source": "builtin/config.c",
     "tables": [
       "builtin/config.c:cmd_config_edit:opts"
     ],
-    "options": {}
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-edit.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config-edit.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_config_edit parses with flags 0, so options after an operand are still parsed (git config edit x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config_edit; parse-options.c:parse_options_step"
+    }
   },
   "notes": {
     "source": "builtin/notes.c",
@@ -16375,6 +16736,42 @@
         "set": "get-colorbool",
         "modeGroup": "actions",
         "modeValue": "get-colorbool"
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.config.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
     },
     "dispatch": {
@@ -16385,6 +16782,28 @@
       "rename-section": "config rename-section",
       "remove-section": "config remove-section",
       "edit": "config edit"
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_config parses an optional subcommand first; without one, cmd_config_actions parses the legacy action options. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. A first-word --help is dispatched to git help by git.c.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config; parse-options.c:parse_options_step; git.c:handle_builtin"
+    },
+    "leadingSeparatorOperand": {
+      "origin": "type-git",
+      "reason": "cmd_config's optional-subcommand pass drops a leading -- before cmd_config_actions parses the legacy action options, so a dash-prefixed first operand after a leading -- is read as an option (git config -- -l lists the configuration) until the first operand that is not one. type-git keeps -- as the end of options, so such an operand, other than a lone -, is refused; after an option or a non-dash operand, -- ends the options as usual.",
+      "source": "Git 2.55.0 builtin/config.c:cmd_config/cmd_config_actions; parse-options.c:parse_subcommand"
     }
   },
   "stash list": {

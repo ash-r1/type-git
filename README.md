@@ -366,7 +366,7 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (108 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (116 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `pull`, `push`,
   `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `describe`, `blame`,
   `grep`, `gc`, `archive`, `remote` with its 11 subcommands `remote add`, `remote get-url`,
@@ -384,10 +384,12 @@ coverage.
   `sparse-checkout reapply`, `sparse-checkout set`, the bisect subcommands `bisect start`,
   `bisect good`, `bisect bad`, `bisect old`, `bisect new`, `bisect skip`, `bisect next`,
   `bisect reset`, `bisect terms`, `bisect log`, `bisect replay`, `bisect run`, `bisect view`,
-  `bisect visualize`, and `stash` with all 13 of its subcommands.
-- **Typed but not yet audited:** the other 320 scopes, including frequently used commands such as
-  `config`, plumbing, and Git LFS. Their strict types follow Git's option tables, but
-  combinations and value grammars may not all be checked yet.
+  `bisect visualize`, `stash` with all 13 of its subcommands, and `config` with its 7
+  subcommands (`config list`, `config get`, `config set`, `config unset`,
+  `config rename-section`, `config remove-section` and `config edit`).
+- **Typed but not yet audited:** the other 312 scopes, including plumbing and Git LFS. Their
+  strict types follow Git's option tables, but combinations and value grammars may not all be
+  checked yet.
 
 The [coverage ledger](docs/design/command-coverage.md) records the state and remaining work of
 every scope, and the [constraint model](docs/design/option-constraints.md) lists Git restrictions

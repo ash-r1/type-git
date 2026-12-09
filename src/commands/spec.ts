@@ -140,6 +140,11 @@ export type CommandSpec = {
    * (default 0) are consumed by this command and never forwarded.
    */
   forwardedOperands?: Evidence & { firstForwarded?: 1 };
+  /**
+   * Git drops a leading `--` and still parses the following words as options, up to the first
+   * word that is not one, so a dash-prefixed first operand after a leading `--` is rejected.
+   */
+  leadingSeparatorOperand?: Evidence;
   /** After the empty first parser, repository state selects a child command or success. */
   conditionalCommand?: ConditionalCommand;
   /** A usage exit with an explicitly checked prefix and uninterpreted following words. */

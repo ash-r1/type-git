@@ -1105,6 +1105,27 @@ type ForwardedOperandRejected<C extends GitCommandName, S, V extends string> = S
         : ForwardedDashWord<V>
       : ForwardedDashWord<V>
   : false;
+/** Git drops a leading `--` and still reads the next dash-prefixed word as an option. */
+type LeadingSeparator<C extends GitCommandName, S, First extends boolean> = Spec<C> extends {
+  leadingSeparatorOperand: unknown;
+}
+  ? First extends true
+    ? Put<S, 'leadingSeparator', true>
+    : S
+  : S;
+type LeadingSeparatorOperandRejected<
+  C extends GitCommandName,
+  S,
+  V extends string,
+> = Spec<C> extends {
+  leadingSeparatorOperand: unknown;
+}
+  ? S extends { leadingSeparator: true; operands: readonly [] }
+    ? S extends { help: true } | { parserExited: true }
+      ? false
+      : ForwardedDashWord<V>
+    : false
+  : false;
 type ForwardedDashWord<V extends string> = V extends `-${infer Rest}`
   ? Rest extends ''
     ? false
@@ -1126,28 +1147,30 @@ type ApplyToken<
         : ParsingEnded<C, S>
     ) extends true
     ? never
-    : Put<Put<S, 'ended', true>, 'hasSeparator', true>
+    : LeadingSeparator<C, Put<Put<S, 'ended', true>, 'hasSeparator', true>, First>
   : T extends { operand: infer V extends string }
     ? ForwardedOperandRejected<C, S, V> extends true
       ? never
-      : S extends { operands: infer P extends readonly string[] }
-        ? AddOperand<
-            Put<
+      : LeadingSeparatorOperandRejected<C, S, V> extends true
+        ? never
+        : S extends { operands: infer P extends readonly string[] }
+          ? AddOperand<
               Put<
-                Put<S, 'operands', readonly [...P, V]>,
-                'operand1',
-                P extends readonly [string]
-                  ? V
-                  : S extends { operand1: infer Second }
-                    ? Second
-                    : undefined
+                Put<
+                  Put<S, 'operands', readonly [...P, V]>,
+                  'operand1',
+                  P extends readonly [string]
+                    ? V
+                    : S extends { operand1: infer Second }
+                      ? Second
+                      : undefined
+                >,
+                'operand0',
+                P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
               >,
-              'operand0',
-              P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
-            >,
-            V
-          >
-        : never
+              V
+            >
+          : never
     : ParsingEnded<C, S> extends true
       ? never
       : T extends readonly [infer K extends keyof O, ...unknown[]]

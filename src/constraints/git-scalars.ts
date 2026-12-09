@@ -31,9 +31,11 @@ import { nativeCLongBits, nativeSizeTBits } from './c-abi.js';
 import { validCommitAuthor, validCommitDate, validExpiryDate } from './commit-ident.js';
 import {
   type ConfigParameterParser,
+  canonicalConfigKey,
   isConfigParameterParser,
   parseConfigParameters,
 } from './config-parameters.js';
+import { validConfigSectionName, validConfigSetValue, validConfigUrl } from './config-values.js';
 import {
   type GitDecimalCallbacks,
   type GitDecimalParser,
@@ -157,6 +159,13 @@ export type GitScalarParser =
   | 'notes-ref'
   | 'reflog-selector'
   | 'reflog-write-operands'
+  | 'config-key'
+  | 'config-url'
+  | 'config-section-name'
+  | 'config-comment'
+  | 'config-value-int'
+  | 'config-value-bool'
+  | 'config-value-color'
   | 'ref-format'
   | 'ref-sort-key'
   | PushRefspecParser
@@ -337,6 +346,36 @@ export function parseGitScalar(
   }
   if (parser === 'expiry-date') {
     return { valid: value === undefined || validExpiryDate(value), value };
+  }
+  if (parser === 'config-key') {
+    return {
+      valid:
+        value === undefined ||
+        (typeof value === 'string' && canonicalConfigKey(value) !== undefined),
+      value,
+    };
+  }
+  if (parser === 'config-url') {
+    return { valid: value === undefined || validConfigUrl(value), value };
+  }
+  if (parser === 'config-section-name') {
+    return { valid: value === undefined || validConfigSectionName(value), value };
+  }
+  if (parser === 'config-comment') {
+    // config.c git_config_prepare_comment_string: a comment is a single line.
+    return {
+      valid: value === undefined || (typeof value === 'string' && !value.includes('\n')),
+      value,
+    };
+  }
+  if (
+    parser === 'config-value-int' ||
+    parser === 'config-value-bool' ||
+    parser === 'config-value-color'
+  ) {
+    const type =
+      parser === 'config-value-int' ? 'int' : parser === 'config-value-bool' ? 'bool' : 'color';
+    return { valid: value === undefined || validConfigSetValue(type, value), value };
   }
   if (parser === 'commit-date') {
     // repo.commit converts a valid Date to ISO 8601 text, which parse_date accepts.

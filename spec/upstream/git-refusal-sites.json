@@ -3576,6 +3576,578 @@
         }
       }
     },
+    "builtin/config.c": {
+      "sha256": "3dc9a875452229dcc9b3d7830a8583575aab57d9b7091d1d9ce7821cdcf09db9",
+      "functions": {
+        "check_argc": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "wrong number of arguments, should be %d",
+              "line": 207
+            },
+            {
+              "call": "error",
+              "text": "wrong number of arguments, should be from %d to %d",
+              "line": 209
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 211
+            }
+          ],
+          "references": []
+        },
+        "check_write": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "not in a git directory",
+              "line": 815
+            },
+            {
+              "call": "die",
+              "text": "writing to stdin is not supported",
+              "line": 818
+            },
+            {
+              "call": "die",
+              "text": "writing config blobs is not supported",
+              "line": 821
+            }
+          ],
+          "references": []
+        },
+        "cmd_config": {
+          "sites": [],
+          "references": [
+            "cmd_config_actions",
+            "cmd_config_edit",
+            "cmd_config_get",
+            "cmd_config_list",
+            "cmd_config_remove_section",
+            "cmd_config_rename_section",
+            "cmd_config_set",
+            "cmd_config_unset"
+          ]
+        },
+        "cmd_config_actions": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "--get-color and variable type are incoherent",
+              "line": 1408
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1409
+            },
+            {
+              "call": "error",
+              "text": "no action specified",
+              "line": 1419
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1420
+            },
+            {
+              "call": "error",
+              "text": "--name-only is only applicable to --list or --get-regexp",
+              "line": 1429
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1430
+            },
+            {
+              "call": "error",
+              "text": "--show-origin is only applicable to --get, --get-all, --get-regexp, and --list",
+              "line": 1435
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1437
+            },
+            {
+              "call": "error",
+              "text": "--default is only applicable to --get",
+              "line": 1441
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1442
+            },
+            {
+              "call": "error",
+              "text": "--comment is only applicable to add/set/replace operations",
+              "line": 1447
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1448
+            },
+            {
+              "call": "error",
+              "text": "--fixed-value only applies with 'value-pattern'",
+              "line": 1480
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 1481
+            },
+            {
+              "call": "die_errno",
+              "text": "unable to read config file '%s'",
+              "line": 1501
+            },
+            {
+              "call": "die",
+              "text": "error processing config file(s)",
+              "line": 1504
+            },
+            {
+              "call": "error",
+              "text": "cannot overwrite multiple values with a single value\n       Use a regexp, --add or --replace-all to change %s.",
+              "line": 1516
+            },
+            {
+              "call": "die",
+              "text": "no such section: %s",
+              "line": 1590
+            },
+            {
+              "call": "die",
+              "text": "no such section: %s",
+              "line": 1602
+            }
+          ],
+          "references": [
+            "check_argc",
+            "check_write",
+            "die_missing_set_value",
+            "display_options_init",
+            "display_options_init_list",
+            "get_color",
+            "get_colorbool",
+            "get_urlmatch",
+            "get_value",
+            "location_options_init",
+            "location_options_release",
+            "normalize_value",
+            "show_all_config",
+            "show_editor"
+          ]
+        },
+        "cmd_config_edit": {
+          "sites": [],
+          "references": [
+            "check_argc",
+            "check_write",
+            "location_options_init",
+            "location_options_release",
+            "show_editor"
+          ]
+        },
+        "cmd_config_get": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--fixed-value only applies with 'value-pattern'",
+              "line": 1105
+            },
+            {
+              "call": "die",
+              "text": "--default= cannot be used with --all or --url=",
+              "line": 1108
+            },
+            {
+              "call": "die",
+              "text": "--url= cannot be used with --all, --regexp or --value",
+              "line": 1112
+            }
+          ],
+          "references": [
+            "check_argc",
+            "display_options_init",
+            "get_color",
+            "get_urlmatch",
+            "get_value",
+            "location_options_init",
+            "location_options_release"
+          ]
+        },
+        "cmd_config_list": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "unable to read config file '%s'",
+              "line": 1064
+            },
+            {
+              "call": "die",
+              "text": "error processing config file(s)",
+              "line": 1067
+            }
+          ],
+          "references": [
+            "check_argc",
+            "display_options_init_list",
+            "location_options_init",
+            "location_options_release",
+            "show_all_config"
+          ]
+        },
+        "cmd_config_remove_section": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "no such section: %s",
+              "line": 1283
+            }
+          ],
+          "references": [
+            "check_argc",
+            "check_write",
+            "location_options_init",
+            "location_options_release"
+          ]
+        },
+        "cmd_config_rename_section": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "no such section: %s",
+              "line": 1253
+            }
+          ],
+          "references": [
+            "check_argc",
+            "check_write",
+            "location_options_init",
+            "location_options_release"
+          ]
+        },
+        "cmd_config_set": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--fixed-value only applies with --value=<pattern>",
+              "line": 1162
+            },
+            {
+              "call": "die",
+              "text": "--append cannot be used with --value=<pattern>",
+              "line": 1164
+            },
+            {
+              "call": "error",
+              "text": "cannot overwrite multiple values with a single value\n       Use --value=<pattern>, --append or --all to change %s.",
+              "line": 1183
+            }
+          ],
+          "references": [
+            "check_argc",
+            "check_write",
+            "die_missing_set_value",
+            "location_options_init",
+            "location_options_release",
+            "normalize_value"
+          ]
+        },
+        "cmd_config_unset": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--fixed-value only applies with 'value-pattern'",
+              "line": 1214
+            }
+          ],
+          "references": [
+            "check_argc",
+            "check_write",
+            "location_options_init",
+            "location_options_release"
+          ]
+        },
+        "collect_config": {
+          "sites": [],
+          "references": [
+            "format_config"
+          ]
+        },
+        "default_user_config": {
+          "sites": [],
+          "references": []
+        },
+        "die_missing_set_value": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "missing value to set to the variable '%s'",
+              "line": 221
+            },
+            {
+              "call": "error",
+              "text": "missing value to set to the variable '%s'",
+              "line": 225
+            },
+            {
+              "call": "error",
+              "text": "missing value to set to a variable with an invalid name '%s'",
+              "line": 227
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 231
+            }
+          ],
+          "references": []
+        },
+        "display_options_init": {
+          "sites": [],
+          "references": []
+        },
+        "display_options_init_list": {
+          "sites": [],
+          "references": [
+            "display_options_init"
+          ]
+        },
+        "format_config": {
+          "sites": [],
+          "references": [
+            "format_config_bool",
+            "format_config_bool_or_int",
+            "format_config_bool_or_str",
+            "format_config_color",
+            "format_config_expiry_date",
+            "format_config_int64",
+            "format_config_path",
+            "show_config_origin",
+            "show_config_scope"
+          ]
+        },
+        "format_config_bool": {
+          "sites": [],
+          "references": []
+        },
+        "format_config_bool_or_int": {
+          "sites": [],
+          "references": []
+        },
+        "format_config_bool_or_str": {
+          "sites": [],
+          "references": []
+        },
+        "format_config_color": {
+          "sites": [],
+          "references": []
+        },
+        "format_config_expiry_date": {
+          "sites": [],
+          "references": []
+        },
+        "format_config_int64": {
+          "sites": [],
+          "references": []
+        },
+        "format_config_path": {
+          "sites": [],
+          "references": []
+        },
+        "get_color": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unable to parse default color value",
+              "line": 743
+            }
+          ],
+          "references": [
+            "git_get_color_config"
+          ]
+        },
+        "get_colorbool": {
+          "sites": [],
+          "references": [
+            "git_get_colorbool_config"
+          ]
+        },
+        "get_urlmatch": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 874
+            }
+          ],
+          "references": [
+            "format_config",
+            "urlmatch_collect_fn"
+          ]
+        },
+        "get_value": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid key pattern: %s",
+              "line": 573
+            },
+            {
+              "call": "error",
+              "text": "invalid pattern: %s",
+              "line": 597
+            },
+            {
+              "call": "die",
+              "text": "failed to format default config value: %s",
+              "line": 621
+            }
+          ],
+          "references": [
+            "collect_config",
+            "format_config"
+          ]
+        },
+        "git_get_color_config": {
+          "sites": [],
+          "references": []
+        },
+        "git_get_colorbool_config": {
+          "sites": [],
+          "references": []
+        },
+        "location_options_init": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "only one config file at a time",
+              "line": 939
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 940
+            },
+            {
+              "call": "die",
+              "text": "--local can only be used inside a git repository",
+              "line": 945
+            },
+            {
+              "call": "die",
+              "text": "--blob can only be used inside a git repository",
+              "line": 947
+            },
+            {
+              "call": "die",
+              "text": "--worktree can only be used inside a git repository",
+              "line": 949
+            },
+            {
+              "call": "die",
+              "text": "$HOME not set",
+              "line": 968
+            },
+            {
+              "call": "die",
+              "text": "--worktree cannot be used with multiple working trees unless the config\nextension worktreeConfig is enabled. Please read \"CONFIGURATION FILE\"\nsection in \"git help worktree\" for details",
+              "line": 982
+            }
+          ],
+          "references": []
+        },
+        "location_options_release": {
+          "sites": [],
+          "references": []
+        },
+        "normalize_value": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "cannot parse color '%s'",
+              "line": 691
+            }
+          ],
+          "references": []
+        },
+        "option_parse_type": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unrecognized --type argument, %s",
+              "line": 182
+            },
+            {
+              "call": "error",
+              "text": "only one type at a time",
+              "line": 194
+            },
+            {
+              "call": "exit",
+              "text": "exit 129",
+              "line": 195
+            }
+          ],
+          "references": []
+        },
+        "show_all_config": {
+          "sites": [],
+          "references": [
+            "format_config"
+          ]
+        },
+        "show_config_origin": {
+          "sites": [],
+          "references": []
+        },
+        "show_config_scope": {
+          "sites": [],
+          "references": []
+        },
+        "show_editor": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "not in a git directory",
+              "line": 1296
+            },
+            {
+              "call": "die",
+              "text": "editing stdin is not supported",
+              "line": 1298
+            },
+            {
+              "call": "die",
+              "text": "editing blobs is not supported",
+              "line": 1300
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot create configuration file %s",
+              "line": 1314
+            }
+          ],
+          "references": [
+            "default_user_config"
+          ]
+        },
+        "urlmatch_collect_fn": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/describe.c": {
       "sha256": "d320ccaad9579ae459dc4de0d4637c40e93a7d6dbd641db0f9ef8b39323f63b6",
       "functions": {
