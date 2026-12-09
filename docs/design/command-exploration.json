@@ -71831,6 +71831,30 @@
           }
         },
         {
+          "flag": "--ignore-missing",
+          "rules": [
+            "cli.rev-list.empty-before-ignore-missing"
+          ],
+          "domains": {
+            "empty-operand": [
+              "undefined",
+              "\"\""
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]"
+            ]
+          },
+          "total": "10",
+          "accepted": "10",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.empty-before-ignore-missing": null
+          }
+        },
+        {
           "flag": "--left-only",
           "rules": [
             "revision.left-only-prior-conflict"
@@ -73216,7 +73240,7 @@
       },
       "total": "15028828716230714865457492936259771969398074123493663879969906126277836800000000000000000000000000000000000000",
       "accepted": "14697042626376893064427328325816040728345853092294804905178399401191611039744000000000000000000000000000000",
-      "nodes": 926316,
+      "nodes": 926317,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",

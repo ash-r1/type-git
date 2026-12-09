@@ -9660,6 +9660,26 @@
       "-h": {
         "key": "rev-list-help",
         "value": "flag"
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-list.empty-before-ignore-missing",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "includes",
+                "valueKey": "empty-operand"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
+            "reason": "setup_revisions handles words in order, so an empty word before --ignore-missing was already refused as an ambiguous argument when it was reached."
+          }
+        ]
       }
     },
     "detachedWordScan": {

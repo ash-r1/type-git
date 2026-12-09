@@ -22300,7 +22300,7 @@
         "test/types/rev-list-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A rev-list closure over builtin/rev-list.c records every refusal site. 5,662 independent Git 2.55.0 outcomes (scripts/rev-list-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with ten operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences that place the raw-scanned words after \"--\" and as detached values. Shared setup_revisions value grammars keep their own suites. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A rev-list closure over builtin/rev-list.c records every refusal site. 5,929 independent Git 2.55.0 outcomes (scripts/rev-list-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with ten operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences that place the raw-scanned words after \"--\" and as detached values. Shared setup_revisions value grammars keep their own suites. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/rev-list-closure-corpus.json",
@@ -22513,7 +22513,7 @@
             "id": "empty-operand",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "An empty word before \"--\" is refused as an ambiguous argument or bad revision (cli.rev-list.empty-revision), an empty path after \"--\" by parse_pathspec (cli.rev-list.empty-pathspec), and an empty --default by diagnose_missing_default when no revision operand or ref selector replaces it (cli.rev-list.empty-default); with --stdin the input decides.",
+            "summary": "An empty word before \"--\" is refused as an ambiguous argument or bad revision (cli.rev-list.empty-revision) unless an earlier --ignore-missing skips it (a later one comes too late, cli.rev-list.empty-before-ignore-missing), an empty path after \"--\" by parse_pathspec (cli.rev-list.empty-pathspec), and an empty --default by diagnose_missing_default when no revision operand or ref selector replaces it (cli.rev-list.empty-default); with --stdin the input decides.",
             "evidence": [
               "test/fixtures/rev-list-closure-corpus.json",
               "src/commands/rev-list-closure-corpus.test.ts",

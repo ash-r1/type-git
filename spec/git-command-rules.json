@@ -18545,12 +18545,16 @@
       "kind": "forbid",
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
-      "reason": "An empty word before \"--\" names no object, and setup_revisions refuses it as an ambiguous argument because no path is empty.",
+      "reason": "An empty word before \"--\" names no object, and setup_revisions refuses it as an ambiguous argument because no path is empty, unless an earlier --ignore-missing skips revisions that do not resolve.",
       "when": [
         {
           "key": "operandsBeforeSeparator",
           "test": "includes",
           "valueKey": "empty-operand"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
         }
       ]
     },

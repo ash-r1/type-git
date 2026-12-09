@@ -714,6 +714,22 @@
     {
       "command": "rev-list",
       "tokens": [
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
         {
           "operand": "HEAD"
         }
@@ -1570,6 +1586,25 @@
     {
       "command": "rev-list",
       "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
         {
           "operand": "HEAD"
         },
@@ -2598,6 +2633,29 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -3491,6 +3549,25 @@
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
       "site": "empty-operand",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -4392,6 +4469,25 @@
     {
       "command": "rev-list",
       "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "nope"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "nope"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
         {
           "operand": "HEAD"
         },
@@ -5568,6 +5664,33 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -6789,6 +6912,34 @@
     {
       "command": "rev-list",
       "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "HEAD",
+        "--",
+        ""
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: empty string is not a valid pathspec. please use . instead if you meant to match all paths",
+      "site": "empty-pathspec"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
         {
           "operand": "HEAD"
         },
@@ -8023,6 +8174,34 @@
     {
       "command": "rev-list",
       "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "-z"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "HEAD",
+        "--",
+        "-z"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
         {
           "operand": "HEAD"
         },
@@ -9245,6 +9424,34 @@
     {
       "command": "rev-list",
       "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "--missing=allow-any"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "HEAD",
+        "--",
+        "--missing=allow-any"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
         {
           "operand": "HEAD"
         },
@@ -10462,6 +10669,34 @@
       "status": 128,
       "diagnostic": "fatal: options '--exclude_promisor_objects' and '--missing' cannot be used together",
       "site": "missing-promisor",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "--exclude-promisor-objects"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "HEAD",
+        "--",
+        "--exclude-promisor-objects"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
       "restricted": "raw-scan"
     },
     {
@@ -11306,6 +11541,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "-h",
+        "--ignore-missing"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--help-all"
         ],
         [
@@ -12144,6 +12399,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--help-all"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--help-all",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--header"
         ],
         [
@@ -12975,6 +13250,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--header"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--header",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--timestamp"
         ],
         [
@@ -13801,6 +14096,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--timestamp"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--timestamp",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -14610,6 +14925,25 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--bisect"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect",
+        "--ignore-missing"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--bisect-all"
         ],
         [
@@ -15436,6 +15770,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--bisect-all"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect-all",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -16272,6 +16626,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--bisect-vars"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect-vars",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--use-bitmap-index"
         ],
         [
@@ -17098,6 +17472,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--use-bitmap-index"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--use-bitmap-index",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -17942,6 +18336,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--test-bitmap"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--test-bitmap",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: failed to load bitmap indexes",
+      "delegated": "bitmap"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--progress",
           "x"
         ],
@@ -18813,6 +19227,27 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--progress",
+          "x"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--progress=x",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--filter-provided-objects"
         ],
         [
@@ -19644,6 +20079,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--filter-provided-objects"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--filter-provided-objects",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--filter-print-omitted"
         ],
         [
@@ -20470,6 +20925,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--filter-print-omitted"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--filter-print-omitted",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -21306,6 +21781,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--exclude-promisor-objects"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--exclude-promisor-objects",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--missing",
           "print"
         ],
@@ -22178,6 +22673,27 @@
       "tokens": [
         [
           "--missing",
+          "print"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=print",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--missing",
           "error"
         ],
         [
@@ -23043,6 +23559,27 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--missing",
+          "error"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=error",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -23919,6 +24456,27 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--missing",
+          "bogus"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=bogus",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--object-names"
         ],
         [
@@ -24745,6 +25303,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--object-names"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--object-names",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -25581,6 +26159,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--no-object-names"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--no-object-names",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--commit-header"
         ],
         [
@@ -26412,6 +27010,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--commit-header"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--commit-header",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--no-commit-header"
         ],
         [
@@ -27238,6 +27856,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--no-commit-header"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--no-commit-header",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -28074,6 +28712,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--disk-usage"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--disk-usage",
           "human"
         ],
@@ -28940,6 +29598,27 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--disk-usage",
+          "human"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage=human",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -29823,6 +30502,27 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--disk-usage",
+          "bogus"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage=bogus",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid value for '--disk-usage=<format>': 'bogus', the only allowed format is 'human'",
+      "site": "disk-usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-z"
         ],
         [
@@ -30651,6 +31351,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "-z"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "-z",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -31494,6 +32214,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--notes"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--notes",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--no-notes"
         ],
         [
@@ -32325,6 +33065,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--no-notes"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--no-notes",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--objects"
         ],
         [
@@ -33123,6 +33883,25 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--objects"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--objects",
+        "--ignore-missing"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -33933,6 +34712,25 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--objects-edge"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--objects-edge",
+        "--ignore-missing"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--verify-objects"
         ],
         [
@@ -34736,6 +35534,25 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--verify-objects"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--verify-objects",
+        "--ignore-missing"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--count"
         ],
         [
@@ -35562,6 +36379,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--count"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--count",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -36398,6 +37235,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--left-right"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--left-right",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--cherry-mark"
         ],
         [
@@ -37224,6 +38081,26 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--cherry-mark"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--cherry-mark",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -38060,6 +38937,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--graph"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--graph",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--all"
         ],
         [
@@ -38857,6 +39754,25 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--all",
+        "--ignore-missing"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -39660,6 +40576,25 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--stdin",
+        "--ignore-missing"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -40503,6 +41438,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-p"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "-p",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--pretty",
           "oneline"
         ],
@@ -41374,6 +42329,27 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--pretty",
+          "oneline"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--pretty=oneline",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--format",
           "%H"
         ],
@@ -42240,6 +43216,27 @@
       "diagnostic": "fatal: your current branch appears to be broken",
       "delegated": "revisions",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--format",
+          "%H"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--format=%H",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -43076,6 +44073,26 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--reverse"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--reverse",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-O",
           "-z"
         ],
@@ -44027,6 +45044,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-O",
+          "-z"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "-O",
+        "-z",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-I",
           "--exclude-promisor-objects"
         ],
@@ -44970,6 +46010,29 @@
       "status": 128,
       "diagnostic": "fatal: options '--exclude_promisor_objects' and '--missing' cannot be used together",
       "site": "missing-promisor",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "-I",
+          "--exclude-promisor-objects"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "-I",
+        "--exclude-promisor-objects",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage",
       "restricted": "raw-scan"
     },
     {
@@ -45933,6 +46996,880 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--default",
+          "--missing=print"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "--missing=print",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "delegated": "revisions",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--header"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--header"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--timestamp"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--timestamp"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect-all"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect-vars"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect-vars"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--use-bitmap-index"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--use-bitmap-index"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--test-bitmap"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--test-bitmap"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: failed to load bitmap indexes",
+      "delegated": "bitmap"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--progress",
+          "x"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--progress=x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--filter-provided-objects"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--filter-provided-objects"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--filter-print-omitted"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--filter-print-omitted"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--exclude-promisor-objects"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--exclude-promisor-objects"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "print"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=print"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "error"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=error"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=bogus"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--object-names"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--object-names"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-object-names"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-object-names"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--commit-header"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--commit-header"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-commit-header"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-commit-header"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage",
+          "human"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage=human"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage=bogus"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid value for '--disk-usage=<format>': 'bogus', the only allowed format is 'human'",
+      "site": "disk-usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-z"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-z"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--notes"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--notes"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-notes"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-notes"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--objects"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--objects"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--objects-edge"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--objects-edge"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--verify-objects"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--verify-objects"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--count"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--count"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--left-right"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--left-right"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--cherry-mark"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--cherry-mark"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--graph"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--graph"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--all"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--stdin"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--stdin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-p"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-p"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--pretty",
+          "oneline"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--pretty=oneline"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--format",
+          "%H"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--format=%H"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--reverse"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--reverse"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-O",
+          "-z"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-O",
+        "-z"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-I",
+          "--exclude-promisor-objects"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-I",
+        "--exclude-promisor-objects"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--default",
+          "--missing=print"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--default",
+        "--missing=print"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: your current branch appears to be broken",
+      "delegated": "revisions",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-h"
         ],
         [
@@ -46935,6 +48872,30 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-h",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--help-all"
         ],
         [
@@ -47936,6 +49897,30 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--help-all"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--help-all",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--header"
         ],
         [
@@ -48904,6 +50889,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--header"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--header",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--timestamp"
         ],
         [
@@ -49872,6 +51880,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--timestamp"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--timestamp",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--bisect"
         ],
         [
@@ -50840,6 +52871,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--bisect"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--bisect-all"
         ],
         [
@@ -51808,6 +53862,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--bisect-all"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect-all",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--bisect-vars"
         ],
         [
@@ -52776,6 +54853,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--bisect-vars"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect-vars",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--use-bitmap-index"
         ],
         [
@@ -53739,6 +55839,29 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--use-bitmap-index"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--use-bitmap-index",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -54747,6 +56870,30 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--test-bitmap"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--test-bitmap",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: failed to load bitmap indexes",
+      "delegated": "bitmap"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--progress",
           "x"
         ],
@@ -55753,6 +57900,30 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--progress",
+          "x"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--progress=x",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--filter-provided-objects"
         ],
         [
@@ -56719,6 +58890,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--filter-provided-objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--filter-provided-objects",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--filter-print-omitted"
         ],
         [
@@ -57680,6 +59874,29 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--filter-print-omitted"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--filter-print-omitted",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -58653,6 +60870,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--exclude-promisor-objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--exclude-promisor-objects",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--missing",
           "print"
         ],
@@ -59662,6 +61902,30 @@
       "tokens": [
         [
           "--missing",
+          "print"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=print",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--missing",
           "error"
         ],
         [
@@ -60668,6 +62932,30 @@
       "tokens": [
         [
           "--missing",
+          "error"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=error",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--missing",
           "bogus"
         ],
         [
@@ -61673,6 +63961,30 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--missing",
+          "bogus"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=bogus",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--object-names"
         ],
         [
@@ -62639,6 +64951,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--object-names"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--object-names",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--no-object-names"
         ],
         [
@@ -63605,6 +65940,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--no-object-names"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--no-object-names",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--commit-header"
         ],
         [
@@ -64571,6 +66929,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--commit-header"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--commit-header",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--no-commit-header"
         ],
         [
@@ -65532,6 +67913,29 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--no-commit-header"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--no-commit-header",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -66505,6 +68909,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--disk-usage"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--disk-usage",
           "human"
         ],
@@ -67508,6 +69935,30 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--disk-usage",
+          "human"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage=human",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -68554,6 +71005,31 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--disk-usage",
+          "bogus"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage=bogus",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid value for '--disk-usage=<format>': 'bogus', the only allowed format is 'human'",
+      "site": "disk-usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-z"
         ],
         [
@@ -69529,6 +72005,29 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "-z"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-z",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -70534,6 +73033,30 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--notes"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--notes",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: rev-list does not support display of notes",
+      "site": "notes"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--no-notes"
         ],
         [
@@ -71500,6 +74023,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--no-notes"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--no-notes",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--objects"
         ],
         [
@@ -72461,6 +75007,29 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--objects",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -73434,6 +76003,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--objects-edge"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--objects-edge",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--verify-objects"
         ],
         [
@@ -74400,6 +76992,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--verify-objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--verify-objects",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--count"
         ],
         [
@@ -75361,6 +77976,29 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--count"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--count",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -76334,6 +78972,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--left-right"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--left-right",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--cherry-mark"
         ],
         [
@@ -77297,6 +79958,29 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--cherry-mark"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--cherry-mark",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -78271,6 +80955,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--graph"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--graph",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--all"
         ],
         [
@@ -79237,6 +81944,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--all"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--all",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--stdin"
         ],
         [
@@ -80203,6 +82933,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--stdin"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--stdin",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-p"
         ],
         [
@@ -81199,6 +83952,30 @@
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
       "site": "usage",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-p",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -82212,6 +84989,30 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--pretty",
+          "oneline"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--pretty=oneline",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--format",
           "%H"
         ],
@@ -83215,6 +86016,30 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--format",
+          "%H"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--format=%H",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -84187,6 +87012,29 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--reverse"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--reverse",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-O",
           "-z"
         ],
@@ -85285,6 +88133,32 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-O",
+          "-z"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-O",
+        "-z",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-I",
           "--exclude-promisor-objects"
         ],
@@ -86371,6 +89245,32 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-I",
+          "--exclude-promisor-objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-I",
+        "--exclude-promisor-objects",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--default",
           "--missing=print"
         ],
@@ -87451,6 +90351,1021 @@
       "status": 128,
       "diagnostic": "fatal: options '--exclude_promisor_objects' and '--missing' cannot be used together",
       "site": "missing-promisor",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          "--missing=print"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "--missing=print",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-h",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--help-all",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--header"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--header",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--timestamp"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--timestamp",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect-all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect-all",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect-vars"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect-vars",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--use-bitmap-index"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--use-bitmap-index",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--test-bitmap"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--test-bitmap",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: failed to load bitmap indexes",
+      "delegated": "bitmap"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--progress",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--progress=x",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--filter-provided-objects"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--filter-provided-objects",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--filter-print-omitted"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--filter-print-omitted",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--exclude-promisor-objects"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--exclude-promisor-objects",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "print"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=print",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "error"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=error",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "bogus"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=bogus",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--object-names"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--object-names",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-object-names"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-object-names",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--commit-header"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--commit-header",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-commit-header"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-commit-header",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage",
+          "human"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage=human",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage",
+          "bogus"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage=bogus",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid value for '--disk-usage=<format>': 'bogus', the only allowed format is 'human'",
+      "site": "disk-usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-z"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-z",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--notes"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--notes",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: rev-list does not support display of notes",
+      "site": "notes"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-notes"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-notes",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--objects"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--objects",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--objects-edge"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--objects-edge",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--verify-objects"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--verify-objects",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--count"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--count",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--left-right"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--left-right",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--cherry-mark"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--cherry-mark",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--graph"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--graph",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--all",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--stdin",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-p"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-p",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--pretty",
+          "oneline"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--pretty=oneline",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--format",
+          "%H"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--format=%H",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--reverse"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--reverse",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-O",
+          "-z"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-O",
+        "-z",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-I",
+          "--exclude-promisor-objects"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-I",
+        "--exclude-promisor-objects",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--default",
+          "--missing=print"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--default",
+        "--missing=print",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
       "restricted": "raw-scan"
     },
     {
@@ -88623,6 +92538,34 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-h",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--help-all"
         ],
         [
@@ -89788,6 +93731,34 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--help-all"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--help-all",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--header"
         ],
         [
@@ -90920,6 +94891,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--header"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--header",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--timestamp"
         ],
         [
@@ -92052,6 +96050,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--timestamp"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--timestamp",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--bisect"
         ],
         [
@@ -93184,6 +97209,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--bisect"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--bisect-all"
         ],
         [
@@ -94316,6 +98368,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--bisect-all"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect-all",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--bisect-vars"
         ],
         [
@@ -95448,6 +99527,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--bisect-vars"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--bisect-vars",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--use-bitmap-index"
         ],
         [
@@ -96575,6 +100681,33 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--use-bitmap-index"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--use-bitmap-index",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -97747,6 +101880,34 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--test-bitmap"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--test-bitmap",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: failed to load bitmap indexes",
+      "delegated": "bitmap"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--progress",
           "x"
         ],
@@ -98917,6 +103078,34 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--progress",
+          "x"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--progress=x",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--filter-provided-objects"
         ],
         [
@@ -100047,6 +104236,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--filter-provided-objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--filter-provided-objects",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--filter-print-omitted"
         ],
         [
@@ -101172,6 +105388,33 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--filter-print-omitted"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--filter-print-omitted",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -102309,6 +106552,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--exclude-promisor-objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--exclude-promisor-objects",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--missing",
           "print"
         ],
@@ -103482,6 +107752,34 @@
       "tokens": [
         [
           "--missing",
+          "print"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=print",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--missing",
           "error"
         ],
         [
@@ -104652,6 +108950,34 @@
       "tokens": [
         [
           "--missing",
+          "error"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=error",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--missing",
           "bogus"
         ],
         [
@@ -105821,6 +110147,34 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--missing",
+          "bogus"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--missing=bogus",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--object-names"
         ],
         [
@@ -106951,6 +111305,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--object-names"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--object-names",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--no-object-names"
         ],
         [
@@ -108081,6 +112462,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--no-object-names"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--no-object-names",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--commit-header"
         ],
         [
@@ -109211,6 +113619,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--commit-header"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--commit-header",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--no-commit-header"
         ],
         [
@@ -110336,6 +114771,33 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--no-commit-header"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--no-commit-header",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -111473,6 +115935,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--disk-usage"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--disk-usage",
           "human"
         ],
@@ -112640,6 +117129,34 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--disk-usage",
+          "human"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage=human",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -113850,6 +118367,35 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--disk-usage",
+          "bogus"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--disk-usage=bogus",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid value for '--disk-usage=<format>': 'bogus', the only allowed format is 'human'",
+      "site": "disk-usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-z"
         ],
         [
@@ -114989,6 +119535,33 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "-z"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-z",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -116158,6 +120731,34 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--notes"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--notes",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: rev-list does not support display of notes",
+      "site": "notes"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--no-notes"
         ],
         [
@@ -117288,6 +121889,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--no-notes"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--no-notes",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--objects"
         ],
         [
@@ -118413,6 +123041,33 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--objects",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -119550,6 +124205,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--objects-edge"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--objects-edge",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--verify-objects"
         ],
         [
@@ -120680,6 +125362,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--verify-objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--verify-objects",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--count"
         ],
         [
@@ -121805,6 +126514,33 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--count"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--count",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -122942,6 +127678,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--left-right"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--left-right",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--cherry-mark"
         ],
         [
@@ -124069,6 +128832,33 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--cherry-mark"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--cherry-mark",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -125207,6 +129997,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--graph"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--graph",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--all"
         ],
         [
@@ -126337,6 +131154,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--all"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--all",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--stdin"
         ],
         [
@@ -127467,6 +132311,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--stdin"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--stdin",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-p"
         ],
         [
@@ -128627,6 +133498,34 @@
       "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
       "site": "usage",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-p",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
     },
     {
       "command": "rev-list",
@@ -129804,6 +134703,34 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--pretty",
+          "oneline"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--pretty=oneline",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--format",
           "%H"
         ],
@@ -130971,6 +135898,34 @@
       "status": 0,
       "diagnostic": "",
       "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--format",
+          "%H"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--format=%H",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",
@@ -132107,6 +137062,33 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--reverse"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--reverse",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-O",
           "-z"
         ],
@@ -133369,6 +138351,36 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-O",
+          "-z"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-O",
+        "-z",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "-I",
           "--exclude-promisor-objects"
         ],
@@ -134619,6 +139631,36 @@
       "command": "rev-list",
       "tokens": [
         [
+          "-I",
+          "--exclude-promisor-objects"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "-I",
+        "--exclude-promisor-objects",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--default",
           "--missing=print"
         ],
@@ -135863,6 +140905,1193 @@
       "status": 128,
       "diagnostic": "fatal: options '--exclude_promisor_objects' and '--missing' cannot be used together",
       "site": "missing-promisor",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--default",
+          "--missing=print"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--default",
+        "--missing=print",
+        "--ignore-missing",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-h",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--help-all",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--header"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--header",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--timestamp"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--timestamp",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect-all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect-all",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--bisect-vars"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--bisect-vars",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--use-bitmap-index"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--use-bitmap-index",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--test-bitmap"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--test-bitmap",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: failed to load bitmap indexes",
+      "delegated": "bitmap"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--progress",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--progress=x",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--filter-provided-objects"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--filter-provided-objects",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--filter-print-omitted"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--filter-print-omitted",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--exclude-promisor-objects"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--exclude-promisor-objects",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "print"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=print",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "error"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=error",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--missing",
+          "bogus"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--missing=bogus",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--object-names"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--object-names",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-object-names"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-object-names",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--commit-header"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--commit-header",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-commit-header"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-commit-header",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage",
+          "human"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage=human",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--disk-usage",
+          "bogus"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--disk-usage=bogus",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: invalid value for '--disk-usage=<format>': 'bogus', the only allowed format is 'human'",
+      "site": "disk-usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-z"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-z",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--notes"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--notes",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: rev-list does not support display of notes",
+      "site": "notes"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--no-notes"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--no-notes",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--objects"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--objects",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--objects-edge"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--objects-edge",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--verify-objects"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--verify-objects",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--count"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--count",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--left-right"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--left-right",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--cherry-mark"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--cherry-mark",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--graph"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--graph",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--all",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--stdin",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-p"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-p",
+        "HEAD",
+        "side"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-list [<options>] <commit>... [--] [<path>...]",
+      "site": "usage"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--pretty",
+          "oneline"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--pretty=oneline",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--format",
+          "%H"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--format=%H",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--reverse"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--reverse",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-O",
+          "-z"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-O",
+        "-z",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "-I",
+          "--exclude-promisor-objects"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "-I",
+        "--exclude-promisor-objects",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "raw-scan"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--default",
+          "--missing=print"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "side"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--default",
+        "--missing=print",
+        "HEAD",
+        "side"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
       "restricted": "raw-scan"
     },
     {
@@ -136873,6 +143102,120 @@
       "status": 128,
       "diagnostic": "fatal: bad revision ''",
       "site": "empty-operand"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        {
+          "operand": ""
+        },
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ""
+        },
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "HEAD",
+        "",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "--",
+        ""
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: empty string is not a valid pathspec. please use . instead if you meant to match all paths",
+      "site": "empty-pathspec"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "nope"
+        }
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "",
+        "nope"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "rev-list",

@@ -127,6 +127,7 @@ const WORDS = [
   ['-O', '-z'],
   ['-I', '--exclude-promisor-objects'],
   ['--default', '--missing=print'],
+  ['--ignore-missing'],
 ];
 const HEAD = operand('HEAD');
 /** Words the raw pre-scan reads as options wherever they appear. */
@@ -329,6 +330,11 @@ try {
     [['--disk-usage', 'bogus'], ['-h'], HEAD],
     [['-h'], ['--graph'], ['--reverse'], HEAD],
     [operand(''), ['--'], operand('a')],
+    [operand(''), ['--ignore-missing']],
+    [HEAD, operand(''), ['--ignore-missing']],
+    [['--ignore-missing'], operand(''), ['--']],
+    [['--ignore-missing'], ['--'], operand('')],
+    [['--ignore-missing'], operand(''), operand('nope')],
     [['--default', 'nope'], ['-z'], ['--graph']],
     [['--default', '']],
     [['--default', ''], ['--count']],
