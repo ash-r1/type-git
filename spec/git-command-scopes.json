@@ -2757,6 +2757,20 @@
     "tables": [
       "builtin/notes.c:list:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/list; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2768,7 +2782,46 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.list.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.list.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "notes add": {
@@ -2776,6 +2829,20 @@
     "tables": [
       "builtin/notes.c:add:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/add; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2787,7 +2854,76 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--file": {
+        "key": "file",
+        "value": "string",
+        "parser": "notes-file"
+      },
+      "-F": {
+        "key": "file",
+        "value": "string",
+        "parser": "notes-file"
+      },
+      "--reuse-message": {
+        "key": "reuse-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "-C": {
+        "key": "reuse-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "--reedit-message": {
+        "key": "reedit-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "-c": {
+        "key": "reedit-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.add.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.add.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "notes append": {
@@ -2795,6 +2931,20 @@
     "tables": [
       "builtin/notes.c:append_edit:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/append_edit; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2806,7 +2956,76 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--file": {
+        "key": "file",
+        "value": "string",
+        "parser": "notes-file"
+      },
+      "-F": {
+        "key": "file",
+        "value": "string",
+        "parser": "notes-file"
+      },
+      "--reuse-message": {
+        "key": "reuse-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "-C": {
+        "key": "reuse-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "--reedit-message": {
+        "key": "reedit-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "-c": {
+        "key": "reedit-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.append.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.append.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "notes edit": {
@@ -2814,6 +3033,20 @@
     "tables": [
       "builtin/notes.c:append_edit:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/append_edit; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2825,7 +3058,76 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--file": {
+        "key": "file",
+        "value": "string",
+        "parser": "notes-file"
+      },
+      "-F": {
+        "key": "file",
+        "value": "string",
+        "parser": "notes-file"
+      },
+      "--reuse-message": {
+        "key": "reuse-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "-C": {
+        "key": "reuse-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "--reedit-message": {
+        "key": "reedit-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "-c": {
+        "key": "reedit-message",
+        "value": "string",
+        "parser": "notes-object"
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.edit.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.edit.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "notes show": {
@@ -2833,6 +3135,20 @@
     "tables": [
       "builtin/notes.c:show:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/show; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2844,7 +3160,46 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.show.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.show.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "notes copy": {
@@ -2852,6 +3207,20 @@
     "tables": [
       "builtin/notes.c:copy:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/copy; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2863,7 +3232,46 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.copy.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.copy.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "notes merge": {
@@ -2871,6 +3279,20 @@
     "tables": [
       "builtin/notes.c:merge:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/merge; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2882,7 +3304,46 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.merge.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.merge.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "notes remove": {
@@ -2890,6 +3351,20 @@
     "tables": [
       "builtin/notes.c:remove_cmd:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/remove_cmd; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2901,7 +3376,46 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.remove.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.remove.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "notes prune": {
@@ -2909,6 +3423,20 @@
     "tables": [
       "builtin/notes.c:prune:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/prune; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2920,6 +3448,42 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.prune.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.prune.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
     }
   },
@@ -2928,6 +3492,20 @@
     "tables": [
       "builtin/notes.c:get_ref:options"
     ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes/get_ref; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
     "options": {
       "--ref": {
         "key": "ref",
@@ -2939,6 +3517,42 @@
         "value": "flag",
         "clear": true,
         "before": 1
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.get-ref.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.notes.get-ref.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
     }
   },
@@ -4083,37 +4697,221 @@
     "source": "builtin/reflog.c:cmd_reflog_list",
     "tables": [
       "builtin/reflog.c:cmd_reflog_list:options"
-    ]
+    ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_list; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+      "firstPassTables": [
+        "builtin/reflog.c:cmd_reflog_list:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
   },
   "reflog exists": {
     "source": "builtin/reflog.c:cmd_reflog_exists",
     "tables": [
       "builtin/reflog.c:cmd_reflog_exists:options"
-    ]
+    ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_exists; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+      "firstPassTables": [
+        "builtin/reflog.c:cmd_reflog_exists:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
   },
   "reflog write": {
     "source": "builtin/reflog.c:cmd_reflog_write",
     "tables": [
       "builtin/reflog.c:cmd_reflog_write:options"
-    ]
+    ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_write; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+      "firstPassTables": [
+        "builtin/reflog.c:cmd_reflog_write:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
   },
   "reflog delete": {
     "source": "builtin/reflog.c:cmd_reflog_delete",
     "tables": [
       "builtin/reflog.c:cmd_reflog_delete:options"
-    ]
+    ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_delete; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+      "firstPassTables": [
+        "builtin/reflog.c:cmd_reflog_delete:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
   },
   "reflog drop": {
     "source": "builtin/reflog.c:cmd_reflog_drop",
     "tables": [
       "builtin/reflog.c:cmd_reflog_drop:options"
-    ]
+    ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_drop; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+      "firstPassTables": [
+        "builtin/reflog.c:cmd_reflog_drop:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "initial": {
+      "empty-operand": ""
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
   },
   "reflog expire": {
     "source": "builtin/reflog.c:cmd_reflog_expire",
     "tables": [
       "builtin/reflog.c:cmd_reflog_expire:options"
-    ]
+    ],
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_expire; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+      "firstPassTables": [
+        "builtin/reflog.c:cmd_reflog_expire:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--expire": {
+        "key": "expire",
+        "value": "string",
+        "parser": "expiry-date"
+      },
+      "--expire-unreachable": {
+        "key": "expire-unreachable",
+        "value": "string",
+        "parser": "expiry-date"
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "reflog show": {
     "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_show; builtin/log.c:cmd_log_reflog/cmd_log_init_finish; revision.c",
@@ -6517,6 +7315,9 @@
       "origin": "git",
       "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand or mode checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
       "source": "Git 2.55.0 builtin/describe.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "name-rev": {
@@ -6867,23 +7668,192 @@
           "weekly"
         ],
         "caseInsensitive": true
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-run.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-run.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--no-task": {
+        "key": "task",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "--task does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/gc.c:maintenance_run PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      },
+      "--no-schedule": {
+        "key": "schedule",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "The --schedule callback dies for its negation (\"--no-schedule is not allowed\") at its position.",
+          "source": "Git 2.55.0 builtin/gc.c:maintenance_opt_schedule"
+        }
       }
     },
-    "omitOptions": [
-      "--no-schedule"
-    ]
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_run; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "maintenance register": {
     "tables": [
       "builtin/gc.c:maintenance_register:options"
     ],
-    "source": "builtin/gc.c"
+    "source": "builtin/gc.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-register.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-register.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_register; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "maintenance unregister": {
     "tables": [
       "builtin/gc.c:maintenance_unregister:options"
     ],
-    "source": "builtin/gc.c"
+    "source": "builtin/gc.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-unregister.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-unregister.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_unregister; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "maintenance start": {
     "tables": [
@@ -6904,14 +7874,125 @@
           "schtasks"
         ],
         "caseInsensitive": true
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-start.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-start.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--no-scheduler": {
+        "key": "scheduler",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "--scheduler does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/gc.c:maintenance_start PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_start; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
     }
   },
   "maintenance stop": {
     "tables": [
       "builtin/gc.c:maintenance_stop:options"
     ],
-    "source": "builtin/gc.c"
+    "source": "builtin/gc.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-stop.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-stop.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_stop; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "maintenance is-needed": {
     "tables": [
@@ -6954,7 +8035,66 @@
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/gc.c"
           }
         ]
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-is-needed.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.maintenance-is-needed.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--no-task": {
+        "key": "task",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "--task does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/gc.c:maintenance_is_needed PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_is_needed; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
     }
   },
   "commit-graph verify": {
@@ -10084,7 +11224,8 @@
     ],
     "initial": {
       "S": false,
-      "reverse": false
+      "reverse": false,
+      "empty-operand": ""
     },
     "options": {
       "-S": {
@@ -10313,7 +11454,8 @@
       "-f": {
         "key": "pattern-files",
         "value": "string",
-        "repeat": true
+        "repeat": true,
+        "parser": "grep-pattern-file"
       },
       "-r": {
         "key": "max-depth",
@@ -10571,7 +11713,14 @@
     "source": "archive.c",
     "numericOption": {
       "key": "compression-level",
-      "value": "integer"
+      "value": "integer",
+      "parser": {
+        "kind": "decimal",
+        "longBits": 64,
+        "bits": 32,
+        "signed": true,
+        "conversion": "prefix-cast"
+      }
     },
     "finalTables": [
       "builtin/archive.c:cmd_archive:local_opts"
@@ -10580,12 +11729,14 @@
       "--add-file": {
         "key": "extra-files",
         "value": "string",
-        "repeat": true
+        "repeat": true,
+        "parser": "archive-add-file"
       },
       "--add-virtual-file": {
         "key": "extra-files",
         "value": "string",
-        "repeat": true
+        "repeat": true,
+        "parser": "archive-virtual-file"
       },
       "--no-add-file": {
         "key": "extra-files",
@@ -10598,7 +11749,68 @@
         "value": "flag",
         "repeat": true,
         "clear": true
+      },
+      "--no-exec": {
+        "key": "exec",
+        "value": "flag",
+        "set": false
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.archive.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.archive.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "initial": {
+      "empty-operand": ""
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_archive's first parser (KEEP_ALL, no usage) only takes -o, --remote and --exec; parse_archive_args then runs an ordinary parse-options pass, whose internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A leading --help is rewritten by Git's dispatcher.",
+      "source": "Git 2.55.0 builtin/archive.c:cmd_archive; archive.c:parse_archive_args; parse-options.c:parse_options_step"
     }
   },
   "pickaxe": {
@@ -11713,49 +12925,492 @@
     "tables": [
       "builtin/sparse-checkout.c:sparse_checkout_list:builtin_sparse_checkout_list_options"
     ],
-    "source": "builtin/sparse-checkout.c"
+    "source": "builtin/sparse-checkout.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-list.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-list.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_list; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "sparse-checkout init": {
     "tables": [
       "builtin/sparse-checkout.c:sparse_checkout_init:builtin_sparse_checkout_init_options"
     ],
-    "source": "builtin/sparse-checkout.c"
+    "source": "builtin/sparse-checkout.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-init.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-init.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_init; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "sparse-checkout set": {
     "tables": [
       "builtin/sparse-checkout.c:sparse_checkout_set:builtin_sparse_checkout_set_options"
     ],
-    "source": "builtin/sparse-checkout.c"
+    "source": "builtin/sparse-checkout.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-set.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-set.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--no-stdin": {
+        "key": "stdin",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "--stdin does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_set PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      },
+      "--no-skip-checks": {
+        "key": "skip-checks",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "--skip-checks does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_set PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_set; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "sparse-checkout add": {
     "tables": [
       "builtin/sparse-checkout.c:sparse_checkout_add:builtin_sparse_checkout_add_options"
     ],
-    "source": "builtin/sparse-checkout.c"
+    "source": "builtin/sparse-checkout.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-add.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-add.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--no-skip-checks": {
+        "key": "skip-checks",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "--skip-checks does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_add PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_add; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "sparse-checkout reapply": {
     "tables": [
       "builtin/sparse-checkout.c:sparse_checkout_reapply:builtin_sparse_checkout_reapply_options"
     ],
-    "source": "builtin/sparse-checkout.c"
+    "source": "builtin/sparse-checkout.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-reapply.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-reapply.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_reapply; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "sparse-checkout clean": {
     "tables": [
       "builtin/sparse-checkout.c:sparse_checkout_clean:builtin_sparse_checkout_clean_options"
     ],
-    "source": "builtin/sparse-checkout.c"
+    "source": "builtin/sparse-checkout.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-clean.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-clean.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_clean; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "sparse-checkout disable": {
     "tables": [
       "builtin/sparse-checkout.c:sparse_checkout_disable:builtin_sparse_checkout_disable_options"
     ],
-    "source": "builtin/sparse-checkout.c"
+    "source": "builtin/sparse-checkout.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-disable.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-disable.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_disable; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "sparse-checkout check-rules": {
     "tables": [
       "builtin/sparse-checkout.c:sparse_checkout_check_rules:builtin_sparse_checkout_check_rules_options"
     ],
-    "source": "builtin/sparse-checkout.c"
+    "source": "builtin/sparse-checkout.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-check-rules.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.sparse-checkout-check-rules.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_check_rules; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    }
   },
   "submodule": {
     "tables": [],
@@ -11795,7 +13450,8 @@
     ],
     "initial": {
       "term-good": "good",
-      "term-bad": "bad"
+      "term-bad": "bad",
+      "empty-operand": ""
     },
     "options": {
       "--no-checkout": {
@@ -11828,7 +13484,10 @@
     "tables": [],
     "source": "builtin/bisect.c",
     "optionParsing": "none",
-    "separator": false
+    "separator": false,
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "bisect terms": {
     "tables": [],
@@ -11873,13 +13532,19 @@
     "tables": [],
     "source": "builtin/bisect.c",
     "optionParsing": "none",
-    "separator": false
+    "separator": false,
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "bisect skip": {
     "tables": [],
     "source": "builtin/bisect.c",
     "optionParsing": "none",
-    "separator": false
+    "separator": false,
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "bisect visualize": {
     "tables": [],
@@ -11903,25 +13568,37 @@
     "tables": [],
     "source": "builtin/bisect.c",
     "optionParsing": "none",
-    "separator": false
+    "separator": false,
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "bisect bad": {
     "tables": [],
     "source": "builtin/bisect.c",
     "optionParsing": "none",
-    "separator": false
+    "separator": false,
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "bisect old": {
     "tables": [],
     "source": "builtin/bisect.c",
     "optionParsing": "none",
-    "separator": false
+    "separator": false,
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "bisect new": {
     "tables": [],
     "source": "builtin/bisect.c",
     "optionParsing": "none",
-    "separator": false
+    "separator": false,
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "bundle": {
     "tables": [

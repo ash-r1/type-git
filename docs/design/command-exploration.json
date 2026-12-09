@@ -7070,11 +7070,22 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"now\"",
+              "\"never\"",
+              "\"all\"",
+              "\"false\"",
+              "\"bogus\"",
+              "\"x never\"",
+              "\"2.weeks.ago\"",
+              "\"jan\"",
+              "\"ja\"",
+              "\"NOW\"",
+              "\"one\""
             ]
           },
-          "total": "5",
-          "accepted": "3",
+          "total": "16",
+          "accepted": "12",
           "isolatedRuleWitnesses": {
             "cli.worktree.expire-date": "{\"$value\":\"\"}"
           }
@@ -7288,11 +7299,22 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"now\"",
+              "\"never\"",
+              "\"all\"",
+              "\"false\"",
+              "\"bogus\"",
+              "\"x never\"",
+              "\"2.weeks.ago\"",
+              "\"jan\"",
+              "\"ja\"",
+              "\"NOW\"",
+              "\"one\""
             ]
           },
-          "total": "5",
-          "accepted": "3",
+          "total": "16",
+          "accepted": "12",
           "isolatedRuleWitnesses": {
             "cli.worktree.expire-date": "{\"$value\":\"\"}"
           }
@@ -21699,8 +21721,66 @@
     },
     {
       "command": "notes list",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/list; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.list.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.list.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.list.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.list.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "help": [
           "undefined",
           "true"
@@ -21712,12 +21792,22 @@
           "\"0b\"",
           "\"1kb\""
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -21729,17 +21819,76 @@
           "true"
         ]
       },
-      "total": "300",
-      "accepted": "120",
-      "nodes": 2,
+      "total": "3360",
+      "accepted": "1200",
+      "nodes": 12,
       "isolatedRuleWitnesses": {
-        "notes-list-arity0": "{\"operands\":[\"value\",\"value\"]}"
+        "notes-list-arity0": "{\"operands\":[\"value\",\"value\"]}",
+        "cli.notes.list-empty-object": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "notes add",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/add; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.add.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.add.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.add.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.add.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 3,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "message": [
           "undefined",
           "\"\"",
@@ -21806,14 +21955,32 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"commits\"",
+          "\"notes/x\"",
+          "\"refs/notes/x\"",
+          "\"refs/heads/x\"",
+          "\"a..b\"",
+          "\"x/\"",
+          "\"x.lock\"",
+          "\"refs/notes/\""
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
         ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -21825,17 +21992,77 @@
           "true"
         ]
       },
-      "total": "121500000",
-      "accepted": "48600000",
-      "nodes": 2,
+      "total": "3538080000",
+      "accepted": "777600000",
+      "nodes": 23,
       "isolatedRuleWitnesses": {
-        "notes-add-arity0": "{\"operands\":[\"value\",\"value\"]}"
+        "notes-add-arity0": "{\"operands\":[\"value\",\"value\"]}",
+        "cli.notes.add-empty-object": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "wrapper.notes.add-ref": "{\"operands\":[],\"ref\":\"\"}"
       }
     },
     {
       "command": "notes append",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/append_edit; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.append.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.append.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.append.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.append.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 3,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "message": [
           "undefined",
           "\"\"",
@@ -21896,14 +22123,32 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"commits\"",
+          "\"notes/x\"",
+          "\"refs/notes/x\"",
+          "\"refs/heads/x\"",
+          "\"a..b\"",
+          "\"x/\"",
+          "\"x.lock\"",
+          "\"refs/notes/\""
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
         ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -21915,17 +22160,77 @@
           "true"
         ]
       },
-      "total": "30375000",
-      "accepted": "12150000",
-      "nodes": 2,
+      "total": "884520000",
+      "accepted": "194400000",
+      "nodes": 23,
       "isolatedRuleWitnesses": {
-        "notes-append-arity0": "{\"operands\":[\"value\",\"value\"]}"
+        "notes-append-arity0": "{\"operands\":[\"value\",\"value\"]}",
+        "cli.notes.append-empty-object": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "wrapper.notes.append-ref": "{\"operands\":[],\"ref\":\"\"}"
       }
     },
     {
       "command": "notes edit",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/append_edit; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.edit.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.edit.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.edit.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.edit.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 3,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "message": [
           "undefined",
           "\"\"",
@@ -21986,14 +22291,32 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"commits\"",
+          "\"notes/x\"",
+          "\"refs/notes/x\"",
+          "\"refs/heads/x\"",
+          "\"a..b\"",
+          "\"x/\"",
+          "\"x.lock\"",
+          "\"refs/notes/\""
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
         ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -22005,17 +22328,77 @@
           "true"
         ]
       },
-      "total": "30375000",
-      "accepted": "12150000",
-      "nodes": 2,
+      "total": "884520000",
+      "accepted": "194400000",
+      "nodes": 23,
       "isolatedRuleWitnesses": {
-        "notes-edit-arity0": "{\"operands\":[\"value\",\"value\"]}"
+        "notes-edit-arity0": "{\"operands\":[\"value\",\"value\"]}",
+        "cli.notes.edit-empty-object": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "wrapper.notes.edit-ref": "{\"operands\":[],\"ref\":\"\"}"
       }
     },
     {
       "command": "notes show",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/show; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.show.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.show.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.show.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.show.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "help": [
           "undefined",
           "true"
@@ -22027,12 +22410,22 @@
           "\"0b\"",
           "\"1kb\""
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -22044,17 +22437,76 @@
           "true"
         ]
       },
-      "total": "300",
-      "accepted": "120",
-      "nodes": 2,
+      "total": "3360",
+      "accepted": "1200",
+      "nodes": 12,
       "isolatedRuleWitnesses": {
-        "notes-show-arity0": "{\"operands\":[\"value\",\"value\"]}"
+        "notes-show-arity0": "{\"operands\":[\"value\",\"value\"]}",
+        "cli.notes.show-empty-object": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "notes copy",
-      "rules": 3,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/copy; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.copy.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.copy.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.copy.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.copy.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 5,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "force": [
           "undefined",
           "[]",
@@ -22082,14 +22534,32 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"commits\"",
+          "\"notes/x\"",
+          "\"refs/notes/x\"",
+          "\"refs/heads/x\"",
+          "\"a..b\"",
+          "\"x/\"",
+          "\"x.lock\"",
+          "\"refs/notes/\""
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
         ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -22101,19 +22571,79 @@
           "true"
         ]
       },
-      "total": "18000",
-      "accepted": "4080",
-      "nodes": 26,
+      "total": "524160",
+      "accepted": "58368",
+      "nodes": 79,
       "isolatedRuleWitnesses": {
         "notes-copy-arity0": "{\"operands\":[]}",
         "notes-copy-arity1": "{\"operands\":[\"value\"],\"stdin\":true}",
-        "notes-copy-arity2": "{\"for-rewrite\":\"\",\"operands\":[\"value\"]}"
+        "notes-copy-arity2": "{\"for-rewrite\":\"\",\"operands\":[\"value\"]}",
+        "cli.notes.copy-empty-object": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "wrapper.notes.copy-ref": "{\"operands\":[],\"ref\":\"\",\"stdin\":true}"
       }
     },
     {
       "command": "notes merge",
-      "rules": 5,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/merge; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.merge.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.merge.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.merge.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.merge.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 7,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "verbose": [
           "undefined",
           "true",
@@ -22153,14 +22683,32 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"commits\"",
+          "\"notes/x\"",
+          "\"refs/notes/x\"",
+          "\"refs/heads/x\"",
+          "\"a..b\"",
+          "\"x/\"",
+          "\"x.lock\"",
+          "\"refs/notes/\""
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
         ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -22172,21 +22720,81 @@
           "true"
         ]
       },
-      "total": "108000",
-      "accepted": "4320",
-      "nodes": 70,
+      "total": "3144960",
+      "accepted": "76032",
+      "nodes": 124,
       "isolatedRuleWitnesses": {
         "notes-merge-mode": "{\"commit\":true,\"operands\":[],\"strategy\":\"manual\"}",
         "notes-merge-arity1": "{\"operands\":[]}",
         "notes-merge-arity2": "{\"commit\":true,\"operands\":[\"value\"]}",
         "notes-merge-arity3": "{\"abort\":true,\"operands\":[\"value\"]}",
-        "notes-merge-strategy": "{\"operands\":[\"value\"],\"strategy\":\"\"}"
+        "notes-merge-strategy": "{\"operands\":[\"value\"],\"strategy\":\"\"}",
+        "cli.notes.merge-empty-ref": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "wrapper.notes.merge-ref": "{\"operands\":[\"value\"],\"ref\":\"\"}"
       }
     },
     {
       "command": "notes remove",
-      "rules": 0,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/remove_cmd; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.remove.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.remove.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.remove.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.remove.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "ignore-missing": [
           "undefined",
           "true",
@@ -22206,14 +22814,32 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"commits\"",
+          "\"notes/x\"",
+          "\"refs/notes/x\"",
+          "\"refs/heads/x\"",
+          "\"a..b\"",
+          "\"x/\"",
+          "\"x.lock\"",
+          "\"refs/notes/\""
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
         ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -22225,14 +22851,71 @@
           "true"
         ]
       },
-      "total": "2700",
-      "accepted": "2700",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "78624",
+      "accepted": "41472",
+      "nodes": 12,
+      "isolatedRuleWitnesses": {
+        "cli.notes.remove-empty-object": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "wrapper.notes.remove-ref": "{\"operands\":[],\"ref\":\"\"}"
+      }
     },
     {
       "command": "notes prune",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/prune; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.prune.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.prune.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.prune.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.prune.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 2,
       "domains": {
         "dry-run": [
           "undefined",
@@ -22254,7 +22937,23 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"commits\"",
+          "\"notes/x\"",
+          "\"refs/notes/x\"",
+          "\"refs/heads/x\"",
+          "\"a..b\"",
+          "\"x/\"",
+          "\"x.lock\"",
+          "\"refs/notes/\""
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
         ],
         "operands": [
           "[]",
@@ -22273,15 +22972,70 @@
           "true"
         ]
       },
-      "total": "3600",
-      "accepted": "720",
-      "nodes": 2,
+      "total": "37440",
+      "accepted": "4608",
+      "nodes": 7,
       "isolatedRuleWitnesses": {
-        "notes-prune-arity0": "{\"operands\":[\"value\"]}"
+        "notes-prune-arity0": "{\"operands\":[\"value\"]}",
+        "wrapper.notes.prune-ref": "{\"operands\":[],\"ref\":\"\"}"
       }
     },
     {
       "command": "notes get-ref",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_notes dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/notes.c:cmd_notes/get_ref; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.notes.get-ref.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.get-ref.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.notes.get-ref.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.notes.get-ref.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 1,
       "domains": {
         "help": [
@@ -22295,6 +23049,14 @@
           "\"0b\"",
           "\"1kb\""
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -22312,8 +23074,8 @@
           "true"
         ]
       },
-      "total": "300",
-      "accepted": "60",
+      "total": "1200",
+      "accepted": "240",
       "nodes": 2,
       "isolatedRuleWitnesses": {
         "notes-get-ref-arity0": "{\"operands\":[\"value\"]}"
@@ -36519,6 +37281,45 @@
     },
     {
       "command": "reflog list",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_list; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {},
+          "attached": {}
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "-h"
+        ],
+        "firstPassLongNames": [],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
       "rules": 1,
       "domains": {
         "help": [
@@ -36551,7 +37352,46 @@
     },
     {
       "command": "reflog exists",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_exists; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {},
+          "attached": {}
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "-h"
+        ],
+        "firstPassLongNames": [],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 2,
       "domains": {
         "help": [
           "undefined",
@@ -36565,8 +37405,18 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"topic\"",
+          "\"refs/x\"",
+          "\"@\"",
+          "\".a\"",
+          "\"/a\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\"a@{b\""
         ],
         "inRepository": [
           "undefined",
@@ -36574,16 +37424,56 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "48",
-      "nodes": 2,
+      "total": "360",
+      "accepted": "96",
+      "nodes": 7,
       "isolatedRuleWitnesses": {
-        "reflog.exists-arity": "{\"operands\":[]}"
+        "reflog.exists-arity": "{\"operands\":[]}",
+        "cli.reflog.exists-refname": "{\"operand0\":\"\",\"operands\":[\"value\"]}"
       }
     },
     {
       "command": "reflog write",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_write; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {},
+          "attached": {}
+        },
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "-h"
+        ],
+        "firstPassLongNames": [],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 2,
       "domains": {
         "help": [
           "undefined",
@@ -36595,7 +37485,16 @@
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\",\"value\"]",
+          "[\"refs/heads/x\",\"0000000000000000000000000000000000000000\",\"0000000000000000000000000000000000000000\",\"m\"]",
+          "[\"HEAD\",\"0000000000000000000000000000000000000000\",\"0000000000000000000000000000000000000000\",\"\"]",
+          "[\"ORIG_HEAD\",\"0000000000000000000000000000000000000000\",\"0000000000000000000000000000000000000000x\",\"m\"]",
+          "[\"FETCH_HEAD\",\"0000000000000000000000000000000000000000\",\"0000000000000000000000000000000000000000\",\"m\"]",
+          "[\"main\",\"0000000000000000000000000000000000000000\",\"0000000000000000000000000000000000000000\",\"m\"]",
+          "[\"refs/heads/x\",\"xyz\",\"0000000000000000000000000000000000000000\",\"m\"]",
+          "[\"refs/heads/x\",\"0000000000000000000000000000000000000000\",\"000000000000000000000000000000000000000\",\"m\"]",
+          "[\"a..b/c\",\"0000000000000000000000000000000000000000\",\"0000000000000000000000000000000000000000\",\"m\"]",
+          "[\"refs/heads/x\"]"
         ],
         "operand0": [
           "undefined",
@@ -36607,16 +37506,196 @@
           "true"
         ]
       },
-      "total": "72",
-      "accepted": "12",
-      "nodes": 2,
+      "total": "180",
+      "accepted": "36",
+      "nodes": 5,
       "isolatedRuleWitnesses": {
-        "reflog.write-arity": "{\"operands\":[]}"
+        "reflog.write-arity": "{\"operands\":[]}",
+        "cli.reflog.write-operands": "{\"operands\":[\"value\",\"value\",\"value\",\"value\"]}"
       }
     },
     {
       "command": "reflog delete",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_delete; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--d": "--dry-run",
+            "--dr": "--dry-run",
+            "--dry": "--dry-run",
+            "--dry-": "--dry-run",
+            "--dry-r": "--dry-run",
+            "--dry-ru": "--dry-run",
+            "--dry-run": "--dry-run",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-d": "--no-dry-run",
+            "--no-dr": "--no-dry-run",
+            "--no-dry": "--no-dry-run",
+            "--no-dry-": "--no-dry-run",
+            "--no-dry-r": "--no-dry-run",
+            "--no-dry-ru": "--no-dry-run",
+            "--no-dry-run": "--no-dry-run",
+            "--no-r": "--no-rewrite",
+            "--no-re": "--no-rewrite",
+            "--no-rew": "--no-rewrite",
+            "--no-rewr": "--no-rewrite",
+            "--no-rewri": "--no-rewrite",
+            "--no-rewrit": "--no-rewrite",
+            "--no-rewrite": "--no-rewrite",
+            "--no-u": "--no-updateref",
+            "--no-up": "--no-updateref",
+            "--no-upd": "--no-updateref",
+            "--no-upda": "--no-updateref",
+            "--no-updat": "--no-updateref",
+            "--no-update": "--no-updateref",
+            "--no-updater": "--no-updateref",
+            "--no-updatere": "--no-updateref",
+            "--no-updateref": "--no-updateref",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--r": "--rewrite",
+            "--re": "--rewrite",
+            "--rew": "--rewrite",
+            "--rewr": "--rewrite",
+            "--rewri": "--rewrite",
+            "--rewrit": "--rewrite",
+            "--rewrite": "--rewrite",
+            "--u": "--updateref",
+            "--up": "--updateref",
+            "--upd": "--updateref",
+            "--upda": "--updateref",
+            "--updat": "--updateref",
+            "--update": "--updateref",
+            "--updater": "--updateref",
+            "--updatere": "--updateref",
+            "--updateref": "--updateref",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          },
+          "attached": {
+            "--d": "--dry-run",
+            "--dr": "--dry-run",
+            "--dry": "--dry-run",
+            "--dry-": "--dry-run",
+            "--dry-r": "--dry-run",
+            "--dry-ru": "--dry-run",
+            "--dry-run": "--dry-run",
+            "--no-": null,
+            "--no-d": "--no-dry-run",
+            "--no-dr": "--no-dry-run",
+            "--no-dry": "--no-dry-run",
+            "--no-dry-": "--no-dry-run",
+            "--no-dry-r": "--no-dry-run",
+            "--no-dry-ru": "--no-dry-run",
+            "--no-dry-run": "--no-dry-run",
+            "--no-r": "--no-rewrite",
+            "--no-re": "--no-rewrite",
+            "--no-rew": "--no-rewrite",
+            "--no-rewr": "--no-rewrite",
+            "--no-rewri": "--no-rewrite",
+            "--no-rewrit": "--no-rewrite",
+            "--no-rewrite": "--no-rewrite",
+            "--no-u": "--no-updateref",
+            "--no-up": "--no-updateref",
+            "--no-upd": "--no-updateref",
+            "--no-upda": "--no-updateref",
+            "--no-updat": "--no-updateref",
+            "--no-update": "--no-updateref",
+            "--no-updater": "--no-updateref",
+            "--no-updatere": "--no-updateref",
+            "--no-updateref": "--no-updateref",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--r": "--rewrite",
+            "--re": "--rewrite",
+            "--rew": "--rewrite",
+            "--rewr": "--rewrite",
+            "--rewri": "--rewrite",
+            "--rewrit": "--rewrite",
+            "--rewrite": "--rewrite",
+            "--u": "--updateref",
+            "--up": "--updateref",
+            "--upd": "--updateref",
+            "--upda": "--updateref",
+            "--updat": "--updateref",
+            "--update": "--updateref",
+            "--updater": "--updateref",
+            "--updatere": "--updateref",
+            "--updateref": "--updateref",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          }
+        },
+        "firstPassOptions": [
+          "--dry-run",
+          "--help",
+          "--help-all",
+          "--no-dry-run",
+          "--no-rewrite",
+          "--no-updateref",
+          "--no-verbose",
+          "--rewrite",
+          "--updateref",
+          "--verbose",
+          "-h",
+          "-n"
+        ],
+        "firstPassLongNames": [
+          "dry-run",
+          "rewrite",
+          "updateref",
+          "verbose"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 2,
       "domains": {
         "dry-run": [
           "undefined",
@@ -36647,7 +37726,21 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"HEAD@{0}\"]",
+          "[\"1\",\"HEAD@{0}\"]",
+          "[\"main@{1.day.ago}\"]",
+          "[\"1\",\"main@{1.day.ago}\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"@{0}\"]",
+          "[\"1\",\"@{0}\"]",
+          "[\"a@{\"]",
+          "[\"1\",\"a@{\"]",
+          "[\"@{0}x@{1}\"]",
+          "[\"1\",\"@{0}x@{1}\"]"
         ],
         "operand0": [
           "undefined",
@@ -36659,17 +37752,146 @@
           "true"
         ]
       },
-      "total": "4860",
-      "accepted": "3888",
-      "nodes": 2,
+      "total": "18468",
+      "accepted": "2916",
+      "nodes": 5,
       "isolatedRuleWitnesses": {
-        "reflog.delete-arity": "{\"operands\":[]}"
+        "reflog.delete-arity": "{\"operands\":[]}",
+        "cli.reflog.delete-selector": "{\"operands\":[\"value\"]}"
       }
     },
     {
       "command": "reflog drop",
-      "rules": 1,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_drop; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--no-s": "--no-single-worktree",
+            "--no-si": "--no-single-worktree",
+            "--no-sin": "--no-single-worktree",
+            "--no-sing": "--no-single-worktree",
+            "--no-singl": "--no-single-worktree",
+            "--no-single": "--no-single-worktree",
+            "--no-single-": "--no-single-worktree",
+            "--no-single-w": "--no-single-worktree",
+            "--no-single-wo": "--no-single-worktree",
+            "--no-single-wor": "--no-single-worktree",
+            "--no-single-work": "--no-single-worktree",
+            "--no-single-workt": "--no-single-worktree",
+            "--no-single-worktr": "--no-single-worktree",
+            "--no-single-worktre": "--no-single-worktree",
+            "--no-single-worktree": "--no-single-worktree",
+            "--s": "--single-worktree",
+            "--si": "--single-worktree",
+            "--sin": "--single-worktree",
+            "--sing": "--single-worktree",
+            "--singl": "--single-worktree",
+            "--single": "--single-worktree",
+            "--single-": "--single-worktree",
+            "--single-w": "--single-worktree",
+            "--single-wo": "--single-worktree",
+            "--single-wor": "--single-worktree",
+            "--single-work": "--single-worktree",
+            "--single-workt": "--single-worktree",
+            "--single-worktr": "--single-worktree",
+            "--single-worktre": "--single-worktree",
+            "--single-worktree": "--single-worktree"
+          },
+          "attached": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--no-": null,
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--no-s": "--no-single-worktree",
+            "--no-si": "--no-single-worktree",
+            "--no-sin": "--no-single-worktree",
+            "--no-sing": "--no-single-worktree",
+            "--no-singl": "--no-single-worktree",
+            "--no-single": "--no-single-worktree",
+            "--no-single-": "--no-single-worktree",
+            "--no-single-w": "--no-single-worktree",
+            "--no-single-wo": "--no-single-worktree",
+            "--no-single-wor": "--no-single-worktree",
+            "--no-single-work": "--no-single-worktree",
+            "--no-single-workt": "--no-single-worktree",
+            "--no-single-worktr": "--no-single-worktree",
+            "--no-single-worktre": "--no-single-worktree",
+            "--no-single-worktree": "--no-single-worktree",
+            "--s": "--single-worktree",
+            "--si": "--single-worktree",
+            "--sin": "--single-worktree",
+            "--sing": "--single-worktree",
+            "--singl": "--single-worktree",
+            "--single": "--single-worktree",
+            "--single-": "--single-worktree",
+            "--single-w": "--single-worktree",
+            "--single-wo": "--single-worktree",
+            "--single-wor": "--single-worktree",
+            "--single-work": "--single-worktree",
+            "--single-workt": "--single-worktree",
+            "--single-worktr": "--single-worktree",
+            "--single-worktre": "--single-worktree",
+            "--single-worktree": "--single-worktree"
+          }
+        },
+        "firstPassOptions": [
+          "--all",
+          "--help",
+          "--help-all",
+          "--no-all",
+          "--no-single-worktree",
+          "--single-worktree",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "all",
+          "single-worktree"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "all": [
           "undefined",
           "true",
@@ -36689,7 +37911,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -36701,17 +37925,354 @@
           "true"
         ]
       },
-      "total": "540",
-      "accepted": "396",
-      "nodes": 6,
+      "total": "1512",
+      "accepted": "936",
+      "nodes": 15,
       "isolatedRuleWitnesses": {
-        "reflog.drop-all-refs": "{\"all\":true,\"operands\":[\"value\"]}"
+        "reflog.drop-all-refs": "{\"all\":true,\"operands\":[\"value\"]}",
+        "cli.reflog.drop-empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "reflog expire",
-      "rules": 0,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The native ordinary option pass (flags 0) resolves abbreviations, negations and reached callbacks before help, then consumes end markers and retains literal operands. Completion shortcuts require a sole parser word. cmd_reflog dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog/cmd_reflog_expire; parse-options.c:parse_options/parse_long_opt/parse_short_opt",
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--d": "--dry-run",
+            "--dr": "--dry-run",
+            "--dry": "--dry-run",
+            "--dry-": "--dry-run",
+            "--dry-r": "--dry-run",
+            "--dry-ru": "--dry-run",
+            "--dry-run": "--dry-run",
+            "--e": null,
+            "--ex": null,
+            "--exp": null,
+            "--expi": null,
+            "--expir": null,
+            "--expire": "--expire",
+            "--expire-": "--expire-unreachable",
+            "--expire-u": "--expire-unreachable",
+            "--expire-un": "--expire-unreachable",
+            "--expire-unr": "--expire-unreachable",
+            "--expire-unre": "--expire-unreachable",
+            "--expire-unrea": "--expire-unreachable",
+            "--expire-unreac": "--expire-unreachable",
+            "--expire-unreach": "--expire-unreachable",
+            "--expire-unreacha": "--expire-unreachable",
+            "--expire-unreachab": "--expire-unreachable",
+            "--expire-unreachabl": "--expire-unreachable",
+            "--expire-unreachable": "--expire-unreachable",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--no-d": "--no-dry-run",
+            "--no-dr": "--no-dry-run",
+            "--no-dry": "--no-dry-run",
+            "--no-dry-": "--no-dry-run",
+            "--no-dry-r": "--no-dry-run",
+            "--no-dry-ru": "--no-dry-run",
+            "--no-dry-run": "--no-dry-run",
+            "--no-r": "--no-rewrite",
+            "--no-re": "--no-rewrite",
+            "--no-rew": "--no-rewrite",
+            "--no-rewr": "--no-rewrite",
+            "--no-rewri": "--no-rewrite",
+            "--no-rewrit": "--no-rewrite",
+            "--no-rewrite": "--no-rewrite",
+            "--no-s": null,
+            "--no-si": "--no-single-worktree",
+            "--no-sin": "--no-single-worktree",
+            "--no-sing": "--no-single-worktree",
+            "--no-singl": "--no-single-worktree",
+            "--no-single": "--no-single-worktree",
+            "--no-single-": "--no-single-worktree",
+            "--no-single-w": "--no-single-worktree",
+            "--no-single-wo": "--no-single-worktree",
+            "--no-single-wor": "--no-single-worktree",
+            "--no-single-work": "--no-single-worktree",
+            "--no-single-workt": "--no-single-worktree",
+            "--no-single-worktr": "--no-single-worktree",
+            "--no-single-worktre": "--no-single-worktree",
+            "--no-single-worktree": "--no-single-worktree",
+            "--no-st": "--no-stale-fix",
+            "--no-sta": "--no-stale-fix",
+            "--no-stal": "--no-stale-fix",
+            "--no-stale": "--no-stale-fix",
+            "--no-stale-": "--no-stale-fix",
+            "--no-stale-f": "--no-stale-fix",
+            "--no-stale-fi": "--no-stale-fix",
+            "--no-stale-fix": "--no-stale-fix",
+            "--no-u": "--no-updateref",
+            "--no-up": "--no-updateref",
+            "--no-upd": "--no-updateref",
+            "--no-upda": "--no-updateref",
+            "--no-updat": "--no-updateref",
+            "--no-update": "--no-updateref",
+            "--no-updater": "--no-updateref",
+            "--no-updatere": "--no-updateref",
+            "--no-updateref": "--no-updateref",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--r": "--rewrite",
+            "--re": "--rewrite",
+            "--rew": "--rewrite",
+            "--rewr": "--rewrite",
+            "--rewri": "--rewrite",
+            "--rewrit": "--rewrite",
+            "--rewrite": "--rewrite",
+            "--s": null,
+            "--si": "--single-worktree",
+            "--sin": "--single-worktree",
+            "--sing": "--single-worktree",
+            "--singl": "--single-worktree",
+            "--single": "--single-worktree",
+            "--single-": "--single-worktree",
+            "--single-w": "--single-worktree",
+            "--single-wo": "--single-worktree",
+            "--single-wor": "--single-worktree",
+            "--single-work": "--single-worktree",
+            "--single-workt": "--single-worktree",
+            "--single-worktr": "--single-worktree",
+            "--single-worktre": "--single-worktree",
+            "--single-worktree": "--single-worktree",
+            "--st": "--stale-fix",
+            "--sta": "--stale-fix",
+            "--stal": "--stale-fix",
+            "--stale": "--stale-fix",
+            "--stale-": "--stale-fix",
+            "--stale-f": "--stale-fix",
+            "--stale-fi": "--stale-fix",
+            "--stale-fix": "--stale-fix",
+            "--u": "--updateref",
+            "--up": "--updateref",
+            "--upd": "--updateref",
+            "--upda": "--updateref",
+            "--updat": "--updateref",
+            "--update": "--updateref",
+            "--updater": "--updateref",
+            "--updatere": "--updateref",
+            "--updateref": "--updateref",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          },
+          "attached": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--d": "--dry-run",
+            "--dr": "--dry-run",
+            "--dry": "--dry-run",
+            "--dry-": "--dry-run",
+            "--dry-r": "--dry-run",
+            "--dry-ru": "--dry-run",
+            "--dry-run": "--dry-run",
+            "--e": null,
+            "--ex": null,
+            "--exp": null,
+            "--expi": null,
+            "--expir": null,
+            "--expire": "--expire",
+            "--expire-": "--expire-unreachable",
+            "--expire-u": "--expire-unreachable",
+            "--expire-un": "--expire-unreachable",
+            "--expire-unr": "--expire-unreachable",
+            "--expire-unre": "--expire-unreachable",
+            "--expire-unrea": "--expire-unreachable",
+            "--expire-unreac": "--expire-unreachable",
+            "--expire-unreach": "--expire-unreachable",
+            "--expire-unreacha": "--expire-unreachable",
+            "--expire-unreachab": "--expire-unreachable",
+            "--expire-unreachabl": "--expire-unreachable",
+            "--expire-unreachable": "--expire-unreachable",
+            "--no-": null,
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--no-d": "--no-dry-run",
+            "--no-dr": "--no-dry-run",
+            "--no-dry": "--no-dry-run",
+            "--no-dry-": "--no-dry-run",
+            "--no-dry-r": "--no-dry-run",
+            "--no-dry-ru": "--no-dry-run",
+            "--no-dry-run": "--no-dry-run",
+            "--no-r": "--no-rewrite",
+            "--no-re": "--no-rewrite",
+            "--no-rew": "--no-rewrite",
+            "--no-rewr": "--no-rewrite",
+            "--no-rewri": "--no-rewrite",
+            "--no-rewrit": "--no-rewrite",
+            "--no-rewrite": "--no-rewrite",
+            "--no-s": null,
+            "--no-si": "--no-single-worktree",
+            "--no-sin": "--no-single-worktree",
+            "--no-sing": "--no-single-worktree",
+            "--no-singl": "--no-single-worktree",
+            "--no-single": "--no-single-worktree",
+            "--no-single-": "--no-single-worktree",
+            "--no-single-w": "--no-single-worktree",
+            "--no-single-wo": "--no-single-worktree",
+            "--no-single-wor": "--no-single-worktree",
+            "--no-single-work": "--no-single-worktree",
+            "--no-single-workt": "--no-single-worktree",
+            "--no-single-worktr": "--no-single-worktree",
+            "--no-single-worktre": "--no-single-worktree",
+            "--no-single-worktree": "--no-single-worktree",
+            "--no-st": "--no-stale-fix",
+            "--no-sta": "--no-stale-fix",
+            "--no-stal": "--no-stale-fix",
+            "--no-stale": "--no-stale-fix",
+            "--no-stale-": "--no-stale-fix",
+            "--no-stale-f": "--no-stale-fix",
+            "--no-stale-fi": "--no-stale-fix",
+            "--no-stale-fix": "--no-stale-fix",
+            "--no-u": "--no-updateref",
+            "--no-up": "--no-updateref",
+            "--no-upd": "--no-updateref",
+            "--no-upda": "--no-updateref",
+            "--no-updat": "--no-updateref",
+            "--no-update": "--no-updateref",
+            "--no-updater": "--no-updateref",
+            "--no-updatere": "--no-updateref",
+            "--no-updateref": "--no-updateref",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--r": "--rewrite",
+            "--re": "--rewrite",
+            "--rew": "--rewrite",
+            "--rewr": "--rewrite",
+            "--rewri": "--rewrite",
+            "--rewrit": "--rewrite",
+            "--rewrite": "--rewrite",
+            "--s": null,
+            "--si": "--single-worktree",
+            "--sin": "--single-worktree",
+            "--sing": "--single-worktree",
+            "--singl": "--single-worktree",
+            "--single": "--single-worktree",
+            "--single-": "--single-worktree",
+            "--single-w": "--single-worktree",
+            "--single-wo": "--single-worktree",
+            "--single-wor": "--single-worktree",
+            "--single-work": "--single-worktree",
+            "--single-workt": "--single-worktree",
+            "--single-worktr": "--single-worktree",
+            "--single-worktre": "--single-worktree",
+            "--single-worktree": "--single-worktree",
+            "--st": "--stale-fix",
+            "--sta": "--stale-fix",
+            "--stal": "--stale-fix",
+            "--stale": "--stale-fix",
+            "--stale-": "--stale-fix",
+            "--stale-f": "--stale-fix",
+            "--stale-fi": "--stale-fix",
+            "--stale-fix": "--stale-fix",
+            "--u": "--updateref",
+            "--up": "--updateref",
+            "--upd": "--updateref",
+            "--upda": "--updateref",
+            "--updat": "--updateref",
+            "--update": "--updateref",
+            "--updater": "--updateref",
+            "--updatere": "--updateref",
+            "--updateref": "--updateref",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
+          }
+        },
+        "firstPassOptions": [
+          "--all",
+          "--dry-run",
+          "--expire",
+          "--expire-unreachable",
+          "--help",
+          "--help-all",
+          "--no-all",
+          "--no-dry-run",
+          "--no-rewrite",
+          "--no-single-worktree",
+          "--no-stale-fix",
+          "--no-updateref",
+          "--no-verbose",
+          "--rewrite",
+          "--single-worktree",
+          "--stale-fix",
+          "--updateref",
+          "--verbose",
+          "-h",
+          "-n"
+        ],
+        "firstPassLongNames": [
+          "all",
+          "dry-run",
+          "expire",
+          "expire-unreachable",
+          "rewrite",
+          "single-worktree",
+          "stale-fix",
+          "updateref",
+          "verbose"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "dry-run": [
           "undefined",
           "true",
@@ -36770,7 +38331,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -36782,10 +38345,12 @@
           "true"
         ]
       },
-      "total": "3280500",
-      "accepted": "3280500",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "9185400",
+      "accepted": "7873200",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.reflog.expire-empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "reflog show",
@@ -62389,8 +63954,12 @@
           }
         }
       ],
-      "rules": 3,
+      "rules": 5,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "contains": [
           "undefined",
           "true",
@@ -62505,7 +64074,12 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"-\"]",
+          "[\"--value\"]",
+          "[\"value\",\"-value\"]"
         ],
         "operand0": [
           "undefined",
@@ -62517,13 +64091,15 @@
           "true"
         ]
       },
-      "total": "238085568000",
-      "accepted": "109175040000",
-      "nodes": 53,
+      "total": "952342272000",
+      "accepted": "315767808000",
+      "nodes": 110,
       "isolatedRuleWitnesses": {
         "cli.describe.dirty": "{\"dirty\":\"\",\"operands\":[\"value\"]}",
         "cli.describe.broken": "{\"broken\":\"\",\"operands\":[\"value\"]}",
-        "cli.describe.long-abbrev": "{\"abbrev\":0,\"long\":true,\"operands\":[]}"
+        "cli.describe.long-abbrev": "{\"abbrev\":0,\"long\":true,\"operands\":[]}",
+        "cli.describe.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "wrapper.describe.contains-option-word": "{\"contains\":true,\"operands\":[\"--value\"]}"
       }
     },
     {
@@ -63106,7 +64682,7 @@
           }
         }
       ],
-      "rules": 1,
+      "rules": 2,
       "domains": {
         "quiet": [
           "undefined",
@@ -63120,7 +64696,12 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\"",
-          "true"
+          "true",
+          "\"now\"",
+          "\"never\"",
+          "\"bogus\"",
+          "\"2.weeks.ago\"",
+          "\"ja\""
         ],
         "cruft": [
           "undefined",
@@ -63201,15 +64782,42 @@
           "true"
         ]
       },
-      "total": "377913600",
-      "accepted": "75582720",
-      "nodes": 2,
+      "total": "692841600",
+      "accepted": "88179840",
+      "nodes": 7,
       "isolatedRuleWitnesses": {
-        "cli.gc.operands": "{\"operands\":[\"value\"]}"
+        "cli.gc.operands": "{\"operands\":[\"value\"]}",
+        "cli.gc.prune-expiry": "{\"operands\":[],\"prune\":\"\"}"
       }
     },
     {
       "command": "maintenance run",
+      "rejectedOptions": {
+        "--no-schedule": {
+          "origin": "git",
+          "reason": "The --schedule callback dies for its negation (\"--no-schedule is not allowed\") at its position.",
+          "source": "Git 2.55.0 builtin/gc.c:maintenance_opt_schedule"
+        },
+        "--no-task": {
+          "origin": "git",
+          "reason": "--task does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/gc.c:maintenance_run PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      },
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_run; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
       "transitions": [
         {
           "flag": "--task",
@@ -63259,7 +64867,8 @@
               "[\"WORKTREE-PRUNE\"]",
               "[\"WORKTREE-PRUNE\",\"WORKTREE-PRUNE\"]",
               "[\"RERERE-GC\"]",
-              "[\"RERERE-GC\",\"RERERE-GC\"]"
+              "[\"RERERE-GC\",\"RERERE-GC\"]",
+              "true"
             ],
             "$value": [
               "undefined",
@@ -63285,10 +64894,48 @@
               "\"RERERE-GC\""
             ]
           },
-          "total": "882",
-          "accepted": "842",
+          "total": "903",
+          "accepted": "863",
           "isolatedRuleWitnesses": {
             "cli.maintenance-run.task-duplicate": "{\"$value\":\"prefetch\",\"task\":[\"prefetch\"]}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.maintenance-run.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-run.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.maintenance-run.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-run.completion-helper-all-one-word": "{}"
           }
         }
       ],
@@ -63308,7 +64955,8 @@
           "undefined",
           "\"hourly\"",
           "\"daily\"",
-          "\"weekly\""
+          "\"weekly\"",
+          "true"
         ],
         "quiet": [
           "undefined",
@@ -63357,9 +65005,18 @@
           "[\"WORKTREE-PRUNE\"]",
           "[\"WORKTREE-PRUNE\",\"WORKTREE-PRUNE\"]",
           "[\"RERERE-GC\"]",
-          "[\"RERERE-GC\",\"RERERE-GC\"]"
+          "[\"RERERE-GC\",\"RERERE-GC\"]",
+          "true"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -63380,8 +65037,8 @@
           "true"
         ]
       },
-      "total": "272160",
-      "accepted": "14904",
+      "total": "1393200",
+      "accepted": "66096",
       "nodes": 23,
       "isolatedRuleWitnesses": {
         "cli.maintenance-run.operands": "{\"operands\":[\"value\"]}",
@@ -63390,45 +65047,60 @@
     },
     {
       "command": "maintenance register",
-      "rules": 1,
-      "domains": {
-        "config-file": [
-          "undefined",
-          "\"\"",
-          "\"value\"",
-          "\"0b\"",
-          "\"1kb\""
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
         ],
-        "help": [
-          "undefined",
-          "true"
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
         ],
-        "operands": [
-          "[]",
-          "[\"value\"]",
-          "[\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
-        ],
-        "operand0": [
-          "undefined",
-          "\"value\""
-        ],
-        "inRepository": [
-          "undefined",
-          "false",
-          "true"
-        ]
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_register; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
-      "total": "300",
-      "accepted": "60",
-      "nodes": 2,
-      "isolatedRuleWitnesses": {
-        "cli.maintenance-register.operands": "{\"operands\":[\"value\"]}"
-      }
-    },
-    {
-      "command": "maintenance unregister",
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.maintenance-register.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-register.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.maintenance-register.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-register.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 1,
       "domains": {
         "config-file": [
@@ -63438,13 +65110,15 @@
           "\"0b\"",
           "\"1kb\""
         ],
-        "force": [
-          "undefined",
-          "[]",
-          "[true]",
-          "[true,true]"
-        ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -63469,11 +65143,179 @@
       "accepted": "240",
       "nodes": 2,
       "isolatedRuleWitnesses": {
+        "cli.maintenance-register.operands": "{\"operands\":[\"value\"]}"
+      }
+    },
+    {
+      "command": "maintenance unregister",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_unregister; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.maintenance-unregister.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-unregister.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.maintenance-unregister.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-unregister.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 1,
+      "domains": {
+        "config-file": [
+          "undefined",
+          "\"\"",
+          "\"value\"",
+          "\"0b\"",
+          "\"1kb\""
+        ],
+        "force": [
+          "undefined",
+          "[]",
+          "[true]",
+          "[true,true]"
+        ],
+        "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
+        "operands": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]"
+        ],
+        "operand0": [
+          "undefined",
+          "\"value\""
+        ],
+        "inRepository": [
+          "undefined",
+          "false",
+          "true"
+        ]
+      },
+      "total": "4800",
+      "accepted": "960",
+      "nodes": 2,
+      "isolatedRuleWitnesses": {
         "cli.maintenance-unregister.operands": "{\"operands\":[\"value\"]}"
       }
     },
     {
       "command": "maintenance start",
+      "rejectedOptions": {
+        "--no-scheduler": {
+          "origin": "git",
+          "reason": "--scheduler does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/gc.c:maintenance_start PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      },
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_start; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.maintenance-start.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-start.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.maintenance-start.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-start.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 1,
       "domains": {
         "scheduler": [
@@ -63484,9 +65326,18 @@
           "\"systemd\"",
           "\"systemd-timer\"",
           "\"launchctl\"",
-          "\"schtasks\""
+          "\"schtasks\"",
+          "true"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -63507,8 +65358,8 @@
           "true"
         ]
       },
-      "total": "480",
-      "accepted": "96",
+      "total": "2160",
+      "accepted": "432",
       "nodes": 2,
       "isolatedRuleWitnesses": {
         "cli.maintenance-start.operands": "{\"operands\":[\"value\"]}"
@@ -63516,9 +65367,71 @@
     },
     {
       "command": "maintenance stop",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_stop; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.maintenance-stop.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-stop.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.maintenance-stop.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-stop.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 1,
       "domains": {
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -63539,8 +65452,8 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "12",
+      "total": "240",
+      "accepted": "48",
       "nodes": 2,
       "isolatedRuleWitnesses": {
         "cli.maintenance-stop.operands": "{\"operands\":[\"value\"]}"
@@ -63548,6 +65461,27 @@
     },
     {
       "command": "maintenance is-needed",
+      "rejectedOptions": {
+        "--no-task": {
+          "origin": "git",
+          "reason": "--task does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/gc.c:maintenance_is_needed PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      },
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_maintenance dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/gc.c:cmd_maintenance/maintenance_is_needed; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
       "transitions": [
         {
           "flag": "--task",
@@ -63597,7 +65531,8 @@
               "[\"WORKTREE-PRUNE\"]",
               "[\"WORKTREE-PRUNE\",\"WORKTREE-PRUNE\"]",
               "[\"RERERE-GC\"]",
-              "[\"RERERE-GC\",\"RERERE-GC\"]"
+              "[\"RERERE-GC\",\"RERERE-GC\"]",
+              "true"
             ],
             "$value": [
               "undefined",
@@ -63623,10 +65558,48 @@
               "\"RERERE-GC\""
             ]
           },
-          "total": "882",
-          "accepted": "842",
+          "total": "903",
+          "accepted": "863",
           "isolatedRuleWitnesses": {
             "cli.maintenance-is-needed.task-duplicate": "{\"$value\":\"prefetch\",\"task\":[\"prefetch\"]}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.maintenance-is-needed.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-is-needed.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.maintenance-is-needed.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.maintenance-is-needed.completion-helper-all-one-word": "{}"
           }
         }
       ],
@@ -63679,9 +65652,18 @@
           "[\"WORKTREE-PRUNE\"]",
           "[\"WORKTREE-PRUNE\",\"WORKTREE-PRUNE\"]",
           "[\"RERERE-GC\"]",
-          "[\"RERERE-GC\",\"RERERE-GC\"]"
+          "[\"RERERE-GC\",\"RERERE-GC\"]",
+          "true"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -63702,8 +65684,8 @@
           "true"
         ]
       },
-      "total": "7560",
-      "accepted": "1512",
+      "total": "30960",
+      "accepted": "6192",
       "nodes": 2,
       "isolatedRuleWitnesses": {
         "cli.maintenance-is-needed.operands": "{\"operands\":[\"value\"]}"
@@ -85025,7 +87007,7 @@
           }
         }
       ],
-      "rules": 21,
+      "rules": 26,
       "domains": {
         "S": [
           "undefined",
@@ -85034,6 +87016,10 @@
         "reverse": [
           "undefined",
           "false"
+        ],
+        "empty-operand": [
+          "undefined",
+          "\"\""
         ],
         "no-output": [
           "undefined",
@@ -86277,14 +88263,38 @@
           "[\"/pattern/\"]",
           "[\"1\",\"/pattern/\"]",
           "[\":function\"]",
-          "[\"1\",\":function\"]"
+          "[\"1\",\":function\"]",
+          "[\"x\"]",
+          "[\"1\",\"x\"]",
+          "[\"1,x\"]",
+          "[\"1\",\"1,x\"]",
+          "[\"/open\"]",
+          "[\"1\",\"/open\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\":a:b\"]",
+          "[\"1\",\":a:b\"]",
+          "[\"^\"]",
+          "[\"1\",\"^\"]",
+          "[\"^,3\"]",
+          "[\"1\",\"^,3\"]",
+          "[\"^/x/\"]",
+          "[\"1\",\"^/x/\"]",
+          "[\"^x\"]",
+          "[\"1\",\"^x\"]",
+          "[\",3\"]",
+          "[\"1\",\",3\"]",
+          "[\"1,^2\"]",
+          "[\"1\",\"1,^2\"]"
         ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -86312,9 +88322,9 @@
           "true"
         ]
       },
-      "total": "30472757277368405158043005848010610504305896201278379256253458591625773056000000000000000000000000000000000000000",
-      "accepted": "20875578325111636068215774491591878576753506870843635327219552458557099996086272000000000000000000000000000000",
-      "nodes": 60344,
+      "total": "145876038063273268563018776382089503188354677299022951020258492096685958758400000000000000000000000000000000000000",
+      "accepted": "36100572583301791317272326965330113423745216723104881428126881626485292057755648000000000000000000000000000000",
+      "nodes": 554365,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[\"value\"]}",
         "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operands\":[\"value\"]}",
@@ -86331,12 +88341,17 @@
         "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[\"value\"]}",
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[\"value\"]}",
         "cli.blame.progress": "{\"operands\":[\"value\"],\"porcelain\":true,\"progress\":true}",
-        "cli.blame.reverse-contents": "{\"blame-reverse\":true,\"contents\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.reverse-contents": "{\"blame-reverse\":true,\"contents\":\"\",\"operands\":[\"value\"],\"tags\":\"\"}",
         "cli.blame.stdin": "{\"operands\":[\"value\"],\"stdin\":true}",
         "cli.blame.path": "{\"operands\":[]}",
         "cli.blame.separator-path": "{\"hasSeparator\":true,\"operands\":[\"value\"]}",
         "cli.blame.old-path-rev": "{\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"]}",
-        "cli.blame.line-range-numbers": "{\"L\":[\"0b\"],\"operands\":[\"value\"]}"
+        "cli.blame.line-range-numbers": "{\"L\":[\"value\"],\"operands\":[\"value\"]}",
+        "cli.blame.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "cli.blame.empty-ignore-rev": "{\"empty-operand\":\"\",\"ignore-rev\":[\"\"],\"operands\":[\"value\"]}",
+        "cli.blame.empty-revs-file": "{\"operands\":[\"value\"],\"revs-file\":\"\"}",
+        "cli.blame.reverse-start": "{\"blame-reverse\":true,\"operands\":[\"value\"]}",
+        "cli.blame.old-path-rev-pseudo": "{\"operands\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"],\"tags\":\"\"}"
       }
     },
     {
@@ -87831,7 +89846,29 @@
           "[\"/pattern/\"]",
           "[\"1\",\"/pattern/\"]",
           "[\":function\"]",
-          "[\"1\",\":function\"]"
+          "[\"1\",\":function\"]",
+          "[\"x\"]",
+          "[\"1\",\"x\"]",
+          "[\"1,x\"]",
+          "[\"1\",\"1,x\"]",
+          "[\"/open\"]",
+          "[\"1\",\"/open\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\":a:b\"]",
+          "[\"1\",\":a:b\"]",
+          "[\"^\"]",
+          "[\"1\",\"^\"]",
+          "[\"^,3\"]",
+          "[\"1\",\"^,3\"]",
+          "[\"^/x/\"]",
+          "[\"1\",\"^/x/\"]",
+          "[\"^x\"]",
+          "[\"1\",\"^x\"]",
+          "[\",3\"]",
+          "[\"1\",\",3\"]",
+          "[\"1,^2\"]",
+          "[\"1\",\"1,^2\"]"
         ],
         "operands": [
           "[]",
@@ -87866,8 +89903,8 @@
           "true"
         ]
       },
-      "total": "30472757277368405158043005848010610504305896201278379256253458591625773056000000000000000000000000000000000000000",
-      "accepted": "20875578325111636068215774491591878576753506870843635327219552458557099996086272000000000000000000000000000000",
+      "total": "52098585022597595915363848707889108281555241892508196792949461463102128128000000000000000000000000000000000000000",
+      "accepted": "24851878958466233414542588680466522115182746274813851580023276736377499995340800000000000000000000000000000000",
       "nodes": 60344,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[\"value\"]}",
@@ -87890,7 +89927,7 @@
         "cli.annotate.path": "{\"operands\":[]}",
         "cli.annotate.separator-path": "{\"hasSeparator\":true,\"operands\":[\"value\"]}",
         "cli.annotate.old-path-rev": "{\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"]}",
-        "cli.annotate.line-range-numbers": "{\"L\":[\"0b\"],\"operands\":[\"value\"]}"
+        "cli.annotate.line-range-numbers": "{\"L\":[\"value\"],\"operands\":[\"value\"]}"
       }
     },
     {
@@ -88260,8 +90297,8 @@
         ]
       },
       "total": "9443137938071169018101760000",
-      "accepted": "4037017030900329302772940800",
-      "nodes": 282,
+      "accepted": "4067538833049273324719308800",
+      "nodes": 443,
       "isolatedRuleWitnesses": {
         "cli.grep.pattern": "{\"argumentTokens\":[],\"operands\":[]}",
         "cli.grep.sources": "{\"argumentTokens\":[],\"no-index\":true,\"operands\":[],\"patterns\":[\"\"],\"untracked\":true}",
@@ -92242,14 +94279,76 @@
     },
     {
       "command": "archive",
-      "rules": 3,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "cmd_archive's first parser (KEEP_ALL, no usage) only takes -o, --remote and --exec; parse_archive_args then runs an ordinary parse-options pass, whose internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A leading --help is rewritten by Git's dispatcher.",
+        "source": "Git 2.55.0 builtin/archive.c:cmd_archive; archive.c:parse_archive_args; parse-options.c:parse_options_step"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.archive.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.archive.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.archive.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.archive.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 8,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "format": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"tar\""
         ],
         "prefix": [
           "undefined",
@@ -92275,7 +94374,15 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"out\"",
+          "\"out.tar\"",
+          "\".tar\"",
+          "\"x.tar.gz\"",
+          "\"out.zip\"",
+          "\"a.b/out\"",
+          "\"x.\"",
+          "\"-\""
         ],
         "worktree-attributes": [
           "undefined",
@@ -92312,9 +94419,18 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "false"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -92331,7 +94447,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -92343,13 +94461,18 @@
           "true"
         ]
       },
-      "total": "2025000000",
-      "accepted": "437400000",
-      "nodes": 31,
+      "total": "84913920000",
+      "accepted": "12291840000",
+      "nodes": 365,
       "isolatedRuleWitnesses": {
         "cli.archive.list": "{\"list\":true,\"operands\":[\"value\"]}",
         "cli.archive.tree": "{\"operands\":[]}",
-        "cli.archive.remote-extra": "{\"extra-files\":[\"\"],\"operands\":[\"value\"],\"remote\":\"\"}"
+        "cli.archive.remote-extra": "{\"extra-files\":[\"\"],\"operands\":[\"value\"],\"remote\":\"\"}",
+        "cli.archive.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "cli.archive.tar-compression": "{\"compression-level\":-2,\"format\":\"tar\",\"operands\":[\"value\"]}",
+        "cli.archive.default-tar-compression": "{\"compression-level\":-2,\"operands\":[\"value\"]}",
+        "cli.archive.output-tar-compression": "{\"compression-level\":-2,\"operands\":[\"value\"],\"output\":\"\"}",
+        "cli.archive.remote-no-exec": "{\"exec\":false,\"operands\":[\"value\"],\"remote\":\"\"}"
       }
     },
     {
@@ -93844,7 +95967,29 @@
           "[\"/pattern/\"]",
           "[\"1\",\"/pattern/\"]",
           "[\":function\"]",
-          "[\"1\",\":function\"]"
+          "[\"1\",\":function\"]",
+          "[\"x\"]",
+          "[\"1\",\"x\"]",
+          "[\"1,x\"]",
+          "[\"1\",\"1,x\"]",
+          "[\"/open\"]",
+          "[\"1\",\"/open\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\":a:b\"]",
+          "[\"1\",\":a:b\"]",
+          "[\"^\"]",
+          "[\"1\",\"^\"]",
+          "[\"^,3\"]",
+          "[\"1\",\"^,3\"]",
+          "[\"^/x/\"]",
+          "[\"1\",\"^/x/\"]",
+          "[\"^x\"]",
+          "[\"1\",\"^x\"]",
+          "[\",3\"]",
+          "[\"1\",\",3\"]",
+          "[\"1,^2\"]",
+          "[\"1\",\"1,^2\"]"
         ],
         "operands": [
           "[]",
@@ -93879,8 +96024,8 @@
           "true"
         ]
       },
-      "total": "30472757277368405158043005848010610504305896201278379256253458591625773056000000000000000000000000000000000000000",
-      "accepted": "20875578325111636068215774491591878576753506870843635327219552458557099996086272000000000000000000000000000000",
+      "total": "52098585022597595915363848707889108281555241892508196792949461463102128128000000000000000000000000000000000000000",
+      "accepted": "24851878958466233414542588680466522115182746274813851580023276736377499995340800000000000000000000000000000000",
       "nodes": 60344,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[\"value\"]}",
@@ -93903,7 +96048,7 @@
         "cli.pickaxe.path": "{\"operands\":[]}",
         "cli.pickaxe.separator-path": "{\"hasSeparator\":true,\"operands\":[\"value\"]}",
         "cli.pickaxe.old-path-rev": "{\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"]}",
-        "cli.pickaxe.line-range-numbers": "{\"L\":[\"0b\"],\"operands\":[\"value\"]}"
+        "cli.pickaxe.line-range-numbers": "{\"L\":[\"value\"],\"operands\":[\"value\"]}"
       }
     },
     {
@@ -103480,9 +105625,71 @@
     },
     {
       "command": "sparse-checkout list",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_list; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.sparse-checkout-list.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-list.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.sparse-checkout-list.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-list.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 0,
       "domains": {
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -103503,53 +105710,67 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "60",
+      "total": "240",
+      "accepted": "240",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
     {
       "command": "sparse-checkout init",
-      "rules": 0,
-      "domains": {
-        "cone": [
-          "undefined",
-          "true",
-          "false"
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
         ],
-        "sparse-index": [
-          "undefined",
-          "true",
-          "false"
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
         ],
-        "help": [
-          "undefined",
-          "true"
-        ],
-        "operands": [
-          "[]",
-          "[\"value\"]",
-          "[\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
-        ],
-        "operand0": [
-          "undefined",
-          "\"value\""
-        ],
-        "inRepository": [
-          "undefined",
-          "false",
-          "true"
-        ]
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_init; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
       },
-      "total": "540",
-      "accepted": "540",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
-    },
-    {
-      "command": "sparse-checkout set",
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.sparse-checkout-init.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-init.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.sparse-checkout-init.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-init.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 0,
       "domains": {
         "cone": [
@@ -103562,15 +105783,15 @@
           "true",
           "false"
         ],
-        "skip-checks": [
-          "undefined",
-          "true"
-        ],
-        "stdin": [
-          "undefined",
-          "true"
-        ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -103597,7 +105818,212 @@
       "isolatedRuleWitnesses": {}
     },
     {
+      "command": "sparse-checkout set",
+      "rejectedOptions": {
+        "--no-stdin": {
+          "origin": "git",
+          "reason": "--stdin does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_set PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        },
+        "--no-skip-checks": {
+          "origin": "git",
+          "reason": "--skip-checks does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_set PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      },
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_set; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.sparse-checkout-set.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-set.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.sparse-checkout-set.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-set.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 1,
+      "domains": {
+        "cone": [
+          "undefined",
+          "true",
+          "false"
+        ],
+        "sparse-index": [
+          "undefined",
+          "true",
+          "false"
+        ],
+        "skip-checks": [
+          "undefined",
+          "true"
+        ],
+        "stdin": [
+          "undefined",
+          "true"
+        ],
+        "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
+        "operands": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"dir\"]",
+          "[\"1\",\"dir\"]",
+          "[\"a/b\"]",
+          "[\"1\",\"a/b\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"/dir\"]",
+          "[\"1\",\"/dir\"]",
+          "[\"!dir\"]",
+          "[\"1\",\"!dir\"]",
+          "[\"d*r\"]",
+          "[\"1\",\"d*r\"]",
+          "[\"d?r\"]",
+          "[\"1\",\"d?r\"]",
+          "[\"[d]\"]",
+          "[\"1\",\"[d]\"]",
+          "[\"d]\"]",
+          "[\"1\",\"d]\"]",
+          "[\"a\\\\b\"]",
+          "[\"1\",\"a\\\\b\"]"
+        ],
+        "operand0": [
+          "undefined",
+          "\"value\""
+        ],
+        "inRepository": [
+          "undefined",
+          "false",
+          "true"
+        ]
+      },
+      "total": "43200",
+      "accepted": "40896",
+      "nodes": 11,
+      "isolatedRuleWitnesses": {
+        "cli.sparse-checkout-set.cone-directory": "{\"cone\":true,\"operands\":[\"d*r\"]}"
+      }
+    },
+    {
       "command": "sparse-checkout add",
+      "rejectedOptions": {
+        "--no-skip-checks": {
+          "origin": "git",
+          "reason": "--skip-checks does not take a negation; parse-options refuses it at its position.",
+          "source": "Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_add PARSE_OPT_NONEG; parse-options.c:parse_long_opt"
+        }
+      },
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_add; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.sparse-checkout-add.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-add.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.sparse-checkout-add.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-add.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 0,
       "domains": {
         "skip-checks": [
@@ -103610,6 +106036,14 @@
           "false"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
           "undefined",
           "true"
         ],
@@ -103630,13 +106064,67 @@
           "true"
         ]
       },
-      "total": "360",
-      "accepted": "360",
+      "total": "1440",
+      "accepted": "1440",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
     {
       "command": "sparse-checkout reapply",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_reapply; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.sparse-checkout-reapply.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-reapply.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.sparse-checkout-reapply.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-reapply.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 0,
       "domains": {
         "cone": [
@@ -103653,6 +106141,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -103670,13 +106166,67 @@
           "true"
         ]
       },
-      "total": "540",
-      "accepted": "540",
+      "total": "2160",
+      "accepted": "2160",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
     {
       "command": "sparse-checkout clean",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_clean; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.sparse-checkout-clean.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-clean.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.sparse-checkout-clean.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-clean.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 0,
       "domains": {
         "dry-run": [
@@ -103700,6 +106250,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -103717,19 +106275,81 @@
           "true"
         ]
       },
-      "total": "2880",
-      "accepted": "2880",
+      "total": "11520",
+      "accepted": "11520",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
     {
       "command": "sparse-checkout disable",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_disable; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.sparse-checkout-disable.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-disable.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.sparse-checkout-disable.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-disable.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 0,
       "domains": {
         "help": [
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -103747,13 +106367,67 @@
           "true"
         ]
       },
-      "total": "60",
-      "accepted": "60",
+      "total": "240",
+      "accepted": "240",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
     {
       "command": "sparse-checkout check-rules",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. cmd_sparse_checkout dispatches the subcommand first, so a leading --help is internal help here.",
+        "source": "Git 2.55.0 builtin/sparse-checkout.c:cmd_sparse_checkout/sparse_checkout_check_rules; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.sparse-checkout-check-rules.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-check-rules.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.sparse-checkout-check-rules.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.sparse-checkout-check-rules.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
       "rules": 0,
       "domains": {
         "z": [
@@ -103776,6 +106450,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -103793,8 +106475,8 @@
           "true"
         ]
       },
-      "total": "1800",
-      "accepted": "1800",
+      "total": "7200",
+      "accepted": "7200",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },
@@ -103885,7 +106567,7 @@
     },
     {
       "command": "bisect start",
-      "rules": 28,
+      "rules": 31,
       "domains": {
         "term-good": [
           "undefined",
@@ -103907,6 +106589,15 @@
           "\"terms\"",
           "\"bad\"",
           "\"new\"",
+          "\"fixed\"",
+          "\"a/b\"",
+          "\"a..b\"",
+          "\"x.lock\"",
+          "\".x\"",
+          "\"a b\"",
+          "\"x/\"",
+          "\"a@{b\"",
+          "\"-x\"",
           "\"old\""
         ],
         "term-bad": [
@@ -103929,7 +106620,20 @@
           "\"terms\"",
           "\"good\"",
           "\"old\"",
+          "\"fixed\"",
+          "\"a/b\"",
+          "\"a..b\"",
+          "\"x.lock\"",
+          "\".x\"",
+          "\"a b\"",
+          "\"x/\"",
+          "\"a@{b\"",
+          "\"-x\"",
           "\"new\""
+        ],
+        "empty-operand": [
+          "undefined",
+          "\"\""
         ],
         "no-checkout": [
           "undefined",
@@ -103954,52 +106658,72 @@
           "undefined",
           "false",
           "true"
-        ]
-      },
-      "total": "48000",
-      "accepted": "2640",
-      "nodes": 405,
-      "isolatedRuleWitnesses": {
-        "cli.bisect-start.distinct-terms": "{\"operands\":[],\"term-bad\":\"value\",\"term-good\":\"value\"}",
-        "cli.bisect-start.nonempty-terms": "{\"operands\":[],\"term-good\":\"good\"}",
-        "cli.bisect-start.term-good-help": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"help\"}",
-        "cli.bisect-start.term-good-start": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"start\"}",
-        "cli.bisect-start.term-good-skip": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"skip\"}",
-        "cli.bisect-start.term-good-next": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"next\"}",
-        "cli.bisect-start.term-good-reset": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"reset\"}",
-        "cli.bisect-start.term-good-visualize": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"visualize\"}",
-        "cli.bisect-start.term-good-view": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"view\"}",
-        "cli.bisect-start.term-good-replay": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"replay\"}",
-        "cli.bisect-start.term-good-log": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"log\"}",
-        "cli.bisect-start.term-good-run": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"run\"}",
-        "cli.bisect-start.term-good-terms": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"terms\"}",
-        "cli.bisect-start.term-good-bad": "{\"operands\":[],\"term-bad\":\"value\",\"term-good\":\"bad\"}",
-        "cli.bisect-start.term-good-new": "{\"operands\":[],\"term-bad\":\"bad\",\"term-good\":\"new\"}",
-        "cli.bisect-start.term-bad-help": "{\"operands\":[],\"term-bad\":\"help\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-start": "{\"operands\":[],\"term-bad\":\"start\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-skip": "{\"operands\":[],\"term-bad\":\"skip\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-next": "{\"operands\":[],\"term-bad\":\"next\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-reset": "{\"operands\":[],\"term-bad\":\"reset\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-visualize": "{\"operands\":[],\"term-bad\":\"visualize\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-view": "{\"operands\":[],\"term-bad\":\"view\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-replay": "{\"operands\":[],\"term-bad\":\"replay\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-log": "{\"operands\":[],\"term-bad\":\"log\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-run": "{\"operands\":[],\"term-bad\":\"run\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-terms": "{\"operands\":[],\"term-bad\":\"terms\",\"term-good\":\"good\"}",
-        "cli.bisect-start.term-bad-good": "{\"operands\":[],\"term-bad\":\"good\",\"term-good\":\"value\"}",
-        "cli.bisect-start.term-bad-old": "{\"operands\":[],\"term-bad\":\"old\",\"term-good\":\"good\"}"
-      }
-    },
-    {
-      "command": "bisect reset",
-      "rules": 1,
-      "domains": {
-        "operands": [
+        ],
+        "hasSeparator": [
+          "undefined",
+          "true"
+        ],
+        "operandsBeforeSeparator": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\",\"value\"]"
+        ]
+      },
+      "total": "2018400",
+      "accepted": "139200",
+      "nodes": 618,
+      "isolatedRuleWitnesses": {
+        "cli.bisect-start.distinct-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"value\",\"term-good\":\"value\"}",
+        "cli.bisect-start.nonempty-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-good\":\"good\"}",
+        "cli.bisect-start.term-good-help": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"help\"}",
+        "cli.bisect-start.term-good-start": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"start\"}",
+        "cli.bisect-start.term-good-skip": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"skip\"}",
+        "cli.bisect-start.term-good-next": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"next\"}",
+        "cli.bisect-start.term-good-reset": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"reset\"}",
+        "cli.bisect-start.term-good-visualize": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"visualize\"}",
+        "cli.bisect-start.term-good-view": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"view\"}",
+        "cli.bisect-start.term-good-replay": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"replay\"}",
+        "cli.bisect-start.term-good-log": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"log\"}",
+        "cli.bisect-start.term-good-run": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"run\"}",
+        "cli.bisect-start.term-good-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"terms\"}",
+        "cli.bisect-start.term-good-bad": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"value\",\"term-good\":\"bad\"}",
+        "cli.bisect-start.term-good-new": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"new\"}",
+        "cli.bisect-start.term-bad-help": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"help\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-start": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"start\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-skip": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"skip\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-next": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"next\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-reset": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"reset\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-visualize": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"visualize\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-view": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"view\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-replay": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"replay\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-log": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"log\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-run": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"run\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-terms": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"terms\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-bad-good": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"good\",\"term-good\":\"value\"}",
+        "cli.bisect-start.term-bad-old": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"old\",\"term-good\":\"good\"}",
+        "cli.bisect-start.term-good-refname": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"bad\",\"term-good\":\"a..b\"}",
+        "cli.bisect-start.term-bad-refname": "{\"operands\":[],\"operandsBeforeSeparator\":[],\"term-bad\":\"a..b\",\"term-good\":\"good\"}",
+        "cli.bisect-start.empty-revision": null
+      }
+    },
+    {
+      "command": "bisect reset",
+      "rules": 2,
+      "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
+        "operands": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104011,11 +106735,12 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "12",
-      "nodes": 2,
+      "total": "84",
+      "accepted": "30",
+      "nodes": 12,
       "isolatedRuleWitnesses": {
-        "cli.bisect-reset.operands": "{\"operands\":[\"value\",\"value\"]}"
+        "cli.bisect-reset.operands": "{\"operands\":[\"value\",\"value\"]}",
+        "cli.bisect-reset.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
@@ -104124,14 +106849,20 @@
     },
     {
       "command": "bisect replay",
-      "rules": 1,
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104143,23 +106874,30 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "6",
-      "nodes": 2,
+      "total": "84",
+      "accepted": "18",
+      "nodes": 12,
       "isolatedRuleWitnesses": {
-        "cli.bisect-replay.operands": "{\"operands\":[]}"
+        "cli.bisect-replay.operands": "{\"operands\":[]}",
+        "cli.bisect-replay.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "bisect skip",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104171,10 +106909,12 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "30",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "84",
+      "accepted": "72",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.bisect-skip.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "bisect visualize",
@@ -104258,14 +106998,20 @@
     },
     {
       "command": "bisect good",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104277,21 +107023,29 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "30",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "84",
+      "accepted": "72",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.bisect-good.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "bisect bad",
-      "rules": 1,
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104303,23 +107057,30 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "12",
-      "nodes": 2,
+      "total": "84",
+      "accepted": "30",
+      "nodes": 12,
       "isolatedRuleWitnesses": {
-        "cli.bisect-bad.operands": "{\"operands\":[\"value\",\"value\"]}"
+        "cli.bisect-bad.operands": "{\"operands\":[\"value\",\"value\"]}",
+        "cli.bisect-bad.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "bisect old",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104331,21 +107092,29 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "30",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "84",
+      "accepted": "72",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.bisect-old.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "bisect new",
-      "rules": 1,
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104357,11 +107126,12 @@
           "true"
         ]
       },
-      "total": "30",
-      "accepted": "12",
-      "nodes": 2,
+      "total": "84",
+      "accepted": "30",
+      "nodes": 12,
       "isolatedRuleWitnesses": {
-        "cli.bisect-new.operands": "{\"operands\":[\"value\",\"value\"]}"
+        "cli.bisect-new.operands": "{\"operands\":[\"value\",\"value\"]}",
+        "cli.bisect-new.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {

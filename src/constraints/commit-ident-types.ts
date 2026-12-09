@@ -60,3 +60,91 @@ export type CommitAuthorLiteral<V> = V extends string
         : false
       : true
   : false;
+
+type ExpiryDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+type ExpiryLower =
+  | 'a'
+  | 'b'
+  | 'c'
+  | 'd'
+  | 'e'
+  | 'f'
+  | 'g'
+  | 'h'
+  | 'i'
+  | 'j'
+  | 'k'
+  | 'l'
+  | 'm'
+  | 'n'
+  | 'o'
+  | 'p'
+  | 'q'
+  | 'r'
+  | 's'
+  | 't'
+  | 'u'
+  | 'v'
+  | 'w'
+  | 'x'
+  | 'y'
+  | 'z';
+type ExpiryLetter = ExpiryLower | Uppercase<ExpiryLower>;
+type ExpiryMonth =
+  | 'january'
+  | 'february'
+  | 'march'
+  | 'april'
+  | 'may'
+  | 'june'
+  | 'july'
+  | 'august'
+  | 'september'
+  | 'october'
+  | 'november'
+  | 'december';
+/** date.c approxidate_alpha: a word that touches before any number (see commit-ident.ts). */
+type ExpiryWordTouches<W extends string> = W extends
+  | 'never'
+  | 'yesterday'
+  | 'noon'
+  | 'midnight'
+  | 'tea'
+  | 'pm'
+  | 'am'
+  | 'now'
+  | 'today'
+  | 'one'
+  | 'two'
+  | 'three'
+  | 'four'
+  | 'five'
+  | 'six'
+  | 'seven'
+  | 'eight'
+  | 'nine'
+  | 'ten'
+  | 'last'
+  ? true
+  : W extends `${infer _A}${infer _B}${infer _C}${string}`
+    ? [Extract<ExpiryMonth, `${W}${string}`>] extends [never]
+      ? false
+      : true
+    : false;
+type ExpiryScan<S extends string, W extends string = ''> = S extends `${infer C}${infer R}`
+  ? C extends ExpiryDigit
+    ? true
+    : C extends ExpiryLetter
+      ? ExpiryScan<R, `${W}${Lowercase<C>}`>
+      : ExpiryWordTouches<W> extends true
+        ? true
+        : ExpiryScan<R>
+  : ExpiryWordTouches<W>;
+/** date.c:parse_expiry_date for a literal value; see validExpiryDate in commit-ident.ts. */
+export type ExpiryDateLiteral<V> = V extends string
+  ? {} extends Record<V, unknown>
+    ? true // Nonliteral templates and dynamic strings remain runtime inputs.
+    : V extends 'never' | 'false' | 'all' | 'now'
+      ? true
+      : ExpiryScan<V>
+  : false;

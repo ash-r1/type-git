@@ -1,7 +1,7 @@
 import { booleanDomain } from './boolean-domains.mjs';
 /** Fixed representatives for scalar validation; these do not enumerate infinite value languages. */
 export function scalarRepresentatives(parser) {
-  if (parser === 'blame-line-range') return ['', ',', '1', '0', '-1', '1,+0', '1,-0', '3,1', '1,999', '/pattern/', ':function'];
+  if (parser === 'blame-line-range') return ['', ',', '1', '0', '-1', '1,+0', '1,-0', '3,1', '1,999', '/pattern/', ':function', 'x', '1,x', '/open', ':', ':a:b', '^', '^,3', '^/x/', '^x', ',3', '1,^2'];
   if (parser === 'log-line-range') return ['', 'a', ':a', '1,1', '1,1:', '1,1:a', '0,1:a', '1,0:a', '1,+0:a', '1,-1:a', ',:a', '/x/,+1:a', ':f:a', '::a', '/x\\', ' -1,2:a'];
   const boolean = typeof parser === 'string' ? booleanDomain(parser) : undefined;
   if (boolean) return [...boolean, '', 'no', 'off', 'false', 'yes', 'true', 'on', 'normal', 'all', '0', '-1', '08', 'invalid'];
@@ -33,6 +33,18 @@ export function scalarRepresentatives(parser) {
   if (parser === 'remote-name') return ['origin', '', 'a b', '.x', 'a:b'];
   if (parser === 'remote-url-delete-pattern') return ['u1', '', '^', '.*', 'x*', '^$'];
   if (parser === 'clone-config-parameters' || parser === 'clone-config-remote-name') return [['a.b=1'], ['a'], ['clone.defaultRemoteName=up'], ['clone.defaultRemoteName=a b'], ['clone.defaultRemoteName'], ['clone.rejectShallow=maybe']];
+  if (parser === 'expiry-date') return ['', 'now', 'never', 'all', 'false', 'bogus', 'x never', '2.weeks.ago', 'jan', 'ja', 'NOW', 'one'];
+  if (parser === 'gc-prune') return [true, '', 'now', 'never', 'bogus', '2.weeks.ago', 'ja'];
+  if (parser === 'archive-virtual-file') return ['a:b', 'a:', ':b', 'ab', '', '"a":b', '"a', '""', '"":b', '"a\\q":b', '"a\\101":b', '"a"b:c'];
+  if (parser === 'archive-output-format') return [undefined, 'out', 'out.tar', '.tar', 'x.tar.gz', 'out.zip', 'a.b/out', 'x.', '-'];
+  if (parser === 'bisect-term') return ['fixed', 'a/b', '', 'a..b', 'x.lock', '.x', 'a b', 'x/', 'a@{b', '-x'];
+  if (parser === 'sparse-cone-directory') return ['dir', 'a/b', '', '/dir', '!dir', 'd*r', 'd?r', '[d]', 'd]', 'a\\b'];
+  if (parser === 'notes-ref') return ['commits', 'notes/x', 'refs/notes/x', 'refs/heads/x', '', 'a..b', 'x/', 'x.lock', 'refs/notes/'];
+  if (parser === 'reflog-selector') return ['HEAD@{0}', 'main@{1.day.ago}', 'HEAD', '', '@{0}', 'a@{', '@{0}x@{1}'];
+  if (parser === 'reflog-write-operands') {
+    const oid = '0'.repeat(40);
+    return [['refs/heads/x', oid, oid, 'm'], ['HEAD', oid, oid, ''], ['ORIG_HEAD', oid, `${oid}x`, 'm'], ['FETCH_HEAD', oid, oid, 'm'], ['main', oid, oid, 'm'], ['refs/heads/x', 'xyz', oid, 'm'], ['refs/heads/x', oid, oid.slice(1), 'm'], ['a..b/c', oid, oid, 'm'], ['refs/heads/x']];
+  }
   if (parser === 'depth-initial') {
     const numbers = [-4294967295, -1, 0, 1, 2147483648, 4294967297];
     return [...numbers, ...numbers.map(String), '', '1suffix', '0x10'];

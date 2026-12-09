@@ -1,3 +1,4 @@
+import { archiveOutputLeavesFormatOpen, validArchiveVirtualFile } from './archive.js';
 import { asciiLower } from './ascii.js';
 import { validBlameLineRange } from './blame-line-range.js';
 import {
@@ -15,6 +16,7 @@ import {
   parseBooleanCallback,
 } from './git-boolean.js';
 import { validLogLineRange } from './log-line-range.js';
+import { sparseConeDirectoryWord } from './sparse-checkout.js';
 import {
   isStringCallback,
   parseStringCallback,
@@ -46,9 +48,11 @@ import {
   parseLegacyGitInteger,
 } from './git-integer.js';
 import { type GitTimestampParser, parseGitTimestamp } from './git-timestamp.js';
+import { validNotesRef } from './notes.js';
 import { validObjectFilter } from './object-filter.js';
 import { isPushRefspecParser, type PushRefspecParser, parsePushRefspecs } from './push-refspecs.js';
 import { validRefFormat, validRefSortKey } from './ref-format.js';
+import { validReflogSelector, validReflogWriteOperands } from './reflog.js';
 import {
   branchNameSyntax,
   validNewBranchName,
@@ -141,10 +145,18 @@ export type GitScalarParser =
   | 'worktree-default-branch'
   | 'tag-name'
   | 'tag-refname'
+  | 'bisect-term'
   | 'refname-onelevel'
   | 'commit-author'
   | 'commit-date'
   | 'expiry-date'
+  | 'gc-prune'
+  | 'archive-virtual-file'
+  | 'archive-output-format'
+  | 'sparse-cone-directory'
+  | 'notes-ref'
+  | 'reflog-selector'
+  | 'reflog-write-operands'
   | 'ref-format'
   | 'ref-sort-key'
   | PushRefspecParser
@@ -296,6 +308,14 @@ export function parseGitScalar(
   if (parser === 'worktree-default-branch') {
     return { valid: value === undefined || validWorktreeDefaultBranch(value), value };
   }
+  if (parser === 'bisect-term') {
+    return {
+      valid:
+        value === undefined ||
+        (typeof value === 'string' && validRefnameFormat(`refs/bisect/${value}`)),
+      value,
+    };
+  }
   if (parser === 'tag-name') {
     // Absent operands (listing) are not names.
     return { valid: value === undefined || validTagName(value), value };
@@ -324,6 +344,28 @@ export function parseGitScalar(
       value === undefined ||
       (value instanceof Date ? !Number.isNaN(value.getTime()) : validCommitDate(value));
     return { valid, value };
+  }
+  if (parser === 'gc-prune') {
+    // A bare --prune (true) restores the configured default; --no-prune clears it.
+    return { valid: typeof value !== 'string' || validExpiryDate(value), value };
+  }
+  if (parser === 'notes-ref') {
+    return { valid: validNotesRef(value), value };
+  }
+  if (parser === 'archive-virtual-file') {
+    return { valid: validArchiveVirtualFile(value), value };
+  }
+  if (parser === 'archive-output-format') {
+    return { valid: archiveOutputLeavesFormatOpen(value), value };
+  }
+  if (parser === 'sparse-cone-directory') {
+    return { valid: sparseConeDirectoryWord(value), value };
+  }
+  if (parser === 'reflog-selector') {
+    return { valid: value === undefined || validReflogSelector(value), value };
+  }
+  if (parser === 'reflog-write-operands') {
+    return { valid: validReflogWriteOperands(value), value };
   }
   if (parser === 'blame-line-range') {
     return { valid: validBlameLineRange(value), value };

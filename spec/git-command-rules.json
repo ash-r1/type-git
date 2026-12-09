@@ -10084,6 +10084,20 @@
       "key": "operands",
       "min": 0,
       "max": 1
+    },
+    {
+      "id": "cli.notes.list-empty-object",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/notes.c:list",
+      "reason": "An empty object name never resolves (\"failed to resolve '' as a valid ref.\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
     }
   ],
   "notes add": [
@@ -10096,6 +10110,29 @@
       "key": "operands",
       "min": 0,
       "max": 1
+    },
+    {
+      "id": "cli.notes.add-empty-object",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/notes.c:add",
+      "reason": "An empty object name never resolves (\"failed to resolve '' as a valid ref.\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "wrapper.notes.add-ref",
+      "kind": "scalar",
+      "key": "ref",
+      "parser": "notes-ref",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format",
+      "reason": "type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing."
     }
   ],
   "notes append": [
@@ -10108,6 +10145,29 @@
       "key": "operands",
       "min": 0,
       "max": 1
+    },
+    {
+      "id": "cli.notes.append-empty-object",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/notes.c:append_edit",
+      "reason": "An empty object name never resolves (\"failed to resolve '' as a valid ref.\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "wrapper.notes.append-ref",
+      "kind": "scalar",
+      "key": "ref",
+      "parser": "notes-ref",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format",
+      "reason": "type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing."
     }
   ],
   "notes edit": [
@@ -10120,6 +10180,29 @@
       "key": "operands",
       "min": 0,
       "max": 1
+    },
+    {
+      "id": "cli.notes.edit-empty-object",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/notes.c:append_edit",
+      "reason": "An empty object name never resolves (\"failed to resolve '' as a valid ref.\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "wrapper.notes.edit-ref",
+      "kind": "scalar",
+      "key": "ref",
+      "parser": "notes-ref",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format",
+      "reason": "type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing."
     }
   ],
   "notes show": [
@@ -10132,6 +10215,20 @@
       "key": "operands",
       "min": 0,
       "max": 1
+    },
+    {
+      "id": "cli.notes.show-empty-object",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/notes.c:show",
+      "reason": "An empty object name never resolves (\"failed to resolve '' as a valid ref.\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
     }
   ],
   "notes copy": [
@@ -10182,6 +10279,29 @@
         "key": "for-rewrite",
         "test": "present"
       }
+    },
+    {
+      "id": "cli.notes.copy-empty-object",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/notes.c:copy",
+      "reason": "An empty object name never resolves (\"failed to resolve '' as a valid ref.\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "wrapper.notes.copy-ref",
+      "kind": "scalar",
+      "key": "ref",
+      "parser": "notes-ref",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format",
+      "reason": "type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing."
     }
   ],
   "notes merge": [
@@ -10259,6 +10379,29 @@
         "union",
         "cat_sort_uniq"
       ]
+    },
+    {
+      "id": "cli.notes.merge-empty-ref",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/notes.c:merge; notes.c:expand_loose_notes_ref; notes-merge.c:notes_merge",
+      "reason": "An empty notes ref never resolves and expands to refs/notes/, which is not a valid ref name (\"Failed to resolve remote notes ref\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "wrapper.notes.merge-ref",
+      "kind": "scalar",
+      "key": "ref",
+      "parser": "notes-ref",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format",
+      "reason": "type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing."
     }
   ],
   "notes prune": [
@@ -10271,6 +10414,15 @@
       "key": "operands",
       "min": 0,
       "max": 0
+    },
+    {
+      "id": "wrapper.notes.prune-ref",
+      "kind": "scalar",
+      "key": "ref",
+      "parser": "notes-ref",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format",
+      "reason": "type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing."
     }
   ],
   "notes get-ref": [
@@ -11913,6 +12065,15 @@
       "reason": "Git checks the operation-specific operand count; exists ignores extra operands.",
       "key": "operands",
       "min": 1
+    },
+    {
+      "id": "cli.reflog.exists-refname",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "refname-onelevel",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog_exists; refs.c:check_refname_format",
+      "reason": "The first operand must pass check_refname_format with REFNAME_ALLOW_ONELEVEL (\"invalid ref format\"); later operands are ignored."
     }
   ],
   "reflog write": [
@@ -11925,6 +12086,15 @@
       "key": "operands",
       "min": 4,
       "max": 4
+    },
+    {
+      "id": "cli.reflog.write-operands",
+      "kind": "scalar",
+      "key": "operands",
+      "parser": "reflog-write-operands",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog_write; refs.c:is_root_ref/check_refname_format; hex.c:get_oid_hex_algop",
+      "reason": "The ref must be a root ref or a ref name with at least two components (\"invalid reference name\"), and the first 40 characters of both object IDs must be hex digits (\"invalid old/new object ID\"); the digits a SHA-256 repository also needs and whether the objects exist are left to Git."
     }
   ],
   "reflog delete": [
@@ -11936,6 +12106,15 @@
       "reason": "Git checks the operation-specific operand count; exists ignores extra operands.",
       "key": "operands",
       "min": 1
+    },
+    {
+      "id": "cli.reflog.delete-selector",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "reflog-selector",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog_delete; reflog.c:reflog_delete",
+      "reason": "Every operand must name a reflog entry: Git reports \"not a reflog\" for a word without \"@{\" and \"no reflog for\" when nothing precedes the first \"@{\", because repo_dwim_log never finds a reflog for an empty name; the other operands are still processed."
     }
   ],
   "reflog drop": [
@@ -11952,9 +12131,38 @@
         "key": "all",
         "test": "active"
       }
+    },
+    {
+      "id": "cli.reflog.drop-empty-operand",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog_drop; refs.c:repo_dwim_log",
+      "reason": "An empty operand never names a reflog: repo_dwim_log expands it only to \"\", \"refs/\", \"refs/tags/\", \"refs/heads/\", \"refs/remotes/\" and \"refs/remotes//HEAD\", none of which can have one (\"reflog could not be found\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
     }
   ],
-  "reflog expire": [],
+  "reflog expire": [
+    {
+      "id": "cli.reflog.expire-empty-operand",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/reflog.c:cmd_reflog_expire; refs.c:repo_dwim_log",
+      "reason": "An empty operand never names a reflog: repo_dwim_log expands it only to \"\", \"refs/\", \"refs/tags/\", \"refs/heads/\", \"refs/remotes/\" and \"refs/remotes//HEAD\", none of which can have one (\"reflog could not be found\").",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    }
+  ],
   "reflog show": [
     {
       "id": "revision.line-pathspec",
@@ -14035,6 +14243,41 @@
       "origin": "git",
       "reason": "Long output requires a nonzero abbreviation length.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/describe.c"
+    },
+    {
+      "id": "cli.describe.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "contains",
+          "test": "inactive"
+        },
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "reason": "Outside --contains every operand is resolved by describe(), and an empty word never names an object (\"Not a valid object name\"); with no names to describe Git refuses earlier. A help exit happens first.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/describe.c"
+    },
+    {
+      "id": "wrapper.describe.contains-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "contains",
+          "test": "active"
+        },
+        {
+          "key": "operands",
+          "test": "includesOptionWord"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "With --contains, describe consumes its own -- and passes the operands to name-rev after its own options and without a separator, so name-rev reads a dash-prefixed operand as an option (for example --annotate-stdin or --all); such operands are refused even after --. A help exit happens first.",
+      "source": "Git 2.55.0 builtin/describe.c:cmd_describe; builtin/name-rev.c:cmd_name_rev"
     }
   ],
   "unpack-file": [
@@ -14439,6 +14682,15 @@
       "origin": "git",
       "reason": "Native parser requires this number of positional arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/gc.c"
+    },
+    {
+      "id": "cli.gc.prune-expiry",
+      "kind": "scalar",
+      "key": "prune",
+      "parser": "gc-prune",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/gc.c:cmd_gc; date.c:parse_expiry_date",
+      "reason": "After option parsing, the last --prune value must be an expiry date (\"failed to parse prune expiry value\"); a bare --prune restores the configured default and --no-prune disables pruning."
     }
   ],
   "maintenance run": [
@@ -18575,8 +18827,170 @@
       "key": "L",
       "parser": "blame-line-range",
       "origin": "git",
-      "reason": "Deferred line-range parsing rejects nonpositive absolute numeric boundaries and zero relative lengths; other syntax and repository-dependent ranges remain native-owned.",
+      "reason": "Every -L value must scan as line-range.c:parse_range_arg reads it: [^]:<funcname> with a nonempty name and nothing after it, or <start>[,<end>] where each location is a decimal (strtol), a /regex/ (^/regex/ for the start) or empty, an absolute line number is positive and a relative +/-<n> end is nonzero. The compiler checks the numeric part; the runtime checks the whole syntax. Regex compilation and matches, function names and the file length are decided from the file content.",
       "source": "Git 2.55.0 line-range.c:parse_loc/parse_range_arg; builtin/blame.c:cmd_blame range loop after setup_scoreboard"
+    },
+    {
+      "id": "cli.blame.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty word is refused in every operand position: as the path, setup_scoreboard finds no such path in the final commit or cannot lstat it for the working tree; as a revision, setup_revisions refuses it. A help exit happens first.",
+      "source": "Git 2.55.0 builtin/blame.c:cmd_blame; blame.c:setup_scoreboard; revision.c:setup_revisions"
+    },
+    {
+      "id": "cli.blame.empty-ignore-rev",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "ignore-rev",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "reason": "build_ignorelist resolves every --ignore-rev value, and an empty word never names a commit (\"cannot find revision  to ignore\").",
+      "source": "Git 2.55.0 builtin/blame.c:build_ignorelist"
+    },
+    {
+      "id": "cli.blame.empty-revs-file",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "revs-file",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "cmd_blame reads the last -S file with read_ancestry after option parsing, and the empty name can never be opened (\"reading graft file '' failed\"). Whether another file is readable is decided at runtime.",
+      "source": "Git 2.55.0 builtin/blame.c:cmd_blame/read_ancestry"
+    },
+    {
+      "id": "cli.blame.reverse-start",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "blame-reverse",
+          "test": "active"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "With --reverse, find_single_initial needs a negative commit or a single pending commit to turn into <rev>..HEAD; with only the path and no ref option nothing is pending (\"No commit to dig up from?\").",
+      "source": "Git 2.55.0 blame.c:find_single_initial/dwim_reverse_initial"
+    },
+    {
+      "id": "cli.blame.old-path-rev-pseudo",
+      "kind": "conflicts",
+      "when": {
+        "key": "pathsAfterSeparator",
+        "test": "lengthEquals",
+        "value": 2
+      },
+      "others": [
+        {
+          "key": "all",
+          "test": "active"
+        },
+        {
+          "key": "not",
+          "test": "active"
+        },
+        {
+          "key": "reflog",
+          "test": "active"
+        },
+        {
+          "key": "bisect",
+          "test": "active"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "active"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "active"
+        },
+        {
+          "key": "branches",
+          "test": "present"
+        },
+        {
+          "key": "tags",
+          "test": "present"
+        },
+        {
+          "key": "remotes",
+          "test": "present"
+        },
+        {
+          "key": "glob",
+          "test": "present"
+        },
+        {
+          "key": "exclude",
+          "test": "present"
+        },
+        {
+          "key": "exclude-hidden",
+          "test": "present"
+        },
+        {
+          "key": "no-walk",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "reason": "The -- <path> <rev> form requires exactly four remaining words, and revision pseudo-options (--all, --not, --branches, --glob, --exclude, --no-walk and the like) stay in argv for setup_revisions, so with any of them Git prints usage.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/blame.c"
     }
   ],
   "annotate": [
@@ -18699,10 +19113,26 @@
         {
           "key": "operands",
           "test": "nonempty"
+        },
+        {
+          "key": "(",
+          "test": "active"
+        },
+        {
+          "key": ")",
+          "test": "active"
+        },
+        {
+          "key": "and",
+          "test": "active"
+        },
+        {
+          "key": "not",
+          "test": "active"
         }
       ],
       "origin": "git",
-      "reason": "A pattern must be supplied directly, positionally or through a file.",
+      "reason": "A pattern list is needed: -e, -f, a parenthesis, --and or --not adds to it, and otherwise the first operand becomes the pattern (\"no pattern given\").",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/grep.c"
     },
     {
@@ -19018,6 +19448,127 @@
       "origin": "git",
       "reason": "The remote archive parser rejects extra files after callback list clearing.",
       "source": "https://github.com/git/git/blob/v2.55.0/archive.c"
+    },
+    {
+      "id": "cli.archive.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty word is refused in every operand position: as the tree-ish it never resolves (\"not a valid object name\", or \"no such ref\" on a server), and as a path it is an empty pathspec. A help exit happens first.",
+      "source": "Git 2.55.0 archive.c:parse_treeish_arg/parse_pathspec_arg; pathspec.c:parse_pathspec"
+    },
+    {
+      "id": "cli.archive.tar-compression",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "compression-level",
+          "test": "present"
+        },
+        {
+          "key": "compression-level",
+          "test": "notEquals",
+          "value": -1
+        },
+        {
+          "key": "format",
+          "test": "equals",
+          "value": "tar"
+        }
+      ],
+      "origin": "git",
+      "reason": "The tar format takes no compression level: a -<digits> option whose strtol value stored as int is not -1 (the unset marker) is refused for --format=tar (\"Argument not supported for format 'tar'\").",
+      "source": "Git 2.55.0 archive.c:parse_archive_args/number_callback; archive-tar.c:tar_archiver"
+    },
+    {
+      "id": "cli.archive.default-tar-compression",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "compression-level",
+          "test": "present"
+        },
+        {
+          "key": "compression-level",
+          "test": "notEquals",
+          "value": -1
+        },
+        {
+          "key": "format",
+          "test": "inactive"
+        },
+        {
+          "key": "output",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Without --format and -o the format is tar, which takes no compression level; a -<digits> option whose strtol value stored as int is not -1 is refused.",
+      "source": "Git 2.55.0 archive.c:parse_archive_args/number_callback; archive-tar.c:tar_archiver"
+    },
+    {
+      "id": "cli.archive.output-tar-compression",
+      "kind": "scalar",
+      "key": "output",
+      "parser": "archive-output-format",
+      "guard": [
+        {
+          "key": "list",
+          "test": "inactive"
+        },
+        {
+          "key": "compression-level",
+          "test": "present"
+        },
+        {
+          "key": "compression-level",
+          "test": "notEquals",
+          "value": -1
+        },
+        {
+          "key": "format",
+          "test": "inactive"
+        },
+        {
+          "key": "output",
+          "test": "present"
+        }
+      ],
+      "origin": "git",
+      "reason": "Without --format the -o name picks the format by extension; a .tar name, or a name with no '.' after its first character, can only mean tar, which takes no compression level. Other extensions may name a format from tar.<format>.command configuration.",
+      "source": "Git 2.55.0 archive.c:parse_archive_args/number_callback; archive-tar.c:tar_archiver; archive.c:archive_format_from_filename/match_extension"
+    },
+    {
+      "id": "cli.archive.remote-no-exec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "remote",
+          "test": "present"
+        },
+        {
+          "key": "exec",
+          "test": "equals",
+          "value": false
+        }
+      ],
+      "origin": "git",
+      "reason": "--no-exec clears the upload-archive program, and with --remote Git passes the NULL program to git_connect, which crashes before contacting the remote.",
+      "source": "Git 2.55.0 builtin/archive.c:cmd_archive/run_remote_archiver; transport.c:connect_git; connect.c:git_connect"
     }
   ],
   "pickaxe": [
@@ -19962,7 +20513,27 @@
   ],
   "sparse-checkout list": [],
   "sparse-checkout init": [],
-  "sparse-checkout set": [],
+  "sparse-checkout set": [
+    {
+      "id": "cli.sparse-checkout-set.cone-directory",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "sparse-cone-directory",
+      "guard": [
+        {
+          "key": "cone",
+          "test": "active"
+        },
+        {
+          "key": "skip-checks",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_set/update_modes/sanitize_paths",
+      "reason": "With --cone as the last cone word and no --skip-checks, every pattern word must name a directory: a word containing any of *?[] is refused (\"specify directories rather than patterns\"), even with --stdin, which still checks the words. Prefixing a subdirectory keeps these characters, so the refusal holds in every working directory; the leading / and ! checks and path normalization depend on the working directory and are left to Git."
+    }
+  ],
   "sparse-checkout add": [],
   "sparse-checkout reapply": [],
   "sparse-checkout clean": [],
@@ -20415,6 +20986,42 @@
       "origin": "git",
       "reason": "check_term_format forbids builtin command names and reversing the meaning of standard terms.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/bisect.c"
+    },
+    {
+      "id": "cli.bisect-start.term-good-refname",
+      "kind": "scalar",
+      "key": "term-good",
+      "parser": "bisect-term",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_start/write_terms/check_term_format",
+      "reason": "check_term_format refuses a term unless refs/bisect/<term> passes check_refname_format (\"is not a valid term\"): no empty term, no component that is empty or starts with '.', no '..', '@{', '.lock' ending or control, space, ~^:?*[\\\\ characters."
+    },
+    {
+      "id": "cli.bisect-start.term-bad-refname",
+      "kind": "scalar",
+      "key": "term-bad",
+      "parser": "bisect-term",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_start/write_terms/check_term_format",
+      "reason": "check_term_format refuses a term unless refs/bisect/<term> passes check_refname_format (\"is not a valid term\"): no empty term, no component that is empty or starts with '.', no '..', '@{', '.lock' ending or control, space, ~^:?*[\\\\ characters."
+    },
+    {
+      "id": "cli.bisect-start.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_start",
+      "reason": "With -- present, every word before it must name a commit, and an empty word never resolves (\"'' does not appear to be a valid revision\")."
     }
   ],
   "bisect reset": [
@@ -20427,6 +21034,20 @@
       "origin": "git",
       "reason": "The native operation enforces this argument count.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/bisect.c"
+    },
+    {
+      "id": "cli.bisect-reset.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_reset",
+      "reason": "An empty commit never resolves (\"'' is not a valid commit\")."
     }
   ],
   "bisect terms": [
@@ -20474,9 +21095,38 @@
       "origin": "git",
       "reason": "The native operation enforces this argument count.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/bisect.c"
+    },
+    {
+      "id": "cli.bisect-replay.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_replay",
+      "reason": "An empty log file name is a missing file (\"cannot read file '' for replaying\")."
     }
   ],
-  "bisect skip": [],
+  "bisect skip": [
+    {
+      "id": "cli.bisect-skip.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_state",
+      "reason": "An empty revision never resolves (\"Bad rev input\"); when no bisection is running, the call is refused earlier."
+    }
+  ],
   "bisect visualize": [],
   "bisect view": [],
   "bisect run": [
@@ -20490,7 +21140,22 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/bisect.c"
     }
   ],
-  "bisect good": [],
+  "bisect good": [
+    {
+      "id": "cli.bisect-good.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_state",
+      "reason": "An empty revision never resolves (\"Bad rev input\"); when no bisection is running, the call is refused earlier."
+    }
+  ],
   "bisect bad": [
     {
       "id": "cli.bisect-bad.operands",
@@ -20501,9 +21166,38 @@
       "origin": "git",
       "reason": "The native operation enforces this argument count.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/bisect.c"
+    },
+    {
+      "id": "cli.bisect-bad.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_state",
+      "reason": "An empty revision never resolves (\"Bad rev input\"); when no bisection is running, the call is refused earlier."
     }
   ],
-  "bisect old": [],
+  "bisect old": [
+    {
+      "id": "cli.bisect-old.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_state",
+      "reason": "An empty revision never resolves (\"Bad rev input\"); when no bisection is running, the call is refused earlier."
+    }
+  ],
   "bisect new": [
     {
       "id": "cli.bisect-new.operands",
@@ -20514,6 +21208,20 @@
       "origin": "git",
       "reason": "The native operation enforces this argument count.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/bisect.c"
+    },
+    {
+      "id": "cli.bisect-new.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/bisect.c:bisect_state",
+      "reason": "An empty revision never resolves (\"Bad rev input\"); when no bisection is running, the call is refused earlier."
     }
   ],
   "bundle": [
@@ -26135,6 +26843,31 @@
       "origin": "git",
       "reason": "Without a known subcommand word (dispatched to its own grammar), any operand is refused as an unknown subcommand.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/remote.c"
+    }
+  ],
+  "notes remove": [
+    {
+      "id": "cli.notes.remove-empty-object",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/notes.c:remove_cmd",
+      "reason": "An empty object name never resolves (\"Failed to resolve '' as a valid ref.\"), even with --ignore-missing; the other operands are still processed.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "wrapper.notes.remove-ref",
+      "kind": "scalar",
+      "key": "ref",
+      "parser": "notes-ref",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/notes.c:cmd_notes; notes.c:expand_notes_ref/commit_notes; refs.c:check_refname_format",
+      "reason": "type-git restriction: this subcommand writes the notes ref, and --ref is expanded under refs/notes/ and must then be a valid ref name. Git refuses to update an invalid one, so the command fails or changes nothing."
     }
   ]
 }
