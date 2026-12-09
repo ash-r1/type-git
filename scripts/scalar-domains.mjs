@@ -22,7 +22,7 @@ export function scalarRepresentatives(parser) {
   if (parser === 'ref-sort-key') return ['refname', '-refname', 'v:refname', 'version:-refname', '', '-', 'foo', 'objectname:short=0', 'color:red', 'rest'];
   if (parser === 'refname-onelevel') return ['topic', 'refs/x', '@', '', '.a', '/a', 'a..b', 'a.lock', 'a/', 'a@{b'];
   if (parser === 'refs-prefix') return ['refs/heads/x', 'refs/', 'refs', 'heads/x', '', 'Refs/x', ' refs/x'];
-  if (parser === 'rev-parse-verify-one' || parser === 'rev-parse-verify-at-most-one') return [[], ['HEAD'], ['HEAD', 'main'], ['HEAD..main'], ['HEAD^@', 'HEAD'], ['HEAD^!', 'HEAD^-1', 'a...b']];
+  if (parser === 'rev-parse-verify-one' || parser === 'rev-parse-verify-default' || parser === 'rev-parse-verify-at-most-one') return [[], ['HEAD'], ['HEAD', 'main'], ['HEAD..main'], ['HEAD^@', 'HEAD'], ['HEAD^!', 'HEAD^-1', 'a...b'], ['HEAD:x..y'], ['^'], ['^', 'HEAD']];
   if (parser === 'symbolic-ref-update-name') return ['HEAD', 'FOO_BAR', 'foo', 'FETCH_HEAD', 'MERGE_HEAD', '', 'refs/heads/x', 'refs/heads/a..b', 'refs/', 'refs/a/../b', 'refs/heads//x', 'refs/heads/', 'main-worktree/FOO', '@'];
   if (parser === 'show-ref-verify-name') return ['HEAD', 'FOO_BAR', 'refs/heads/main', 'main', '', 'refs/heads/a..b', 'refs/', '-x', 'refs/heads/@', 'A.B'];
   if (parser === 'commit-author') return ['A <a@example.test>', 'nickname', 'x>', '<>', ' <a>', 'A <a', 'a>b<c', ',;: <a>', 'é <a>'];

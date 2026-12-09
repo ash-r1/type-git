@@ -68,6 +68,7 @@ const RULES = [
   [/^fatal: Needed a single revision$/, 'verify'],
   [/^fatal: ambiguous argument '': unknown revision or path not in the working tree\.$/, 'empty-operand'],
   [/^fatal: bad revision ''$/, 'empty-operand'],
+  [/^fatal: bad revision '\^'$/, 'empty-operand'],
   [/^fatal: unknown argument to --path-format: /, 'option-values'],
   [/^fatal: unknown mode for --abbrev-ref: /, 'option-values'],
   [/^fatal: unknown mode for --show-object-format: /, 'option-values'],
@@ -167,22 +168,22 @@ function classify(tokens, result) {
   );
   let site = refused ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
   // A revision that does not resolve also fails --verify; the re-run with HEAD decides. A range
-  // or parent shorthand is not counted only when its ends resolve, so a failure with no plain
-  // revision but a shorthand is left to Git.
+  // or parent shorthand whose ends do not resolve is counted only when it resolves as one object,
+  // which needs a ":" or "{", so a --verify failure with such a word is left to Git.
   if (site === 'verify' && resolving) site = undefined;
   const shorthand = (word) => ['..', '^!', '^@', '^-'].some((mark) => word.includes(mark));
+  const whole = (word) => word.includes(':') || word.includes('{');
   const verify = tokens.findIndex((token) => Array.isArray(token) && ['--verify', '--short'].includes(token[0]));
   const separator = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--');
   const words = tokens
     .slice(verify + 1, separator < 0 || separator < verify ? undefined : separator)
     .filter((token) => !Array.isArray(token))
     .map((token) => token.operand);
-  const unresolvedShorthand =
-    site === 'verify' && words.filter((word) => !shorthand(word)).length === 0 && words.some(shorthand);
-  if (unresolvedShorthand) site = undefined;
+  const wholeShorthand = site === 'verify' && words.some((word) => shorthand(word) && whole(word));
+  if (wholeShorthand) site = undefined;
   const delegated =
     refused && site === undefined
-      ? unresolvedShorthand
+      ? wholeShorthand
         ? 'shorthand'
         : resolving && /^fatal: Needed a single revision$/.test(diagnostic)
         ? 'revisions'
@@ -190,14 +191,36 @@ function classify(tokens, result) {
       : undefined;
   return { help, refused, diagnostic, site, delegated };
 }
-/** type-git refuses --verify or --short after a revision (a restriction). */
+const SELECTORS = ['--all', '--branches', '--tags', '--remotes', '--glob', '--disambiguate', '--bisect'];
+/**
+ * type-git restrictions: the first --verify or --short after a revision; repeating a separate-value
+ * option after a "--" value; and, under --verify without --no-revs, a ref selector after --default.
+ */
 function restricted(tokens) {
   const verify = tokens.findIndex((token) => Array.isArray(token) && ['--verify', '--short'].includes(token[0]));
   const separator = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--');
+  const end = separator < 0 ? tokens.length : separator;
   const before = tokens.slice(0, verify < 0 ? 0 : verify);
-  return verify >= 0 && (separator < 0 || separator > verify) && before.some((token) => !Array.isArray(token))
-    ? 'verify-after-revision'
-    : undefined;
+  if (verify >= 0 && verify < end && before.some((token) => !Array.isArray(token))) return 'verify-after-revision';
+  const last = new Map();
+  for (const [index, token] of tokens.slice(0, end).entries()) {
+    if (!Array.isArray(token)) continue;
+    if (SEPARATE.includes(token[0])) {
+      if (last.get(token[0]) === '--') return 'repeat-after-dashdash';
+      last.set(token[0], String(token[1]));
+    }
+    if (SELECTORS.includes(token[0])) {
+      const earlier = tokens.slice(0, index).filter(Array.isArray).map((word) => word[0]);
+      if (
+        earlier.some((word) => ['--verify', '--short'].includes(word)) &&
+        earlier.includes('--default') &&
+        !earlier.includes('--no-revs')
+      ) {
+        return 'selector-after-default';
+      }
+    }
+  }
+  return undefined;
 }
 
 try {
@@ -206,11 +229,12 @@ try {
   await mkdir(join(directory, 'sub'), { recursive: true });
   await writeFile(join(directory, 'a'), 'a\n');
   await writeFile(join(directory, 'sub', 'b'), 'b\n');
+  await writeFile(join(directory, 'x..y'), 'x\n');
   for (const args of [
     ['init', '-q', '-b', 'main'],
     ['commit', '-q', '--allow-empty', '-m', 'a'],
     ['branch', 'side'],
-    ['add', 'a', 'sub/b'],
+    ['add', 'a', 'sub/b', 'x..y'],
     ['commit', '-q', '-m', 'b'],
     ['tag', 'v1'],
   ]) {
@@ -329,6 +353,42 @@ try {
     [['--resolve-git-dir', 'nope'], ['--verify']],
     [['--help-all']],
     [['--help-all'], HEAD],
+    [['--verify'], HEAD, ['--short']],
+    [['--verify'], HEAD, ['--short', '8']],
+    [['--short'], HEAD, ['--verify']],
+    [HEAD, ['--verify'], operand('side'), ['--short']],
+    [['--verify'], operand('HEAD..side')],
+    [['--short'], operand('HEAD..side')],
+    [['--verify'], operand('HEAD^@')],
+    [['--verify'], operand('HEAD:x..y')],
+    [['--verify'], operand(':/b..c')],
+    [['--verify'], operand('HEAD:x..y'), HEAD],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^!')],
+    [['--verify'], ['--no-revs'], ['--default', 'HEAD'], operand('HEAD..side')],
+    [['--verify'], ['--default', 'HEAD'], ['--all']],
+    [['--verify'], ['--default', 'HEAD'], ['--branches']],
+    [['--verify'], ['--default', 'HEAD'], ['--tags']],
+    [['--verify'], ['--default', 'HEAD'], ['--glob', 'refs/heads/*']],
+    [['--verify'], ['--default', 'HEAD'], ['--disambiguate', '8']],
+    [['--verify'], ['--default', 'HEAD'], ['--bisect']],
+    [['--verify'], ['--no-revs'], ['--default', 'HEAD'], ['--all']],
+    [['--verify'], ['--all'], ['--default', 'HEAD']],
+    [['--default', 'HEAD'], ['--verify'], ['--all']],
+    [['--revs-only'], ['-n', '--'], ['-n', '5'], operand('')],
+    [['--prefix', '--'], ['--prefix', 'sub/'], operand('')],
+    [['--revs-only'], ['--default', '--'], ['--default', 'HEAD'], operand('')],
+    [['--flags'], ['--default', '--'], ['--default', 'HEAD'], operand('')],
+    [['--revs-only'], ['--git-path', '--'], ['--git-path', 'x'], operand('')],
+    [['--resolve-git-dir', '--'], ['--resolve-git-dir', '.git']],
+    [['--default', 'HEAD'], ['--default', '--']],
+    [operand('^'), ['--']],
+    [['--verify'], operand('^')],
+    [['--verify'], ['--default', 'HEAD'], operand('^')],
+    [operand('^')],
+    [['--prefix', ''], operand('')],
+    [['--prefix', ''], HEAD],
+    [['--verify'], ['--default', '--']],
+    [['--verify'], ['--default', '--'], HEAD],
   ]) {
     record(tokens);
   }
@@ -336,7 +396,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0; one SHA-1 repository with two commits on main (the second adds a and sub/b, tagged v1) and a branch side at the first commit; no global or system configuration; empty file-backed stdin',
+        'Git 2.55.0; one SHA-1 repository with two commits on main (the second adds a, sub/b and x..y, tagged v1) and a branch side at the first commit; no global or system configuration; empty file-backed stdin',
       cases,
     },
     null,

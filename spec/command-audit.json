@@ -23342,10 +23342,11 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/rev-parse-closure-corpus.test.ts",
-        "test/types/rev-parse-closure-corpus.ts"
+        "test/types/rev-parse-closure-corpus.ts",
+        "test/types/rev-parse-verify-rules.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A rev-parse closure over builtin/rev-parse.c (without the --parseopt and --sq-quote modes, which are separate scopes) records every refusal site. 8,800 independent Git 2.55.0 outcomes (scripts/rev-parse-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with nine operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences for range and parent shorthands under --verify, empty words and the --exclude-hidden order. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A rev-parse closure over builtin/rev-parse.c (without the --parseopt and --sq-quote modes, which are separate scopes) records every refusal site. 8,833 independent Git 2.55.0 outcomes (scripts/rev-parse-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with nine operand shapes, ordered pairs of distinct words with zero to two revisions, and fixed sequences for range and parent shorthands under --verify, --default with ref selectors, repeated options after a \"--\" value, empty words and the --exclude-hidden order. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/rev-parse-closure-corpus.json",
@@ -23512,18 +23513,19 @@
               "die_no_single_rev: Needed a single revision"
             ],
             "disposition": "modeled",
-            "summary": "--verify and --short count the plain revisions after them: more than one always fails, and none fails without a --default (cli.rev-parse.verify-none, verify-one, verify-at-most-one, verify-empty-default). A word with .., ^!, ^@ or ^- is not counted when its ends resolve, so a failure with only such words is left to Git. --quiet turns the failure into a silent exit 1. type-git requires --verify and --short before every revision (cli.rev-parse.verify-after-revision, a restriction), because revisions before them are printed unverified.",
+            "summary": "--verify and --short count the plain revisions after them: more than one always fails, and none fails without a usable --default (cli.rev-parse.verify-none, verify-one, verify-at-most-one, verify-empty-default, verify-dashdash-default). A word with .., ^!, ^@ or ^- whose ends resolve is shown, never counted, and clears --default, and one whose ends do not resolve must resolve as one object, which only a word with \":\" or \"{\" can do; so such a word without \":\" or \"{\" never counts (cli.rev-parse.verify-default unless --no-revs), and whether one with \":\" or \"{\" counts is left to Git. A lone \"^\" never resolves. --quiet turns the failure into a silent exit 1. type-git requires the first --verify or --short before every revision (cli.rev-parse.verify-after-revision, a restriction), because revisions before it are printed unverified, and under --verify without --no-revs it requires ref selectors before --default (cli.rev-parse.selector-after-default, a restriction), because each ref they show clears the default.",
             "evidence": [
               "test/fixtures/rev-parse-closure-corpus.json",
               "src/commands/rev-parse-closure-corpus.test.ts",
-              "test/types/rev-parse-closure-corpus.ts"
+              "test/types/rev-parse-closure-corpus.ts",
+              "test/types/rev-parse-verify-rules.ts"
             ]
           },
           {
             "id": "empty-operand",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "An empty word before \"--\" is refused as a file argument unless --revs-only, --flags or --prefix came first, and always under --verify or when \"--\" occurs anywhere in argv, including as a detached value (cli.rev-parse.empty-*). After \"--\" it is a file and is accepted.",
+            "summary": "An empty word before \"--\" is refused as a file argument unless --revs-only, --flags or a non-empty --prefix came first (cli.rev-parse.empty-file, empty-file-empty-prefix), and always under --verify or when \"--\" occurs anywhere in argv, including as a detached value (cli.rev-parse.empty-*). A lone \"^\" looks up the empty name and is a bad revision when \"--\" occurs (cli.rev-parse.caret-dashdash). After \"--\" it is a file and is accepted.",
             "evidence": [
               "test/fixtures/rev-parse-closure-corpus.json",
               "src/commands/rev-parse-closure-corpus.test.ts",
@@ -23590,7 +23592,7 @@
             "id": "separator",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The first \"--\" ends option parsing and the words after it are files that are not verified; a \"--\" anywhere in argv, even as the value of --default, --prefix, --git-path, --resolve-git-dir or -n, makes a word that does not resolve a bad revision.",
+            "summary": "The first \"--\" ends option parsing and the words after it are files that are not verified; a \"--\" anywhere in argv, even as the value of --default, --prefix, --git-path, --resolve-git-dir or -n, makes a word that does not resolve a bad revision. Because Git scans the raw argv, an earlier \"--\" value still counts after a later value replaces it; type-git refuses repeating those options after a \"--\" value (cli.rev-parse.repeat-after-dashdash-*, a restriction).",
             "evidence": [
               "test/fixtures/rev-parse-closure-corpus.json",
               "src/commands/rev-parse-closure-corpus.test.ts",

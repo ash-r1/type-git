@@ -152,6 +152,7 @@ export type GitScalarParser =
   | 'refs-prefix'
   | 'symbolic-ref-update-name'
   | 'rev-parse-verify-one'
+  | 'rev-parse-verify-default'
   | 'rev-parse-verify-at-most-one'
   | 'show-ref-verify-name'
   | 'commit-author'
@@ -343,12 +344,23 @@ export function parseGitScalar(
       value,
     };
   }
-  if (parser === 'rev-parse-verify-one' || parser === 'rev-parse-verify-at-most-one') {
+  if (
+    parser === 'rev-parse-verify-one' ||
+    parser === 'rev-parse-verify-default' ||
+    parser === 'rev-parse-verify-at-most-one'
+  ) {
     return {
       valid:
         Array.isArray(value) &&
         value.every((word) => typeof word === 'string') &&
-        validRevParseVerifyWords(value as string[], parser === 'rev-parse-verify-one'),
+        validRevParseVerifyWords(
+          value as string[],
+          parser === 'rev-parse-verify-one'
+            ? 'one'
+            : parser === 'rev-parse-verify-default'
+              ? 'default'
+              : 'at-most-one',
+        ),
       value,
     };
   }

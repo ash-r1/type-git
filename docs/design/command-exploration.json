@@ -102542,14 +102542,86 @@
       "command": "rev-parse",
       "transitions": [
         {
+          "flag": "--resolve-git-dir",
+          "rules": [
+            "cli.rev-parse.repeat-after-dashdash-resolve-git-dir"
+          ],
+          "domains": {
+            "resolve-git-dir": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.repeat-after-dashdash-resolve-git-dir": "{\"resolve-git-dir\":\"--\"}"
+          }
+        },
+        {
+          "flag": "--git-path",
+          "rules": [
+            "cli.rev-parse.repeat-after-dashdash-git-path"
+          ],
+          "domains": {
+            "git-path": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.repeat-after-dashdash-git-path": "{\"git-path\":\"--\"}"
+          }
+        },
+        {
+          "flag": "--default",
+          "rules": [
+            "cli.rev-parse.repeat-after-dashdash-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.repeat-after-dashdash-default": "{\"default\":\"--\"}"
+          }
+        },
+        {
           "flag": "--prefix",
           "rules": [
-            "cli.rev-parse.empty-before-prefix"
+            "cli.rev-parse.empty-before-prefix",
+            "cli.rev-parse.repeat-after-dashdash-prefix"
           ],
           "domains": {
             "empty-operand": [
               "undefined",
               "\"\""
+            ],
+            "prefix": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
             ],
             "operandsBeforeSeparator": [
               "[]",
@@ -102559,10 +102631,11 @@
               "[\"value\",\"value\",\"value\",\"value\"]"
             ]
           },
-          "total": "10",
-          "accepted": "10",
+          "total": "60",
+          "accepted": "50",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.empty-before-prefix": null
+            "cli.rev-parse.empty-before-prefix": null,
+            "cli.rev-parse.repeat-after-dashdash-prefix": "{\"operandsBeforeSeparator\":[],\"prefix\":\"--\"}"
           }
         },
         {
@@ -102619,6 +102692,10 @@
             "cli.rev-parse.verify-after-revision"
           ],
           "domains": {
+            "verify": [
+              "undefined",
+              "true"
+            ],
             "operandsBeforeSeparator": [
               "[]",
               "[\"value\"]",
@@ -102627,18 +102704,167 @@
               "[\"value\",\"value\",\"value\",\"value\"]"
             ]
           },
-          "total": "5",
-          "accepted": "1",
+          "total": "10",
+          "accepted": "6",
           "isolatedRuleWitnesses": {
             "cli.rev-parse.verify-after-revision": "{\"operandsBeforeSeparator\":[\"value\"]}"
           }
         },
         {
-          "flag": "--branches",
+          "flag": "--all",
           "rules": [
-            "cli.rev-parse.exclude-hidden-branches"
+            "cli.rev-parse.selector-after-default"
           ],
           "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ]
+          },
+          "total": "20",
+          "accepted": "16",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--bisect",
+          "rules": [
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ]
+          },
+          "total": "20",
+          "accepted": "16",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "-n",
+          "rules": [
+            "cli.rev-parse.repeat-after-dashdash-n"
+          ],
+          "domains": {
+            "n": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.repeat-after-dashdash-n": "{\"n\":\"--\"}"
+          }
+        },
+        {
+          "flag": "--disambiguate",
+          "rules": [
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ]
+          },
+          "total": "20",
+          "accepted": "16",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--glob",
+          "rules": [
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ]
+          },
+          "total": "20",
+          "accepted": "16",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--branches",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-branches",
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ],
             "exclude-hidden": [
               "undefined",
               "false",
@@ -102647,18 +102873,35 @@
               "\"uploadpack\""
             ]
           },
-          "total": "5",
-          "accepted": "2",
+          "total": "100",
+          "accepted": "32",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.exclude-hidden-branches": "{\"exclude-hidden\":\"fetch\"}"
+            "cli.rev-parse.exclude-hidden-branches": "{\"exclude-hidden\":\"fetch\"}",
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
           }
         },
         {
           "flag": "--tags",
           "rules": [
-            "cli.rev-parse.exclude-hidden-tags"
+            "cli.rev-parse.exclude-hidden-tags",
+            "cli.rev-parse.selector-after-default"
           ],
           "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ],
             "exclude-hidden": [
               "undefined",
               "false",
@@ -102667,18 +102910,35 @@
               "\"uploadpack\""
             ]
           },
-          "total": "5",
-          "accepted": "2",
+          "total": "100",
+          "accepted": "32",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.exclude-hidden-tags": "{\"exclude-hidden\":\"fetch\"}"
+            "cli.rev-parse.exclude-hidden-tags": "{\"exclude-hidden\":\"fetch\"}",
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
           }
         },
         {
           "flag": "--remotes",
           "rules": [
-            "cli.rev-parse.exclude-hidden-remotes"
+            "cli.rev-parse.exclude-hidden-remotes",
+            "cli.rev-parse.selector-after-default"
           ],
           "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ],
             "exclude-hidden": [
               "undefined",
               "false",
@@ -102687,10 +102947,11 @@
               "\"uploadpack\""
             ]
           },
-          "total": "5",
-          "accepted": "2",
+          "total": "100",
+          "accepted": "32",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.exclude-hidden-remotes": "{\"exclude-hidden\":\"fetch\"}"
+            "cli.rev-parse.exclude-hidden-remotes": "{\"exclude-hidden\":\"fetch\"}",
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
           }
         },
         {
@@ -102699,6 +102960,10 @@
             "cli.rev-parse.verify-after-revision"
           ],
           "domains": {
+            "verify": [
+              "undefined",
+              "true"
+            ],
             "operandsBeforeSeparator": [
               "[]",
               "[\"value\"]",
@@ -102707,8 +102972,8 @@
               "[\"value\",\"value\",\"value\",\"value\"]"
             ]
           },
-          "total": "5",
-          "accepted": "1",
+          "total": "10",
+          "accepted": "6",
           "isolatedRuleWitnesses": {
             "cli.rev-parse.verify-after-revision": "{\"operandsBeforeSeparator\":[\"value\"]}"
           }
@@ -102734,11 +102999,15 @@
           }
         }
       ],
-      "rules": 12,
+      "rules": 16,
       "domains": {
         "empty-operand": [
           "undefined",
           "\"\""
+        ],
+        "caret-operand": [
+          "undefined",
+          "\"^\""
         ],
         "help": [
           "undefined",
@@ -103029,29 +103298,36 @@
           "[\"HEAD\",\"main\"]",
           "[\"HEAD..main\"]",
           "[\"HEAD^@\",\"HEAD\"]",
-          "[\"HEAD^!\",\"HEAD^-1\",\"a...b\"]"
+          "[\"HEAD^!\",\"HEAD^-1\",\"a...b\"]",
+          "[\"HEAD:x..y\"]",
+          "[\"^\"]",
+          "[\"^\",\"HEAD\"]"
         ],
         "hasSeparator": [
           "undefined",
           "true"
         ]
       },
-      "total": "292162779488452608000000000",
-      "accepted": "267815881197748224000000000",
-      "nodes": 40,
+      "total": "803447643593244672000000000",
+      "accepted": "602585732694933504000000000",
+      "nodes": 125,
       "isolatedRuleWitnesses": {
         "cli.rev-parse.empty-file": null,
+        "cli.rev-parse.empty-file-empty-prefix": null,
         "cli.rev-parse.empty-verify": null,
         "cli.rev-parse.empty-dashdash": null,
+        "cli.rev-parse.caret-dashdash": "{\"caret-operand\":\"^\",\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
         "cli.rev-parse.empty-dashdash-default": null,
         "cli.rev-parse.empty-dashdash-prefix": null,
         "cli.rev-parse.empty-dashdash-git-path": null,
         "cli.rev-parse.empty-dashdash-resolve-git-dir": null,
         "cli.rev-parse.empty-dashdash-n": null,
         "cli.rev-parse.verify-none": null,
-        "cli.rev-parse.verify-one": null,
+        "cli.rev-parse.verify-one": "{\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"verify\":true}",
         "cli.rev-parse.verify-empty-default": "{\"default\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"verify\":true}",
-        "cli.rev-parse.verify-at-most-one": "{\"default\":\"value\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD\",\"main\"],\"verify\":true}"
+        "cli.rev-parse.verify-dashdash-default": "{\"default\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-default": "{\"default\":\"value\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"verify\":true}",
+        "cli.rev-parse.verify-at-most-one": "{\"default\":\"value\",\"no-revs\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD\",\"main\"],\"verify\":true}"
       }
     },
     {

@@ -31,18 +31,37 @@ export function validShowRefVerifyName(name: string): boolean {
   return (name.startsWith('refs/') || /^[A-Z_]+$/.test(name)) && validRefnameFormat(name, true);
 }
 
+/** How the --verify count of rev-parse is checked (builtin/rev-parse.c:cmd_rev_parse). */
+export type RevParseVerifyMode = 'one' | 'default' | 'at-most-one';
+
 /**
  * rev-parse --verify counts the plain revisions after it (builtin/rev-parse.c:cmd_rev_parse).
- * A word with "..", "^!", "^@" or "^-" is shown as a range or parent shorthand when its ends
- * resolve and is not counted; otherwise it is counted, so whether it counts is left to Git. More
- * than one plain word always fails, and with nothing to show (no default) so does none.
+ * A word with "..", "^!", "^@" or "^-" is first tried as a range or parent shorthand: when its
+ * ends resolve it is shown, never counted, and clears --default; otherwise the whole word must
+ * resolve as one object and is counted, which only a word with ":" or "{" can do (a refname
+ * cannot hold "..", "^" or ":"). A lone "^" looks up the empty name and never resolves. So more
+ * than one plain word always fails; without a default (mode "one"), or with a default and a
+ * shorthand that can only be a range (mode "default"), exactly one plain word is needed unless a
+ * word with ":" or "{" may count, which is left to Git. Mode "at-most-one" checks only the upper
+ * bound (under --no-revs a shorthand neither counts nor clears the default).
  */
-export function validRevParseVerifyWords(words: readonly string[], requireOne: boolean): boolean {
+export function validRevParseVerifyWords(
+  words: readonly string[],
+  mode: RevParseVerifyMode,
+): boolean {
   const shorthand = (word: string) =>
     word.includes('..') || word.includes('^!') || word.includes('^@') || word.includes('^-');
+  const whole = (word: string) => word.includes(':') || word.includes('{');
+  if (words.includes('^')) {
+    return false;
+  }
   const plain = words.filter((word) => !shorthand(word)).length;
   if (plain > 1) {
     return false;
   }
-  return !requireOne || plain === 1 || words.length > plain;
+  const range = words.some((word) => shorthand(word) && !whole(word));
+  if (mode === 'at-most-one' || (mode === 'default' && !range)) {
+    return true;
+  }
+  return plain === 1 || words.some((word) => shorthand(word) && whole(word));
 }

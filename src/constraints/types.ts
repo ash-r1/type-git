@@ -384,33 +384,54 @@ type RevParseShorthand<W extends string> = W extends
   | `${string}^-${string}`
   ? true
   : false;
+/** A shorthand-looking rev-parse word that may still resolve as one object. */
+type RevParseWhole<W extends string> = W extends `${string}:${string}` | `${string}{${string}`
+  ? true
+  : false;
+type RevParseVerifyMode = 'one' | 'default' | 'at-most-one';
 /** Mirrors validRevParseVerifyWords; a non-literal word leaves the count to runtime. */
 type RevParseVerifyWords<
   V,
-  One extends boolean,
+  Mode extends RevParseVerifyMode,
   Plain extends readonly unknown[] = readonly [],
-  Shorthand extends boolean = false,
+  Range extends boolean = false,
+  Whole extends boolean = false,
 > = V extends readonly [infer H, ...infer R]
   ? H extends string
     ? string extends H
       ? true
-      : RevParseShorthand<H> extends true
-        ? RevParseVerifyWords<R, One, Plain, true>
-        : Plain['length'] extends 1
-          ? false
-          : RevParseVerifyWords<R, One, readonly [...Plain, H], Shorthand>
+      : H extends '^'
+        ? false
+        : RevParseShorthand<H> extends true
+          ? RevParseWhole<H> extends true
+            ? RevParseVerifyWords<R, Mode, Plain, Range, true>
+            : RevParseVerifyWords<R, Mode, Plain, true, Whole>
+          : Plain['length'] extends 1
+            ? false
+            : RevParseVerifyWords<R, Mode, readonly [...Plain, H], Range, Whole>
     : true
   : V extends readonly []
     ? Plain['length'] extends 1
       ? true
-      : One extends true
-        ? Shorthand
-        : true
+      : Mode extends 'at-most-one'
+        ? true
+        : Mode extends 'default'
+          ? Range extends true
+            ? Whole
+            : true
+          : Whole
     : true;
 type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
   ? V
-  : P extends 'rev-parse-verify-one' | 'rev-parse-verify-at-most-one'
-    ? RevParseVerifyWords<V, P extends 'rev-parse-verify-one' ? true : false> extends true
+  : P extends 'rev-parse-verify-one' | 'rev-parse-verify-default' | 'rev-parse-verify-at-most-one'
+    ? RevParseVerifyWords<
+        V,
+        P extends 'rev-parse-verify-one'
+          ? 'one'
+          : P extends 'rev-parse-verify-default'
+            ? 'default'
+            : 'at-most-one'
+      > extends true
       ? V
       : never
     : P extends 'blame-line-range'

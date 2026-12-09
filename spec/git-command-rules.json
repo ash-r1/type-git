@@ -20125,6 +20125,33 @@
       "reason": "An empty word before \"--\" names no revision, and as a file argument verify_filename refuses it (ambiguous argument), unless --revs-only or --flags hides file arguments or --prefix names the directory it stands for."
     },
     {
+      "id": "cli.rev-parse.empty-file-empty-prefix",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "revs-only",
+          "test": "inactive"
+        },
+        {
+          "key": "flags",
+          "test": "inactive"
+        },
+        {
+          "key": "prefix",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "An empty --prefix names no directory, so an empty word is still refused as a file argument (ambiguous argument)."
+    },
+    {
       "id": "cli.rev-parse.empty-verify",
       "kind": "forbid",
       "when": [
@@ -20159,6 +20186,24 @@
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
       "reason": "With a \"--\" anywhere in argv a word before it that does not resolve is a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "A lone \"^\" looks up the empty name, which never resolves, so with a \"--\" in argv it is a bad revision."
     },
     {
       "id": "cli.rev-parse.empty-dashdash-default",
@@ -20294,7 +20339,7 @@
       "parser": "rev-parse-verify-one",
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-      "reason": "Without --default, --verify needs exactly one plain revision; range and parent shorthands are counted only when they do not resolve."
+      "reason": "Without --default, --verify needs exactly one plain revision; a range or parent shorthand counts only when it fails as a range and resolves as one object, which needs a \":\" or \"{\"."
     },
     {
       "id": "cli.rev-parse.verify-empty-default",
@@ -20317,6 +20362,49 @@
       "reason": "An empty --default never resolves, so --verify still needs exactly one plain revision."
     },
     {
+      "id": "cli.rev-parse.verify-dashdash-default",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-one",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "A --default of \"--\" never resolves, so --verify still needs exactly one plain revision."
+    },
+    {
+      "id": "cli.rev-parse.verify-default",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "active"
+        },
+        {
+          "key": "no-revs",
+          "test": "inactive"
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-default",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "A range or parent shorthand whose ends resolve is shown and clears --default, and one whose ends do not resolve fails, so with such a word --verify still needs exactly one plain revision."
+    },
+    {
       "id": "cli.rev-parse.verify-at-most-one",
       "kind": "scalar",
       "guard": [
@@ -20329,7 +20417,7 @@
       "parser": "rev-parse-verify-at-most-one",
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-      "reason": "--verify fails with more than one plain revision, whatever the default."
+      "reason": "--verify fails with more than one plain revision or a lone \"^\", whatever the default."
     }
   ],
   "rev-parse --parseopt": [
