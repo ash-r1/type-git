@@ -562,6 +562,76 @@
         }
       }
     },
+    "builtin/check-ignore.c": {
+      "sha256": "baa8f5981c70f23bb1dc32ff1099cacff7b2f1d0dacd3b5a0973e429a5600d13",
+      "functions": {
+        "check_ignore": {
+          "sites": [],
+          "references": [
+            "output_pattern"
+          ]
+        },
+        "check_ignore_stdin_paths": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "line is badly quoted",
+              "line": 142
+            }
+          ],
+          "references": [
+            "check_ignore"
+          ]
+        },
+        "cmd_check_ignore": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "cannot specify pathnames with --stdin",
+              "line": 170
+            },
+            {
+              "call": "die",
+              "text": "-z only makes sense with --stdin",
+              "line": 173
+            },
+            {
+              "call": "die",
+              "text": "no path specified",
+              "line": 175
+            },
+            {
+              "call": "die",
+              "text": "--quiet is only valid with a single pathname",
+              "line": 179
+            },
+            {
+              "call": "die",
+              "text": "cannot have both --quiet and --verbose",
+              "line": 181
+            },
+            {
+              "call": "die",
+              "text": "--non-matching is only valid with --verbose",
+              "line": 184
+            },
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 188
+            }
+          ],
+          "references": [
+            "check_ignore",
+            "check_ignore_stdin_paths"
+          ]
+        },
+        "output_pattern": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/checkout.c": {
       "sha256": "d61e44ee7c4047af7a36f3c7e7a749550fdbd0583953fe6c2c12c1aef0bfcd0c",
       "functions": {

@@ -61678,59 +61678,221 @@
           "--help",
           "--help-all"
         ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes, negations (--index for --no-index) and short clusters before help, the operand checks or the pathspec parse. Both end markers are consumed and all retained words are paths; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.55.0 builtin/check-ignore.c:cmd_check_ignore parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
         "exceptFirst": [
           "--help"
         ],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
         "singleWordExits": [
           "--git-completion-helper",
           "--git-completion-helper-all"
         ],
-        "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-        "source": "Git 2.55.0 builtin/check-ignore.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
-      },
-      "transitions": [
-        {
-          "flag": "--git-completion-helper",
-          "rules": [
-            "cli.check-ignore.completion-helper-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
+        "longForms": {
+          "plain": {
+            "--i": "--index",
+            "--in": "--index",
+            "--ind": "--index",
+            "--inde": "--index",
+            "--index": "--index",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-i": "--no-index",
+            "--no-in": "--no-index",
+            "--no-ind": "--no-index",
+            "--no-inde": "--no-index",
+            "--no-index": "--no-index",
+            "--no-n": "--no-non-matching",
+            "--no-no": "--no-non-matching",
+            "--no-no-": "--index",
+            "--no-no-i": "--index",
+            "--no-no-in": "--index",
+            "--no-no-ind": "--index",
+            "--no-no-inde": "--index",
+            "--no-no-index": "--index",
+            "--no-non": "--no-non-matching",
+            "--no-non-": "--no-non-matching",
+            "--no-non-m": "--no-non-matching",
+            "--no-non-ma": "--no-non-matching",
+            "--no-non-mat": "--no-non-matching",
+            "--no-non-matc": "--no-non-matching",
+            "--no-non-match": "--no-non-matching",
+            "--no-non-matchi": "--no-non-matching",
+            "--no-non-matchin": "--no-non-matching",
+            "--no-non-matching": "--no-non-matching",
+            "--no-q": "--no-quiet",
+            "--no-qu": "--no-quiet",
+            "--no-qui": "--no-quiet",
+            "--no-quie": "--no-quiet",
+            "--no-quiet": "--no-quiet",
+            "--no-s": "--no-stdin",
+            "--no-st": "--no-stdin",
+            "--no-std": "--no-stdin",
+            "--no-stdi": "--no-stdin",
+            "--no-stdin": "--no-stdin",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--non": "--non-matching",
+            "--non-": "--non-matching",
+            "--non-m": "--non-matching",
+            "--non-ma": "--non-matching",
+            "--non-mat": "--non-matching",
+            "--non-matc": "--non-matching",
+            "--non-match": "--non-matching",
+            "--non-matchi": "--non-matching",
+            "--non-matchin": "--non-matching",
+            "--non-matching": "--non-matching",
+            "--q": "--quiet",
+            "--qu": "--quiet",
+            "--qui": "--quiet",
+            "--quie": "--quiet",
+            "--quiet": "--quiet",
+            "--s": "--stdin",
+            "--st": "--stdin",
+            "--std": "--stdin",
+            "--stdi": "--stdin",
+            "--stdin": "--stdin",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
           },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.check-ignore.completion-helper-one-word": "{}"
+          "attached": {
+            "--i": "--index",
+            "--in": "--index",
+            "--ind": "--index",
+            "--inde": "--index",
+            "--index": "--index",
+            "--n": "--non-matching",
+            "--no": "--non-matching",
+            "--no-": null,
+            "--no-i": "--no-index",
+            "--no-in": "--no-index",
+            "--no-ind": "--no-index",
+            "--no-inde": "--no-index",
+            "--no-index": "--no-index",
+            "--no-n": "--no-non-matching",
+            "--no-no": "--no-non-matching",
+            "--no-no-": "--index",
+            "--no-no-i": "--index",
+            "--no-no-in": "--index",
+            "--no-no-ind": "--index",
+            "--no-no-inde": "--index",
+            "--no-no-index": "--index",
+            "--no-non": "--no-non-matching",
+            "--no-non-": "--no-non-matching",
+            "--no-non-m": "--no-non-matching",
+            "--no-non-ma": "--no-non-matching",
+            "--no-non-mat": "--no-non-matching",
+            "--no-non-matc": "--no-non-matching",
+            "--no-non-match": "--no-non-matching",
+            "--no-non-matchi": "--no-non-matching",
+            "--no-non-matchin": "--no-non-matching",
+            "--no-non-matching": "--no-non-matching",
+            "--no-q": "--no-quiet",
+            "--no-qu": "--no-quiet",
+            "--no-qui": "--no-quiet",
+            "--no-quie": "--no-quiet",
+            "--no-quiet": "--no-quiet",
+            "--no-s": "--no-stdin",
+            "--no-st": "--no-stdin",
+            "--no-std": "--no-stdin",
+            "--no-stdi": "--no-stdin",
+            "--no-stdin": "--no-stdin",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--non": "--non-matching",
+            "--non-": "--non-matching",
+            "--non-m": "--non-matching",
+            "--non-ma": "--non-matching",
+            "--non-mat": "--non-matching",
+            "--non-matc": "--non-matching",
+            "--non-match": "--non-matching",
+            "--non-matchi": "--non-matching",
+            "--non-matchin": "--non-matching",
+            "--non-matching": "--non-matching",
+            "--q": "--quiet",
+            "--qu": "--quiet",
+            "--qui": "--quiet",
+            "--quie": "--quiet",
+            "--quiet": "--quiet",
+            "--s": "--stdin",
+            "--st": "--stdin",
+            "--std": "--stdin",
+            "--stdi": "--stdin",
+            "--stdin": "--stdin",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
           }
         },
-        {
-          "flag": "--git-completion-helper-all",
-          "rules": [
-            "cli.check-ignore.completion-helper-all-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.check-ignore.completion-helper-all-one-word": "{}"
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "--index",
+          "--no-index",
+          "--no-no-index",
+          "--no-non-matching",
+          "--no-quiet",
+          "--no-stdin",
+          "--no-verbose",
+          "--non-matching",
+          "--quiet",
+          "--stdin",
+          "--verbose",
+          "-h",
+          "-n",
+          "-q",
+          "-v",
+          "-z"
+        ],
+        "firstPassLongNames": [
+          "no-index",
+          "non-matching",
+          "quiet",
+          "stdin",
+          "verbose"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
           }
-        }
-      ],
-      "rules": 6,
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 7,
       "domains": {
+        "empty-pathspec": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "true",
@@ -61764,20 +61926,14 @@
           "undefined",
           "true"
         ],
-        "completion-helper": [
-          "undefined",
-          "true"
-        ],
-        "completion-helper-all": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -61789,16 +61945,17 @@
           "true"
         ]
       },
-      "total": "116640",
-      "accepted": "22464",
-      "nodes": 99,
+      "total": "81648",
+      "accepted": "13536",
+      "nodes": 159,
       "isolatedRuleWitnesses": {
         "cli.check-ignore.stdin-paths": "{\"operands\":[\"value\"],\"stdin\":true}",
         "cli.check-ignore.paths": "{\"operands\":[]}",
         "cli.check-ignore.quiet-paths": "{\"operands\":[\"value\",\"value\"],\"quiet\":true}",
         "cli.check-ignore.nul-input": "{\"operands\":[\"value\"],\"z\":true}",
         "cli.check-ignore.verbose-nonmatches": "{\"non-matching\":true,\"operands\":[],\"stdin\":true}",
-        "cli.check-ignore.quiet-verbose": "{\"operands\":[],\"quiet\":true,\"stdin\":true,\"verbose\":true}"
+        "cli.check-ignore.quiet-verbose": "{\"operands\":[],\"quiet\":true,\"stdin\":true,\"verbose\":true}",
+        "cli.check-ignore.empty-pathspec": "{\"empty-pathspec\":\"\",\"operands\":[\"\"]}"
       }
     },
     {

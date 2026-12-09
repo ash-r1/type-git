@@ -19605,9 +19605,8 @@
       "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Operands ignored by native Git are deliberately retained; conditional delegated parsers require further audit. Ordered internal help and sole completion have finite native comparisons. Earlier callbacks and argument representation checks remain active; this does not establish full payload, repository, callback, or platform coverage."
     },
     "check-ignore": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
-      "typedCommandAPI": true,
       "tests": [
         "src/commands/inspection.test.ts",
         "test/types/command-api.ts",
@@ -19618,9 +19617,268 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/plumbing-help.test.ts",
-        "test/types/plumbing-help.ts"
+        "test/types/plumbing-help.ts",
+        "src/commands/check-ignore-closure-corpus.test.ts",
+        "test/types/check-ignore-closure-corpus.ts"
       ],
-      "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Internal help and sole-word completion now have ordered native/API and literal-contract controls. Other callback, repository/configuration, version and platform coverage remains partial."
+      "typedCommandAPI": true,
+      "notes": "A check-ignore closure over builtin/check-ignore.c records every refusal site. 1,595 independent Git 2.55.0 outcomes (scripts/check-ignore-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with twelve operand shapes, and ordered pairs of distinct words with no path, one path and two paths. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/check-ignore-closure-corpus.json",
+          "src/commands/check-ignore-closure-corpus.test.ts",
+          "test/types/check-ignore-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/check-ignore-closure-corpus.json",
+          "src/commands/check-ignore-closure-corpus.test.ts",
+          "test/types/check-ignore-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/check-ignore-closure-corpus.json",
+          "src/commands/check-ignore-closure-corpus.test.ts",
+          "test/types/check-ignore-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/check-ignore-closure-corpus.json",
+          "src/commands/check-ignore-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/check-ignore-closure-corpus.mjs",
+          "src/commands/check-ignore-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/check-ignore-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_check_ignore",
+        "sources": {
+          "builtin/check-ignore.c": [
+            "check_ignore",
+            "check_ignore_stdin_paths",
+            "cmd_check_ignore",
+            "output_pattern"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "stdin-paths",
+            "kind": "refusal",
+            "sites": [
+              "cmd_check_ignore: cannot specify pathnames with --stdin"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --stdin refuses path operands (cli.check-ignore.stdin-paths).",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "nul-input",
+            "kind": "refusal",
+            "sites": [
+              "cmd_check_ignore: -z only makes sense with --stdin"
+            ],
+            "disposition": "modeled",
+            "summary": "A final -z without a final --stdin is refused (cli.check-ignore.nul-input); --no-stdin lifts --stdin.",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "paths",
+            "kind": "refusal",
+            "sites": [
+              "cmd_check_ignore: no path specified"
+            ],
+            "disposition": "modeled",
+            "summary": "Without a final --stdin at least one path operand is required (cli.check-ignore.paths).",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "quiet-paths",
+            "kind": "refusal",
+            "sites": [
+              "cmd_check_ignore: --quiet is only valid with a single pathname"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --quiet allows at most one path operand (cli.check-ignore.quiet-paths).",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "quiet-verbose",
+            "kind": "refusal",
+            "sites": [
+              "cmd_check_ignore: cannot have both --quiet and --verbose"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --quiet with a final --verbose is refused (cli.check-ignore.quiet-verbose); Git checks it after the operand count.",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "non-matching",
+            "kind": "refusal",
+            "sites": [
+              "cmd_check_ignore: --non-matching is only valid with --verbose"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --non-matching requires a final --verbose (cli.check-ignore.verbose-nonmatches).",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "cmd_check_ignore: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Reading the index can fail unless --no-index is given.",
+            "reason": "The index is repository state."
+          },
+          {
+            "id": "stdin-content",
+            "kind": "refusal",
+            "sites": [
+              "check_ignore_stdin_paths: line is badly quoted"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "With --stdin each input record is a path: a line that starts with a double quote must be a valid C-quoted string (without -z), and every record is parsed as a pathspec, so an empty record is refused like an empty operand. repo.checkIgnore() sends its paths this way, prefixing ./ to a leading colon, and leaves an empty path to Git (exit 128).",
+            "reason": "Standard input is read at runtime."
+          },
+          {
+            "id": "empty-pathspec",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Every operand is a pathspec, and parse_pathspec refuses an empty one after the mode checks (cli.check-ignore.empty-pathspec). A help exit happens first.",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Pathspec magic other than top (:/ and :(top)) is refused as not supported by this command; with GIT_LITERAL_PATHSPECS the same words are literal paths.",
+            "reason": "Which magic is parsed depends on GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS inherited at runtime."
+          },
+          {
+            "id": "pathspec-location",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "parse_pathspec refuses a path outside the repository and one beyond a symbolic link.",
+            "reason": "Both depend on the current directory, the work tree location and symbolic links."
+          },
+          {
+            "id": "submodule-paths",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A path inside a submodule is refused (die_path_inside_submodule in submodule.c).",
+            "reason": "Submodule layout is repository state."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every check-ignore option is a flag; an attached value (--stdin=1, --verbose=) is refused by parse-options, and the typed arguments have no value for them.",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the check-ignore table: help exits (-h, --help-all; --help in first position is documentation dispatch), negations (--index negates --no-index, --no-no-index sets it), unknown-option errors (-z has no long form, so --no-z is unknown; an attached value is refused) and a consumed -- end marker. Long prefixes, short clusters and --end-of-options are resolved for the help pass only; the typed arguments name each option exactly and have no --end-of-options word (a type-git restriction).",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each of twelve operand shapes and every ordered pair of distinct words with no path, one path and two paths. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as a single word; the first is an unknown option before an operand or after another word.",
+            "evidence": [
+              "test/fixtures/check-ignore-closure-corpus.json",
+              "src/commands/check-ignore-closure-corpus.test.ts",
+              "test/types/check-ignore-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "ignore-sources",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Which paths are ignored, and the pattern reported, follow .gitignore files, .git/info/exclude, core.excludesFile and the index; exit 1 when nothing matches is an answer, not a refusal.",
+            "reason": "They are read from the repository and configuration at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Path case folding (core.ignoreCase) and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          }
+        ]
+      }
     },
     "describe": {
       "state": "partial",

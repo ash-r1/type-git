@@ -14184,6 +14184,20 @@
       "origin": "git",
       "reason": "Quiet and verbose modes conflict.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/check-ignore.c"
+    },
+    {
+      "id": "cli.check-ignore.empty-pathspec",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642",
+      "reason": "Every check-ignore operand is a pathspec, and parse_pathspec rejects an empty one after the mode checks (builtin/check-ignore.c:check_ignore); a help exit happens first.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-pathspec"
+        }
+      ]
     }
   ],
   "check-mailmap": [
