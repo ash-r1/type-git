@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 68.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 69.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -207,7 +207,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `maintenance stop` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. |
 | `maintenance unregister` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. |
 | `merge` | documented | complete | yes | merge | None; the audit closure is complete. |
-| `merge-base` | documented | partial | yes |  | Object and ref resolution, fork-point reflog state and abbreviated option spellings. Finite ordered-help and sole-completion controls retain reached CMDMODE conflicts and repeated-same-mode behavior. Payload, callback, repository/configuration and platform coverage remain partial. |
+| `merge-base` | documented | complete | yes |  | None; the audit closure is complete. |
 | `merge-file` | documented | partial | yes |  | Repository and index state, object/path validity, merge-strategy and recursion callbacks, numeric lexical forms, binary and stdin protocols, abbreviations and witnesses for every rule. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Ordered internal help and sole completion have finite native comparisons. Earlier callbacks and argument representation checks remain active; this does not establish full payload, repository, callback, or platform coverage. |
 | `merge-index` | documented | partial | yes |  | Ordered prefix/program/path interpretation, actual conflicted-index program invocations and exit protocols, repository state, global-help delegation and independent rule witnesses remain pending. Native argument-word minimum and no-work -o program invocation have comparisons. |
 | `merge-one-file` | documented | partial | yes |  | Repository and environment state, paths and URL validation, stdin/binary protocols, scalar lexical forms, abbreviations and independent witnesses for every rule. Native Git baseline is 2.55. |

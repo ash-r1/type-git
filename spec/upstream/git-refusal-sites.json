@@ -3908,6 +3908,106 @@
         }
       }
     },
+    "builtin/merge-base.c": {
+      "sha256": "efb664b7329f418bd0d50c0d09e41d36d01d5e1f7a574ce1b19fbb2668128957",
+      "functions": {
+        "cmd_merge_base": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 178
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--is-ancestor, --all]",
+              "line": 180
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--independent, --all]",
+              "line": 186
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 197
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 202
+            }
+          ],
+          "references": [
+            "get_commit_reference",
+            "handle_fork_point",
+            "handle_independent",
+            "handle_is_ancestor",
+            "handle_octopus",
+            "show_merge_base"
+          ]
+        },
+        "get_commit_reference": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Not a valid object name %s",
+              "line": 52
+            },
+            {
+              "call": "die",
+              "text": "Not a valid commit name %s",
+              "line": 55
+            }
+          ],
+          "references": []
+        },
+        "handle_fork_point": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Not a valid object name: '%s'",
+              "line": 136
+            }
+          ],
+          "references": []
+        },
+        "handle_independent": {
+          "sites": [],
+          "references": [
+            "get_commit_reference"
+          ]
+        },
+        "handle_is_ancestor": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--is-ancestor takes exactly two commits",
+              "line": 116
+            },
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 121
+            }
+          ],
+          "references": [
+            "get_commit_reference"
+          ]
+        },
+        "handle_octopus": {
+          "sites": [],
+          "references": [
+            "get_commit_reference"
+          ]
+        },
+        "show_merge_base": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/merge.c": {
       "sha256": "3ab6a184e4ff7fd28bfcceb28df63f08460fc92d2598686fcc56e86290ba870d",
       "functions": {

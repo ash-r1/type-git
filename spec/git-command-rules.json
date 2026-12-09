@@ -13645,6 +13645,20 @@
         "key": "fork-point",
         "test": "active"
       }
+    },
+    {
+      "id": "cli.merge-base.empty-operand",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/merge-base.c:get_commit_reference/handle_fork_point",
+      "reason": "An empty name never resolves to a commit or a ref, so every mode refuses it after the mode and operand-count checks; a help exit happens first.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
     }
   ],
   "apply": [

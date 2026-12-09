@@ -156,9 +156,18 @@ describe('help and immediate command-mode callbacks', () => {
         '--',
         '-h',
       ]);
-      expect(() =>
-        commandArguments(command, [{ operand: '-h' }, ['--git-completion-helper']]),
-      ).toThrow(GitArgumentError);
+      if (command === 'merge-base') {
+        // The audited first pass sees the serialized -h as Git does and exits with help before
+        // the multiword completion helper is reached.
+        await compare(command, [{ operand: '-h' }, ['--git-completion-helper']] as never, [
+          '-h',
+          '--git-completion-helper',
+        ]);
+      } else {
+        expect(() =>
+          commandArguments(command, [{ operand: '-h' }, ['--git-completion-helper']]),
+        ).toThrow(GitArgumentError);
+      }
     });
   }
   it('merge-base: final all/independent restriction is bypassed by help', async () => {

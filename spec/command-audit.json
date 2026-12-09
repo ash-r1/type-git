@@ -19450,6 +19450,7 @@
       }
     },
     "merge-base": {
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/sequencer.test.ts",
@@ -19461,11 +19462,216 @@
         "src/commands/global-help-dispatch.test.ts",
         "test/types/global-help-dispatch.ts",
         "src/commands/cmdmode-help.test.ts",
-        "test/types/cmdmode-help.ts"
+        "test/types/cmdmode-help.ts",
+        "src/commands/merge-base-closure-corpus.test.ts",
+        "test/types/merge-base-closure-corpus.ts"
       ],
-      "state": "partial",
       "typedCommandAPI": true,
-      "remaining": "Object and ref resolution, fork-point reflog state and abbreviated option spellings. Finite ordered-help and sole-completion controls retain reached CMDMODE conflicts and repeated-same-mode behavior. Payload, callback, repository/configuration and platform coverage remain partial."
+      "notes": "A merge-base closure over builtin/merge-base.c records every refusal site. 556 independent Git 2.55.0 outcomes (scripts/merge-base-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with nine operand shapes, ordered pairs of distinct known words with zero to three revisions, each mode with four revisions and ten fixed sequences. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/merge-base-closure-corpus.json",
+          "src/commands/merge-base-closure-corpus.test.ts",
+          "test/types/merge-base-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/merge-base-closure-corpus.json",
+          "src/commands/merge-base-closure-corpus.test.ts",
+          "test/types/merge-base-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/merge-base-closure-corpus.json",
+          "src/commands/merge-base-closure-corpus.test.ts",
+          "test/types/merge-base-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/merge-base-closure-corpus.json",
+          "src/commands/merge-base-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/merge-base-closure-corpus.mjs",
+          "src/commands/merge-base-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/merge-base-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_merge_base",
+        "sources": {
+          "builtin/merge-base.c": [
+            "cmd_merge_base",
+            "get_commit_reference",
+            "handle_fork_point",
+            "handle_independent",
+            "handle_is_ancestor",
+            "handle_octopus",
+            "show_merge_base"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "cmd_merge_base: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "usage is printed (exit 129) when the default mode has fewer than two revisions (merge-base.default-arity), --is-ancestor has fewer than two (merge-base.ancestor-arity) or --fork-point has none or more than two (merge-base.fork-arity); --octopus and --independent take any number. A help exit happens first.",
+            "evidence": [
+              "test/fixtures/merge-base-closure-corpus.json",
+              "src/commands/merge-base-closure-corpus.test.ts",
+              "test/types/merge-base-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "ancestor-arity",
+            "kind": "refusal",
+            "sites": [
+              "handle_is_ancestor: --is-ancestor takes exactly two commits"
+            ],
+            "disposition": "modeled",
+            "summary": "--is-ancestor with more than two revisions is refused (merge-base.ancestor-arity), after the --all conflict.",
+            "evidence": [
+              "test/fixtures/merge-base-closure-corpus.json",
+              "src/commands/merge-base-closure-corpus.test.ts",
+              "test/types/merge-base-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "all-modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_merge_base: options '%s' and '%s' cannot be used together [--is-ancestor, --all]",
+              "cmd_merge_base: options '%s' and '%s' cannot be used together [--independent, --all]"
+            ],
+            "disposition": "modeled",
+            "summary": "An active --all is refused with --is-ancestor (once it has two revisions) and with --independent (merge-base.all); --octopus and --fork-point accept it, and a later --no-all lifts it.",
+            "evidence": [
+              "test/fixtures/merge-base-closure-corpus.json",
+              "src/commands/merge-base-closure-corpus.test.ts",
+              "test/types/merge-base-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "revisions",
+            "kind": "refusal",
+            "sites": [
+              "get_commit_reference: Not a valid object name %s",
+              "get_commit_reference: Not a valid commit name %s",
+              "handle_fork_point: Not a valid object name: '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Each revision must name a commit (- and other names that do not resolve are refused), and the --fork-point ref must name exactly one ref: get_fork_point in commit.c dies with \"No such ref\" or \"Ambiguous refname\", and exits 128 when the walk fails. A --fork-point commit that is not a commit is reported as an error with exit 1. An empty operand is modeled by empty-operand; repo.isAncestor() refuses an empty revision before Git runs.",
+            "reason": "Object and ref names are resolved in the repository at runtime."
+          },
+          {
+            "id": "history-walk",
+            "kind": "refusal",
+            "sites": [
+              "handle_is_ancestor: exit 128"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A failed commit walk (a missing or corrupt object) exits 128 in --is-ancestor and --octopus, and with exit 255 in the default mode (show_merge_base).",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "empty-operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty operand never resolves, so every mode refuses it after the mode and operand-count checks (cli.merge-base.empty-operand).",
+            "evidence": [
+              "test/fixtures/merge-base-closure-corpus.json",
+              "src/commands/merge-base-closure-corpus.test.ts",
+              "test/types/merge-base-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every merge-base option is a flag; an attached value (--all=1) is refused by parse-options, and the typed arguments have no value for them.",
+            "evidence": [
+              "test/fixtures/merge-base-closure-corpus.json",
+              "src/commands/merge-base-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the merge-base table: help exits (-h, --help-all; --help in first position is documentation dispatch), -a/--all and --no-all, the four OPT_CMDMODE words (a repeated mode is accepted, two different modes are refused before a later help word, and the mode negations such as --no-octopus are unknown), options after revisions and a consumed -- end marker. Git also accepts long prefixes (--octo), short clusters (-ah) and --end-of-options; the typed arguments name each option exactly and have no spelling for them (a type-git restriction).",
+            "evidence": [
+              "test/fixtures/merge-base-closure-corpus.json",
+              "src/commands/merge-base-closure-corpus.test.ts",
+              "test/types/merge-base-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each of nine operand shapes, every ordered pair of distinct known words (unknown spellings, --all=1 and --git-completion-helper-all are not paired, and -- only precedes operands) with zero to three revisions, each mode with and without --all before four revisions, and ten fixed sequences (options after a revision, --no-all around --all, - and @ as revisions). Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/merge-base-closure-corpus.json",
+              "src/commands/merge-base-closure-corpus.test.ts",
+              "test/types/merge-base-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as a single word; the first is an unknown option before an operand or after another word.",
+            "evidence": [
+              "test/fixtures/merge-base-closure-corpus.json",
+              "src/commands/merge-base-closure-corpus.test.ts",
+              "test/types/merge-base-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_merge_base reads the configuration with git_default_config before parsing options, so an invalid value (for example core.abbrev) is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "history",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The answer depends on the commit graph, and --fork-point reads the reflog of its ref; exit 1 when no base, fork point or ancestry is found is an answer, not a refusal.",
+            "reason": "History and reflogs are repository state."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of operands.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "commit-tree": {
       "models": [],
@@ -19860,6 +20066,14 @@
             "disposition": "excluded",
             "exclusion": "other-git-versions",
             "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_check_ignore reads the configuration with git_default_config before parsing options, so an invalid value is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
           },
           {
             "id": "ignore-sources",

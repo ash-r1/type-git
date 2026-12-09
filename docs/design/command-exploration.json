@@ -58359,16 +58359,148 @@
           "--help",
           "--help-all"
         ],
+        "origin": "git",
+        "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes and short clusters and refuses a second different mode before help, the mode and operand checks or revision lookup. Both end markers are consumed and all retained words are revisions; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.55.0 builtin/merge-base.c:cmd_merge_base parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
         "exceptFirst": [
           "--help"
         ],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
         "singleWordExits": [
           "--git-completion-helper",
           "--git-completion-helper-all"
         ],
-        "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand or mode checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-        "source": "Git 2.55.0 builtin/merge-base.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+        "longForms": {
+          "plain": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--f": "--fork-point",
+            "--fo": "--fork-point",
+            "--for": "--fork-point",
+            "--fork": "--fork-point",
+            "--fork-": "--fork-point",
+            "--fork-p": "--fork-point",
+            "--fork-po": "--fork-point",
+            "--fork-poi": "--fork-point",
+            "--fork-poin": "--fork-point",
+            "--fork-point": "--fork-point",
+            "--i": null,
+            "--in": "--independent",
+            "--ind": "--independent",
+            "--inde": "--independent",
+            "--indep": "--independent",
+            "--indepe": "--independent",
+            "--indepen": "--independent",
+            "--independ": "--independent",
+            "--independe": "--independent",
+            "--independen": "--independent",
+            "--independent": "--independent",
+            "--is": "--is-ancestor",
+            "--is-": "--is-ancestor",
+            "--is-a": "--is-ancestor",
+            "--is-an": "--is-ancestor",
+            "--is-anc": "--is-ancestor",
+            "--is-ance": "--is-ancestor",
+            "--is-ances": "--is-ancestor",
+            "--is-ancest": "--is-ancestor",
+            "--is-ancesto": "--is-ancestor",
+            "--is-ancestor": "--is-ancestor",
+            "--n": "--no-all",
+            "--no": "--no-all",
+            "--no-": null,
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--o": "--octopus",
+            "--oc": "--octopus",
+            "--oct": "--octopus",
+            "--octo": "--octopus",
+            "--octop": "--octopus",
+            "--octopu": "--octopus",
+            "--octopus": "--octopus"
+          },
+          "attached": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--f": "--fork-point",
+            "--fo": "--fork-point",
+            "--for": "--fork-point",
+            "--fork": "--fork-point",
+            "--fork-": "--fork-point",
+            "--fork-p": "--fork-point",
+            "--fork-po": "--fork-point",
+            "--fork-poi": "--fork-point",
+            "--fork-poin": "--fork-point",
+            "--fork-point": "--fork-point",
+            "--i": null,
+            "--in": "--independent",
+            "--ind": "--independent",
+            "--inde": "--independent",
+            "--indep": "--independent",
+            "--indepe": "--independent",
+            "--indepen": "--independent",
+            "--independ": "--independent",
+            "--independe": "--independent",
+            "--independen": "--independent",
+            "--independent": "--independent",
+            "--is": "--is-ancestor",
+            "--is-": "--is-ancestor",
+            "--is-a": "--is-ancestor",
+            "--is-an": "--is-ancestor",
+            "--is-anc": "--is-ancestor",
+            "--is-ance": "--is-ancestor",
+            "--is-ances": "--is-ancestor",
+            "--is-ancest": "--is-ancestor",
+            "--is-ancesto": "--is-ancestor",
+            "--is-ancestor": "--is-ancestor",
+            "--no-": "--no-all",
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--o": "--octopus",
+            "--oc": "--octopus",
+            "--oct": "--octopus",
+            "--octo": "--octopus",
+            "--octop": "--octopus",
+            "--octopu": "--octopus",
+            "--octopus": "--octopus"
+          }
+        },
+        "firstPassOptions": [
+          "--all",
+          "--fork-point",
+          "--help",
+          "--help-all",
+          "--independent",
+          "--is-ancestor",
+          "--no-all",
+          "--octopus",
+          "-a",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "all",
+          "fork-point",
+          "independent",
+          "is-ancestor",
+          "octopus"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
       },
       "modes": [
         {
@@ -58430,48 +58562,12 @@
           ]
         }
       ],
-      "transitions": [
-        {
-          "flag": "--git-completion-helper",
-          "rules": [
-            "cli.merge-base.completion-helper-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.merge-base.completion-helper-one-word": "{}"
-          }
-        },
-        {
-          "flag": "--git-completion-helper-all",
-          "rules": [
-            "cli.merge-base.completion-helper-all-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.merge-base.completion-helper-all-one-word": "{}"
-          }
-        }
-      ],
-      "rules": 4,
+      "rules": 5,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "all": [
           "undefined",
           "true",
@@ -58497,20 +58593,14 @@
           "undefined",
           "true"
         ],
-        "completion-helper": [
-          "undefined",
-          "true"
-        ],
-        "completion-helper-all": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -58522,14 +58612,15 @@
           "true"
         ]
       },
-      "total": "11520",
-      "accepted": "3840",
-      "nodes": 71,
+      "total": "8064",
+      "accepted": "2556",
+      "nodes": 140,
       "isolatedRuleWitnesses": {
         "merge-base.all": "{\"all\":true,\"is-ancestor\":true,\"operands\":[\"value\",\"value\"]}",
         "merge-base.default-arity": "{\"operands\":[]}",
         "merge-base.ancestor-arity": "{\"is-ancestor\":true,\"operands\":[]}",
-        "merge-base.fork-arity": "{\"fork-point\":true,\"operands\":[]}"
+        "merge-base.fork-arity": "{\"fork-point\":true,\"operands\":[]}",
+        "cli.merge-base.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"value\",\"\"]}"
       }
     },
     {
@@ -61679,7 +61770,7 @@
           "--help-all"
         ],
         "origin": "git",
-        "reason": "The ordinary native option pass resolves long prefixes, negations (--index for --no-index) and short clusters before help, the operand checks or the pathspec parse. Both end markers are consumed and all retained words are paths; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+        "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes, negations (--index for --no-index) and short clusters before help, the operand checks or the pathspec parse. Both end markers are consumed and all retained words are paths; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
         "source": "Git 2.55.0 builtin/check-ignore.c:cmd_check_ignore parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
         "exceptFirst": [
           "--help"
