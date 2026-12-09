@@ -40,6 +40,10 @@ const CASES: readonly (readonly string[])[] = [
   ['--default', '--', 'HEAD'],
   ['-O', 'f', 'HEAD'],
   ['HEAD', '--', 'f'],
+  ['--all', ''],
+  ['--not', ''],
+  ['--stdin', ''],
+  ['--ignore-missing', '--stdin', ''],
   // log, show and whatchanged reach -h in their first option pass, before any revision word.
   ['', '--ignore-missing', '-h'],
 ];
@@ -53,7 +57,7 @@ function tokens(words: readonly string[]): unknown[] {
       pendingFlag = undefined;
     } else if (word === '-O' || word === '--default') {
       pendingFlag = word;
-    } else if (word === '--' || word === '--ignore-missing' || word === '-h') {
+    } else if (word.startsWith('-')) {
       result.push([word]);
     } else {
       result.push({ operand: word });
@@ -111,6 +115,10 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       }
     }
     for (const words of CASES) {
+      if (command === 'shortlog' && words.includes('--stdin')) {
+        // shortlog has no --stdin option.
+        continue;
+      }
       if (command === 'diff-tree' && words.includes('-h')) {
         // diff-tree reads -h only after setup_revisions, so Git refuses the empty word first;
         // type-git treats -h as a help request that skips final rules (both fail, 128 vs 129).
