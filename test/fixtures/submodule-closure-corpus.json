@@ -19325,6 +19325,24 @@
       "tokens": [
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
           ""
         ]
       ],
@@ -19338,6 +19356,23 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -19551,6 +19586,28 @@
       "tokens": [
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
           ""
         ],
         {
@@ -19568,6 +19625,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -19825,6 +19903,32 @@
       "tokens": [
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "sub"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "HEAD",
+        "sub"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
           ""
         ],
         {
@@ -19846,6 +19950,31 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "sub"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "HEAD",
+        "sub"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -20091,6 +20220,28 @@
       "tokens": [
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "sub"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "sub"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
           ""
         ],
         {
@@ -20108,6 +20259,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "sub"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "sub"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -20337,6 +20509,28 @@
       "tokens": [
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "nope"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "nope"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
           ""
         ],
         {
@@ -20354,6 +20548,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "nope"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "nope"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -20590,6 +20805,28 @@
       "tokens": [
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
           ""
         ],
         {
@@ -20607,6 +20844,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -20865,6 +21123,32 @@
       "tokens": [
         [
           "-n",
+          "0"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "sub"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--",
+        "sub"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
           ""
         ],
         [
@@ -20886,6 +21170,31 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "sub"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--",
+        "sub"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -21098,6 +21407,28 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "-q",
+        "summary",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -21112,6 +21443,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "-q",
+        "summary",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -21308,6 +21660,28 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "--quiet",
+        "summary",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -21322,6 +21696,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "--quiet",
+        "summary",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -21519,6 +21914,28 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--cached",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -21533,6 +21950,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--cached",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -21730,6 +22168,28 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--files",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--files"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -21744,6 +22204,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--files"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--files",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -21940,6 +22421,28 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--for-status",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--for-status"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -21954,6 +22457,27 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--for-status"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--for-status",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -22159,6 +22683,30 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "1",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -22174,6 +22722,29 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "1",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -22261,6 +22832,281 @@
         "summary",
         "-n",
         "1",
+        "--bogus"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "-q",
+        "summary",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--quiet"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "--quiet",
+        "summary",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--cached"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--cached"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--files"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--files"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--for-status"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--for-status"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "-n",
+          "1"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "-n",
+        "1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "-n",
+          ""
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "-n",
+        ""
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "-1"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--summary-limit=-1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "x"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--summary-limit=x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `summary-limit' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--bogus"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
         "--bogus"
       ],
       "valid": false,
@@ -22402,6 +23248,55 @@
         "",
         "-n",
         "1"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          ""
+        ],
+        [
+          "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "",
+        "-n",
+        "0"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          ""
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "",
+        "--summary-limit=0"
       ],
       "valid": false,
       "status": 1,
@@ -22508,6 +23403,270 @@
       "tokens": [
         [
           "--summary-limit",
+          "0"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "-q",
+        "summary",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--quiet"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "--quiet",
+        "summary",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--cached"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--cached"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--files"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--files"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--for-status"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--for-status"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "-n",
+          "1"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "-n",
+        "1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "-n",
+          ""
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "-n",
+        ""
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "-1"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--summary-limit=-1"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "x"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--summary-limit=x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `summary-limit' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--bogus"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--bogus"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
           "-1"
         ],
         [
@@ -22640,6 +23799,29 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=-1",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "-1"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -22654,6 +23836,28 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "-1"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=-1",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -22865,6 +24069,30 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=x",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "invalid-value"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "x"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -22879,6 +24107,29 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "x"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=x",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "invalid-value"
     },
     {
       "command": "submodule summary",
@@ -23084,6 +24335,29 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-h",
+        "-n",
+        "0"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -23099,6 +24373,28 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "restricted": "invalid-value"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-h",
+        "--summary-limit=0"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
     },
     {
       "command": "submodule summary",
@@ -23303,6 +24599,29 @@
         ],
         [
           "-n",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--bogus",
+        "-n",
+        "0"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-n",
           ""
         ]
       ],
@@ -23312,6 +24631,28 @@
         "--bogus",
         "-n",
         ""
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ]
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--bogus",
+        "--summary-limit=0"
       ],
       "valid": false,
       "status": 1,
@@ -23514,6 +24855,32 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "-q",
+        "summary",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -23532,6 +24899,31 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "-q",
+        "summary",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -23764,6 +25156,32 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "--quiet",
+        "summary",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -23782,6 +25200,31 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "--quiet",
+        "summary",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -24015,6 +25458,32 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--cached",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -24033,6 +25502,31 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--cached"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--cached",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -24266,6 +25760,32 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--files",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--files"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -24284,6 +25804,31 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--files"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--files",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -24516,6 +26061,32 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--for-status",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--for-status"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -24534,6 +26105,31 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--for-status"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--for-status",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -24775,6 +26371,34 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "1",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -24794,6 +26418,33 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "1",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -24896,6 +26547,329 @@
         "summary",
         "-n",
         "1",
+        "--bogus",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "-q",
+        "summary",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "--quiet",
+        "summary",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--cached"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--cached",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--files"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--files",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--for-status"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--for-status",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "-n",
+          "1"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "-n",
+        "1",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "-n",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "-n",
+        "",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "-1"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--summary-limit=-1",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "--summary-limit=x",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `summary-limit' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
+        "-h",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          "0"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "0",
         "--bogus",
         "HEAD"
       ],
@@ -25061,6 +27035,63 @@
         "",
         "-n",
         "1",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          ""
+        ],
+        [
+          "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-n",
+          ""
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-n",
+        "",
+        "--summary-limit=0",
         "HEAD"
       ],
       "valid": false,
@@ -25184,6 +27215,318 @@
       "tokens": [
         [
           "--summary-limit",
+          "0"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "-q",
+        "summary",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "--quiet",
+        "summary",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--cached"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--cached",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--files"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--files",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--for-status"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--for-status",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "-n",
+          "1"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "-n",
+        "1",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "-n",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "-n",
+        "",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "-1"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--summary-limit=-1",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--summary-limit",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--summary-limit=x",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `summary-limit' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "-h",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "0"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=0",
+        "--bogus",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
           "-1"
         ],
         [
@@ -25340,6 +27683,33 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=-1",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "-1"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -25358,6 +27728,32 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "-1"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=-1",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     },
     {
       "command": "submodule summary",
@@ -25605,6 +28001,34 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=x",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "invalid-value"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "x"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -25623,6 +28047,33 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--summary-limit",
+          "x"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--summary-limit=x",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "invalid-value"
     },
     {
       "command": "submodule summary",
@@ -25864,6 +28315,33 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-h",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -25883,6 +28361,32 @@
       "status": 1,
       "diagnostic": "usage: git submodule [--quiet] [--cached]",
       "restricted": "invalid-value"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "-h",
+        "--summary-limit=0",
+        "HEAD"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
     },
     {
       "command": "submodule summary",
@@ -26123,6 +28627,33 @@
         ],
         [
           "-n",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--bogus",
+        "-n",
+        "0",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "-n",
           ""
         ],
         {
@@ -26135,6 +28666,32 @@
         "--bogus",
         "-n",
         "",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule summary",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--summary-limit",
+          "0"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "summary",
+        "--bogus",
+        "--summary-limit=0",
         "HEAD"
       ],
       "valid": false,
@@ -26806,7 +29363,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -26849,7 +29406,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -27306,7 +29863,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -27357,7 +29914,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -31051,7 +33608,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1365/-x' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1471/-x' does not exist",
       "delegated": "repository"
     },
     {
@@ -31072,7 +33629,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1366/-x' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1472/-x' does not exist",
       "delegated": "repository"
     },
     {
@@ -31934,7 +34491,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1406/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1512/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -31955,7 +34512,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1407/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1513/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -31976,7 +34533,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1408/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1514/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -31997,7 +34554,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1409/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1515/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32018,7 +34575,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1410/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1516/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32039,7 +34596,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1411/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1517/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32062,7 +34619,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1412/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1518/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32107,7 +34664,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1414/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1520/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32129,7 +34686,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1415/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1521/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32151,7 +34708,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1416/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1522/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32173,7 +34730,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1417/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1523/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32195,7 +34752,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1418/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1524/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32238,7 +34795,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1420/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1526/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32260,7 +34817,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1421/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1527/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32326,7 +34883,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '/tmp/type-git-submodule-closure-Uebupt/case-1424/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1530/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -32411,7 +34968,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1428/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1534/super'",
       "site": "add-path"
     },
     {
@@ -32436,7 +34993,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1429/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1535/super'",
       "site": "add-path"
     },
     {
@@ -32461,7 +35018,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1430/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1536/super'",
       "site": "add-path"
     },
     {
@@ -32486,7 +35043,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1431/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1537/super'",
       "site": "add-path"
     },
     {
@@ -32511,7 +35068,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1432/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1538/super'",
       "site": "add-path"
     },
     {
@@ -32536,7 +35093,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1433/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1539/super'",
       "site": "add-path"
     },
     {
@@ -32563,7 +35120,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1434/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1540/super'",
       "site": "add-path"
     },
     {
@@ -32616,7 +35173,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1436/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1542/super'",
       "site": "add-path"
     },
     {
@@ -32642,7 +35199,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1437/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1543/super'",
       "site": "add-path"
     },
     {
@@ -32668,7 +35225,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1438/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1544/super'",
       "site": "add-path"
     },
     {
@@ -32694,7 +35251,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1439/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1545/super'",
       "site": "add-path"
     },
     {
@@ -32720,7 +35277,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1440/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1546/super'",
       "site": "add-path"
     },
     {
@@ -32771,7 +35328,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1442/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1548/super'",
       "site": "add-path"
     },
     {
@@ -32797,7 +35354,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1443/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1549/super'",
       "site": "add-path"
     },
     {
@@ -32823,7 +35380,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1444/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1550/super'",
       "site": "add-path"
     },
     {
@@ -32849,7 +35406,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1445/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1551/super'",
       "site": "add-path"
     },
     {
@@ -32875,7 +35432,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '/tmp/type-git-submodule-closure-Uebupt/case-1446/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1552/super'",
       "site": "add-path"
     },
     {
@@ -34628,6 +37185,554 @@
         "--bogus",
         "../up",
         "./-x"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-q",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--quiet",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-f",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--force",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--progress"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--progress",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-b",
+          "main"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-b",
+        "main",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-b",
+          ""
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-b",
+        "",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--branch",
+          "main"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--branch=main",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--branch",
+          ""
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--branch=",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--reference",
+          "../up"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--reference=../up",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--reference",
+          ""
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--reference=",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: path '' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=n",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          ""
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          "a/.."
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=a/..",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a/..' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--depth",
+          "1"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--depth=1",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--depth",
+          "x"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--depth=x",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-h",
+        "../up",
+        "-x/../new"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "../up"
+        },
+        {
+          "operand": "-x/../new"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--bogus",
+        "../up",
+        "-x/../new"
       ],
       "valid": false,
       "status": 1,
@@ -34922,7 +38027,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -34982,7 +38087,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -35523,7 +38628,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -35574,7 +38679,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -45453,7 +48558,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -45504,7 +48609,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -45957,7 +49062,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -46008,7 +49113,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -46461,7 +49566,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -46512,7 +49617,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -46965,7 +50070,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -47016,7 +50121,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -47469,7 +50574,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -47520,7 +50625,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -47987,7 +51092,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -48042,7 +51147,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49076,7 +52181,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49129,7 +52234,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49418,7 +52523,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49444,7 +52549,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49470,7 +52575,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49496,7 +52601,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49522,7 +52627,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49630,7 +52735,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49657,7 +52762,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49684,7 +52789,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49737,7 +52842,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49764,7 +52869,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -49845,7 +52950,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50157,7 +53262,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50184,7 +53289,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50473,7 +53578,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50499,7 +53604,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50525,7 +53630,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50551,7 +53656,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50577,7 +53682,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50605,7 +53710,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50660,7 +53765,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50687,7 +53792,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50740,7 +53845,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50793,7 +53898,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50820,7 +53925,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -50901,7 +54006,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -51207,1060 +54312,1060 @@
         "submodule",
         "add",
         "--ref-format=files",
-        "--branch=",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--reference",
-          "../up"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--reference=../up",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--reference",
-          ""
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--reference=",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--ref-format=bogus",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--dissociate"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--dissociate",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--name",
-          "n"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--name=n",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--name",
-          ""
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--name=",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: '' is not a valid submodule name",
-      "site": "add-name"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--name",
-          "a/.."
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--name=a/..",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: 'a/..' is not a valid submodule name",
-      "site": "add-name"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--depth",
-          "1"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--depth=1",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--depth",
-          "x"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--depth=x",
-        "../up"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "-h"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "-h",
-        "../up"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 1,
-      "diagnostic": "usage: git submodule [--quiet] [--cached]"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "files"
-        ],
-        [
-          "--bogus"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=files",
-        "--bogus",
-        "../up"
-      ],
-      "valid": false,
-      "status": 1,
-      "diagnostic": "usage: git submodule [--quiet] [--cached]",
-      "site": "frontend-usage"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "-q"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "-q",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--quiet"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--quiet",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "-f"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "-f",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--force"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--force",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--progress"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--progress",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "-b",
-          "main"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "-b",
-        "main",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "-b",
-          ""
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "-b",
-        "",
-        "../up"
-      ],
-      "valid": false,
-      "status": 1,
-      "diagnostic": "usage: git submodule [--quiet] [--cached]",
-      "site": "frontend-usage"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--branch",
-          "main"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--branch=main",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--branch",
-          ""
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--branch=",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--reference",
-          "../up"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--reference=../up",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--reference",
-          ""
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--reference=",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--ref-format",
-          "files"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--ref-format=files",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--dissociate"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--dissociate",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--name",
-          "n"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--name=n",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--name",
-          ""
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--name=",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--name",
-          "a/.."
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--name=a/..",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--depth",
-          "1"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--depth=1",
-        "../up"
-      ],
-      "valid": false,
-      "status": 128,
-      "diagnostic": "fatal: unknown ref storage format 'bogus'",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--depth",
-          "x"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--depth=x",
-        "../up"
-      ],
-      "valid": false,
-      "status": 129,
-      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
-      "site": "option-values"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "-h"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "-h",
-        "../up"
-      ],
-      "valid": true,
-      "exit": "help",
-      "status": 1,
-      "diagnostic": "usage: git submodule [--quiet] [--cached]"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--ref-format",
-          "bogus"
-        ],
-        [
-          "--bogus"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--ref-format=bogus",
-        "--bogus",
-        "../up"
-      ],
-      "valid": false,
-      "status": 1,
-      "diagnostic": "usage: git submodule [--quiet] [--cached]",
-      "site": "frontend-usage"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "-q"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
-        "-q",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "--quiet"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
-        "--quiet",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "-f"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
-        "-f",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "--force"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
-        "--force",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "--progress"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
-        "--progress",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "-b",
-          "main"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
-        "-b",
-        "main",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "-b",
-          ""
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
-        "-b",
-        "",
-        "../up"
-      ],
-      "valid": false,
-      "status": 1,
-      "diagnostic": "usage: git submodule [--quiet] [--cached]",
-      "site": "frontend-usage"
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "--branch",
-          "main"
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
-        "--branch=main",
-        "../up"
-      ],
-      "valid": true,
-      "status": 0,
-      "diagnostic": ""
-    },
-    {
-      "command": "submodule add",
-      "tokens": [
-        [
-          "--dissociate"
-        ],
-        [
-          "--branch",
-          ""
-        ],
-        {
-          "operand": "../up"
-        }
-      ],
-      "argv": [
-        "submodule",
-        "add",
-        "--dissociate",
         "--branch=",
         "../up"
       ],
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--reference",
+          "../up"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--reference=../up",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--reference",
+          ""
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--reference=",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: path '' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--ref-format=bogus",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--dissociate"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--dissociate",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--name=n",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--name",
+          ""
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--name=",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--name",
+          "a/.."
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--name=a/..",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a/..' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--depth",
+          "1"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--depth=1",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--depth",
+          "x"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--depth=x",
+        "../up"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "-h",
+        "../up"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--bogus",
+        "../up"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "-q",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--quiet",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "-f",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--force",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--progress"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--progress",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "-b",
+          "main"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "-b",
+        "main",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "-b",
+          ""
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "-b",
+        "",
+        "../up"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--branch",
+          "main"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--branch=main",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--branch",
+          ""
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--branch=",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--reference",
+          "../up"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--reference=../up",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--reference",
+          ""
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--reference=",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--ref-format",
+          "files"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--ref-format=files",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--dissociate"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--dissociate",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--name=n",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--name",
+          ""
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--name=",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--name",
+          "a/.."
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--name=a/..",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--depth",
+          "1"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--depth=1",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--depth",
+          "x"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--depth=x",
+        "../up"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "-h",
+        "../up"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--bogus",
+        "../up"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "-q",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "--quiet",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "-f"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "-f",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "--force"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "--force",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "--progress"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "--progress",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "-b",
+          "main"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "-b",
+        "main",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "-b",
+          ""
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "-b",
+        "",
+        "../up"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "--branch",
+          "main"
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "--branch=main",
+        "../up"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "--branch",
+          ""
+        ],
+        {
+          "operand": "../up"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "--branch=",
+        "../up"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -52311,7 +55416,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -52773,7 +55878,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -52826,7 +55931,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -54362,7 +57467,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: 'origin/' is not a commit and a branch '' cannot be created from it",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",
@@ -54415,7 +57520,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: path '' does not exist",
-      "site": "add-empty-value"
+      "delegated": "repository"
     },
     {
       "command": "submodule add",

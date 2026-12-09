@@ -72869,54 +72869,6 @@ const commandSpec229 = {
         'Without --name the normalized path is the submodule name, which check_submodule_name refuses when a ".." component is left (the in-place normalization of a path such as "./a/../../x" stops half-way and leaves "a/a/../../x"). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
     },
     {
-      id: 'cli.submodule-add.dash-path',
-      kind: 'forbid',
-      when: [
-        {
-          key: 'operand1',
-          test: 'startsWith',
-          value: '-',
-        },
-        {
-          key: 'force',
-          test: 'inactive',
-        },
-        {
-          key: 'operand0',
-          test: 'startsWith',
-          value: '../',
-        },
-      ],
-      origin: 'git',
-      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
-      reason:
-        'Without --force, module_add checks the path with an internal `git add --dry-run` call that has no "--", which parses a path starting with "-" as an option and fails (refused also where git add takes it as one of its own options, such as -v, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
-    },
-    {
-      id: 'cli.submodule-add.dash-path-dot-url',
-      kind: 'forbid',
-      when: [
-        {
-          key: 'operand1',
-          test: 'startsWith',
-          value: '-',
-        },
-        {
-          key: 'force',
-          test: 'inactive',
-        },
-        {
-          key: 'operand0',
-          test: 'startsWith',
-          value: './',
-        },
-      ],
-      origin: 'git',
-      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
-      reason:
-        'Without --force, module_add checks the path with an internal `git add --dry-run` call that has no "--", which parses a path starting with "-" as an option and fails (refused also where git add takes it as one of its own options, such as -v, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
-    },
-    {
       id: 'cli.submodule-add.normalized-dash-path',
       kind: 'scalar',
       guard: [
@@ -73179,36 +73131,6 @@ const commandSpec229 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
       reason:
         'Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no "--", so a name starting with "-" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
-    },
-    {
-      id: 'cli.submodule-add.empty-reference',
-      kind: 'forbid',
-      when: [
-        {
-          key: 'reference',
-          test: 'equals',
-          value: '',
-        },
-      ],
-      origin: 'git',
-      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
-      reason:
-        "An empty --reference reaches the clone of the submodule, which fails (path '' does not exist).",
-    },
-    {
-      id: 'cli.submodule-add.empty-branch',
-      kind: 'forbid',
-      when: [
-        {
-          key: 'branch',
-          test: 'equals',
-          value: '',
-        },
-      ],
-      origin: 'git',
-      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
-      reason:
-        "An empty --branch reaches the checkout of the cloned submodule, which fails ('origin/' is not a commit and a branch '' cannot be created from it).",
     },
   ],
   source: 'git-submodule.sh',
@@ -73562,11 +73484,22 @@ const commandSpec236 = {
     {
       id: 'cli.submodule-summary.empty-path',
       kind: 'forbid',
-      when: sharedPredicates45 as typeof sharedPredicates45,
+      when: [
+        {
+          key: 'operands',
+          test: 'includes',
+          valueKey: 'empty-operand',
+        },
+        {
+          key: 'summary-limit',
+          test: 'notEquals',
+          value: 0,
+        },
+      ],
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
       reason:
-        'An empty word is refused: as the commit it is not a revision, and as a path parse_pathspec refuses an empty string.',
+        'An empty word is refused: as the commit it is not a revision, and as a path parse_pathspec refuses an empty string. A zero summary limit returns before the words are read.',
     },
   ],
   source: 'git-submodule.sh',

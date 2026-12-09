@@ -420,7 +420,8 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
                         : never
                       : P extends 'submodule-add-repository'
                         ? V extends string
-                          ? string extends V
+                          ? // string and templates with holes (pattern keys) are checked at runtime.
+                            {} extends Record<V, 1>
                             ? V
                             : V extends
                                   | `./${string}`

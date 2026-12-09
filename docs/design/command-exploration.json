@@ -103253,7 +103253,7 @@
           }
         }
       ],
-      "rules": 24,
+      "rules": 20,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -103376,9 +103376,7 @@
           "\"./-x\"",
           "\"/abs\"",
           "\"c:/x\"",
-          "\"a\\\\..\\\\..\\\\x\"",
-          "\"-\"",
-          "\"-value\""
+          "\"a\\\\..\\\\..\\\\x\""
         ],
         "inRepository": [
           "undefined",
@@ -103386,9 +103384,9 @@
           "true"
         ]
       },
-      "total": "20127744000",
-      "accepted": "816832512",
-      "nodes": 539,
+      "total": "17611776000",
+      "accepted": "1107648000",
+      "nodes": 408,
       "isolatedRuleWitnesses": {
         "cli.submodule-add.operands": "{\"operand1\":\"\",\"operands\":[]}",
         "cli.submodule-add.ref-format": "{\"operand1\":\"\",\"operands\":[\"value\"],\"ref-format\":\"\"}",
@@ -103398,10 +103396,8 @@
         "cli.submodule-add.path-dot-url": "{\"name\":\"value\",\"operand0\":\"./\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
         "cli.submodule-add.path-name": "{\"operand0\":\"../\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
         "cli.submodule-add.path-name-dot-url": "{\"operand0\":\"./\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
-        "cli.submodule-add.dash-path": null,
-        "cli.submodule-add.dash-path-dot-url": null,
-        "cli.submodule-add.normalized-dash-path": "{\"operand0\":\"../\",\"operand1\":\"./-x\",\"operands\":[\"value\",\"value\"]}",
-        "cli.submodule-add.normalized-dash-path-dot-url": "{\"operand0\":\"./\",\"operand1\":\"./-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.normalized-dash-path": "{\"operand0\":\"../\",\"operand1\":\"-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.normalized-dash-path-dot-url": "{\"operand0\":\"./\",\"operand1\":\"-x\",\"operands\":[\"value\",\"value\"]}",
         "cli.submodule-add.name": "{\"name\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
         "cli.submodule-add.empty-repository": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
         "cli.submodule-add.repository-form": "{\"operand0\":\"value\",\"operand1\":\"\",\"operands\":[\"value\"]}",
@@ -103411,9 +103407,7 @@
         "cli.submodule-add.guessed-path-dot-url": "{\"operand0\":\"./\",\"operands\":[\"value\"]}",
         "cli.submodule-add.guessed-name-dot-url": null,
         "cli.submodule-add.default-dash-path": "{\"operand0\":\"../-x\",\"operands\":[\"value\"]}",
-        "cli.submodule-add.default-dash-path-dot-url": null,
-        "cli.submodule-add.empty-reference": "{\"operand1\":\"\",\"operands\":[\"value\"],\"reference\":\"\"}",
-        "cli.submodule-add.empty-branch": "{\"branch\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}"
+        "cli.submodule-add.default-dash-path-dot-url": null
       }
     },
     {
@@ -103878,7 +103872,7 @@
         ]
       },
       "total": "16128",
-      "accepted": "10944",
+      "accepted": "11328",
       "nodes": 29,
       "isolatedRuleWitnesses": {
         "cli.submodule-summary.sources": "{\"cached\":true,\"files\":true,\"operands\":[]}",

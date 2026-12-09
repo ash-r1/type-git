@@ -56,7 +56,10 @@ describe('submodule completion closure corpus', () => {
       rows
         .filter((row) => !(row.delegated || row.restricted || row.valid))
         .map((row) => accepts(row))
-        .flatMap((result) => (typeof result === 'string' ? [ruleOf(result)] : [])),
+        .flatMap((result) => {
+          const rule = typeof result === 'string' ? ruleOf(result) : undefined;
+          return rule === undefined ? [] : [rule];
+        }),
     );
     const refused = delegated
       .map((row) => [row, accepts(row)] as const)

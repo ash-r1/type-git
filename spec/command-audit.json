@@ -1995,7 +1995,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule update is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper update` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule update is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper update` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -2170,7 +2170,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -2239,7 +2239,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper update`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper update`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -22424,10 +22424,11 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/submodule-closure-corpus.test.ts",
-        "test/types/submodule-closure-corpus.ts"
+        "test/types/submodule-closure-corpus.ts",
+        "test/types/submodule-add-repository.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule add is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper add` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule add is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper add` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -22452,7 +22453,8 @@
           "scripts/submodule-closure-corpus.mjs"
         ],
         "compiler-tests": [
-          "test/types/submodule-closure-corpus.ts"
+          "test/types/submodule-closure-corpus.ts",
+          "test/types/submodule-add-repository.ts"
         ]
       },
       "closure": {
@@ -22614,7 +22616,7 @@
               "die_on_index_match: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "Whether the path is already in the index (or the index is corrupt) is read at runtime."
           },
@@ -22698,7 +22700,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper add`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper add`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -22709,7 +22711,7 @@
             "id": "add-path",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "With a relative repository URL (./ or ../), which module_add accepts only from the top level of the work tree, the path has no prefix: module_add normalizes it in place (normalize_path_copy) and looks it up in the index, whose pathspec parser refuses an empty result (\"\", \".\", \"a/..\") and a relative path outside the work tree (\"../x\"), with or without --force (cli.submodule-add.empty-path, path); when the in-place copy stops half-way (\"./a/../../x\" becomes \"a/a/../../x\") the default name keeps a \"..\" component and check_submodule_name refuses it unless --name is given (cli.submodule-add.path-name). Without --force the normalized path or the name guessed from the repository goes to an internal `git add --dry-run` without \"--\", so one starting with \"-\" is refused (cli.submodule-add.dash-path, normalized-dash-path, default-dash-path; a restriction where git add takes the word as one of its own options, such as -v). A guessed \".\" or \"..\" fails like an explicit path, and without --name a guess with a \"..\" component fails check_submodule_name (cli.submodule-add.guessed-path, guessed-name). Each of these rules has a -dot-url twin for ./ URLs. A repository with no guessable name is refused without a path (cli.submodule-add.guessable-path). An empty --reference or --branch reaches the clone or checkout and fails (cli.submodule-add.empty-reference, empty-branch).",
+            "summary": "With a relative repository URL (./ or ../), which module_add accepts only from the top level of the work tree, the path has no prefix: module_add normalizes it in place (normalize_path_copy) and looks it up in the index, whose pathspec parser refuses an empty result (\"\", \".\", \"a/..\") and a relative path outside the work tree (\"../x\"), with or without --force (cli.submodule-add.empty-path, path); when the in-place copy stops half-way (\"./a/../../x\" becomes \"a/a/../../x\") the default name keeps a \"..\" component and check_submodule_name refuses it unless --name is given (cli.submodule-add.path-name). Without --force the normalized path or the name guessed from the repository goes to an internal `git add --dry-run` without \"--\", so one starting with \"-\" after normalization is refused (cli.submodule-add.normalized-dash-path, default-dash-path; a restriction where git add takes the word as one of its own options, such as -v). A guessed \".\" or \"..\" fails like an explicit path, and without --name a guess with a \"..\" component fails check_submodule_name (cli.submodule-add.guessed-path, guessed-name). Each of these rules has a -dot-url twin for ./ URLs. A repository with no guessable name is refused without a path (cli.submodule-add.guessable-path).",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -22720,7 +22722,7 @@
             "id": "add-path-context",
             "kind": "operands",
             "disposition": "delegated",
-            "summary": "With an absolute or colon repository the path is joined to the subdirectory prefix the command runs from before these checks, so an empty, dash or \"..\" path may be valid there; absolute paths depend on where the work tree is; pathspec magic such as \":(foo)x\" is parsed unless GIT_LITERAL_PATHSPECS is set.",
+            "summary": "With an absolute or colon repository the path is joined to the subdirectory prefix the command runs from before these checks, so an empty, dash or \"..\" path may be valid there; absolute paths depend on where the work tree is; pathspec magic such as \":(foo)x\" is parsed unless GIT_LITERAL_PATHSPECS is set; an empty --reference or --branch fails only when add clones, not when an existing repository at the path is added as it is.",
             "basis": "filesystem",
             "reason": "The directory Git runs in, the work tree location and the environment decide."
           },
@@ -22728,7 +22730,7 @@
             "id": "option-value-grammar",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "The values of the options that take one are typed (strings, integers and ref storage formats); flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "summary": "The options that take a value are -b/--branch, --reference, --ref-format, --name and --depth; their values are typed (strings and integers), and the value checks Git makes from argv are the rules named in the other obligations. Flags given a value and unknown words are refused (the typed API has no spelling for them).",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -22776,7 +22778,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule foreach is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper foreach` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule foreach is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper foreach` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -22859,7 +22861,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -22881,7 +22883,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper foreach`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper foreach`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -22951,7 +22953,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule init is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper init` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule init is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper init` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -23064,7 +23066,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -23072,7 +23074,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper init`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper init`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -23150,7 +23152,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule deinit is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper deinit` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule deinit is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper deinit` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -23262,7 +23264,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -23270,7 +23272,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper deinit`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper deinit`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -23348,7 +23350,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule set-branch is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-branch` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule set-branch is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-branch` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -23464,7 +23466,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper set-branch`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper set-branch`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -23483,7 +23485,7 @@
             "id": "option-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "summary": "The options that take a value are -b/--branch; their values are typed (strings and integers), and the value checks Git makes from argv are the rules named in the other obligations. Flags given a value and unknown words are refused (the typed API has no spelling for them).",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -23531,7 +23533,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule set-url is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-url` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule set-url is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-url` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -23653,7 +23655,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper set-url`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper set-url`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -23722,7 +23724,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule summary is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper summary` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule summary is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper summary` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -23858,7 +23860,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper summary`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper summary`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -23888,7 +23890,7 @@
             "id": "option-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "summary": "The options that take a value are -n/--summary-limit; their values are typed (strings and integers), and the value checks Git makes from argv are the rules named in the other obligations. Flags given a value and unknown words are refused (the typed API has no spelling for them).",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -23936,7 +23938,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule status is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule status is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -24023,7 +24025,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -24045,7 +24047,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper status`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper status`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -24123,7 +24125,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule sync is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper sync` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule sync is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper sync` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -24227,7 +24229,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -24235,7 +24237,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper sync`, followed by \"--\". The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper sync`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -24313,7 +24315,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule absorbgitdirs is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper absorbgitdirs` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule absorbgitdirs is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper absorbgitdirs` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -24379,7 +24381,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },
@@ -24387,7 +24389,7 @@
             "id": "helper-parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The shell forwards only the options it knows to `git submodule--helper absorbgitdirs`, followed by \"--\" (absorbgitdirs forwards its words unchanged, so the helper parse-options pass applies: -h is its help exit, unknown options are refused and --super-prefix takes a value). The helper sees the last value of each option, because the shell keeps one variable per option.",
+            "summary": "The frontend forwards the words of absorbgitdirs unchanged to `git submodule--helper absorbgitdirs`, so the helper parse-options pass applies: -h is its help exit, unknown options are refused and --super-prefix takes a value (the last occurrence wins).",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -24417,7 +24419,7 @@
             "id": "option-values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "summary": "The options that take a value are --super-prefix (a helper option that the frontend forwards unchanged); their values are typed (strings and integers), and the value checks Git makes from argv are the rules named in the other obligations. Flags given a value and unknown words are refused (the typed API has no spelling for them).",
             "evidence": [
               "test/fixtures/submodule-closure-corpus.json",
               "src/commands/submodule-closure-corpus.test.ts",
@@ -24611,7 +24613,7 @@
         "test/types/submodule-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "git submodule is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 5,890 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "notes": "git submodule is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/submodule-closure-corpus.json",
@@ -24698,7 +24700,7 @@
               "module_list_compute: index file corrupt"
             ],
             "disposition": "delegated",
-            "summary": "The index is read to list the submodules; a corrupt index or a path already present in it fails.",
+            "summary": "The index is read to list the submodules; a corrupt index fails (for add, also a path already present in the index).",
             "basis": "repository-state",
             "reason": "The index lists the submodules; a corrupt index is read at runtime."
           },

@@ -95,8 +95,6 @@ const RULES = [
   [/^fatal: .*: '.*' is outside repository at '.*'$/, 'add-path'],
   [/^fatal: repo URL: '.*' must be absolute or begin with \.\/\|\.\.\/$/, 'add-repository'],
   [/^fatal: No directory name could be guessed\.$/, 'add-path'],
-  [/^fatal: path '' does not exist$/, 'add-empty-value'],
-  [/^fatal: 'origin\/' is not a commit and a branch '' cannot be created from it$/, 'add-empty-value'],
 ];
 /** Refusals decided by the repository, the submodule state or the file system. */
 const DELEGATED = [
@@ -107,20 +105,24 @@ const DELEGATED = [
   [/^exit 1$/, 'gitmodules'],
   [/^fatal: '.+' already exists in the index$/, 'index'],
   [/^fatal: repository '.+' does not exist$/, 'repository'],
+  // An empty --reference or --branch fails only when add clones (an existing repository at
+  // the path is added as it is).
+  [/^fatal: path '' does not exist$/, 'repository'],
+  [/^fatal: 'origin\/' is not a commit and a branch '' cannot be created from it$/, 'repository'],
 ];
 
 /** Option values that type-git refuses wherever they occur. */
 const INVALID_VALUES = new Set(['-b:', '-n:', '-j:', '--filter:', '--filter:bogus', '--depth:x', '--jobs:x', '--summary-limit:x']);
 /**
  * Refusals that only the runtime builder decides: the add path after normalization, the
- * guessed path and --name (their scalar types are broad strings). A literal empty path or one
- * starting with "-" is refused by the compiler too.
+ * guessed path and --name (their scalar types are broad strings). A literal empty path is
+ * refused by the compiler too.
  */
 function runtimeOnly(row) {
   if (row.command !== 'submodule add' || row.valid) return false;
   if (['add-path', 'add-name'].includes(row.site)) return true;
   const path = row.tokens.filter((token) => !Array.isArray(token))[1]?.operand;
-  return ['helper-options', 'empty-pathspec'].includes(row.site) && !(path === '' || path?.startsWith('-'));
+  return ['helper-options', 'empty-pathspec'].includes(row.site) && path !== '';
 }
 
 /**
@@ -135,7 +137,7 @@ function restricted(scope, tokens, valid) {
   const path = tokens.filter((token) => !Array.isArray(token))[1]?.operand;
   // git add takes some dash words (-v) as its own options; type-git refuses them all.
   const help = tokens.some((token) => Array.isArray(token) && token[0] === '-h');
-  if (scope === 'submodule add' && !forced && !help && /^(?:\.\/)*-/.test(path ?? '')) {
+  if (scope === 'submodule add' && !forced && !help && /^(?:\.\/)*-[^/]*$/.test(path ?? '')) {
     return 'unforced-dash-path';
   }
   if (tokens.some((token) => Array.isArray(token) && token[0] === '--bogus')) return 'unknown-word';
@@ -207,12 +209,12 @@ const SCOPES = {
     operands: [[], [operand('sub')], [operand('sub'), operand('x')], [operand('nope')], [operand('')], [['--'], operand('sub')]],
   },
   'submodule summary': {
-    words: [['-q'], ['--quiet'], ['--cached'], ['--files'], ['--for-status'], ['-n', '1'], ['-n', ''], ['--summary-limit', '-1'], ['--summary-limit', 'x'], ['-h'], ['--bogus']],
+    words: [['-q'], ['--quiet'], ['--cached'], ['--files'], ['--for-status'], ['-n', '1'], ['-n', '0'], ['-n', ''], ['--summary-limit', '0'], ['--summary-limit', '-1'], ['--summary-limit', 'x'], ['-h'], ['--bogus']],
     operands: [[], [operand('HEAD')], [operand('HEAD'), operand('sub')], [operand('sub')], [operand('nope')], [operand('')], [['--'], operand('sub')]],
   },
   'submodule add': {
     words: [['-q'], ['--quiet'], ['-f'], ['--force'], ['--progress'], ['-b', 'main'], ['-b', ''], ['--branch', 'main'], ['--branch', ''], ['--reference', '../up'], ['--reference', ''], ['--ref-format', 'files'], ['--ref-format', 'bogus'], ['--dissociate'], ['--name', 'n'], ['--name', ''], ['--name', 'a/..'], ['--depth', '1'], ['--depth', 'x'], ['-h'], ['--bogus']],
-    operands: [[], [URL_OPERAND], [URL_OPERAND, operand('new')], [URL_OPERAND, operand('new'), operand('x')], [operand('')], [URL_OPERAND, operand('')], [URL_OPERAND, operand('sub')], [['--'], URL_OPERAND, operand('-x')], [operand('nope')], [operand('../-x')], [operand('/')], [operand('./up.git')], [URL_OPERAND, operand('../x')], [URL_OPERAND, operand('a/..')], [URL_OPERAND, operand('./a/../../x')], [URL_OPERAND, operand('./-x')], [['--'], URL_OPERAND, operand('-v')], [URL_OPERAND, operand('new/')]],
+    operands: [[], [URL_OPERAND], [URL_OPERAND, operand('new')], [URL_OPERAND, operand('new'), operand('x')], [operand('')], [URL_OPERAND, operand('')], [URL_OPERAND, operand('sub')], [['--'], URL_OPERAND, operand('-x')], [operand('nope')], [operand('../-x')], [operand('/')], [operand('./up.git')], [URL_OPERAND, operand('../x')], [URL_OPERAND, operand('a/..')], [URL_OPERAND, operand('./a/../../x')], [URL_OPERAND, operand('./-x')], [URL_OPERAND, operand('-x/../new')], [['--'], URL_OPERAND, operand('-v')], [URL_OPERAND, operand('new/')]],
   },
   'submodule update': {
     words: [['-q'], ['--quiet'], ['-v'], ['--verbose'], ['--progress'], ['-i'], ['--init'], ['--require-init'], ['--remote'], ['-N'], ['--no-fetch'], ['-f'], ['--force'], ['-r'], ['--rebase'], ['-m'], ['--merge'], ['--checkout'], ['--recursive'], ['--reference', '../up'], ['--reference', ''], ['--ref-format', 'files'], ['--ref-format', ''], ['--ref-format', 'bogus'], ['--dissociate'], ['--recommend-shallow'], ['--no-recommend-shallow'], ['--depth', '1'], ['--depth', 'x'], ['-j', '2'], ['-j', ''], ['--jobs', '-1'], ['--jobs', '0'], ['--jobs', 'x'], ['--single-branch'], ['--no-single-branch'], ['--filter', 'blob:none'], ['--filter', ''], ['--filter', 'bogus'], ['-h'], ['--bogus']],
@@ -266,7 +268,8 @@ try {
       valid: !refused,
       ...(help ? { exit: 'help' } : {}),
       status: result.status,
-      diagnostic,
+      // The temporary directory differs on every run.
+      diagnostic: diagnostic.replaceAll(base, '<tmp>'),
       ...(site ? { site } : {}),
       ...(delegated ? { delegated } : {}),
       ...(restricted(scope, tokens, !refused) ? { restricted: restricted(scope, tokens, !refused) } : {}),
