@@ -3645,6 +3645,23 @@
             }
           },
           {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
             "key": "ignore-missing-seen",
             "set": true
           }
@@ -3669,7 +3686,8 @@
       ]
     },
     "initial": {
-      "empty-operand": ""
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "show": {
@@ -4007,6 +4025,23 @@
             }
           },
           {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
             "key": "ignore-missing-seen",
             "set": true
           }
@@ -4032,7 +4067,8 @@
     },
     "initial": {
       "no-walk": true,
-      "empty-operand": ""
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "diff": {
@@ -4472,6 +4508,23 @@
             }
           },
           {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
             "key": "ignore-missing-seen",
             "set": true
           }
@@ -4519,7 +4572,8 @@
       ]
     },
     "initial": {
-      "empty-operand": ""
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "diff --no-index": {
@@ -11271,6 +11325,23 @@
             }
           },
           {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
             "key": "ignore-missing-seen",
             "set": true
           }
@@ -11295,7 +11366,8 @@
       ]
     },
     "initial": {
-      "empty-operand": ""
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "shortlog": {
@@ -11365,7 +11437,8 @@
       ]
     },
     "initial": {
-      "empty-operand": ""
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "show-branch": {

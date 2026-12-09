@@ -24261,6 +24261,23 @@
                 }
               },
               {
+                "key": "empty-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "includes",
+                      "valueKey": "bare-caret-operand"
+                    }
+                  ]
+                }
+              },
+              {
                 "key": "ignore-missing-seen",
                 "set": true
               }
@@ -25463,11 +25480,15 @@
           }
         }
       ],
-      "rules": 28,
+      "rules": 29,
       "domains": {
         "empty-operand": [
           "undefined",
           "\"\""
+        ],
+        "bare-caret-operand": [
+          "undefined",
+          "\"^\""
         ],
         "no-output": [
           "undefined",
@@ -26715,8 +26736,8 @@
           "true"
         ]
       },
-      "total": "3186464375220294566905217829659252005788254754169341913801181070706606080000000000000000000000000000000000000",
-      "accepted": "88383745108060001772771418062791876307240519383014284247427903059956596736000000000000000000000000000000",
+      "total": "6372928750440589133810435659318504011576509508338683827602362141413212160000000000000000000000000000000000000",
+      "accepted": "176767490216120003545542836125583752614481038766028568494855806119913193472000000000000000000000000000000",
       "nodes": 149897,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
@@ -26745,6 +26766,7 @@
         "log.line-range-syntax": "{\"L\":[\"\"],\"operands\":[]}",
         "log.oldest-negative-count": "{\"max-count-mode\":\"oldest\",\"operands\":[]}",
         "log.empty-revision": null,
+        "log.bare-caret-revision": null,
         "log.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[]}",
         "log.empty-pathspec": null
       }
@@ -28145,6 +28167,23 @@
                 }
               },
               {
+                "key": "empty-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "includes",
+                      "valueKey": "bare-caret-operand"
+                    }
+                  ]
+                }
+              },
+              {
                 "key": "ignore-missing-seen",
                 "set": true
               }
@@ -29347,7 +29386,7 @@
           }
         }
       ],
-      "rules": 28,
+      "rules": 29,
       "domains": {
         "no-walk": [
           "undefined",
@@ -29359,6 +29398,10 @@
         "empty-operand": [
           "undefined",
           "\"\""
+        ],
+        "bare-caret-operand": [
+          "undefined",
+          "\"^\""
         ],
         "no-output": [
           "undefined",
@@ -30599,8 +30642,8 @@
           "true"
         ]
       },
-      "total": "3186464375220294566905217829659252005788254754169341913801181070706606080000000000000000000000000000000000000",
-      "accepted": "88383745108060001772771418062791876307240519383014284247427903059956596736000000000000000000000000000000",
+      "total": "6372928750440589133810435659318504011576509508338683827602362141413212160000000000000000000000000000000000000",
+      "accepted": "176767490216120003545542836125583752614481038766028568494855806119913193472000000000000000000000000000000",
       "nodes": 149897,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
@@ -30629,6 +30672,7 @@
         "show.line-range-syntax": "{\"L\":[\"\"],\"operands\":[]}",
         "show.oldest-negative-count": "{\"max-count-mode\":\"oldest\",\"operands\":[]}",
         "show.empty-revision": null,
+        "show.bare-caret-revision": null,
         "show.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[]}",
         "show.empty-pathspec": null
       }
@@ -35419,11 +35463,15 @@
           }
         }
       ],
-      "rules": 18,
+      "rules": 19,
       "domains": {
         "empty-operand": [
           "undefined",
           "\"\""
+        ],
+        "bare-caret-operand": [
+          "undefined",
+          "\"^\""
         ],
         "no-output": [
           "undefined",
@@ -36575,8 +36623,8 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "905962379209509721345576107750998985423784367976807477332290830336000000000000000000000000000000000000",
-      "accepted": "758659601209160607480999626243040759497573349943275212735574531574333440000000000000000000000000000",
+      "total": "1811924758419019442691152215501997970847568735953614954664581660672000000000000000000000000000000000000",
+      "accepted": "1517319202418321214961999252486081518995146699886550425471149063148666880000000000000000000000000000",
       "nodes": 19149,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -36595,6 +36643,7 @@
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.tree-stdin-base": "{\"merge-base\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"stdin\":true}",
         "diff-tree.empty-revision": null,
+        "diff-tree.bare-caret-revision": null,
         "diff-tree.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-tree.empty-pathspec": null
       }
@@ -95854,6 +95903,23 @@
                 }
               },
               {
+                "key": "empty-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "includes",
+                      "valueKey": "bare-caret-operand"
+                    }
+                  ]
+                }
+              },
+              {
                 "key": "ignore-missing-seen",
                 "set": true
               }
@@ -97056,11 +97122,15 @@
           }
         }
       ],
-      "rules": 20,
+      "rules": 21,
       "domains": {
         "empty-operand": [
           "undefined",
           "\"\""
+        ],
+        "bare-caret-operand": [
+          "undefined",
+          "\"^\""
         ],
         "quiet": [
           "undefined",
@@ -98252,8 +98322,8 @@
           "[\"value\"]"
         ]
       },
-      "total": "4892196847731352495266110981855394521288435587074760377594370483814400000000000000000000000000000000000000",
-      "accepted": "849698755026789878576431286894155140826883616796335355642151746844334489600000000000000000000000000000",
+      "total": "9784393695462704990532221963710789042576871174149520755188740967628800000000000000000000000000000000000000",
+      "accepted": "1699397510053579757152862573788310281653767233592670711284303493688668979200000000000000000000000000000",
       "nodes": 36621,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"i-still-use-this\":true,\"name-status\":true,\"no-output\":true,\"operands\":[]}",
@@ -98274,6 +98344,7 @@
         "revision.line-full-diff": "{\"L\":\"\",\"full-diff\":true,\"i-still-use-this\":true,\"operands\":[]}",
         "cli.whatchanged.deprecated-opt-in": "{\"operands\":[]}",
         "whatchanged.empty-revision": null,
+        "whatchanged.bare-caret-revision": null,
         "whatchanged.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"i-still-use-this\":true,\"operands\":[]}",
         "whatchanged.empty-pathspec": null
       }
@@ -98531,11 +98602,15 @@
           }
         }
       ],
-      "rules": 17,
+      "rules": 18,
       "domains": {
         "empty-operand": [
           "undefined",
           "\"\""
+        ],
+        "bare-caret-operand": [
+          "undefined",
+          "\"^\""
         ],
         "no-output": [
           "undefined",
@@ -99686,8 +99761,8 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "2293217272374071482155989522744716181853954181441293926997361164288000000000000000000000000000000000000",
-      "accepted": "3755365033377330266922620419755417809904530270662375009311295666856656896000000000000000000000000000",
+      "total": "4586434544748142964311979045489432363707908362882587853994722328576000000000000000000000000000000000000",
+      "accepted": "7510730066754660533845240839510835619809060541324750018622591333713313792000000000000000000000000000",
       "nodes": 20721,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -99706,6 +99781,7 @@
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.shortlog.outside-repository": "{\"inRepository\":false,\"operands\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "shortlog.empty-revision": null,
+        "shortlog.bare-caret-revision": null,
         "shortlog.empty-pathspec": null
       }
     },
@@ -120371,6 +120447,10 @@
           "undefined",
           "\"\""
         ],
+        "bare-caret-operand": [
+          "undefined",
+          "\"^\""
+        ],
         "no-output": [
           "undefined",
           "true",
@@ -121571,8 +121651,8 @@
           "true"
         ]
       },
-      "total": "32382768040856652102695303146943617945002588965135588554890051531571200000000000000000000000000000000000000",
-      "accepted": "32382768040856652102695303146943617945002588965135588554890051531571200000000000000000000000000000000000000",
+      "total": "64765536081713304205390606293887235890005177930271177109780103063142400000000000000000000000000000000000000",
+      "accepted": "64765536081713304205390606293887235890005177930271177109780103063142400000000000000000000000000000000000000",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },

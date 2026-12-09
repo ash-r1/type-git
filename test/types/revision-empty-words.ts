@@ -25,3 +25,10 @@ git.command('shortlog', [{ operand: '' }, ['--ignore-missing']]);
 git.command('shortlog', [{ operand: '' }]);
 // @ts-expect-error parse_pathspec refuses an empty pathspec after "--".
 git.command('whatchanged', [['--i-still-use-this'], ['--'], { operand: '' }]);
+// @ts-expect-error A lone "^" negates an empty revision.
+git.command('log', [{ operand: '^' }]);
+git.command('log', [['--ignore-missing'], { operand: '^' }]);
+// @ts-expect-error A later --ignore-missing does not reach back to a lone "^".
+git.command('diff-tree', [{ operand: '^' }, ['--ignore-missing'], { operand: 'HEAD' }]);
+// After "--" a lone "^" is an ordinary pathspec.
+git.command('log', [{ operand: 'HEAD' }, ['--'], { operand: '^' }]);

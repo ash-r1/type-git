@@ -11,7 +11,7 @@ import { commandArguments } from './build.js';
 /** Native refusals of an empty revision, an empty pathspec or a value lost to the "--" search. */
 const REFUSALS = [
   /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
-  /^fatal: bad revision ''/,
+  /^fatal: bad revision '\^?'/,
   /^fatal: empty string is not a valid pathspec\./,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
@@ -40,6 +40,12 @@ const CASES: readonly (readonly string[])[] = [
   ['--default', '--', 'HEAD'],
   ['-O', 'f', 'HEAD'],
   ['HEAD', '--', 'f'],
+  ['^'],
+  ['^', '--'],
+  ['HEAD', '^'],
+  ['--ignore-missing', '^', 'HEAD'],
+  ['^', '--ignore-missing', 'HEAD'],
+  ['HEAD', '--', '^'],
   ['--all', ''],
   ['--not', ''],
   ['--stdin', ''],

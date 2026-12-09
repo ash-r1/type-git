@@ -10784,6 +10784,26 @@
       "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
     },
     {
+      "id": "log.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "A lone \"^\" before the first \"--\" negates an empty revision, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
       "id": "log.empty-revision-before-ignore-missing",
       "kind": "forbid",
       "when": [
@@ -10794,7 +10814,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
-      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+      "reason": "An empty word or a lone \"^\" read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
     },
     {
       "id": "log.empty-pathspec",
@@ -11085,6 +11105,26 @@
       "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
     },
     {
+      "id": "show.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "A lone \"^\" before the first \"--\" negates an empty revision, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
       "id": "show.empty-revision-before-ignore-missing",
       "kind": "forbid",
       "when": [
@@ -11095,7 +11135,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
-      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+      "reason": "An empty word or a lone \"^\" read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
     },
     {
       "id": "show.empty-pathspec",
@@ -12177,6 +12217,26 @@
       "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
     },
     {
+      "id": "diff-tree.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "A lone \"^\" before the first \"--\" negates an empty revision, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
       "id": "diff-tree.empty-revision-before-ignore-missing",
       "kind": "forbid",
       "when": [
@@ -12187,7 +12247,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
-      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+      "reason": "An empty word or a lone \"^\" read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
     },
     {
       "id": "diff-tree.empty-pathspec",
@@ -19553,6 +19613,26 @@
       "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
     },
     {
+      "id": "whatchanged.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "A lone \"^\" before the first \"--\" negates an empty revision, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
       "id": "whatchanged.empty-revision-before-ignore-missing",
       "kind": "forbid",
       "when": [
@@ -19563,7 +19643,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
-      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+      "reason": "An empty word or a lone \"^\" read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
     },
     {
       "id": "whatchanged.empty-pathspec",
@@ -19615,6 +19695,26 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
       "reason": "cmd_shortlog parses every option before setup_revisions reads the remaining words, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). --ignore-missing anywhere on the command line skips it."
+    },
+    {
+      "id": "shortlog.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "A lone \"^\" before the first \"--\" negates an empty revision, which never resolves (\"bad revision '^'\"). --ignore-missing anywhere on the command line skips it."
     },
     {
       "id": "shortlog.empty-pathspec",
