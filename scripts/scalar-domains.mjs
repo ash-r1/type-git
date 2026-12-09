@@ -23,6 +23,7 @@ export function scalarRepresentatives(parser) {
   if (parser === 'refname-onelevel') return ['topic', 'refs/x', '@', '', '.a', '/a', 'a..b', 'a.lock', 'a/', 'a@{b'];
   if (parser === 'refs-prefix') return ['refs/heads/x', 'refs/', 'refs', 'heads/x', '', 'Refs/x', ' refs/x'];
   if (parser === 'symbolic-ref-update-name') return ['HEAD', 'FOO_BAR', 'foo', 'FETCH_HEAD', 'MERGE_HEAD', '', 'refs/heads/x', 'refs/heads/a..b', 'refs/', 'refs/a/../b', 'refs/heads//x', 'refs/heads/', 'main-worktree/FOO', '@'];
+  if (parser === 'show-ref-verify-name') return ['HEAD', 'FOO_BAR', 'refs/heads/main', 'main', '', 'refs/heads/a..b', 'refs/', '-x', 'refs/heads/@', 'A.B'];
   if (parser === 'commit-author') return ['A <a@example.test>', 'nickname', 'x>', '<>', ' <a>', 'A <a', 'a>b<c', ',;: <a>', 'é <a>'];
   if (parser === 'config-key') return ['a.k', 'a.Sub sec.k', 'a', '.k', 'a.', 'a.1k', 'a_b.k', '', '-a.k'];
   if (parser === 'config-url') return ['https://h/x', 'file:///x', 'x', 'https://', 'http://h:0/', 'https://h/..', 'https://h/%zz'];

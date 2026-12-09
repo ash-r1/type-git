@@ -19734,9 +19734,8 @@
       "remaining": "Session/configuration-dependent operands and defaults, delegated apply parser (only reached for actual patch application), mail/patch formats, binary I/O and abbreviations. Interactive operand requirements depend on session state; no unconditional rule is imposed. Negated whitespace/directory are permitted only with quit, abort or show-current-patch modes which return before apply; otherwise the typed wrapper rejects them to avoid Git 2.55 aborting callbacks."
     },
     "show-ref": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
-      "typedCommandAPI": true,
       "tests": [
         "src/commands/inspection.test.ts",
         "test/types/command-api.ts",
@@ -19758,9 +19757,232 @@
         "test/types/ref-subcommand-show-ref-corpus-2.ts",
         "test/types/ref-subcommand-show-ref-corpus-3.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/show-ref-closure-corpus.test.ts",
+        "test/types/show-ref-closure-corpus.ts"
       ],
-      "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Decimal callback lexical rules, LP64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. The ordinary pass now models long prefixes, short clusters, reached callbacks, help and consumed end markers. Show-ref preserves native -h as the HEAD flag; explicit hash lengths share the abbrev callback grammar. A finite independent native corpus covers the recorded passes. Parent refs dispatcher/marker paths, repository/configuration/ref/storage/keyring state, signature validity, formats, stdin languages, completion and other modes remain open."
+      "typedCommandAPI": true,
+      "notes": "A show-ref closure over builtin/show-ref.c records every refusal site. 2,287 independent Git 2.55.0 outcomes (scripts/show-ref-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with seventeen operand shapes, ordered pairs of distinct known words with no operand and one reference, and eleven fixed sequences. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/show-ref-closure-corpus.json",
+          "src/commands/show-ref-closure-corpus.test.ts",
+          "test/types/show-ref-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/show-ref-closure-corpus.json",
+          "src/commands/show-ref-closure-corpus.test.ts",
+          "test/types/show-ref-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/show-ref-closure-corpus.json",
+          "src/commands/show-ref-closure-corpus.test.ts",
+          "test/types/show-ref-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/show-ref-closure-corpus.json",
+          "src/commands/show-ref-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/show-ref-closure-corpus.mjs",
+          "src/commands/show-ref-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/show-ref-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_show_ref",
+        "sources": {
+          "builtin/show-ref.c": [
+            "add_existing",
+            "cmd_show_ref",
+            "cmd_show_ref__exclude_existing",
+            "cmd_show_ref__exists",
+            "cmd_show_ref__patterns",
+            "cmd_show_ref__verify",
+            "exclude_existing_callback",
+            "hash_callback",
+            "show_one",
+            "show_ref"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_show_ref: --exclude-existing / --verify / --exists"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --exclude-existing, --verify and --exists exclude each other (cli.show-ref.modes); --no-verify and --no-exists lift a mode, and --exclude-existing cannot be negated.",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts",
+              "test/types/show-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "verify-arity",
+            "kind": "refusal",
+            "sites": [
+              "cmd_show_ref__verify: --verify requires a reference"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --verify needs at least one reference (cli.show-ref.verify).",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts",
+              "test/types/show-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "exists-arity",
+            "kind": "refusal",
+            "sites": [
+              "cmd_show_ref__exists: --exists requires a reference",
+              "cmd_show_ref__exists: --exists requires exactly one reference"
+            ],
+            "disposition": "modeled",
+            "summary": "A final --exists needs exactly one reference (cli.show-ref.exists).",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts",
+              "test/types/show-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "verify-name",
+            "kind": "refusal",
+            "sites": [
+              "cmd_show_ref__verify: '%s' - not a valid ref"
+            ],
+            "disposition": "modeled",
+            "summary": "Without -q (or after --no-quiet resets it), --verify dies for a name it cannot read in any repository: a name outside refs/ that is not ASCII capitals and underscores (refname_is_safe; main, FOO-BAR, A.B; HEAD, FOO_BAR and FETCH_HEAD are readable), or a name that fails check_refname_format with REFNAME_ALLOW_ONELEVEL (an empty name, refs/heads/a..b). The strict builder checks each operand at runtime (cli.show-ref.verify-name, cli.show-ref.verify-name-quiet-reset); the compiler accepts the string. With -q Git exits 1 instead, which is an answer. The corpus classifies each refusal with git check-ref-format --allow-onelevel for the format half and restates the refname_is_safe half from refs.c.",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "missing-refs",
+            "kind": "refusal",
+            "sites": [
+              "cmd_show_ref__exists: reference does not exist",
+              "cmd_show_ref__exists: failed to look up reference"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A readable name that does not exist is refused by --verify (exit 1 with -q); --exists reports a missing reference with exit 2 (an answer) and a failed lookup with exit 1.",
+            "reason": "Which references exist is repository state."
+          },
+          {
+            "id": "objects",
+            "kind": "refusal",
+            "sites": [
+              "show_one: git show-ref: bad ref %s (%s)"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A reference whose object is missing is refused while it is shown.",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--hash/-s and --abbrev take an optional attached length read by parse_opt_abbrev_cb (shared with other abbrev options; a non-number such as --hash=x is refused); --exclude-existing takes an optional attached pattern of any text; the other options are flags, and an attached value (--verify=1) is refused by parse-options. Their numeric boundaries follow the shared decimal-callback model and its corpora.",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts",
+              "test/types/show-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patterns",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Without a mode, operands are tail-matching patterns of any text, including an empty one; no match exits 1, which is an answer. With --exclude-existing, operands are ignored.",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts",
+              "test/types/show-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stdin",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--exclude-existing reads reference names from standard input; a name that fails check_refname_format is ignored with a warning.",
+            "reason": "Standard input is read at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the show-ref table: -h alone is the usage exit, and otherwise -h is the hidden HEAD flag (like --head, which --no-head negates); --heads is a hidden synonym of --branches; --help-all exits with help; the mode flags negate except --exclude-existing; options after operands and a consumed -- end marker. Git also accepts long prefixes, short clusters and --end-of-options; the typed arguments name each option exactly and have no spelling for them (a type-git restriction).",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts",
+              "test/types/show-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each of seventeen operand shapes, every ordered pair of distinct known words (unknown spellings, --verify=1, --hash=x and --git-completion-helper-all are not paired, and -- only precedes operands) with no operand and one reference, and eleven fixed sequences (quiet resets, -q with readable and unreadable names, options after operands, mode negations). Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts",
+              "test/types/show-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as a single word; the first is an unknown option before an operand or after another word.",
+            "evidence": [
+              "test/fixtures/show-ref-closure-corpus.json",
+              "src/commands/show-ref-closure-corpus.test.ts",
+              "test/types/show-ref-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (Git before 2.43 has no --exists and no --branches) are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_show_ref reads the configuration with git_default_config before parsing options (core.abbrev sets the default length), so an invalid value is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Reference name case folding on case-insensitive file systems and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          }
+        ]
+      }
     },
     "for-each-ref": {
       "state": "partial",

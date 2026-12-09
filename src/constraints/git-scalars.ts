@@ -20,7 +20,7 @@ import {
   parseStringCallback,
   type StringCallbackParser,
 } from './string-callback.js';
-import { validSymbolicRefUpdateName } from './symbolic-ref.js';
+import { validShowRefVerifyName, validSymbolicRefUpdateName } from './symbolic-ref.js';
 
 export { asciiLower } from './ascii.js';
 export { gitBoolean } from './git-boolean.js';
@@ -147,6 +147,7 @@ export type GitScalarParser =
   | 'refname-onelevel'
   | 'refs-prefix'
   | 'symbolic-ref-update-name'
+  | 'show-ref-verify-name'
   | 'commit-author'
   | 'commit-date'
   | 'expiry-date'
@@ -327,6 +328,12 @@ export function parseGitScalar(
   if (parser === 'refs-prefix') {
     return {
       valid: value === undefined || (typeof value === 'string' && value.startsWith('refs/')),
+      value,
+    };
+  }
+  if (parser === 'show-ref-verify-name') {
+    return {
+      valid: value === undefined || (typeof value === 'string' && validShowRefVerifyName(value)),
       value,
     };
   }

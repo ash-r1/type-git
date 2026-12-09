@@ -61017,7 +61017,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 3,
+      "rules": 5,
       "domains": {
         "tags": [
           "undefined",
@@ -61080,7 +61080,8 @@
           "undefined",
           "[]",
           "[true]",
-          "[true,true]"
+          "[true,true]",
+          "[\"value\"]"
         ],
         "exclude-existing": [
           "undefined",
@@ -61099,7 +61100,27 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"FOO_BAR\"]",
+          "[\"1\",\"FOO_BAR\"]",
+          "[\"refs/heads/main\"]",
+          "[\"1\",\"refs/heads/main\"]",
+          "[\"main\"]",
+          "[\"1\",\"main\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"refs/heads/a..b\"]",
+          "[\"1\",\"refs/heads/a..b\"]",
+          "[\"refs/\"]",
+          "[\"1\",\"refs/\"]",
+          "[\"-x\"]",
+          "[\"1\",\"-x\"]",
+          "[\"refs/heads/@\"]",
+          "[\"1\",\"refs/heads/@\"]",
+          "[\"A.B\"]",
+          "[\"1\",\"A.B\"]"
         ],
         "operand0": [
           "undefined",
@@ -61111,13 +61132,15 @@
           "true"
         ]
       },
-      "total": "308629440",
-      "accepted": "148599360",
-      "nodes": 45,
+      "total": "1928934000",
+      "accepted": "934461360",
+      "nodes": 77,
       "isolatedRuleWitnesses": {
-        "cli.show-ref.modes": "{\"exists\":true,\"operands\":[\"value\"],\"verify\":true}",
+        "cli.show-ref.modes": "{\"exists\":true,\"operands\":[\"value\"],\"quiet\":[true],\"verify\":true}",
         "cli.show-ref.verify": "{\"operands\":[],\"verify\":true}",
-        "cli.show-ref.exists": "{\"exists\":true,\"operands\":[]}"
+        "cli.show-ref.exists": "{\"exists\":true,\"operands\":[]}",
+        "cli.show-ref.verify-name": "{\"operands\":[\"value\"],\"verify\":true}",
+        "cli.show-ref.verify-name-quiet-reset": "{\"operands\":[\"value\"],\"quiet\":[],\"verify\":true}"
       }
     },
     {

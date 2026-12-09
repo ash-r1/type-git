@@ -1,3 +1,5 @@
+import { validRefnameFormat } from './refname.js';
+
 /**
  * Name checks of `git symbolic-ref <name> <ref>` that every repository makes.
  *
@@ -17,4 +19,14 @@ export function validSymbolicRefUpdateName(name: string): boolean {
     return rest.split('/').every((part) => part !== '' && part !== '.' && part !== '..');
   }
   return /^[A-Z_]+$/.test(name);
+}
+
+/**
+ * Whether `git show-ref --verify` can read this name in some repository: cmd_show_ref__verify
+ * reads only a name under refs/ or one that passes refname_is_safe (ASCII capitals and
+ * underscores), and refs_read_ref finds nothing for a name that fails check_refname_format with
+ * REFNAME_ALLOW_ONELEVEL.
+ */
+export function validShowRefVerifyName(name: string): boolean {
+  return (name.startsWith('refs/') || /^[A-Z_]+$/.test(name)) && validRefnameFormat(name, true);
 }

@@ -51237,6 +51237,47 @@ const commandSpec95 = {
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/show-ref.c',
     },
+    {
+      id: 'cli.show-ref.verify-name',
+      kind: 'eachScalar',
+      key: 'operands',
+      parser: 'show-ref-verify-name',
+      guard: [
+        {
+          key: 'verify',
+          test: 'active',
+        },
+        {
+          key: 'quiet',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'Without -q, cmd_show_ref__verify dies for a name it cannot read in any repository: one outside refs/ that fails refname_is_safe, or one that fails check_refname_format with REFNAME_ALLOW_ONELEVEL. With -q it exits 1 instead, which is an answer.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/show-ref.c#L171-L187',
+    },
+    {
+      id: 'cli.show-ref.verify-name-quiet-reset',
+      kind: 'eachScalar',
+      key: 'operands',
+      parser: 'show-ref-verify-name',
+      guard: [
+        {
+          key: 'verify',
+          test: 'active',
+        },
+        {
+          key: 'quiet',
+          test: 'lengthEquals',
+          value: 0,
+        },
+      ],
+      origin: 'git',
+      reason:
+        'The same check as cli.show-ref.verify-name when --no-quiet has reset an earlier -q (the quiet count is back to zero).',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/show-ref.c#L171-L187',
+    },
   ],
   source: 'builtin/show-ref.c:cmd_show_ref',
   separator: true,

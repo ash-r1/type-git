@@ -6571,6 +6571,110 @@
         }
       }
     },
+    "builtin/show-ref.c": {
+      "sha256": "a972a01a04d6b3b25cf50b3f99e42d9e8ee5dc166c946f11aff1dce0a8eac702",
+      "functions": {
+        "add_existing": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_show_ref": {
+          "sites": [
+            {
+              "call": "die_for_incompatible_opt3",
+              "text": "--exclude-existing / --verify / --exists",
+              "line": 340
+            }
+          ],
+          "references": [
+            "cmd_show_ref__exclude_existing",
+            "cmd_show_ref__exists",
+            "cmd_show_ref__patterns",
+            "cmd_show_ref__verify",
+            "exclude_existing_callback",
+            "hash_callback"
+          ]
+        },
+        "cmd_show_ref__exclude_existing": {
+          "sites": [],
+          "references": [
+            "add_existing"
+          ]
+        },
+        "cmd_show_ref__exists": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--exists requires a reference",
+              "line": 251
+            },
+            {
+              "call": "die",
+              "text": "--exists requires exactly one reference",
+              "line": 254
+            },
+            {
+              "call": "error",
+              "text": "reference does not exist",
+              "line": 260
+            },
+            {
+              "call": "error_errno",
+              "text": "failed to look up reference",
+              "line": 264
+            }
+          ],
+          "references": []
+        },
+        "cmd_show_ref__patterns": {
+          "sites": [],
+          "references": [
+            "show_ref"
+          ]
+        },
+        "cmd_show_ref__verify": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--verify requires a reference",
+              "line": 171
+            },
+            {
+              "call": "die",
+              "text": "'%s' - not a valid ref",
+              "line": 185
+            }
+          ],
+          "references": [
+            "show_one"
+          ]
+        },
+        "exclude_existing_callback": {
+          "sites": [],
+          "references": []
+        },
+        "hash_callback": {
+          "sites": [],
+          "references": []
+        },
+        "show_one": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git show-ref: bad ref %s (%s)",
+              "line": 41
+            }
+          ],
+          "references": []
+        },
+        "show_ref": {
+          "sites": [],
+          "references": [
+            "show_one"
+          ]
+        }
+      }
+    },
     "builtin/stash.c": {
       "sha256": "456652e87f456ed85ea86a84d756d6b27c58d15f32916aca45d398e2f0123f84",
       "functions": {
