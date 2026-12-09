@@ -35329,6 +35329,43 @@ const commandSpec49 = {
     '--no-includes': sharedOption337 as typeof sharedOption337,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-list.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-list.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -35352,6 +35389,15 @@ const commandSpec49 = {
   ],
   source: 'builtin/config.c',
   separator: true,
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: [],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'cmd_config_list parses with flags 0, so options after an operand are still parsed (git config list x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+    source: 'Git 2.55.0 builtin/config.c:cmd_config_list; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec50 = {
   argv: ['config', 'get'],
@@ -35412,6 +35458,43 @@ const commandSpec50 = {
     '--no-default': sharedOption345 as typeof sharedOption345,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-get.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-get.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -35490,10 +35573,149 @@ const commandSpec50 = {
         },
       ],
     },
+    {
+      id: 'cli.config get.key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'Without --regexp or --url, config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: [
+        {
+          key: 'regexp',
+          test: 'inactive',
+        },
+        {
+          key: 'url',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'nonempty',
+        },
+      ],
+    },
+    {
+      id: 'cli.config get.empty-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'Without --regexp or --url, an empty name is refused by config.c:git_config_parse_key ("key does not contain a section") unless --type=color has a --default, which cmd_config_get prints through get_color without parsing the name.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: [
+        {
+          key: 'regexp',
+          test: 'inactive',
+        },
+        {
+          key: 'url',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+        {
+          key: 'type',
+          test: 'notEquals',
+          value: 'color',
+        },
+      ],
+    },
+    {
+      id: 'cli.config get.empty-color-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'Without --regexp or --url, an empty name is refused by config.c:git_config_parse_key ("key does not contain a section") unless --type=color has a --default, which cmd_config_get prints through get_color without parsing the name.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: [
+        {
+          key: 'regexp',
+          test: 'inactive',
+        },
+        {
+          key: 'url',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'color',
+        },
+        {
+          key: 'default',
+          test: 'inactive',
+        },
+      ],
+    },
+    {
+      id: 'cli.config get.empty-color-default',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'With --type=color and an empty name, cmd_config_get prints the --default value through get_color instead of looking the name up (only the --url, --all and --fixed-value checks come first, so --regexp and --value take the same path). No configuration holds a value for an empty name, so color.c:color_parse always parses the default and refuses one that is not a color ("invalid color value", exit 255).',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'default',
+      parser: 'config-value-color',
+      guard: [
+        {
+          key: 'url',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'color',
+        },
+      ],
+    },
+    {
+      id: 'cli.config get.url',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        "urlmatch.c:url_normalize dies on the URL before any configuration is read: it needs a scheme of ASCII letters, digits, '+', '.' or '-' starting with a letter followed by '://', a host unless the scheme is file:, host characters from letters, digits and '.-_[:]', a port of 1 to 65535 (not for file:), valid %XX escapes and no '..' above the root of the path.",
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'url',
+      parser: 'config-url',
+      guard: [
+        {
+          key: 'url',
+          test: 'present',
+        },
+      ],
+    },
   ],
   source: 'builtin/config.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: [],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'cmd_config_get parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+    source: 'Git 2.55.0 builtin/config.c:cmd_config_get; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec51 = {
   argv: ['config', 'set'],
@@ -35532,6 +35754,43 @@ const commandSpec51 = {
     '--no-append': sharedOption214 as typeof sharedOption214,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-set.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-set.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -35597,10 +35856,107 @@ const commandSpec51 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       when: sharedPredicates58 as typeof sharedPredicates58,
     },
+    {
+      id: 'cli.config set.key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+    },
+    {
+      id: 'cli.config set.value-int',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_int64 (strtoimax base 0 and an optional k, m or g unit within int64) and dies on anything else ("bad numeric config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-int',
+      guard: [
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'int',
+        },
+      ],
+    },
+    {
+      id: 'cli.config set.value-bool',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_bool: \'\', true/yes/on, false/no/off (ASCII case-insensitive) or an int with an optional unit within the C int range; anything else dies ("bad boolean config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: [
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'bool',
+        },
+      ],
+    },
+    {
+      id: 'cli.config set.value-bool-or-int',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_bool_or_int: boolean text or an int with an optional unit within the C int range; anything else dies ("bad numeric config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: [
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'bool-or-int',
+        },
+      ],
+    },
+    {
+      id: 'cli.config set.value-color',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value checks the value with git_config_color (color.c:color_parse) and dies ("cannot parse color") when it is not a color.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-color',
+      guard: [
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'color',
+        },
+      ],
+    },
+    {
+      id: 'cli.config set.comment',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_prepare_comment_string dies on a --comment value containing a newline ("no multi-line comment allowed") before the value is normalized or written.',
+      source: 'https://github.com/git/git/blob/v2.55.0/config.c',
+      key: 'comment',
+      parser: 'config-comment',
+    },
   ],
   source: 'builtin/config.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: [],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'cmd_config_set parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+    source: 'Git 2.55.0 builtin/config.c:cmd_config_set; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec52 = {
   argv: ['config', 'unset'],
@@ -35626,6 +35982,43 @@ const commandSpec52 = {
     '--no-fixed-value': sharedOption343 as typeof sharedOption343,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-unset.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-unset.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -35674,10 +36067,29 @@ const commandSpec52 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       when: sharedPredicates58 as typeof sharedPredicates58,
     },
+    {
+      id: 'cli.config unset.key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+    },
   ],
   source: 'builtin/config.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: [],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'cmd_config_unset parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+    source: 'Git 2.55.0 builtin/config.c:cmd_config_unset; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec53 = {
   argv: ['config', 'rename-section'],
@@ -35697,6 +36109,43 @@ const commandSpec53 = {
     '--no-blob': sharedOption331 as typeof sharedOption331,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-rename-section.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-rename-section.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -35733,10 +36182,30 @@ const commandSpec53 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       when: sharedPredicates58 as typeof sharedPredicates58,
     },
+    {
+      id: 'cli.config rename-section.section',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:section_name_is_ok refuses an empty new section name and one with characters other than ASCII alphanumerics or \'-\' before the first dot ("invalid section name").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-section-name',
+    },
   ],
   source: 'builtin/config.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: [],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'cmd_config_rename_section parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+    source:
+      'Git 2.55.0 builtin/config.c:cmd_config_rename_section; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec54 = {
   argv: ['config', 'remove-section'],
@@ -35756,6 +36225,43 @@ const commandSpec54 = {
     '--no-blob': sharedOption331 as typeof sharedOption331,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-remove-section.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-remove-section.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -35796,6 +36302,16 @@ const commandSpec54 = {
   source: 'builtin/config.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: [],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'cmd_config_remove_section parses with PARSE_OPT_STOP_AT_NON_OPTION. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+    source:
+      'Git 2.55.0 builtin/config.c:cmd_config_remove_section; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec55 = {
   argv: ['config', 'edit'],
@@ -35815,6 +36331,43 @@ const commandSpec55 = {
     '--no-blob': sharedOption331 as typeof sharedOption331,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-edit.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config-edit.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -35854,6 +36407,15 @@ const commandSpec55 = {
   ],
   source: 'builtin/config.c',
   separator: true,
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: [],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'cmd_config_edit parses with flags 0, so options after an operand are still parsed (git config edit x -h shows usage) and the operand count is checked after the parse. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option.',
+    source: 'Git 2.55.0 builtin/config.c:cmd_config_edit; parse-options.c:parse_options_step',
+  },
 } as const satisfies CommandSpec;
 const commandSpec56 = {
   argv: ['notes'],
@@ -80745,6 +81307,43 @@ const commandSpec308 = {
     '--no-includes': sharedOption337 as typeof sharedOption337,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.config.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -81582,6 +82181,39 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
     {
+      id: 'cli.config.get-color-empty-default',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        '--get-color with an empty name finds no value in any configuration, so get_color always parses the default operand with color.c:color_parse and refuses one that is not a color ("invalid color value", exit 255).',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-color',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'get-color',
+        },
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.get-colorbool-stdout-is-tty',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        "get_colorbool reads the optional second operand with git_config_bool before any configuration is consulted, so text that is neither a boolean nor a 32-bit integer dies (\"bad boolean config value '<value>' for 'command line'\", exit 128).",
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: sharedPredicates160 as typeof sharedPredicates160,
+    },
+    {
       id: 'cli.config.get-colorbool-name-only',
       kind: 'forbid',
       guard: sharedPredicates160 as typeof sharedPredicates160,
@@ -81780,10 +82412,401 @@ const commandSpec308 = {
       reason: 'Fixed matching requires a value-pattern operand, including an empty string.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
     },
+    {
+      id: 'cli.config.get-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: sharedPredicates142 as typeof sharedPredicates142,
+    },
+    {
+      id: 'cli.config.get-all-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: sharedPredicates144 as typeof sharedPredicates144,
+    },
+    {
+      id: 'cli.config.unset-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: sharedPredicates152 as typeof sharedPredicates152,
+    },
+    {
+      id: 'cli.config.unset-all-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: sharedPredicates153 as typeof sharedPredicates153,
+    },
+    {
+      id: 'cli.config.add-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: sharedPredicates151 as typeof sharedPredicates151,
+    },
+    {
+      id: 'cli.config.replace-all-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: sharedPredicates150 as typeof sharedPredicates150,
+    },
+    {
+      id: 'cli.config.implicit-key',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_parse_key refuses a name without a section or variable ("key does not contain a section", "key does not contain variable name") and a section or variable name with characters other than ASCII alphanumerics and \'-\' or a variable name that does not start with a letter ("invalid key"); a subsection between the first and last dot may hold anything but a newline.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand0',
+      parser: 'config-key',
+      guard: [
+        {
+          key: 'action',
+          test: 'inactive',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.add-value-int',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_int64 (strtoimax base 0 and an optional k, m or g unit within int64) and dies on anything else ("bad numeric config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-int',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'add',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'int',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.add-value-bool',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_bool: \'\', true/yes/on, false/no/off (ASCII case-insensitive) or an int with an optional unit within the C int range; anything else dies ("bad boolean config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'add',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'bool',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.add-value-bool-or-int',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_bool_or_int: boolean text or an int with an optional unit within the C int range; anything else dies ("bad numeric config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'add',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'bool-or-int',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.add-value-color',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value checks the value with git_config_color (color.c:color_parse) and dies ("cannot parse color") when it is not a color.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-color',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'add',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'color',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.replace-all-value-int',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_int64 (strtoimax base 0 and an optional k, m or g unit within int64) and dies on anything else ("bad numeric config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-int',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'replace-all',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'int',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.replace-all-value-bool',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_bool: \'\', true/yes/on, false/no/off (ASCII case-insensitive) or an int with an optional unit within the C int range; anything else dies ("bad boolean config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'replace-all',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'bool',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.replace-all-value-bool-or-int',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_bool_or_int: boolean text or an int with an optional unit within the C int range; anything else dies ("bad numeric config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'replace-all',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'bool-or-int',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.replace-all-value-color',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value checks the value with git_config_color (color.c:color_parse) and dies ("cannot parse color") when it is not a color.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-color',
+      guard: [
+        {
+          key: 'action',
+          test: 'equals',
+          value: 'replace-all',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'color',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.implicit-value-int',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_int64 (strtoimax base 0 and an optional k, m or g unit within int64) and dies on anything else ("bad numeric config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-int',
+      guard: [
+        {
+          key: 'action',
+          test: 'inactive',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'int',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.implicit-value-bool',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_bool: \'\', true/yes/on, false/no/off (ASCII case-insensitive) or an int with an optional unit within the C int range; anything else dies ("bad boolean config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: [
+        {
+          key: 'action',
+          test: 'inactive',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'bool',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.implicit-value-bool-or-int',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value converts the value with git_config_bool_or_int: boolean text or an int with an optional unit within the C int range; anything else dies ("bad numeric config value").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-bool',
+      guard: [
+        {
+          key: 'action',
+          test: 'inactive',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'bool-or-int',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.implicit-value-color',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'builtin/config.c:normalize_value checks the value with git_config_color (color.c:color_parse) and dies ("cannot parse color") when it is not a color.',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-value-color',
+      guard: [
+        {
+          key: 'action',
+          test: 'inactive',
+        },
+        {
+          key: 'type',
+          test: 'equals',
+          value: 'color',
+        },
+      ],
+    },
+    {
+      id: 'cli.config.get-urlmatch-url',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        "urlmatch.c:url_normalize dies on the URL before any configuration is read: it needs a scheme of ASCII letters, digits, '+', '.' or '-' starting with a letter followed by '://', a host unless the scheme is file:, host characters from letters, digits and '.-_[:]', a port of 1 to 65535 (not for file:), valid %XX escapes and no '..' above the root of the path.",
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-url',
+      guard: sharedPredicates147 as typeof sharedPredicates147,
+    },
+    {
+      id: 'cli.config.rename-section-section',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:section_name_is_ok refuses an empty new section name and one with characters other than ASCII alphanumerics or \'-\' before the first dot ("invalid section name").',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
+      key: 'operand1',
+      parser: 'config-section-name',
+      guard: sharedPredicates154 as typeof sharedPredicates154,
+    },
+    {
+      id: 'cli.config.comment-line',
+      kind: 'scalar',
+      origin: 'git',
+      reason:
+        'config.c:git_config_prepare_comment_string dies on a --comment value containing a newline ("no multi-line comment allowed") before the value is normalized or written.',
+      source: 'https://github.com/git/git/blob/v2.55.0/config.c',
+      key: 'comment',
+      parser: 'config-comment',
+    },
   ],
   source: 'builtin/config.c',
   separator: true,
   optionParsing: 'stop-at-operand',
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    exceptFirst: ['--help'],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'cmd_config parses an optional subcommand first; without one, cmd_config_actions parses the legacy action options. Internal help exits at its position before later operand and mode checks. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. A first-word --help is dispatched to git help by git.c.',
+    source:
+      'Git 2.55.0 builtin/config.c:cmd_config; parse-options.c:parse_options_step; git.c:handle_builtin',
+  },
+  leadingSeparatorOperand: {
+    origin: 'type-git',
+    reason:
+      "cmd_config's optional-subcommand pass drops a leading -- before cmd_config_actions parses the legacy action options, so a dash-prefixed first operand after a leading -- is read as an option (git config -- -l lists the configuration) until the first operand that is not one. type-git keeps -- as the end of options, so such an operand, other than a lone -, is refused; after an option or a non-dash operand, -- ends the options as usual.",
+    source:
+      'Git 2.55.0 builtin/config.c:cmd_config/cmd_config_actions; parse-options.c:parse_subcommand',
+  },
 } as const satisfies CommandSpec;
 const commandSpec309 = {
   argv: ['stash', 'list'],
