@@ -25480,7 +25480,7 @@
           }
         }
       ],
-      "rules": 29,
+      "rules": 31,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -26723,7 +26723,37 @@
         "operandsBeforeSeparator": [
           "undefined",
           "[]",
-          "[\"value\"]"
+          "[\"value\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"^\"]",
+          "[\"1\",\"^\"]",
+          "[\"^HEAD\"]",
+          "[\"1\",\"^HEAD\"]",
+          "[\"^^\"]",
+          "[\"1\",\"^^\"]",
+          "[\"^^HEAD\"]",
+          "[\"1\",\"^^HEAD\"]",
+          "[\"~\"]",
+          "[\"1\",\"~\"]",
+          "[\"~1\"]",
+          "[\"1\",\"~1\"]",
+          "[\"^~\"]",
+          "[\"1\",\"^~\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\"^:\"]",
+          "[\"1\",\"^:\"]",
+          "[\":f\"]",
+          "[\"1\",\":f\"]",
+          "[\"^@\"]",
+          "[\"1\",\"^@\"]",
+          "[\"^!\"]",
+          "[\"1\",\"^!\"]",
+          "[\"@\"]",
+          "[\"1\",\"@\"]"
         ],
         "pathsAfterSeparator": [
           "undefined",
@@ -26736,9 +26766,9 @@
           "true"
         ]
       },
-      "total": "6372928750440589133810435659318504011576509508338683827602362141413212160000000000000000000000000000000000000",
-      "accepted": "176767490216120003545542836125583752614481038766028568494855806119913193472000000000000000000000000000000",
-      "nodes": 149897,
+      "total": "70102216254846480471914792252503544127341604591725522103625983555545333760000000000000000000000000000000000000",
+      "accepted": "1565965807187148114190516325426607902414561848704674224394831223642466025472000000000000000000000000000000",
+      "nodes": 920072,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -26765,8 +26795,10 @@
         "log.line-stat": "{\"L\":[],\"operands\":[],\"stat-width\":-2}",
         "log.line-range-syntax": "{\"L\":[\"\"],\"operands\":[]}",
         "log.oldest-negative-count": "{\"max-count-mode\":\"oldest\",\"operands\":[]}",
-        "log.empty-revision": null,
-        "log.bare-caret-revision": null,
+        "log.empty-revision": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"]}",
+        "log.bare-caret-revision": "{\"bare-caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
+        "log.revision-base": "{\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
+        "log.separated-revision-base": "{\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"]}",
         "log.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[]}",
         "log.empty-pathspec": null
       }
@@ -29386,7 +29418,7 @@
           }
         }
       ],
-      "rules": 29,
+      "rules": 31,
       "domains": {
         "no-walk": [
           "undefined",
@@ -30629,7 +30661,37 @@
         "operandsBeforeSeparator": [
           "undefined",
           "[]",
-          "[\"value\"]"
+          "[\"value\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"^\"]",
+          "[\"1\",\"^\"]",
+          "[\"^HEAD\"]",
+          "[\"1\",\"^HEAD\"]",
+          "[\"^^\"]",
+          "[\"1\",\"^^\"]",
+          "[\"^^HEAD\"]",
+          "[\"1\",\"^^HEAD\"]",
+          "[\"~\"]",
+          "[\"1\",\"~\"]",
+          "[\"~1\"]",
+          "[\"1\",\"~1\"]",
+          "[\"^~\"]",
+          "[\"1\",\"^~\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\"^:\"]",
+          "[\"1\",\"^:\"]",
+          "[\":f\"]",
+          "[\"1\",\":f\"]",
+          "[\"^@\"]",
+          "[\"1\",\"^@\"]",
+          "[\"^!\"]",
+          "[\"1\",\"^!\"]",
+          "[\"@\"]",
+          "[\"1\",\"@\"]"
         ],
         "pathsAfterSeparator": [
           "undefined",
@@ -30642,9 +30704,9 @@
           "true"
         ]
       },
-      "total": "6372928750440589133810435659318504011576509508338683827602362141413212160000000000000000000000000000000000000",
-      "accepted": "176767490216120003545542836125583752614481038766028568494855806119913193472000000000000000000000000000000",
-      "nodes": 149897,
+      "total": "70102216254846480471914792252503544127341604591725522103625983555545333760000000000000000000000000000000000000",
+      "accepted": "1565965807187148114190516325426607902414561848704674224394831223642466025472000000000000000000000000000000",
+      "nodes": 920072,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -30671,8 +30733,10 @@
         "show.line-stat": "{\"L\":[],\"operands\":[],\"stat-width\":-2}",
         "show.line-range-syntax": "{\"L\":[\"\"],\"operands\":[]}",
         "show.oldest-negative-count": "{\"max-count-mode\":\"oldest\",\"operands\":[]}",
-        "show.empty-revision": null,
-        "show.bare-caret-revision": null,
+        "show.empty-revision": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"]}",
+        "show.bare-caret-revision": "{\"bare-caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
+        "show.revision-base": "{\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
+        "show.separated-revision-base": "{\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"]}",
         "show.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[]}",
         "show.empty-pathspec": null
       }
@@ -35463,7 +35527,7 @@
           }
         }
       ],
-      "rules": 19,
+      "rules": 21,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -36613,7 +36677,41 @@
         "operandsBeforeSeparator": [
           "undefined",
           "[]",
-          "[\"value\"]"
+          "[\"value\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"^\"]",
+          "[\"1\",\"^\"]",
+          "[\"^HEAD\"]",
+          "[\"1\",\"^HEAD\"]",
+          "[\"^^\"]",
+          "[\"1\",\"^^\"]",
+          "[\"^^HEAD\"]",
+          "[\"1\",\"^^HEAD\"]",
+          "[\"~\"]",
+          "[\"1\",\"~\"]",
+          "[\"~1\"]",
+          "[\"1\",\"~1\"]",
+          "[\"^~\"]",
+          "[\"1\",\"^~\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\"^:\"]",
+          "[\"1\",\"^:\"]",
+          "[\":f\"]",
+          "[\"1\",\":f\"]",
+          "[\"^@\"]",
+          "[\"1\",\"^@\"]",
+          "[\"^!\"]",
+          "[\"1\",\"^!\"]",
+          "[\"@\"]",
+          "[\"1\",\"@\"]"
+        ],
+        "hasSeparator": [
+          "undefined",
+          "true"
         ],
         "pathsAfterSeparator": [
           "[]",
@@ -36623,9 +36721,9 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "1811924758419019442691152215501997970847568735953614954664581660672000000000000000000000000000000000000",
-      "accepted": "1517319202418321214961999252486081518995146699886550425471149063148666880000000000000000000000000000",
-      "nodes": 19149,
+      "total": "39862344685218427739205348741043955358646512190979529002620796534784000000000000000000000000000000000000",
+      "accepted": "26805972763221079357882106219138930737750612765647520651848606686128373760000000000000000000000000000",
+      "nodes": 141743,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -36642,8 +36740,10 @@
         "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.tree-stdin-base": "{\"merge-base\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"stdin\":true}",
-        "diff-tree.empty-revision": null,
-        "diff-tree.bare-caret-revision": null,
+        "diff-tree.empty-revision": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
+        "diff-tree.bare-caret-revision": "{\"bare-caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "diff-tree.revision-base": "{\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"],\"pathsAfterSeparator\":[]}",
+        "diff-tree.separated-revision-base": "{\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-tree.empty-pathspec": null
       }
@@ -97122,7 +97222,7 @@
           }
         }
       ],
-      "rules": 21,
+      "rules": 23,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -98314,17 +98414,51 @@
         "operandsBeforeSeparator": [
           "undefined",
           "[]",
-          "[\"value\"]"
+          "[\"value\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"^\"]",
+          "[\"1\",\"^\"]",
+          "[\"^HEAD\"]",
+          "[\"1\",\"^HEAD\"]",
+          "[\"^^\"]",
+          "[\"1\",\"^^\"]",
+          "[\"^^HEAD\"]",
+          "[\"1\",\"^^HEAD\"]",
+          "[\"~\"]",
+          "[\"1\",\"~\"]",
+          "[\"~1\"]",
+          "[\"1\",\"~1\"]",
+          "[\"^~\"]",
+          "[\"1\",\"^~\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\"^:\"]",
+          "[\"1\",\"^:\"]",
+          "[\":f\"]",
+          "[\"1\",\":f\"]",
+          "[\"^@\"]",
+          "[\"1\",\"^@\"]",
+          "[\"^!\"]",
+          "[\"1\",\"^!\"]",
+          "[\"@\"]",
+          "[\"1\",\"@\"]"
         ],
         "pathsAfterSeparator": [
           "undefined",
           "[]",
           "[\"value\"]"
+        ],
+        "hasSeparator": [
+          "undefined",
+          "true"
         ]
       },
-      "total": "9784393695462704990532221963710789042576871174149520755188740967628800000000000000000000000000000000000000",
-      "accepted": "1699397510053579757152862573788310281653767233592670711284303493688668979200000000000000000000000000000",
-      "nodes": 36621,
+      "total": "215256661300179509791708883201637358936691165831289456614152301287833600000000000000000000000000000000000000",
+      "accepted": "30022689501497728873618805787443400387039092156964691599583672574388102758400000000000000000000000000000",
+      "nodes": 251263,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"i-still-use-this\":true,\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"i-still-use-this\":true,\"operands\":[]}",
@@ -98343,8 +98477,10 @@
         "revision.line-pathspec": "{\"L\":\"\",\"i-still-use-this\":true,\"operands\":[],\"pathsAfterSeparator\":[\"value\"]}",
         "revision.line-full-diff": "{\"L\":\"\",\"full-diff\":true,\"i-still-use-this\":true,\"operands\":[]}",
         "cli.whatchanged.deprecated-opt-in": "{\"operands\":[]}",
-        "whatchanged.empty-revision": null,
-        "whatchanged.bare-caret-revision": null,
+        "whatchanged.empty-revision": "{\"empty-operand\":\"\",\"i-still-use-this\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"\"]}",
+        "whatchanged.bare-caret-revision": "{\"bare-caret-operand\":\"^\",\"i-still-use-this\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
+        "whatchanged.revision-base": "{\"i-still-use-this\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
+        "whatchanged.separated-revision-base": "{\"hasSeparator\":true,\"i-still-use-this\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"]}",
         "whatchanged.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"i-still-use-this\":true,\"operands\":[]}",
         "whatchanged.empty-pathspec": null
       }
@@ -98602,7 +98738,7 @@
           }
         }
       ],
-      "rules": 18,
+      "rules": 20,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -99751,7 +99887,41 @@
         "operandsBeforeSeparator": [
           "undefined",
           "[]",
-          "[\"value\"]"
+          "[\"value\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"^\"]",
+          "[\"1\",\"^\"]",
+          "[\"^HEAD\"]",
+          "[\"1\",\"^HEAD\"]",
+          "[\"^^\"]",
+          "[\"1\",\"^^\"]",
+          "[\"^^HEAD\"]",
+          "[\"1\",\"^^HEAD\"]",
+          "[\"~\"]",
+          "[\"1\",\"~\"]",
+          "[\"~1\"]",
+          "[\"1\",\"~1\"]",
+          "[\"^~\"]",
+          "[\"1\",\"^~\"]",
+          "[\":\"]",
+          "[\"1\",\":\"]",
+          "[\"^:\"]",
+          "[\"1\",\"^:\"]",
+          "[\":f\"]",
+          "[\"1\",\":f\"]",
+          "[\"^@\"]",
+          "[\"1\",\"^@\"]",
+          "[\"^!\"]",
+          "[\"1\",\"^!\"]",
+          "[\"@\"]",
+          "[\"1\",\"@\"]"
+        ],
+        "hasSeparator": [
+          "undefined",
+          "true"
         ],
         "pathsAfterSeparator": [
           "[]",
@@ -99761,9 +99931,9 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ]
       },
-      "total": "4586434544748142964311979045489432363707908362882587853994722328576000000000000000000000000000000000000",
-      "accepted": "7510730066754660533845240839510835619809060541324750018622591333713313792000000000000000000000000000",
-      "nodes": 20721,
+      "total": "100901559984459145214863539000767512001573983983416932787883891228672000000000000000000000000000000000000",
+      "accepted": "132689565207512283861083114864147171353431701943727878051731410038590275584000000000000000000000000000",
+      "nodes": 163341,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -99780,8 +99950,10 @@
         "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.object-filter": "{\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "cli.shortlog.outside-repository": "{\"inRepository\":false,\"operands\":[\"value\"],\"pathsAfterSeparator\":[]}",
-        "shortlog.empty-revision": null,
-        "shortlog.bare-caret-revision": null,
+        "shortlog.empty-revision": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
+        "shortlog.bare-caret-revision": "{\"bare-caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "shortlog.revision-base": "{\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"],\"pathsAfterSeparator\":[]}",
+        "shortlog.separated-revision-base": "{\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"],\"pathsAfterSeparator\":[]}",
         "shortlog.empty-pathspec": null
       }
     },

@@ -32,3 +32,13 @@ git.command('log', [['--ignore-missing'], { operand: '^' }]);
 git.command('diff-tree', [{ operand: '^' }, ['--ignore-missing'], { operand: 'HEAD' }]);
 // After "--" a lone "^" is an ordinary pathspec.
 git.command('log', [{ operand: 'HEAD' }, ['--'], { operand: '^' }]);
+// @ts-expect-error An object name that starts with "^" or "~" never resolves after a leading "^".
+git.command('log', [{ operand: '^^HEAD' }]);
+// @ts-expect-error With "--", a "~" object name is a bad revision.
+git.command('show', [{ operand: '~1' }, ['--']]);
+// Without "--" Git tries "~1" as a path, which depends on the work tree.
+git.command('show', [{ operand: '~1' }]);
+// "^@" and "^!" can name refs, so Git decides them.
+git.command('log', [{ operand: '^@' }]);
+git.command('log', [{ operand: '^!' }]);
+git.command('shortlog', [['--ignore-missing'], { operand: '^~' }]);
