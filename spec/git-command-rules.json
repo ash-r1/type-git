@@ -14453,6 +14453,20 @@
       "origin": "git",
       "reason": "These parser states cannot be combined.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/ls-tree.c"
+    },
+    {
+      "id": "cli.ls-tree.empty-operand",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/ls-tree.c:cmd_ls_tree; pathspec.c:init_pathspec_item",
+      "reason": "An empty tree-ish never resolves, and parse_pathspec rejects an empty path after it; both come after the format and operand-count checks, and a help exit happens first.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
     }
   ],
   "ls-files": [

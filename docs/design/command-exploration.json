@@ -59647,16 +59647,217 @@
           "--help",
           "--help-all"
         ],
+        "origin": "git",
+        "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes and short clusters and refuses a second different mode (--name-only, --name-status, --object-only, -l/--long) before help, the format and operand checks, object lookup or the pathspec parse. Both end markers are consumed and all retained words are a tree-ish and paths; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.55.0 builtin/ls-tree.c:cmd_ls_tree parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
         "exceptFirst": [
           "--help"
         ],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
         "singleWordExits": [
           "--git-completion-helper",
           "--git-completion-helper-all"
         ],
-        "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-        "source": "Git 2.55.0 builtin/ls-tree.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+        "longForms": {
+          "plain": {
+            "--a": "--abbrev",
+            "--ab": "--abbrev",
+            "--abb": "--abbrev",
+            "--abbr": "--abbrev",
+            "--abbre": "--abbrev",
+            "--abbrev": "--abbrev",
+            "--f": null,
+            "--fo": "--format",
+            "--for": "--format",
+            "--form": "--format",
+            "--forma": "--format",
+            "--format": "--format",
+            "--fu": null,
+            "--ful": null,
+            "--full": null,
+            "--full-": null,
+            "--full-n": "--full-name",
+            "--full-na": "--full-name",
+            "--full-nam": "--full-name",
+            "--full-name": "--full-name",
+            "--full-t": "--full-tree",
+            "--full-tr": "--full-tree",
+            "--full-tre": "--full-tree",
+            "--full-tree": "--full-tree",
+            "--l": "--long",
+            "--lo": "--long",
+            "--lon": "--long",
+            "--long": "--long",
+            "--n": null,
+            "--na": null,
+            "--nam": null,
+            "--name": null,
+            "--name-": null,
+            "--name-o": "--name-only",
+            "--name-on": "--name-only",
+            "--name-onl": "--name-only",
+            "--name-only": "--name-only",
+            "--name-s": "--name-status",
+            "--name-st": "--name-status",
+            "--name-sta": "--name-status",
+            "--name-stat": "--name-status",
+            "--name-statu": "--name-status",
+            "--name-status": "--name-status",
+            "--no": null,
+            "--no-": null,
+            "--no-a": "--no-abbrev",
+            "--no-ab": "--no-abbrev",
+            "--no-abb": "--no-abbrev",
+            "--no-abbr": "--no-abbrev",
+            "--no-abbre": "--no-abbrev",
+            "--no-abbrev": "--no-abbrev",
+            "--no-f": null,
+            "--no-fu": null,
+            "--no-ful": null,
+            "--no-full": null,
+            "--no-full-": null,
+            "--no-full-n": "--no-full-name",
+            "--no-full-na": "--no-full-name",
+            "--no-full-nam": "--no-full-name",
+            "--no-full-name": "--no-full-name",
+            "--no-full-t": "--no-full-tree",
+            "--no-full-tr": "--no-full-tree",
+            "--no-full-tre": "--no-full-tree",
+            "--no-full-tree": "--no-full-tree",
+            "--o": "--object-only",
+            "--ob": "--object-only",
+            "--obj": "--object-only",
+            "--obje": "--object-only",
+            "--objec": "--object-only",
+            "--object": "--object-only",
+            "--object-": "--object-only",
+            "--object-o": "--object-only",
+            "--object-on": "--object-only",
+            "--object-onl": "--object-only",
+            "--object-only": "--object-only"
+          },
+          "attached": {
+            "--a": "--abbrev",
+            "--ab": "--abbrev",
+            "--abb": "--abbrev",
+            "--abbr": "--abbrev",
+            "--abbre": "--abbrev",
+            "--abbrev": "--abbrev",
+            "--f": null,
+            "--fo": "--format",
+            "--for": "--format",
+            "--form": "--format",
+            "--forma": "--format",
+            "--format": "--format",
+            "--fu": null,
+            "--ful": null,
+            "--full": null,
+            "--full-": null,
+            "--full-n": "--full-name",
+            "--full-na": "--full-name",
+            "--full-nam": "--full-name",
+            "--full-name": "--full-name",
+            "--full-t": "--full-tree",
+            "--full-tr": "--full-tree",
+            "--full-tre": "--full-tree",
+            "--full-tree": "--full-tree",
+            "--l": "--long",
+            "--lo": "--long",
+            "--lon": "--long",
+            "--long": "--long",
+            "--n": null,
+            "--na": null,
+            "--nam": null,
+            "--name": null,
+            "--name-": null,
+            "--name-o": "--name-only",
+            "--name-on": "--name-only",
+            "--name-onl": "--name-only",
+            "--name-only": "--name-only",
+            "--name-s": "--name-status",
+            "--name-st": "--name-status",
+            "--name-sta": "--name-status",
+            "--name-stat": "--name-status",
+            "--name-statu": "--name-status",
+            "--name-status": "--name-status",
+            "--no-": null,
+            "--no-a": "--no-abbrev",
+            "--no-ab": "--no-abbrev",
+            "--no-abb": "--no-abbrev",
+            "--no-abbr": "--no-abbrev",
+            "--no-abbre": "--no-abbrev",
+            "--no-abbrev": "--no-abbrev",
+            "--no-f": null,
+            "--no-fu": null,
+            "--no-ful": null,
+            "--no-full": null,
+            "--no-full-": null,
+            "--no-full-n": "--no-full-name",
+            "--no-full-na": "--no-full-name",
+            "--no-full-nam": "--no-full-name",
+            "--no-full-name": "--no-full-name",
+            "--no-full-t": "--no-full-tree",
+            "--no-full-tr": "--no-full-tree",
+            "--no-full-tre": "--no-full-tree",
+            "--no-full-tree": "--no-full-tree",
+            "--o": "--object-only",
+            "--ob": "--object-only",
+            "--obj": "--object-only",
+            "--obje": "--object-only",
+            "--objec": "--object-only",
+            "--object": "--object-only",
+            "--object-": "--object-only",
+            "--object-o": "--object-only",
+            "--object-on": "--object-only",
+            "--object-onl": "--object-only",
+            "--object-only": "--object-only"
+          }
+        },
+        "firstPassOptions": [
+          "--abbrev",
+          "--format",
+          "--full-name",
+          "--full-tree",
+          "--help",
+          "--help-all",
+          "--long",
+          "--name-only",
+          "--name-status",
+          "--no-abbrev",
+          "--no-full-name",
+          "--no-full-tree",
+          "--object-only",
+          "-d",
+          "-h",
+          "-l",
+          "-r",
+          "-t",
+          "-z"
+        ],
+        "firstPassLongNames": [
+          "abbrev",
+          "format",
+          "full-name",
+          "full-tree",
+          "long",
+          "name-only",
+          "name-status",
+          "object-only"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
       },
       "modes": [
         {
@@ -59724,48 +59925,12 @@
           ]
         }
       ],
-      "transitions": [
-        {
-          "flag": "--git-completion-helper",
-          "rules": [
-            "cli.ls-tree.completion-helper-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.ls-tree.completion-helper-one-word": "{}"
-          }
-        },
-        {
-          "flag": "--git-completion-helper-all",
-          "rules": [
-            "cli.ls-tree.completion-helper-all-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.ls-tree.completion-helper-all-one-word": "{}"
-          }
-        }
-      ],
-      "rules": 2,
+      "rules": 3,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "d": [
           "undefined",
           "true"
@@ -59828,20 +59993,14 @@
           "undefined",
           "true"
         ],
-        "completion-helper": [
-          "undefined",
-          "true"
-        ],
-        "completion-helper-all": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -59853,12 +60012,13 @@
           "true"
         ]
       },
-      "total": "19353600",
-      "accepted": "3870720",
-      "nodes": 40,
+      "total": "13547520",
+      "accepted": "2419200",
+      "nodes": 70,
       "isolatedRuleWitnesses": {
         "cli.ls-tree.operands": "{\"operands\":[]}",
-        "cli.ls-tree.format": "{\"format\":\"\",\"object-only\":true,\"operands\":[\"value\"]}"
+        "cli.ls-tree.format": "{\"format\":\"\",\"object-only\":true,\"operands\":[\"value\"]}",
+        "cli.ls-tree.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {

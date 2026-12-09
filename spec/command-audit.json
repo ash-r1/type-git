@@ -2113,7 +2113,7 @@
       "typedCommandAPI": true
     },
     "ls-tree": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lsTree"
       ],
@@ -2138,10 +2138,220 @@
         "src/runner/ls-tree-profile.test.ts",
         "test/types/ls-tree-profile.ts",
         "src/commands/ls-tree-nonhelp.test.ts",
-        "src/commands/ls-tree-nonhelp-native.test.ts"
+        "src/commands/ls-tree-nonhelp-native.test.ts",
+        "src/commands/ls-tree-closure-corpus.test.ts",
+        "test/types/ls-tree-closure-corpus.ts"
       ],
-      "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Finite internal-help/sole-completion and read-only non-help listing controls observe legacy BIT versus modern CMDMODE combinations as a joint source profile. Reached abbreviation/mode callbacks and final tree requirements retain their order. Complete payload/config/concurrency/platform grammar remains unverified.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "An ls-tree closure over builtin/ls-tree.c records every refusal site. 1,336 independent Git 2.55.0 outcomes (scripts/ls-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with thirteen operand shapes, ordered pairs of distinct known words with no operand and with HEAD, and five fixed sequences. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/ls-tree-closure-corpus.json",
+          "src/commands/ls-tree-closure-corpus.test.ts",
+          "test/types/ls-tree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/ls-tree-closure-corpus.json",
+          "src/commands/ls-tree-closure-corpus.test.ts",
+          "test/types/ls-tree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/ls-tree-closure-corpus.json",
+          "src/commands/ls-tree-closure-corpus.test.ts",
+          "test/types/ls-tree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/ls-tree-closure-corpus.json",
+          "src/commands/ls-tree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/ls-tree-closure-corpus.mjs",
+          "src/commands/ls-tree-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/ls-tree-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_ls_tree",
+        "sources": {
+          "builtin/ls-tree.c": [
+            "cmd_ls_tree",
+            "expand_objectsize",
+            "show_recursive",
+            "show_tree_common",
+            "show_tree_common_default_long",
+            "show_tree_default",
+            "show_tree_fmt",
+            "show_tree_long",
+            "show_tree_name_only",
+            "show_tree_object"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "format-modes",
+            "kind": "refusal",
+            "sites": [
+              "cmd_ls_tree: --format can't be combined with other format-altering options"
+            ],
+            "disposition": "modeled",
+            "summary": "--format (even an empty one) cannot be combined with a final -l/--long, --name-only, --name-status or --object-only (cli.ls-tree.format); Git prints usage with exit 129.",
+            "evidence": [
+              "test/fixtures/ls-tree-closure-corpus.json",
+              "src/commands/ls-tree-closure-corpus.test.ts",
+              "test/types/ls-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "cmd_ls_tree: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "A tree-ish operand is required (cli.ls-tree.operands); a help exit happens first.",
+            "evidence": [
+              "test/fixtures/ls-tree-closure-corpus.json",
+              "src/commands/ls-tree-closure-corpus.test.ts",
+              "test/types/ls-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty tree-ish never resolves, and parse_pathspec refuses an empty path (cli.ls-tree.empty-operand).",
+            "evidence": [
+              "test/fixtures/ls-tree-closure-corpus.json",
+              "src/commands/ls-tree-closure-corpus.test.ts",
+              "test/types/ls-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "tree-ish",
+            "kind": "refusal",
+            "sites": [
+              "cmd_ls_tree: Not a valid object name %s",
+              "cmd_ls_tree: not a tree object"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "The first operand must name a tree, a commit or a tag that peels to one; a blob or an unknown name is refused. An empty one is modeled by empty-operand.",
+            "reason": "Object names are resolved in the repository at runtime."
+          },
+          {
+            "id": "object-size",
+            "kind": "refusal",
+            "sites": [
+              "expand_objectsize: could not get object info about '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--long and %(objectsize) read the size of each listed blob, which fails for a missing object.",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "format-language",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "show_tree_fmt expands --format for each listed entry and dies through strbuf_expand_bad_format for an unknown or malformed placeholder (%(bogus), %x); when no entry is listed, as with a path that matches nothing, Git accepts any format.",
+            "reason": "Whether the format is expanded depends on the entries the tree holds."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Path operands accept only top and literal magic; other magic is refused as not supported by this command, and with GIT_LITERAL_PATHSPECS the same words are literal paths.",
+            "reason": "Which magic is parsed depends on GIT_*_PATHSPECS inherited at runtime."
+          },
+          {
+            "id": "pathspec-location",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Paths are relative to the current directory unless --full-tree, and parse_pathspec refuses one outside the repository.",
+            "reason": "It depends on the current directory and the work tree location."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--abbrev takes an optional attached length read by parse_opt_abbrev_cb (its numeric boundaries follow the shared decimal-callback model); --format takes any text and cannot be negated; the other options are flags, and an attached value (-z=1) is refused by parse-options.",
+            "evidence": [
+              "test/fixtures/ls-tree-closure-corpus.json",
+              "src/commands/ls-tree-closure-corpus.test.ts",
+              "test/types/ls-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the ls-tree table: help exits (-h, --help-all; --help in first position is documentation dispatch), the OPT_CMDMODE words -l/--long, --name-only, --name-status and --object-only (a repeated mode, including -l with --long, is accepted; two different modes are refused before a later help word; the modes cannot be negated), --full-name and --full-tree negations, options after operands and a consumed -- end marker. Git also accepts long prefixes, short clusters and --end-of-options; the typed arguments name each option exactly and have no spelling for them (a type-git restriction).",
+            "evidence": [
+              "test/fixtures/ls-tree-closure-corpus.json",
+              "src/commands/ls-tree-closure-corpus.test.ts",
+              "test/types/ls-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each of thirteen operand shapes, every ordered pair of distinct known words (unknown spellings and --git-completion-helper-all are not paired, and -- only precedes operands) with no operand and with HEAD, and five fixed sequences (options after operands, a repeated mode, repeated --format). Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/ls-tree-closure-corpus.json",
+              "src/commands/ls-tree-closure-corpus.test.ts",
+              "test/types/ls-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as a single word; the first is an unknown option before an operand or after another word.",
+            "evidence": [
+              "test/fixtures/ls-tree-closure-corpus.json",
+              "src/commands/ls-tree-closure-corpus.test.ts",
+              "test/types/ls-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (Git before 2.36 has no --format or --object-only) are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_ls_tree reads the configuration with git_default_config before parsing options (core.abbrev sets the default length), so an invalid value is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Path case folding and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          }
+        ]
+      }
     },
     "status": {
       "state": "complete",

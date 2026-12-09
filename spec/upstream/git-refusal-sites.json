@@ -3908,6 +3908,96 @@
         }
       }
     },
+    "builtin/ls-tree.c": {
+      "sha256": "f243d0860492392641e6ddd72a82fd9ba6df76936247246617ff1dafcc79ba8d",
+      "functions": {
+        "cmd_ls_tree": {
+          "sites": [
+            {
+              "call": "usage_msg_opt",
+              "text": "--format can't be combined with other format-altering options",
+              "line": 405
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 409
+            },
+            {
+              "call": "die",
+              "text": "Not a valid object name %s",
+              "line": 412
+            },
+            {
+              "call": "die",
+              "text": "not a tree object",
+              "line": 429
+            }
+          ],
+          "references": [
+            "show_tree_default",
+            "show_tree_fmt"
+          ]
+        },
+        "expand_objectsize": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not get object info about '%s'",
+              "line": 37
+            }
+          ],
+          "references": []
+        },
+        "show_recursive": {
+          "sites": [],
+          "references": []
+        },
+        "show_tree_common": {
+          "sites": [],
+          "references": [
+            "show_recursive"
+          ]
+        },
+        "show_tree_common_default_long": {
+          "sites": [],
+          "references": []
+        },
+        "show_tree_default": {
+          "sites": [],
+          "references": [
+            "show_tree_common",
+            "show_tree_common_default_long"
+          ]
+        },
+        "show_tree_fmt": {
+          "sites": [],
+          "references": [
+            "expand_objectsize",
+            "show_recursive"
+          ]
+        },
+        "show_tree_long": {
+          "sites": [],
+          "references": [
+            "show_tree_common",
+            "show_tree_common_default_long"
+          ]
+        },
+        "show_tree_name_only": {
+          "sites": [],
+          "references": [
+            "show_tree_common"
+          ]
+        },
+        "show_tree_object": {
+          "sites": [],
+          "references": [
+            "show_tree_common"
+          ]
+        }
+      }
+    },
     "builtin/merge-base.c": {
       "sha256": "efb664b7329f418bd0d50c0d09e41d36d01d5e1f7a574ce1b19fbb2668128957",
       "functions": {
