@@ -72700,6 +72700,9 @@ const commandSpec228 = {
 } as const satisfies CommandSpec;
 const commandSpec229 = {
   argv: ['submodule', 'add'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--branch': sharedOption169 as typeof sharedOption169,
     '-b': {
@@ -72749,6 +72752,464 @@ const commandSpec229 = {
       reason: 'Explicit ref formats must name a supported backend.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
     },
+    {
+      id: 'cli.submodule-add.empty-path',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand1',
+          test: 'equals',
+          value: '',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '../',
+        },
+      ],
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_add looks the path up in the index (die_on_index_match), whose parse_pathspec refuses an empty string, with or without --force. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.empty-path-dot-url',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand1',
+          test: 'equals',
+          value: '',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: './',
+        },
+      ],
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_add looks the path up in the index (die_on_index_match), whose parse_pathspec refuses an empty string, with or without --force. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.path',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '../',
+        },
+      ],
+      key: 'operand1',
+      parser: 'submodule-add-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_add normalizes the path in place and looks it up in the index (die_on_index_match), whose parse_pathspec refuses an empty string (such as "." or "a/..") and a relative path outside the work tree (such as "../x"), with or without --force. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.path-dot-url',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: './',
+        },
+      ],
+      key: 'operand1',
+      parser: 'submodule-add-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_add normalizes the path in place and looks it up in the index (die_on_index_match), whose parse_pathspec refuses an empty string (such as "." or "a/..") and a relative path outside the work tree (such as "../x"), with or without --force. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.path-name',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'name',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '../',
+        },
+      ],
+      key: 'operand1',
+      parser: 'submodule-add-path-name',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without --name the normalized path is the submodule name, which check_submodule_name refuses when a ".." component is left (the in-place normalization of a path such as "./a/../../x" stops half-way and leaves "a/a/../../x"). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.path-name-dot-url',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'name',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: './',
+        },
+      ],
+      key: 'operand1',
+      parser: 'submodule-add-path-name',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without --name the normalized path is the submodule name, which check_submodule_name refuses when a ".." component is left (the in-place normalization of a path such as "./a/../../x" stops half-way and leaves "a/a/../../x"). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.dash-path',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand1',
+          test: 'startsWith',
+          value: '-',
+        },
+        {
+          key: 'force',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '../',
+        },
+      ],
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without --force, module_add checks the path with an internal `git add --dry-run` call that has no "--", which parses a path starting with "-" as an option and fails (refused also where git add takes it as one of its own options, such as -v, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.dash-path-dot-url',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand1',
+          test: 'startsWith',
+          value: '-',
+        },
+        {
+          key: 'force',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: './',
+        },
+      ],
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without --force, module_add checks the path with an internal `git add --dry-run` call that has no "--", which parses a path starting with "-" as an option and fails (refused also where git add takes it as one of its own options, such as -v, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.normalized-dash-path',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'force',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '../',
+        },
+      ],
+      key: 'operand1',
+      parser: 'submodule-add-unforced-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without --force, module_add checks the normalized path with an internal `git add --dry-run` call that has no "--", which parses a path starting with "-" (also "./-x") as an option and fails. git add accepts some such words as its own options (-v, --verbose, "-"); type-git refuses every path starting with "-" without --force (a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.normalized-dash-path-dot-url',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'force',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: './',
+        },
+      ],
+      key: 'operand1',
+      parser: 'submodule-add-unforced-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without --force, module_add checks the normalized path with an internal `git add --dry-run` call that has no "--", which parses a path starting with "-" (also "./-x") as an option and fails. git add accepts some such words as its own options (-v, --verbose, "-"); type-git refuses every path starting with "-" without --force (a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.name',
+      kind: 'scalar',
+      key: 'name',
+      parser: 'submodule-name',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_add refuses a --name that check_submodule_name rejects: an empty name or one with a ".." path component (\'%s\' is not a valid submodule name).',
+    },
+    {
+      id: 'cli.submodule-add.empty-repository',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+      ],
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/git-submodule.sh',
+      reason:
+        'The shell frontend prints its usage when the repository word is empty (test -z "$1").',
+    },
+    {
+      id: 'cli.submodule-add.repository-form',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'operand0',
+          test: 'notEquals',
+          value: '',
+        },
+      ],
+      key: 'operand0',
+      parser: 'submodule-add-repository',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_add accepts only a relative URL (./ or ../), an absolute path or a word with a colon (repo URL must be absolute or begin with ./|../).',
+    },
+    {
+      id: 'cli.submodule-add.guessable-path',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'operands',
+          test: 'lengthEquals',
+          value: 1,
+        },
+        {
+          key: 'operand0',
+          test: 'notEquals',
+          value: '',
+        },
+      ],
+      key: 'operand0',
+      parser: 'submodule-add-guessable-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without a path operand, git_url_basename must guess a directory name from the repository (No directory name could be guessed).',
+    },
+    {
+      id: 'cli.submodule-add.guessed-path',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'operands',
+          test: 'lengthEquals',
+          value: 1,
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '../',
+        },
+      ],
+      key: 'operand0',
+      parser: 'submodule-add-guessed-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'A guessed "." normalizes to an empty pathspec and a guessed ".." leaves the work tree. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.guessed-name',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'name',
+          test: 'inactive',
+        },
+        {
+          key: 'operands',
+          test: 'lengthEquals',
+          value: 1,
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '../',
+        },
+      ],
+      key: 'operand0',
+      parser: 'submodule-add-guessed-name',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without --name the guessed path is the submodule name, which check_submodule_name refuses when it has a ".." component (such as "a\\\\.." on POSIX, where "\\\\" is not a directory separator but check_submodule_name splits on it). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.guessed-path-dot-url',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'operands',
+          test: 'lengthEquals',
+          value: 1,
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: './',
+        },
+      ],
+      key: 'operand0',
+      parser: 'submodule-add-guessed-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'A guessed "." normalizes to an empty pathspec and a guessed ".." leaves the work tree. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.guessed-name-dot-url',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'name',
+          test: 'inactive',
+        },
+        {
+          key: 'operands',
+          test: 'lengthEquals',
+          value: 1,
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: './',
+        },
+      ],
+      key: 'operand0',
+      parser: 'submodule-add-guessed-name',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without --name the guessed path is the submodule name, which check_submodule_name refuses when it has a ".." component (such as "a\\\\.." on POSIX, where "\\\\" is not a directory separator but check_submodule_name splits on it). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.default-dash-path',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'operands',
+          test: 'lengthEquals',
+          value: 1,
+        },
+        {
+          key: 'force',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'notEquals',
+          value: '',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '../',
+        },
+      ],
+      key: 'operand0',
+      parser: 'submodule-add-default-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no "--", so a name starting with "-" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.default-dash-path-dot-url',
+      kind: 'scalar',
+      guard: [
+        {
+          key: 'operands',
+          test: 'lengthEquals',
+          value: 1,
+        },
+        {
+          key: 'force',
+          test: 'inactive',
+        },
+        {
+          key: 'operand0',
+          test: 'notEquals',
+          value: '',
+        },
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: './',
+        },
+      ],
+      key: 'operand0',
+      parser: 'submodule-add-default-path',
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no "--", so a name starting with "-" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
+    },
+    {
+      id: 'cli.submodule-add.empty-reference',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'reference',
+          test: 'equals',
+          value: '',
+        },
+      ],
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        "An empty --reference reaches the clone of the submodule, which fails (path '' does not exist).",
+    },
+    {
+      id: 'cli.submodule-add.empty-branch',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'branch',
+          test: 'equals',
+          value: '',
+        },
+      ],
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        "An empty --branch reaches the checkout of the cloned submodule, which fails ('origin/' is not a commit and a branch '' cannot be created from it).",
+    },
   ],
   source: 'git-submodule.sh',
   separator: true,
@@ -72770,19 +73231,35 @@ const commandSpec230 = {
 } as const satisfies CommandSpec;
 const commandSpec231 = {
   argv: ['submodule', 'init'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
-  rules: [],
+  rules: [
+    {
+      id: 'cli.submodule-init.empty-path',
+      kind: 'forbid',
+      when: sharedPredicates45 as typeof sharedPredicates45,
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_list_compute passes every word to parse_pathspec, which refuses an empty string.',
+    },
+  ],
   source: 'git-submodule.sh',
   separator: true,
   optionParsing: 'stop-at-operand',
 } as const satisfies CommandSpec;
 const commandSpec232 = {
   argv: ['submodule', 'deinit'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
@@ -72820,6 +73297,15 @@ const commandSpec232 = {
       reason: 'Native parser requires this number of arguments.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
     },
+    {
+      id: 'cli.submodule-deinit.empty-path',
+      kind: 'forbid',
+      when: sharedPredicates45 as typeof sharedPredicates45,
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_list_compute passes every word to parse_pathspec, which refuses an empty string.',
+    },
   ],
   source: 'git-submodule.sh',
   separator: true,
@@ -72827,6 +73313,9 @@ const commandSpec232 = {
 } as const satisfies CommandSpec;
 const commandSpec233 = {
   argv: ['submodule', 'update'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--force': sharedOption14 as typeof sharedOption14,
     '-f': sharedOption14 as typeof sharedOption14,
@@ -72915,6 +73404,40 @@ const commandSpec233 = {
       source: 'https://github.com/git/git/blob/v2.55.0/git-submodule.sh',
       reason:
         'The shell forwards its last init spelling unchanged; the helper rejects -i. A later --init replaces it.',
+    },
+    {
+      id: 'cli.submodule-update.empty-path',
+      kind: 'forbid',
+      when: sharedPredicates45 as typeof sharedPredicates45,
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_list_compute passes every word to parse_pathspec, which refuses an empty string.',
+    },
+    {
+      id: 'cli.submodule-update.jobs-negative',
+      kind: 'range',
+      key: 'jobs',
+      min: 0,
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'A negative --jobs is taken as a huge process count and update_submodules dies (data too large to fit into virtual memory space).',
+    },
+    {
+      id: 'cli.submodule-update.jobs-zero',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'jobs',
+          test: 'equals',
+          value: 0,
+        },
+      ],
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'Git 2.55.0 aborts with an internal BUG (you must provide a non-zero number of processes) when --jobs is 0, unless an earlier error (such as an unmatched path) ends the command first.',
     },
   ],
   source: 'git-submodule.sh',
@@ -73012,6 +73535,9 @@ const commandSpec235 = {
 } as const satisfies CommandSpec;
 const commandSpec236 = {
   argv: ['submodule', 'summary'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--cached': sharedOption49 as typeof sharedOption49,
     '--files': sharedOption1150 as typeof sharedOption1150,
@@ -73033,6 +73559,15 @@ const commandSpec236 = {
       reason: 'Cached and files conflict unless a zero summary limit returns early.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
     },
+    {
+      id: 'cli.submodule-summary.empty-path',
+      kind: 'forbid',
+      when: sharedPredicates45 as typeof sharedPredicates45,
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'An empty word is refused: as the commit it is not a revision, and as a path parse_pathspec refuses an empty string.',
+    },
   ],
   source: 'git-submodule.sh',
   separator: true,
@@ -73040,6 +73575,9 @@ const commandSpec236 = {
 } as const satisfies CommandSpec;
 const commandSpec237 = {
   argv: ['submodule', 'status'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
@@ -73048,13 +73586,26 @@ const commandSpec237 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
-  rules: [],
+  rules: [
+    {
+      id: 'cli.submodule-status.empty-path',
+      kind: 'forbid',
+      when: sharedPredicates45 as typeof sharedPredicates45,
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_list_compute passes every word to parse_pathspec, which refuses an empty string.',
+    },
+  ],
   source: 'git-submodule.sh',
   separator: true,
   optionParsing: 'stop-at-operand',
 } as const satisfies CommandSpec;
 const commandSpec238 = {
   argv: ['submodule', 'sync'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
@@ -73062,13 +73613,26 @@ const commandSpec238 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
-  rules: [],
+  rules: [
+    {
+      id: 'cli.submodule-sync.empty-path',
+      kind: 'forbid',
+      when: sharedPredicates45 as typeof sharedPredicates45,
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_list_compute passes every word to parse_pathspec, which refuses an empty string.',
+    },
+  ],
   source: 'git-submodule.sh',
   separator: true,
   optionParsing: 'stop-at-operand',
 } as const satisfies CommandSpec;
 const commandSpec239 = {
   argv: ['submodule', 'absorbgitdirs'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--super-prefix': sharedOption1014 as typeof sharedOption1014,
     '--no-super-prefix': sharedOption1018 as typeof sharedOption1018,
@@ -73077,7 +73641,17 @@ const commandSpec239 = {
     '-q': sharedOption1168 as typeof sharedOption1168,
     '--quiet': sharedOption1168 as typeof sharedOption1168,
   },
-  rules: [],
+  rules: [
+    {
+      id: 'cli.submodule-absorbgitdirs.empty-path',
+      kind: 'forbid',
+      when: sharedPredicates45 as typeof sharedPredicates45,
+      origin: 'git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
+      reason:
+        'module_list_compute passes every word to parse_pathspec, which refuses an empty string.',
+    },
+  ],
   source: 'git-submodule.sh',
   separator: true,
 } as const satisfies CommandSpec;

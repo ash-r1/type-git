@@ -31,6 +31,8 @@ for (const line of list.split('\n')) {
   if (name.startsWith('git-')) add(name.slice(4), 'documented', 'git/command-list.txt');
   else if (['gitk', 'gitweb', 'scalar'].includes(name)) add(name, 'companion', 'git/command-list.txt');
 }
+// Shell frontends whose closures the audit cites (the builtins are pinned below).
+for (const file of ['git-submodule.sh']) await source('git', file);
 const registry = await source('git', 'git.c');
 const functions = new Map();
 for (const file of (await readdir(join(gitRoot, 'builtin'))).filter((file) => file.endsWith('.c')).sort()) {

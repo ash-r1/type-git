@@ -238,3 +238,138 @@ export function referencedFunctions(source, name) {
   }
   return [...found].sort();
 }
+
+/** Commands that end a shell frontend or print its usage (git-sh-setup and the shell). */
+export const SHELL_REFUSAL_COMMANDS = ['usage', 'die', 'exit'];
+
+/**
+ * Body line ranges of the shell functions of a script. `main` is the top-level code outside
+ * every function definition. A definition is `name()` at column 0 with its body between a
+ * `{` and the next `}` at column 0.
+ */
+function shellFunctions(source) {
+  const lines = source.split('\n');
+  const functions = new Map();
+  const inside = new Array(lines.length).fill(false);
+  for (let i = 0; i < lines.length; i += 1) {
+    const match = /^([A-Za-z_]\w*)\s*\(\)\s*(\{)?\s*$/.exec(lines[i]);
+    if (!match) continue;
+    let open = match[2] ? i : i + 1;
+    if (!match[2] && !/^\{\s*$/.test(lines[open] ?? '')) continue;
+    let close = open + 1;
+    while (close < lines.length && !/^\}\s*$/.test(lines[close])) close += 1;
+    if (functions.has(match[1])) throw new Error(`${match[1]}: expected one definition`);
+    functions.set(match[1], { from: open + 1, to: close });
+    for (let j = i; j <= close; j += 1) inside[j] = true;
+  }
+  const main = [];
+  for (let i = 0; i < lines.length; i += 1) if (!inside[i]) main.push(i);
+  return { lines, functions, main };
+}
+
+/** Line indexes of one shell function (or `main`); throw when it is missing. */
+function shellBody(source, name) {
+  const { lines, functions, main } = shellFunctions(source);
+  if (name === 'main') return { lines, indexes: main, functions };
+  const body = functions.get(name);
+  if (!body) throw new Error(`${name}: expected one definition, found 0`);
+  const indexes = [];
+  for (let i = body.from; i < body.to; i += 1) indexes.push(i);
+  return { lines, indexes, functions };
+}
+
+/** A shell line with comments and quoted text blanked, so only command words remain. */
+function shellCode(line) {
+  let out = '';
+  let quote = null;
+  for (let i = 0; i < line.length; i += 1) {
+    const c = line[i];
+    if (quote) {
+      if (c === '\\' && quote === '"') {
+        out += '  ';
+        i += 1;
+      } else if (c === quote) {
+        quote = null;
+        out += c;
+      } else out += ' ';
+    } else if (c === '#' && (i === 0 || /\s/.test(line[i - 1]))) break;
+    else if (c === '"' || c === "'") {
+      quote = c;
+      out += c;
+    } else out += c;
+  }
+  return out;
+}
+
+const indent = (line) => /^\s*/.exec(line)[0].replace(/\t/g, '        ').length;
+
+/**
+ * What reaches a shell `usage`: the enclosing case arm (with ": empty value" for the inline
+ * `case "$2" in '')` check of a detached value) or the enclosing `if` or `while` condition.
+ */
+function shellCondition(lines, index, before) {
+  const own = indent(lines[index]);
+  for (let i = index - (/case\s/.test(before) ? 0 : 1); i >= 0; i -= 1) {
+    const line = shellCode(lines[i]);
+    if (!line.trim() || (i !== index && indent(line) >= own)) continue;
+    if (i === index) continue;
+    const arm = /^\s*(\S.*?)\)\s*$/.exec(line);
+    if (arm) return /case\s/.test(before) ? `${arm[1]}: empty value` : arm[1];
+    if (/^\s*(then|else|do)\s*$/.test(line)) {
+      for (let j = i - 1; j >= 0; j -= 1) {
+        const head = /^\s*(if|elif|while)\s+(.*)$/.exec(lines[j]);
+        if (head && indent(lines[j]) === indent(line)) {
+          const condition = `${head[1]} ${head[2].trim()}`;
+          return /else/.test(line) ? `else of ${condition}` : condition;
+        }
+      }
+    }
+    const head = /^\s*(if|elif|while)\s+(.*?);\s*then\s*$/.exec(lines[i]);
+    if (head) return `${head[1]} ${head[2].trim()}`;
+    return lines[i].trim();
+  }
+  return null;
+}
+
+/**
+ * Refusal sites of one shell function (or `main`), in source order. `text` is the first
+ * quoted argument of `die` (the eval_gettext or gettext text inside it when present), null
+ * for `usage`, and the status for `exit`.
+ */
+export function shellRefusalSites(source, name) {
+  const { lines, indexes } = shellBody(source, name);
+  const pattern = new RegExp(
+    `(?:^|[;&|(){]|\\b(?:then|else|do))\\s*(${SHELL_REFUSAL_COMMANDS.join('|')})(?=\\s|;|$|\\))`,
+    'g',
+  );
+  const sites = [];
+  for (const index of indexes) {
+    const code = shellCode(lines[index]);
+    for (const match of code.matchAll(pattern)) {
+      const call = match[1];
+      const at = match.index + match[0].length;
+      const rest = lines[index].slice(at);
+      let text = null;
+      if (call === 'usage') text = shellCondition(lines, index, code.slice(0, match.index));
+      if (call === 'exit') text = `exit ${/^\s*(\S*)/.exec(rest)[1].replace(/;$/, '')}`.trim();
+      else if (call === 'die') {
+        const translated = /^\s*"\$\((?:eval_)?gettext "((?:[^"\\]|\\.)*)"\)"/.exec(rest)?.[1];
+        text = translated ?? /^\s*"((?:[^"\\]|\\.)*)"/.exec(rest)?.[1] ?? rest.trim();
+      }
+      sites.push({ function: name, call, text, line: index + 1 });
+    }
+  }
+  return sites;
+}
+
+/** Same-file shell functions that a shell function (or `main`) calls by name. */
+export function shellReferencedFunctions(source, name) {
+  const { lines, indexes, functions } = shellBody(source, name);
+  const found = new Set();
+  for (const index of indexes) {
+    for (const match of shellCode(lines[index]).matchAll(/[A-Za-z_][\w-]*/g)) {
+      if (match[0] !== name && functions.has(match[0])) found.add(match[0]);
+    }
+  }
+  return [...found].sort();
+}

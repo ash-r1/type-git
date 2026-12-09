@@ -103253,8 +103253,12 @@
           }
         }
       ],
-      "rules": 2,
+      "rules": 24,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "branch": [
           "undefined",
           "\"\"",
@@ -103303,7 +103307,15 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"n\"",
+          "\"..\"",
+          "\"a/..\"",
+          "\"../a\"",
+          "\"a\\\\..\\\\b\"",
+          "\"a..b\"",
+          "\".a\"",
+          "\"...\""
         ],
         "depth": [
           "undefined",
@@ -103325,8 +103337,48 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"../\"",
+          "\"../value\"",
+          "\"./\"",
+          "\"./value\"",
+          "\"../up\"",
+          "\"./up\"",
+          "\"/abs\"",
+          "\"host:repo\"",
+          "\"https://h/r.git\"",
+          "\"up\"",
+          "\".up\"",
+          "\"..\\\\up\"",
+          "\"../-x\"",
+          "\"/\"",
+          "\"../up.git\"",
+          "\"host:22\"",
+          "\"../ -x\"",
+          "\"x:\"",
+          "\"../.\"",
+          "\"../..\"",
+          "\"host:a\\\\..\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"new\"",
+          "\"a/b/\"",
+          "\".\"",
+          "\"a/..\"",
+          "\"../x\"",
+          "\"./a/../../x\"",
+          "\"-x\"",
+          "\"./-x\"",
+          "\"/abs\"",
+          "\"c:/x\"",
+          "\"a\\\\..\\\\..\\\\x\"",
+          "\"-\"",
+          "\"-value\""
         ],
         "inRepository": [
           "undefined",
@@ -103334,12 +103386,34 @@
           "true"
         ]
       },
-      "total": "20160000",
-      "accepted": "3456000",
-      "nodes": 7,
+      "total": "20127744000",
+      "accepted": "816832512",
+      "nodes": 539,
       "isolatedRuleWitnesses": {
-        "cli.submodule-add.operands": "{\"operands\":[]}",
-        "cli.submodule-add.ref-format": "{\"operands\":[\"value\"],\"ref-format\":\"\"}"
+        "cli.submodule-add.operands": "{\"operand1\":\"\",\"operands\":[]}",
+        "cli.submodule-add.ref-format": "{\"operand1\":\"\",\"operands\":[\"value\"],\"ref-format\":\"\"}",
+        "cli.submodule-add.empty-path": null,
+        "cli.submodule-add.empty-path-dot-url": null,
+        "cli.submodule-add.path": "{\"name\":\"value\",\"operand0\":\"../\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-dot-url": "{\"name\":\"value\",\"operand0\":\"./\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-name": "{\"operand0\":\"../\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-name-dot-url": "{\"operand0\":\"./\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.dash-path": null,
+        "cli.submodule-add.dash-path-dot-url": null,
+        "cli.submodule-add.normalized-dash-path": "{\"operand0\":\"../\",\"operand1\":\"./-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.normalized-dash-path-dot-url": "{\"operand0\":\"./\",\"operand1\":\"./-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.name": "{\"name\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.empty-repository": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.repository-form": "{\"operand0\":\"value\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessable-path": "{\"operand0\":\"/\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-path": "{\"operand0\":\"../.\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-name": null,
+        "cli.submodule-add.guessed-path-dot-url": "{\"operand0\":\"./\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-name-dot-url": null,
+        "cli.submodule-add.default-dash-path": "{\"operand0\":\"../-x\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.default-dash-path-dot-url": null,
+        "cli.submodule-add.empty-reference": "{\"operand1\":\"\",\"operands\":[\"value\"],\"reference\":\"\"}",
+        "cli.submodule-add.empty-branch": "{\"branch\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}"
       }
     },
     {
@@ -103384,8 +103458,12 @@
     },
     {
       "command": "submodule init",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -103401,7 +103479,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103413,15 +103493,21 @@
           "true"
         ]
       },
-      "total": "240",
-      "accepted": "240",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "672",
+      "accepted": "576",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.submodule-init.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "submodule deinit",
-      "rules": 2,
+      "rules": 3,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -103447,7 +103533,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103459,18 +103547,23 @@
           "true"
         ]
       },
-      "total": "1920",
-      "accepted": "960",
-      "nodes": 9,
+      "total": "5376",
+      "accepted": "2304",
+      "nodes": 20,
       "isolatedRuleWitnesses": {
         "cli.submodule-deinit.all-paths": "{\"all\":true,\"operands\":[\"value\"]}",
-        "cli.submodule-deinit.explicit-paths": "{\"operands\":[]}"
+        "cli.submodule-deinit.explicit-paths": "{\"operands\":[]}",
+        "cli.submodule-deinit.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "submodule update",
-      "rules": 3,
+      "rules": 6,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "force": [
           "undefined",
           "[]",
@@ -103587,7 +103680,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103599,13 +103694,16 @@
           "true"
         ]
       },
-      "total": "209018880000",
-      "accepted": "47775744000",
-      "nodes": 37,
+      "total": "585252864000",
+      "accepted": "57330892800",
+      "nodes": 151,
       "isolatedRuleWitnesses": {
         "cli.submodule-update.filter-init": "{\"filter\":\"\",\"operands\":[]}",
         "cli.submodule-update.ref-format": "{\"operands\":[],\"ref-format\":\"\"}",
-        "cli.submodule-update.short-init-forwarding": "{\"operands\":[],\"short-init\":true}"
+        "cli.submodule-update.short-init-forwarding": "{\"operands\":[],\"short-init\":true}",
+        "cli.submodule-update.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "cli.submodule-update.jobs-negative": "{\"jobs\":-2,\"operands\":[]}",
+        "cli.submodule-update.jobs-zero": "{\"jobs\":0,\"operands\":[]}"
       }
     },
     {
@@ -103726,8 +103824,12 @@
     },
     {
       "command": "submodule summary",
-      "rules": 1,
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "cached": [
           "undefined",
           "true"
@@ -103761,7 +103863,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103773,17 +103877,22 @@
           "true"
         ]
       },
-      "total": "5760",
-      "accepted": "4560",
-      "nodes": 13,
+      "total": "16128",
+      "accepted": "10944",
+      "nodes": 29,
       "isolatedRuleWitnesses": {
-        "cli.submodule-summary.sources": "{\"cached\":true,\"files\":true,\"operands\":[]}"
+        "cli.submodule-summary.sources": "{\"cached\":true,\"files\":true,\"operands\":[]}",
+        "cli.submodule-summary.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "submodule status",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -103807,7 +103916,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103819,15 +103930,21 @@
           "true"
         ]
       },
-      "total": "960",
-      "accepted": "960",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "2688",
+      "accepted": "2304",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.submodule-status.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "submodule sync",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -103847,7 +103964,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103859,15 +103978,21 @@
           "true"
         ]
       },
-      "total": "480",
-      "accepted": "480",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "1344",
+      "accepted": "1152",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.submodule-sync.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "submodule absorbgitdirs",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "super-prefix": [
           "undefined",
           "\"\"",
@@ -103888,7 +104013,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103900,10 +104027,12 @@
           "true"
         ]
       },
-      "total": "600",
-      "accepted": "600",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "1680",
+      "accepted": "1440",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.submodule-absorbgitdirs.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "submodule--helper",

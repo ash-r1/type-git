@@ -20,6 +20,10 @@ export function scalarRepresentatives(parser) {
   if (parser === 'worktree-default-branch') return ['../topic', 'topic', '../-D', '-D', '../HEAD', '../a.lock', '../a b', 'dir/', '/', '', '/x', 'a\\b', '../@{-1}', '../x.'];
   if (parser === 'ref-format') return ['', '%(refname)', '%(refname:short)', '%(foo)', '%(', '%%(', '%(rest)', '%(color:red)', '%(color:bogus)', '%(align:10)', '%(align)'];
   if (parser === 'ref-sort-key') return ['refname', '-refname', 'v:refname', 'version:-refname', '', '-', 'foo', 'objectname:short=0', 'color:red', 'rest'];
+  if (parser === 'submodule-name') return ['n', '', '..', 'a/..', '../a', 'a\\..\\b', 'a..b', '.a', '...'];
+  if (parser === 'submodule-add-repository') return ['../up', './up', '/abs', 'host:repo', 'https://h/r.git', 'up', '', '.up', '..\\up'];
+  if (parser === 'submodule-add-path' || parser === 'submodule-add-path-name' || parser === 'submodule-add-unforced-path') return ['new', 'a/b/', '', '.', 'a/..', '../x', './a/../../x', '-x', './-x', '/abs', 'c:/x', 'a\\..\\..\\x'];
+  if (parser === 'submodule-add-default-path' || parser === 'submodule-add-guessable-path' || parser === 'submodule-add-guessed-path' || parser === 'submodule-add-guessed-name') return ['../up', '../-x', '/', '../up.git', 'host:22', '../ -x', 'x:', '', '../.', '../..', 'host:a\\..'];
   if (parser === 'refname-onelevel') return ['topic', 'refs/x', '@', '', '.a', '/a', 'a..b', 'a.lock', 'a/', 'a@{b'];
   if (parser === 'commit-author') return ['A <a@example.test>', 'nickname', 'x>', '<>', ' <a>', 'A <a', 'a>b<c', ',;: <a>', 'é <a>'];
   if (parser === 'config-key') return ['a.k', 'a.Sub sec.k', 'a', '.k', 'a.', 'a.1k', 'a_b.k', '', '-a.k'];
