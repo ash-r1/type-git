@@ -30,7 +30,10 @@ describe('command functions', () => {
 
   beforeAll(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-functions-'));
-    git = await createGit({ adapters: createNodeAdapters() });
+    git = await createGit({
+      adapters: createNodeAdapters(),
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+    });
     repo = await git.init(join(tempDir, 'repo'), { initialBranch: 'main' });
     await repo.raw(['config', 'user.email', 'test@example.com']);
     await repo.raw(['config', 'user.name', 'Test User']);
