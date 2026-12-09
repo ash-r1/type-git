@@ -2092,7 +2092,7 @@
         "src/impl/option-constraints.test.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "An init closure over builtin/init-db.c records every refusal site. 2,546 independent Git 2.55.0 outcomes (scripts/init-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with six operand shapes, ordered pairs of distinct words with no operand and with one directory, 33 --shared values and 23 initial branch names in a new and an existing repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "An init closure over builtin/init-db.c records every refusal site. 2,686 independent Git 2.55.0 outcomes (scripts/init-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with six operand shapes, ordered pairs of distinct words with no operand and with one directory (excluding --no-shared, which the typed API cannot spell, and pairs that start with --), 33 --shared values and 23 initial branch names in a new and an existing repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/init-closure-corpus.json",
@@ -2276,7 +2276,7 @@
             "kind": "values",
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "A nonempty relative --separate-git-dir is resolved with real_pathdup (abspath.c), which dies with \"Invalid path\" when a leading directory does not exist.",
+            "summary": "A nonempty relative --separate-git-dir is resolved with real_pathdup (abspath.c), which dies with \"Invalid path\" when a leading directory does not exist. When the repository already has a .git, separate_git_dir (setup.c) renames it to the resolved path and dies with \"unable to move\" when the rename fails, for example across file systems, before it writes the gitfile.",
             "reason": "It depends on the file system."
           },
           {
@@ -2295,12 +2295,20 @@
             "id": "template",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "Any --template value is accepted; an empty one copies no templates and a missing directory only warns.",
+            "summary": "Any --template value is accepted; an empty one copies no templates and a template directory that cannot be opened only warns.",
             "evidence": [
               "test/fixtures/init-closure-corpus.json",
               "src/commands/init-closure-corpus.test.ts",
               "test/types/init-closure-corpus.ts"
             ]
+          },
+          {
+            "id": "template-copy",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "When the template directory opens, copy_templates_1 (setup.c) dies on an entry it cannot stat, a subdirectory it cannot open, or a file it cannot copy.",
+            "reason": "It depends on the contents and permissions of the template directory."
           },
           {
             "id": "parse-options",
@@ -2317,7 +2325,7 @@
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each operand shape and every ordered pair of distinct words with no operand and with one directory. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each operand shape and every ordered pair of distinct words with no operand and with one directory, except pairs with --no-shared (which the typed API cannot spell) and pairs that start with -- (after which the second word is an operand). Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
             "evidence": [
               "test/fixtures/init-closure-corpus.json",
               "src/commands/init-closure-corpus.test.ts",
@@ -2328,7 +2336,7 @@
             "id": "completion-exits",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "--git-completion-helper exits successfully as a single word and is an unknown option after another word.",
+            "summary": "--git-completion-helper and --git-completion-helper-all each exit successfully as a single word and are unknown options after another word.",
             "evidence": [
               "test/fixtures/init-closure-corpus.json",
               "src/commands/init-closure-corpus.test.ts",
@@ -2365,7 +2373,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "init.defaultBranch, init.templateDir, core.sharedRepository and the default object and ref formats from configuration or the environment set defaults that argv overrides; reinitializing an existing repository keeps its formats.",
+            "summary": "init.defaultBranch, init.templateDir, core.sharedRepository and the default object and ref formats from configuration or the environment set defaults that argv overrides; reinitializing an existing repository keeps its formats, and an explicit --object-format or --ref-format that differs from the existing repository's is refused (\"attempt to reinitialize repository with different hash\" or \"... different reference storage format\").",
             "reason": "Configuration and the existing repository are read by native Git at runtime."
           },
           {

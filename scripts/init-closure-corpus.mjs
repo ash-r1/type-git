@@ -79,6 +79,7 @@ const WORDS = [
   ['-h'],
   ['--help-all'],
   ['--git-completion-helper'],
+  ['--git-completion-helper-all'],
   ['--'],
   ['-q'],
   ['--quiet'],

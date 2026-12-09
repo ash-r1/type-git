@@ -56,6 +56,22 @@
       "state": "empty",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
           "--"
         ]
       ],
@@ -663,6 +679,27 @@
       "state": "empty",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
           "--"
         ],
         {
@@ -1398,6 +1435,27 @@
       "state": "empty",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "a/b/r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "a/b/r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
           "--"
         ],
         {
@@ -2133,6 +2191,27 @@
       "state": "empty",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        ""
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
           "--"
         ],
         {
@@ -2890,6 +2969,27 @@
       "state": "empty",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "."
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "."
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
           "--"
         ],
         {
@@ -3637,6 +3737,31 @@
       "state": "empty",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        },
+        {
+          "operand": "s"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "r",
+        "s"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
           "--"
         ],
         {
@@ -4504,6 +4629,27 @@
           "-h"
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "-h",
+        "--git-completion-helper-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
           "--"
         ]
       ],
@@ -5205,6 +5351,27 @@
         "init",
         "--help-all",
         "--git-completion-helper"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--help-all",
+        "--git-completion-helper-all"
       ],
       "valid": true,
       "exit": "help",
@@ -5934,6 +6101,27 @@
           "--git-completion-helper"
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
           "--"
         ]
       ],
@@ -6604,6 +6792,742 @@
       "state": "empty",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-q"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-q"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--quiet"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--quiet"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-quiet"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-quiet"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--bare"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--bare"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-bare"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-bare"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--template",
+          "../tpl"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--template=../tpl"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--template",
+          ""
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--template="
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-template"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-template"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--shared"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--shared"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--shared",
+          "group"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--shared=group"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--shared",
+          "0400"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--shared=0400"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--shared",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--shared=bogus"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--separate-git-dir",
+          "../sep"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--separate-git-dir=../sep"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--separate-git-dir",
+          ""
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--separate-git-dir="
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-separate-git-dir"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-separate-git-dir"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-b",
+          "main"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-b",
+        "main"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-b",
+          ""
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-b",
+        ""
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-b",
+          "a..b"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-b",
+        "a..b"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--initial-branch",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--initial-branch=HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-initial-branch"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-initial-branch"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--object-format",
+          "sha1"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--object-format=sha1"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--object-format",
+          "sha256"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--object-format=sha256"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--object-format",
+          "SHA1"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--object-format=SHA1"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--object-format",
+          ""
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--object-format="
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-object-format"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-object-format"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--ref-format",
+          "files"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--ref-format=files"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--ref-format",
+          "reftable"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--ref-format=reftable"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--ref-format",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--ref-format=bogus"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--ref-format",
+          ""
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--ref-format="
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-ref-format"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-ref-format"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
           "-q"
         ],
         [
@@ -6660,6 +7584,27 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "-q",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -7364,6 +8309,27 @@
           "--quiet"
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--quiet",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        [
           "--"
         ]
       ],
@@ -8058,6 +9024,27 @@
           "--no-quiet"
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--no-quiet",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-quiet"
+        ],
+        [
           "--"
         ]
       ],
@@ -8742,6 +9729,27 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--bare"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--bare",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -9447,6 +10455,27 @@
           "--no-bare"
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--no-bare",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-bare"
+        ],
+        [
           "--"
         ]
       ],
@@ -10134,6 +11163,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--template",
+          "../tpl"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--template=../tpl",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -10871,6 +11922,28 @@
           ""
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--template=",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--template",
+          ""
+        ],
+        [
           "--"
         ]
       ],
@@ -11593,6 +12666,27 @@
           "--no-template"
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--no-template",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-template"
+        ],
+        [
           "--"
         ]
       ],
@@ -12277,6 +13371,27 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--shared"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--shared",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -12974,6 +14089,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--shared",
+          "group"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--shared=group",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -13696,6 +14833,28 @@
         "init",
         "--shared=0400",
         "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: problem with core.sharedRepository filemode value (0400).",
+      "site": "shared-values"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--shared",
+          "0400"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--shared=0400",
+        "--git-completion-helper-all"
       ],
       "valid": false,
       "status": 128,
@@ -14443,6 +15602,28 @@
         "init",
         "--shared=bogus",
         "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value 'bogus' for 'arg'",
+      "site": "shared-values"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--shared",
+          "bogus"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--shared=bogus",
+        "--git-completion-helper-all"
       ],
       "valid": false,
       "status": 128,
@@ -15194,6 +16375,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--separate-git-dir",
+          "../sep"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--separate-git-dir=../sep",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -15932,6 +17135,28 @@
           ""
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--separate-git-dir=",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--separate-git-dir",
+          ""
+        ],
+        [
           "--"
         ]
       ],
@@ -16673,6 +17898,27 @@
           "--no-separate-git-dir"
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--no-separate-git-dir",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-separate-git-dir"
+        ],
+        [
           "--"
         ]
       ],
@@ -17363,6 +18609,29 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-b",
+          "main"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "-b",
+        "main",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -18132,6 +19401,29 @@
           ""
         ],
         [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "-b",
+        "",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-b",
+          ""
+        ],
+        [
           "--"
         ]
       ],
@@ -18897,6 +20189,29 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-b",
+          "a..b"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "-b",
+        "a..b",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -19670,6 +20985,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--initial-branch",
+          "HEAD"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--initial-branch=HEAD",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -20393,6 +21730,27 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-initial-branch"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--no-initial-branch",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -21090,6 +22448,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--object-format",
+          "sha1"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--object-format=sha1",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -21816,6 +23196,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--object-format",
+          "sha256"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--object-format=sha256",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -22542,6 +23944,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--object-format",
+          "SHA1"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--object-format=SHA1",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -23286,6 +24710,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--object-format",
+          ""
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--object-format=",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -24027,6 +25473,27 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-object-format"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--no-object-format",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -24724,6 +26191,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--ref-format=files",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -25450,6 +26939,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--ref-format",
+          "reftable"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--ref-format=reftable",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -26176,6 +27687,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--ref-format=bogus",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -26920,6 +28453,28 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--ref-format",
+          ""
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--ref-format=",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -27661,6 +29216,27 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-ref-format"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "init",
+        "--no-ref-format",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -28337,6 +29913,31 @@
         "init",
         "-h",
         "--git-completion-helper",
+        "r"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "-h",
+        "--git-completion-helper-all",
         "r"
       ],
       "valid": true,
@@ -29199,6 +30800,31 @@
           "--help-all"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--help-all",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
           "--"
         ],
         {
@@ -30046,6 +31672,31 @@
           "--git-completion-helper"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        [
           "--"
         ],
         {
@@ -30840,6 +32491,878 @@
       "state": "empty",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-h",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--help-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--git-completion-helper",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-q"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-q",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--quiet",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-quiet"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-quiet",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--bare"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--bare",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-bare"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-bare",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--template",
+          "../tpl"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--template=../tpl",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--template",
+          ""
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--template=",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-template"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-template",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--shared"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--shared",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--shared",
+          "group"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--shared=group",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--shared",
+          "0400"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--shared=0400",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--shared",
+          "bogus"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--shared=bogus",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--separate-git-dir",
+          "../sep"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--separate-git-dir=../sep",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--separate-git-dir",
+          ""
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--separate-git-dir=",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-separate-git-dir"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-separate-git-dir",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-b",
+          "main"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-b",
+        "main",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-b",
+          ""
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-b",
+        "",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "-b",
+          "a..b"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "-b",
+        "a..b",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--initial-branch",
+          "HEAD"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--initial-branch=HEAD",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-initial-branch"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-initial-branch",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--object-format",
+          "sha1"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--object-format=sha1",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--object-format",
+          "sha256"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--object-format=sha256",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--object-format",
+          "SHA1"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--object-format=SHA1",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--object-format",
+          ""
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--object-format=",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-object-format"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-object-format",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--ref-format",
+          "files"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--ref-format=files",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--ref-format",
+          "reftable"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--ref-format=reftable",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--ref-format=bogus",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--ref-format",
+          ""
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--ref-format=",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-ref-format"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--git-completion-helper-all",
+        "--no-ref-format",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
           "-q"
         ],
         [
@@ -30908,6 +33431,31 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "-q",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -31744,6 +34292,31 @@
           "--quiet"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--quiet",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        [
           "--"
         ],
         {
@@ -32570,6 +35143,31 @@
           "--no-quiet"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--no-quiet",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-quiet"
+        ],
+        [
           "--"
         ],
         {
@@ -33386,6 +35984,31 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--bare"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--bare",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -34223,6 +36846,31 @@
           "--no-bare"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--no-bare",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-bare"
+        ],
+        [
           "--"
         ],
         {
@@ -35042,6 +37690,32 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--template",
+          "../tpl"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--template=../tpl",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -35911,6 +38585,32 @@
           ""
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--template=",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--template",
+          ""
+        ],
+        [
           "--"
         ],
         {
@@ -36765,6 +39465,31 @@
           "--no-template"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--no-template",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-template"
+        ],
+        [
           "--"
         ],
         {
@@ -37581,6 +40306,31 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--shared"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--shared",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -38421,6 +41171,32 @@
           "group"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--shared=group",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--shared",
+          "group"
+        ],
+        [
           "--"
         ],
         {
@@ -39279,6 +42055,32 @@
           "0400"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--shared=0400",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: problem with core.sharedRepository filemode value (0400).",
+      "site": "shared-values"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--shared",
+          "0400"
+        ],
+        [
           "--"
         ],
         {
@@ -40142,6 +42944,32 @@
         "init",
         "--shared=bogus",
         "--git-completion-helper",
+        "r"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: bad boolean config value 'bogus' for 'arg'",
+      "site": "shared-values"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--shared",
+          "bogus"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--shared=bogus",
+        "--git-completion-helper-all",
         "r"
       ],
       "valid": false,
@@ -41026,6 +43854,32 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--separate-git-dir",
+          "../sep"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--separate-git-dir=../sep",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -41896,6 +44750,32 @@
           ""
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--separate-git-dir=",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--separate-git-dir",
+          ""
+        ],
+        [
           "--"
         ],
         {
@@ -42769,6 +45649,31 @@
           "--no-separate-git-dir"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--no-separate-git-dir",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-separate-git-dir"
+        ],
+        [
           "--"
         ],
         {
@@ -43591,6 +46496,33 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-b",
+          "main"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "-b",
+        "main",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -44492,6 +47424,33 @@
           ""
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "-b",
+        "",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-b",
+          ""
+        ],
+        [
           "--"
         ],
         {
@@ -45389,6 +48348,33 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "-b",
+          "a..b"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "-b",
+        "a..b",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -46305,6 +49291,32 @@
           "HEAD"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--initial-branch=HEAD",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--initial-branch",
+          "HEAD"
+        ],
+        [
           "--"
         ],
         {
@@ -47159,6 +50171,31 @@
           "--no-initial-branch"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--no-initial-branch",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-initial-branch"
+        ],
+        [
           "--"
         ],
         {
@@ -47989,6 +51026,32 @@
           "sha1"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--object-format=sha1",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--object-format",
+          "sha1"
+        ],
+        [
           "--"
         ],
         {
@@ -48847,6 +51910,32 @@
           "sha256"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--object-format=sha256",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--object-format",
+          "sha256"
+        ],
+        [
           "--"
         ],
         {
@@ -49705,6 +52794,32 @@
           "SHA1"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--object-format=SHA1",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--object-format",
+          "SHA1"
+        ],
+        [
           "--"
         ],
         {
@@ -50581,6 +53696,32 @@
           ""
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--object-format=",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--object-format",
+          ""
+        ],
+        [
           "--"
         ],
         {
@@ -51443,6 +54584,31 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-object-format"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--no-object-format",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
@@ -52283,6 +55449,32 @@
           "files"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--ref-format=files",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
           "--"
         ],
         {
@@ -53141,6 +56333,32 @@
           "reftable"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--ref-format=reftable",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--ref-format",
+          "reftable"
+        ],
+        [
           "--"
         ],
         {
@@ -53999,6 +57217,32 @@
           "bogus"
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--ref-format=bogus",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
           "--"
         ],
         {
@@ -54875,6 +58119,32 @@
           ""
         ],
         [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--ref-format=",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--ref-format",
+          ""
+        ],
+        [
           "--"
         ],
         {
@@ -55737,6 +59007,31 @@
       "valid": false,
       "status": 129,
       "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "init",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-ref-format"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "r"
+        }
+      ],
+      "argv": [
+        "init",
+        "--no-ref-format",
+        "--git-completion-helper-all",
+        "r"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
       "site": "parse-options"
     },
     {
