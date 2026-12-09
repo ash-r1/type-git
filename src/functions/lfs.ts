@@ -1,0 +1,844 @@
+import { checkedOperand, checkedOperands, checkedRevision } from '../core/operands.js';
+import { validateInput, validateOptions } from '../core/option-rules.js';
+import type {
+  LfsCheckoutOpts,
+  LfsEnvInfo,
+  LfsFetchOpts,
+  LfsFileEntry,
+  LfsLockEntry,
+  LfsLockOpts,
+  LfsLocksOpts,
+  LfsLsFilesOpts,
+  LfsMigrateExportOpts,
+  LfsMigrateImportOpts,
+  LfsMigrateInfoOpts,
+  LfsPruneOpts,
+  LfsPullOpts,
+  LfsPushOpts,
+  LfsStatus,
+  LfsStatusOpts,
+  LfsTrackEntry,
+  LfsTrackOpts,
+  LfsUnlockOpts,
+  RepoLfsInstallOpts,
+  RepoLfsUninstallOpts,
+} from '../core/repo.js';
+import type { ExecOpts, LfsMode } from '../core/types.js';
+import {
+  parseLfsFilesJson,
+  parseLfsStatusJson,
+  parseLfsTrackList,
+  parseLfsTrackListJson,
+  parseLfsVersion,
+} from '../internal/lfs-output.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { parseLines } from '../parsers/index.js';
+
+/**
+ * Configure LFS mode for this repository
+ */
+export function setLfsMode(repo: WorktreeRepoHandle, mode: LfsMode): void {
+  const state = repoStateOf(repo);
+  state.lfsMode = mode;
+}
+
+/**
+ * Per-command environment overrides derived from the configured LFS mode.
+ *
+ * When the repository was opened (or reconfigured) with an object-form LFS
+ * mode requesting `skipSmudge` and/or `skipDownload`, working-tree-populating
+ * operations (checkout, switch, reset, merge, pull, rebase, restore) run with
+ * `GIT_LFS_SKIP_SMUDGE=1`. Git then leaves LFS pointer files in place instead
+ * of downloading their contents during the implicit checkout.
+ *
+ * The objects can be materialized later via the explicit `repo.lfs.pull()` /
+ * `repo.lfs.checkout()` helpers, which use dedicated git-lfs commands and are
+ * not affected by `GIT_LFS_SKIP_SMUDGE`.
+ *
+ * Returns `undefined` for the `'enabled'` / `'disabled'` string modes so the
+ * runner environment is left untouched.
+ */
+export async function lfsPull(
+  repo: WorktreeRepoHandle,
+  opts?: LfsPullOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('lfsPull', opts);
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
+  const args = ['lfs', 'pull'];
+
+  if (opts?.remote) {
+    args.push(checkedOperand('lfs.pull', 'remote', opts.remote));
+  }
+
+  if (opts?.include !== undefined) {
+    args.push('--include', opts.include.join(','));
+  }
+
+  if (opts?.exclude !== undefined) {
+    args.push('--exclude', opts.exclude.join(','));
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    onProgress: opts?.onProgress,
+    onLfsProgress: opts?.onLfsProgress,
+  });
+}
+
+export async function lfsPush(
+  repo: WorktreeRepoHandle,
+  opts?: LfsPushOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('lfsPush', opts);
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
+  if (opts?.stdin && opts.objectId === undefined && !opts.ref) {
+    throw new TypeError('lfs.push with stdin requires objectId or ref');
+  }
+
+  const args = ['lfs', 'push'];
+
+  if (opts?.dryRun) {
+    args.push('--dry-run');
+  }
+
+  const oids =
+    opts?.objectId !== undefined
+      ? Array.isArray(opts.objectId)
+        ? opts.objectId
+        : [opts.objectId]
+      : undefined;
+  if (oids?.length === 0 && !opts?.stdin) {
+    throw new TypeError('lfs.push with objectId requires at least one OID unless stdin is enabled');
+  }
+  args.push(oids ? '--object-id' : '--all');
+  args.push(checkedOperand('lfs.push', 'remote', opts?.remote ?? 'origin'));
+
+  const values = oids ?? (opts?.ref ? [opts.ref] : []);
+  if (opts?.stdin) {
+    args.push('--stdin');
+  } else {
+    args.push(...checkedOperands('lfs.push', 'ref', values));
+  }
+
+  await runner.runOrThrow(context, args, {
+    stdin: opts?.stdin ? (values.length > 0 ? `${values.join('\n')}\n` : '') : undefined,
+    // `git lfs push --stdin` reads every line: an unread OID list must not pass as success.
+    failOnStdinError: opts?.stdin === true,
+    signal: opts?.signal,
+    onProgress: opts?.onProgress,
+    onLfsProgress: opts?.onLfsProgress,
+  });
+}
+
+export async function lfsStatus(
+  repo: WorktreeRepoHandle,
+  opts?: LfsStatusOpts & ExecOpts,
+): Promise<LfsStatus> {
+  const { runner, context } = repoStateOf(repo);
+  validateOptions('lfsStatus', opts);
+  const result = await runner.runOrThrow(context, ['lfs', 'status', '--json'], opts);
+  return parseLfsStatusJson(result.stdout);
+}
+
+/**
+ * Prune old and unreferenced LFS objects from local storage
+ */
+export async function lfsPrune(
+  repo: WorktreeRepoHandle,
+  opts?: LfsPruneOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
+  const args = ['lfs', 'prune'];
+
+  if (opts?.force) {
+    args.push('--force');
+  }
+
+  if (opts?.dryRun) {
+    args.push('--dry-run');
+  }
+
+  if (opts?.verifyRemote) {
+    args.push('--verify-remote');
+  }
+
+  if (opts?.verifyUnreferenced) {
+    args.push('--verify-unreferenced');
+  }
+
+  if (opts?.recent) {
+    args.push('--recent');
+  }
+
+  if (opts?.verbose) {
+    args.push('--verbose');
+  }
+
+  if (opts?.whenUnverified) {
+    args.push(`--when-unverified=${opts.whenUnverified}`);
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    onProgress: opts?.onProgress,
+  });
+}
+
+export async function lfsFetch(
+  repo: WorktreeRepoHandle,
+  opts?: LfsFetchOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('lfsFetch', opts);
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
+  const args = ['lfs', 'fetch'];
+
+  if (opts?.dryRun) {
+    args.push('--dry-run');
+  }
+  if (opts?.refetch) {
+    args.push('--refetch');
+  }
+  if (opts?.json) {
+    args.push('--json');
+  }
+
+  if (opts?.all) {
+    args.push('--all');
+  }
+
+  if (opts?.prune) {
+    args.push('--prune');
+  }
+
+  if (opts?.recent) {
+    args.push('--recent');
+  }
+
+  if (opts?.include) {
+    const patterns = Array.isArray(opts.include) ? opts.include : [opts.include];
+    args.push('--include', patterns.join(','));
+  }
+
+  if (opts?.exclude) {
+    const patterns = Array.isArray(opts.exclude) ? opts.exclude : [opts.exclude];
+    args.push('--exclude', patterns.join(','));
+  }
+
+  if (opts?.remote || opts?.refs) {
+    args.push(checkedOperand('lfs.fetch', 'remote', opts.remote ?? 'origin'));
+  }
+
+  if (opts?.refs) {
+    const refList = Array.isArray(opts.refs) ? opts.refs : [opts.refs];
+    args.push(...checkedOperands('lfs.fetch', 'refs', refList));
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    onProgress: opts?.onProgress,
+    onLfsProgress: opts?.onLfsProgress,
+  });
+}
+
+export async function lfsInstall(
+  repo: WorktreeRepoHandle,
+  opts?: RepoLfsInstallOpts & ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  const args = ['lfs', 'install'];
+
+  if (opts?.force) {
+    args.push('--force');
+  }
+
+  // Use --worktree if specified, otherwise default to --local
+  if (opts?.worktree) {
+    args.push('--worktree');
+  } else {
+    args.push('--local');
+  }
+
+  if (opts?.skipSmudge) {
+    args.push('--skip-smudge');
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+}
+
+export async function lfsUninstall(
+  repo: WorktreeRepoHandle,
+  opts?: RepoLfsUninstallOpts & ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  const args = ['lfs', 'uninstall'];
+
+  // Use --worktree if specified, otherwise default to --local
+  if (opts?.worktree) {
+    args.push('--worktree');
+  } else {
+    args.push('--local');
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+}
+
+export async function lfsLsFiles(
+  repo: WorktreeRepoHandle,
+  opts?: LfsLsFilesOpts & ExecOpts,
+): Promise<LfsFileEntry[]> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('lfsLsFiles', opts);
+  if (state.lfsMode === 'disabled') {
+    return [];
+  }
+
+  const args = ['lfs', 'ls-files', '--json'];
+
+  if (opts?.long) {
+    args.push('--long');
+  }
+
+  // biome-ignore lint/style/useExplicitLengthCheck: size is a boolean option, not a length property
+  if (opts?.size) {
+    args.push('--size');
+  }
+
+  if (opts?.all) {
+    args.push('--all');
+  }
+
+  if (opts?.deleted) {
+    args.push('--deleted');
+  }
+
+  if (opts?.include) {
+    const patterns = Array.isArray(opts.include) ? opts.include : [opts.include];
+    args.push('--include', patterns.join(','));
+  }
+
+  if (opts?.exclude) {
+    const patterns = Array.isArray(opts.exclude) ? opts.exclude : [opts.exclude];
+    args.push('--exclude', patterns.join(','));
+  }
+
+  if (opts?.ref !== undefined) {
+    args.push(checkedRevision('lfs.lsFiles', 'ref', opts.ref));
+  }
+
+  const result = await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+
+  return parseLfsFilesJson(result.stdout);
+}
+
+export async function lfsTrack(
+  repo: WorktreeRepoHandle,
+  patterns: string | string[],
+  opts?: LfsTrackOpts & ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  const args = ['lfs', 'track'];
+
+  if (opts?.verbose) {
+    args.push('--verbose');
+  }
+
+  if (opts?.dryRun) {
+    args.push('--dry-run');
+  }
+
+  if (opts?.lockable) {
+    args.push('--lockable');
+  }
+
+  if (opts?.noModifyAttrs) {
+    args.push('--no-modify-attrs');
+  }
+
+  if (opts?.noExcluded) {
+    args.push('--no-excluded');
+  }
+
+  const patternList = Array.isArray(patterns) ? patterns : [patterns];
+  args.push(...checkedOperands('lfs.track', 'patterns', patternList));
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+}
+
+export async function lfsTrackList(
+  repo: WorktreeRepoHandle,
+  opts?: ExecOpts,
+): Promise<LfsTrackEntry[]> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  if (state.lfsMode === 'disabled') {
+    return [];
+  }
+
+  // `--json` (Git LFS 3.2+) keeps the pattern and the lockable flag apart; older releases
+  // reject the flag, so fall back to the text listing.
+  const json = await runner.run(context, ['lfs', 'track', '--json'], {
+    signal: opts?.signal,
+  });
+  if (json.exitCode === 0) {
+    return parseLfsTrackListJson(json.stdout);
+  }
+  const result = await runner.runOrThrow(context, ['lfs', 'track'], {
+    signal: opts?.signal,
+  });
+
+  return parseLfsTrackList(result.stdout);
+}
+
+export async function lfsUntrack(
+  repo: WorktreeRepoHandle,
+  patterns: string | string[],
+  opts?: ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  const args = ['lfs', 'untrack'];
+
+  const patternList = Array.isArray(patterns) ? patterns : [patterns];
+  args.push(...checkedOperands('lfs.untrack', 'patterns', patternList));
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+}
+
+export async function lfsLock(
+  repo: WorktreeRepoHandle,
+  path: string,
+  opts?: LfsLockOpts & ExecOpts,
+): Promise<LfsLockEntry> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  if (state.lfsMode === 'disabled') {
+    throw new Error('LFS is disabled');
+  }
+
+  const args = ['lfs', 'lock', '--json'];
+
+  if (opts?.remote) {
+    args.push('--remote', opts.remote);
+  }
+
+  args.push(checkedOperand('lfs.lock', 'path', path));
+
+  const result = await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+
+  const data = JSON.parse(result.stdout) as {
+    id: string;
+    path: string;
+    owner: { name: string };
+    // biome-ignore lint/style/useNamingConvention: locked_at is from git-lfs JSON output
+    locked_at: string;
+  };
+
+  return {
+    id: data.id,
+    path: data.path,
+    owner: { name: data.owner.name },
+    lockedAt: new Date(data.locked_at),
+  };
+}
+
+export async function lfsUnlock(
+  repo: WorktreeRepoHandle,
+  pathOrId: string,
+  opts?: LfsUnlockOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
+  const args = ['lfs', 'unlock'];
+
+  if (opts?.id) {
+    args.push('--id');
+  }
+
+  if (opts?.force) {
+    args.push('--force');
+  }
+
+  if (opts?.remote) {
+    args.push('--remote', opts.remote);
+  }
+
+  args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+}
+
+export async function lfsLocks(
+  repo: WorktreeRepoHandle,
+  opts?: LfsLocksOpts & ExecOpts,
+): Promise<LfsLockEntry[]> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  if (state.lfsMode === 'disabled') {
+    return [];
+  }
+
+  validateOptions('lfsLocks', opts);
+  const args = ['lfs', 'locks', '--json'];
+  if (opts?.verify) {
+    args.push('--verify');
+  }
+
+  if (opts?.remote) {
+    args.push('--remote', opts.remote);
+  }
+
+  if (opts?.path) {
+    args.push('--path', opts.path);
+  }
+
+  if (opts?.id) {
+    args.push('--id', opts.id);
+  }
+
+  if (opts?.local) {
+    args.push('--local');
+  }
+
+  if (opts?.cached) {
+    args.push('--cached');
+  }
+
+  if (opts?.limit !== undefined) {
+    args.push('--limit', String(opts.limit));
+  }
+
+  const result = await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+
+  type Lock = {
+    id: string;
+    path: string;
+    owner?: { name: string };
+    // biome-ignore lint/style/useNamingConvention: Git LFS JSON field
+    locked_at: string;
+  };
+  const data = JSON.parse(result.stdout) as
+    | Lock[]
+    | { ours: Lock[] | null; theirs: Lock[] | null }
+    | null;
+  const convert = (lock: Lock, ours?: boolean): LfsLockEntry => ({
+    id: lock.id,
+    path: lock.path,
+    owner: { name: lock.owner?.name ?? '' },
+    lockedAt: new Date(lock.locked_at),
+    ...(ours === undefined ? {} : { ours }),
+  });
+  if (!data) {
+    return [];
+  }
+  return Array.isArray(data)
+    ? data.map((lock) => convert(lock))
+    : [
+        ...(data.ours ?? []).map((lock) => convert(lock, true)),
+        ...(data.theirs ?? []).map((lock) => convert(lock, false)),
+      ];
+}
+
+export function lfsCheckout(
+  repo: WorktreeRepoHandle,
+  patterns: string | [string],
+  opts: LfsCheckoutOpts & { to: string } & ExecOpts,
+): Promise<void>;
+
+export function lfsCheckout(
+  repo: WorktreeRepoHandle,
+  patterns?: string | string[],
+  opts?: LfsCheckoutOpts & { to?: '' } & ExecOpts,
+): Promise<void>;
+
+export async function lfsCheckout(
+  repo: WorktreeRepoHandle,
+  patterns?: string | string[],
+  opts?: LfsCheckoutOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+
+  const args = ['lfs', 'checkout'];
+
+  validateOptions('lfsCheckout', opts);
+  validateInput('lfsCheckout', { ...opts, patterns });
+  for (const stage of ['base', 'ours', 'theirs'] as const) {
+    if (opts?.[stage]) {
+      args.push(`--${stage}`);
+    }
+  }
+  if (opts?.to !== undefined) {
+    args.push('--to', opts.to);
+  }
+
+  if (patterns) {
+    const patternList = Array.isArray(patterns) ? patterns : [patterns];
+    args.push(...checkedOperands('lfs.checkout', 'patterns', patternList));
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    onProgress: opts?.onProgress,
+    onLfsProgress: opts?.onLfsProgress,
+  });
+}
+
+export async function lfsMigrateInfo(
+  repo: WorktreeRepoHandle,
+  opts?: LfsMigrateInfoOpts & ExecOpts,
+): Promise<string> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('lfsMigrateInfo', opts);
+  if (state.lfsMode === 'disabled') {
+    return '';
+  }
+  const args = ['lfs', 'migrate', 'info'];
+  appendMigrateArgs(args, opts);
+  for (const key of ['above', 'top', 'unit', 'pointers'] as const) {
+    if (opts?.[key] !== undefined) {
+      args.push(`--${key}=${opts[key]}`);
+    }
+  }
+  if (opts?.fixup) {
+    args.push('--fixup');
+  }
+  if (opts?.refs) {
+    args.push('--', ...(Array.isArray(opts.refs) ? opts.refs : [opts.refs]));
+  }
+  const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
+  return result.stdout;
+}
+
+export async function lfsMigrateImport(
+  repo: WorktreeRepoHandle,
+  opts?: LfsMigrateImportOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('lfsMigrateImport', opts);
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+  const args = ['lfs', 'migrate', 'import'];
+  appendMigrateArgs(args, opts);
+  if (opts?.above !== undefined) {
+    args.push(`--above=${opts.above}`);
+  }
+  if (opts?.fixup) {
+    args.push('--fixup');
+  }
+  if (opts?.noRewrite) {
+    args.push('--no-rewrite');
+  }
+  if (opts?.verbose) {
+    args.push('--verbose');
+  }
+  if (opts?.objectMap !== undefined) {
+    args.push(`--object-map=${opts.objectMap}`);
+  }
+  if (opts?.message !== undefined) {
+    args.push(`--message=${opts.message}`);
+  }
+  const operands = opts?.noRewrite ? opts.files : opts?.refs;
+  if (operands) {
+    args.push('--', ...(Array.isArray(operands) ? operands : [operands]));
+  }
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    onProgress: opts?.onProgress,
+  });
+}
+
+export async function lfsMigrateExport(
+  repo: WorktreeRepoHandle,
+  opts: LfsMigrateExportOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('lfsMigrateExport', opts);
+  if (state.lfsMode === 'disabled') {
+    return;
+  }
+  const args = ['lfs', 'migrate', 'export'];
+  appendMigrateArgs(args, opts);
+  if (opts.remote !== undefined) {
+    args.push(`--remote=${opts.remote}`);
+  }
+  if (opts.verbose) {
+    args.push('--verbose');
+  }
+  if (opts.objectMap !== undefined) {
+    args.push(`--object-map=${opts.objectMap}`);
+  }
+  if (opts.refs) {
+    args.push('--', ...(Array.isArray(opts.refs) ? opts.refs : [opts.refs]));
+  }
+  await runner.runOrThrow(context, args, {
+    signal: opts.signal,
+    onProgress: opts.onProgress,
+  });
+}
+
+function appendMigrateArgs(
+  args: string[],
+  opts?: Pick<
+    LfsMigrateInfoOpts,
+    'everything' | 'include' | 'exclude' | 'includeRef' | 'excludeRef' | 'skipFetch' | 'yesReally'
+  >,
+): void {
+  if (opts?.everything) {
+    args.push('--everything');
+  }
+  for (const key of ['include', 'exclude'] as const) {
+    const value = opts?.[key];
+    // Cobra StringVar replaces preceding values. Emit one comma-separated filter.
+    if (value !== undefined) {
+      args.push(`--${key}=${Array.isArray(value) ? value.join(',') : value}`);
+    }
+  }
+  for (const [key, flag] of [
+    ['includeRef', '--include-ref'],
+    ['excludeRef', '--exclude-ref'],
+  ] as const) {
+    const value = opts?.[key];
+    if (value !== undefined) {
+      for (const ref of Array.isArray(value) ? value : [value]) {
+        args.push(`${flag}=${ref}`);
+      }
+    }
+  }
+  if (opts?.skipFetch) {
+    args.push('--skip-fetch');
+  }
+  if (opts?.yesReally) {
+    args.push('--yes');
+  }
+}
+
+export async function lfsEnv(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<LfsEnvInfo> {
+  const { runner, context } = repoStateOf(repo);
+  const result = await runner.runOrThrow(context, ['lfs', 'env'], {
+    signal: opts?.signal,
+  });
+
+  const info: LfsEnvInfo = {
+    gitVersion: '',
+    lfsVersion: '',
+    endpoint: '',
+  };
+
+  for (const line of parseLines(result.stdout)) {
+    if (line.startsWith('git version')) {
+      info.gitVersion = line.replace('git version ', '').trim();
+    } else if (line.startsWith('git-lfs/')) {
+      info.lfsVersion = line.split(' ')[0]?.replace('git-lfs/', '') ?? '';
+    } else if (line.startsWith('Endpoint=')) {
+      info.endpoint = line.replace('Endpoint=', '').trim();
+    } else if (line.startsWith('  SSH=')) {
+      info.sshEndpoint = line.replace('  SSH=', '').trim();
+    } else if (line.startsWith('LocalWorkingDir=')) {
+      info.localWorkingDir = line.replace('LocalWorkingDir=', '').trim();
+    } else if (line.startsWith('LocalGitDir=')) {
+      info.localGitDir = line.replace('LocalGitDir=', '').trim();
+    } else if (line.startsWith('LocalGitStorageDir=')) {
+      info.localGitStorageDir = line.replace('LocalGitStorageDir=', '').trim();
+    } else if (line.startsWith('LocalMediaDir=')) {
+      info.localMediaDir = line.replace('LocalMediaDir=', '').trim();
+    } else if (line.startsWith('LocalReferenceDirs=')) {
+      info.localReferenceDirs = line.replace('LocalReferenceDirs=', '').trim();
+    } else if (line.startsWith('TempDir=')) {
+      info.tempDir = line.replace('TempDir=', '').trim();
+    } else if (line.startsWith('ConcurrentTransfers=')) {
+      info.concurrentTransfers = Number.parseInt(
+        line.replace('ConcurrentTransfers=', '').trim(),
+        10,
+      );
+    } else if (line.startsWith('TusTransfers=')) {
+      info.tusTransfers = line.replace('TusTransfers=', '').trim() === 'true';
+    } else if (line.startsWith('BasicTransfersOnly=')) {
+      info.basicTransfersOnly = line.replace('BasicTransfersOnly=', '').trim() === 'true';
+    } else if (line.startsWith('SkipDownloadErrors=')) {
+      info.skipDownloadErrors = line.replace('SkipDownloadErrors=', '').trim() === 'true';
+    } else if (line.startsWith('FetchRecentAlways=')) {
+      info.fetchRecentAlways = line.replace('FetchRecentAlways=', '').trim() === 'true';
+    } else if (line.startsWith('FetchRecentRefsDays=')) {
+      info.fetchRecentRefsDays = Number.parseInt(
+        line.replace('FetchRecentRefsDays=', '').trim(),
+        10,
+      );
+    } else if (line.startsWith('FetchRecentCommitsDays=')) {
+      info.fetchRecentCommitsDays = Number.parseInt(
+        line.replace('FetchRecentCommitsDays=', '').trim(),
+        10,
+      );
+    } else if (line.startsWith('FetchRecentRefsIncludeRemotes=')) {
+      info.fetchRecentRefsIncludeRemotes =
+        line.replace('FetchRecentRefsIncludeRemotes=', '').trim() === 'true';
+    } else if (line.startsWith('PruneOffsetDays=')) {
+      info.pruneOffsetDays = Number.parseInt(line.replace('PruneOffsetDays=', '').trim(), 10);
+    } else if (line.startsWith('PruneVerifyRemoteAlways=')) {
+      info.pruneVerifyRemoteAlways = line.replace('PruneVerifyRemoteAlways=', '').trim() === 'true';
+    } else if (line.startsWith('PruneRemoteName=')) {
+      info.pruneRemoteName = line.replace('PruneRemoteName=', '').trim();
+    } else if (line.startsWith('AccessDownload=')) {
+      info.accessDownload = line.replace('AccessDownload=', '').trim();
+    } else if (line.startsWith('AccessUpload=')) {
+      info.accessUpload = line.replace('AccessUpload=', '').trim();
+    }
+  }
+
+  return info;
+}
+
+export async function lfsVersion(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<string> {
+  const { runner, context } = repoStateOf(repo);
+  const result = await runner.runOrThrow(context, ['lfs', 'version'], {
+    signal: opts?.signal,
+  });
+
+  return parseLfsVersion(result.stdout);
+}

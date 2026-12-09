@@ -1,0 +1,66 @@
+import { validateOptions, validatePathInput } from '../core/option-rules.js';
+import type { CleanOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { parseLines } from '../parsers/index.js';
+
+export async function clean(
+  repo: WorktreeRepoHandle,
+  opts?: CleanOpts & ExecOpts,
+): Promise<string[]> {
+  const { runner, context } = repoStateOf(repo);
+  validateOptions('clean', opts);
+  validatePathInput('clean', opts?.paths ?? []);
+  const args = ['clean'];
+
+  if (opts?.force) {
+    args.push('-f');
+  }
+
+  if (opts?.directories) {
+    args.push('-d');
+  }
+
+  if (opts?.ignored) {
+    args.push('-x');
+  } else if (opts?.onlyIgnored) {
+    args.push('-X');
+  }
+
+  if (opts?.dryRun) {
+    args.push('-n');
+  }
+
+  // New options
+  if (opts?.quiet) {
+    args.push('-q');
+  }
+
+  if (opts?.exclude) {
+    const excludes = Array.isArray(opts.exclude) ? opts.exclude : [opts.exclude];
+    for (const pattern of excludes) {
+      args.push('-e', pattern);
+    }
+  }
+
+  if (opts?.paths && opts.paths.length > 0) {
+    args.push('--', ...opts.paths);
+  }
+
+  const result = await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+
+  // Parse cleaned/would-be-cleaned paths from output
+  const cleaned: string[] = [];
+  for (const line of parseLines(result.stdout)) {
+    // Output is like "Removing file.txt" or "Would remove file.txt"
+    const match = line.match(/^(?:Removing|Would remove) (.+)$/);
+    const matchedPath = match?.[1];
+    if (matchedPath !== undefined) {
+      cleaned.push(matchedPath);
+    }
+  }
+
+  return cleaned;
+}

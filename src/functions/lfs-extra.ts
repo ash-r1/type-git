@@ -1,0 +1,346 @@
+import { checkedOperand, checkedOperands, checkedRevision } from '../core/operands.js';
+import type {
+  LfsPreDownloadOpts,
+  LfsPreDownloadResult,
+  LfsPreUploadOpts,
+  LfsPreUploadResult,
+} from '../core/repo.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { runWithConcurrency } from '../internal/concurrency.js';
+import {
+  type LfsRefObject,
+  lfsIncludePattern,
+  parseLfsRefObjectsJson,
+} from '../internal/lfs-output.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { parseLfsStderrProgress, parseLines } from '../parsers/index.js';
+
+/**
+ * Bytes moved by one `git lfs push` / `git lfs fetch`, read from the last progress line it
+ * printed for that direction (`GIT_LFS_FORCE_PROGRESS=1`). Git LFS prints the meter to stdout,
+ * rounds the figure to one decimal place in the displayed unit ("1.2 MB", "124 MB"), and reports
+ * 0 when nothing was transferred.
+ */
+function lfsTransferredBytes(output: string, direction: 'upload' | 'download'): number {
+  let bytes = 0;
+  for (const line of output.split(/[\r\n]/)) {
+    const info = parseLfsStderrProgress(line.trim());
+    if (info?.direction === direction) {
+      bytes = info.bytesSoFar;
+    }
+  }
+  return bytes;
+}
+
+/**
+ * Number of leading batches run alone before widening to full concurrency.
+ *
+ * When every batch would fail for the same reason (unreachable remote,
+ * missing local objects), the failure is discovered with a single round-trip
+ * instead of `concurrency` parallel ones.
+ */
+const PRE_UPLOAD_WARMUP_BATCH_COUNT = 1;
+
+/**
+ * Default number of `git lfs push` batches run concurrently.
+ *
+ * Each batch pays its fixed cost before any bytes are transferred; running
+ * batches concurrently overlaps that cost with other batches' transfers.
+ */
+const PRE_UPLOAD_DEFAULT_CONCURRENCY = 4;
+
+/**
+ * Upper bound on the characters a pattern takes on a Windows command line. libuv quotes an
+ * argument that holds a space or a quote, escapes each `"` as `\"`, and doubles backslashes before
+ * a quote, so counting every `"` and `\` twice covers the escaping (the surrounding quotes fit
+ * in the headroom left by `PRE_DOWNLOAD_MAX_INCLUDE_LENGTH`).
+ */
+function quotedLength(pattern: string): number {
+  return pattern.length + (pattern.match(/["\\]/g)?.length ?? 0);
+}
+
+/**
+ * Longest `--include` value of one `git lfs fetch` in `lfsExtra.preDownload()`, in characters
+ * once quoted for a Windows command line (see `quotedLength`).
+ * It leaves room for the rest of the command line under the Windows limit of 32,767 characters.
+ * A requested object whose path alone is longer throws `GitArgumentError` before any fetch.
+ */
+const PRE_DOWNLOAD_MAX_INCLUDE_LENGTH = 24_000;
+
+/**
+ * Default number of OIDs per `git lfs push --object-id` invocation.
+ *
+ * Each batch becomes a single spawned process, so the batch size is bounded
+ * by the OS command-line length limit. Git is spawned directly without a
+ * shell, so the binding limit is the Windows CreateProcess limit of 32,767
+ * characters; 200 OIDs at 65 characters each plus the command prefix use
+ * roughly 40% of it. Larger batches directly reduce the number of times the
+ * per-invocation fixed cost (process spawn, credential lookup, LFS batch API
+ * round-trip) is paid.
+ */
+const PRE_UPLOAD_DEFAULT_BATCH_SIZE = 200;
+
+/**
+ * Pre-upload LFS objects before commit/push (2-phase commit pattern)
+ *
+ * This allows uploading LFS objects to the remote before creating a commit,
+ * ensuring reliable large file handling. Objects are batched to stay within
+ * command-line length limits, and batches run with bounded concurrency to
+ * overlap per-invocation fixed costs with other batches' transfers.
+ *
+ * Failure handling: once a batch fails, no new batch is started (in-flight
+ * batches are awaited), and the objects of failed and unstarted batches are
+ * reported in `skippedCount`. The first batch always runs alone before the
+ * remaining batches widen to the concurrency limit, so a failure common to
+ * all batches costs a single round-trip.
+ *
+ * Usage pattern:
+ * 1. Stage changes: git add
+ * 2. Pre-upload LFS: await repo.lfsExtra.preUpload()
+ * 3. Commit: git commit
+ * 4. Push refs: git push (only refs, objects already uploaded)
+ */
+export async function lfsPreUpload(
+  repo: WorktreeRepoHandle,
+  opts?: LfsPreUploadOpts & ExecOpts,
+): Promise<LfsPreUploadResult> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  if (state.lfsMode === 'disabled') {
+    return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
+  }
+
+  const remote = checkedOperand('lfs.preUpload', 'remote', opts?.remote ?? 'origin');
+  const batchSize = opts?.batchSize ?? PRE_UPLOAD_DEFAULT_BATCH_SIZE;
+  const concurrency = opts?.concurrency ?? PRE_UPLOAD_DEFAULT_CONCURRENCY;
+  if (!Number.isInteger(batchSize) || batchSize < 1) {
+    throw new RangeError(`batchSize must be a positive integer, got: ${batchSize}`);
+  }
+  if (!Number.isInteger(concurrency) || concurrency < 1) {
+    throw new RangeError(`concurrency must be a positive integer, got: ${concurrency}`);
+  }
+
+  // Get OIDs to upload
+  let oids: string[];
+  if (opts?.oids && opts.oids.length > 0) {
+    oids = checkedOperands('lfs.preUpload', 'oids', opts.oids);
+  } else {
+    // Get all LFS objects that need to be pushed
+    const lsFilesResult = await runner.run(context, ['lfs', 'ls-files', '--all', '--long'], {
+      signal: opts?.signal,
+    });
+
+    if (lsFilesResult.exitCode !== 0) {
+      return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
+    }
+
+    // Parse OIDs from ls-files output (format: <oid> [-|*] <path>)
+    oids = [];
+    for (const line of parseLines(lsFilesResult.stdout)) {
+      const match = line.match(/^([a-f0-9]{64})\s+[-*]\s+/);
+      const oid = match?.[1];
+      if (oid !== undefined) {
+        oids.push(oid);
+      }
+    }
+  }
+
+  if (oids.length === 0) {
+    return { uploadedCount: 0, uploadedBytes: 0, skippedCount: 0 };
+  }
+
+  // Split into batches; each batch is one `git lfs push` invocation
+  const batches: string[][] = [];
+  for (let i = 0; i < oids.length; i += batchSize) {
+    batches.push(oids.slice(i, i + batchSize));
+  }
+
+  let uploadedCount = 0;
+  let uploadedBytes = 0;
+  let skippedCount = 0;
+  let attemptedCount = 0;
+
+  // Identity sentinel: thrown by a failed batch so the scheduler stops
+  // starting new batches; converted back to counts below, never surfaced.
+  const batchFailedStop = new Error('lfs pre-upload batch failed');
+
+  const pushBatch = async (batch: string[]): Promise<void> => {
+    const args = ['lfs', 'push', remote, '--object-id', ...batch];
+
+    const result = await runner.run(context, args, {
+      signal: opts?.signal,
+      onProgress: opts?.onProgress,
+      onLfsProgress: opts?.onLfsProgress,
+      // The byte count is read from the progress meter, which Git LFS prints only to a terminal.
+      env: { GIT_LFS_FORCE_PROGRESS: '1' },
+    });
+
+    attemptedCount += batch.length;
+
+    if (result.exitCode === 0 && !result.aborted) {
+      // Parse upload stats from output if available
+      uploadedCount += batch.length;
+
+      uploadedBytes += lfsTransferredBytes(`${result.stdout}\n${result.stderr}`, 'upload');
+    } else {
+      skippedCount += batch.length;
+      throw batchFailedStop;
+    }
+  };
+
+  try {
+    await runWithConcurrency(batches, pushBatch, {
+      concurrency,
+      warmupCount: PRE_UPLOAD_WARMUP_BATCH_COUNT,
+    });
+  } catch (error) {
+    if (error !== batchFailedStop) {
+      throw error;
+    }
+    // Batches that were never started count as skipped, keeping
+    // uploadedCount + skippedCount equal to the number of OIDs.
+    skippedCount += oids.length - attemptedCount;
+  }
+
+  return { uploadedCount, uploadedBytes, skippedCount };
+}
+
+/**
+ * Pre-download LFS objects before checkout (2-phase fetch pattern)
+ *
+ * This allows downloading LFS objects before switching branches,
+ * ensuring files are available locally before checkout.
+ *
+ * Usage pattern:
+ * 1. Fetch refs: git fetch
+ * 2. Pre-download LFS: await repo.lfsExtra.preDownload({ ref: 'origin/feature' })
+ * 3. Checkout: git checkout feature
+ *
+ * `git lfs fetch` takes refs, not object IDs, so the objects are found through the ref's tree:
+ * `git lfs ls-files --json <ref>` lists each object with its path and whether it is already
+ * stored locally. Without `oids` the whole ref is fetched in one `git lfs fetch <remote> <ref>`;
+ * with `oids` only their paths are, through anchored `--include` patterns. The same listing,
+ * read again afterwards, gives the counts and the byte total.
+ */
+export async function lfsPreDownload(
+  repo: WorktreeRepoHandle,
+  opts?: LfsPreDownloadOpts & ExecOpts,
+): Promise<LfsPreDownloadResult> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  const none = { downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 };
+  // Arguments are checked before anything else, whatever the LFS mode or the oids list.
+  const remote = checkedOperand('lfs.preDownload', 'remote', opts?.remote ?? 'origin');
+  const batchSize = opts?.batchSize ?? 50;
+  if (!Number.isInteger(batchSize) || batchSize < 1) {
+    throw new RangeError(`batchSize must be a positive integer, got: ${batchSize}`);
+  }
+  const requested = opts?.oids === undefined ? undefined : [...new Set(opts.oids)];
+  if (opts?.ref === undefined && requested !== undefined) {
+    throw new GitArgumentError(
+      'lfs.preDownload: oids needs ref; git lfs fetch selects objects by ref and path, not by object ID',
+    );
+  }
+  const refName =
+    opts?.ref === undefined ? undefined : checkedRevision('lfs.preDownload', 'ref', opts.ref);
+  if (state.lfsMode === 'disabled' || refName === undefined || requested?.length === 0) {
+    return none;
+  }
+  // Pin the ref to one commit, so that the listing before, the fetch and the listing after
+  // see the same tree even if the ref moves meanwhile.
+  const ref = (
+    await runner.runOrThrow(context, ['rev-parse', '--verify', `${refName}^{commit}`], {
+      signal: opts?.signal,
+    })
+  ).stdout.trim();
+
+  const listObjects = async (): Promise<Map<string, LfsRefObject>> => {
+    const result = await runner.runOrThrow(context, ['lfs', 'ls-files', '--json', ref], {
+      signal: opts?.signal,
+    });
+    const objects = new Map<string, LfsRefObject>();
+    for (const object of parseLfsRefObjectsJson(result.stdout)) {
+      // One object can sit at several paths; prefer one without a comma (see lfsIncludePattern).
+      const known = objects.get(object.oid);
+      if (known === undefined || (known.path.includes(',') && !object.path.includes(','))) {
+        objects.set(object.oid, object);
+      }
+    }
+    return objects;
+  };
+
+  const before = await listObjects();
+  const wanted = requested ?? [...before.keys()];
+  const missing = wanted.filter((oid) => before.get(oid)?.downloaded === false);
+  if (missing.length === 0) {
+    return { ...none, skippedCount: wanted.length };
+  }
+
+  // An empty --include / --exclude clears lfs.fetchinclude / lfs.fetchexclude, which would
+  // otherwise leave requested objects out while git lfs fetch still succeeds, and
+  // lfs.fetchrecentalways=false keeps git lfs fetch from also fetching recent refs, whose
+  // objects were not requested and whose failure would fail the call.
+  const fetchCommand = ['-c', 'lfs.fetchrecentalways=false', 'lfs', 'fetch'];
+  const fetchArgs: string[][] = [];
+  if (requested === undefined) {
+    fetchArgs.push([...fetchCommand, '--include=', '--exclude=', remote, ref]);
+  } else {
+    // Batches are bounded by object count and by length: unlike object IDs, paths have no
+    // fixed size, and the Windows command line is limited to 32,767 characters.
+    let patterns: string[] = [];
+    let length = 0;
+    const flush = (): void => {
+      if (patterns.length > 0) {
+        fetchArgs.push([
+          ...fetchCommand,
+          `--include=${patterns.join(',')}`,
+          '--exclude=',
+          remote,
+          ref,
+        ]);
+        patterns = [];
+        length = 0;
+      }
+    };
+    for (const oid of missing) {
+      const pattern = lfsIncludePattern(before.get(oid)?.path ?? '');
+      const size = quotedLength(pattern);
+      if (size > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH) {
+        throw new GitArgumentError(
+          `lfs.preDownload: the path of object ${oid} is too long for a git lfs fetch command line (${size} characters in --include once quoted)`,
+        );
+      }
+      if (
+        patterns.length >= batchSize ||
+        (patterns.length > 0 && length + size + 1 > PRE_DOWNLOAD_MAX_INCLUDE_LENGTH)
+      ) {
+        flush();
+      }
+      patterns.push(pattern);
+      length += size + 1;
+    }
+    flush();
+  }
+
+  for (const args of fetchArgs) {
+    // A failed fetch (unknown remote, unreachable LFS server) throws, so that it is not
+    // mistaken for objects that were already local.
+    await runner.runOrThrow(context, args, {
+      signal: opts?.signal,
+      onProgress: opts?.onProgress,
+      onLfsProgress: opts?.onLfsProgress,
+    });
+  }
+
+  const after = await listObjects();
+  let downloadedCount = 0;
+  let downloadedBytes = 0;
+  for (const oid of missing) {
+    const object = after.get(oid);
+    if (object?.downloaded) {
+      downloadedCount += 1;
+      downloadedBytes += object.size;
+    }
+  }
+  return { downloadedCount, downloadedBytes, skippedCount: wanted.length - downloadedCount };
+}
