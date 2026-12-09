@@ -3,10 +3,13 @@ import corpus from '../../test/fixtures/describe-closure-corpus.json';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 
+const LINUX_64 = { longBits: 64, sizeTBits: 64 } as const;
+
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
 function accepts(tokens: unknown[], argv: string[]): boolean | string {
   try {
-    expect(commandArguments('describe', tokens, true)).toEqual(argv);
+    // The corpus was recorded on 64-bit Linux; a Windows host would otherwise use its 32-bit long.
+    expect(commandArguments('describe', tokens, true, LINUX_64)).toEqual(argv);
     return true;
   } catch (error) {
     if (!(error instanceof GitArgumentError)) {
