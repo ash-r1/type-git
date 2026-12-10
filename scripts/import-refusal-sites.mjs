@@ -1,7 +1,7 @@
 // Snapshot the refusal sites and same-file references of every function that a completion
 // closure in spec/command-audit.json lists, extracted from the pinned Git source.
 //
-//   node scripts/import-refusal-sites.mjs <git-2.55.0>
+//   node scripts/import-refusal-sites.mjs <git-baseline-source>
 //
 // command-coverage.mjs compares closures with this snapshot in CI, where the Git source is
 // not available; verify-upstream.mjs reproduces it byte for byte from the source.
@@ -14,10 +14,12 @@ import {
   shellReferencedFunctions,
   shellRefusalSites,
 } from './refusal-sites.mjs';
+import { requireGitSource } from './upstream-baseline.mjs';
 
 const [gitInput] = process.argv.slice(2);
-if (!gitInput) throw new Error('Usage: node scripts/import-refusal-sites.mjs <git-2.55.0>');
+if (!gitInput) throw new Error('Usage: node scripts/import-refusal-sites.mjs <git-baseline-source>');
 const git = resolve(gitInput);
+await requireGitSource(git);
 const root = new URL('../', import.meta.url);
 const audit = JSON.parse(await readFile(new URL('spec/command-audit.json', root), 'utf8'));
 const inventory = JSON.parse(await readFile(new URL('spec/upstream/command-inventory.json', root), 'utf8'));

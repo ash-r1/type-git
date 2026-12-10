@@ -9,9 +9,13 @@ for (const command of ['merge-base', 'patch-id', 'stripspace'] as const) {
   git.command(command, [['--help-all'], ['--'], { operand: '-h' }]);
   // @ts-expect-error Reached multiword completion is unknown to native Git.
   git.command(command, [['--git-completion-helper'], ['--help-all']]);
+}
+for (const command of ['patch-id', 'stripspace'] as const) {
   // @ts-expect-error A tagged help-looking operand cannot bypass completion checks.
   git.command(command, [{ operand: '-h' }, ['--git-completion-helper']]);
 }
+// The audited merge-base first pass sees the serialized -h and exits with help, as Git does.
+git.command('merge-base', [{ operand: '-h' }, ['--git-completion-helper']]);
 git.command('merge-base', [['--all'], ['--help']]);
 git.command('patch-id', [['--stable'], ['--help']]);
 git.command('stripspace', [['--strip-comments'], ['--help']]);

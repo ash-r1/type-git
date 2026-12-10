@@ -2,6 +2,8 @@ import type { GitCommandArgument, StrictGit } from '../../src/strict/index.js';
 declare const git: StrictGit;
 git.command('rev-parse', [['--help-all']]);
 git.command('rev-parse', [['--help-all'], { operand: 'HEAD' }]);
+git.command('rev-parse', [['--verify'], ['--help-all'], { operand: 'HEAD' }]);
+// @ts-expect-error Git 2.55.0: --verify with only a passthrough flag has no revision (Needed a single revision).
 git.command('rev-parse', [['--verify'], ['--help-all']]);
 // @ts-expect-error Multiword full-help does not bypass callback validation.
 git.command('rev-parse', [['--help-all'], ['--path-format', 'invalid']]);

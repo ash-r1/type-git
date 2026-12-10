@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract Git's expanded parse-options tables without executing Git commands.
 
-Input is a Git 2.55.0 source tree and a C preprocessor for the target profile.
+Input is a source tree of the pinned Git baseline and a C preprocessor for the target profile.
 Tables are candidates until command/operation scope and callback semantics are audited.
 """
 import concurrent.futures
@@ -12,10 +12,10 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from upstream_baseline import require_git_source
 
 root = Path(sys.argv[1]).resolve()
-if 'DEF_VER=v2.55.0' not in (root / 'GIT-VERSION-GEN').read_text():
-    raise ValueError('Expected Git 2.55.0 source tree')
+baseline = require_git_source(root)
 compiler = os.environ.get('TYPE_GIT_SPEC_CC', 'cc')
 
 def split(text, delimiter=','):
@@ -101,7 +101,7 @@ files = sorted(Path('builtin')/p.name for p in (root/'builtin').glob('*.c'))
 files += sorted(Path(p.name) for p in root.glob('*.c') if 'struct option' in p.read_text())
 with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
     results = list(executor.map(extract, files))
-report = dict(baseline='2.55.0', profile=dict(compiler=compiler, compilerVersion=subprocess.check_output([compiler, '--version'], text=True).splitlines()[0], target=subprocess.check_output([compiler, '-dumpmachine'], text=True).strip(), flags=['-E','-P','-I.']), extraction='Expanded option table candidates. Not a command scope map or completeness claim.', headers={'parse-options.h':hashlib.sha256((root/'parse-options.h').read_bytes()).hexdigest()}, files=results)
+report = dict(baseline=baseline, profile=dict(compiler=compiler, compilerVersion=subprocess.check_output([compiler, '--version'], text=True).splitlines()[0], target=subprocess.check_output([compiler, '-dumpmachine'], text=True).strip(), flags=['-E','-P','-I.']), extraction='Expanded option table candidates. Not a command scope map or completeness claim.', headers={'parse-options.h':hashlib.sha256((root/'parse-options.h').read_bytes()).hexdigest()}, files=results)
 output = Path(__file__).resolve().parent.parent/'spec/upstream/git-option-tables.json'
 output.write_text(json.dumps(report, indent=2)+'\n')
 errors = [r for r in results if 'error' in r]
