@@ -1,12 +1,17 @@
 import { cobraCompletion } from './cobra-completion.mjs';
+import { gitBaseline, gitSourceVersion } from './upstream-baseline.mjs';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
 // Read source trees only. Never execute the commands being inventoried: many mutate
 // repositories, start servers, access credentials, or implement binary protocols.
-const [gitRoot, lfsRoot, cobraRoot] = process.argv.slice(2);
-if (!gitRoot || !lfsRoot || !cobraRoot) throw new Error('Usage: node scripts/import-command-inventory.mjs <git-2.55.0> <git-lfs-3.8.0> <cobra-1.10.2>');
+// The inventory records the Git baseline that every other importer checks. A source tree of
+// another release is refused unless --rebaseline asks to move the baseline to it.
+const [gitRoot, lfsRoot, cobraRoot, ...flags] = process.argv.slice(2);
+if (!gitRoot || !lfsRoot || !cobraRoot || flags.some(flag => flag !== '--rebaseline')) {
+  throw new Error('Usage: node scripts/import-command-inventory.mjs <git-source> <git-lfs-3.8.0> <cobra-1.10.2> [--rebaseline]');
+}
 const sources = {};
 /** Read an upstream file and record the fingerprint used by the inventory. */
 async function source(project, file) {
@@ -14,8 +19,12 @@ async function source(project, file) {
   sources[`${project}/${file}`] = createHash('sha256').update(text).digest('hex');
   return text;
 }
-const gitVersions = (await source('git', 'GIT-VERSION-GEN')).split(/\r?\n/).filter(line => line.startsWith('DEF_VER='));
-if (gitVersions.length !== 1 || gitVersions[0] !== 'DEF_VER=v2.55.0') throw new Error('Expected Git 2.55.0 sources');
+await source('git', 'GIT-VERSION-GEN');
+const gitVersion = await gitSourceVersion(gitRoot);
+const pinnedGit = await gitBaseline();
+if (gitVersion !== pinnedGit && !flags.includes('--rebaseline')) {
+  throw new Error(`Expected Git ${pinnedGit} sources; pass --rebaseline to move the baseline to Git ${gitVersion}`);
+}
 if (!/Version = \"3\.8\.0\"/.test(await source('lfs', 'config/version.go'))) throw new Error('Expected Git LFS 3.8.0 sources');
 const entries = new Map();
 /** Add a command classification and combine source evidence for duplicate registrations. */
@@ -65,7 +74,7 @@ Object.assign(sources, completion.sources);
 for (const name of completion.names) add(`lfs ${name}`, 'lfs-framework-helper', 'cobra/completions.go');
 const output = {
   format: 1,
-  baselines: { git: '2.55.0', lfs: '3.8.0', cobra: completion.version },
+  baselines: { git: gitVersion, lfs: '3.8.0', cobra: completion.version },
   scope: 'Version-pinned upstream commands, registered aliases/helpers, and companion programs. Site-installed git-* extensions cannot be enumerated globally.',
   extraction: 'Static registry extraction. Subcommand candidates are not evidence of audited scopes or constraints.',
   commands: [...entries.values()].sort((a, b) => a.command < b.command ? -1 : a.command > b.command ? 1 : 0),

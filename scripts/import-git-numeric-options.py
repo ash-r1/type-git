@@ -10,12 +10,11 @@ import subprocess
 import sys
 import tempfile
 from git_numeric_dump import extract_numeric_tables
+from upstream_baseline import require_git_source
 
 root = Path(sys.argv[1]).resolve()
 repo = Path(__file__).resolve().parent.parent
-versions = re.findall(r'^DEF_VER=(.*)$', (root / 'GIT-VERSION-GEN').read_text(), re.M)
-if versions != ['v2.55.0']:
-    raise ValueError('Expected Git 2.55.0 source tree')
+baseline = require_git_source(root)
 compiler = os.environ.get('TYPE_GIT_SPEC_CC', 'cc')
 macros = subprocess.check_output([compiler, '-dM', '-E', '-x', 'c', '-'], input='', text=True)
 char_bits = int(re.search(r'^#define __CHAR_BIT__ (\d+)$', macros, re.M)[1])
@@ -63,7 +62,7 @@ profile = {
 }
 result = {
     'format': 1,
-    'version': '2.55.0',
+    'version': baseline,
     'scope': 'Every OPTION_INTEGER and OPTION_UNSIGNED entry in the pinned preprocessed tables. Compiler-evaluated precision, defaults and flags; no Git execution.',
     'profile': profile,
     'sources': {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sorted(sources)},

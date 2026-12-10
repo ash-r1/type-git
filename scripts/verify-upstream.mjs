@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 
 const [gitInput, lfsInput, cobraInput, ...flags] = process.argv.slice(2);
 if (!gitInput || !lfsInput || !cobraInput || flags.some(flag => flag !== '--c-tables')) {
-  throw new Error('Usage: node scripts/verify-upstream.mjs <git-2.55.0> <git-lfs-3.8.0> <cobra-1.10.2> [--c-tables]');
+  throw new Error('Usage: node scripts/verify-upstream.mjs <git-baseline-source> <git-lfs-3.8.0> <cobra-1.10.2> [--c-tables]');
 }
 const git = resolve(gitInput);
 const lfs = resolve(lfsInput);
@@ -79,6 +79,9 @@ try {
   await copyFile(new URL('spec/command-audit.json', root), join(temp, 'spec/command-audit.json'));
   await copyFile(new URL('spec/upstream/command-inventory.json', root), join(temp, 'spec/upstream/command-inventory.json'));
   await copyFile(new URL('scripts/refusal-sites.mjs', root), join(temp, 'scripts/refusal-sites.mjs'));
+  // Every importer reads the baseline it checks from the copied inventory.
+  await copyFile(new URL('scripts/upstream-baseline.mjs', root), join(temp, 'scripts/upstream-baseline.mjs'));
+  await copyFile(new URL('scripts/upstream_baseline.py', root), join(temp, 'scripts/upstream_baseline.py'));
   const jobs = [
     [process.execPath, 'import-refusal-sites.mjs', [git], 'git-refusal-sites'],
     [process.execPath, 'import-command-inventory.mjs', [git, lfs, cobra], 'command-inventory'],
