@@ -71,8 +71,12 @@ describe('selected Git empty combined-filter components', () => {
     expect(
       objectFilterCombineEmptyComponents({ exitCode: 128, stdout: '', stderr: 'custom' }),
     ).toBeUndefined();
+    // Git 2.56 exits 0 on a directly requested -h.
     expect(
       objectFilterCombineEmptyComponents({ exitCode: 0, stdout: 'usage: git clone', stderr: '' }),
+    ).toBe(true);
+    expect(
+      objectFilterCombineEmptyComponents({ exitCode: 0, stdout: '', stderr: '' }),
     ).toBeUndefined();
   });
 
@@ -95,6 +99,22 @@ describe('selected Git empty combined-filter components', () => {
           timeout: 5000,
         });
         expect(native.error).toBeUndefined();
+        if (
+          (native.status === 0 || native.status === 129) &&
+          native.stdout.includes('usage:') &&
+          native.stderr === ''
+        ) {
+          // Any release that prints the usage cleanly (129 up to Git 2.55, 0 from 2.56) must be
+          // recognized, or the typed check silently falls back to native validation.
+          expect(
+            objectFilterCombineEmptyComponents({
+              exitCode: native.status,
+              stdout: native.stdout,
+              stderr: native.stderr,
+            }),
+            filter,
+          ).toBe(true);
+        }
         const call = new StrictCommandRunner(runner).runCommand({ type: 'global' }, 'clone', [
           ['--filter', filter],
           ['-h'],

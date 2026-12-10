@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -107,6 +108,69 @@ describe('option constraints against independent Git executions', () => {
         }
       }
     }
+  });
+
+  it('checks init --shared modes and initial branch names like Git', async () => {
+    let index = 0;
+    const target = () => {
+      index += 1;
+      return join(root, `init-${index}`);
+    };
+    for (const shared of [
+      true,
+      false,
+      'group',
+      'umask',
+      'all',
+      'world',
+      'everybody',
+      0,
+      1,
+      2,
+      3,
+      0o640,
+      0o660,
+      0o600,
+      0o700,
+      0o400,
+      0o044,
+      0o1600,
+      1.5,
+    ] as const) {
+      const spelled =
+        shared === true
+          ? ['--shared']
+          : shared === false
+            ? []
+            : typeof shared === 'number'
+              ? [`--shared=${shared.toString(8)}`]
+              : [`--shared=${shared}`];
+      const native = raw(['init', '-q', ...spelled, target()]);
+      const label = `${String(shared)}: ${native.stderr}`;
+      if (native.status === 0) {
+        await expect(git.init(target(), { shared }), label).resolves.toBeDefined();
+      } else {
+        await expect(git.init(target(), { shared }), label).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
+      }
+    }
+    // check_refname_format of refs/heads/<name> decides the initial branch; Git refuses a bad
+    // name only after creating the repository files, so type-git refuses it before running.
+    for (const name of ['main', 'a/b', 'HEAD', '-x', '', 'a..b', 'a.lock', 'a b', '.a', 'a/']) {
+      const valid = raw(['check-ref-format', `refs/heads/${name}`]).status === 0;
+      const directory = target();
+      if (valid) {
+        await expect(git.init(directory, { initialBranch: name }), name).resolves.toBeDefined();
+      } else {
+        await expect(git.init(directory, { initialBranch: name }), name).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
+        expect(existsSync(directory), name).toBe(false);
+      }
+    }
+    expect(raw(['-C', root, 'init', '-q', '']).status).not.toBe(0);
+    await expect(git.init('')).rejects.toBeInstanceOf(GitArgumentError);
   });
 
   it('preserves boolean ls-tree abbreviation for worktree and bare repositories', async () => {

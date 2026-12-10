@@ -2076,7 +2076,7 @@
       "typedCommandAPI": true
     },
     "init": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "init"
       ],
@@ -2086,10 +2086,306 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/init-closure-corpus.test.ts",
+        "test/types/init-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "An init closure over builtin/init-db.c records every refusal site. 2,686 independent Git 2.55.0 outcomes (scripts/init-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with six operand shapes, ordered pairs of distinct words with no operand and with one directory (excluding --no-shared, which the typed API cannot spell, and pairs that start with --), 33 --shared values and 23 initial branch names in a new and an existing repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/init-closure-corpus.json",
+          "src/commands/init-closure-corpus.test.ts",
+          "test/types/init-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/init-closure-corpus.json",
+          "src/commands/init-closure-corpus.test.ts",
+          "test/types/init-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/init-closure-corpus.json",
+          "src/commands/init-closure-corpus.test.ts",
+          "test/types/init-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/init-closure-corpus.json",
+          "src/commands/init-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/init-closure-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/init-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_init_db",
+        "sources": {
+          "builtin/init-db.c": [
+            "cmd_init_db",
+            "guess_repository_type",
+            "shared_callback"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "bare-separate",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: options '%s' and '%s' cannot be used together [--separate-git-dir, --bare]"
+            ],
+            "disposition": "modeled",
+            "summary": "--separate-git-dir with an active --bare is refused (cli.init.bare-directory; --no-bare or --no-separate-git-dir lifts it; git.init() refuses bare with separateGitDir).",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "directory-create",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: cannot mkdir %s"
+            ],
+            "disposition": "modeled",
+            "summary": "An empty directory operand cannot be created and is refused (cli.init.empty-directory; git.init() refuses an empty path). Whether another path can be created is decided by the file system.",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "directory-chdir",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: cannot chdir to %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Changing into the directory operand, or into the main worktree of a linked worktree with --separate-git-dir, can fail.",
+            "reason": "It depends on the file system and the repository layout."
+          },
+          {
+            "id": "arity",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: <init_db_usage[0]>"
+            ],
+            "disposition": "modeled",
+            "summary": "At most one directory operand; a second prints usage (cli.init.directory). A help exit happens first.",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-format",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: unknown hash algorithm '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "--object-format must be sha1 or sha256, matched exactly (cli.init.object-format).",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "ref-format",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: unknown ref storage format '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "--ref-format must be files or reftable, matched exactly (cli.init.ref-format).",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "work-tree-environment",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: %s (or --work-tree=<directory>) not allowed without specifying %s (or --git-dir=<directory>)"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "GIT_WORK_TREE (or --work-tree) without GIT_DIR, or with --bare, is refused.",
+            "reason": "The environment and the global options are outside the init argv."
+          },
+          {
+            "id": "work-tree-access",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: Cannot access work tree '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "The work tree must be accessible.",
+            "reason": "It depends on the file system."
+          },
+          {
+            "id": "guessed-bare",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init_db: --separate-git-dir incompatible with bare repository"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "--separate-git-dir is refused when GIT_DIR makes Git guess a bare repository without --bare.",
+            "reason": "The guess reads GIT_DIR from the environment."
+          },
+          {
+            "id": "shared-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--shared is read by setup.c:git_config_perm for each occurrence while options are parsed: umask, group, all, world or everybody exactly; text that strtol(base 8) consumes completely is a mode stored in an int, where 0, 1 and 2 are the old names and any other mode must include 0600; other text must be a Git boolean (units and 0x included; 0b prefixes follow the C library and older Git boolean grammars follow the runner's recorded boolean profile, as for boolean callbacks). An empty value is umask and a bare --shared is group; --no-shared is unknown. The strict builder checks each occurrence at runtime, the compiler accepts the string, and git.init() checks its shared option (numbers are written in octal).",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "separate-git-dir-path",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "An empty --separate-git-dir is not a valid path (cli.init.empty-separate-git-dir; git.init() refuses it).",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "separate-git-dir-resolution",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "A nonempty relative --separate-git-dir is resolved with real_pathdup (abspath.c), which dies with \"Invalid path\" when a leading directory does not exist. When the repository already has a .git, separate_git_dir (setup.c) reads it first: a regular file that is not a gitfile dies with \"invalid gitfile format\" (read_gitfile_gently). It then renames the existing directory to the resolved path and dies with \"unable to move\" when the rename fails, for example across file systems, before it writes the gitfile. Without a .git, nothing is moved.",
+            "reason": "It depends on the file system."
+          },
+          {
+            "id": "initial-branch",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "A --initial-branch name for which refs/heads/<name> fails check_refname_format is refused (cli.init.initial-branch, a type-git restriction): Git refuses it for a new repository only after creating the repository files, and ignores it with a warning when it reinitializes. The corpus records both states; git.init() checks it too.",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "template",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Any --template value is accepted; an empty one copies no templates and a template directory that cannot be opened only warns.",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "template-copy",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "When the template directory opens, copy_templates_1 (setup.c) dies on an entry it cannot stat, a subdirectory it cannot open, a symbolic link it cannot read (\"cannot readlink\") or recreate (\"cannot symlink\"), or a regular file it cannot copy (\"cannot copy\").",
+            "reason": "It depends on the contents and permissions of the template directory."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the init table: help exits (-h, --help-all; --help in first position is documentation dispatch), long prefixes and negations (--no-shared is unknown because the option is NONEG), short clusters, attached and detached values, unknown-option errors and consumed end markers. The typed API spells only the \"--\" marker: --end-of-options has no spelling and is refused as an unknown option or a dash operand (a restriction), and [\"--\"] gives a dash-leading directory the same operand handling.",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each operand shape and every ordered pair of distinct words with no operand and with one directory, except pairs with --no-shared (which the typed API cannot spell) and pairs that start with -- (after which the second word is an operand). Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all each exit successfully as the single word. After another word they exit only if parsing reaches them, as unknown options (for example after -q); an earlier word that ends parsing, such as -h, exits first. The literal type cases check both spellings alone and after -q.",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (Git before 2.28 has no --initial-branch, which git.init() replaces with symbolic-ref) are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "directory-operand",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Any nonempty directory operand is accepted, nested directories are created, and a word after -- is an operand.",
+            "evidence": [
+              "test/fixtures/init-closure-corpus.json",
+              "src/commands/init-closure-corpus.test.ts",
+              "test/types/init-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "init.defaultBranch, init.templateDir, core.sharedRepository and the default object and ref formats from configuration or the environment set defaults that argv overrides; when an existing repository is reinitialized, an explicit --object-format or --ref-format that differs from its format is refused (\"attempt to reinitialize repository with different hash\" or \"... different reference storage format\"), while a format chosen from configuration (init.defaultObjectFormat, init.defaultRefFormat) is not compared and is written over the existing one; GIT_DEFAULT_HASH and GIT_DEFAULT_REF_FORMAT apply only to a new repository or one whose format is unknown and leave an existing format unchanged, but an invalid value is refused, even in an existing repository, when the matching --object-format or --ref-format is not given (\"unknown hash algorithm\", \"unknown ref storage format\"); with the explicit option the variable is not read. Reinitializing an existing reftable repository without --ref-format, GIT_DEFAULT_REF_FORMAT or GIT_REFERENCE_BACKEND=reftable writes the files format over it when init.defaultRefFormat is files, or when it is unset and feature.experimental is not true (init.defaultRefFormat wins over feature.experimental), so its existing refs can no longer be read (\"your current branch appears to be broken\"), whereas GIT_DEFAULT_REF_FORMAT (even =files), GIT_REFERENCE_BACKEND=reftable, init.defaultRefFormat=reftable, or feature.experimental=true without init.defaultRefFormat leave it reftable; an existing object format, by contrast, is kept when neither --object-format nor init.defaultObjectFormat is given (GIT_DEFAULT_HASH does not change it). GIT_REFERENCE_BACKEND takes precedence over --ref-format: with GIT_REFERENCE_BACKEND=reftable, git init --ref-format=files creates a reftable repository.",
+            "reason": "Configuration and the existing repository are read by native Git at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Path case folding, permissions applied by --shared, and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          }
+        ]
+      }
     },
     "ls-remote": {
       "state": "complete",

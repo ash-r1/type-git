@@ -25,6 +25,7 @@ import type { PushRefspecLiteral } from './push-refspec-types.js';
 import type { PushRefspecParser } from './push-refspecs.js';
 import type {
   BranchNameLiteral,
+  InitialBranchLiteral,
   RefnameOnelevelLiteral,
   TagNameLiteral,
   TagRefnameLiteral,
@@ -418,39 +419,43 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
                       ? TagRefnameLiteral<V> extends true
                         ? V
                         : never
-                      : P extends 'refname-onelevel'
-                        ? RefnameOnelevelLiteral<V> extends true
+                      : P extends 'initial-branch'
+                        ? InitialBranchLiteral<V> extends true
                           ? V
                           : never
-                        : P extends 'commit-author'
-                          ? CommitAuthorLiteral<V> extends true
+                        : P extends 'refname-onelevel'
+                          ? RefnameOnelevelLiteral<V> extends true
                             ? V
                             : never
-                          : P extends 'object-filter' | 'object-filter-auto'
-                            ? V extends undefined
+                          : P extends 'commit-author'
+                            ? CommitAuthorLiteral<V> extends true
                               ? V
-                              : V extends string
-                                ? ObjectFilterLiteral<
-                                    V,
-                                    P extends 'object-filter-auto' ? true : false,
-                                    Negative
-                                  > extends true
-                                  ? V
-                                  : never
-                                : never
-                            : P extends StringCallbackParser
-                              ? StringCallbackLiteral<V, P> extends true
+                              : never
+                            : P extends 'object-filter' | 'object-filter-auto'
+                              ? V extends undefined
                                 ? V
-                                : never
-                              : P extends PushRefspecParser
-                                ? PushRefspecLiteral<V, P> extends true
-                                  ? V
-                                  : never
-                                : P extends ConfigParameterParser
-                                  ? ConfigParameterLiteral<V, P> extends true
+                                : V extends string
+                                  ? ObjectFilterLiteral<
+                                      V,
+                                      P extends 'object-filter-auto' ? true : false,
+                                      Negative
+                                    > extends true
                                     ? V
                                     : never
-                                  : V;
+                                  : never
+                              : P extends StringCallbackParser
+                                ? StringCallbackLiteral<V, P> extends true
+                                  ? V
+                                  : never
+                                : P extends PushRefspecParser
+                                  ? PushRefspecLiteral<V, P> extends true
+                                    ? V
+                                    : never
+                                  : P extends ConfigParameterParser
+                                    ? ConfigParameterLiteral<V, P> extends true
+                                      ? V
+                                      : never
+                                    : V;
 type ScalarList<V, P> = V extends undefined
   ? V
   : V extends readonly unknown[]

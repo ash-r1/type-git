@@ -17,6 +17,7 @@ import { validateOptions as checkOptions } from '../core/option-rules.js';
  */
 
 import process from 'node:process';
+import { reachedHelp } from '../constraints/help-probe.js';
 import type {
   ExecAdapter,
   FsAdapter,
@@ -861,11 +862,7 @@ export class CliRunner {
       }
       if (sign.exitCode === 129 && /expects .*non-negative|not in range/.test(sign.stderr)) {
         negativeMagnitudes = false;
-      } else if (
-        sign.exitCode === 129 &&
-        (sign.stdout + sign.stderr).includes('usage:') &&
-        !/error:|fatal:/.test(sign.stderr)
-      ) {
+      } else if (reachedHelp(sign)) {
         negativeMagnitudes = true;
       } else {
         return;

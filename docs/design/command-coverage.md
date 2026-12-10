@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 68.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 69.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `http-push` | documented | partial | yes |  | Refspec/delete/ref state, WebDAV/authentication/configuration, URL and manual-parser spellings, remote protocol/output remain pending. Current arity failures are checked without contacting a destination. |
 | `imap-send` | documented | partial | yes |  | Mailbox/message input, folder/flag selection, credentials/authentication, curl/TLS and server/configuration-dependent behavior remain pending. Current tests distinguish parser rejection from missing configuration and send no mail; list/folder support is probed on the selected executable. |
 | `index-pack` | documented | partial | yes |  | Pack header/index contents, stdin protocols and thin-pack repair effects, fsck message grammar, object-format/repository relationships, thread/size/index-version numeric parsing, output/promisor/keep file effects, abbreviations and independent witnesses remain pending. Older Git allows explicit promisor pack names that Git2.55 rejects. |
-| `init` | documented | partial | yes | init | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `init` | documented | complete | yes | init | None; the audit closure is complete. |
 | `init-db` | builtin-undocumented | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `instaweb` | documented | partial | yes |  | Selected executable availability, further option parsing and negation, HTTP daemon and browser selection, port/configuration interpretation, generated gitweb configuration, PID handling and real server/browser lifecycle remain pending. Native tests exercise action validation and final stop selection without starting a server. |
 | `instaweb restart` | reviewed-scope | partial | yes |  | Live stop/start sequencing, daemon/PID state, HTTP daemon and browser dependencies, configuration regeneration, port binding and restart failures remain pending. This scope has argv/type/model checks; native restart lifecycle is unverified. |
