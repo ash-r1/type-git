@@ -3650,6 +3650,82 @@
         }
       }
     },
+    "builtin/init-db.c": {
+      "sha256": "1f1c59c4868056ce415760f525e651ccaf352fe71967fa814ccbe5b6e654a868",
+      "functions": {
+        "cmd_init_db": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--separate-git-dir, --bare]",
+              "line": 120
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot mkdir %s",
+              "line": 149
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot mkdir %s",
+              "line": 154
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot chdir to %s",
+              "line": 158
+            },
+            {
+              "call": "usage",
+              "text": "<init_db_usage[0]>",
+              "line": 161
+            },
+            {
+              "call": "die",
+              "text": "unknown hash algorithm '%s'",
+              "line": 172
+            },
+            {
+              "call": "die",
+              "text": "unknown ref storage format '%s'",
+              "line": 178
+            },
+            {
+              "call": "die",
+              "text": "%s (or --work-tree=<directory>) not allowed without specifying %s (or --git-dir=<directory>)",
+              "line": 191
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot chdir to %s",
+              "line": 219
+            },
+            {
+              "call": "die_errno",
+              "text": "Cannot access work tree '%s'",
+              "line": 244
+            },
+            {
+              "call": "die",
+              "text": "--separate-git-dir incompatible with bare repository",
+              "line": 249
+            }
+          ],
+          "references": [
+            "guess_repository_type",
+            "shared_callback"
+          ]
+        },
+        "guess_repository_type": {
+          "sites": [],
+          "references": []
+        },
+        "shared_callback": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/log.c": {
       "sha256": "fcd109d84314e40de11a186ebae6d58c5955e26bcc61425433bd4c45be35df80",
       "functions": {
