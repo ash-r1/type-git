@@ -32124,7 +32124,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"-\"]",
+          "[\"value\",\"-\"]"
         ],
         "operand0": [
           "undefined",
@@ -32151,8 +32153,8 @@
           "true"
         ]
       },
-      "total": "27058076392390690344187873084829836364657026456907316656324419466035200000000000000000000000000000000000",
-      "accepted": "43848638552577780622177919341852981425116735591804590426885695713201199513600000000000000000000000000",
+      "total": "37881306949346966481863022318761770910519837039670243318854187252449280000000000000000000000000000000000",
+      "accepted": "61618876202780520375771085072998849379301144774741668170680875633315235758080000000000000000000000000",
       "nodes": 241005,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
@@ -71840,18 +71842,24 @@
               "undefined",
               "\"\""
             ],
+            "ignore-missing": [
+              "undefined",
+              "true"
+            ],
             "operandsBeforeSeparator": [
               "[]",
               "[\"value\"]",
               "[\"value\",\"value\"]",
               "[\"value\",\"value\",\"value\"]",
-              "[\"value\",\"value\",\"value\",\"value\"]"
+              "[\"value\",\"value\",\"value\",\"value\"]",
+              "[\"\"]",
+              "[\"value\",\"\"]"
             ]
           },
-          "total": "10",
-          "accepted": "10",
+          "total": "28",
+          "accepted": "26",
           "isolatedRuleWitnesses": {
-            "cli.rev-list.empty-before-ignore-missing": null
+            "cli.rev-list.empty-before-ignore-missing": "{\"empty-operand\":\"\",\"operandsBeforeSeparator\":[\"\"]}"
           }
         },
         {
@@ -73207,7 +73215,23 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"-z\"]",
+          "[\"value\",\"-z\"]",
+          "[\"--exclude-promisor-objects\"]",
+          "[\"value\",\"--exclude-promisor-objects\"]",
+          "[\"--missing=error\"]",
+          "[\"value\",\"--missing=error\"]",
+          "[\"--missing=allow-any\"]",
+          "[\"value\",\"--missing=allow-any\"]",
+          "[\"--missing=print\"]",
+          "[\"value\",\"--missing=print\"]",
+          "[\"--missing=print-info\"]",
+          "[\"value\",\"--missing=print-info\"]",
+          "[\"--missing=allow-promisor\"]",
+          "[\"value\",\"--missing=allow-promisor\"]"
         ],
         "operand0": [
           "undefined",
@@ -73228,19 +73252,51 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"-z\"]",
+          "[\"value\",\"-z\"]",
+          "[\"--exclude-promisor-objects\"]",
+          "[\"value\",\"--exclude-promisor-objects\"]",
+          "[\"--missing=error\"]",
+          "[\"value\",\"--missing=error\"]",
+          "[\"--missing=allow-any\"]",
+          "[\"value\",\"--missing=allow-any\"]",
+          "[\"--missing=print\"]",
+          "[\"value\",\"--missing=print\"]",
+          "[\"--missing=print-info\"]",
+          "[\"value\",\"--missing=print-info\"]",
+          "[\"--missing=allow-promisor\"]",
+          "[\"value\",\"--missing=allow-promisor\"]"
         ],
         "pathsAfterSeparator": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"-z\"]",
+          "[\"value\",\"-z\"]",
+          "[\"--exclude-promisor-objects\"]",
+          "[\"value\",\"--exclude-promisor-objects\"]",
+          "[\"--missing=error\"]",
+          "[\"value\",\"--missing=error\"]",
+          "[\"--missing=allow-any\"]",
+          "[\"value\",\"--missing=allow-any\"]",
+          "[\"--missing=print\"]",
+          "[\"value\",\"--missing=print\"]",
+          "[\"--missing=print-info\"]",
+          "[\"value\",\"--missing=print-info\"]",
+          "[\"--missing=allow-promisor\"]",
+          "[\"value\",\"--missing=allow-promisor\"]"
         ]
       },
-      "total": "15028828716230714865457492936259771969398074123493663879969906126277836800000000000000000000000000000000000000",
-      "accepted": "14697042626376893064427328325816040728345853092294804905178399401191611039744000000000000000000000000000000",
-      "nodes": 926317,
+      "total": "1113455861928101202952014736661613985668764515661398569539210405083672372838400000000000000000000000000000000000",
+      "accepted": "674065163016149823506894986335226891964854206225008932171102110136252048726818816000000000000000000000000000",
+      "nodes": 2354803,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
@@ -73292,15 +73348,15 @@
         "cli.rev-list.search-G": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
         "cli.rev-list.search-follow": "{\"argumentTokens\":[],\"follow\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
         "cli.rev-list.empty-revision": null,
-        "cli.rev-list.empty-pathspec": null,
+        "cli.rev-list.empty-pathspec": "{\"argumentTokens\":[],\"empty-operand\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"],\"verify-objects\":true}",
         "cli.rev-list.empty-default": "{\"argumentTokens\":[],\"default\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
-        "cli.rev-list.raw-path-nul": null,
-        "cli.rev-list.raw-path-promisor": null,
-        "cli.rev-list.raw-path-missing-error": null,
-        "cli.rev-list.raw-path-missing-allow-any": null,
-        "cli.rev-list.raw-path-missing-print": null,
-        "cli.rev-list.raw-path-missing-print-info": null,
-        "cli.rev-list.raw-path-missing-allow-promisor": null
+        "cli.rev-list.raw-path-nul": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"-z\"],\"raw-nul-word\":\"-z\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-promisor": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--exclude-promisor-objects\"],\"raw-promisor-word\":\"--exclude-promisor-objects\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-error": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=error\"],\"raw-missing-error-word\":\"--missing=error\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-allow-any": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=allow-any\"],\"raw-missing-allow-any-word\":\"--missing=allow-any\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-print": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=print\"],\"raw-missing-print-word\":\"--missing=print\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-print-info": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=print-info\"],\"raw-missing-print-info-word\":\"--missing=print-info\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-allow-promisor": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=allow-promisor\"],\"raw-missing-allow-promisor-word\":\"--missing=allow-promisor\",\"verify-objects\":true}"
       }
     },
     {
@@ -102652,13 +102708,15 @@
               "[\"value\"]",
               "[\"value\",\"value\"]",
               "[\"value\",\"value\",\"value\"]",
-              "[\"value\",\"value\",\"value\",\"value\"]"
+              "[\"value\",\"value\",\"value\",\"value\"]",
+              "[\"\"]",
+              "[\"value\",\"\"]"
             ]
           },
-          "total": "60",
-          "accepted": "50",
+          "total": "84",
+          "accepted": "60",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.empty-before-prefix": null,
+            "cli.rev-parse.empty-before-prefix": "{\"empty-operand\":\"\",\"operandsBeforeSeparator\":[\"\"]}",
             "cli.rev-parse.repeat-after-dashdash-prefix": "{\"operandsBeforeSeparator\":[],\"prefix\":\"--\"}"
           }
         },
@@ -102677,13 +102735,15 @@
               "[\"value\"]",
               "[\"value\",\"value\"]",
               "[\"value\",\"value\",\"value\"]",
-              "[\"value\",\"value\",\"value\",\"value\"]"
+              "[\"value\",\"value\",\"value\",\"value\"]",
+              "[\"\"]",
+              "[\"value\",\"\"]"
             ]
           },
-          "total": "10",
-          "accepted": "10",
+          "total": "14",
+          "accepted": "12",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.empty-before-revs-only": null
+            "cli.rev-parse.empty-before-revs-only": "{\"empty-operand\":\"\",\"operandsBeforeSeparator\":[\"\"]}"
           }
         },
         {
@@ -102701,13 +102761,15 @@
               "[\"value\"]",
               "[\"value\",\"value\"]",
               "[\"value\",\"value\",\"value\"]",
-              "[\"value\",\"value\",\"value\",\"value\"]"
+              "[\"value\",\"value\",\"value\",\"value\"]",
+              "[\"\"]",
+              "[\"value\",\"\"]"
             ]
           },
-          "total": "10",
-          "accepted": "10",
+          "total": "14",
+          "accepted": "12",
           "isolatedRuleWitnesses": {
-            "cli.rev-parse.empty-before-flags": null
+            "cli.rev-parse.empty-before-flags": "{\"empty-operand\":\"\",\"operandsBeforeSeparator\":[\"\"]}"
           }
         },
         {
@@ -103023,7 +103085,7 @@
           }
         }
       ],
-      "rules": 16,
+      "rules": 21,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -103303,7 +103365,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ],
         "operand0": [
           "undefined",
@@ -103332,9 +103398,9 @@
           "true"
         ]
       },
-      "total": "803447643593244672000000000",
-      "accepted": "602585732694933504000000000",
-      "nodes": 125,
+      "total": "1446205758467840409600000000",
+      "accepted": "1007475496647760281600000000",
+      "nodes": 330,
       "isolatedRuleWitnesses": {
         "cli.rev-parse.empty-file": null,
         "cli.rev-parse.empty-file-empty-prefix": null,
@@ -103346,10 +103412,15 @@
         "cli.rev-parse.empty-dashdash-git-path": null,
         "cli.rev-parse.empty-dashdash-resolve-git-dir": null,
         "cli.rev-parse.empty-dashdash-n": null,
+        "cli.rev-parse.caret-dashdash-default": "{\"caret-operand\":\"^\",\"default\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
+        "cli.rev-parse.caret-dashdash-prefix": "{\"caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"prefix\":\"--\"}",
+        "cli.rev-parse.caret-dashdash-git-path": "{\"caret-operand\":\"^\",\"git-path\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
+        "cli.rev-parse.caret-dashdash-resolve-git-dir": "{\"caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"resolve-git-dir\":\"--\"}",
+        "cli.rev-parse.caret-dashdash-n": "{\"caret-operand\":\"^\",\"n\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
         "cli.rev-parse.verify-none": null,
+        "cli.rev-parse.verify-default-separator": "{\"default\":\"\",\"hasSeparator\":true,\"operands\":[],\"verify\":true}",
         "cli.rev-parse.verify-one": "{\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"verify\":true}",
         "cli.rev-parse.verify-empty-default": "{\"default\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"verify\":true}",
-        "cli.rev-parse.verify-dashdash-default": "{\"default\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[],\"verify\":true}",
         "cli.rev-parse.verify-default": "{\"default\":\"value\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"verify\":true}",
         "cli.rev-parse.verify-at-most-one": "{\"default\":\"value\",\"no-revs\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD\",\"main\"],\"verify\":true}"
       }

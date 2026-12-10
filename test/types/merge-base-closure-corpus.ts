@@ -99,5 +99,4 @@ export type NativeMergeBaseClosureCases = readonly [
   Check<Accepted<[["--octopus"],["--octopus"],{"operand":"main"},{"operand":"side"},{"operand":"HEAD"},{"operand":"main"}]> extends true ? true : false>,
   Check<Accepted<[["--octopus"],["--octopus"],["--all"],{"operand":"main"},{"operand":"side"},{"operand":"HEAD"},{"operand":"main"}]> extends true ? true : false>,
   Check<Accepted<[["--fork-point"],{"operand":""},["--all"]]> extends false ? true : false>,
-  Check<Accepted<[["--fork-point"],{"operand":"side"},{"operand":"HEAD^{tree}"}]> extends true ? true : false>,
 ];

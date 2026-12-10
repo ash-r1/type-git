@@ -12,14 +12,15 @@
 //   node scripts/rev-parse-closure-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
-const base = await mkdtemp(join(tmpdir(), 'type-git-rev-parse-closure-'));
+// The real path keeps diagnostics free of a symbolic link in TMPDIR.
+const base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-rev-parse-closure-')));
 const directory = join(base, 'repo');
 const env = {
   ...nativeOracleBaseEnv(),
@@ -163,8 +164,11 @@ function classify(tokens, result) {
   const diagnostic =
     result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ??
     (result.status === 1 && result.stderr === '' ? 'fatal: Needed a single revision' : '');
+  // A --default of "--" resolves only when refs/heads/-- exists.
   const resolving = tokens.some(
-    (token) => token.operand === 'nope' || (Array.isArray(token) && token[0] === '--default' && token[1] === 'nope'),
+    (token) =>
+      token.operand === 'nope' ||
+      (Array.isArray(token) && token[0] === '--default' && ['nope', '--'].includes(token[1])),
   );
   let site = refused ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
   // A revision that does not resolve also fails --verify; the re-run with HEAD decides. A range
@@ -179,7 +183,12 @@ function classify(tokens, result) {
     .slice(verify + 1, separator < 0 || separator < verify ? undefined : separator)
     .filter((token) => !Array.isArray(token))
     .map((token) => token.operand);
-  const wholeShorthand = site === 'verify' && words.some((word) => shorthand(word) && whole(word));
+  // A word whose only shorthand is "^@" shows nothing for a root commit and keeps --default.
+  const parentsOnly = (word) => word.includes('^@') && !['..', '^!', '^-'].some((mark) => word.includes(mark));
+  const defaulted = tokens.some((token) => Array.isArray(token) && token[0] === '--default');
+  const wholeShorthand =
+    site === 'verify' &&
+    words.some((word) => shorthand(word) && (whole(word) || (defaulted && parentsOnly(word))));
   if (wholeShorthand) site = undefined;
   const delegated =
     refused && site === undefined
@@ -194,7 +203,10 @@ function classify(tokens, result) {
 const SELECTORS = ['--all', '--branches', '--tags', '--remotes', '--glob', '--disambiguate', '--bisect'];
 /**
  * type-git restrictions: the first --verify or --short after a revision; repeating a separate-value
- * option after a "--" value; and, under --verify without --no-revs, a ref selector after --default.
+ * option after a "--" value; under --verify without --no-revs, a ref selector after --default;
+ * --prefix, --revs-only or --flags after an empty word, which Git takes as a file argument; an
+ * empty file argument, which only a subdirectory's working-tree prefix can name; and --verify with
+ * --default and a "--" separator, which shows the default unverified.
  */
 function restricted(tokens) {
   const verify = tokens.findIndex((token) => Array.isArray(token) && ['--verify', '--short'].includes(token[0]));
@@ -202,6 +214,31 @@ function restricted(tokens) {
   const end = separator < 0 ? tokens.length : separator;
   const before = tokens.slice(0, verify < 0 ? 0 : verify);
   if (verify >= 0 && verify < end && before.some((token) => !Array.isArray(token))) return 'verify-after-revision';
+  const options = tokens.slice(0, end).filter(Array.isArray).map((token) => token[0]);
+  if (
+    verify >= 0 &&
+    verify < end &&
+    separator >= 0 &&
+    options.includes('--default') &&
+    !options.includes('--no-revs')
+  ) {
+    return 'default-separator';
+  }
+  const empty = tokens.slice(0, end).findIndex((token) => token.operand === '');
+  if (
+    empty >= 0 &&
+    tokens.slice(empty + 1, end).some((token) => Array.isArray(token) && ['--prefix', '--revs-only', '--flags'].includes(token[0]))
+  ) {
+    return 'option-after-empty';
+  }
+  if (
+    empty >= 0 &&
+    separator < 0 &&
+    !tokens.some((token) => Array.isArray(token) && token[1] === '--') &&
+    !['--revs-only', '--flags', '--prefix', '--verify', '--short'].some((name) => options.includes(name))
+  ) {
+    return 'empty-file';
+  }
   const last = new Map();
   for (const [index, token] of tokens.slice(0, end).entries()) {
     if (!Array.isArray(token)) continue;
@@ -231,7 +268,7 @@ try {
   await writeFile(join(directory, 'sub', 'b'), 'b\n');
   await writeFile(join(directory, 'x..y'), 'x\n');
   for (const args of [
-    ['init', '-q', '-b', 'main'],
+    ['init', '-q', '--template=', '-b', 'main'],
     ['commit', '-q', '--allow-empty', '-m', 'a'],
     ['branch', 'side'],
     ['add', 'a', 'sub/b', 'x..y'],
@@ -262,7 +299,7 @@ try {
           ? HEAD
           : !Array.isArray(token)
             ? token
-            : token[0] === '--default' && token[1] === 'nope'
+            : token[0] === '--default' && ['nope', '--'].includes(token[1])
               ? ['--default', 'HEAD']
               : token[0] === '--output-object-format' && token[1] === 'sha256'
                 ? ['--output-object-format', 'sha1']
@@ -389,6 +426,25 @@ try {
     [['--prefix', ''], HEAD],
     [['--verify'], ['--default', '--']],
     [['--verify'], ['--default', '--'], HEAD],
+    [['--verify'], ['--default', 'HEAD'], ['--']],
+    [['--verify'], ['--default', 'HEAD'], ['--'], operand('a')],
+    [['--verify'], ['--default', 'HEAD'], HEAD, ['--']],
+    [['--verify'], ['--no-revs'], ['--default', 'HEAD'], ['--']],
+    [['--short'], ['--default', 'HEAD'], ['--']],
+    [['--verify'], ['--default', 'HEAD'], operand('side^@')],
+    [['--verify'], ['--default', 'HEAD'], operand('side^@'), ['--']],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^@')],
+    [['--verify'], operand('side^@')],
+    [['--revs-only'], operand('^'), ['--default', '--']],
+    [['--revs-only'], operand('^'), ['--prefix', '--']],
+    [['--revs-only'], operand('^'), ['--git-path', '--']],
+    [['--revs-only'], operand('^'), ['-n', '--']],
+    [['--revs-only'], operand('^'), ['--resolve-git-dir', '--']],
+    [['--revs-only'], operand('^'), ['--default', 'HEAD']],
+    [['--revs-only'], operand(''), ['--prefix', 'sub/']],
+    [['--revs-only'], operand(''), ['--flags']],
+    [['--flags'], operand(''), ['--revs-only']],
+    [['--revs-only'], operand(''), ['--short']],
   ]) {
     record(tokens);
   }
@@ -418,7 +474,7 @@ try {
   ];
   for (const [url, text] of outputs) {
     if (check) {
-      if ((await readFile(url, 'utf8')) !== text) throw new Error(`${url.pathname} is stale`);
+      if ((await readFile(url, 'utf8')).replace(/\r\n/g, '\n') !== text) throw new Error(`${url.pathname} is stale`);
     } else {
       await writeFile(url, text);
     }

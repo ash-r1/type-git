@@ -20124,9 +20124,9 @@
           "test": "inactive"
         }
       ],
-      "origin": "git",
+      "origin": "type-git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-      "reason": "An empty word before \"--\" names no revision, and as a file argument verify_filename refuses it (ambiguous argument), unless --revs-only or --flags hides file arguments or --prefix names the directory it stands for."
+      "reason": "An empty word before \"--\" names no revision, so Git takes it as a file argument relative to the working-tree prefix: verify_filename refuses it at the top level (ambiguous argument) but accepts it in a subdirectory, where it names that directory. type-git refuses it unless --revs-only or --flags hides file arguments or --prefix names the directory it stands for, because the outcome depends on the working directory."
     },
     {
       "id": "cli.rev-parse.empty-file-empty-prefix",
@@ -20305,6 +20305,101 @@
       "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a -n value \"--\" also makes an empty word a bad revision."
     },
     {
+      "id": "cli.rev-parse.caret-dashdash-default",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "default",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --default value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-prefix",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "prefix",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --prefix value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-git-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "git-path",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --git-path value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-resolve-git-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "resolve-git-dir",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --resolve-git-dir value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-n",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "n",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a -n value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
       "id": "cli.rev-parse.verify-none",
       "kind": "forbid",
       "when": [
@@ -20325,6 +20420,31 @@
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
       "reason": "--verify (or --short) with no revision before \"--\" and no --default has nothing to show and fails (Needed a single revision)."
+    },
+    {
+      "id": "cli.rev-parse.verify-default-separator",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "active"
+        },
+        {
+          "key": "no-revs",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "The \"--\" separator is a file argument, and show_file first shows the --default revision unverified: with no revision before \"--\" (or only a \"^@\" word, which either shows parents or leaves the default to be shown) the default is cleared without counting and --verify fails (Needed a single revision), and with a revision --verify prints two objects. type-git refuses --verify or --short with --default (without --no-revs) and a \"--\" separator."
     },
     {
       "id": "cli.rev-parse.verify-one",
@@ -20364,26 +20484,6 @@
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
       "reason": "An empty --default never resolves, so --verify still needs exactly one plain revision."
-    },
-    {
-      "id": "cli.rev-parse.verify-dashdash-default",
-      "kind": "scalar",
-      "guard": [
-        {
-          "key": "verify",
-          "test": "active"
-        },
-        {
-          "key": "default",
-          "test": "equals",
-          "value": "--"
-        }
-      ],
-      "key": "operandsBeforeSeparator",
-      "parser": "rev-parse-verify-one",
-      "origin": "git",
-      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-      "reason": "A --default of \"--\" never resolves, so --verify still needs exactly one plain revision."
     },
     {
       "id": "cli.rev-parse.verify-default",

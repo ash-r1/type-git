@@ -9,14 +9,15 @@
 //   node scripts/check-ignore-closure-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
-const base = await mkdtemp(join(tmpdir(), 'type-git-check-ignore-closure-'));
+// The real path keeps diagnostics free of a symbolic link in TMPDIR.
+const base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-check-ignore-closure-')));
 const directory = join(base, 'repo');
 const env = {
   ...nativeOracleBaseEnv(),
@@ -110,7 +111,7 @@ try {
   await mkdir(directory);
   await writeFile(join(directory, '.gitignore'), 'ignored\n!tracked\n');
   await writeFile(join(directory, 'tracked'), '');
-  for (const args of [['init', '-q'], ['add', '.gitignore', 'tracked']]) {
+  for (const args of [['init', '-q', '--template='], ['add', '.gitignore', 'tracked']]) {
     if (git(args).status !== 0) throw new Error(`Cannot seed the repository: ${args.join(' ')}`);
   }
   const cases = [];
@@ -185,7 +186,7 @@ try {
   ];
   for (const [url, text] of outputs) {
     if (check) {
-      if ((await readFile(url, 'utf8')) !== text) throw new Error(`${url.pathname} is stale`);
+      if ((await readFile(url, 'utf8')).replace(/\r\n/g, '\n') !== text) throw new Error(`${url.pathname} is stale`);
     } else {
       await writeFile(url, text);
     }

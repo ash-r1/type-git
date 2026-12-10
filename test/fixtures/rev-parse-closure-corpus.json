@@ -5407,7 +5407,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5427,7 +5428,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5449,7 +5451,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5471,7 +5474,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5493,7 +5497,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5515,7 +5520,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5575,7 +5581,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5614,7 +5621,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5654,7 +5662,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5674,7 +5683,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5694,7 +5704,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5714,7 +5725,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5734,7 +5746,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5754,7 +5767,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5774,7 +5788,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5794,7 +5809,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5814,7 +5830,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5834,7 +5851,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5854,7 +5872,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5874,7 +5893,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5894,7 +5914,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5914,7 +5935,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5934,7 +5956,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5954,7 +5977,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5974,7 +5998,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -5994,7 +6019,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6016,7 +6042,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6037,7 +6064,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6058,7 +6086,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6079,7 +6108,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6100,7 +6130,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6120,7 +6151,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6141,7 +6173,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6161,7 +6194,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6223,7 +6257,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6244,7 +6279,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: unknown argument to --path-format: bogus",
-      "site": "option-values"
+      "site": "option-values",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6265,7 +6301,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6287,6 +6324,7 @@
       "status": 128,
       "diagnostic": "fatal: unsupported object format: sha256",
       "delegated": "object-format",
+      "restricted": "empty-file",
       "masked": "empty-operand"
     },
     {
@@ -6308,7 +6346,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: unsupported object format: bogus",
-      "site": "option-values"
+      "site": "option-values",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6328,7 +6367,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6349,7 +6389,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6370,7 +6411,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: unknown mode for --show-object-format: bogus",
-      "site": "option-values"
+      "site": "option-values",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6390,7 +6432,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6411,7 +6454,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6432,7 +6476,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: unknown mode for --abbrev-ref: bogus",
-      "site": "option-values"
+      "site": "option-values",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6453,7 +6498,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6474,7 +6520,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: unsupported section for hidden refs: bogus",
-      "site": "option-values"
+      "site": "option-values",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -6494,7 +6541,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -212574,7 +212622,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "empty-file"
     },
     {
       "command": "rev-parse",
@@ -212663,7 +212712,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "option-after-empty"
     },
     {
       "command": "rev-parse",
@@ -212706,7 +212756,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "option-after-empty"
     },
     {
       "command": "rev-parse",
@@ -212728,7 +212779,8 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
-      "site": "empty-operand"
+      "site": "empty-operand",
+      "restricted": "option-after-empty"
     },
     {
       "command": "rev-parse",
@@ -213684,7 +213736,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: Needed a single revision",
-      "site": "verify"
+      "delegated": "revisions"
     },
     {
       "command": "rev-parse",
@@ -213710,6 +213762,505 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify",
+      "restricted": "default-separator"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify",
+      "restricted": "default-separator"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "default-separator"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--no-revs"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--no-revs",
+        "--default",
+        "HEAD",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--short"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--short",
+        "--default",
+        "HEAD",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify",
+      "restricted": "default-separator"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "side^@"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "side^@"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "side^@"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "side^@",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "shorthand",
+      "restricted": "default-separator"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^@"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD^@"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "shorthand"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        {
+          "operand": "side^@"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "side^@"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": "^"
+        },
+        [
+          "--default",
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "^",
+        "--default",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '^'",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": "^"
+        },
+        [
+          "--prefix",
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "^",
+        "--prefix",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '^'",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": "^"
+        },
+        [
+          "--git-path",
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "^",
+        "--git-path",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '^'",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": "^"
+        },
+        [
+          "-n",
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "^",
+        "-n",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '^'",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": "^"
+        },
+        [
+          "--resolve-git-dir",
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "^",
+        "--resolve-git-dir",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: bad revision '^'",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": "^"
+        },
+        [
+          "--default",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "^",
+        "--default",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": ""
+        },
+        [
+          "--prefix",
+          "sub/"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "",
+        "--prefix",
+        "sub/"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "option-after-empty"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": ""
+        },
+        [
+          "--flags"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "",
+        "--flags"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "option-after-empty"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--flags"
+        ],
+        {
+          "operand": ""
+        },
+        [
+          "--revs-only"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--flags",
+        "",
+        "--revs-only"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "option-after-empty"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--revs-only"
+        ],
+        {
+          "operand": ""
+        },
+        [
+          "--short"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--revs-only",
+        "",
+        "--short"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "verify-after-revision"
     }
   ]
 }

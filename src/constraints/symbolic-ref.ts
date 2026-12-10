@@ -42,7 +42,9 @@ export type RevParseVerifyMode = 'one' | 'default' | 'at-most-one';
  * cannot hold "..", "^" or ":"). A lone "^" looks up the empty name and never resolves. So more
  * than one plain word always fails; without a default (mode "one"), or with a default and a
  * shorthand that can only be a range (mode "default"), exactly one plain word is needed unless a
- * word with ":" or "{" may count, which is left to Git. Mode "at-most-one" checks only the upper
+ * word with ":" or "{" may count, which is left to Git. A word whose only shorthand is "^@"
+ * shows nothing for a root commit and then keeps the default, so it does not decide mode
+ * "default". Mode "at-most-one" checks only the upper
  * bound (under --no-revs a shorthand neither counts nor clears the default).
  */
 export function validRevParseVerifyWords(
@@ -59,7 +61,10 @@ export function validRevParseVerifyWords(
   if (plain > 1) {
     return false;
   }
-  const range = words.some((word) => shorthand(word) && !whole(word));
+  // "^@" alone shows the parents, so on a root commit it shows nothing and keeps the default.
+  const parentsOnly = (word: string) =>
+    word.includes('^@') && !word.includes('..') && !word.includes('^!') && !word.includes('^-');
+  const range = words.some((word) => shorthand(word) && !whole(word) && !parentsOnly(word));
   if (mode === 'at-most-one' || (mode === 'default' && !range)) {
     return true;
   }

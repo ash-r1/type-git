@@ -8,14 +8,15 @@
 //   node scripts/merge-base-closure-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
-const base = await mkdtemp(join(tmpdir(), 'type-git-merge-base-closure-'));
+// The real path keeps diagnostics free of a symbolic link in TMPDIR.
+const base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-merge-base-closure-')));
 const directory = join(base, 'repo');
 const env = {
   ...nativeOracleBaseEnv(),
@@ -100,7 +101,7 @@ try {
   if (git(['--version'], base).stdout.trim() !== 'git version 2.55.0') throw new Error('The oracle requires Git 2.55.0');
   await mkdir(directory);
   for (const args of [
-    ['init', '-q', '-b', 'main'],
+    ['init', '-q', '--template=', '-b', 'main'],
     ['commit', '-q', '--allow-empty', '-m', 'a'],
     ['branch', 'side'],
     ['commit', '-q', '--allow-empty', '-m', 'b'],
@@ -120,8 +121,11 @@ try {
     }
     // Help prints usage on stdout; an arity refusal prints it on stderr.
     const help = result.status === 129 && /^usage: git merge-base /.test(result.stdout);
-    const refused = result.status >= 128 && !help;
     const diagnostic = result.stderr.split('\n').find((line) => /^(fatal|error|usage):/.test(line)) ?? '';
+    // Exit 1 without a diagnostic is "no merge base" (or not an ancestor); --fork-point also exits 1
+    // when an object is not a commit, which object resolution decides.
+    const lookup = result.status === 1 && DELEGATED.some(([pattern]) => pattern.test(diagnostic));
+    const refused = (result.status >= 128 && !help) || lookup;
     const site = refused ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
     const delegated = refused && site === undefined ? DELEGATED.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
     if (refused && site === undefined && delegated === undefined) {
@@ -202,7 +206,7 @@ try {
   ];
   for (const [url, text] of outputs) {
     if (check) {
-      if ((await readFile(url, 'utf8')) !== text) throw new Error(`${url.pathname} is stale`);
+      if ((await readFile(url, 'utf8')).replace(/\r\n/g, '\n') !== text) throw new Error(`${url.pathname} is stale`);
     } else {
       await writeFile(url, text);
     }

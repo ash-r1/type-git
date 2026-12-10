@@ -143221,6 +143221,57 @@
       "command": "rev-list",
       "tokens": [
         [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "--ignore-missing",
+        "",
+        "HEAD",
+        "--ignore-missing"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        {
+          "operand": ""
+        },
+        [
+          "--ignore-missing"
+        ],
+        [
+          "--ignore-missing"
+        ]
+      ],
+      "argv": [
+        "rev-list",
+        "",
+        "--ignore-missing",
+        "--ignore-missing"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: ambiguous argument '': unknown revision or path not in the working tree.",
+      "site": "empty-operand"
+    },
+    {
+      "command": "rev-list",
+      "tokens": [
+        [
           "--default",
           "nope"
         ],

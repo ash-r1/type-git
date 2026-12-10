@@ -108,6 +108,7 @@ export type NativeRevListClosureCases = readonly [
   Check<Accepted<[{"operand":""},["--"],{"operand":"a"}]> extends false ? true : false>,
   Check<Accepted<[{"operand":"HEAD"},{"operand":""},["--ignore-missing"]]> extends false ? true : false>,
   Check<Accepted<[["--ignore-missing"],["--"],{"operand":""}]> extends false ? true : false>,
+  Check<Accepted<[{"operand":""},["--ignore-missing"],["--ignore-missing"]]> extends false ? true : false>,
   Check<Accepted<[["--default",""]]> extends false ? true : false>,
   Check<Accepted<[["--default",""],["--count"]]> extends false ? true : false>,
   Check<Accepted<[["--default",""],["--objects"]]> extends false ? true : false>,

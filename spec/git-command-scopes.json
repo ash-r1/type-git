@@ -9673,11 +9673,15 @@
                 "key": "operandsBeforeSeparator",
                 "test": "includes",
                 "valueKey": "empty-operand"
+              },
+              {
+                "key": "ignore-missing",
+                "test": "inactive"
               }
             ],
             "origin": "git",
             "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
-            "reason": "setup_revisions handles words in order, so an empty word before --ignore-missing was already refused as an ambiguous argument when it was reached."
+            "reason": "setup_revisions handles words in order, so an empty word before the first --ignore-missing was already refused as an ambiguous argument when it was reached; a repeated --ignore-missing changes nothing."
           }
         ]
       }
@@ -11488,9 +11492,9 @@
                 "valueKey": "empty-operand"
               }
             ],
-            "origin": "git",
+            "origin": "type-git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "An empty word before --prefix was already refused as a file argument when it was reached."
+            "reason": "After an empty word Git takes every later word before \"--\" as a file argument: without --revs-only or --flags it refuses --prefix there (ambiguous argument at the top level, or \"must come before non-option arguments\" in a subdirectory), and with them it hides --prefix as a file argument instead of parsing it. type-git refuses --prefix after an empty word because its presence anywhere would otherwise lift cli.rev-parse.empty-file; other words after the empty word are left as Git hides or refuses them."
           },
           {
             "id": "cli.rev-parse.repeat-after-dashdash-prefix",
@@ -11522,9 +11526,9 @@
                 "valueKey": "empty-operand"
               }
             ],
-            "origin": "git",
+            "origin": "type-git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "An empty word before --revs-only was already refused as a file argument when it was reached."
+            "reason": "After an empty word Git takes every later word before \"--\" as a file argument: without --revs-only or --flags it refuses --revs-only there (ambiguous argument at the top level, or \"must come before non-option arguments\" in a subdirectory), and with them it hides --revs-only as a file argument instead of parsing it. type-git refuses --revs-only after an empty word because its presence anywhere would otherwise lift cli.rev-parse.empty-file; other words after the empty word are left as Git hides or refuses them."
           }
         ]
       },
@@ -11546,9 +11550,9 @@
                 "valueKey": "empty-operand"
               }
             ],
-            "origin": "git",
+            "origin": "type-git",
             "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
-            "reason": "An empty word before --flags was already refused as a file argument when it was reached."
+            "reason": "After an empty word Git takes every later word before \"--\" as a file argument: without --revs-only or --flags it refuses --flags there (ambiguous argument at the top level, or \"must come before non-option arguments\" in a subdirectory), and with them it hides --flags as a file argument instead of parsing it. type-git refuses --flags after an empty word because its presence anywhere would otherwise lift cli.rev-parse.empty-file; other words after the empty word are left as Git hides or refuses them."
           }
         ]
       },

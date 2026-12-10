@@ -384,12 +384,19 @@ type RevParseShorthand<W extends string> = W extends
   | `${string}^-${string}`
   ? true
   : false;
+/** A rev-parse word whose only shorthand is "^@", which keeps the default for a root commit. */
+type RevParseParentsOnly<W extends string> = W extends `${string}^@${string}`
+  ? W extends `${string}..${string}` | `${string}^!${string}` | `${string}^-${string}`
+    ? false
+    : true
+  : false;
 /** A shorthand-looking rev-parse word that may still resolve as one object. */
 type RevParseWhole<W extends string> = W extends `${string}:${string}` | `${string}{${string}`
   ? true
   : false;
 type RevParseVerifyMode = 'one' | 'default' | 'at-most-one';
-/** Mirrors validRevParseVerifyWords; a non-literal word leaves the count to runtime. */
+/** Mirrors validRevParseVerifyWords; a template or broad string word leaves the count to runtime
+ * (a union of literals is checked per member). */
 type RevParseVerifyWords<
   V,
   Mode extends RevParseVerifyMode,
@@ -398,14 +405,16 @@ type RevParseVerifyWords<
   Whole extends boolean = false,
 > = V extends readonly [infer H, ...infer R]
   ? H extends string
-    ? string extends H
+    ? IsUnknownScalar<H> extends true
       ? true
       : H extends '^'
         ? false
         : RevParseShorthand<H> extends true
           ? RevParseWhole<H> extends true
             ? RevParseVerifyWords<R, Mode, Plain, Range, true>
-            : RevParseVerifyWords<R, Mode, Plain, true, Whole>
+            : RevParseParentsOnly<H> extends true
+              ? RevParseVerifyWords<R, Mode, Plain, Range, Whole>
+              : RevParseVerifyWords<R, Mode, Plain, true, Whole>
           : Plain['length'] extends 1
             ? false
             : RevParseVerifyWords<R, Mode, readonly [...Plain, H], Range, Whole>

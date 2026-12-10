@@ -11,14 +11,15 @@
 //   node scripts/rev-list-closure-corpus.mjs [--check]
 import { spawnSync } from 'node:child_process';
 import { closeSync, openSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeOracleBaseEnv } from './native-oracle-env.mjs';
 
 const check = process.argv.includes('--check');
 const root = new URL('../', import.meta.url);
-const base = await mkdtemp(join(tmpdir(), 'type-git-rev-list-closure-'));
+// The real path keeps diagnostics free of a symbolic link in TMPDIR.
+const base = await realpath(await mkdtemp(join(tmpdir(), 'type-git-rev-list-closure-')));
 const directory = join(base, 'repo');
 const env = {
   ...nativeOracleBaseEnv(),
@@ -211,7 +212,7 @@ try {
   await mkdir(directory);
   await writeFile(join(directory, 'a'), 'a\n');
   for (const args of [
-    ['init', '-q', '-b', 'main'],
+    ['init', '-q', '--template=', '-b', 'main'],
     ['commit', '-q', '--allow-empty', '-m', 'a'],
     ['branch', 'side'],
     ['add', 'a'],
@@ -335,6 +336,8 @@ try {
     [['--ignore-missing'], operand(''), ['--']],
     [['--ignore-missing'], ['--'], operand('')],
     [['--ignore-missing'], operand(''), operand('nope')],
+    [['--ignore-missing'], operand(''), HEAD, ['--ignore-missing']],
+    [operand(''), ['--ignore-missing'], ['--ignore-missing']],
     [['--default', 'nope'], ['-z'], ['--graph']],
     [['--default', '']],
     [['--default', ''], ['--count']],
@@ -394,7 +397,7 @@ try {
   ];
   for (const [url, text] of outputs) {
     if (check) {
-      if ((await readFile(url, 'utf8')) !== text) throw new Error(`${url.pathname} is stale`);
+      if ((await readFile(url, 'utf8')).replace(/\r\n/g, '\n') !== text) throw new Error(`${url.pathname} is stale`);
     } else {
       await writeFile(url, text);
     }

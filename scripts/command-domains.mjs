@@ -33,10 +33,12 @@ export function commandDomains(spec, referencedKeys) {
     }
   }
   domains.operands = [[], ['value'], ['value', 'value'], ['value', 'value', 'value'], ['value', 'value', 'value', 'value']];
-  // A rule that tests operands for a declared initial value (an empty pathspec) needs that
-  // value in the operand domain, or exploration never reaches the rule.
+  // A rule that tests operands (or the operands before or paths after "--", which share the
+  // operand domain) for a declared initial value (an empty pathspec) needs that value in the
+  // operand domain, or exploration never reaches the rule.
+  const operandKeys = ['operands', 'operandsBeforeSeparator', 'pathsAfterSeparator'];
   const operandIncludes = spec.rules.flatMap(rule => [rule.when, rule.guard].flat().filter(Boolean))
-    .filter(predicate => predicate.key === 'operands' && predicate.test === 'includes' && predicate.valueKey in (spec.initial ?? {}));
+    .filter(predicate => operandKeys.includes(predicate.key) && predicate.test === 'includes' && predicate.valueKey in (spec.initial ?? {}));
   for (const { valueKey } of operandIncludes) {
     add('operands', [spec.initial[valueKey]]);
     add('operands', ['value', spec.initial[valueKey]]);
