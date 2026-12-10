@@ -47,6 +47,7 @@ import {
   type GitDecimalCallbacks,
 } from '../constraints/git-decimal.js';
 import type { GitIntegerProfile } from '../constraints/git-integer.js';
+import { reachedHelp } from '../constraints/help-probe.js';
 import {
   OBJECT_FILTER_CHAR_PROBE,
   OBJECT_FILTER_EMPTY_PROBE,
@@ -1221,14 +1222,9 @@ export class StrictCommandRunner {
         if (sign.aborted) {
           return { ...sign, stdout: binary ? new Uint8Array(0) : sign.stdout };
         }
-        const diagnostic = sign.stdout + sign.stderr;
         if (sign.exitCode === 129 && /expects .*non-negative|not in range/.test(sign.stderr)) {
           negativeMagnitudes = false;
-        } else if (
-          sign.exitCode === 129 &&
-          diagnostic.includes('usage:') &&
-          !/error:|fatal:/.test(sign.stderr)
-        ) {
+        } else if (reachedHelp(sign)) {
           negativeMagnitudes = true;
         } else {
           return await execute(callbackValid[0]!.argv);
@@ -1303,7 +1299,7 @@ export class StrictCommandRunner {
           return { ...profile, stdout: binary ? new Uint8Array(0) : profile.stdout };
         }
         const diagnostic = profile.stdout + profile.stderr;
-        const supported = profile.exitCode === 129 && diagnostic.includes('usage:');
+        const supported = reachedHelp(profile);
         const unsupported = profile.exitCode === 128 && diagnostic.includes('invalid filter-spec');
         if (!(supported || unsupported)) {
           // Unrecognized/localized frontends keep their own native validation.

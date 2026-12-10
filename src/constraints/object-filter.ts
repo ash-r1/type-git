@@ -1,4 +1,5 @@
 import { parseGitInteger } from './git-integer.js';
+import { reachedHelp } from './help-probe.js';
 
 /** Git 2.55 list-objects-filter-options.c, parse.c and url.c; caller supplies the selected C long width. */
 // biome-ignore lint/suspicious/noControlCharactersInRegex: Git reserves every ASCII control byte.
@@ -175,11 +176,7 @@ export function objectFilterCombineEmptyComponents(result: {
   if (result.exitCode === 128 && result.stderr.includes("invalid filter-spec 'blob:none+'")) {
     return false;
   }
-  if (
-    result.exitCode === 129 &&
-    (result.stdout + result.stderr).includes('usage:') &&
-    !/error:|fatal:/.test(result.stderr)
-  ) {
+  if (reachedHelp(result)) {
     return true;
   }
   return undefined;
@@ -197,11 +194,7 @@ export function objectFilterUnsignedChar(result: {
   if (result.exitCode === 128 && result.stderr.includes('must escape char in sub-filter-spec')) {
     return false;
   }
-  if (
-    result.exitCode === 129 &&
-    (result.stdout + result.stderr).includes('usage:') &&
-    !/error:|fatal:/.test(result.stderr)
-  ) {
+  if (reachedHelp(result)) {
     return true;
   }
   return undefined;

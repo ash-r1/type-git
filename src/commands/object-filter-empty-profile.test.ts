@@ -71,8 +71,12 @@ describe('selected Git empty combined-filter components', () => {
     expect(
       objectFilterCombineEmptyComponents({ exitCode: 128, stdout: '', stderr: 'custom' }),
     ).toBeUndefined();
+    // Git 2.56 exits 0 on a directly requested -h.
     expect(
       objectFilterCombineEmptyComponents({ exitCode: 0, stdout: 'usage: git clone', stderr: '' }),
+    ).toBe(true);
+    expect(
+      objectFilterCombineEmptyComponents({ exitCode: 0, stdout: '', stderr: '' }),
     ).toBeUndefined();
   });
 

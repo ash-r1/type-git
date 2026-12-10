@@ -152,9 +152,20 @@ describe('selected C char object-filter validation', () => {
     });
   }
 
+  it('accepts the usage of Git 2.56, which exits 0 on -h', () => {
+    expect(objectFilterUnsignedChar({ exitCode: 0, stdout: 'usage: git clone', stderr: '' })).toBe(
+      true,
+    );
+  });
+
   it('does not mistake a failed or unrecognized probe for an unsigned-char profile', () => {
+    expect(objectFilterUnsignedChar({ exitCode: 0, stdout: '', stderr: '' })).toBeUndefined();
     expect(
-      objectFilterUnsignedChar({ exitCode: 0, stdout: 'usage: git clone', stderr: '' }),
+      objectFilterUnsignedChar({
+        exitCode: 0,
+        stdout: 'usage: git clone',
+        stderr: 'error: custom diagnostic\n',
+      }),
     ).toBeUndefined();
     expect(
       objectFilterUnsignedChar({ exitCode: 128, stdout: '', stderr: 'fatal: invalid filter-spec' }),
