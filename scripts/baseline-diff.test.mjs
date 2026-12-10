@@ -76,6 +76,20 @@ describe('baseline diff', () => {
     ]);
   });
 
+  it('keeps repeated tables of one function and revision detached values', () => {
+    const table = (opts) => ({ name: 'cp_extra', function: 'run', options: opts.map((long) => ({ long, kind: 'OPTION_SET_INT' })) });
+    const side = (first, detached) => ({
+      'git-option-tables': { files: [{ file: 's.c', tables: [table(first), table(['reference'])] }] },
+      'git-numeric-options': { options: [] },
+      'git-revision-options': { options: { '--x': { forms: ['value'], ...(detached ? { detachedValue: true } : {}), sources: ['r.c:f'] } } },
+      'command-inventory': { commands: [] },
+    });
+    const snap = { old: side(['ff'], true), new: side(['ff', 'ff2'], false) };
+    const diff = snapshotDiff((s, n) => snap[s][n]);
+    expect(diff.optionTables).toEqual([{ table: 's.c#run#cp_extra', added: ['ff2||OPTION_SET_INT'], removed: [], changed: [] }]);
+    expect(diff.revisionOptions.changed).toEqual(['--x']);
+  });
+
   it('keeps same-named tables of different functions apart', () => {
     const table = (fn, opts) => ({ name: 'options', function: fn, options: opts.map((long) => ({ long, kind: 'OPTION_SET_INT' })) });
     const side = (first) => ({

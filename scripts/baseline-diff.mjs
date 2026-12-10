@@ -103,9 +103,14 @@ export function snapshotDiff(load) {
   const tables = (dir) => {
     const map = new Map();
     for (const file of load(dir, 'git-option-tables').files) {
-      // Several functions of one file can each declare a table with the same name.
+      // Several functions of one file can each declare a table with the same name, and one
+      // function can declare it more than once; the occurrence number keeps them apart.
+      const seen = new Map();
       for (const table of file.tables ?? []) {
-        map.set(`${file.file}#${table.function ?? ''}#${table.name}`, table.options);
+        const base = `${file.file}#${table.function ?? ''}#${table.name}`;
+        const n = seen.get(base) ?? 0;
+        seen.set(base, n + 1);
+        map.set(n ? `${base}#${n + 1}` : base, table.options);
       }
     }
     return map;
@@ -138,7 +143,13 @@ export function snapshotDiff(load) {
   });
   const numericKey = (o) => `${o.file}#${o.function ?? ''}#${o.table}#${o.flag}`;
   const revision = (dir) =>
-    new Map(Object.entries(load(dir, 'git-revision-options').options).map(([k, v]) => [k, JSON.stringify(v.forms)]));
+    // Compare every parsed property (forms, detachedValue, ...); sources only locate the parser.
+    new Map(
+      Object.entries(load(dir, 'git-revision-options').options).map(([k, { sources, ...v }]) => [
+        k,
+        JSON.stringify(v, Object.keys(v).sort()),
+      ]),
+    );
   const commands = (dir) =>
     new Map(load(dir, 'command-inventory').commands.map((c) => [c.command, c.classification]));
   return {
