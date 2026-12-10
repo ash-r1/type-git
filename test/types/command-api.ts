@@ -734,6 +734,11 @@ git.command('symbolic-ref', [{ operand: 'HEAD' }, { operand: templateTarget }]);
 git.command('symbolic-ref', [{ operand: 'HEAD' }, { operand: 'refs/heads/main' }]);
 // @ts-expect-error HEAD can point only below refs/.
 git.command('symbolic-ref', [{ operand: 'HEAD' }, { operand: 'heads/main' }]);
+declare const mixedTarget: 'refs/heads/main' | 'heads/main';
+// @ts-expect-error A union is checked member by member.
+git.command('symbolic-ref', [{ operand: 'HEAD' }, { operand: mixedTarget }]);
+declare const refsTargets: 'refs/heads/a' | 'refs/heads/b';
+git.command('symbolic-ref', [{ operand: 'HEAD' }, { operand: refsTargets }]);
 git.command('describe', [['--contains'], ['--dirty'], { operand: 'HEAD' }]);
 // @ts-expect-error Dirty restricts operands when contains delegation is inactive.
 git.command('describe', [['--dirty'], { operand: 'HEAD' }]);
