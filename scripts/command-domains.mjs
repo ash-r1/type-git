@@ -107,5 +107,11 @@ export function commandDomains(spec, referencedKeys) {
   // operand0, operand1 and operands are correlated in actual argv; avoid reporting a false
   // reachability proof for this over-approximation.
   for (const rule of spec.rules) for (const key of referencedKeys(rule)) domains[key] ??= key === 'hasSeparator' ? [undefined, true] : key === 'argumentTokens' || key === 'pathsAfterSeparator' || key === 'operandsBeforeSeparator' ? domains.operands : [undefined];
+  // A separator array with its own domain (from a length test) still needs the tested value.
+  for (const { key, valueKey } of operandIncludes) {
+    if (domains[key] === domains.operands) continue;
+    add(key, [spec.initial[valueKey]]);
+    add(key, ['value', spec.initial[valueKey]]);
+  }
   return domains;
 }
