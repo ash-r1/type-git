@@ -187,7 +187,7 @@ try {
   const typeRows = [];
   const taken = new Map();
   for (const row of cases.filter((candidate) => !candidate.delegated && candidate.site !== 'parse-options' && !candidate.tokens.some((token) => Array.isArray(token) && UNPAIRED.includes(token[0])))) {
-    const family = `${row.command}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}:${row.site ?? ''}:${row.valid}`;
+    const family = `${row.command}:${row.exit ?? ''}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}:${row.site ?? ''}:${row.valid}`;
     if ((taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
       typeRows.push(row);

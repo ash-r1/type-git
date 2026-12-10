@@ -24520,7 +24520,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of parseopt_opts with PARSE_OPT_KEEP_DASHDASH: help exits (-h, --help and --help-all anywhere before the separator; --help is never the first word of git rev-parse here), negations (--no-keep-dashdash, --no-stop-at-non-option, --no-stuck-long), unknown and ambiguous options (--s, --no-s) and repeated flags. Long prefixes (--keep, --no-k, --stu) and --end-of-options are accepted by Git, but the typed arguments name each option exactly and have no --end-of-options word (a type-git restriction, rows labeled restricted).",
+            "summary": "Ordinary parse-options behavior of parseopt_opts with PARSE_OPT_KEEP_DASHDASH: help exits (-h, --help and --help-all anywhere before the separator; --help is never the first word of git rev-parse here), negations (--no-keep-dashdash, --no-stop-at-non-option, --no-stuck-long), unknown and ambiguous options (--s, --no-s) and repeated flags. Long prefixes (--keep, --no-k, --stu) and --end-of-options are accepted by Git, but the typed arguments name each option exactly and have no --end-of-options word (a type-git restriction, rows labeled restricted). An operand token before the separator is serialized as written, so a dash-leading operand such as -h or --git-completion-helper-all is read by Git as that option, as in other scopes. Git also shows help after an unknown word (--help --bogus); the typed arguments cannot spell an unknown option, so that order is not modeled.",
             "evidence": [
               "test/fixtures/rev-parse-parseopt-closure-corpus.json",
               "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
@@ -24578,7 +24578,7 @@
             "kind": "operands",
             "disposition": "delegated",
             "basis": "file-content",
-            "summary": "Every word after the first -- (another -- included) is parsed against the option specification read from stdin, with PARSE_OPT_SHELL_EVAL: its unknown options, missing or unexpected values and help exits print shell code and exit 129, and its completion helper exits 0. The typed arguments pass these words through as operands.",
+            "summary": "Every word after the first -- (another -- included) is parsed against the option specification read from stdin, with PARSE_OPT_SHELL_EVAL: its unknown options, missing or unexpected values and help exits print shell code and exit 129, and its completion helper exits 0. The typed arguments pass these words through as operands; an option token after the separator is still checked against parseopt_opts, so a word the specification defines is spelled as an operand.",
             "reason": "The option specification is read from stdin at runtime."
           },
           {
