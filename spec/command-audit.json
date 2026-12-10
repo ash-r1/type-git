@@ -2534,7 +2534,7 @@
             "id": "completion-exits",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "--git-completion-helper exits successfully only as the sole word; with any other word, before or after it, it is an unknown option.",
+            "summary": "--git-completion-helper exits successfully only as the sole word; when option parsing reaches it with any other word present it is an unknown option, but an earlier -h/--help-all exits with usage before the helper is parsed, and after the first operand (the repository) it is a pattern rather than an option.",
             "evidence": [
               "test/fixtures/ls-remote-closure-corpus.json",
               "src/commands/ls-remote-closure-corpus.test.ts",

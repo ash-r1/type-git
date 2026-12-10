@@ -728,6 +728,12 @@ git.command('show-ref', [['--exists'], { operand: 'HEAD' }, { operand: 'other' }
 git.command('symbolic-ref', [{ operand: 'HEAD' }]);
 // @ts-expect-error HEAD cannot be deleted.
 git.command('symbolic-ref', [['--delete'], { operand: 'HEAD' }]);
+declare const templateTarget: `${string}/main`;
+// A template target is not a singleton value, so runtime validation decides it.
+git.command('symbolic-ref', [{ operand: 'HEAD' }, { operand: templateTarget }]);
+git.command('symbolic-ref', [{ operand: 'HEAD' }, { operand: 'refs/heads/main' }]);
+// @ts-expect-error HEAD can point only below refs/.
+git.command('symbolic-ref', [{ operand: 'HEAD' }, { operand: 'heads/main' }]);
 git.command('describe', [['--contains'], ['--dirty'], { operand: 'HEAD' }]);
 // @ts-expect-error Dirty restricts operands when contains delegation is inactive.
 git.command('describe', [['--dirty'], { operand: 'HEAD' }]);

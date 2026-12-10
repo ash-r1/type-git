@@ -548,7 +548,7 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
                               ? V
                               : never
                             : P extends 'refs-prefix'
-                              ? string extends V
+                              ? IsUnknownScalar<V> extends true
                                 ? V
                                 : V extends `refs/${string}`
                                   ? V
