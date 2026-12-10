@@ -55,6 +55,7 @@ describe('baseline diff', () => {
   it('keeps literal spacing, token boundaries and preprocessor conditions', () => {
     const same = (a, b) => functionChange(describeFunction(a, 'f'), describeFunction(b, 'f')) === undefined;
     expect(same('int f(void) { return s("a  b"); }', 'int f(void) { return s("a b"); }')).toBe(false);
+    expect(same('int f(void) { return s("a\\\n b"); }', 'int f(void) { return s("a\\\n  b"); }')).toBe(false);
     expect(same('int f(int a, int b) { return a++ + b; }', 'int f(int a, int b) { return a + ++b; }')).toBe(false);
     expect(
       same('int f(void) {\n#ifdef X\n\treturn 1;\n#endif\n\treturn 0;\n}\n', 'int f(void) {\n#ifndef X\n\treturn 1;\n#endif\n\treturn 0;\n}\n'),

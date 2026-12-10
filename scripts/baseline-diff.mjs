@@ -24,10 +24,10 @@ import { completionGaps } from './audit-completion.mjs';
 import { functionBody, referencedFunctions, refusalSites, views } from './refusal-sites.mjs';
 import { requireGitSource } from './upstream-baseline.mjs';
 
-// String and character literals, identifiers, numbers, multi-character operators, then any
+// String and character literals (escapes include a line continuation), identifiers, numbers, multi-character operators, then any
 // other single non-space character. Comments are already blanked by views().
 const C_TOKEN =
-  /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_]\w*|\.?\d(?:[eEpP][+-]|[\w.])*|\.\.\.|->|\+\+|--|<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||##|[-+*\/%&|^]=|\S/g;
+  /"(?:\\[\s\S]|[^"\\\n])*"|'(?:\\[\s\S]|[^'\\\n])*'|[A-Za-z_]\w*|\.?\d(?:[eEpP][+-]|[\w.])*|\.\.\.|->|\+\+|--|<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||##|[-+*\/%&|^]=|\S/g;
 
 /** Refusal sites, references and body digest of one function, or `{ missing }` when absent. */
 export function describeFunction(source, name) {
