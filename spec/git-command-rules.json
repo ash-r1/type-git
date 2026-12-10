@@ -523,6 +523,43 @@
       "origin": "git",
       "reason": "Unknown reference storage format.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c"
+    },
+    {
+      "id": "cli.init.empty-separate-git-dir",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty --separate-git-dir is not a valid path (real_pathdup dies before any directory is created).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c",
+      "when": [
+        {
+          "key": "separate-git-dir",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "cli.init.empty-directory",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty directory operand cannot be created (cannot mkdir).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "cli.init.initial-branch",
+      "kind": "scalar",
+      "key": "initial-branch",
+      "parser": "initial-branch",
+      "origin": "type-git",
+      "reason": "type-git restriction: Git checks refs/heads/<name> with check_refname_format only after it has created the repository files, so an invalid name leaves a partial repository behind; when it reinitializes an existing repository Git ignores the name with a warning. type-git refuses such a name in both cases.",
+      "source": "https://github.com/git/git/blob/v2.55.0/setup.c"
     }
   ],
   "init-db": [
@@ -14402,7 +14439,23 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/check-ref-format.c"
     }
   ],
-  "ls-remote": [],
+  "ls-remote": [
+    {
+      "id": "cli.ls-remote.sort",
+      "kind": "eachScalar",
+      "key": "sort",
+      "parser": "ref-sort-key",
+      "guard": [
+        {
+          "key": "get-url",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Unless --get-url returns first, cmd_ls_remote parses every --sort key with ref_sorting_options after listing the refs, so each key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      "source": "Git 2.55.0 builtin/ls-remote.c:cmd_ls_remote -> ref-filter.c:ref_sorting_options/parse_ref_sorting"
+    }
+  ],
   "stripspace": [
     {
       "id": "cli.stripspace.operands",

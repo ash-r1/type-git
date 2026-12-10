@@ -10,9 +10,9 @@ import json
 from pathlib import Path
 import re
 import sys
+from upstream_baseline import require_git_source
 root = Path(sys.argv[1]).resolve()
-if 'DEF_VER=v2.55.0' not in (root/'GIT-VERSION-GEN').read_text():
-    raise ValueError('Expected Git 2.55.0 source')
+baseline = require_git_source(root)
 
 def body(text, name):
     # Keep quoted text while removing comments, then match a function definition.
@@ -48,7 +48,7 @@ for file, functions in [('revision.c',['handle_revision_opt','handle_revision_ps
                 if pattern.startswith('parse_long_opt'): item['detachedValue'] = True
                 origin=f'{file}:{function}'
                 if origin not in item['sources']:item['sources'].append(origin)
-report={'baseline':'2.55.0','scope':'Literal option-test candidates; not proof of complete argument or callback semantics. Numeric shorthand -<n> and attached -n<n> require separate handling.','files':files,'options':dict(sorted(options.items()))}
+report={'baseline':baseline,'scope':'Literal option-test candidates; not proof of complete argument or callback semantics. Numeric shorthand -<n> and attached -n<n> require separate handling.','files':files,'options':dict(sorted(options.items()))}
 out=Path(__file__).resolve().parent.parent/'spec/upstream/git-revision-options.json'
 out.write_text(json.dumps(report,indent=2)+'\n')
 print(f'Extracted {len(options)} manual revision option candidates.')

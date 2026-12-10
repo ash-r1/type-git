@@ -205,7 +205,38 @@
     "tables": [
       "builtin/init-db.c:cmd_init_db:init_db_options"
     ],
-    "source": "builtin/init-db.c"
+    "source": "builtin/init-db.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes and clusters and runs the --shared callback for each occurrence before help, the operand count or the final checks. Both end markers are consumed. Exact internal --help-all is also a first-pass exit, including first position, unlike documentation-dispatched --help.",
+      "source": "https://github.com/git/git/blob/v2.55.0/parse-options.c#L988; Git 2.55.0 git.c:handle_builtin",
+      "exceptFirst": [
+        "--help"
+      ],
+      "firstPassTables": [
+        "builtin/init-db.c:cmd_init_db:init_db_options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "remote": {
     "tables": [

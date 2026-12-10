@@ -366,18 +366,18 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (74 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
-  `commit`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `pull`, `push`,
-  `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `remote` with its 11
-  subcommands `remote add`, `remote get-url`, `remote prune`, `remote remove`, `remote rename`,
-  `remote rm`, `remote set-branches`, `remote set-head`, `remote set-url`, `remote show`,
-  `remote update`, `worktree` with its 8 subcommands `worktree add`, `worktree list`,
+- **Audited (76 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+  `commit`, `init`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `ls-remote`,
+  `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `remote`
+  with its 11 subcommands `remote add`, `remote get-url`, `remote prune`, `remote remove`,
+  `remote rename`, `remote rm`, `remote set-branches`, `remote set-head`, `remote set-url`,
+  `remote show`, `remote update`, `worktree` with its 8 subcommands `worktree add`, `worktree list`,
   `worktree lock`, `worktree move`, `worktree prune`, `worktree remove`, `worktree repair`,
   `worktree unlock`, `stash` with all 13 of its subcommands, `config` with its 7 subcommands
   (`config list`, `config get`, `config set`, `config unset`, `config rename-section`,
-  `config remove-section` and `config edit`), `check-ignore`, `merge-base`,
-  `symbolic-ref`, `show-ref`, `ls-tree`, `rev-list` and `rev-parse`.
-- **Typed but not yet audited:** the other 354 scopes, including plumbing and Git LFS. Their
+  `config remove-section` and `config edit`), `check-ignore`, `merge-base`, `symbolic-ref`,
+  `show-ref`, `ls-tree`, `rev-list` and `rev-parse`.
+- **Typed but not yet audited:** the other 352 scopes, including plumbing and Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 

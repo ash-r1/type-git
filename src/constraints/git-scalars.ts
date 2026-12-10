@@ -63,6 +63,7 @@ import {
   validTagName,
   validWorktreeDefaultBranch,
 } from './refname.js';
+import { validSharedPermission } from './shared-permission.js';
 
 /** Unicode integer tables belong to the selected Python interpreter. */
 export const PYTHON_INTEGER_DEFERRED = Symbol('python-integer-deferred');
@@ -148,6 +149,8 @@ export type GitScalarParser =
   | 'worktree-default-branch'
   | 'tag-name'
   | 'tag-refname'
+  | 'initial-branch'
+  | 'shared-permission'
   | 'refname-onelevel'
   | 'refs-prefix'
   | 'symbolic-ref-update-name'
@@ -310,6 +313,21 @@ export function parseGitScalar(
       valid:
         value === undefined ||
         (typeof value === 'string' && validRefnameFormat(`refs/tags/${value}`)),
+      value,
+    };
+  }
+  if (parser === 'initial-branch') {
+    // create_reference_database checks refs/heads/<name> with no flags and no interpretation.
+    return {
+      valid:
+        value === undefined ||
+        (typeof value === 'string' && validRefnameFormat(`refs/heads/${value}`)),
+      value,
+    };
+  }
+  if (parser === 'shared-permission') {
+    return {
+      valid: validSharedPermission(value, cLongBits, booleanSource, booleanBinaryIntegers),
       value,
     };
   }

@@ -1285,6 +1285,29 @@ describe('selected Git ABI for object-filter bounds', () => {
       expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
     }
   });
+  it.each([0, 129])('runs a binary-syntax value after a probe that exits %i', async (exitCode) => {
+    // Git 2.56 exits 0 on a directly requested -h; older Git exits 129. The outcome matches
+    // native fallback here; reachedHelp's own tests and the installed-executable checks in
+    // object-filter-*-profile.test.ts are what tell the two exit statuses apart.
+    const adapters = createMockAdapters();
+    vi.mocked(adapters.exec.spawn).mockImplementation(async ({ argv }) =>
+      argv.includes('--width=2147483648')
+        ? {
+            exitCode: 129,
+            stdout: 'usage: git column',
+            stderr: 'error: value not in range',
+            aborted: false,
+          }
+        : argv.includes('--filter=blob:limit=0b1')
+          ? { exitCode, stdout: 'usage: git clone', stderr: '', aborted: false }
+          : { exitCode: 0, stdout: 'executed', stderr: '', aborted: false },
+    );
+    const runner = new StrictCommandRunner(new CliRunner(adapters));
+    await expect(
+      runner.runCommand({ type: 'global' }, 'column', [['--width', '0b10'], ['-h']], false),
+    ).resolves.toMatchObject({ exitCode: 0 });
+    expect(adapters.exec.spawn).toHaveBeenCalledTimes(3);
+  });
   it('rejects width text from a failed object-filter ABI probe', async () => {
     const adapters = createMockAdapters({
       exitCode: 1,
