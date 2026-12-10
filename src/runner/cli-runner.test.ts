@@ -1285,9 +1285,10 @@ describe('selected Git ABI for object-filter bounds', () => {
       expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
     }
   });
-  it.each([0, 129])('reads the usage of a binary-syntax probe that exits %i', async (exitCode) => {
-    // Git 2.56 exits 0 on a directly requested -h; older Git exits 129. Either way the
-    // profile accepts binary syntax, so 0b10 passes after the probes.
+  it.each([0, 129])('runs a binary-syntax value after a probe that exits %i', async (exitCode) => {
+    // Git 2.56 exits 0 on a directly requested -h; older Git exits 129. The outcome matches
+    // native fallback here; reachedHelp's own tests and the installed-executable checks in
+    // object-filter-*-profile.test.ts are what tell the two exit statuses apart.
     const adapters = createMockAdapters();
     vi.mocked(adapters.exec.spawn).mockImplementation(async ({ argv }) =>
       argv.includes('--width=2147483648')

@@ -1178,14 +1178,9 @@ export class StrictCommandRunner {
         if (family.aborted) {
           return { ...family, stdout: binary ? new Uint8Array(0) : family.stdout };
         }
-        const usage = (family.stdout + family.stderr).includes('usage:');
         if (family.exitCode === 129 && /not in range/.test(family.stderr)) {
           selected = 'bounded';
-        } else if (
-          (family.exitCode === 0 || family.exitCode === 129) &&
-          usage &&
-          !/error:|fatal:/.test(family.stderr)
-        ) {
+        } else if (reachedHelp(family)) {
           selected = 'decimal-cast';
         } else {
           return await execute(callbackValid[0]!.argv);

@@ -4,8 +4,9 @@
 //     [--snapshots <old-spec-upstream-dir> <new-spec-upstream-dir>] [--json <file>]
 //
 // For every function that a completion closure in spec/command-audit.json lists, the report
-// compares the refusal sites, the same-file references and the comment-free, whitespace-folded
-// body between the two source trees, and names the scopes whose closures they belong to. A
+// compares the refusal sites, the same-file references and the comment-free definition
+// (signature and body; whitespace is dropped where it cannot separate two words) between the
+// two source trees, and names the scopes whose closures they belong to. A
 // scope whose functions are all unchanged is a carry-over candidate; it still needs the
 // cross-cutting review (parse-options.c, revision.c, diff.c) that no per-scope closure covers.
 //
@@ -13,6 +14,7 @@
 // options and command inventory that the importers wrote for each release (run them in two
 // scratch copies of the repository; see docs/design/audit-completion.md).
 //
+// The old source must be the pinned baseline; run the report before moving it.
 // The report is evidence for a reviewer. It never edits the ledger or promotes a scope.
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -20,6 +22,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { completionGaps } from './audit-completion.mjs';
 import { functionBody, referencedFunctions, refusalSites, views } from './refusal-sites.mjs';
+import { requireGitSource } from './upstream-baseline.mjs';
 
 /** Refusal sites, references and body digest of one function, or `{ missing }` when absent. */
 export function describeFunction(source, name) {
@@ -27,7 +30,15 @@ export function describeFunction(source, name) {
   try {
     const { code, scan } = views(source);
     const { start, end } = functionBody(scan, name);
-    body = code.slice(start, end).replace(/\s+/g, ' ');
+    // Include the signature: it starts after the previous declaration or definition.
+    const head = code.slice(0, start);
+    const from = Math.max(head.lastIndexOf(';'), head.lastIndexOf('}')) + 1;
+    body = code
+      .slice(from, end)
+      .replace(/^\s*#.*$/gm, '')
+      .replace(/\s+/g, ' ')
+      .replace(/ ?([^\w ]) ?/g, '$1')
+      .trim();
   } catch (error) {
     return { missing: String(error.message) };
   }
@@ -41,7 +52,8 @@ export function describeFunction(source, name) {
 /** What changed for one function between two descriptions; `undefined` when nothing did. */
 export function functionChange(before, after) {
   if (before.missing || after.missing) {
-    return before.missing && after.missing ? undefined : { missing: after.missing ? 'new' : 'old' };
+    // Unresolvable in both trees (absent or defined twice) is reported, never carried over.
+    return { missing: before.missing && after.missing ? 'both' : after.missing ? 'new' : 'old' };
   }
   const added = (a, b) => b.filter((x) => !a.includes(x));
   const change = {
@@ -89,7 +101,10 @@ export function snapshotDiff(load) {
   const tables = (dir) => {
     const map = new Map();
     for (const file of load(dir, 'git-option-tables').files) {
-      for (const table of file.tables ?? []) map.set(`${file.file}#${table.name}`, table.options);
+      // Several functions of one file can each declare a table with the same name.
+      for (const table of file.tables ?? []) {
+        map.set(`${file.file}#${table.function ?? ''}#${table.name}`, table.options);
+      }
     }
     return map;
   };
@@ -116,7 +131,7 @@ export function snapshotDiff(load) {
     removed: [...a.keys()].filter((k) => !b.has(k)),
     changed: [...a.keys()].filter((k) => b.has(k) && a.get(k) !== b.get(k)),
   });
-  const numericKey = (o) => `${o.file}#${o.table}#${o.flag}`;
+  const numericKey = (o) => `${o.file}#${o.function ?? ''}#${o.table}#${o.flag}`;
   const revision = (dir) =>
     new Map(Object.entries(load(dir, 'git-revision-options').options).map(([k, v]) => [k, JSON.stringify(v.forms)]));
   const commands = (dir) =>
@@ -146,7 +161,9 @@ export function renderReport(report) {
   );
   for (const [key, change] of Object.entries(report.functions)) {
     const parts = [];
-    if (change.missing) parts.push(change.missing === 'new' ? 'removed' : 'added');
+    if (change.missing) {
+      parts.push({ new: 'removed', old: 'added', both: 'unresolved in both trees' }[change.missing]);
+    }
     if (change.bodyChanged) parts.push('body');
     for (const k of ['sitesAdded', 'sitesRemoved', 'referencesAdded', 'referencesRemoved']) {
       if (change[k]?.length) parts.push(`${k}: ${change[k].join('; ')}`);
@@ -190,6 +207,7 @@ async function main(argv) {
   const version = async (dir) =>
     (await readFile(join(dir, 'GIT-VERSION-GEN'), 'utf8')).match(/^DEF_VER=v(.*)$/m)?.[1] ?? 'unknown';
   const [oldGit, newGit] = [resolve(oldInput), resolve(newInput)];
+  await requireGitSource(oldGit);
   const sources = new Map();
   const reader = (base) => (file) => {
     const path = join(base, file);

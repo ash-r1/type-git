@@ -41,6 +41,29 @@ describe('baseline diff', () => {
 
   it('reports a function that the new release no longer defines', () => {
     expect(functionChange(describeFunction(before, 'helper'), describeFunction(after, 'helper'))).toEqual({ missing: 'new' });
+    expect(functionChange(describeFunction(before, 'nothing'), describeFunction(after, 'nothing'))).toEqual({ missing: 'both' });
+  });
+
+  it('reports a signature change and ignores spacing around punctuation', () => {
+    const a = 'int f(int a, int b) {\n\treturn g(a,b);\n}\n';
+    expect(functionChange(describeFunction(a, 'f'), describeFunction('int f(int a, int b) { return g(a, b); }', 'f'))).toBeUndefined();
+    expect(functionChange(describeFunction(a, 'f'), describeFunction('int f(long a, int b) {\n\treturn g(a,b);\n}\n', 'f'))).toEqual({
+      sitesAdded: [], sitesRemoved: [], referencesAdded: [], referencesRemoved: [], bodyChanged: true,
+    });
+  });
+
+  it('keeps same-named tables of different functions apart', () => {
+    const table = (fn, opts) => ({ name: 'options', function: fn, options: opts.map((long) => ({ long, kind: 'OPTION_SET_INT' })) });
+    const side = (first) => ({
+      'git-option-tables': { files: [{ file: 's.c', tables: [table('push', first), table('pop', ['q'])] }] },
+      'git-numeric-options': { options: [] },
+      'git-revision-options': { options: {} },
+      'command-inventory': { commands: [] },
+    });
+    const snap = { old: side(['a']), new: side(['a', 'b']) };
+    expect(snapshotDiff((s, n) => snap[s][n]).optionTables).toEqual([
+      { table: 's.c#push#options', added: ['b||OPTION_SET_INT'], removed: [], changed: [] },
+    ]);
   });
 
   it('maps changed functions to scopes and keeps unchanged scopes as carry-over candidates', () => {
@@ -76,7 +99,7 @@ describe('baseline diff', () => {
       },
     };
     const diff = snapshotDiff((side, name) => snap[side][name]);
-    expect(diff.optionTables).toEqual([{ table: 'a.c#t', added: ['y||OPTION_SET_INT'], removed: [], changed: [] }]);
+    expect(diff.optionTables).toEqual([{ table: 'a.c##t', added: ['y||OPTION_SET_INT'], removed: [], changed: [] }]);
     expect(diff.revisionOptions.added).toEqual(['--b']);
     expect(diff.commands.added).toEqual(['b']);
   });
