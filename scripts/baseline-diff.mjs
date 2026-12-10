@@ -5,8 +5,8 @@
 //
 // For every function that a completion closure in spec/command-audit.json lists, the report
 // compares the refusal sites, the same-file references and the comment-free definition
-// (signature and body; whitespace is dropped where it cannot separate two words) between the
-// two source trees, and names the scopes whose closures they belong to. A
+// (signature and body, compared as C tokens so that only layout is ignored) between the two
+// source trees, and names the scopes whose closures they belong to. A
 // scope whose functions are all unchanged is a carry-over candidate; it still needs the
 // cross-cutting review (parse-options.c, revision.c, diff.c) that no per-scope closure covers.
 //
@@ -24,6 +24,11 @@ import { completionGaps } from './audit-completion.mjs';
 import { functionBody, referencedFunctions, refusalSites, views } from './refusal-sites.mjs';
 import { requireGitSource } from './upstream-baseline.mjs';
 
+// String and character literals, identifiers, numbers, multi-character operators, then any
+// other single non-space character. Comments are already blanked by views().
+const C_TOKEN =
+  /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_]\w*|\.?\d(?:[eEpP][+-]|[\w.])*|\.\.\.|->|\+\+|--|<<=|>>=|<<|>>|<=|>=|==|!=|&&|\|\||##|[-+*\/%&|^]=|\S/g;
+
 /** Refusal sites, references and body digest of one function, or `{ missing }` when absent. */
 export function describeFunction(source, name) {
   let body;
@@ -33,12 +38,9 @@ export function describeFunction(source, name) {
     // Include the signature: it starts after the previous declaration or definition.
     const head = code.slice(0, start);
     const from = Math.max(head.lastIndexOf(';'), head.lastIndexOf('}')) + 1;
-    body = code
-      .slice(from, end)
-      .replace(/^\s*#.*$/gm, '')
-      .replace(/\s+/g, ' ')
-      .replace(/ ?([^\w ]) ?/g, '$1')
-      .trim();
+    // Compare C tokens: literals stay verbatim, operators keep their boundaries (a++ + b is
+    // not a + ++b), and preprocessor directives such as #ifdef stay part of the definition.
+    body = (code.slice(from, end).match(C_TOKEN) ?? []).join(' ');
   } catch (error) {
     return { missing: String(error.message) };
   }
@@ -109,7 +111,10 @@ export function snapshotDiff(load) {
     return map;
   };
   const optionKey = (o) => `${o.long ?? ''}|${o.short ?? ''}|${o.kind}`;
-  const optionShape = (o) => JSON.stringify([o.kind, o.fields?.flags, o.fields?.defval, o.fields?.argh]);
+  // Every extracted field can change behavior (callbacks, targets, flags, defaults).
+  const optionShape = (o) => JSON.stringify(o, (_, v) =>
+    v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v,
+  );
   const [oldTables, newTables] = [tables('old'), tables('new')];
   const optionTables = [];
   for (const name of new Set([...oldTables.keys(), ...newTables.keys()])) {

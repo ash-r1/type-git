@@ -52,6 +52,29 @@ describe('baseline diff', () => {
     });
   });
 
+  it('keeps literal spacing, token boundaries and preprocessor conditions', () => {
+    const same = (a, b) => functionChange(describeFunction(a, 'f'), describeFunction(b, 'f')) === undefined;
+    expect(same('int f(void) { return s("a  b"); }', 'int f(void) { return s("a b"); }')).toBe(false);
+    expect(same('int f(int a, int b) { return a++ + b; }', 'int f(int a, int b) { return a + ++b; }')).toBe(false);
+    expect(
+      same('int f(void) {\n#ifdef X\n\treturn 1;\n#endif\n\treturn 0;\n}\n', 'int f(void) {\n#ifndef X\n\treturn 1;\n#endif\n\treturn 0;\n}\n'),
+    ).toBe(false);
+    expect(same('int f(void) { return x+1e+5; }', 'int f(void)\n{\n\treturn x + 1e+5;\n}\n')).toBe(true);
+  });
+
+  it('reports a changed callback of an option', () => {
+    const side = (callback) => ({
+      'git-option-tables': { files: [{ file: 'a.c', tables: [{ name: 't', options: [{ long: 'x', kind: 'OPTION_CALLBACK', fields: { callback } }] }] }] },
+      'git-numeric-options': { options: [] },
+      'git-revision-options': { options: {} },
+      'command-inventory': { commands: [] },
+    });
+    const snap = { old: side('parse_a'), new: side('parse_b') };
+    expect(snapshotDiff((s, n) => snap[s][n]).optionTables).toEqual([
+      { table: 'a.c##t', added: [], removed: [], changed: ['x||OPTION_CALLBACK'] },
+    ]);
+  });
+
   it('keeps same-named tables of different functions apart', () => {
     const table = (fn, opts) => ({ name: 'options', function: fn, options: opts.map((long) => ({ long, kind: 'OPTION_SET_INT' })) });
     const side = (first) => ({
