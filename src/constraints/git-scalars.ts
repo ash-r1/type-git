@@ -20,6 +20,11 @@ import {
   parseStringCallback,
   type StringCallbackParser,
 } from './string-callback.js';
+import {
+  validRevParseVerifyWords,
+  validShowRefVerifyName,
+  validSymbolicRefUpdateName,
+} from './symbolic-ref.js';
 
 export { asciiLower } from './ascii.js';
 export { gitBoolean } from './git-boolean.js';
@@ -147,6 +152,12 @@ export type GitScalarParser =
   | 'initial-branch'
   | 'shared-permission'
   | 'refname-onelevel'
+  | 'refs-prefix'
+  | 'symbolic-ref-update-name'
+  | 'rev-parse-verify-one'
+  | 'rev-parse-verify-default'
+  | 'rev-parse-verify-at-most-one'
+  | 'show-ref-verify-name'
   | 'commit-author'
   | 'commit-date'
   | 'expiry-date'
@@ -336,6 +347,45 @@ export function parseGitScalar(
   if (parser === 'refname-onelevel') {
     return {
       valid: value === undefined || (typeof value === 'string' && validRefnameFormat(value, true)),
+      value,
+    };
+  }
+  if (parser === 'refs-prefix') {
+    return {
+      valid: value === undefined || (typeof value === 'string' && value.startsWith('refs/')),
+      value,
+    };
+  }
+  if (parser === 'show-ref-verify-name') {
+    return {
+      valid: value === undefined || (typeof value === 'string' && validShowRefVerifyName(value)),
+      value,
+    };
+  }
+  if (
+    parser === 'rev-parse-verify-one' ||
+    parser === 'rev-parse-verify-default' ||
+    parser === 'rev-parse-verify-at-most-one'
+  ) {
+    return {
+      valid:
+        Array.isArray(value) &&
+        value.every((word) => typeof word === 'string') &&
+        validRevParseVerifyWords(
+          value as string[],
+          parser === 'rev-parse-verify-one'
+            ? 'one'
+            : parser === 'rev-parse-verify-default'
+              ? 'default'
+              : 'at-most-one',
+        ),
+      value,
+    };
+  }
+  if (parser === 'symbolic-ref-update-name') {
+    return {
+      valid:
+        value === undefined || (typeof value === 'string' && validSymbolicRefUpdateName(value)),
       value,
     };
   }
