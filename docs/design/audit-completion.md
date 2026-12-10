@@ -130,3 +130,23 @@ occurrence with its line.
 `pnpm commands:progress` reports `Completion gaps` for every scope, for example
 `facet:serialization`, `closure`, `kind:platform`, `open:<id>` or `unclassified-remaining`.
 A scope with no gaps is complete.
+
+## Changing the baseline
+
+The baseline of record is `baselines.git` in `spec/upstream/command-inventory.json`. Every
+importer reads it and refuses a source tree of another release, so the baseline moves in one
+place:
+
+1. Extract both releases. In two scratch copies of the repository, run the importers against
+   the current and the new source (in the new copy, start with
+   `node scripts/import-command-inventory.mjs <git> <lfs> <cobra> --rebaseline`).
+2. Run `pnpm commands:baseline-diff <old-git> <new-git> --snapshots <old>/spec/upstream
+   <new>/spec/upstream`. It lists, for every closure function, added or removed refusal sites,
+   added or removed same-file references and body changes (comments and layout ignored), the
+   complete scopes they touch, and the option-table, numeric, revision and command differences.
+3. Review the cross-cutting changes once: parse-options.c, revision.c, diff.c and the other
+   shared files are not part of any one closure, but their behavior reaches many obligations
+   (for example Git 2.56 exits 0 instead of 129 on a directly requested `-h`).
+4. Move the baseline in the repository (`--rebaseline`, then the other importers), update each
+   closure's `git`, and re-audit the scopes the report names. A scope whose functions are all
+   unchanged still needs step 3, but not a new enumeration.
