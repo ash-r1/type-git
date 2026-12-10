@@ -21042,6 +21042,30 @@
       "reason": "Without --force, module_add checks the normalized path with an internal `git add --dry-run` call that has no \"--\", which parses a path starting with \"-\" (also \"./-x\") as an option and fails. git add accepts some such words as its own options (-v, --verbose, \"-\"); type-git refuses every path starting with \"-\" without --force (a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
     },
     {
+      "id": "cli.submodule-add.unforced-path-name",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-unforced-path-name",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --name and without --force, module_add checks the normalized path both as the submodule name (check_submodule_name) and in an internal `git add --dry-run` with no \"--\"; Git runs on one platform, so both checks must pass under the same reading of \"\\\\\" (a separator only on Windows). type-git refuses a leading \"-\" even where git add reads it as one of its own options (a restriction)."
+    },
+    {
       "id": "cli.submodule-add.normalized-dash-path-dot-url",
       "kind": "scalar",
       "guard": [
@@ -21060,6 +21084,30 @@
       "origin": "type-git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
       "reason": "Without --force, module_add checks the normalized path with an internal `git add --dry-run` call that has no \"--\", which parses a path starting with \"-\" (also \"./-x\") as an option and fails. git add accepts some such words as its own options (-v, --verbose, \"-\"); type-git refuses every path starting with \"-\" without --force (a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.unforced-path-name-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-unforced-path-name",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --name and without --force, module_add checks the normalized path both as the submodule name (check_submodule_name) and in an internal `git add --dry-run` with no \"--\"; Git runs on one platform, so both checks must pass under the same reading of \"\\\\\" (a separator only on Windows). type-git refuses a leading \"-\" even where git add reads it as one of its own options (a restriction)."
     },
     {
       "id": "cli.submodule-add.name",
@@ -21244,6 +21292,40 @@
       "reason": "Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no \"--\", so a name starting with \"-\" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
     },
     {
+      "id": "cli.submodule-add.guessed-unforced-name",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": ""
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessed-unforced-name",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without a path operand, --name and --force, module_add checks the guessed path both as the submodule name (check_submodule_name) and in an internal `git add --dry-run` with no \"--\"; Git runs on one platform, so both checks must pass under the same reading of \"\\\\\" (a separator only on Windows). type-git refuses a leading \"-\" even where git add reads it as one of its own options (a restriction)."
+    },
+    {
       "id": "cli.submodule-add.default-dash-path-dot-url",
       "kind": "scalar",
       "guard": [
@@ -21272,6 +21354,40 @@
       "origin": "type-git",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
       "reason": "Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no \"--\", so a name starting with \"-\" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.guessed-unforced-name-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": ""
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessed-unforced-name",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without a path operand, --name and --force, module_add checks the guessed path both as the submodule name (check_submodule_name) and in an internal `git add --dry-run` with no \"--\"; Git runs on one platform, so both checks must pass under the same reading of \"\\\\\" (a separator only on Windows). type-git refuses a leading \"-\" even where git add reads it as one of its own options (a restriction)."
     }
   ],
   "submodule foreach": [],

@@ -214,7 +214,7 @@ const SCOPES = {
   },
   'submodule add': {
     words: [['-q'], ['--quiet'], ['-f'], ['--force'], ['--progress'], ['-b', 'main'], ['-b', ''], ['--branch', 'main'], ['--branch', ''], ['--reference', '../up'], ['--reference', ''], ['--ref-format', 'files'], ['--ref-format', 'bogus'], ['--dissociate'], ['--name', 'n'], ['--name', ''], ['--name', 'a/..'], ['--depth', '1'], ['--depth', 'x'], ['-h'], ['--bogus']],
-    operands: [[], [URL_OPERAND], [URL_OPERAND, operand('new')], [URL_OPERAND, operand('new'), operand('x')], [operand('')], [URL_OPERAND, operand('')], [URL_OPERAND, operand('sub')], [['--'], URL_OPERAND, operand('-x')], [operand('nope')], [operand('../-x')], [operand('./-x')], [operand('./a\\..\\.')], [['--name', 'n'], operand('./a\\..\\.')], [operand('/')], [operand('./up.git')], [URL_OPERAND, operand('../x')], [URL_OPERAND, operand('a/..')], [URL_OPERAND, operand('./a/../../x')], [URL_OPERAND, operand('./-x')], [URL_OPERAND, operand('-x/../new')], [['--'], URL_OPERAND, operand('-v')], [URL_OPERAND, operand('new/')]],
+    operands: [[], [URL_OPERAND], [URL_OPERAND, operand('new')], [URL_OPERAND, operand('new'), operand('x')], [operand('')], [URL_OPERAND, operand('')], [URL_OPERAND, operand('sub')], [['--'], URL_OPERAND, operand('-x')], [operand('nope')], [operand('../-x')], [operand('./-x')], [operand('./a\\..\\.')], [operand('./a\\..\\-x')], [URL_OPERAND, operand('./a\\..\\-x')], [['--name', 'n'], operand('./a\\..\\.')], [operand('/')], [operand('./up.git')], [URL_OPERAND, operand('../x')], [URL_OPERAND, operand('a/..')], [URL_OPERAND, operand('./a/../../x')], [URL_OPERAND, operand('./-x')], [URL_OPERAND, operand('-x/../new')], [['--'], URL_OPERAND, operand('-v')], [URL_OPERAND, operand('new/')]],
   },
   'submodule update': {
     words: [['-q'], ['--quiet'], ['-v'], ['--verbose'], ['--progress'], ['-i'], ['--init'], ['--require-init'], ['--remote'], ['-N'], ['--no-fetch'], ['-f'], ['--force'], ['-r'], ['--rebase'], ['-m'], ['--merge'], ['--checkout'], ['--recursive'], ['--reference', '../up'], ['--reference', ''], ['--ref-format', 'files'], ['--ref-format', ''], ['--ref-format', 'bogus'], ['--dissociate'], ['--recommend-shallow'], ['--no-recommend-shallow'], ['--depth', '1'], ['--depth', 'x'], ['-j', '2'], ['-j', ''], ['--jobs', '-1'], ['--jobs', '0'], ['--jobs', 'x'], ['--single-branch'], ['--no-single-branch'], ['--filter', 'blob:none'], ['--filter', ''], ['--filter', 'bogus'], ['-h'], ['--bogus']],
@@ -257,7 +257,20 @@ try {
     if (![0, 1, 128, 129, 134].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
-    const { help, refused, diagnostic, site, delegated } = classify(scope, tokens, result);
+    const classified = classify(scope, tokens, result);
+    const { help, refused, diagnostic, site } = classified;
+    // A backslash separates directories only on Windows. A name that Linux Git refuses for a
+    // backslash ".." component can be read there as its last component (`a\..\-x` as
+    // `-x`), and with --force no other check refuses that reading, so the outcome depends on
+    // the platform.
+    const forced = tokens.some((token) => Array.isArray(token) && ['-f', '--force'].includes(token[0]));
+    const delegated =
+      classified.delegated ??
+      (site === 'add-name' &&
+      forced &&
+      !['.', '..'].includes(/\\([^'\\]*)' is not a valid submodule name$/.exec(diagnostic)?.[1] ?? '.')
+        ? 'windows-separator'
+        : undefined);
     if (refused && site === undefined && delegated === undefined) {
       unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr.trim().split('\n')[0]}`);
     }

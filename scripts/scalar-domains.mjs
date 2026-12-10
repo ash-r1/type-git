@@ -24,8 +24,8 @@ export function scalarRepresentatives(parser) {
   if (parser === 'ref-sort-key') return ['refname', '-refname', 'v:refname', 'version:-refname', '', '-', 'foo', 'objectname:short=0', 'color:red', 'rest'];
   if (parser === 'submodule-name') return ['n', '', '..', 'a/..', '../a', 'a\\..\\b', 'a..b', '.a', '...'];
   if (parser === 'submodule-add-repository') return ['../up', './up', '/abs', 'host:repo', 'https://h/r.git', 'up', '', '.up', '..\\up'];
-  if (parser === 'submodule-add-path' || parser === 'submodule-add-path-name' || parser === 'submodule-add-unforced-path') return ['new', 'a/b/', '', '.', 'a/..', '../x', './a/../../x', '-x', './-x', '/abs', 'c:/x', 'a\\..\\..\\x'];
-  if (parser === 'submodule-add-default-path' || parser === 'submodule-add-guessable-path' || parser === 'submodule-add-guessed-path' || parser === 'submodule-add-guessed-name') return ['../up', '../-x', './-x', '/', '../up.git', 'host:22', '../ -x', 'x:', '', '../.', '../..', 'host:a\\..', './a\\..\\.'];
+  if (parser === 'submodule-add-path' || parser === 'submodule-add-path-name' || parser === 'submodule-add-unforced-path' || parser === 'submodule-add-unforced-path-name') return ['new', 'a/b/', '', '.', 'a/..', '../x', './a/../../x', '-x', './-x', '/abs', 'c:/x', 'a\\..\\..\\x', './a\\..\\-x'];
+  if (parser === 'submodule-add-default-path' || parser === 'submodule-add-guessable-path' || parser === 'submodule-add-guessed-path' || parser === 'submodule-add-guessed-name' || parser === 'submodule-add-guessed-unforced-name') return ['../up', '../-x', './-x', './a\\..\\-x', '/', '../up.git', 'host:22', '../ -x', 'x:', '', '../.', '../..', 'host:a\\..', './a\\..\\.'];
   if (parser === 'refname-onelevel') return ['topic', 'refs/x', '@', '', '.a', '/a', 'a..b', 'a.lock', 'a/', 'a@{b'];
   if (parser === 'refs-prefix') return ['refs/heads/x', 'refs/', 'refs', 'heads/x', '', 'Refs/x', ' refs/x'];
   if (parser === 'rev-parse-verify-one' || parser === 'rev-parse-verify-default' || parser === 'rev-parse-verify-at-most-one') return [[], ['HEAD'], ['HEAD', 'main'], ['HEAD..main'], ['HEAD^@', 'HEAD'], ['HEAD^!', 'HEAD^-1', 'a...b'], ['HEAD:x..y'], ['^'], ['^', 'HEAD']];

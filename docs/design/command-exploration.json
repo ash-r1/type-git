@@ -104921,7 +104921,7 @@
           }
         }
       ],
-      "rules": 20,
+      "rules": 24,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -105022,6 +105022,7 @@
           "\"..\\\\up\"",
           "\"../-x\"",
           "\"./-x\"",
+          "\"./a\\\\..\\\\-x\"",
           "\"/\"",
           "\"../up.git\"",
           "\"host:22\"",
@@ -105046,7 +105047,8 @@
           "\"./-x\"",
           "\"/abs\"",
           "\"c:/x\"",
-          "\"a\\\\..\\\\..\\\\x\""
+          "\"a\\\\..\\\\..\\\\x\"",
+          "\"./a\\\\..\\\\-x\""
         ],
         "inRepository": [
           "undefined",
@@ -105054,20 +105056,22 @@
           "true"
         ]
       },
-      "total": "19079424000",
-      "accepted": "1201996800",
-      "nodes": 468,
+      "total": "21228480000",
+      "accepted": "1361836800",
+      "nodes": 539,
       "isolatedRuleWitnesses": {
         "cli.submodule-add.operands": "{\"operand1\":\"\",\"operands\":[]}",
         "cli.submodule-add.ref-format": "{\"operand1\":\"\",\"operands\":[\"value\"],\"ref-format\":\"\"}",
         "cli.submodule-add.empty-path": null,
         "cli.submodule-add.empty-path-dot-url": null,
-        "cli.submodule-add.path": "{\"name\":\"value\",\"operand0\":\"../\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
-        "cli.submodule-add.path-dot-url": "{\"name\":\"value\",\"operand0\":\"./\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
-        "cli.submodule-add.path-name": "{\"operand0\":\"../\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
-        "cli.submodule-add.path-name-dot-url": "{\"operand0\":\"./\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
-        "cli.submodule-add.normalized-dash-path": "{\"operand0\":\"../\",\"operand1\":\"-x\",\"operands\":[\"value\",\"value\"]}",
-        "cli.submodule-add.normalized-dash-path-dot-url": "{\"operand0\":\"./\",\"operand1\":\"-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path": "{\"operand0\":\"../\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-dot-url": "{\"operand0\":\"./\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-name": "{\"force\":[],\"operand0\":\"../\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-name-dot-url": "{\"force\":[],\"operand0\":\"./\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.normalized-dash-path": "{\"name\":\"value\",\"operand0\":\"../\",\"operand1\":\"-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.unforced-path-name": "{\"operand0\":\"../\",\"operand1\":\"./a\\\\..\\\\-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.normalized-dash-path-dot-url": "{\"name\":\"value\",\"operand0\":\"./\",\"operand1\":\"-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.unforced-path-name-dot-url": "{\"operand0\":\"./\",\"operand1\":\"./a\\\\..\\\\-x\",\"operands\":[\"value\",\"value\"]}",
         "cli.submodule-add.name": "{\"name\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
         "cli.submodule-add.empty-repository": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
         "cli.submodule-add.repository-form": "{\"operand0\":\"value\",\"operand1\":\"\",\"operands\":[\"value\"]}",
@@ -105075,9 +105079,11 @@
         "cli.submodule-add.guessed-path": "{\"operand0\":\"../\",\"operands\":[\"value\"]}",
         "cli.submodule-add.guessed-name": null,
         "cli.submodule-add.guessed-path-dot-url": "{\"operand0\":\"./\",\"operands\":[\"value\"]}",
-        "cli.submodule-add.guessed-name-dot-url": "{\"operand0\":\"./a\\\\..\\\\.\",\"operands\":[\"value\"]}",
-        "cli.submodule-add.default-dash-path": "{\"operand0\":\"../-x\",\"operands\":[\"value\"]}",
-        "cli.submodule-add.default-dash-path-dot-url": "{\"operand0\":\"./-x\",\"operands\":[\"value\"]}"
+        "cli.submodule-add.guessed-name-dot-url": "{\"force\":[],\"operand0\":\"./a\\\\..\\\\.\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.default-dash-path": "{\"name\":\"value\",\"operand0\":\"../-x\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-unforced-name": null,
+        "cli.submodule-add.default-dash-path-dot-url": "{\"name\":\"value\",\"operand0\":\"./-x\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-unforced-name-dot-url": "{\"operand0\":\"./a\\\\..\\\\-x\",\"operands\":[\"value\"]}"
       }
     },
     {

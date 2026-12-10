@@ -137,6 +137,15 @@ export function validSubmoduleAddGuessedName(repo: string): boolean {
 }
 
 /**
+ * Without --name and without --force both the name and the leading "-" checks apply, and they
+ * too must pass under one platform's guess: `./a\..\-x` guesses `a\..\-x` with "/" (no
+ * leading "-" but not a valid name) and `-x` with "\" (a valid name with a leading "-").
+ */
+export function validSubmoduleAddGuessedUnforcedName(repo: string): boolean {
+  return consistentGuess(repo, (name) => validSubmoduleName(name) && !name.startsWith('-'));
+}
+
+/**
  * check_submodule_name (submodule-config.c): a name is not empty and has no ".." path
  * component, with "/" and "\\" as separators on every platform.
  */
@@ -241,12 +250,31 @@ export function validSubmoduleAddPath(path: string): boolean {
   });
 }
 
-/** Without --name the normalized path is the submodule name, so check_submodule_name applies. */
+/**
+ * Whether one platform's reading of an explicit path passes every check that applies together
+ * with `extra`. An absolute reading is left to Git. A path that no platform reads as usable is
+ * left to the path check, so each path is refused by the check that names its cause.
+ */
+function consistentPath(path: string, extra: (normalized: string) => boolean): boolean {
+  const usable = [false, true]
+    .map((windows) => ({ windows, normalized: addPath(path, windows) }))
+    .filter(
+      ({ windows, normalized }) =>
+        normalized === undefined ||
+        (normalized !== '' && !normalizeSubmodulePath(normalized, windows).escapes),
+    );
+  return (
+    usable.length === 0 ||
+    usable.some(({ normalized }) => normalized === undefined || extra(normalized))
+  );
+}
+
+/**
+ * Without --name the normalized path is the submodule name, so check_submodule_name applies
+ * to the same platform reading that makes the path usable.
+ */
 export function validSubmoduleAddPathName(path: string): boolean {
-  return [false, true].some((windows) => {
-    const normalized = addPath(path, windows);
-    return normalized === undefined || validSubmoduleName(normalized);
-  });
+  return consistentPath(path, validSubmoduleName);
 }
 
 /**
@@ -255,8 +283,17 @@ export function validSubmoduleAddPathName(path: string): boolean {
  * options (such as -v or --verbose); type-git refuses every such path (a restriction).
  */
 export function validSubmoduleAddUnforcedPath(path: string): boolean {
-  return [false, true].some((windows) => {
-    const normalized = addPath(path, windows);
-    return normalized === undefined || !normalized.startsWith('-');
-  });
+  return consistentPath(path, (normalized) => !normalized.startsWith('-'));
+}
+
+/**
+ * Without --name and without --force the name and the leading "-" checks must pass under the
+ * same reading: `./a\..\-x` is `a\..\-x` with "/" (not a valid name) and `-x` with "\"
+ * (a leading "-"), and Git refuses it on every platform.
+ */
+export function validSubmoduleAddUnforcedPathName(path: string): boolean {
+  return consistentPath(
+    path,
+    (normalized) => validSubmoduleName(normalized) && !normalized.startsWith('-'),
+  );
 }

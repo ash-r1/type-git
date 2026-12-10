@@ -69,10 +69,12 @@ import {
   validSubmoduleAddGuessablePath,
   validSubmoduleAddGuessedName,
   validSubmoduleAddGuessedPath,
+  validSubmoduleAddGuessedUnforcedName,
   validSubmoduleAddPath,
   validSubmoduleAddPathName,
   validSubmoduleAddRepository,
   validSubmoduleAddUnforcedPath,
+  validSubmoduleAddUnforcedPathName,
   validSubmoduleName,
 } from './submodule.js';
 
@@ -171,6 +173,8 @@ export type GitScalarParser =
   | 'submodule-add-path'
   | 'submodule-add-path-name'
   | 'submodule-add-unforced-path'
+  | 'submodule-add-unforced-path-name'
+  | 'submodule-add-guessed-unforced-name'
   | 'submodule-name'
   | 'refs-prefix'
   | 'symbolic-ref-update-name'
@@ -373,6 +377,8 @@ export function parseGitScalar(
     parser === 'submodule-add-path' ||
     parser === 'submodule-add-path-name' ||
     parser === 'submodule-add-unforced-path' ||
+    parser === 'submodule-add-unforced-path-name' ||
+    parser === 'submodule-add-guessed-unforced-name' ||
     parser === 'submodule-name'
   ) {
     const check = {
@@ -384,6 +390,8 @@ export function parseGitScalar(
       'submodule-add-path': validSubmoduleAddPath,
       'submodule-add-path-name': validSubmoduleAddPathName,
       'submodule-add-unforced-path': validSubmoduleAddUnforcedPath,
+      'submodule-add-unforced-path-name': validSubmoduleAddUnforcedPathName,
+      'submodule-add-guessed-unforced-name': validSubmoduleAddGuessedUnforcedName,
       'submodule-name': validSubmoduleName,
     }[parser];
     return { valid: value === undefined || (typeof value === 'string' && check(value)), value };

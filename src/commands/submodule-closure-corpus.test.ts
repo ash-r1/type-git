@@ -46,7 +46,14 @@ describe('submodule completion closure corpus', () => {
   it('leaves the repository, the submodule state and the foreach command to Git', () => {
     const delegated = rows.filter((candidate) => candidate.delegated && !candidate.restricted);
     expect(new Set(delegated.map((row) => row.delegated))).toEqual(
-      new Set(['pathspec', 'foreach-command', 'gitmodules', 'index', 'repository']),
+      new Set([
+        'pathspec',
+        'foreach-command',
+        'gitmodules',
+        'index',
+        'repository',
+        'windows-separator',
+      ]),
     );
     // A row that the repository state already refuses may also break an argv rule that Git
     // checks later (or earlier, in another state). The builder may refuse it only with a rule

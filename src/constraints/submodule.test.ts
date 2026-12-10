@@ -6,10 +6,12 @@ import {
   validSubmoduleAddGuessablePath,
   validSubmoduleAddGuessedName,
   validSubmoduleAddGuessedPath,
+  validSubmoduleAddGuessedUnforcedName,
   validSubmoduleAddPath,
   validSubmoduleAddPathName,
   validSubmoduleAddRepository,
   validSubmoduleAddUnforcedPath,
+  validSubmoduleAddUnforcedPathName,
   validSubmoduleName,
 } from './submodule.js';
 
@@ -76,6 +78,19 @@ describe('submodule add words', () => {
     // A dash guess under one reading and a dot guess under the other is still refused unforced.
     expect(validSubmoduleAddDefaultPath('./-a\\..')).toBe(false);
     expect(validSubmoduleAddDefaultPath('./-x')).toBe(false);
+    // "/" guesses a\\..\\-x (no dash, not a name); "\\" guesses -x (a name with a dash).
+    expect(validSubmoduleAddGuessedName('./a\\..\\-x')).toBe(true);
+    expect(validSubmoduleAddDefaultPath('./a\\..\\-x')).toBe(true);
+    expect(validSubmoduleAddGuessedUnforcedName('./a\\..\\-x')).toBe(false);
+    expect(validSubmoduleAddGuessedUnforcedName('./up')).toBe(true);
+  });
+
+  it('checks an explicit path under one platform reading', () => {
+    expect(validSubmoduleAddPathName('./a\\..\\-x')).toBe(true);
+    expect(validSubmoduleAddUnforcedPath('./a\\..\\-x')).toBe(true);
+    expect(validSubmoduleAddUnforcedPathName('./a\\..\\-x')).toBe(false);
+    expect(validSubmoduleAddUnforcedPathName('new')).toBe(true);
+    expect(validSubmoduleAddUnforcedPathName('/abs')).toBe(true);
   });
 
   it('applies check_submodule_name to --name', () => {
