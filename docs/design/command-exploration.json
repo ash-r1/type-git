@@ -103089,7 +103089,7 @@
           }
         }
       ],
-      "rules": 21,
+      "rules": 22,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -103403,33 +103403,45 @@
         "hasSeparator": [
           "undefined",
           "true"
+        ],
+        "pathsAfterSeparator": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ]
       },
-      "total": "1840625510777251430400000000",
-      "accepted": "1150593835054871347200000000",
-      "nodes": 1531,
+      "total": "16565629596995262873600000000",
+      "accepted": "8580455630101492531200000000",
+      "nodes": 1775,
       "isolatedRuleWitnesses": {
-        "cli.rev-parse.empty-file": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"]}",
-        "cli.rev-parse.empty-file-empty-prefix": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"prefix\":\"\"}",
-        "cli.rev-parse.empty-verify": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"revs-only\":true,\"verify\":true}",
-        "cli.rev-parse.empty-dashdash": "{\"empty-operand\":\"\",\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"revs-only\":true}",
-        "cli.rev-parse.caret-dashdash": "{\"caret-operand\":\"^\",\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
-        "cli.rev-parse.empty-dashdash-default": "{\"default\":\"--\",\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"revs-only\":true}",
-        "cli.rev-parse.empty-dashdash-prefix": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"prefix\":\"--\"}",
-        "cli.rev-parse.empty-dashdash-git-path": "{\"empty-operand\":\"\",\"git-path\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"revs-only\":true}",
-        "cli.rev-parse.empty-dashdash-resolve-git-dir": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"resolve-git-dir\":\"--\",\"revs-only\":true}",
-        "cli.rev-parse.empty-dashdash-n": "{\"empty-operand\":\"\",\"n\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"revs-only\":true}",
-        "cli.rev-parse.caret-dashdash-default": "{\"caret-operand\":\"^\",\"default\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
-        "cli.rev-parse.caret-dashdash-prefix": "{\"caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"prefix\":\"--\"}",
-        "cli.rev-parse.caret-dashdash-git-path": "{\"caret-operand\":\"^\",\"git-path\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
-        "cli.rev-parse.caret-dashdash-resolve-git-dir": "{\"caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"resolve-git-dir\":\"--\"}",
-        "cli.rev-parse.caret-dashdash-n": "{\"caret-operand\":\"^\",\"n\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"]}",
+        "cli.rev-parse.empty-file": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.empty-file-empty-prefix": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"prefix\":\"\"}",
+        "cli.rev-parse.empty-verify": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true,\"verify\":true}",
+        "cli.rev-parse.empty-dashdash": "{\"empty-operand\":\"\",\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true}",
+        "cli.rev-parse.caret-dashdash": "{\"caret-operand\":\"^\",\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.empty-dashdash-default": "{\"default\":\"--\",\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true}",
+        "cli.rev-parse.empty-dashdash-prefix": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"prefix\":\"--\"}",
+        "cli.rev-parse.empty-dashdash-git-path": "{\"empty-operand\":\"\",\"git-path\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true}",
+        "cli.rev-parse.empty-dashdash-resolve-git-dir": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"resolve-git-dir\":\"--\",\"revs-only\":true}",
+        "cli.rev-parse.empty-dashdash-n": "{\"empty-operand\":\"\",\"n\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true}",
+        "cli.rev-parse.caret-dashdash-default": "{\"caret-operand\":\"^\",\"default\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.caret-dashdash-prefix": "{\"caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[],\"prefix\":\"--\"}",
+        "cli.rev-parse.caret-dashdash-git-path": "{\"caret-operand\":\"^\",\"git-path\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.caret-dashdash-resolve-git-dir": "{\"caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[],\"resolve-git-dir\":\"--\"}",
+        "cli.rev-parse.caret-dashdash-n": "{\"caret-operand\":\"^\",\"n\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
         "cli.rev-parse.verify-none": null,
-        "cli.rev-parse.verify-default-separator": "{\"default\":\"\",\"hasSeparator\":true,\"operands\":[],\"verify\":true}",
-        "cli.rev-parse.verify-one": "{\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"verify\":true}",
-        "cli.rev-parse.verify-empty-default": "{\"default\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"verify\":true}",
-        "cli.rev-parse.verify-default": "{\"default\":\"value\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"verify\":true}",
-        "cli.rev-parse.verify-at-most-one": "{\"default\":\"value\",\"no-revs\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD\",\"main\"],\"verify\":true}"
+        "cli.rev-parse.verify-default-separator": "{\"default\":\"\",\"hasSeparator\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-default-no-revs-files": "{\"default\":\"\",\"no-revs\":true,\"operands\":[],\"pathsAfterSeparator\":[\"value\"],\"verify\":true}",
+        "cli.rev-parse.verify-one": "{\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"pathsAfterSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-empty-default": "{\"default\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-default": "{\"default\":\"value\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"pathsAfterSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-at-most-one": null
       }
     },
     {

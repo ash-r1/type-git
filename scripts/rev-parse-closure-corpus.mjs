@@ -157,6 +157,45 @@ const OPERANDS = [
 const untyped = (token) =>
   Array.isArray(token) && ['--path-format:bogus', '--output-object-format:bogus', '--show-object-format:bogus', '--abbrev-ref:bogus', '--exclude-hidden:bogus'].includes(`${token[0]}:${token[1]}`);
 
+/** try_difference (builtin/rev-parse.c) takes any word with "..", except "..". */
+const rangeWord = (word) => word.includes('..') && word !== '..';
+/** try_parent_shorthands: the first "^!", else "^@", ending the word, else "^-" with nothing or a
+ * strtoul number after it whose int value is positive. */
+function parentMark(word) {
+  for (const mark of ['!', '@']) {
+    const index = word.indexOf(`^${mark}`);
+    if (index >= 0) return index + 2 === word.length ? mark : undefined;
+  }
+  const index = word.indexOf('^-');
+  if (index < 0) return undefined;
+  const rest = word.slice(index + 2);
+  if (rest === '') return '-';
+  const number = /^[ \t\n\v\f\r]*([+-]?)([0-9]+)$/.exec(rest);
+  if (number === null) return undefined;
+  // strtoul's value is kept in an int and compared with an unsigned parent count.
+  const max = (1n << 64n) - 1n;
+  let value = BigInt(number[2]);
+  if (value > max) value = max;
+  else if (number[1] === '-') value = (max + 1n - value) & max;
+  const low = value & 0xffffffffn;
+  return low >= 1n && low <= 0x7fffffffn ? '-' : undefined;
+}
+const shorthand = (word) => rangeWord(word) || parentMark(word) !== undefined;
+// A word whose only shorthand is a final "^@" shows nothing for a root commit and keeps --default.
+const parentsOnly = (word) => !rangeWord(word) && parentMark(word) === '@';
+/** The --verify count with a --default and no --no-revs read before the shorthand words. */
+function verifyDefaultWords(words) {
+  const whole = (word) => word.includes(':') || word.includes('{') || word.startsWith('^');
+  if (words.includes('^')) return false;
+  const plain = words.filter((word) => !shorthand(word)).length;
+  if (plain > 1) return false;
+  if (!words.some((word) => shorthand(word) && !whole(word) && !parentsOnly(word))) return true;
+  return plain === 1 || words.some((word) => shorthand(word) && whole(word));
+}
+
+/** Plain words that never resolve in the seeded repository (a shorthand mark Git does not take). */
+const NONRESOLVING = ['nope', 'HEAD^-x', 'HEAD^-4294967296', 'HEAD^--1', 'HEAD^@junk', 'side^!x', 'side^-x', 'side^-0', '..'];
+
 function classify(tokens, result) {
   const help = result.status === 129 && /^usage: git rev-parse /.test(result.stdout);
   const refused = result.status !== 0 && !help;
@@ -167,7 +206,7 @@ function classify(tokens, result) {
   // A --default of "--" resolves only when refs/heads/-- exists.
   const resolving = tokens.some(
     (token) =>
-      token.operand === 'nope' ||
+      NONRESOLVING.includes(token.operand) ||
       (Array.isArray(token) && token[0] === '--default' && ['nope', '--'].includes(token[1])),
   );
   let site = refused ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
@@ -175,16 +214,13 @@ function classify(tokens, result) {
   // or parent shorthand whose ends do not resolve is counted only when it resolves as one object,
   // which needs a ":" or "{", so a --verify failure with such a word is left to Git.
   if (site === 'verify' && resolving) site = undefined;
-  const shorthand = (word) => ['..', '^!', '^@', '^-'].some((mark) => word.includes(mark));
-  const whole = (word) => word.includes(':') || word.includes('{');
+  const whole = (word) => word.includes(':') || word.includes('{') || word.startsWith('^');
   const verify = tokens.findIndex((token) => Array.isArray(token) && ['--verify', '--short'].includes(token[0]));
   const separator = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--');
   const words = tokens
     .slice(verify + 1, separator < 0 || separator < verify ? undefined : separator)
     .filter((token) => !Array.isArray(token))
     .map((token) => token.operand);
-  // A word whose only shorthand is "^@" shows nothing for a root commit and keeps --default.
-  const parentsOnly = (word) => word.includes('^@') && !['..', '^!', '^-'].some((mark) => word.includes(mark));
   const defaulted = tokens.some((token) => Array.isArray(token) && token[0] === '--default');
   const wholeShorthand =
     site === 'verify' &&
@@ -205,8 +241,10 @@ const SELECTORS = ['--all', '--branches', '--tags', '--remotes', '--glob', '--di
  * type-git restrictions: the first --verify or --short after a revision; repeating a separate-value
  * option after a "--" value; under --verify without --no-revs, a ref selector after --default;
  * --prefix, --revs-only or --flags after an empty word, which Git takes as a file argument; an
- * empty file argument, which only a subdirectory's working-tree prefix can name; and --verify with
- * --default and a "--" separator, which shows the default unverified.
+ * empty file argument, which only a subdirectory's working-tree prefix can name; --verify with
+ * --default and a "--" separator, which shows the default unverified; --verify with --default,
+ * --no-revs and a file after "--", which clears the default unshown; and under --verify a shorthand
+ * that clears --default wherever --default and --no-revs stand.
  */
 function restricted(tokens) {
   const verify = tokens.findIndex((token) => Array.isArray(token) && ['--verify', '--short'].includes(token[0]));
@@ -223,6 +261,35 @@ function restricted(tokens) {
     !options.includes('--no-revs')
   ) {
     return 'default-separator';
+  }
+  const operandsAfter = separator < 0 ? [] : tokens.slice(separator + 1).filter((token) => !Array.isArray(token));
+  if (
+    verify >= 0 &&
+    verify < end &&
+    options.includes('--default') &&
+    options.includes('--no-revs') &&
+    operandsAfter.length > 0
+  ) {
+    return 'default-no-revs-files';
+  }
+  // Git checks a shorthand against --default only when it is read after --default and before
+  // --no-revs; type-git checks it wherever they stand.
+  const defaultIndex = tokens.findIndex((token) => Array.isArray(token) && token[0] === '--default');
+  const verifyWords = tokens.slice(verify + 1, end).filter((token) => !Array.isArray(token)).map((token) => token.operand);
+  if (
+    verify >= 0 &&
+    verify < end &&
+    defaultIndex >= 0 &&
+    defaultIndex < end &&
+    !verifyDefaultWords(verifyWords) &&
+    tokens.slice(0, end).some(
+      (token, index) =>
+        !Array.isArray(token) &&
+        shorthand(token.operand) &&
+        (index < defaultIndex || tokens.slice(0, index).some((word) => Array.isArray(word) && word[0] === '--no-revs')),
+    )
+  ) {
+    return 'default-order';
   }
   const empty = tokens.slice(0, end).findIndex((token) => token.operand === '');
   if (
@@ -295,7 +362,7 @@ try {
       // The same words with a resolvable revision, the storage object format and a real git
       // directory show whether an argv-decided refusal is masked.
       const resolvable = tokens.map((token) =>
-        token.operand === 'nope'
+        NONRESOLVING.includes(token.operand)
           ? HEAD
           : !Array.isArray(token)
             ? token
@@ -430,6 +497,28 @@ try {
     [['--verify'], ['--default', 'HEAD'], ['--'], operand('a')],
     [['--verify'], ['--default', 'HEAD'], HEAD, ['--']],
     [['--verify'], ['--no-revs'], ['--default', 'HEAD'], ['--']],
+    [['--verify'], ['--no-revs'], ['--default', 'HEAD'], ['--'], operand('a')],
+    [['--verify'], ['--no-revs'], ['--default', 'HEAD'], HEAD, ['--'], operand('a')],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^!'), ['--no-revs']],
+    [['--verify'], ['--default', 'HEAD'], ['--no-revs'], operand('HEAD^!')],
+    [['--verify'], ['--no-revs'], ['--default', 'HEAD'], operand('HEAD^!')],
+    [['--verify'], operand('HEAD^!'), ['--default', 'HEAD']],
+    [['--verify'], operand('HEAD^!'), ['--default', 'HEAD'], HEAD],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^@junk')],
+    [['--verify'], ['--default', 'HEAD'], operand('side^!x')],
+    [['--verify'], ['--default', 'HEAD'], operand('side^-1')],
+    [['--verify'], ['--default', 'HEAD'], operand('side^-0')],
+    [['--verify'], ['--default', 'HEAD'], operand('side^-x')],
+    [['--verify'], ['--default', 'HEAD'], operand('..')],
+    [['--verify'], operand('HEAD^@junk'), HEAD],
+    [['--verify'], operand('^@')],
+    [['--verify'], ['--default', 'HEAD'], operand('^@')],
+    [['--verify'], operand('^@'), HEAD],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^-4294967297')],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^-4294967296')],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^--1')],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^--4294967295')],
+    [['--verify'], ['--default', 'HEAD'], operand('HEAD^-+1')],
     [['--short'], ['--default', 'HEAD'], ['--']],
     [['--verify'], ['--default', 'HEAD'], operand('side^@')],
     [['--verify'], ['--default', 'HEAD'], operand('side^@'), ['--']],

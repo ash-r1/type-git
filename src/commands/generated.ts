@@ -73790,6 +73790,32 @@ const commandSpec209 = {
         'The "--" separator is a file argument, and show_file first shows the --default revision unverified: with no revision before "--" (or only a "^@" word, which either shows parents or leaves the default to be shown) the default is cleared without counting and --verify fails (Needed a single revision), and with a revision --verify prints two objects. type-git refuses --verify or --short with --default (without --no-revs) and a "--" separator.',
     },
     {
+      id: 'cli.rev-parse.verify-default-no-revs-files',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'verify',
+          test: 'active',
+        },
+        {
+          key: 'default',
+          test: 'active',
+        },
+        {
+          key: 'no-revs',
+          test: 'active',
+        },
+        {
+          key: 'pathsAfterSeparator',
+          test: 'nonempty',
+        },
+      ],
+      origin: 'type-git',
+      source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
+      reason:
+        'Under --verify the "--" separator itself is not shown, but each file argument after it goes through show_file, which clears --default; under --no-revs that drops the default unshown, so with no counted revision --verify fails (Needed a single revision). type-git refuses --verify or --short with --default, --no-revs and a file argument after "--".',
+    },
+    {
       id: 'cli.rev-parse.verify-one',
       kind: 'scalar',
       guard: [
@@ -73833,13 +73859,22 @@ const commandSpec209 = {
     {
       id: 'cli.rev-parse.verify-default',
       kind: 'scalar',
-      guard: sharedPredicates139 as typeof sharedPredicates139,
+      guard: [
+        {
+          key: 'verify',
+          test: 'active',
+        },
+        {
+          key: 'default',
+          test: 'active',
+        },
+      ],
       key: 'operandsBeforeSeparator',
       parser: 'rev-parse-verify-default',
-      origin: 'git',
+      origin: 'type-git',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
       reason:
-        'A range or parent shorthand whose ends resolve is shown and clears --default, and one whose ends do not resolve fails, so with such a word --verify still needs exactly one plain revision.',
+        'A range or parent shorthand whose ends resolve is shown and clears --default, and one whose ends do not resolve fails, so with such a word --verify still needs exactly one plain revision. Git applies this only to a shorthand read after --default and before --no-revs (a shorthand before --default leaves the later default, and one after --no-revs clears nothing); type-git applies it wherever --default and --no-revs stand.',
     },
     {
       id: 'cli.rev-parse.verify-at-most-one',

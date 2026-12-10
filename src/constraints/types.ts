@@ -376,59 +376,114 @@ type TrackStartPointLiteral<V> = [V] extends [string]
     ? false
     : true
   : false;
-/** A rev-parse word that is a range or parent shorthand when its ends resolve. */
-type RevParseShorthand<W extends string> = W extends
-  | `${string}..${string}`
-  | `${string}^!${string}`
-  | `${string}^@${string}`
-  | `${string}^-${string}`
-  ? true
-  : false;
-/** A rev-parse word whose only shorthand is "^@", which keeps the default for a root commit. */
-type RevParseParentsOnly<W extends string> = W extends `${string}^@${string}`
-  ? W extends `${string}..${string}` | `${string}^!${string}` | `${string}^-${string}`
-    ? false
-    : true
-  : false;
+/** Mirrors revParseRangeWord: try_difference takes any word with "..", except "..". */
+type RevParseRange<W extends string> = W extends '..'
+  ? false
+  : W extends `${string}..${string}`
+    ? true
+    : false;
+type RevParseSpace = ' ' | '\t' | '\n' | '\v' | '\f' | '\r';
+type RevParseDigit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+/** Digits with at least one nonzero digit, nine at most (so the value is a positive int). */
+type RevParseShortDigits<
+  S extends string,
+  Count extends readonly unknown[] = readonly [],
+  Nonzero extends boolean = false,
+> = S extends ''
+  ? Nonzero
+  : Count['length'] extends 9
+    ? 'unknown'
+    : S extends `${infer D}${infer R}`
+      ? D extends RevParseDigit
+        ? RevParseShortDigits<R, readonly [...Count, D], D extends '0' ? Nonzero : true>
+        : false
+      : false;
+/** Whether a "^-" suffix is a strtoul number whose int value is positive: a "-" sign or ten or
+ * more digits (which wrap) are left to runtime. */
+type RevParseStrtoul<S extends string> = S extends `${RevParseSpace}${infer R}`
+  ? RevParseStrtoul<R>
+  : S extends `-${infer R}`
+    ? RevParseShortDigits<R> extends false
+      ? false
+      : 'unknown'
+    : S extends `+${infer R}`
+      ? RevParseShortDigits<R>
+      : RevParseShortDigits<S>;
+/** Mirrors revParseParentMark (the first "^!", else "^@", else "^-" decides). */
+type RevParseParentMark<W extends string> = W extends `${string}^!${infer R}`
+  ? R extends ''
+    ? '!'
+    : never
+  : W extends `${string}^@${infer R}`
+    ? R extends ''
+      ? '@'
+      : never
+    : W extends `${string}^-${infer R}`
+      ? R extends ''
+        ? '-'
+        : RevParseStrtoul<R> extends infer T
+          ? T extends true
+            ? '-'
+            : T extends 'unknown'
+              ? '?'
+              : never
+          : never
+      : never;
+type RevParseShorthand<W extends string> =
+  RevParseRange<W> extends true ? true : [RevParseParentMark<W>] extends [never] ? false : true;
+/** A rev-parse word whose only shorthand is a final "^@", which keeps the default for a root
+ * commit. */
+type RevParseParentsOnly<W extends string> =
+  RevParseRange<W> extends true ? false : '@' extends RevParseParentMark<W> ? true : false;
 /** A shorthand-looking rev-parse word that may still resolve as one object. */
-type RevParseWhole<W extends string> = W extends `${string}:${string}` | `${string}{${string}`
+type RevParseWhole<W extends string> = W extends
+  | `${string}:${string}`
+  | `${string}{${string}`
+  | `^${string}`
   ? true
   : false;
 type RevParseVerifyMode = 'one' | 'default' | 'at-most-one';
-/** Mirrors validRevParseVerifyWords; a template or broad string word leaves the count to runtime
- * (a union of literals is checked per member). */
+/** Mirrors validRevParseVerifyWords. A template or broad string word is recorded and the known
+ * words are still checked: they are refused only when they fail whatever that word is (a lone
+ * "^" or a second plain word); the rest is left to runtime. A union of literals is checked per
+ * member. */
 type RevParseVerifyWords<
   V,
   Mode extends RevParseVerifyMode,
   Plain extends readonly unknown[] = readonly [],
   Range extends boolean = false,
   Whole extends boolean = false,
+  Unknown extends boolean = false,
 > = V extends readonly [infer H, ...infer R]
   ? H extends string
     ? IsUnknownScalar<H> extends true
-      ? true
-      : H extends '^'
-        ? false
-        : RevParseShorthand<H> extends true
-          ? RevParseWhole<H> extends true
-            ? RevParseVerifyWords<R, Mode, Plain, Range, true>
-            : RevParseParentsOnly<H> extends true
-              ? RevParseVerifyWords<R, Mode, Plain, Range, Whole>
-              : RevParseVerifyWords<R, Mode, Plain, true, Whole>
-          : Plain['length'] extends 1
-            ? false
-            : RevParseVerifyWords<R, Mode, readonly [...Plain, H], Range, Whole>
+      ? RevParseVerifyWords<R, Mode, Plain, Range, Whole, true>
+      : '?' extends RevParseParentMark<H>
+        ? RevParseVerifyWords<R, Mode, Plain, Range, Whole, true>
+        : H extends '^'
+          ? false
+          : RevParseShorthand<H> extends true
+            ? RevParseWhole<H> extends true
+              ? RevParseVerifyWords<R, Mode, Plain, Range, true, Unknown>
+              : RevParseParentsOnly<H> extends true
+                ? RevParseVerifyWords<R, Mode, Plain, Range, Whole, Unknown>
+                : RevParseVerifyWords<R, Mode, Plain, true, Whole, Unknown>
+            : Plain['length'] extends 1
+              ? false
+              : RevParseVerifyWords<R, Mode, readonly [...Plain, H], Range, Whole, Unknown>
     : true
   : V extends readonly []
-    ? Plain['length'] extends 1
+    ? Unknown extends true
       ? true
-      : Mode extends 'at-most-one'
+      : Plain['length'] extends 1
         ? true
-        : Mode extends 'default'
-          ? Range extends true
-            ? Whole
-            : true
-          : Whole
+        : Mode extends 'at-most-one'
+          ? true
+          : Mode extends 'default'
+            ? Range extends true
+              ? Whole
+              : true
+            : Whole
     : true;
 type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
   ? V

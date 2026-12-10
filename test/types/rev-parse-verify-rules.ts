@@ -17,6 +17,7 @@ git.command('rev-parse', [['--verify'], { operand: 'HEAD' }, { operand: 'HEAD..s
 // @ts-expect-error A resolving shorthand clears --default.
 git.command('rev-parse', [['--verify'], ['--default', 'HEAD'], { operand: 'HEAD^!' }]);
 git.command('rev-parse', [['--verify'], ['--default', 'HEAD']]);
+// @ts-expect-error type-git checks a shorthand against --default wherever --no-revs stands.
 git.command('rev-parse', [['--verify'], ['--no-revs'], ['--default', 'HEAD'], { operand: 'HEAD..side' }]);
 // @ts-expect-error A lone "^" never resolves.
 git.command('rev-parse', [['--verify'], { operand: '^' }]);
@@ -49,3 +50,25 @@ git.command('rev-parse', [['--revs-only'], ['-n', '--'], ['-n', '5'], { operand:
 // @ts-expect-error An empty --prefix names no directory.
 git.command('rev-parse', [['--prefix', ''], { operand: '' }]);
 git.command('rev-parse', [['--prefix', 'sub/'], { operand: '' }]);
+// @ts-expect-error A file after "--" clears --default under --no-revs (type-git restriction).
+git.command('rev-parse', [['--verify'], ['--no-revs'], ['--default', 'HEAD'], ['--'], { operand: 'a' }]);
+// @ts-expect-error Git reads the shorthand before --no-revs, so it clears --default.
+git.command('rev-parse', [['--verify'], ['--default', 'HEAD'], { operand: 'HEAD^!' }, ['--no-revs']]);
+// @ts-expect-error A shorthand before --default leaves it to Git, but type-git checks it anyway.
+git.command('rev-parse', [['--verify'], { operand: 'HEAD^!' }, ['--default', 'HEAD']]);
+// "^@" followed by more text is no parent shorthand: one plain word left to Git.
+git.command('rev-parse', [['--verify'], ['--default', 'HEAD'], { operand: 'HEAD^@junk' }]);
+// @ts-expect-error "^@junk" is a plain word, so with HEAD there are two.
+git.command('rev-parse', [['--verify'], { operand: 'HEAD^@junk' }, { operand: 'HEAD' }]);
+// @ts-expect-error "^-1" is a parent shorthand that clears --default.
+git.command('rev-parse', [['--verify'], ['--default', 'HEAD'], { operand: 'side^-1' }]);
+git.command('rev-parse', [['--verify'], ['--default', 'HEAD'], { operand: 'side^-0' }]);
+// @ts-expect-error Two literal revisions after a dynamic word fail whatever that word is.
+git.command('rev-parse', [['--verify'], { operand: dynamic }, { operand: 'HEAD' }, { operand: 'main' }]);
+git.command('rev-parse', [['--verify'], { operand: dynamic }, { operand: 'HEAD' }]);
+// A failed "^@" is retried as "^" plus "@", which names HEAD.
+git.command('rev-parse', [['--verify'], { operand: '^@' }]);
+// A "-" sign or a wrapping number after "^-" is left to runtime.
+git.command('rev-parse', [['--verify'], ['--default', 'HEAD'], { operand: 'HEAD^--4294967295' }]);
+// @ts-expect-error "^-+1" is a parent shorthand that clears --default.
+git.command('rev-parse', [['--verify'], ['--default', 'HEAD'], { operand: 'HEAD^-+1' }]);

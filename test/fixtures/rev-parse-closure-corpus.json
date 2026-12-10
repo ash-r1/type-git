@@ -212134,7 +212134,7 @@
       "valid": false,
       "status": 128,
       "diagnostic": "fatal: Needed a single revision",
-      "site": "verify"
+      "delegated": "revisions"
     },
     {
       "command": "rev-parse",
@@ -213137,7 +213137,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "restricted": "default-order"
     },
     {
       "command": "rev-parse",
@@ -213879,6 +213880,603 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--no-revs"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--no-revs",
+        "--default",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify",
+      "restricted": "default-no-revs-files"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--no-revs"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--no-revs",
+        "--default",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "default-no-revs-files"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^!"
+        },
+        [
+          "--no-revs"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD^!",
+        "--no-revs"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        [
+          "--no-revs"
+        ],
+        {
+          "operand": "HEAD^!"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "--no-revs",
+        "HEAD^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "default-order"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--no-revs"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^!"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--no-revs",
+        "--default",
+        "HEAD",
+        "HEAD^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "default-order"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        {
+          "operand": "HEAD^!"
+        },
+        [
+          "--default",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "HEAD^!",
+        "--default",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "default-order"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        {
+          "operand": "HEAD^!"
+        },
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "HEAD^!",
+        "--default",
+        "HEAD",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^@junk"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD^@junk"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "revisions"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "side^!x"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "side^!x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "revisions"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "side^-1"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "side^-1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "side^-0"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "side^-0"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "revisions"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "side^-x"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "side^-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "revisions"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": ".."
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        ".."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "revisions"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        {
+          "operand": "HEAD^@junk"
+        },
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "HEAD^@junk",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "revisions",
+      "masked": "verify"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        {
+          "operand": "^@"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "^@"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "^@"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "^@"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        {
+          "operand": "^@"
+        },
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "^@",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "shorthand"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^-4294967297"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD^-4294967297"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^-4294967296"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD^-4294967296"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "revisions"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^--1"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD^--1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "delegated": "revisions"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^--4294967295"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD^--4294967295"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify"
+    },
+    {
+      "command": "rev-parse",
+      "tokens": [
+        [
+          "--verify"
+        ],
+        [
+          "--default",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD^-+1"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--verify",
+        "--default",
+        "HEAD",
+        "HEAD^-+1"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Needed a single revision",
+      "site": "verify"
     },
     {
       "command": "rev-parse",
