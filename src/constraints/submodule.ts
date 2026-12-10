@@ -77,41 +77,63 @@ export function gitUrlBasename(repo: string, windows: boolean): string | undefin
   return previousSpace && name.length > 0 ? name.slice(0, -1) : name;
 }
 
+/** The names git_url_basename guesses under the POSIX and the Windows directory separators. */
+function guessedNames(repo: string): (string | undefined)[] {
+  return [false, true].map((windows) => gitUrlBasename(repo, windows));
+}
+
+/**
+ * Whether one platform's guess passes every check that applies together with `extra`. A guess
+ * that no platform can use as a path (none, empty, "." or "..") is left to the guessable-path
+ * and guessed-path checks, so each repository is refused by the check that names its cause.
+ */
+function consistentGuess(repo: string, extra: (name: string) => boolean): boolean {
+  const usable = guessedNames(repo).filter(
+    (name): name is string => name !== undefined && name !== '' && name !== '.' && name !== '..',
+  );
+  return usable.length === 0 || usable.some(extra);
+}
+
 /**
  * Without a path operand and without --force, module_add checks the guessed path with an
  * internal `git add --dry-run` that has no "--": a guess starting with "-" is refused like an
  * explicit path (see validSubmoduleAddUnforcedPath, a restriction where git add takes it as
- * one of its own options).
+ * one of its own options). The same platform's guess must also be a usable path.
  */
 export function validSubmoduleAddDefaultPath(repo: string): boolean {
-  return [false, true].some((windows) => {
-    const name = gitUrlBasename(repo, windows);
-    return name !== undefined && name !== '' && !name.startsWith('-');
-  });
+  const names = guessedNames(repo);
+  if (!names.some((name) => name !== undefined && name !== '')) {
+    return false;
+  }
+  return consistentGuess(repo, (name) => !name.startsWith('-'));
 }
 
 /** git_url_basename dies when it cannot guess a name ("No directory name could be guessed"). */
 export function validSubmoduleAddGuessablePath(repo: string): boolean {
-  return [false, true].some((windows) => {
-    const name = gitUrlBasename(repo, windows);
-    return name !== undefined && name !== '';
-  });
+  return guessedNames(repo).some((name) => name !== undefined && name !== '');
 }
 
-/** A guessed "." normalizes to an empty pathspec and a guessed ".." leaves the work tree. */
+/**
+ * A guessed "." normalizes to an empty pathspec and a guessed ".." leaves the work tree. Git
+ * runs on one platform, so the guess must be usable under the same separators that made it
+ * guessable; when no platform can guess at all, the guessable-path check refuses instead.
+ */
 export function validSubmoduleAddGuessedPath(repo: string): boolean {
-  return [false, true].some((windows) => {
-    const name = gitUrlBasename(repo, windows);
-    return name === undefined || (name !== '.' && name !== '..');
-  });
+  const names = guessedNames(repo);
+  return (
+    names.every((name) => name === undefined || name === '') ||
+    names.some((name) => name !== undefined && name !== '' && name !== '.' && name !== '..')
+  );
 }
 
-/** Without --name the guessed path is the submodule name (check_submodule_name). */
+/**
+ * Without --name the guessed path is the submodule name (check_submodule_name). The name and
+ * the path checks must pass under the same platform's guess: `./a\..\.` guesses `a\..\.` with
+ * "/" (a usable path but not a valid name) and "." with "\" (a valid name but not a usable
+ * path), so Git refuses it on every platform.
+ */
 export function validSubmoduleAddGuessedName(repo: string): boolean {
-  return [false, true].some((windows) => {
-    const name = gitUrlBasename(repo, windows);
-    return name === undefined || name === '' || validSubmoduleName(name);
-  });
+  return consistentGuess(repo, validSubmoduleName);
 }
 
 /**

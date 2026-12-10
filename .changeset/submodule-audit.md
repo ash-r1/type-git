@@ -19,3 +19,6 @@ Check `submodule` and its 11 subcommands against Git 2.55.0 and close their audi
 With a relative repository URL, a `submodule add` path starting with `-` without `--force` is
 refused even where Git's internal `git add --dry-run` happens to read it as one of its own
 options (such as `-v`), a type-git restriction.
+A guessed path (no path operand) passes only if one platform's reading passes every check: a
+repository such as `./a\..\.` guesses `a\..\.` with `/` separators (a usable path but not a valid
+name) and `.` with `\` separators (a valid name but not a usable path), so it is refused.

@@ -68,6 +68,16 @@ describe('submodule add words', () => {
     expect(validSubmoduleAddDefaultPath('../up')).toBe(true);
   });
 
+  it('checks the guessed path and name under one platform reading', () => {
+    // "/" guesses a\..\. (a path, not a name); "\\" guesses "." (a name, not a path).
+    expect(validSubmoduleAddGuessedPath('./a\\..\\.')).toBe(true);
+    expect(validSubmoduleAddGuessedName('./a\\..\\.')).toBe(false);
+    expect(validSubmoduleAddGuessedName('./up')).toBe(true);
+    // A dash guess under one reading and a dot guess under the other is still refused unforced.
+    expect(validSubmoduleAddDefaultPath('./-a\\..')).toBe(false);
+    expect(validSubmoduleAddDefaultPath('./-x')).toBe(false);
+  });
+
   it('applies check_submodule_name to --name', () => {
     for (const name of ['n', 'a/b', 'a..b', '..a']) {
       expect(validSubmoduleName(name), name).toBe(true);

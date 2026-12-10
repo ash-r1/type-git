@@ -75131,7 +75131,7 @@ const commandSpec229 = {
       ],
       key: 'operand1',
       parser: 'submodule-add-unforced-path',
-      origin: 'git',
+      origin: 'type-git',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
       reason:
         'Without --force, module_add checks the normalized path with an internal `git add --dry-run` call that has no "--", which parses a path starting with "-" (also "./-x") as an option and fails. git add accepts some such words as its own options (-v, --verbose, "-"); type-git refuses every path starting with "-" without --force (a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
@@ -75152,7 +75152,7 @@ const commandSpec229 = {
       ],
       key: 'operand1',
       parser: 'submodule-add-unforced-path',
-      origin: 'git',
+      origin: 'type-git',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
       reason:
         'Without --force, module_add checks the normalized path with an internal `git add --dry-run` call that has no "--", which parses a path starting with "-" (also "./-x") as an option and fails. git add accepts some such words as its own options (-v, --verbose, "-"); type-git refuses every path starting with "-" without --force (a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
@@ -75337,7 +75337,7 @@ const commandSpec229 = {
       ],
       key: 'operand0',
       parser: 'submodule-add-default-path',
-      origin: 'git',
+      origin: 'type-git',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
       reason:
         'Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no "--", so a name starting with "-" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',
@@ -75368,7 +75368,7 @@ const commandSpec229 = {
       ],
       key: 'operand0',
       parser: 'submodule-add-default-path',
-      origin: 'git',
+      origin: 'type-git',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
       reason:
         'Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no "--", so a name starting with "-" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git.',

@@ -34008,6 +34008,1513 @@
       "command": "submodule add",
       "tokens": [
         {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-q",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--quiet",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-f",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1493/super/-x' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--force",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1494/super/-x' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--progress"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--progress",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-b",
+          "main"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-b",
+        "main",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-b",
+          ""
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-b",
+        "",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--branch",
+          "main"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--branch=main",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--branch",
+          ""
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--branch=",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--reference",
+          "../up"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--reference=../up",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--reference",
+          ""
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--reference=",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=n",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          ""
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          "a/.."
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=a/..",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--depth",
+          "1"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--depth=1",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `x'",
+      "site": "helper-options"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--depth",
+          "x"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--depth=x",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-h",
+        "./-x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "./-x"
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--bogus",
+        "./-x"
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-q"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-q",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--quiet",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-f",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--force",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--progress"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--progress",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-b",
+          "main"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-b",
+        "main",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-b",
+          ""
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-b",
+        "",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--branch",
+          "main"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--branch=main",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--branch",
+          ""
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--branch=",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--reference",
+          "../up"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--reference=../up",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--reference",
+          ""
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--reference=",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1527/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          ""
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: '' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          "a/.."
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=a/..",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a/..' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--depth",
+          "1"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--depth=1",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: 'a\\..\\.' is not a valid submodule name",
+      "site": "add-name"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--depth",
+          "x"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--depth=x",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-h",
+        "./a\\..\\."
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--bogus",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-q"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-q",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1534/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--quiet"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--quiet",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1535/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-f"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-f",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1536/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--force"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--force",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1537/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--progress"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--progress",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1538/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-b",
+          "main"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-b",
+        "main",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1539/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-b",
+          ""
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-b",
+        "",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--branch",
+          "main"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--branch=main",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1541/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--branch",
+          ""
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--branch=",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1542/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--reference",
+          "../up"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--reference=../up",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1543/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--reference",
+          ""
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--reference=",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1544/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "files"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=files",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1545/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--ref-format",
+          "bogus"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--ref-format=bogus",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: unknown ref storage format 'bogus'",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--dissociate"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--dissociate",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1547/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          "n"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=n",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1548/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          ""
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1549/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--name",
+          "a/.."
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--name=a/..",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1550/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--depth",
+          "1"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--depth=1",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: repository '<tmp>/case-1551/super/a\\..\\.' does not exist",
+      "delegated": "repository"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--depth",
+          "x"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--depth=x",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `depth' expects an integer value with an optional k/m/g suffix",
+      "site": "option-values"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "-h",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        [
+          "--bogus"
+        ],
+        [
+          "--name",
+          "n"
+        ],
+        {
+          "operand": "./a\\..\\."
+        }
+      ],
+      "argv": [
+        "submodule",
+        "add",
+        "--bogus",
+        "--name=n",
+        "./a\\..\\."
+      ],
+      "valid": false,
+      "status": 1,
+      "diagnostic": "usage: git submodule [--quiet] [--cached]",
+      "site": "frontend-usage"
+    },
+    {
+      "command": "submodule add",
+      "tokens": [
+        {
           "operand": "/"
         }
       ],
@@ -34491,7 +35998,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1512/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1577/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34512,7 +36019,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1513/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1578/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34533,7 +36040,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1514/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1579/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34554,7 +36061,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1515/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1580/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34575,7 +36082,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1516/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1581/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34596,7 +36103,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1517/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1582/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34619,7 +36126,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1518/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1583/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34664,7 +36171,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1520/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1585/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34686,7 +36193,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1521/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1586/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34708,7 +36215,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1522/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1587/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34730,7 +36237,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1523/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1588/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34752,7 +36259,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1524/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1589/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34795,7 +36302,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1526/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1591/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34817,7 +36324,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1527/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1592/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34883,7 +36390,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: repository '<tmp>/case-1530/super/up.git' does not exist",
+      "diagnostic": "fatal: repository '<tmp>/case-1595/super/up.git' does not exist",
       "delegated": "repository"
     },
     {
@@ -34968,7 +36475,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1534/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1599/super'",
       "site": "add-path"
     },
     {
@@ -34993,7 +36500,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1535/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1600/super'",
       "site": "add-path"
     },
     {
@@ -35018,7 +36525,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1536/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1601/super'",
       "site": "add-path"
     },
     {
@@ -35043,7 +36550,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1537/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1602/super'",
       "site": "add-path"
     },
     {
@@ -35068,7 +36575,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1538/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1603/super'",
       "site": "add-path"
     },
     {
@@ -35093,7 +36600,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1539/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1604/super'",
       "site": "add-path"
     },
     {
@@ -35120,7 +36627,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1540/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1605/super'",
       "site": "add-path"
     },
     {
@@ -35173,7 +36680,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1542/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1607/super'",
       "site": "add-path"
     },
     {
@@ -35199,7 +36706,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1543/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1608/super'",
       "site": "add-path"
     },
     {
@@ -35225,7 +36732,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1544/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1609/super'",
       "site": "add-path"
     },
     {
@@ -35251,7 +36758,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1545/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1610/super'",
       "site": "add-path"
     },
     {
@@ -35277,7 +36784,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1546/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1611/super'",
       "site": "add-path"
     },
     {
@@ -35328,7 +36835,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1548/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1613/super'",
       "site": "add-path"
     },
     {
@@ -35354,7 +36861,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1549/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1614/super'",
       "site": "add-path"
     },
     {
@@ -35380,7 +36887,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1550/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1615/super'",
       "site": "add-path"
     },
     {
@@ -35406,7 +36913,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1551/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1616/super'",
       "site": "add-path"
     },
     {
@@ -35432,7 +36939,7 @@
       ],
       "valid": false,
       "status": 128,
-      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1552/super'",
+      "diagnostic": "fatal: ../x: '../x' is outside repository at '<tmp>/case-1617/super'",
       "site": "add-path"
     },
     {

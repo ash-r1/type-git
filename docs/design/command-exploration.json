@@ -105021,6 +105021,7 @@
           "\".up\"",
           "\"..\\\\up\"",
           "\"../-x\"",
+          "\"./-x\"",
           "\"/\"",
           "\"../up.git\"",
           "\"host:22\"",
@@ -105028,7 +105029,8 @@
           "\"x:\"",
           "\"../.\"",
           "\"../..\"",
-          "\"host:a\\\\..\""
+          "\"host:a\\\\..\"",
+          "\"./a\\\\..\\\\.\""
         ],
         "operand1": [
           "\"\"",
@@ -105052,9 +105054,9 @@
           "true"
         ]
       },
-      "total": "17611776000",
-      "accepted": "1107648000",
-      "nodes": 408,
+      "total": "19079424000",
+      "accepted": "1201996800",
+      "nodes": 468,
       "isolatedRuleWitnesses": {
         "cli.submodule-add.operands": "{\"operand1\":\"\",\"operands\":[]}",
         "cli.submodule-add.ref-format": "{\"operand1\":\"\",\"operands\":[\"value\"],\"ref-format\":\"\"}",
@@ -105070,12 +105072,12 @@
         "cli.submodule-add.empty-repository": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
         "cli.submodule-add.repository-form": "{\"operand0\":\"value\",\"operand1\":\"\",\"operands\":[\"value\"]}",
         "cli.submodule-add.guessable-path": "{\"operand0\":\"/\",\"operand1\":\"\",\"operands\":[\"value\"]}",
-        "cli.submodule-add.guessed-path": "{\"operand0\":\"../.\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-path": "{\"operand0\":\"../\",\"operands\":[\"value\"]}",
         "cli.submodule-add.guessed-name": null,
         "cli.submodule-add.guessed-path-dot-url": "{\"operand0\":\"./\",\"operands\":[\"value\"]}",
-        "cli.submodule-add.guessed-name-dot-url": null,
+        "cli.submodule-add.guessed-name-dot-url": "{\"operand0\":\"./a\\\\..\\\\.\",\"operands\":[\"value\"]}",
         "cli.submodule-add.default-dash-path": "{\"operand0\":\"../-x\",\"operands\":[\"value\"]}",
-        "cli.submodule-add.default-dash-path-dot-url": null
+        "cli.submodule-add.default-dash-path-dot-url": "{\"operand0\":\"./-x\",\"operands\":[\"value\"]}"
       }
     },
     {
