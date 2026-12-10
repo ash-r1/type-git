@@ -12275,7 +12275,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule foreach": {
     "tables": [
@@ -12305,7 +12308,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule deinit": {
     "tables": [
@@ -12322,7 +12328,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule update": {
     "tables": [
@@ -12399,7 +12408,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule set-branch": {
     "tables": [
@@ -12491,7 +12503,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule status": {
     "tables": [
@@ -12507,7 +12522,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule sync": {
     "tables": [
@@ -12522,7 +12540,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule absorbgitdirs": {
     "tables": [
@@ -12540,6 +12561,9 @@
         "value": "flag",
         "before": 1
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "submodule--helper": {

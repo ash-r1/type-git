@@ -2148,6 +2148,7 @@
     "git/builtin/worktree.c": "2c8e8a8ee6a6ee346e226116fb5cc08cb76785dcb1ced76a824ba2a1d46ce884",
     "git/builtin/write-tree.c": "76e66ec33a5e2c4c89a765a651be5d533ba7f56865c3042ed4eb7390b69c5d14",
     "git/command-list.txt": "74f660860cfc4b6e4939f8fd64749dd495a43bf0a8be464298a896111313ad66",
+    "git/git-submodule.sh": "55a1a450b48fb98cc8c3f5745c411e3391ac7659f46eb4b7eef9053aa3614353",
     "git/git.c": "a68ca263efac91c8e1bc22b268cee7277d38f1a8027dbe5e18e8109be4d6fd34",
     "lfs/commands/command_checkout.go": "ff9db8611e349d00eac2e7257e1a7610db26b6eb4d952e5388f80d697977bd14",
     "lfs/commands/command_clean.go": "40cd5fcab44284af10cfe6375751b7fd1352804185e83d82455582862526a173",

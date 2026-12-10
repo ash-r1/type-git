@@ -64,6 +64,19 @@ import {
   validWorktreeDefaultBranch,
 } from './refname.js';
 import { validSharedPermission } from './shared-permission.js';
+import {
+  validSubmoduleAddDefaultPath,
+  validSubmoduleAddGuessablePath,
+  validSubmoduleAddGuessedName,
+  validSubmoduleAddGuessedPath,
+  validSubmoduleAddGuessedUnforcedName,
+  validSubmoduleAddPath,
+  validSubmoduleAddPathName,
+  validSubmoduleAddRepository,
+  validSubmoduleAddUnforcedPath,
+  validSubmoduleAddUnforcedPathName,
+  validSubmoduleName,
+} from './submodule.js';
 
 /** Unicode integer tables belong to the selected Python interpreter. */
 export const PYTHON_INTEGER_DEFERRED = Symbol('python-integer-deferred');
@@ -152,6 +165,17 @@ export type GitScalarParser =
   | 'initial-branch'
   | 'shared-permission'
   | 'refname-onelevel'
+  | 'submodule-add-repository'
+  | 'submodule-add-default-path'
+  | 'submodule-add-guessable-path'
+  | 'submodule-add-guessed-path'
+  | 'submodule-add-guessed-name'
+  | 'submodule-add-path'
+  | 'submodule-add-path-name'
+  | 'submodule-add-unforced-path'
+  | 'submodule-add-unforced-path-name'
+  | 'submodule-add-guessed-unforced-name'
+  | 'submodule-name'
   | 'refs-prefix'
   | 'symbolic-ref-update-name'
   | 'rev-parse-verify-one'
@@ -343,6 +367,34 @@ export function parseGitScalar(
   }
   if (parser === 'ref-sort-key') {
     return { valid: validRefSortKey(value), value };
+  }
+  if (
+    parser === 'submodule-add-repository' ||
+    parser === 'submodule-add-default-path' ||
+    parser === 'submodule-add-guessable-path' ||
+    parser === 'submodule-add-guessed-path' ||
+    parser === 'submodule-add-guessed-name' ||
+    parser === 'submodule-add-path' ||
+    parser === 'submodule-add-path-name' ||
+    parser === 'submodule-add-unforced-path' ||
+    parser === 'submodule-add-unforced-path-name' ||
+    parser === 'submodule-add-guessed-unforced-name' ||
+    parser === 'submodule-name'
+  ) {
+    const check = {
+      'submodule-add-repository': validSubmoduleAddRepository,
+      'submodule-add-default-path': validSubmoduleAddDefaultPath,
+      'submodule-add-guessable-path': validSubmoduleAddGuessablePath,
+      'submodule-add-guessed-path': validSubmoduleAddGuessedPath,
+      'submodule-add-guessed-name': validSubmoduleAddGuessedName,
+      'submodule-add-path': validSubmoduleAddPath,
+      'submodule-add-path-name': validSubmoduleAddPathName,
+      'submodule-add-unforced-path': validSubmoduleAddUnforcedPath,
+      'submodule-add-unforced-path-name': validSubmoduleAddUnforcedPathName,
+      'submodule-add-guessed-unforced-name': validSubmoduleAddGuessedUnforcedName,
+      'submodule-name': validSubmoduleName,
+    }[parser];
+    return { valid: value === undefined || (typeof value === 'string' && check(value)), value };
   }
   if (parser === 'refname-onelevel') {
     return {

@@ -8,7 +8,12 @@
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { referencedFunctions, refusalSites } from './refusal-sites.mjs';
+import {
+  referencedFunctions,
+  refusalSites,
+  shellReferencedFunctions,
+  shellRefusalSites,
+} from './refusal-sites.mjs';
 import { requireGitSource } from './upstream-baseline.mjs';
 
 const [gitInput] = process.argv.slice(2);
@@ -32,9 +37,15 @@ for (const file of [...wanted.keys()].sort()) {
   const source = bytes.toString('utf8');
   const functions = {};
   for (const name of [...wanted.get(file)].sort()) {
+    // Shell frontends (git-submodule.sh) have their own extractor; `main` is their top level.
+    const shell = file.endsWith('.sh');
     functions[name] = {
-      sites: refusalSites(source, name).map(({ call, text, line }) => ({ call, text, line })),
-      references: referencedFunctions(source, name),
+      sites: (shell ? shellRefusalSites : refusalSites)(source, name).map(({ call, text, line }) => ({
+        call,
+        text,
+        line,
+      })),
+      references: (shell ? shellReferencedFunctions : referencedFunctions)(source, name),
     };
   }
   files[file] = { sha256: createHash('sha256').update(bytes).digest('hex'), functions };

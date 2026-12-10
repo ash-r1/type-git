@@ -1972,7 +1972,7 @@
       }
     },
     "submodule update": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "submoduleUpdate"
       ],
@@ -1990,10 +1990,318 @@
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
-        "src/runner/submodule-init-profiles.test.ts"
+        "src/runner/submodule-init-profiles.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order. Final depth atoi validation and convenience filter grammars are now modeled; transport-specific depth parsing and platform integer conversions still require separate auditing. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. The helper init short alias is observed independently; pinned and accepting compiler profiles preserve whole-command checks and original argv. Other helper aliases, combined short flags, repository/configuration state and complete profile coverage remain separate obligations.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule update is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper update` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_update"
+          ],
+          "builtin/submodule--helper.c": [
+            "create_default_gitdir_config",
+            "determine_submodule_update_strategy",
+            "ensure_core_worktree",
+            "fetch_in_submodule",
+            "for_each_listed_submodule",
+            "get_default_remote",
+            "get_default_remote_submodule",
+            "get_submodule_displaypath",
+            "git_update_clone_config",
+            "init_submodule",
+            "init_submodule_cb",
+            "is_tip_reachable",
+            "module_list_active",
+            "module_list_compute",
+            "module_list_release",
+            "module_update",
+            "next_submodule_warn_missing",
+            "prepare_to_clone_next_submodule",
+            "remote_submodule_branch",
+            "resolve_relative_url",
+            "run_update_command",
+            "run_update_procedure",
+            "submodule_update_clone_release",
+            "submodule_update_type_to_label",
+            "update_clone_get_next_task",
+            "update_clone_start_failure",
+            "update_clone_task_finished",
+            "update_data_release",
+            "update_data_to_args",
+            "update_submodule",
+            "update_submodules",
+            "validate_and_set_submodule_gitdir"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-empty-values",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update: --depth: empty value",
+              "cmd_update: --filter: empty value",
+              "cmd_update: --ref-format: empty value",
+              "cmd_update: --reference: empty value",
+              "cmd_update: -j|--jobs: empty value"
+            ],
+            "disposition": "modeled",
+            "summary": "A detached empty value of an option that takes one is refused by the shell (usage); type-git serializes long options attached, which the shell accepts, and refuses the empty detached short spellings.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_update: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_update refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "submodule-config",
+            "kind": "refusal",
+            "sites": [
+              "create_default_gitdir_config: failed to set a valid default config for 'submodule.%s.gitdir'. Please ensure it is set, for example by running something like: 'git config submodule.%s.gitdir .git/modules/%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule gitdir configuration is written.",
+            "basis": "configuration",
+            "reason": "The submodule gitdir configuration is written at runtime."
+          },
+          {
+            "id": "update-mode",
+            "kind": "refusal",
+            "sites": [
+              "determine_submodule_update_strategy: Invalid update mode '%s' configured for submodule path '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The configured update mode must be a known one or a !command.",
+            "basis": "configuration",
+            "reason": "submodule.<name>.update is read from the configuration at runtime."
+          },
+          {
+            "id": "submodule-state",
+            "kind": "refusal",
+            "sites": [
+              "ensure_core_worktree: could not get a repository handle for submodule '%s'",
+              "get_default_remote_submodule: could not get a repository handle for submodule '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule repository, its HEAD, remote and nested submodules are read or changed.",
+            "basis": "repository-state",
+            "reason": "The submodule repository is opened at runtime."
+          },
+          {
+            "id": "gitmodules",
+            "kind": "refusal",
+            "sites": [
+              "init_submodule: Failed to register update mode for submodule path '%s'",
+              "init_submodule: Failed to register url for submodule path '%s'",
+              "init_submodule: No url found for submodule path '%s' in .gitmodules",
+              "prepare_to_clone_next_submodule: cannot clone submodule '%s' without a URL"
+            ],
+            "disposition": "delegated",
+            "summary": ".gitmodules maps paths to names and URLs; a missing mapping or URL fails.",
+            "basis": "repository-state",
+            "reason": "URLs and update modes come from .gitmodules and the configuration at runtime."
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "module_list_compute: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
+            "basis": "repository-state",
+            "reason": "The index lists the submodules; a corrupt index is read at runtime."
+          },
+          {
+            "id": "update-filter",
+            "kind": "refusal",
+            "sites": [
+              "module_update: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "--filter requires --init or --require-init (cli.submodule-update.filter-init).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "option-values",
+            "kind": "refusal",
+            "sites": [
+              "module_update: unknown ref storage format '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "Option values that the helper checks before any repository access (ref storage formats, object filters, integers) are modeled; an invalid value that a later occurrence replaces, or that a help request skips, is still refused (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "update-remote",
+            "kind": "refusal",
+            "sites": [
+              "remote_submodule_branch: Expecting a full ref name, got %s",
+              "remote_submodule_branch: No such ref: %s [HEAD]",
+              "remote_submodule_branch: Submodule (%s) branch configured to inherit branch from superproject, but the superproject is not on any branch",
+              "remote_submodule_branch: could not initialize submodule at path '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "With --remote, the followed branch comes from .gitmodules, the configuration and the superproject HEAD.",
+            "basis": "repository-state",
+            "reason": "The branch to follow with --remote comes from .gitmodules, the configuration and the superproject HEAD."
+          },
+          {
+            "id": "update-procedure",
+            "kind": "refusal",
+            "sites": [
+              "run_update_command: Execution of '%s %s' failed in submodule path '%s'",
+              "run_update_command: Unable to checkout '%s' in submodule path '%s'",
+              "run_update_command: Unable to merge '%s' in submodule path '%s'",
+              "run_update_command: Unable to rebase '%s' in submodule path '%s'",
+              "run_update_procedure: Fetched in submodule path '%s', but it did not contain %s. Direct fetching of that commit failed.",
+              "update_submodule: Failed to recurse into submodule path '%s'",
+              "update_submodule: Unable to fetch in submodule path '%s'",
+              "update_submodule: Unable to find %s revision in submodule path '%s'",
+              "update_submodule: Unable to find current revision in submodule path '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "Fetches, checkouts, rebases, merges and configured commands run in each submodule.",
+            "basis": "repository-state",
+            "reason": "Checkout, rebase, merge or a configured command run in the submodule and may fail."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper update`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-path",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty path word is refused by parse_pathspec (cli.submodule-update.empty-path).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "A path that matches no submodule is refused (pathspec did not match any file(s) known to git).",
+            "basis": "repository-state",
+            "reason": "The index decides which paths match."
+          },
+          {
+            "id": "update-jobs",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "A negative --jobs dies (data too large to fit into virtual memory space; cli.submodule-update.jobs-negative), and 0 aborts with an internal BUG unless an earlier error ends the command first (cli.submodule-update.jobs-zero).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "lfs checkout": {
       "state": "partial",
@@ -24394,7 +24702,7 @@
       "typedCommandAPI": true
     },
     "submodule add": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24404,13 +24712,350 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts",
+        "test/types/submodule-add-repository.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule add is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper add` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts",
+          "test/types/submodule-add-repository.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_add"
+          ],
+          "builtin/submodule--helper.c": [
+            "add_possible_reference_from_superproject",
+            "add_submodule",
+            "append_fetch_remotes",
+            "clone_submodule",
+            "clone_submodule_sm_gitdir",
+            "config_submodule_in_gitmodules",
+            "configure_added_submodule",
+            "create_default_gitdir_config",
+            "die_on_index_match",
+            "die_on_repo_without_commits",
+            "dir_contains_only_dotgit",
+            "get_default_remote",
+            "module_add",
+            "prepare_possible_alternates",
+            "resolve_relative_url",
+            "validate_and_set_submodule_gitdir"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-empty-values",
+            "kind": "refusal",
+            "sites": [
+              "cmd_add: --depth: empty value",
+              "cmd_add: --name: empty value",
+              "cmd_add: --ref-format: empty value",
+              "cmd_add: --reference: empty value",
+              "cmd_add: -b | --branch: empty value"
+            ],
+            "disposition": "modeled",
+            "summary": "A detached empty value of an option that takes one is refused by the shell (usage); type-git serializes long options attached, which the shell accepts, and refuses the empty detached short spellings.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_add: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_add refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operand-count",
+            "kind": "refusal",
+            "sites": [
+              "cmd_add: if test -z \"$1\"",
+              "module_add: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "add takes the repository and at most a path (cli.submodule-add.operands); an empty repository word is refused by the shell (cli.submodule-add.empty-repository).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "alternates",
+            "kind": "refusal",
+            "sites": [
+              "add_possible_reference_from_superproject: could not get a repository handle for gitdir '%s'",
+              "add_possible_reference_from_superproject: submodule '%s' cannot add alternate: %s",
+              "prepare_possible_alternates: Value '%s' for submodule.alternateErrorStrategy is not recognized",
+              "prepare_possible_alternates: Value '%s' for submodule.alternateLocation is not recognized"
+            ],
+            "disposition": "delegated",
+            "summary": "Alternates for the clone follow submodule.alternateLocation and submodule.alternateErrorStrategy.",
+            "basis": "configuration",
+            "reason": "submodule.alternateLocation and the superproject alternates are read at runtime."
+          },
+          {
+            "id": "add-clone",
+            "kind": "refusal",
+            "sites": [
+              "add_submodule: %s",
+              "add_submodule: '%s' already exists and is not a valid git repo",
+              "add_submodule: unable to checkout submodule '%s'",
+              "clone_submodule: <NULL>",
+              "clone_submodule: clone of '%s' into submodule path '%s' failed",
+              "clone_submodule: could not create directory '%s'",
+              "clone_submodule: could not get submodule directory for '%s'",
+              "clone_submodule: directory not empty: '%s'",
+              "clone_submodule: refusing to create/use '%s' in another submodule's git dir. Enabling extensions.submodulePathConfig should fix this.",
+              "configure_added_submodule: Failed to add submodule '%s'",
+              "configure_added_submodule: Failed to register submodule '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule is cloned, checked out and registered.",
+            "basis": "repository-state",
+            "reason": "Cloning and checking out the submodule depend on the repository and the remote."
+          },
+          {
+            "id": "gitmodules",
+            "kind": "refusal",
+            "sites": [
+              "config_submodule_in_gitmodules: please make sure that the .gitmodules file is in the working tree",
+              "module_add: please make sure that the .gitmodules file is in the working tree",
+              "module_add: submodule name '%s' already used for path '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": ".gitmodules maps paths to names and URLs; a missing mapping or URL fails.",
+            "basis": "repository-state",
+            "reason": ".gitmodules is read and written at runtime."
+          },
+          {
+            "id": "submodule-config",
+            "kind": "refusal",
+            "sites": [
+              "create_default_gitdir_config: failed to set a valid default config for 'submodule.%s.gitdir'. Please ensure it is set, for example by running something like: 'git config submodule.%s.gitdir .git/modules/%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule gitdir configuration is written.",
+            "basis": "configuration",
+            "reason": "The submodule gitdir configuration is written at runtime."
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "die_on_index_match: '%s' already exists in the index",
+              "die_on_index_match: '%s' already exists in the index and is not a submodule",
+              "die_on_index_match: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read for the path; a corrupt index or a path already present in it fails.",
+            "basis": "repository-state",
+            "reason": "Whether the path is already in the index (or the index is corrupt) is read at runtime."
+          },
+          {
+            "id": "add-target",
+            "kind": "refusal",
+            "sites": [
+              "die_on_repo_without_commits: '%s' does not have a commit checked out",
+              "dir_contains_only_dotgit: unexpected item '%s' in '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "An existing directory or repository at the target path is inspected.",
+            "basis": "repository-state",
+            "reason": "An existing repository at the path is inspected at runtime."
+          },
+          {
+            "id": "option-values",
+            "kind": "refusal",
+            "sites": [
+              "module_add: unknown ref storage format '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "Option values that the helper checks before any repository access (ref storage formats, object filters, integers) are modeled; an invalid value that a later occurrence replaces, or that a help request skips, is still refused (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "add-prefix",
+            "kind": "refusal",
+            "sites": [
+              "module_add: Relative path can only be used from the toplevel of the working tree"
+            ],
+            "disposition": "delegated",
+            "summary": "A relative repository URL is refused when add runs from a subdirectory of the work tree.",
+            "basis": "filesystem",
+            "reason": "The directory Git runs in (the -C path of the opened repository) decides whether there is a prefix."
+          },
+          {
+            "id": "add-repository",
+            "kind": "refusal",
+            "sites": [
+              "module_add: repo URL: '%s' must be absolute or begin with ./|../"
+            ],
+            "disposition": "modeled",
+            "summary": "The repository must be a relative URL (./ or ../), an absolute path or contain a colon (cli.submodule-add.repository-form).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "add-path-state",
+            "kind": "refusal",
+            "sites": [
+              "module_add: <NULL>"
+            ],
+            "disposition": "delegated",
+            "summary": "validate_submodule_path refuses a path that leads through a symbolic link.",
+            "basis": "filesystem",
+            "reason": "Symbolic links on the path are read from disk at runtime."
+          },
+          {
+            "id": "add-name",
+            "kind": "refusal",
+            "sites": [
+              "module_add: '%s' is not a valid submodule name"
+            ],
+            "disposition": "modeled",
+            "summary": "A --name must pass check_submodule_name: not empty and without a \"..\" path component (cli.submodule-add.name).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper add`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "add-path",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "With a relative repository URL (./ or ../), which module_add accepts only from the top level of the work tree, the path has no prefix: module_add normalizes it in place (normalize_path_copy) and looks it up in the index, whose pathspec parser refuses an empty result (\"\", \".\", \"a/..\") and a relative path outside the work tree (\"../x\"), with or without --force (cli.submodule-add.empty-path, path); when the in-place copy stops half-way (\"./a/../../x\" becomes \"a/a/../../x\") the default name keeps a \"..\" component and check_submodule_name refuses it unless --name is given (cli.submodule-add.path-name). Without --force the normalized path or the name guessed from the repository goes to an internal `git add --dry-run` without \"--\", so one starting with \"-\" after normalization is refused (cli.submodule-add.normalized-dash-path, default-dash-path; a restriction where git add takes the word as one of its own options, such as -v). A guessed \".\" or \"..\" fails like an explicit path, and without --name a guess with a \"..\" component fails check_submodule_name (cli.submodule-add.guessed-path, guessed-name). Each of these rules has a -dot-url twin for ./ URLs. A repository with no guessable name is refused without a path (cli.submodule-add.guessable-path).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "add-path-context",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "With an absolute or colon repository the path is joined to the subdirectory prefix the command runs from before these checks, so an empty, dash or \"..\" path may be valid there; absolute paths depend on where the work tree is; pathspec magic such as \":(foo)x\" is parsed unless GIT_LITERAL_PATHSPECS is set; an empty --reference or --branch fails only when add clones, not when an existing repository at the path is added as it is.",
+            "basis": "filesystem",
+            "reason": "The directory Git runs in, the work tree location and the environment decide."
+          },
+          {
+            "id": "option-value-grammar",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The options that take a value are -b/--branch, --reference, --ref-format, --name and --depth; their values are typed (strings and integers), and the value checks Git makes from argv are the rules named in the other obligations. Flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule foreach": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24418,13 +25063,174 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule foreach is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper foreach` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_foreach"
+          ],
+          "builtin/submodule--helper.c": [
+            "for_each_listed_submodule",
+            "get_submodule_displaypath",
+            "module_foreach",
+            "module_list_compute",
+            "module_list_release",
+            "runcommand_in_submodule_cb"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_foreach: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_foreach refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "module_list_compute: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
+            "basis": "repository-state",
+            "reason": "The index lists the submodules; a corrupt index is read at runtime."
+          },
+          {
+            "id": "foreach-command",
+            "kind": "refusal",
+            "sites": [
+              "runcommand_in_submodule_cb: <NULL>",
+              "runcommand_in_submodule_cb: No url found for submodule path '%s' in .gitmodules",
+              "runcommand_in_submodule_cb: run_command returned non-zero status for %s\n.",
+              "runcommand_in_submodule_cb: run_command returned non-zero status while recursing in the nested submodules of %s\n."
+            ],
+            "disposition": "delegated",
+            "summary": "The command runs in each checked-out submodule; a failing command or a missing URL ends the loop.",
+            "basis": "environment",
+            "reason": "The command runs in each submodule; its exit status and the submodule mapping decide the outcome."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper foreach`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "foreach-words",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The words after the options are the command and its arguments; the shell has no \"--\" for foreach, so \"--\" is refused as an unknown option (type-git has no spelling for it).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule init": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24432,13 +25238,198 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule init is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper init` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_init"
+          ],
+          "builtin/submodule--helper.c": [
+            "create_default_gitdir_config",
+            "for_each_listed_submodule",
+            "get_default_remote",
+            "get_submodule_displaypath",
+            "init_submodule",
+            "init_submodule_cb",
+            "module_init",
+            "module_list_active",
+            "module_list_compute",
+            "module_list_release",
+            "resolve_relative_url",
+            "validate_and_set_submodule_gitdir"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_init: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_init refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "submodule-config",
+            "kind": "refusal",
+            "sites": [
+              "create_default_gitdir_config: failed to set a valid default config for 'submodule.%s.gitdir'. Please ensure it is set, for example by running something like: 'git config submodule.%s.gitdir .git/modules/%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule gitdir configuration is written.",
+            "basis": "configuration",
+            "reason": "The submodule gitdir configuration is written at runtime."
+          },
+          {
+            "id": "gitmodules",
+            "kind": "refusal",
+            "sites": [
+              "init_submodule: Failed to register update mode for submodule path '%s'",
+              "init_submodule: Failed to register url for submodule path '%s'",
+              "init_submodule: No url found for submodule path '%s' in .gitmodules"
+            ],
+            "disposition": "delegated",
+            "summary": ".gitmodules maps paths to names and URLs; a missing mapping or URL fails.",
+            "basis": "repository-state",
+            "reason": "URLs and update modes come from .gitmodules and the configuration at runtime."
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "module_list_compute: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
+            "basis": "repository-state",
+            "reason": "The index lists the submodules; a corrupt index is read at runtime."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper init`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-path",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty path word is refused by parse_pathspec (cli.submodule-init.empty-path).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "A path that matches no submodule is refused (pathspec did not match any file(s) known to git).",
+            "basis": "repository-state",
+            "reason": "The index decides which paths match."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule deinit": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24446,13 +25437,197 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule deinit is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper deinit` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_deinit"
+          ],
+          "builtin/submodule--helper.c": [
+            "deinit_submodule",
+            "deinit_submodule_cb",
+            "for_each_listed_submodule",
+            "get_submodule_displaypath",
+            "module_deinit",
+            "module_list_compute",
+            "module_list_release"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_deinit: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_deinit refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "submodule-state",
+            "kind": "refusal",
+            "sites": [
+              "deinit_submodule: <NULL>",
+              "deinit_submodule: Submodule work tree '%s' contains local modifications; use '-f' to discard them"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule repository, its HEAD, remote and nested submodules are read or changed.",
+            "basis": "repository-state",
+            "reason": "Local modifications in the submodule work tree are inspected at runtime (use -f to discard them)."
+          },
+          {
+            "id": "deinit-paths",
+            "kind": "refusal",
+            "sites": [
+              "module_deinit: Use '--all' if you really want to deinitialize all submodules",
+              "module_deinit: pathspec and --all are incompatible",
+              "module_deinit: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Paths and --all are exclusive, and without --all at least one path is required (cli.submodule-deinit.all-paths, cli.submodule-deinit.explicit-paths).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "module_list_compute: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
+            "basis": "repository-state",
+            "reason": "The index lists the submodules; a corrupt index is read at runtime."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper deinit`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-path",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty path word is refused by parse_pathspec (cli.submodule-deinit.empty-path).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "A path that matches no submodule is refused (pathspec did not match any file(s) known to git).",
+            "basis": "repository-state",
+            "reason": "The index decides which paths match."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule set-branch": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24460,13 +25635,182 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule set-branch is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-branch` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_set_branch"
+          ],
+          "builtin/submodule--helper.c": [
+            "module_set_branch"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-empty-values",
+            "kind": "refusal",
+            "sites": [
+              "cmd_set_branch: -b|--branch: empty value"
+            ],
+            "disposition": "modeled",
+            "summary": "A detached empty value of an option that takes one is refused by the shell (usage); type-git serializes long options attached, which the shell accepts, and refuses the empty detached short spellings.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_set_branch: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_set_branch refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "set-branch-selection",
+            "kind": "refusal",
+            "sites": [
+              "module_set_branch: --branch or --default required",
+              "module_set_branch: options '%s' and '%s' cannot be used together [--branch, --default]",
+              "module_set_branch: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "Exactly one of --branch and --default is required, and set-branch takes one path (cli.submodule-set-branch.selection, exclusive, operands).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "gitmodules",
+            "kind": "refusal",
+            "sites": [
+              "module_set_branch: no submodule mapping found in .gitmodules for path '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": ".gitmodules maps paths to names and URLs; a missing mapping or URL fails.",
+            "basis": "repository-state",
+            "reason": ".gitmodules maps the path to a submodule name at runtime."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper set-branch`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "path-mapping",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "The path, an empty one included, must be mapped to a submodule in .gitmodules (submodule.<name>.path may be empty).",
+            "basis": "repository-state",
+            "reason": ".gitmodules decides which paths are mapped."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The options that take a value are -b/--branch; their values are typed (strings and integers), and the value checks Git makes from argv are the rules named in the other obligations. Flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule set-url": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24474,13 +25818,188 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule set-url is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper set-url` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_set_url"
+          ],
+          "builtin/submodule--helper.c": [
+            "get_default_remote",
+            "get_default_remote_submodule",
+            "get_submodule_displaypath",
+            "get_up_path",
+            "module_set_url",
+            "resolve_relative_url",
+            "sync_submodule"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_set_url: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_set_url refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "submodule-state",
+            "kind": "refusal",
+            "sites": [
+              "get_default_remote_submodule: could not get a repository handle for submodule '%s'",
+              "sync_submodule: <NULL>",
+              "sync_submodule: exit code",
+              "sync_submodule: failed to recurse into submodule '%s'",
+              "sync_submodule: failed to register url for submodule path '%s'",
+              "sync_submodule: failed to update remote for submodule '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule repository, its HEAD, remote and nested submodules are read or changed.",
+            "basis": "repository-state",
+            "reason": "The submodule repository is opened at runtime."
+          },
+          {
+            "id": "operand-count",
+            "kind": "refusal",
+            "sites": [
+              "module_set_url: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "set-url takes exactly a path and a URL (cli.submodule-set-url.operands).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "gitmodules",
+            "kind": "refusal",
+            "sites": [
+              "module_set_url: no submodule mapping found in .gitmodules for path '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": ".gitmodules maps paths to names and URLs; a missing mapping or URL fails.",
+            "basis": "repository-state",
+            "reason": ".gitmodules maps the path to a submodule name at runtime."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper set-url`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "path-mapping",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "The path, an empty one included, must be mapped to a submodule in .gitmodules (submodule.<name>.path may be empty).",
+            "basis": "repository-state",
+            "reason": ".gitmodules decides which paths are mapped."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule summary": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24490,13 +26009,213 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule summary is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper summary` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_summary"
+          ],
+          "builtin/submodule--helper.c": [
+            "compute_summary_module_list",
+            "generate_submodule_summary",
+            "get_diff_cmd",
+            "get_submodule_displaypath",
+            "handle_submodule_head_ref",
+            "module_cb_list_release",
+            "module_cb_release",
+            "module_summary",
+            "prepare_submodule_summary",
+            "print_submodule_summary",
+            "submodule_summary_callback",
+            "verify_submodule_committish"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-empty-values",
+            "kind": "refusal",
+            "sites": [
+              "cmd_summary: -n|--summary-limit: empty value"
+            ],
+            "disposition": "modeled",
+            "summary": "A detached empty value of an option that takes one is refused by the shell (usage); type-git serializes long options attached, which the shell accepts, and refuses the empty detached short spellings.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_summary: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_summary refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "submodule-state",
+            "kind": "refusal",
+            "sites": [
+              "generate_submodule_summary: couldn't hash object from '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule repository, its HEAD, remote and nested submodules are read or changed.",
+            "basis": "repository-state",
+            "reason": "Objects of the submodule are hashed at runtime."
+          },
+          {
+            "id": "summary-head",
+            "kind": "refusal",
+            "sites": [
+              "module_summary: could not fetch a revision for HEAD"
+            ],
+            "disposition": "delegated",
+            "summary": "Without a commit operand summary compares with HEAD, which must resolve.",
+            "basis": "repository-state",
+            "reason": "An unborn HEAD is read at runtime."
+          },
+          {
+            "id": "summary-sources",
+            "kind": "refusal",
+            "sites": [
+              "module_summary: options '%s' and '%s' cannot be used together [--cached, --files]"
+            ],
+            "disposition": "modeled",
+            "summary": "--cached and --files conflict unless a zero --summary-limit returns first (cli.submodule-summary.sources).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper summary`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-path",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty path word is refused by parse_pathspec (as the commit it is not a revision either) (cli.submodule-summary.empty-path).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "A path that matches no submodule is refused (pathspec did not match any file(s) known to git).",
+            "basis": "repository-state",
+            "reason": "The index decides which paths match."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The options that take a value are -n/--summary-limit; their values are typed (strings and integers), and the value checks Git makes from argv are the rules named in the other obligations. Flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule status": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24504,13 +26223,186 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule status is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_status"
+          ],
+          "builtin/submodule--helper.c": [
+            "compute_rev_name",
+            "for_each_listed_submodule",
+            "get_submodule_displaypath",
+            "handle_submodule_head_ref",
+            "module_list_compute",
+            "module_list_release",
+            "module_status",
+            "print_status",
+            "status_submodule",
+            "status_submodule_cb"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_status: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_status refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "module_list_compute: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
+            "basis": "repository-state",
+            "reason": "The index lists the submodules; a corrupt index is read at runtime."
+          },
+          {
+            "id": "submodule-state",
+            "kind": "refusal",
+            "sites": [
+              "status_submodule: <NULL>",
+              "status_submodule: could not resolve HEAD ref inside the submodule '%s'",
+              "status_submodule: failed to recurse into submodule '%s'",
+              "status_submodule: no submodule mapping found in .gitmodules for path '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule repository, its HEAD, remote and nested submodules are read or changed.",
+            "basis": "repository-state",
+            "reason": "The submodule mapping, its HEAD and the nested submodules are read at runtime."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper status`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-path",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty path word is refused by parse_pathspec (cli.submodule-status.empty-path).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "A path that matches no submodule is refused (pathspec did not match any file(s) known to git).",
+            "basis": "repository-state",
+            "reason": "The index decides which paths match."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule sync": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24518,13 +26410,189 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule sync is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper sync` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_sync"
+          ],
+          "builtin/submodule--helper.c": [
+            "for_each_listed_submodule",
+            "get_default_remote",
+            "get_default_remote_submodule",
+            "get_submodule_displaypath",
+            "get_up_path",
+            "module_list_compute",
+            "module_list_release",
+            "module_sync",
+            "resolve_relative_url",
+            "sync_submodule",
+            "sync_submodule_cb"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_sync: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "cmd_sync refuses every dash word it does not know with its usage (exit 1); the typed API spells only the frontend options. -h is answered with that usage and is a help exit; an unknown word stays refused after it (a restriction).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "submodule-state",
+            "kind": "refusal",
+            "sites": [
+              "get_default_remote_submodule: could not get a repository handle for submodule '%s'",
+              "sync_submodule: <NULL>",
+              "sync_submodule: exit code",
+              "sync_submodule: failed to recurse into submodule '%s'",
+              "sync_submodule: failed to register url for submodule path '%s'",
+              "sync_submodule: failed to update remote for submodule '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule repository, its HEAD, remote and nested submodules are read or changed.",
+            "basis": "repository-state",
+            "reason": "The submodule repository is opened at runtime."
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "module_list_compute: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
+            "basis": "repository-state",
+            "reason": "The index lists the submodules; a corrupt index is read at runtime."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards only the options it knows to `git submodule--helper sync`, followed by \"--\". The helper sees the last value of each option, because the frontend keeps one variable per option.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-path",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty path word is refused by parse_pathspec (cli.submodule-sync.empty-path).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "A path that matches no submodule is refused (pathspec did not match any file(s) known to git).",
+            "basis": "repository-state",
+            "reason": "The index decides which paths match."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule absorbgitdirs": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24532,10 +26600,148 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. Shell frontend flags are allowlisted independently of helper flags; update strategies are forwarded in fixed rebase/merge/checkout order.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule absorbgitdirs is the git-submodule.sh frontend, which forwards its words unchanged to `git submodule--helper absorbgitdirs`, whose parse-options pass reads them. The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_absorbgitdirs"
+          ],
+          "builtin/submodule--helper.c": [
+            "absorb_git_dirs",
+            "module_list_compute",
+            "module_list_release"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "module_list_compute: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
+            "basis": "repository-state",
+            "reason": "The index lists the submodules; a corrupt index is read at runtime."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The frontend forwards the words of absorbgitdirs unchanged to `git submodule--helper absorbgitdirs`, so the helper parse-options pass applies: -h is its help exit, unknown options are refused and --super-prefix takes a value (the last occurrence wins).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-path",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "An empty path word is refused by parse_pathspec (cli.submodule-absorbgitdirs.empty-path).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pathspec",
+            "kind": "operands",
+            "disposition": "delegated",
+            "summary": "A path that matches no submodule is refused (pathspec did not match any file(s) known to git).",
+            "basis": "repository-state",
+            "reason": "The index decides which paths match."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The options that take a value are --super-prefix (a helper option that the frontend forwards unchanged); their values are typed (strings and integers), and the value checks Git makes from argv are the rules named in the other obligations. Flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "submodule--helper": {
       "state": "partial",
@@ -24682,7 +26888,7 @@
       "typedCommandAPI": true
     },
     "submodule": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/submodule-sparse.test.ts",
@@ -24692,10 +26898,175 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/submodule-closure-corpus.test.ts",
+        "test/types/submodule-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration/submodule state, nested dispatch, callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "git submodule is the git-submodule.sh frontend, which checks its own words and then runs `git submodule--helper status` with the options it knows, followed by \"--\". The closure is checked against 6,018 independent Git 2.55.0 outcomes in test/fixtures/submodule-closure-corpus.json (scripts/submodule-closure-corpus.mjs); that finite corpus witnesses the modeled obligations and is not the completeness argument, which rests on the closure over git-submodule.sh and builtin/submodule--helper.c.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/submodule-closure-corpus.json",
+          "src/commands/submodule-closure-corpus.test.ts",
+          "test/types/submodule-closure-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/submodule-closure-corpus.test.ts",
+          "src/commands/submodule-sparse.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/submodule-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/submodule-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "main",
+        "sources": {
+          "git-submodule.sh": [
+            "main",
+            "cmd_status"
+          ],
+          "builtin/submodule--helper.c": [
+            "compute_rev_name",
+            "for_each_listed_submodule",
+            "get_submodule_displaypath",
+            "handle_submodule_head_ref",
+            "module_list_compute",
+            "module_list_release",
+            "module_status",
+            "print_status",
+            "status_submodule",
+            "status_submodule_cb"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "frontend-dispatch",
+            "kind": "refusal",
+            "sites": [
+              "main: -*",
+              "main: else of if test $# = 0",
+              "main: if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary"
+            ],
+            "disposition": "modeled",
+            "summary": "git-submodule.sh accepts -q/--quiet and --cached before the subcommand word and refuses any other dash word, a missing or unknown subcommand when words follow, and --cached for subcommands other than status and summary (cli.submodule.known-operation, cli.submodule.cached-operation). The typed subcommand scopes spell the subcommand themselves and place only -q/--quiet before it where the helper needs that.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "frontend-options",
+            "kind": "refusal",
+            "sites": [
+              "cmd_status: -*"
+            ],
+            "disposition": "modeled",
+            "summary": "The top-level scope leaves no words for cmd_status, so its usage refusal of unknown dash words is not reached; an unknown dash word before the subcommand is refused by the frontend loop.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index",
+            "kind": "refusal",
+            "sites": [
+              "module_list_compute: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "summary": "The index is read to list the submodules; a corrupt index fails.",
+            "basis": "repository-state",
+            "reason": "The index lists the submodules; a corrupt index is read at runtime."
+          },
+          {
+            "id": "submodule-state",
+            "kind": "refusal",
+            "sites": [
+              "status_submodule: <NULL>",
+              "status_submodule: could not resolve HEAD ref inside the submodule '%s'",
+              "status_submodule: failed to recurse into submodule '%s'",
+              "status_submodule: no submodule mapping found in .gitmodules for path '%s'"
+            ],
+            "disposition": "delegated",
+            "summary": "The submodule repository, its HEAD, remote and nested submodules are read or changed.",
+            "basis": "repository-state",
+            "reason": "The submodule mapping, its HEAD and the nested submodules are read at runtime."
+          },
+          {
+            "id": "helper-parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Without a subcommand word git-submodule.sh runs status with no further words; -q/--quiet and --cached reach `git submodule--helper status` as its options.",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every option of this subcommand is a flag; flags given a value and unknown words are refused (the typed API has no spelling for them).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "no-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Only a subcommand word may follow the frontend options; any other word, \"--\" included, is refused with usage (the typed top-level scope has no operands, and each subcommand has its own scope).",
+            "evidence": [
+              "test/fixtures/submodule-closure-corpus.json",
+              "src/commands/submodule-closure-corpus.test.ts",
+              "test/types/submodule-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "submodule.* configuration, .gitmodules and the submodule repositories set the behavior after the arguments are accepted.",
+            "basis": "configuration",
+            "reason": "Configuration and .gitmodules are read by native Git at runtime."
+          },
+          {
+            "id": "work-tree",
+            "kind": "state",
+            "disposition": "delegated",
+            "summary": "git-submodule.sh requires a work tree (require_work_tree) and runs from its top level.",
+            "basis": "repository-state",
+            "reason": "Whether a work tree exists is decided at runtime."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "summary": "Path separators and the shell that runs git-submodule.sh follow the platform of the running Git.",
+            "basis": "platform",
+            "reason": "The executing platform decides at runtime."
+          }
+        ]
+      }
     },
     "bisect": {
       "state": "partial",
