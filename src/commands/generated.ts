@@ -50626,7 +50626,25 @@ const commandSpec92 = {
       ],
     },
   },
-  rules: [],
+  rules: [
+    {
+      id: 'cli.ls-remote.sort',
+      kind: 'eachScalar',
+      key: 'sort',
+      parser: 'ref-sort-key',
+      guard: [
+        {
+          key: 'get-url',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      reason:
+        "Unless --get-url returns first, cmd_ls_remote parses every --sort key with ref_sorting_options after listing the refs, so each key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      source:
+        'Git 2.55.0 builtin/ls-remote.c:cmd_ls_remote -> ref-filter.c:ref_sorting_options/parse_ref_sorting',
+    },
+  ],
   source: 'builtin/ls-remote.c:cmd_ls_remote',
   separator: true,
   optionParsing: 'stop-at-operand',

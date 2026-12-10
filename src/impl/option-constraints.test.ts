@@ -78,6 +78,38 @@ describe('option constraints against independent Git executions', () => {
     return result;
   }
 
+  it('checks ls-remote sort keys like Git for every client', async () => {
+    const bare = await git.clone(repo.workdir, join(root, 'bare-sort'), { bare: true });
+    for (const sort of [
+      'refname',
+      '-refname',
+      'v:refname',
+      'objectname:short',
+      'color:red',
+      '',
+      '-',
+      'foo',
+      'refname:bogus',
+      'objectname:short=0',
+      'color:',
+      'color:bogus',
+    ]) {
+      const native = raw(['ls-remote', `--sort=${sort}`, repo.workdir]);
+      const label = `${JSON.stringify(sort)}: ${native.stderr}`;
+      for (const run of [
+        () => git.lsRemote(repo.workdir, { sort }),
+        () => repo.lsRemote(repo.workdir, { sort }),
+        () => bare.lsRemote(repo.workdir, { sort }),
+      ]) {
+        if (native.status === 0) {
+          await expect(run(), label).resolves.toBeDefined();
+        } else {
+          await expect(run(), label).rejects.toBeInstanceOf(GitArgumentError);
+        }
+      }
+    }
+  });
+
   it('checks init --shared modes and initial branch names like Git', async () => {
     let index = 0;
     const target = () => {

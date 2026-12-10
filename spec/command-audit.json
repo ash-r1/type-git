@@ -2388,7 +2388,7 @@
       }
     },
     "ls-remote": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lsRemote"
       ],
@@ -2403,10 +2403,187 @@
         "test/types/global-help-dispatch.ts",
         "src/commands/ls-remote-help.test.ts",
         "src/commands/ls-remote-help-native.test.ts",
-        "test/types/ls-remote-help.ts"
+        "test/types/ls-remote-help.ts",
+        "src/commands/ls-remote-closure-corpus.test.ts",
+        "test/types/ls-remote-closure-corpus.ts",
+        "src/impl/option-constraints.test.ts"
       ],
-      "remaining": "Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Finite help/completion/get-url controls distinguish sole -h usage from multiword heads and preserve stop-at-first-operand plus delegated native sort callback timing. External transport, complete refs/remotes/config/platform grammar remain unverified.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "An ls-remote closure over builtin/ls-remote.c records every refusal site. 2,262 independent Git 2.55.0 outcomes (scripts/ls-remote-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with nine operand shapes, ordered pairs of distinct words with no operand and with the configured remote, 16 sort keys with and without --get-url and a failing transport, and runs outside any repository. The transport is a local bare repository, so no network is used. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/ls-remote-closure-corpus.json",
+          "src/commands/ls-remote-closure-corpus.test.ts",
+          "test/types/ls-remote-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/ls-remote-closure-corpus.json",
+          "src/commands/ls-remote-closure-corpus.test.ts",
+          "test/types/ls-remote-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/ls-remote-closure-corpus.json",
+          "src/commands/ls-remote-closure-corpus.test.ts",
+          "test/types/ls-remote-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/ls-remote-closure-corpus.json",
+          "src/commands/ls-remote-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/ls-remote-closure-corpus.mjs",
+          "src/impl/option-constraints.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/ls-remote-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_ls_remote",
+        "sources": {
+          "builtin/ls-remote.c": [
+            "cmd_ls_remote",
+            "tail_match"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "bad-repository",
+            "kind": "refusal",
+            "sites": [
+              "cmd_ls_remote: bad repository '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "remote_get() finds no remote for the word. Under the default configuration this happens for the empty word only, but url.<base>.insteadOf rewriting decides it: an empty insteadOf value makes the empty word a URL, and an insteadOf that rewrites a word to the empty URL makes that word fail.",
+            "reason": "URL rewriting is read from configuration at runtime."
+          },
+          {
+            "id": "no-remote",
+            "kind": "refusal",
+            "sites": [
+              "cmd_ls_remote: No remote configured to list refs from."
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Without a repository operand, branch.<name>.remote of the current branch, the only configured remote, or origin names the remote, which must exist.",
+            "reason": "The remote comes from the configuration of the current repository."
+          },
+          {
+            "id": "sort-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Unless --get-url returns first, every --sort key is parsed by ref_sorting_options after the refs are listed: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.ls-remote.sort; git.lsRemote() and repo.lsRemote() check it at runtime). When the transport fails first, Git refuses the argv anyway. The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "test/fixtures/ls-remote-closure-corpus.json",
+              "src/commands/ls-remote-closure-corpus.test.ts",
+              "src/impl/option-constraints.test.ts"
+            ]
+          },
+          {
+            "id": "sort-state",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A grammatical sort key can still fail at runtime: keys that need object data (objecttype, creatordate, *objectname, contents, describe and others) die outside a repository or when the listed objects are missing locally; HEAD and upstream need a repository; ahead-behind:<ref> and is-base:<ref> must resolve; a date format argument is checked only when two refs are compared.",
+            "reason": "They depend on the current repository, its objects and the number of listed refs."
+          },
+          {
+            "id": "other-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--upload-pack, --exec and -o/--server-option accept any word, the empty one included; the listed refs depend on the remote.",
+            "evidence": [
+              "test/fixtures/ls-remote-closure-corpus.json",
+              "src/commands/ls-remote-closure-corpus.test.ts",
+              "test/types/ls-remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "transport",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The remote must be reachable and --upload-pack must name a working program; a repository word that starts with '-' is refused by the transport as a strange pathname; how server options are sent depends on the protocol.",
+            "reason": "The transport and the remote decide them at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the ls-remote table with STOP_AT_NON_OPTION: parsing stops at the first operand, so later dash words are patterns; a sole -h prints usage while -h with other words is --branches; --help-all exits where reached; --help in first position is documentation dispatch; negations, takes-no-value and unknown-option errors; a consumed --. Abbreviated long names that Git resolves (--get, --sor=) have no typed spelling and are refused as unknown options.",
+            "evidence": [
+              "test/fixtures/ls-remote-closure-corpus.json",
+              "src/commands/ls-remote-closure-corpus.test.ts",
+              "test/types/ls-remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each operand shape and every ordered pair of distinct words with no operand and with the configured remote. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/ls-remote-closure-corpus.json",
+              "src/commands/ls-remote-closure-corpus.test.ts",
+              "test/types/ls-remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper exits successfully only as the sole word; with any other word, before or after it, it is an unknown option.",
+            "evidence": [
+              "test/fixtures/ls-remote-closure-corpus.json",
+              "src/commands/ls-remote-closure-corpus.test.ts",
+              "test/types/ls-remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (for example --branches, which older releases lack while they accept --heads) are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "patterns",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after the repository are wildmatch patterns matched against /<refname> as */<pattern>; any word, including an empty or dash-prefixed one, is accepted by strict ls-remote, and --exit-code exits 2 when nothing matches. repo.lsRemote() refuses dash-prefixed refs, a restriction it already had.",
+            "evidence": [
+              "test/fixtures/ls-remote-closure-corpus.json",
+              "src/commands/ls-remote-closure-corpus.test.ts",
+              "test/types/ls-remote-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "remote.<name>.url, url.<base>.insteadOf (shown by --get-url), protocol.version and transport configuration decide what is listed.",
+            "reason": "Configuration is read by native Git at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Local repository paths and Windows command-line encoding of operands.",
+            "reason": "They depend on the file system and platform."
+          }
+        ]
+      }
     },
     "ls-tree": {
       "state": "partial",

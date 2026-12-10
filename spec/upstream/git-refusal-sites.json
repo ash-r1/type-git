@@ -3914,6 +3914,32 @@
         }
       }
     },
+    "builtin/ls-remote.c": {
+      "sha256": "e64f589a94787667912cc3de6f7daf03404bb70f86b44f4860592eacdc406f85",
+      "functions": {
+        "cmd_ls_remote": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "bad repository '%s'",
+              "line": 130
+            },
+            {
+              "call": "die",
+              "text": "No remote configured to list refs from.",
+              "line": 131
+            }
+          ],
+          "references": [
+            "tail_match"
+          ]
+        },
+        "tail_match": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/merge.c": {
       "sha256": "3ab6a184e4ff7fd28bfcceb28df63f08460fc92d2598686fcc56e86290ba870d",
       "functions": {
