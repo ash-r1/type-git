@@ -366,7 +366,7 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (88 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (90 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `ls-remote`,
   `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`, `remote`
   with its 11 subcommands `remote add`, `remote get-url`, `remote prune`, `remote remove`,
@@ -376,11 +376,12 @@ coverage.
   `worktree unlock`, `stash` with all 13 of its subcommands, `config` with its 7 subcommands
   (`config list`, `config get`, `config set`, `config unset`, `config rename-section`,
   `config remove-section` and `config edit`), `check-ignore`, `merge-base`, `symbolic-ref`,
-  `show-ref`, `ls-tree`, `rev-list`, `rev-parse`, and `submodule` with its 11 subcommands
+  `show-ref`, `ls-tree`, `rev-list`, `rev-parse` with `rev-parse --parseopt` and
+  `rev-parse --sq-quote`, and `submodule` with its 11 subcommands
   (`submodule add`, `submodule foreach`, `submodule init`, `submodule deinit`,
   `submodule update`, `submodule set-branch`, `submodule set-url`, `submodule summary`,
   `submodule status`, `submodule sync` and `submodule absorbgitdirs`).
-- **Typed but not yet audited:** the other 340 scopes, including plumbing and Git LFS. Their
+- **Typed but not yet audited:** the other 338 scopes, including plumbing and Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 
