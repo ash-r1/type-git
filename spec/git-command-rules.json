@@ -10961,6 +10961,178 @@
           "value": 0
         }
       ]
+    },
+    {
+      "id": "log.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "log.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "The first word before \"--\" is always read as a revision, and a lone \"^\" negates an empty one, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it. A later word is checked only with \"--\": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository."
+    },
+    {
+      "id": "log.separated-bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "With a \"--\" every word before it is a revision, and a lone \"^\" never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "log.separated-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" read before the first --ignore-missing is refused at that point when a \"--\" makes it a revision; the later option does not reach back to it."
+    },
+    {
+      "id": "log.first-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "log.revision-base",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+    },
+    {
+      "id": "log.separated-revision-base",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there."
+    },
+    {
+      "id": "log.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "log.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "show": [
@@ -11215,6 +11387,178 @@
           "value": 0
         }
       ]
+    },
+    {
+      "id": "show.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "show.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "The first word before \"--\" is always read as a revision, and a lone \"^\" negates an empty one, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it. A later word is checked only with \"--\": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository."
+    },
+    {
+      "id": "show.separated-bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "With a \"--\" every word before it is a revision, and a lone \"^\" never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "show.separated-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" read before the first --ignore-missing is refused at that point when a \"--\" makes it a revision; the later option does not reach back to it."
+    },
+    {
+      "id": "show.first-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "show.revision-base",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+    },
+    {
+      "id": "show.separated-revision-base",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there."
+    },
+    {
+      "id": "show.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "show.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "diff": [
@@ -12260,6 +12604,178 @@
         "stdin",
         "merge-base"
       ]
+    },
+    {
+      "id": "diff-tree.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "diff-tree.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "The first word before \"--\" is always read as a revision, and a lone \"^\" negates an empty one, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it. A later word is checked only with \"--\": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository."
+    },
+    {
+      "id": "diff-tree.separated-bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "With a \"--\" every word before it is a revision, and a lone \"^\" never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "diff-tree.separated-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" read before the first --ignore-missing is refused at that point when a \"--\" makes it a revision; the later option does not reach back to it."
+    },
+    {
+      "id": "diff-tree.first-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "diff-tree.revision-base",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+    },
+    {
+      "id": "diff-tree.separated-revision-base",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there."
+    },
+    {
+      "id": "diff-tree.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "diff-tree.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "diff --no-index": [
@@ -20480,6 +20996,178 @@
       "reason": "Git 2.55 requires explicit opt-in; earlier selected Git executables permit this command without it.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/log.c",
       "nativeWhatchangedOptIn": true
+    },
+    {
+      "id": "whatchanged.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "setup_revisions reads every word before the first \"--\" in argv order, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). Only an --ignore-missing that precedes the word skips it."
+    },
+    {
+      "id": "whatchanged.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "The first word before \"--\" is always read as a revision, and a lone \"^\" negates an empty one, which never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it. A later word is checked only with \"--\": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository."
+    },
+    {
+      "id": "whatchanged.separated-bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "With a \"--\" every word before it is a revision, and a lone \"^\" never resolves (\"bad revision '^'\"). Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "whatchanged.separated-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" read before the first --ignore-missing is refused at that point when a \"--\" makes it a revision; the later option does not reach back to it."
+    },
+    {
+      "id": "whatchanged.first-bare-caret-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "bare-caret-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "A lone \"^\" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "whatchanged.revision-base",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+    },
+    {
+      "id": "whatchanged.separated-revision-base",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there."
+    },
+    {
+      "id": "whatchanged.empty-revision-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "empty-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "whatchanged.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "shortlog": [
@@ -20497,6 +21185,126 @@
       "origin": "git",
       "reason": "Native parser requires this number of arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/shortlog.c"
+    },
+    {
+      "id": "shortlog.empty-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename",
+      "reason": "cmd_shortlog parses every option before setup_revisions reads the remaining words, and an empty word is never a revision or a path (\"ambiguous argument ''\", or \"bad revision ''\" before \"--\"). --ignore-missing anywhere on the command line skips it."
+    },
+    {
+      "id": "shortlog.bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "^"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "The first word before \"--\" is always read as a revision, and a lone \"^\" negates an empty one, which never resolves (\"bad revision '^'\"). --ignore-missing anywhere on the command line skips it. A later word is checked only with \"--\": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository."
+    },
+    {
+      "id": "shortlog.separated-bare-caret-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "bare-caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with \"^\" dies; any other failed word without \"--\" switches the rest to paths)",
+      "reason": "With a \"--\" every word before it is a revision, and a lone \"^\" never resolves (\"bad revision '^'\"). --ignore-missing anywhere on the command line skips it."
+    },
+    {
+      "id": "shortlog.revision-base",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+    },
+    {
+      "id": "shortlog.separated-revision-base",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it."
+    },
+    {
+      "id": "shortlog.empty-pathspec",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
+      "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
     }
   ],
   "show-branch": [
