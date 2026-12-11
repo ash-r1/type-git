@@ -33164,7 +33164,7 @@
               "sanitize_paths: specify directories rather than patterns.  If your directory really has any of '*?[]\\' in it, pass --skip-checks"
             ],
             "disposition": "modeled",
-            "summary": "With --cone as the last cone word and no --skip-checks, every pattern word that contains any of *?[] is refused (cli.sparse-checkout-set.cone-directory), even with --stdin, which still checks the words. A word with a .. component is left to Git, because from a subdirectory Git prefixes and normalizes it, which can remove the component that holds the character; otherwise a subdirectory prefix keeps these characters, so the refusal holds in every working directory.",
+            "summary": "With --cone as the last cone word and no --skip-checks, every pattern word that contains any of *?[] is refused (cli.sparse-checkout-set.cone-directory), even with --stdin: Git checks the argv words before it reads standard input, and the lines read from --stdin never reach this check (Git accepts them), so only argv operands are checked. A word with a .. component is left to Git, because from a subdirectory Git prefixes and normalizes it, which can remove the component that holds the character; otherwise a subdirectory prefix keeps these characters, so the refusal holds in every working directory.",
             "evidence": [
               "test/fixtures/sparse-checkout-closure-corpus.json",
               "src/commands/sparse-checkout-closure-corpus.test.ts",
