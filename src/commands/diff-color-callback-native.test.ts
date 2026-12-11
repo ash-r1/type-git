@@ -3,9 +3,10 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 const cleanEnvironment = Object.fromEntries(
@@ -74,7 +75,7 @@ describe('native diff color callback order', () => {
     await writeFile(join(root, 'file'), 'base\n');
     expect(native(['add', 'file']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
     // Git 2.39 and 2.43 use different malformed-option exits. Probe the selected
     // implementation rather than guessing a version threshold or backport.
     const before = await snapshot();
@@ -124,7 +125,7 @@ describe('native diff color callback order', () => {
                 }
                 expect(() => commandArguments(command, args)).toThrow();
               } else {
-                const actual = await strict(repo).command(command, args as never, { stdin: '' });
+                const actual = await strictCommand(repo, command, args as never, { stdin: '' });
                 expect(actual.exitCode).toBe(expected.status);
                 expect(actual.stdout).toBe(expected.stdout);
                 expect(actual.stderr).toBe(expected.stderr);

@@ -4,7 +4,7 @@ Type-safe Git wrapper library with LFS support, progress tracking, and abort con
 
 Typed inputs are checked against supported output contracts, with runtime validation for JavaScript callers.
 
-**Upgrading:** [0.8 migration guide](docs/migrations/0.8.0.md) · [0.7.0](docs/migrations/0.7.0.md) ·
+**Upgrading:** [0.9 migration guide](docs/migrations/0.9.0.md) · [0.8.0](docs/migrations/0.8.0.md) · [0.7.0](docs/migrations/0.7.0.md) ·
 [0.4.0](docs/migrations/0.4.0.md).
 
 **[Documentation](https://ash-r1.github.io/type-git/)** | **[API Reference](https://ash-r1.github.io/type-git/api/readme/)**
@@ -12,7 +12,7 @@ Typed inputs are checked against supported output contracts, with runtime valida
 ## Features
 
 - **Type-safe API**: Full TypeScript support with proper type inference
-- **Repository-context aware**: Distinguishes between repository-agnostic and repository-specific operations
+- **Plain functions**: Every command is a tree-shakable function of a context or repository handle
 - **Git LFS support**: Built-in support for Git LFS with progress tracking
 - **Progress tracking**: Real-time progress events for clone, fetch, push, and LFS operations
 - **Audit mode**: Track all Git command executions with start/end events and optional GIT_TRACE output
@@ -25,7 +25,7 @@ Typed inputs are checked against supported output contracts, with runtime valida
 This library wraps Git CLI with a focus on:
 
 1. **Output Contract Safety**: Parsed convenience APIs expose operations with stable stdout formats; typed CLI access returns raw output
-2. **Repository Context**: Separates `Git` (non-repo operations) from `Repo` (repo operations)
+2. **Functions over plain values**: Every command is a function of a context or a repository handle
 3. **Worktree vs Bare**: Type-safe distinction between worktree and bare repositories
 4. **Raw Escape Hatch**: Arbitrary git commands via `raw()` when needed
 
@@ -33,7 +33,7 @@ This library wraps Git CLI with a focus on:
 
 - **Node.js 20+**, Deno 2+, or Bun
 - **Git 2.30.0+** (recommended)
-  - Legacy mode supports Git 2.25.0+ with `useLegacyVersion: true`
+  - Git 2.25.0+ works for the core commands; `checkVersion(ctx, { legacy: true })` accepts it
 
 ### Git Version Compatibility
 
@@ -44,6 +44,7 @@ This library wraps Git CLI with a focus on:
 | Partial clone (`--filter`) | 2.18.0 |
 | Sparse checkout (`--sparse`) | 2.25.0 |
 | SHA-256 repositories | 2.29.0 |
+| Untrusted repositories (`untrusted: true`) | 2.38.0 |
 
 ## Installation
 
@@ -53,57 +54,85 @@ npm install type-git
 
 ## Usage
 
-### Simple Usage (Recommended)
+Every Git command is a plain function. A function takes a context (how to run Git) or a
+repository handle as its first argument:
 
 ```typescript
-// Node.js
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node'; // or 'type-git/bun', 'type-git/deno'
 
-// Bun
-// import { TypeGit } from 'type-git/bun';
-
-// Deno
-// import { TypeGit } from 'type-git/deno';
-
-// Create instance with Git version check (recommended)
-const git = await TypeGit.create();
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' } });
 
 // Open an existing repository
-const repo = await git.open('/path/to/repo');
-const status = await repo.status();
+const repo = await git.openRepo(ctx, '/path/to/repo');
+const status = await git.status(repo);
 
 // Clone a repository
-const clonedRepo = await git.clone('https://github.com/user/repo.git', '/path/to/clone');
+const cloned = await git.clone(ctx, 'https://github.com/user/repo.git', '/path/to/clone');
 
 // Initialize a new repository
-const newRepo = await git.init('/path/to/new-repo');
+const created = await git.init(ctx, '/path/to/new-repo');
 ```
 
-### Using with Older Git Versions
-
-For environments with Git 2.25.0 - 2.29.x (e.g., Ubuntu 20.04 LTS):
+Named imports work the same way and let a bundler drop every command you do not use:
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import { log, openRepo, status } from 'type-git';
+```
 
-// Enable legacy mode for Git 2.25.0+
-const git = await TypeGit.create({ useLegacyVersion: true });
+### Contexts
+
+A context is a plain object: the runtime adapters plus execution settings such as `env`,
+`inheritEnv`, `home`, `audit` and `credential`. `createContext()` (from `type-git/node`,
+`type-git/bun` or `type-git/deno`) is the recommended way to build one, but any object with a
+`runtime` works:
+
+```typescript
+import type { GitContext } from 'type-git';
+import { node } from 'type-git/node';
+
+const ctx = { runtime: node, env: { GIT_TERMINAL_PROMPT: '0' } } satisfies GitContext;
+```
+
+Building a context does no I/O and starts no process. A context holds no state, so you can
+create one per request or share one; copy it with a spread to change a setting.
+
+### Repository handles
+
+`openRepo()`, `openBareRepo()`, `openAnyRepo()`, `init()` and `clone()` return a repository
+handle: a frozen plain object such as `{ kind: 'worktree', workdir: '/path/to/repo' }`. Pass it
+to the command functions. Only handles that type-git created are accepted, because the handle
+also carries the context it was opened with.
+
+Functions for worktree commands (`status`, `add`, `commit`, `switch`, ...) accept only
+`WorktreeRepo`; functions that work in a bare repository (`log`, `fetch`, `push`, `configGet`,
+...) accept either kind. Git LFS commands live in `type-git/lfs`, plumbing helpers such as
+`revParse` and `lsTree` in `type-git/plumbing`, and `checkout` in `type-git/legacy`.
+
+### Checking the Git version
+
+type-git does not check the Git version on its own: commands simply run, and an older Git
+fails with its own error. Call `checkVersion()` once at startup for a clear error instead:
+
+```typescript
+import { checkVersion } from 'type-git';
+
+await checkVersion(ctx); // throws GitError kind 'UnsupportedGitVersion' below Git 2.30.0
+await checkVersion(ctx, { legacy: true }); // accepts Git 2.25.0+ (e.g. Ubuntu 20.04 LTS)
+await checkVersion(ctx, { minimum: '2.38.0' });
 ```
 
 ### Typed CLI commands (`type-git/strict`)
 
-For registered CLI operations without a parsed convenience method, import `strict` from
-`type-git/strict`. It wraps a client or repository and adds a grammar-checked `command()`:
+For registered CLI operations without a parsed convenience function, import `command` from
+`type-git/strict`. It takes a context or a repository handle and checks the arguments against
+Git's option grammar:
 
 ```typescript
-import { strict } from 'type-git/strict';
+import { command } from 'type-git/strict';
 
-const strictGit = strict(git);
-const hash = await strictGit.command('hash-object', [['--stdin']], { stdin: 'hello' });
-
-const strictRepo = strict(repo);
-await strictRepo.command('remote add', [{ operand: 'origin' }, { operand: '/path/to/upstream' }]);
-await strictRepo.status(); // every other method is still available
+const hash = await command(ctx, 'hash-object', [['--stdin']], { stdin: 'hello' });
+await command(repo, 'remote add', [{ operand: 'origin' }, { operand: '/path/to/upstream' }]);
 ```
 
 Option tuples and operand objects retain ordering and repeated flags. Literal combinations are
@@ -115,11 +144,13 @@ to throw the same typed `GitError` as `raw()` instead. See the
 [coverage ledger](docs/design/command-coverage.md) for the registered scopes and remaining audit
 work.
 
-The grammar catalogue is large, so it lives only in `type-git/strict`. The main entry point
-(`type-git`, `type-git/node`, `type-git/bun`, `type-git/deno`) keeps `raw()`, the high-level API,
-and the runtime checks against argument injection, and neither its bundle nor its type
-declarations include the catalogue. For an application that only calls high-level methods such
-as `repo.status()`, the bundled size is about 180 KB minified instead of about 1.6 MB.
+The grammar catalogue is large, so it lives only in `type-git/strict`. The other entry points
+(`type-git`, `type-git/lfs`, `type-git/plumbing`, `type-git/legacy`, `type-git/node`,
+`type-git/bun`, `type-git/deno`) keep `raw()`, the command functions, and the runtime checks
+against argument injection, and neither their bundles nor their type declarations include the
+catalogue. For an application that only opens a repository and calls `status()`, the bundled
+size is about 120 KB minified instead of about 1.6 MB, and a bundler drops every command
+function the application does not import.
 
 Nothing outside `dist/strict/` loads from it, so an application that ships its `node_modules`
 (for example an Electron app) and never imports `type-git/strict` can leave that directory out,
@@ -128,34 +159,31 @@ The strict entry keeps its catalogue in a CommonJS file that both its ESM and CJ
 an ESM bundler needs CommonJS interop to bundle `type-git/strict` (esbuild, webpack and Vite have
 it built in; Rollup needs `@rollup/plugin-commonjs`).
 
-### Advanced Usage
+### Custom adapters
 
-For more control over adapters, you can use the factory function:
+On Windows, pass `{ windowsHide: true }` to `createContext()` or `createNodeAdapters()` to keep
+Git from opening console windows. To write your own `ExecAdapter` (for example one that only
+allows specific invocations), see the [adapter contract](docs/adapters.md), and pass it as the
+context's `runtime`:
 
 ```typescript
-import { createGit } from 'type-git';
 import { createNodeAdapters } from 'type-git/node';
 
-const git = await createGit({
-  adapters: createNodeAdapters(),
-  // useLegacyVersion: true,  // For Git 2.25.0+
-  // skipVersionCheck: true,  // Skip version check entirely
-});
+const runtime = createNodeAdapters();
+const ctx = { runtime: { ...runtime, exec: myExecAdapter } };
 ```
-
-On Windows, pass `{ windowsHide: true }` to `TypeGit.create()` or `createNodeAdapters()` to keep
-Git from opening console windows. To write your own `ExecAdapter` (for example one that only
-allows specific invocations), see the [adapter contract](docs/adapters.md).
 
 ### Full Example
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import * as lfs from 'type-git/lfs';
+import { createContext } from 'type-git/node';
 
-const git = await TypeGit.create();
+const ctx = createContext();
 
 // Clone a repository with progress tracking
-const repo = await git.clone('https://github.com/user/repo.git', '/path/to/clone', {
+const repo = await git.clone(ctx, 'https://github.com/user/repo.git', '/path/to/clone', {
   onProgress: (progress) => {
     console.log(`${progress.phase}: ${progress.message}`);
   },
@@ -165,21 +193,23 @@ const repo = await git.clone('https://github.com/user/repo.git', '/path/to/clone
 });
 
 // Use typed operations
-const status = await repo.status();
-const commits = await repo.log({ maxCount: 10 });
+const status = await git.status(repo);
+const commits = await git.log(repo, { maxCount: 10 });
 
 // LFS operations
-await repo.lfs.pull();
-const lfsStatus = await repo.lfs.status();
+await lfs.lfsPull(repo);
+const lfsStatus = await lfs.lfsStatus(repo);
 
 // Raw escape hatch when needed
-const result = await repo.raw(['rev-parse', 'HEAD']);
+const result = await git.raw(repo, ['rev-parse', 'HEAD']);
 
 // Send data on stdin instead of putting it in argv
-const { stdout: blobId } = await repo.raw(['hash-object', '-w', '--stdin'], { stdin: 'hello' });
+const { stdout: blobId } = await git.raw(repo, ['hash-object', '-w', '--stdin'], {
+  stdin: 'hello',
+});
 
 // raw() returns a non-zero exit in exitCode; throwOnNonZero throws the typed GitError instead
-const { stdout: head } = await repo.raw(['rev-parse', 'HEAD'], { throwOnNonZero: true });
+const { stdout: head } = await git.raw(repo, ['rev-parse', 'HEAD'], { throwOnNonZero: true });
 ```
 
 ### Audit Mode
@@ -187,11 +217,10 @@ const { stdout: head } = await repo.raw(['rev-parse', 'HEAD'], { throwOnNonZero:
 Track all Git command executions for logging, debugging, or monitoring:
 
 ```typescript
-import { createGit } from 'type-git';
-import { createNodeAdapters } from 'type-git/node';
+import { openRepo, status } from 'type-git';
+import { createContext } from 'type-git/node';
 
-const git = await createGit({
-  adapters: createNodeAdapters(),
+const ctx = createContext({
   audit: {
     // Called before and after every Git command
     onAudit: (event) => {
@@ -210,8 +239,8 @@ const git = await createGit({
 });
 
 // All operations will now emit audit events
-const repo = await git.open('/path/to/repo');
-await repo.status();
+const repo = await openRepo(ctx, '/path/to/repo');
+await status(repo);
 ```
 
 **Audit Event Types:**
@@ -222,7 +251,9 @@ await repo.status();
 ### Push LFS objects through standard input
 
 ```typescript
-await repo.lfs.push({
+import { lfsPush } from 'type-git/lfs';
+
+await lfsPush(repo, {
   remote: 'origin',
   objectId: oids, // string or string[] of LFS object IDs
   stdin: true,
@@ -239,24 +270,24 @@ type-git checks where an untrusted value, such as a branch name, remote URL or p
 user, could otherwise turn into a Git option. It does not make every input safe. This section
 lists what each API level checks and what stays the caller's responsibility.
 
-**High-level API** (`repo.status()`, `git.clone()`, `repo.fetch()`, …)
+**Command functions** (`status(repo)`, `clone(ctx, …)`, `fetch(repo)`, …)
 
 - Remotes, URLs, refs, paths and other positional operands that start with `-` are refused
   with `GitArgumentError` before Git starts, because Git would parse them as options such as
   `--upload-pack=<command>`. Many path lists are also passed after `--`.
 - Option names come from the typed option fields. A caller's string becomes an option value or
   an operand, not a new option.
-- `git.clone(url, path, { config })` accepts only data-only configuration keys (see
+- `clone(ctx, url, path, { config })` accepts only data-only configuration keys (see
   `CloneConfigSchema`). Keys such as `protocol.ext.allow`, `include.path`, `core.sshCommand`
   or `core.fsmonitor` are refused, because `git clone -c` would apply them to the first fetch.
   Transport keys such as `http.sslVerify`, `http.proxy` and `http.extraHeader` are accepted:
   they cannot run a program, but they decide which server is trusted and what is sent to it.
 - Some options exist to run a program, and they run what you give them. Treat these values
-  as code: `config.set()`, `config.add()` and `config.setRaw()` (for example `core.sshCommand`,
-  `core.pager`, `gpg.program`), `submodule.foreach()`, `rebase({ exec })`, the merge
+  as code: `configSet()`, `configAdd()` and `configSetRaw()` (and their `globalConfig*` forms) (for example `core.sshCommand`,
+  `core.pager`, `gpg.program`), `submoduleForeach()`, `rebase(repo, { exec })`, the merge
   `strategy` (Git runs `git-merge-<strategy>`) and the `credentialHelper` open option.
 
-**Strict API** (`strict(repo).command(...)`)
+**Strict API** (`command(repo, ...)` from `type-git/strict`)
 
 - Options are checked against Git's option grammar. Only canonical option names are accepted:
   abbreviations such as `--upload-p` and bundled short options that hide another option, such as
@@ -264,7 +295,7 @@ lists what each API level checks and what stays the caller's responsibility.
 - An `{ operand }` that starts with `-` is refused wherever Git would read it as an option, for
   example before an explicit `['--']`.
 
-**Raw API** (`git.raw(argv)`, `repo.raw(argv)`)
+**Raw API** (`raw(ctx, argv)`, `raw(repo, argv)`)
 
 - `raw()` passes `argv` to Git unchanged and checks nothing. Build its argv only from trusted
   values. Send untrusted data on standard input with the `stdin` option instead of in argv, but
@@ -290,16 +321,16 @@ lists what each API level checks and what stays the caller's responsibility.
 - Git's own messages stay untranslated whatever `LANG` / `LC_*` say, because `GitError.category`
   (`isRetryable()`, `needsAuthentication()`) is read from them: type-git points
   `GIT_TEXTDOMAINDIR` at a path that cannot be a directory. Git then also skips `LC_TIME`, and
-  Git before 2.39 skips `LC_CTYPE`. Pass `localizedMessages: true` to `createGit()`, `TypeGit` or
-  `git.open()` to keep Git's translations; translated messages then leave the category
+  Git before 2.39 skips `LC_CTYPE`. Put `localizedMessages: true` in the context or pass it to
+  `openRepo()` to keep Git's translations; translated messages then leave the category
   `unknown`.
 
-**Untrusted repositories** (`git.open(path, { untrusted: true })`)
+**Untrusted repositories** (`openRepo(ctx, path, { untrusted: true })`)
 
 - Git runs whatever a repository's own configuration and hooks name, such as `core.fsmonitor`,
   hooks, and clean, smudge or diff filters. By default, opening a repository directory that
   someone else controls is as dangerous with type-git as running `git status` in it yourself.
-- With `untrusted: true` (also on `openBare()` and `openRaw()`), every command runs with `-c`
+- With `untrusted: true` (also on `openBareRepo()` and `openAnyRepo()`), every command runs with `-c`
   overrides that point `core.hooksPath` at a path that cannot hold hooks, turn off
   `core.fsmonitor`, refuse the `ext::` transport and set `safe.bareRepository=explicit`.
   Opening fails with `GitError` kind `'UnsafeRepoConfig'` when the repository's own
@@ -344,12 +375,12 @@ src/
 │   ├── bun/        # Bun adapter
 │   └── deno/       # Deno adapter
 ├── constraints/    # Declarative Git rules, type projection, and finite-domain exploration
-├── impl/           # Git and repository operations
+├── functions/      # One function per command (the public API)
 ├── runner/         # Command execution, progress, and errors
 ├── parsers/        # Machine-output parsers
-├── internal/       # Shared clients, transport, config, and LFS helpers
+├── internal/       # Repository-handle state, transport, config, and LFS helpers
 ├── commands/       # Generated option-grammar catalogue (type-git/strict only)
-└── strict/         # type-git/strict entry: strict() and the grammar-checked runner
+└── strict/         # type-git/strict entry: command() and the grammar-checked runner
 ```
 
 ## Development Status

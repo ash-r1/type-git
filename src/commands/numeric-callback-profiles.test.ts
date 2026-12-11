@@ -3,15 +3,17 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 /** Compare complete readonly execution against the selected Git, including older callbacks. */
 describe('selected native numeric callback implementations', () => {
   let root: string;
   let env: NodeJS.ProcessEnv;
-  let git: TypeGit;
+  let git: GitContext;
   let fsmonitorAvailable: boolean;
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-callback-profile-'));
@@ -36,7 +38,7 @@ describe('selected native numeric callback implementations', () => {
     run('add', 'file');
     run('commit', '-m', 'base');
     run('commit', '--allow-empty', '-m', 'second');
-    git = new TypeGit({ home: root, inheritEnv: false, env });
+    git = createContext({ home: root, inheritEnv: false, env });
     const fsmonitor = spawnSync('git', ['-C', root, 'fsmonitor--daemon', '--ipc-threads=1', '-h'], {
       env,
       encoding: 'utf8',
@@ -58,9 +60,9 @@ describe('selected native numeric callback implementations', () => {
         env,
         encoding: 'utf8',
       });
-      const repo = await git.open(root);
+      const repo = await tg.openRepo(git, root);
       if (native.status === 0) {
-        const result = await strict(repo).command('rev-list', [
+        const result = await command(repo, 'rev-list', [
           ['--max-count', value],
           ['--all'],
         ] as never);
@@ -69,7 +71,7 @@ describe('selected native numeric callback implementations', () => {
       } else {
         expect(native.stderr).toContain('not an integer');
         await expect(
-          strict(repo).command('rev-list', [['--max-count', value], ['--all']] as never),
+          command(repo, 'rev-list', [['--max-count', value], ['--all']] as never),
         ).rejects.toBeInstanceOf(GitArgumentError);
       }
     });
@@ -80,15 +82,15 @@ describe('selected native numeric callback implementations', () => {
       env,
       encoding: 'utf8',
     });
-    const repo = await git.open(root);
+    const repo = await tg.openRepo(git, root);
     if (native.status === 0) {
-      const result = await strict(repo).command('diff-files', [['--unified', '-1']] as never);
+      const result = await command(repo, 'diff-files', [['--unified', '-1']] as never);
       expect(result.exitCode).toBe(0);
       expect(result.stdout).toBe(native.stdout);
     } else {
       expect(native.stderr).toContain('expects a non-negative integer');
       await expect(
-        strict(repo).command('diff-files', [['--unified', '-1']] as never),
+        command(repo, 'diff-files', [['--unified', '-1']] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
     }
   });
@@ -100,9 +102,9 @@ describe('selected native numeric callback implementations', () => {
       encoding: 'utf8',
       input: patch,
     });
-    const repo = await git.open(root);
+    const repo = await tg.openRepo(git, root);
     if (native.status === 0) {
-      const result = await strict(repo).command('apply', [['-p', '1k'], ['--check']] as never, {
+      const result = await command(repo, 'apply', [['-p', '1k'], ['--check']] as never, {
         stdin: patch,
       });
       expect(result.exitCode).toBe(0);
@@ -110,7 +112,7 @@ describe('selected native numeric callback implementations', () => {
     } else {
       expect(native.stderr).toContain('expects a non-negative integer');
       await expect(
-        strict(repo).command('apply', [['-p', '1k'], ['--check']] as never, { stdin: patch }),
+        command(repo, 'apply', [['-p', '1k'], ['--check']] as never, { stdin: patch }),
       ).rejects.toBeInstanceOf(GitArgumentError);
     }
   });
@@ -120,9 +122,9 @@ describe('selected native numeric callback implementations', () => {
       env,
       encoding: 'utf8',
     });
-    const repo = await git.open(root);
+    const repo = await tg.openRepo(git, root);
     if (native.status === 0) {
-      const actual = await strict(repo).command('log', [
+      const actual = await command(repo, 'log', [
         ['--max-count', '2'],
         ['--unified', '-1'],
         ['--all'],
@@ -132,11 +134,7 @@ describe('selected native numeric callback implementations', () => {
     } else {
       expect(native.stderr).toContain('expects a non-negative integer');
       await expect(
-        strict(repo).command('log', [
-          ['--max-count', '2'],
-          ['--unified', '-1'],
-          ['--all'],
-        ] as never),
+        command(repo, 'log', [['--max-count', '2'], ['--unified', '-1'], ['--all']] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
     }
   });
@@ -146,15 +144,12 @@ describe('selected native numeric callback implementations', () => {
       env,
       encoding: 'utf8',
     });
-    const repo = await git.open(root);
+    const repo = await tg.openRepo(git, root);
     if (
       (native.status === 0 || native.status === 129) &&
       (native.stdout + native.stderr).includes('usage:')
     ) {
-      const actual = await strict(repo).command('daemon', [
-        ['--max-connections', '1k'],
-        ['-h'],
-      ] as never);
+      const actual = await command(repo, 'daemon', [['--max-connections', '1k'], ['-h']] as never);
       expect(actual.exitCode).toBe(native.status);
       expect(actual.stdout).toBe(native.stdout);
       expect(actual.stderr).toBe(native.stderr);
@@ -162,14 +157,14 @@ describe('selected native numeric callback implementations', () => {
       expect(native.status).toBe(128);
       expect(native.stderr).toContain('invalid max-connections');
       await expect(
-        strict(repo).command('daemon', [['--max-connections', '1k'], ['-h']] as never),
+        command(repo, 'daemon', [['--max-connections', '1k'], ['-h']] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
     }
   });
 
   for (const flag of ['--timeout', '--init-timeout']) {
     it(`preserves actual unsigned atoi versus checked parsing for ${flag}`, async () => {
-      const repo = await git.open(root);
+      const repo = await tg.openRepo(git, root);
       for (const value of ['1k', '-0', '-1', '4294967296']) {
         const native = spawnSync('git', ['-C', root, 'daemon', `${flag}=${value}`, '-h'], {
           env,
@@ -179,7 +174,7 @@ describe('selected native numeric callback implementations', () => {
           (native.status === 0 || native.status === 129) &&
           (native.stdout + native.stderr).includes('usage:')
         ) {
-          const actual = await strict(repo).command('daemon', [[flag, value], ['-h']] as never);
+          const actual = await command(repo, 'daemon', [[flag, value], ['-h']] as never);
           expect(actual.exitCode).toBe(native.status);
           expect(actual.stdout).toBe(native.stdout);
           expect(actual.stderr).toBe(native.stderr);
@@ -187,7 +182,7 @@ describe('selected native numeric callback implementations', () => {
           expect(native.status).toBe(128);
           expect(native.stderr).toContain('expecting a non-negative integer');
           await expect(
-            strict(repo).command('daemon', [[flag, value], ['-h']] as never),
+            command(repo, 'daemon', [[flag, value], ['-h']] as never),
           ).rejects.toBeInstanceOf(GitArgumentError);
         }
       }
@@ -198,7 +193,7 @@ describe('selected native numeric callback implementations', () => {
     if (!fsmonitorAvailable) {
       context.skip();
     }
-    const repo = await git.open(root);
+    const repo = await tg.openRepo(git, root);
     for (const value of ['1k', '0x10']) {
       const native = spawnSync(
         'git',
@@ -210,11 +205,11 @@ describe('selected native numeric callback implementations', () => {
       if (/error:/.test(native.stderr)) {
         expect(native.stderr).toMatch(/numerical value|integer|range/);
         await expect(
-          strict(repo).command('fsmonitor--daemon', [['--ipc-threads', value], ['-h']] as never),
+          command(repo, 'fsmonitor--daemon', [['--ipc-threads', value], ['-h']] as never),
         ).rejects.toBeInstanceOf(GitArgumentError);
         continue;
       }
-      const actual = await strict(repo).command('fsmonitor--daemon', [
+      const actual = await command(repo, 'fsmonitor--daemon', [
         ['--ipc-threads', value],
         ['-h'],
       ] as never);

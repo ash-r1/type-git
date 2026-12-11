@@ -15,10 +15,10 @@ import {
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NodeExecAdapter, NodeFsAdapter, TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, NodeExecAdapter, NodeFsAdapter } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('diff-tree sole full usage and diff controls', () => {
   let root: string;
@@ -67,7 +67,7 @@ describe('diff-tree sole full usage and diff controls', () => {
     await writeFile(join(root, 'file'), 'next\n');
     expect(native(['add', '--', 'file']).status).toBe(0);
     expect(native(['commit', '-qm', 'second']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -117,21 +117,20 @@ describe('diff-tree sole full usage and diff controls', () => {
       const spawn = exec.spawn.bind(exec);
       exec.spawn = (options) => spawn({ ...options, cwd });
       const git = outside
-        ? new TypeGit(
-            createGitSync({
-              adapters: { exec, fs: new NodeFsAdapter() },
-              gitBinary,
-              home: root,
-              inheritEnv: false,
-              env: commandEnv,
-            }),
-          )
+        ? {
+            runtime: { exec, fs: new NodeFsAdapter() },
+            gitBinary,
+            home: root,
+            inheritEnv: false,
+            env: commandEnv,
+          }
         : selected
-          ? await new TypeGit({ gitBinary, home: root, inheritEnv: false, env: commandEnv }).open(
+          ? await tg.openRepo(
+              createContext({ gitBinary, home: root, inheritEnv: false, env: commandEnv }),
               root,
             )
           : repo;
-      const actual = await strict(git).command('diff-tree', args as never, { stdin: input });
+      const actual = await command(git, 'diff-tree', args as never, { stdin: input });
       expect(await snapshot()).toEqual(before);
       expect(actual.exitCode).toBe(expected.status);
       expect(actual.stdout).toBe(expected.stdout);

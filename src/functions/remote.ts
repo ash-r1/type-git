@@ -10,12 +10,18 @@ import type {
   RemoteShowOpts,
   RemoteUpdateOpts,
   RemoteUrlOpts,
+  Repo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { type RepoHandle, repoStateOf } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
-export async function remoteList(repo: RepoHandle, opts?: ExecOpts): Promise<RemoteInfo[]> {
+/**
+ * List remotes
+ *
+ * Wraps: `git remote -v`
+ */
+export async function remoteList(repo: Repo, opts?: ExecOpts): Promise<RemoteInfo[]> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.runOrThrow(context, ['remote', '-v'], {
     signal: opts?.signal,
@@ -63,8 +69,13 @@ export async function remoteList(repo: RepoHandle, opts?: ExecOpts): Promise<Rem
   return Array.from(remotes.values());
 }
 
+/**
+ * Add a remote
+ *
+ * Wraps: `git remote add <name> <url>`
+ */
 export async function remoteAdd(
-  repo: RepoHandle,
+  repo: Repo,
   name: string,
   url: string,
   opts?: RemoteAddOpts & ExecOpts,
@@ -102,7 +113,12 @@ export async function remoteAdd(
   });
 }
 
-export async function remoteRemove(repo: RepoHandle, name: string, opts?: ExecOpts): Promise<void> {
+/**
+ * Remove a remote
+ *
+ * Wraps: `git remote remove <name>`
+ */
+export async function remoteRemove(repo: Repo, name: string, opts?: ExecOpts): Promise<void> {
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
@@ -113,8 +129,13 @@ export async function remoteRemove(repo: RepoHandle, name: string, opts?: ExecOp
   );
 }
 
+/**
+ * Rename a remote
+ *
+ * Wraps: `git remote rename <old> <new>`
+ */
 export async function remoteRename(
-  repo: RepoHandle,
+  repo: Repo,
   oldName: string,
   newName: string,
   opts?: ExecOpts,
@@ -135,8 +156,30 @@ export async function remoteRename(
   );
 }
 
+/**
+ * Get remote URL
+ *
+ * Wraps: `git remote get-url <name>`
+ *
+ * Throws `GitError` when the remote does not exist, unless `allowMissing` is `true`.
+ */
+export function remoteGetUrl(
+  repo: Repo,
+  name: string,
+  opts?: RemoteGetUrlOpts & { allowMissing?: false } & ExecOpts,
+): Promise<string>;
+export function remoteGetUrl(
+  repo: Repo,
+  name: string,
+  opts: RemoteGetUrlOpts & { allowMissing: true } & ExecOpts,
+): Promise<string | undefined>;
+export function remoteGetUrl(
+  repo: Repo,
+  name: string,
+  opts?: RemoteGetUrlOpts & ExecOpts,
+): Promise<string | undefined>;
 export async function remoteGetUrl(
-  repo: RepoHandle,
+  repo: Repo,
   name: string,
   opts?: RemoteGetUrlOpts & ExecOpts,
 ): Promise<string | undefined> {
@@ -175,8 +218,13 @@ export async function remoteGetUrl(
   return result.stdout.trim();
 }
 
+/**
+ * Set remote URL
+ *
+ * Wraps: `git remote set-url <name> <url>`
+ */
 export async function remoteSetUrl(
-  repo: RepoHandle,
+  repo: Repo,
   name: string,
   url: string,
   opts?: RemoteUrlOpts & ExecOpts,
@@ -198,8 +246,13 @@ export async function remoteSetUrl(
   });
 }
 
+/**
+ * Set remote HEAD
+ *
+ * Wraps: `git remote set-head <remote> <branch>`
+ */
 export async function remoteSetHead(
-  repo: RepoHandle,
+  repo: Repo,
   remote: string,
   branch?: string,
   opts?: RemoteSetHeadOpts & ExecOpts,
@@ -241,8 +294,13 @@ export async function remoteSetHead(
   });
 }
 
+/**
+ * Show information about a remote
+ *
+ * Wraps: `git remote show <remote>`
+ */
 export async function remoteShow(
-  repo: RepoHandle,
+  repo: Repo,
   remote: string,
   opts?: RemoteShowOpts & ExecOpts,
 ): Promise<string> {
@@ -262,8 +320,13 @@ export async function remoteShow(
   return result.stdout;
 }
 
+/**
+ * Prune stale remote-tracking branches
+ *
+ * Wraps: `git remote prune <remote>`
+ */
 export async function remotePrune(
-  repo: RepoHandle,
+  repo: Repo,
   remote: string,
   opts?: RemotePruneOpts & ExecOpts,
 ): Promise<string[]> {
@@ -294,8 +357,13 @@ export async function remotePrune(
   return pruned;
 }
 
+/**
+ * Update remotes
+ *
+ * Wraps: `git remote update`
+ */
 export async function remoteUpdate(
-  repo: RepoHandle,
+  repo: Repo,
   remotes?: string[],
   opts?: RemoteUpdateOpts & ExecOpts,
 ): Promise<void> {
@@ -315,8 +383,13 @@ export async function remoteUpdate(
   });
 }
 
+/**
+ * Set tracked branches for a remote
+ *
+ * Wraps: `git remote set-branches <remote> <branch>...`
+ */
 export async function remoteSetBranches(
-  repo: RepoHandle,
+  repo: Repo,
   remote: string,
   branches: string[],
   opts?: RemoteSetBranchesOpts & ExecOpts,

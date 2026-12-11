@@ -1,42 +1,44 @@
+import type { GitContext } from '../../core/context.js';
 import type { InitOpts } from '../../core/git.js';
 import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import { validateOptions } from '../../core/option-rules.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
-import { BareRepoImpl } from '../../impl/bare-repo-impl.js';
-import { WorktreeRepoImpl } from '../../impl/worktree-repo-impl.js';
-import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
-import { compareVersions } from '../../internal/version.js';
-import { version } from './version.js';
+import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 
 /**
  * Initialize a new repository
+ *
+ * Wraps: `git init <path>`
+ *
+ * The return type depends on the `bare` option:
+ * - `{ bare: true }` → `BareRepo`
+ * - Otherwise → `WorktreeRepo`
  */
 export function init(
-  git: GitHandle,
+  ctx: GitContext,
   path: string,
   opts: InitOpts & { bare: true } & ExecOpts,
 ): Promise<BareRepo>;
 
 export function init(
-  git: GitHandle,
+  ctx: GitContext,
   path: string,
   opts?: InitOpts & { bare?: false } & ExecOpts,
 ): Promise<WorktreeRepo>;
 
 export function init(
-  git: GitHandle,
+  ctx: GitContext,
   path: string,
   opts?: InitOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo>;
 
 export async function init(
-  git: GitHandle,
+  ctx: GitContext,
   path: string,
   opts?: InitOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo> {
-  const state = gitStateOf(git);
-  const { runner } = state;
+  const runner = contextRunner(ctx);
   validateOptions('init', opts);
   if (path === '') {
     throw new GitArgumentError('init: path must not be empty; Git cannot create an empty path.');
@@ -72,9 +74,8 @@ export async function init(
     }
   }
 
-  // Initial branch (Git 2.28+)
-  // Checked before the version gate (which may run git --version): Git < 2.28 sets the branch
-  // with symbolic-ref below, and Git refuses an empty separate git dir in every version.
+  // Initial branch (Git 2.28+; older Git falls back to symbolic-ref below). Git refuses an empty
+  // separate git dir in every version.
   // Read once so a caller mutating opts during an await cannot bypass the checks.
   const initialBranch = opts?.initialBranch;
   const separateGitDir = opts?.separateGitDir;
@@ -84,9 +85,8 @@ export async function init(
   if (separateGitDir !== undefined) {
     checkedOptionValue('init', 'separateGitDir', separateGitDir);
   }
-  if (initialBranch && (await supportsInitialBranch(git))) {
-    args.push('--initial-branch', initialBranch);
-  }
+  // Spliced in just before the path below, so the fallback can drop it.
+  const branchArgs = initialBranch ? ['--initial-branch', initialBranch] : [];
 
   // Object format
   if (opts?.objectFormat) {
@@ -98,18 +98,26 @@ export async function init(
     args.push('--separate-git-dir', separateGitDir);
   }
 
-  args.push(checkedOperand('init', 'path', path));
+  const pathOperand = checkedOperand('init', 'path', path);
 
-  const destinationExisted = await state.adapters.fs.exists(path);
+  const destinationExisted = await ctx.runtime.fs.exists(path);
   const alreadyAborted = opts?.signal?.aborted;
   try {
-    await runner.runOrThrow({ type: 'global' }, args, {
-      signal: opts?.signal,
-      onProgress: opts?.onProgress,
-    });
-
-    // For Git < 2.28, manually set initial branch if requested
-    if (initialBranch && !(await supportsInitialBranch(git))) {
+    try {
+      await runner.runOrThrow({ type: 'global' }, [...args, ...branchArgs, pathOperand], {
+        signal: opts?.signal,
+        onProgress: opts?.onProgress,
+      });
+    } catch (error) {
+      // Git before 2.28 has no --initial-branch: init without it, then point HEAD at the branch.
+      // No version probe is needed, and newer Git never takes this path.
+      if (!(branchArgs.length > 0 && isUnknownInitialBranchOption(error))) {
+        throw error;
+      }
+      await runner.runOrThrow({ type: 'global' }, [...args, pathOperand], {
+        signal: opts?.signal,
+        onProgress: opts?.onProgress,
+      });
       const context = opts?.bare
         ? { type: 'bare' as const, gitDir: path }
         : { type: 'worktree' as const, workdir: path };
@@ -126,22 +134,27 @@ export async function init(
       !destinationExisted &&
       !alreadyAborted
     ) {
-      await state.adapters.fs.deleteDirectory(path);
+      await ctx.runtime.fs.deleteDirectory(path);
     }
     throw error;
   }
 
   if (opts?.bare) {
-    return new BareRepoImpl(runner, path);
+    return createBareRepo(runner, path);
   }
 
-  return new WorktreeRepoImpl(runner, path);
+  return createWorktreeRepo(runner, path);
 }
 
 /**
- * Check if Git version supports --initial-branch option (Git 2.28+)
+ * Whether Git refused `--initial-branch` as an unknown option (Git before 2.28). Git exits 129
+ * for a usage error and names the option on the first line; the wording itself is translated,
+ * so only the exit code and the option name are matched.
  */
-export async function supportsInitialBranch(git: GitHandle): Promise<boolean> {
-  const gitVersion = await version(git);
-  return compareVersions(gitVersion, '2.28.0') >= 0;
+function isUnknownInitialBranchOption(error: unknown): boolean {
+  if (!(error instanceof GitError) || error.kind === 'Aborted' || error.context.exitCode !== 129) {
+    return false;
+  }
+  const firstLine = (error.context.stderr ?? '').trimStart().split('\n', 1)[0] ?? '';
+  return firstLine.includes('initial-branch');
 }

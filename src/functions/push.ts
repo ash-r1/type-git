@@ -1,12 +1,19 @@
-import type { PushOpts } from '../core/repo.js';
+import type { PushOpts, Repo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { type RepoHandle, repoStateOf } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { push as pushRepository } from '../internal/transport.js';
 
 /**
  * Push to remote
+ *
+ * Wraps: `git push`
+ *
+ * @example
+ * ```typescript
+ * await git.push(repo, { remote: 'origin', refspec: 'main' });
+ * ```
  */
-export async function push(repo: RepoHandle, opts?: PushOpts & ExecOpts): Promise<void> {
+export async function push(repo: Repo, opts?: PushOpts & ExecOpts): Promise<void> {
   const { runner, context } = repoStateOf(repo);
   return pushRepository(runner, context, opts);
 }

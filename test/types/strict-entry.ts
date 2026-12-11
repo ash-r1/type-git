@@ -1,43 +1,55 @@
-import type { Git } from '../../src/core/git.js';
+import type { GitCommandFunction } from '../../src/commands/types.js';
+import type { GitContext } from '../../src/core/context.js';
 import type { BareRepo, StatusPorcelain, WorktreeRepo } from '../../src/core/repo.js';
 import type { RawResult } from '../../src/core/types.js';
-import type { TypeGit } from '../../src/adapters/node/index.js';
-import { strict, type Strict, type StrictGit, type StrictWorktreeRepo } from '../../src/strict/index.js';
+import { status } from '../../src/index.js';
+import { command } from '../../src/strict/index.js';
 
-type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
+type Equal<A, B> =
+  (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
 type Check<T extends true> = T;
 
-export async function strictEntry(git: Git, client: TypeGit, repo: WorktreeRepo, bare: BareRepo): Promise<void> {
-  // The lightweight interfaces no longer carry the grammar-checked command().
-  // @ts-expect-error command() moved to type-git/strict
-  void git.command;
-  // @ts-expect-error command() moved to type-git/strict
-  void client.command;
-  // @ts-expect-error command() moved to type-git/strict
+export async function strictEntry(
+  ctx: GitContext,
+  repo: WorktreeRepo,
+  bare: BareRepo,
+): Promise<void> {
+  // Repository handles are plain values: the grammar-checked command() is a function of
+  // type-git/strict, not a member.
+  // @ts-expect-error repository handles carry no methods
   void repo.command;
-  // @ts-expect-error command() moved to type-git/strict
+  // @ts-expect-error repository handles carry no methods
   void bare.command;
+  // @ts-expect-error a context carries no methods
+  void ctx.command;
 
-  // strict() keeps every original member and adds command().
-  const strictRepo = strict(repo);
-  const status: StatusPorcelain = await strictRepo.status();
-  void status;
-  const log: RawResult = await strictRepo.command('log', [['--oneline'], ['-n', '5']]);
+  // The same handle works with the main entry and with command().
+  const parsed: StatusPorcelain = await status(repo);
+  void parsed;
+  const log: RawResult = await command(repo, 'log', [['--oneline'], ['-n', '5']]);
   void log;
-  const bytes: RawResult<Uint8Array> = await strict(bare).command('cat-file', [['-p'], { operand: 'HEAD' }], {
-    stdout: 'bytes',
-  });
+  const bytes: RawResult<Uint8Array> = await command(
+    bare,
+    'cat-file',
+    [['-p'], { operand: 'HEAD' }],
+    { stdout: 'bytes' },
+  );
   void bytes;
-  const version: RawResult = await strict(client).command('version', []);
+  const version: RawResult = await command(ctx, 'version', []);
   void version;
-  // @ts-expect-error grammar checks still apply through strict()
-  await strictRepo.command('log', [['--no-such-option']]);
-  const sameGit: StrictGit = strict(git);
-  void sameGit;
-  const sameRepo: StrictWorktreeRepo = strictRepo;
-  void sameRepo;
+  // A plain object literal is a context too.
+  const plain: RawResult = await command(
+    { runtime: ctx.runtime, env: { GIT_TERMINAL_PROMPT: '0' } },
+    'version',
+    [],
+  );
+  void plain;
+  // @ts-expect-error grammar checks apply to every target
+  await command(repo, 'log', [['--no-such-option']]);
+  // @ts-expect-error a value that is neither a context nor a repository handle
+  await command({ workdir: '/repo' }, 'version', []);
 }
 
 export type StrictEntryCases = [
-  Check<Equal<ReturnType<typeof strict<WorktreeRepo>>, Strict<WorktreeRepo>>>,
+  Check<Equal<typeof command, GitCommandFunction>>,
 ];

@@ -6,18 +6,12 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
 import { CliRunner } from '../runner/cli-runner.js';
-import { createGit } from './git-impl.js';
-
-/**
- * Whether to use legacy Git version mode.
- * Set TYPE_GIT_USE_LEGACY_VERSION=true for testing with Git 2.25.x
- */
-const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 // Regex patterns for test assertions
 const SHA40_REGEX = /^[a-f0-9]{40}$/;
@@ -25,13 +19,12 @@ const HEX_STRING_REGEX = /^[a-f0-9]+$/;
 
 describe('High-level API', () => {
   let tempDir: string;
-  let git: Git;
+  let git: GitContext;
 
   beforeAll(async () => {
-    git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    git = {
+      runtime: createNodeAdapters(),
+    };
   });
 
   beforeEach(async () => {
@@ -43,13 +36,13 @@ describe('High-level API', () => {
   });
 
   async function initRepoWithCommit(path: string): Promise<WorktreeRepo> {
-    const repo = await git.init(path);
+    const repo = await tg.init(git, path);
     if ('workdir' in repo) {
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await writeFile(join(path, 'README.md'), '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
       return repo;
     }
     throw new Error('Expected worktree repo');
@@ -58,27 +51,27 @@ describe('High-level API', () => {
   describe('add', () => {
     it('should add a single file', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
         await writeFile(join(repoPath, 'test.txt'), 'hello');
-        await repo.add('test.txt');
+        await tg.add(repo, 'test.txt');
 
-        const status = await repo.status();
+        const status = await tg.status(repo);
         expect(status.entries.some((e) => e.path === 'test.txt' && e.index === 'A')).toBe(true);
       }
     });
 
     it('should add multiple files', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
         await writeFile(join(repoPath, 'file1.txt'), 'hello1');
         await writeFile(join(repoPath, 'file2.txt'), 'hello2');
-        await repo.add(['file1.txt', 'file2.txt']);
+        await tg.add(repo, ['file1.txt', 'file2.txt']);
 
-        const status = await repo.status();
+        const status = await tg.status(repo);
         expect(status.entries.some((e) => e.path === 'file1.txt' && e.index === 'A')).toBe(true);
         expect(status.entries.some((e) => e.path === 'file2.txt' && e.index === 'A')).toBe(true);
       }
@@ -86,14 +79,14 @@ describe('High-level API', () => {
 
     it('should add all files with --all', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
         await writeFile(join(repoPath, 'file1.txt'), 'hello1');
         await writeFile(join(repoPath, 'file2.txt'), 'hello2');
-        await repo.add('.', { all: true });
+        await tg.add(repo, '.', { all: true });
 
-        const status = await repo.status();
+        const status = await tg.status(repo);
         expect(status.entries.filter((e) => e.index === 'A').length).toBe(2);
       }
     });
@@ -104,23 +97,23 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const branches = await repo.branch.list();
+      const branches = await tg.branchList(repo);
       expect(branches.length).toBeGreaterThan(0);
       expect(branches.some((b) => b.current)).toBe(true);
     });
 
     it('should get current branch', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await git.init(repoPath, { initialBranch: 'main' });
+      const repo = await tg.init(git, repoPath, { initialBranch: 'main' });
 
       if ('workdir' in repo) {
-        await repo.raw(['config', 'user.email', 'test@example.com']);
-        await repo.raw(['config', 'user.name', 'Test User']);
+        await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+        await tg.raw(repo, ['config', 'user.name', 'Test User']);
         await writeFile(join(repoPath, 'README.md'), '# Test');
-        await repo.add('README.md');
-        await repo.commit({ message: 'Initial commit' });
+        await tg.add(repo, 'README.md');
+        await tg.commit(repo, { message: 'Initial commit' });
 
-        const current = await repo.branch.current();
+        const current = await tg.branchCurrent(repo);
         expect(current).toBe('main');
       }
     });
@@ -129,24 +122,24 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.branch.create('feature');
-      const branches = await repo.branch.list();
+      await tg.branchCreate(repo, 'feature');
+      const branches = await tg.branchList(repo);
       expect(branches.some((b) => b.name === 'feature')).toBe(true);
     });
 
     it('creates a branch and then sets its upstream', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
-      const base = await repo.branch.current();
+      const base = await tg.branchCurrent(repo);
       if (!base) {
         throw new Error('expected a current branch');
       }
 
       // Git treats --set-upstream-to as its own action; one command would not create it.
-      await repo.branch.create('feature', { setUpstreamTo: base, startPoint: 'HEAD' });
-      const branches = await repo.branch.list();
+      await tg.branchCreate(repo, 'feature', { setUpstreamTo: base, startPoint: 'HEAD' });
+      const branches = await tg.branchList(repo);
       expect(branches.some((b) => b.name === 'feature')).toBe(true);
-      const upstream = await repo.raw(['rev-parse', '--abbrev-ref', 'feature@{upstream}']);
+      const upstream = await tg.raw(repo, ['rev-parse', '--abbrev-ref', 'feature@{upstream}']);
       expect(upstream.stdout.trim()).toBe(base);
     });
 
@@ -155,9 +148,9 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       await expect(
-        repo.branch.create('feature', { setUpstreamTo: 'main', recurseSubmodules: true }),
+        tg.branchCreate(repo, 'feature', { setUpstreamTo: 'main', recurseSubmodules: true }),
       ).rejects.toThrow(GitArgumentError);
-      const branches = await repo.branch.list();
+      const branches = await tg.branchList(repo);
       expect(branches.some((b) => b.name === 'feature')).toBe(false);
     });
 
@@ -166,13 +159,13 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       for (const name of ['a..b', 'HEAD', 'x.lock', 'a b', 'a@{b']) {
-        await expect(repo.branch.create(name)).rejects.toThrow(GitArgumentError);
+        await expect(tg.branchCreate(repo, name)).rejects.toThrow(GitArgumentError);
       }
-      await repo.branch.create('topic');
-      await expect(repo.branch.rename('topic', 'bad/')).rejects.toThrow(GitArgumentError);
+      await tg.branchCreate(repo, 'topic');
+      await expect(tg.branchRename(repo, 'topic', 'bad/')).rejects.toThrow(GitArgumentError);
       // Only the exact name HEAD is reserved.
-      await repo.branch.create('x/HEAD');
-      const branches = await repo.branch.list();
+      await tg.branchCreate(repo, 'x/HEAD');
+      const branches = await tg.branchList(repo);
       expect(branches.map((b) => b.name).sort()).toContain('x/HEAD');
       expect(branches.some((b) => b.name === 'topic')).toBe(true);
     });
@@ -182,9 +175,9 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       for (const sort of ['', 'bogus', '-', 'objectname:short=0', 'color:bogus', 'align']) {
-        await expect(repo.branch.list({ sort })).rejects.toThrow(GitArgumentError);
+        await expect(tg.branchList(repo, { sort })).rejects.toThrow(GitArgumentError);
       }
-      const branches = await repo.branch.list({ sort: '-v:committerdate' });
+      const branches = await tg.branchList(repo, { sort: '-v:committerdate' });
       expect(branches.length).toBeGreaterThan(0);
     });
 
@@ -192,10 +185,10 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.branch.create('to-delete');
-      await repo.branch.delete('to-delete');
+      await tg.branchCreate(repo, 'to-delete');
+      await tg.branchDelete(repo, 'to-delete');
 
-      const branches = await repo.branch.list();
+      const branches = await tg.branchList(repo);
       expect(branches.some((b) => b.name === 'to-delete')).toBe(false);
     });
 
@@ -203,10 +196,10 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.branch.create('old-name');
-      await repo.branch.rename('old-name', 'new-name');
+      await tg.branchCreate(repo, 'old-name');
+      await tg.branchRename(repo, 'old-name', 'new-name');
 
-      const branches = await repo.branch.list();
+      const branches = await tg.branchList(repo);
       expect(branches.some((b) => b.name === 'old-name')).toBe(false);
       expect(branches.some((b) => b.name === 'new-name')).toBe(true);
     });
@@ -217,10 +210,10 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.branch.create('feature');
-      await repo.checkout('feature');
+      await tg.branchCreate(repo, 'feature');
+      await tg.checkout(repo, 'feature');
 
-      const current = await repo.branch.current();
+      const current = await tg.branchCurrent(repo);
       expect(current).toBe('feature');
     });
 
@@ -228,9 +221,9 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.checkout('new-feature', { createBranch: true });
+      await tg.checkout(repo, 'new-feature', { createBranch: true });
 
-      const current = await repo.branch.current();
+      const current = await tg.branchCurrent(repo);
       expect(current).toBe('new-feature');
     });
 
@@ -247,7 +240,7 @@ describe('High-level API', () => {
       expect(beforeCheckout).toBe('modified content');
 
       // Checkout from index (discard working tree changes)
-      await repo.checkout(['README.md']);
+      await tg.checkout(repo, ['README.md']);
 
       // File should be restored to index state (original content)
       const afterCheckout = await readFile(filePath, 'utf8');
@@ -261,14 +254,14 @@ describe('High-level API', () => {
       // Create second commit with modified file
       const filePath = join(repoPath, 'README.md');
       await writeFile(filePath, 'second version');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Second commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Second commit' });
 
       // Modify file again (not committed)
       await writeFile(filePath, 'third version');
 
       // Checkout from HEAD (the committed version)
-      await repo.checkout(['README.md'], { source: 'HEAD' });
+      await tg.checkout(repo, ['README.md'], { source: 'HEAD' });
 
       // File should be restored to HEAD state
       const afterCheckout = await readFile(filePath, 'utf8');
@@ -281,16 +274,16 @@ describe('High-level API', () => {
       const filePath = join(repoPath, 'README.md');
 
       // Get the first commit hash
-      const logs = await repo.log({ maxCount: 1 });
+      const logs = await tg.log(repo, { maxCount: 1 });
       const firstCommitHash = logs[0].hash;
 
       // Create second commit
       await writeFile(filePath, 'second version');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Second commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Second commit' });
 
       // Checkout from first commit using hash
-      await repo.checkout(['README.md'], { source: firstCommitHash });
+      await tg.checkout(repo, ['README.md'], { source: firstCommitHash });
 
       const afterCheckout = await readFile(filePath, 'utf8');
       expect(afterCheckout).toBe('# Test');
@@ -301,7 +294,7 @@ describe('High-level API', () => {
     it('refuses authors and dates that Git refuses before running Git', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
-      const head = (await repo.raw(['rev-parse', 'HEAD'])).stdout;
+      const head = (await tg.raw(repo, ['rev-parse', 'HEAD'])).stdout;
       const run = vi.spyOn(CliRunner.prototype, 'run');
       try {
         for (const opts of [
@@ -312,38 +305,38 @@ describe('High-level API', () => {
           { date: new Date(Number.NaN) },
         ]) {
           await expect(
-            repo.commit({ message: 'refused', allowEmpty: true, ...opts }),
+            tg.commit(repo, { message: 'refused', allowEmpty: true, ...opts }),
           ).rejects.toThrow(GitArgumentError);
         }
         // Refused before any Git process starts.
         expect(run).not.toHaveBeenCalled();
-        await repo.raw(['rev-parse', 'HEAD']);
+        await tg.raw(repo, ['rev-parse', 'HEAD']);
         expect(run).toHaveBeenCalled();
       } finally {
         run.mockRestore();
       }
-      expect((await repo.raw(['rev-parse', 'HEAD'])).stdout).toBe(head);
-      await repo.commit({
+      expect((await tg.raw(repo, ['rev-parse', 'HEAD'])).stdout).toBe(head);
+      await tg.commit(repo, {
         message: 'dated',
         allowEmpty: true,
         author: 'A U Thor <author@example.test>',
         date: new Date(1_700_000_000_000),
       });
-      const log = await repo.raw(['log', '-1', '--format=%an|%ae|%at']);
+      const log = await tg.raw(repo, ['log', '-1', '--format=%an|%ae|%at']);
       expect(log.stdout.trim()).toBe('A U Thor|author@example.test|1700000000');
     });
 
     it('should create a commit', async () => {
       const repoPath = join(tempDir, 'repo');
-      const repo = await git.init(repoPath);
+      const repo = await tg.init(git, repoPath);
 
       if ('workdir' in repo) {
-        await repo.raw(['config', 'user.email', 'test@example.com']);
-        await repo.raw(['config', 'user.name', 'Test User']);
+        await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+        await tg.raw(repo, ['config', 'user.name', 'Test User']);
         await writeFile(join(repoPath, 'test.txt'), 'hello');
-        await repo.add('test.txt');
+        await tg.add(repo, 'test.txt');
 
-        const result = await repo.commit({ message: 'Add test file' });
+        const result = await tg.commit(repo, { message: 'Add test file' });
 
         expect(result.hash).toBeTruthy();
         expect(result.summary).toBe('Add test file');
@@ -354,7 +347,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const result = await repo.commit({
+      const result = await tg.commit(repo, {
         message: 'Empty commit',
         allowEmpty: true,
       });
@@ -371,7 +364,7 @@ describe('High-level API', () => {
 
       await writeFile(join(repoPath, 'README.md'), '# Updated Test');
 
-      const result = await repo.diff();
+      const result = await tg.diff(repo);
       expect(result.raw).toContain('Updated');
     });
 
@@ -380,9 +373,9 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       await writeFile(join(repoPath, 'README.md'), '# Staged Test');
-      await repo.add('README.md');
+      await tg.add(repo, 'README.md');
 
-      const result = await repo.diff(undefined, { staged: true });
+      const result = await tg.diff(repo, undefined, { staged: true });
       expect(result.raw).toContain('Staged');
     });
 
@@ -391,9 +384,9 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       await writeFile(join(repoPath, 'README.md'), '# Modified');
-      await repo.add('README.md');
+      await tg.add(repo, 'README.md');
 
-      const result = await repo.diff(undefined, { staged: true, nameStatus: true });
+      const result = await tg.diff(repo, undefined, { staged: true, nameStatus: true });
       expect(result.files.length).toBeGreaterThan(0);
       expect(result.files.some((f) => f.path === 'README.md')).toBe(true);
     });
@@ -405,28 +398,28 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       await writeFile(join(repoPath, 'new.txt'), 'new file');
-      await repo.add('new.txt');
+      await tg.add(repo, 'new.txt');
 
-      let status = await repo.status();
+      let status = await tg.status(repo);
       expect(status.entries.some((e) => e.path === 'new.txt' && e.index === 'A')).toBe(true);
 
-      await repo.reset();
+      await tg.reset(repo);
 
-      status = await repo.status();
+      status = await tg.status(repo);
       expect(status.entries.some((e) => e.path === 'new.txt' && e.index === '?')).toBe(true);
     });
 
     it('takes the target as a revision even when a path has the same name', async () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
-      await repo.raw(['branch', 'topic']);
+      await tg.raw(repo, ['branch', 'topic']);
       await writeFile(join(repoPath, 'topic'), 'a file named like the branch');
-      await repo.add('topic');
-      await repo.raw(['commit', '-m', 'add topic']);
+      await tg.add(repo, 'topic');
+      await tg.raw(repo, ['commit', '-m', 'add topic']);
 
-      await repo.reset('topic', { mode: 'hard' });
+      await tg.reset(repo, 'topic', { mode: 'hard' });
 
-      const head = await repo.raw(['rev-parse', 'HEAD', 'topic']);
+      const head = await tg.raw(repo, ['rev-parse', 'HEAD', 'topic']);
       const [current, topic] = head.stdout.trim().split('\n');
       expect(current).toBe(topic);
     });
@@ -437,9 +430,9 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.rm('README.md', { cached: true });
+      await tg.rm(repo, 'README.md', { cached: true });
 
-      const status = await repo.status();
+      const status = await tg.status(repo);
       expect(status.entries.some((e) => e.path === 'README.md' && e.index === 'D')).toBe(true);
     });
   });
@@ -453,12 +446,12 @@ describe('High-level API', () => {
       await writeFile(join(repoPath, 'README.md'), '# Stashed changes');
 
       // Stash with includeUntracked for better coverage
-      await repo.stash.push({ message: 'WIP', includeUntracked: true });
+      await tg.stashPush(repo, { message: 'WIP', includeUntracked: true });
 
-      const status = await repo.status();
+      const status = await tg.status(repo);
       expect(status.entries.length).toBe(0);
 
-      const stashes = await repo.stash.list();
+      const stashes = await tg.stashList(repo);
       expect(stashes.length).toBeGreaterThanOrEqual(1);
     });
 
@@ -467,10 +460,10 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       await writeFile(join(repoPath, 'README.md'), '# Stashed changes');
-      await repo.stash.push();
-      await repo.stash.pop();
+      await tg.stashPush(repo);
+      await tg.stashPop(repo);
 
-      const status = await repo.status();
+      const status = await tg.status(repo);
       expect(status.entries.some((e) => e.path === 'README.md')).toBe(true);
     });
 
@@ -478,33 +471,33 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
       await writeFile(join(repoPath, 'README.md'), 'first');
-      await repo.stash.push({ message: 'first' });
+      await tg.stashPush(repo, { message: 'first' });
       await writeFile(join(repoPath, 'README.md'), 'second');
-      await repo.stash.push({ message: 'second' });
+      await tg.stashPush(repo, { message: 'second' });
 
       // Git reads a fraction as a reflog date, which selects an entry instead of failing.
-      const byDate = await repo.raw(['rev-parse', '--verify', '-q', 'stash@{1.5}']);
+      const byDate = await tg.raw(repo, ['rev-parse', '--verify', '-q', 'stash@{1.5}']);
       expect(byDate.exitCode).toBe(0);
       // Nine or more digits are a timestamp, not an entry number.
-      const byTime = await repo.raw(['rev-parse', '--verify', '-q', 'stash@{100000000}']);
+      const byTime = await tg.raw(repo, ['rev-parse', '--verify', '-q', 'stash@{100000000}']);
       expect(byTime.exitCode).toBe(0);
 
       for (const index of [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY, 100_000_000]) {
-        await expect(repo.stash.apply({ index })).rejects.toThrow(GitArgumentError);
-        await expect(repo.stash.pop({ index })).rejects.toThrow(GitArgumentError);
-        await expect(repo.stash.drop(index)).rejects.toThrow(GitArgumentError);
+        await expect(tg.stashApply(repo, { index })).rejects.toThrow(GitArgumentError);
+        await expect(tg.stashPop(repo, { index })).rejects.toThrow(GitArgumentError);
+        await expect(tg.stashDrop(repo, index)).rejects.toThrow(GitArgumentError);
       }
-      expect((await repo.stash.list()).map((entry) => entry.message)).toEqual(['second', 'first']);
+      expect((await tg.stashList(repo)).map((entry) => entry.message)).toEqual(['second', 'first']);
 
       // The largest entry number is passed to Git, which reports the missing entry itself.
-      const largest = await repo.stash
-        .apply({ index: 99_999_999 })
+      const largest = await tg
+        .stashApply(repo, { index: 99_999_999 })
         .catch((error: unknown) => error);
       expect(largest).toBeInstanceOf(GitError);
       expect(largest).not.toBeInstanceOf(GitArgumentError);
 
-      await repo.stash.drop(1);
-      expect((await repo.stash.list()).map((entry) => entry.message)).toEqual(['second']);
+      await tg.stashDrop(repo, 1);
+      expect((await tg.stashList(repo)).map((entry) => entry.message)).toEqual(['second']);
     });
 
     it('refuses an empty path, which Git rejects as a pathspec', async () => {
@@ -512,13 +505,15 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
       await writeFile(join(repoPath, 'README.md'), 'changed');
 
-      const native = await repo.raw(['stash', 'push', '--', '']);
+      const native = await tg.raw(repo, ['stash', 'push', '--', '']);
       expect(native.exitCode).not.toBe(0);
-      await expect(repo.stash.push({ paths: ['README.md', ''] })).rejects.toThrow(GitArgumentError);
-      expect(await repo.stash.list()).toEqual([]);
+      await expect(tg.stashPush(repo, { paths: ['README.md', ''] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      expect(await tg.stashList(repo)).toEqual([]);
 
-      await repo.stash.push({ paths: ['README.md'] });
-      expect(await repo.stash.list()).toHaveLength(1);
+      await tg.stashPush(repo, { paths: ['README.md'] });
+      expect(await tg.stashList(repo)).toHaveLength(1);
     });
   });
 
@@ -527,10 +522,10 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.branch.create('feature');
-      await repo.switch('feature');
+      await tg.branchCreate(repo, 'feature');
+      await tg.switch(repo, 'feature');
 
-      const current = await repo.branch.current();
+      const current = await tg.branchCurrent(repo);
       expect(current).toBe('feature');
     });
 
@@ -538,9 +533,9 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.switch('new-feature', { create: true });
+      await tg.switch(repo, 'new-feature', { create: true });
 
-      const current = await repo.branch.current();
+      const current = await tg.branchCurrent(repo);
       expect(current).toBe('new-feature');
     });
   });
@@ -550,8 +545,8 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.tag.create('v1.0.0');
-      const tags = await repo.tag.list();
+      await tg.tagCreate(repo, 'v1.0.0');
+      const tags = await tg.tagList(repo);
 
       expect(tags).toContain('v1.0.0');
     });
@@ -560,8 +555,8 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.tag.create('v1.0.0', { message: 'Release 1.0.0' });
-      const info = await repo.tag.show('v1.0.0');
+      await tg.tagCreate(repo, 'v1.0.0', { message: 'Release 1.0.0' });
+      const info = await tg.tagShow(repo, 'v1.0.0');
 
       expect(info.annotated).toBe(true);
       expect(info.message).toBe('Release 1.0.0');
@@ -571,10 +566,10 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.tag.create('to-delete');
-      await repo.tag.delete('to-delete');
+      await tg.tagCreate(repo, 'to-delete');
+      await tg.tagDelete(repo, 'to-delete');
 
-      const tags = await repo.tag.list();
+      const tags = await tg.tagList(repo);
       expect(tags).not.toContain('to-delete');
     });
   });
@@ -585,21 +580,21 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       // Get the current branch name (might be master or main)
-      const mainBranch = await repo.branch.current();
+      const mainBranch = await tg.branchCurrent(repo);
       expect(mainBranch).not.toBeNull();
       if (!mainBranch) {
         throw new Error('Expected main branch to be set');
       }
 
       // Create feature branch and add a commit
-      await repo.switch('feature', { create: true });
+      await tg.switch(repo, 'feature', { create: true });
       await writeFile(join(repoPath, 'feature.txt'), 'feature content');
-      await repo.add('feature.txt');
-      await repo.commit({ message: 'Add feature' });
+      await tg.add(repo, 'feature.txt');
+      await tg.commit(repo, { message: 'Add feature' });
 
       // Switch back to original branch and merge
-      await repo.switch(mainBranch);
-      const result = await repo.merge('feature');
+      await tg.switch(repo, mainBranch);
+      const result = await tg.merge(repo, 'feature');
 
       expect(result.success).toBe(true);
       expect(result.fastForward).toBe(true);
@@ -611,7 +606,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const output = await repo.show('HEAD');
+      const output = await tg.show(repo, 'HEAD');
       expect(output).toContain('Initial commit');
     });
   });
@@ -622,7 +617,7 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       await writeFile(join(repoPath, 'untracked.txt'), 'untracked');
-      const cleaned = await repo.clean({ force: true, dryRun: true });
+      const cleaned = await tg.clean(repo, { force: true, dryRun: true });
 
       expect(cleaned).toContain('untracked.txt');
     });
@@ -633,9 +628,9 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await repo.mv('README.md', 'DOCS.md');
+      await tg.mv(repo, 'README.md', 'DOCS.md');
 
-      const status = await repo.status();
+      const status = await tg.status(repo);
       expect(status.entries.some((e) => e.path === 'DOCS.md')).toBe(true);
     });
   });
@@ -646,11 +641,11 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       await writeFile(join(repoPath, 'new.txt'), 'new content');
-      await repo.add('new.txt');
+      await tg.add(repo, 'new.txt');
 
-      await repo.restore('new.txt', { staged: true });
+      await tg.restore(repo, 'new.txt', { staged: true });
 
-      const status = await repo.status();
+      const status = await tg.status(repo);
       expect(status.entries.some((e) => e.path === 'new.txt' && e.index === '?')).toBe(true);
     });
   });
@@ -660,7 +655,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const sha = await repo.revParse('HEAD');
+      const sha = await tg.revParse(repo, 'HEAD');
       expect(sha).toMatch(SHA40_REGEX);
     });
 
@@ -670,12 +665,12 @@ describe('High-level API', () => {
       const missing = '1234567890123456789012345678901234567890';
 
       await expect(
-        repo.revParse(`${missing}^{commit}`, { verify: true, quiet: true }),
+        tg.revParse(repo, `${missing}^{commit}`, { verify: true, quiet: true }),
       ).resolves.toBeUndefined();
-      await expect(repo.revParse(`${missing}^{commit}`, { verify: true })).rejects.toThrow();
+      await expect(tg.revParse(repo, `${missing}^{commit}`, { verify: true })).rejects.toThrow();
 
-      const head = await repo.revParse('HEAD');
-      await expect(repo.revParse('HEAD^{commit}', { verify: true, quiet: true })).resolves.toBe(
+      const head = await tg.revParse(repo, 'HEAD');
+      await expect(tg.revParse(repo, 'HEAD^{commit}', { verify: true, quiet: true })).resolves.toBe(
         head,
       );
     });
@@ -684,7 +679,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      await expect(repo.revParse('HEAD', { quiet: true } as never)).rejects.toThrow(
+      await expect(tg.revParse(repo, 'HEAD', { quiet: true } as never)).rejects.toThrow(
         'revParse: quiet requires verify',
       );
     });
@@ -693,7 +688,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const shortSha = await repo.revParse('HEAD', { short: true });
+      const shortSha = await tg.revParse(repo, 'HEAD', { short: true });
       expect(shortSha.length).toBeLessThan(40);
       expect(shortSha).toMatch(HEX_STRING_REGEX);
     });
@@ -702,23 +697,23 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const shortSha = await repo.revParse('HEAD', { short: 8 });
+      const shortSha = await tg.revParse(repo, 'HEAD', { short: 8 });
       expect(shortSha.length).toBeLessThanOrEqual(8);
     });
 
     it('should get branch name with abbrevRef', async () => {
       const repoPath = join(tempDir, 'repo');
-      await git.init(repoPath, { initialBranch: 'main' });
-      const repo = await git.open(repoPath);
+      await tg.init(git, repoPath, { initialBranch: 'main' });
+      const repo = await tg.openRepo(git, repoPath);
 
       if ('workdir' in repo) {
-        await repo.raw(['config', 'user.email', 'test@example.com']);
-        await repo.raw(['config', 'user.name', 'Test User']);
+        await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+        await tg.raw(repo, ['config', 'user.name', 'Test User']);
         await writeFile(join(repoPath, 'README.md'), '# Test');
-        await repo.add('README.md');
-        await repo.commit({ message: 'Initial commit' });
+        await tg.add(repo, 'README.md');
+        await tg.commit(repo, { message: 'Initial commit' });
 
-        const branchName = await repo.revParse('HEAD', { abbrevRef: true });
+        const branchName = await tg.revParse(repo, 'HEAD', { abbrevRef: true });
         expect(branchName).toBe('main');
       }
     });
@@ -727,7 +722,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const gitDir = await repo.revParse({ gitDir: true });
+      const gitDir = await tg.revParse(repo, { gitDir: true });
       expect(gitDir).toContain('.git');
     });
 
@@ -735,7 +730,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const toplevel = await repo.revParse({ showToplevel: true });
+      const toplevel = await tg.revParse(repo, { showToplevel: true });
       expect(toplevel).toContain('repo');
     });
 
@@ -743,7 +738,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const isWorkTree = await repo.revParse({ isInsideWorkTree: true });
+      const isWorkTree = await tg.revParse(repo, { isInsideWorkTree: true });
       expect(isWorkTree).toBe(true);
     });
 
@@ -751,7 +746,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const isBare = await repo.revParse({ isBareRepository: true });
+      const isBare = await tg.revParse(repo, { isBareRepository: true });
       expect(isBare).toBe(false);
     });
 
@@ -759,7 +754,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const isShallow = await repo.revParse({ isShallowRepository: true });
+      const isShallow = await tg.revParse(repo, { isShallowRepository: true });
       expect(isShallow).toBe(false);
     });
 
@@ -768,26 +763,26 @@ describe('High-level API', () => {
       const repo = await initRepoWithCommit(repoPath);
 
       // Create another branch
-      await repo.branch.create('feature');
+      await tg.branchCreate(repo, 'feature');
 
-      const branches = await repo.revParse({ branches: true });
+      const branches = await tg.revParse(repo, { branches: true });
       expect(branches).toBeInstanceOf(Array);
       expect(branches.length).toBeGreaterThanOrEqual(1);
     });
 
     it('should get symbolic full name', async () => {
       const repoPath = join(tempDir, 'repo');
-      await git.init(repoPath, { initialBranch: 'main' });
-      const repo = await git.open(repoPath);
+      await tg.init(git, repoPath, { initialBranch: 'main' });
+      const repo = await tg.openRepo(git, repoPath);
 
       if ('workdir' in repo) {
-        await repo.raw(['config', 'user.email', 'test@example.com']);
-        await repo.raw(['config', 'user.name', 'Test User']);
+        await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+        await tg.raw(repo, ['config', 'user.name', 'Test User']);
         await writeFile(join(repoPath, 'README.md'), '# Test');
-        await repo.add('README.md');
-        await repo.commit({ message: 'Initial commit' });
+        await tg.add(repo, 'README.md');
+        await tg.commit(repo, { message: 'Initial commit' });
 
-        const fullName = await repo.revParse('HEAD', { symbolicFullName: true });
+        const fullName = await tg.revParse(repo, 'HEAD', { symbolicFullName: true });
         expect(fullName).toBe('refs/heads/main');
       }
     });
@@ -796,7 +791,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const sha = await repo.revParse('HEAD', { verify: true });
+      const sha = await tg.revParse(repo, 'HEAD', { verify: true });
       expect(sha).toMatch(SHA40_REGEX);
     });
 
@@ -804,7 +799,7 @@ describe('High-level API', () => {
       const repoPath = join(tempDir, 'repo');
       const repo = await initRepoWithCommit(repoPath);
 
-      const format = await repo.revParse({ showObjectFormat: true });
+      const format = await tg.revParse(repo, { showObjectFormat: true });
       expect(format).toBe('sha1');
     });
   });

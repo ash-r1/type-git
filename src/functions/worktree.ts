@@ -17,11 +17,15 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { WorktreeRepoImpl } from '../impl/worktree-repo-impl.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { createWorktreeRepo, repoStateOf } from '../internal/repo-state.js';
 import { parseLines, parseWorktreeList } from '../parsers/index.js';
 
-export async function worktreeList(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<Worktree[]> {
+/**
+ * List all worktrees
+ *
+ * Wraps: `git worktree list --porcelain`
+ */
+export async function worktreeList(repo: WorktreeRepo, opts?: ExecOpts): Promise<Worktree[]> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.runOrThrow(context, ['worktree', 'list', '--porcelain'], {
     signal: opts?.signal,
@@ -30,8 +34,15 @@ export async function worktreeList(repo: WorktreeRepoHandle, opts?: ExecOpts): P
   return parseWorktreeList(result.stdout);
 }
 
+/**
+ * Add a new worktree and return a repository object for it
+ *
+ * Wraps: `git worktree add <path>`
+ *
+ * @returns A WorktreeRepo instance for the newly created worktree
+ */
 export async function worktreeAdd(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   opts?: WorktreeAddOpts & ExecOpts,
 ): Promise<WorktreeRepo> {
@@ -90,11 +101,16 @@ export async function worktreeAdd(
   });
 
   // Return a new WorktreeRepo for the newly created worktree, preserving LFS mode
-  return new WorktreeRepoImpl(runner, path, { lfs: state.lfsMode });
+  return createWorktreeRepo(runner, path, state.lfsMode);
 }
 
+/**
+ * Remove a worktree
+ *
+ * Wraps: `git worktree remove <path>`
+ */
 export async function worktreeRemove(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   opts?: WorktreeRemoveOpts & ExecOpts,
 ): Promise<void> {
@@ -112,8 +128,13 @@ export async function worktreeRemove(
   });
 }
 
+/**
+ * Prune stale worktree references
+ *
+ * Wraps: `git worktree prune`
+ */
 export async function worktreePrune(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: WorktreePruneOpts & ExecOpts,
 ): Promise<string[]> {
   const { runner, context } = repoStateOf(repo);
@@ -140,8 +161,13 @@ export async function worktreePrune(
   return parseLines(result.stdout);
 }
 
+/**
+ * Lock a worktree
+ *
+ * Wraps: `git worktree lock <path>`
+ */
 export async function worktreeLock(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   opts?: WorktreeLockOpts & ExecOpts,
 ): Promise<void> {
@@ -159,8 +185,13 @@ export async function worktreeLock(
   });
 }
 
+/**
+ * Unlock a worktree
+ *
+ * Wraps: `git worktree unlock <path>`
+ */
 export async function worktreeUnlock(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   opts?: ExecOpts,
 ): Promise<void> {
@@ -174,8 +205,15 @@ export async function worktreeUnlock(
   );
 }
 
+/**
+ * Move a worktree to a new location and return a repository object for it
+ *
+ * Wraps: `git worktree move <src> <dst>`
+ *
+ * @returns A WorktreeRepo instance for the worktree at the new location
+ */
 export async function worktreeMove(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   src: string,
   dst: string,
   opts?: WorktreeMoveOpts & ExecOpts,
@@ -198,11 +236,16 @@ export async function worktreeMove(
   });
 
   // Return a new WorktreeRepo for the worktree at the new location, preserving LFS mode
-  return new WorktreeRepoImpl(runner, dst, { lfs: state.lfsMode });
+  return createWorktreeRepo(runner, dst, state.lfsMode);
 }
 
+/**
+ * Repair worktree administrative files
+ *
+ * Wraps: `git worktree repair`
+ */
 export async function worktreeRepair(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths?: string[],
   opts?: ExecOpts,
 ): Promise<void> {

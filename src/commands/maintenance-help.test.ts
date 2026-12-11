@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 describe('internal help in ordinary maintenance parsers', () => {
   let root: string;
@@ -50,7 +51,7 @@ describe('internal help in ordinary maintenance parsers', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -69,7 +70,7 @@ describe('internal help in ordinary maintenance parsers', () => {
     words: string[],
   ) => {
     const expected = native([command, ...words]);
-    const actual = await strict(repo).command(command, args as never);
+    const actual = await strictCommand(repo, command, args as never);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
     expect(actual.stderr).toBe(expected.stderr);
@@ -115,7 +116,7 @@ describe('internal help in ordinary maintenance parsers', () => {
           const expected = native([command, ...args.map((a) => a[0]!)]);
           expect(expected.status).toBe(129);
           expect(expected.stderr).toContain('unknown option');
-          const actual = strict(repo).command(command, args as never);
+          const actual = strictCommand(repo, command, args as never);
           await expect(actual).rejects.toBeInstanceOf(GitArgumentError);
           await expect(actual).rejects.toMatchObject({
             message: expect.stringContaining(`cli.${command}.${flag.slice(6)}-one-word`),

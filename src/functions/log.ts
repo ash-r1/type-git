@@ -1,14 +1,21 @@
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { Commit, LogOpts } from '../core/repo.js';
+import type { Commit, LogOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { GIT_LOG_FORMAT, parseGitLog } from '../parsers/index.js';
 
 /**
  * Get commit log
+ *
+ * Wraps: `git log`
+ *
+ * @example
+ * ```typescript
+ * const commits = await git.log(repo, { maxCount: 10 });
+ * ```
  */
-export async function log(repo: WorktreeRepoHandle, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
+export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
   const { runner, context } = repoStateOf(repo);
   validateOptions('log', opts);
   const format = opts?.useMailmap

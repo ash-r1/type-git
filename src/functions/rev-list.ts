@@ -1,12 +1,21 @@
 import { checkedRevision } from '../core/operands.js';
+import type { WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
 /**
  * Count the number of commits reachable from a ref
+ *
+ * Wraps: `git rev-list --count`
+ *
+ * @example
+ * ```typescript
+ * const count = await plumbing.revListCount(repo, 'HEAD');
+ * const featureCommits = await plumbing.revListCount(repo, 'main..feature');
+ * ```
  */
 export async function revListCount(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   ref?: string,
   opts?: ExecOpts,
 ): Promise<number> {

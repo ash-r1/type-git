@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 
@@ -144,24 +145,24 @@ describe('final scalar constraints', () => {
   it.skipIf(legacy)(
     'rejects invalid filters in convenience methods before spawning Git',
     async () => {
-      const git = new TypeGit({ home: root, inheritEnv: false, env });
-      const repo = await git.open(root);
+      const git = createContext({ home: root, inheritEnv: false, env });
+      const repo = await tg.openRepo(git, root);
       for (const filter of ['', 'invalid', 'tree:-1', 'combine:auto']) {
-        await expect(git.clone(root, join(root, 'unused'), { filter })).rejects.toBeInstanceOf(
+        await expect(tg.clone(git, root, join(root, 'unused'), { filter })).rejects.toBeInstanceOf(
           GitArgumentError,
         );
-        await expect(repo.submodule.update({ init: true, filter })).rejects.toBeInstanceOf(
+        await expect(tg.submoduleUpdate(repo, { init: true, filter })).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       }
-      await repo.submodule.update({ init: true, filter: 'blob:none' });
+      await tg.submoduleUpdate(repo, { init: true, filter: 'blob:none' });
     },
   );
 
   it.each([
     1, 4294967297, -4294967295,
   ])('matches the selected Git transport depth for %s via file://', async (depth) => {
-    const git = new TypeGit({ home: root, inheritEnv: false, env });
+    const git = createContext({ home: root, inheritEnv: false, env });
     const destination = join(root, `clone-${depth}`);
     const source = pathToFileURL(root).href;
     const native = spawnSync(
@@ -174,14 +175,14 @@ describe('final scalar constraints', () => {
     if (native.status !== 0) {
       expect(native.status).toBe(128);
       expect(native.stderr).toContain(`depth ${depth} is not a positive number`);
-      await expect(git.clone(source, destination, { depth })).rejects.toBeInstanceOf(
+      await expect(tg.clone(git, source, destination, { depth })).rejects.toBeInstanceOf(
         GitArgumentError,
       );
       return;
     }
     expect(native.status, native.stderr).toBe(0);
     expect(native.stderr).not.toContain('--depth is ignored');
-    await git.clone(source, destination, { depth });
+    await tg.clone(git, source, destination, { depth });
     // transport.c uses strtol (not atoi), then stores the value in an int.
     // LLP64 can therefore fetch a different history after the initial check.
     const minimum = -(1n << BigInt(transportLongBits - 1));
@@ -209,9 +210,9 @@ describe('final scalar constraints', () => {
     }
   });
   it('rejects a universally invalid converted depth before cloning', async () => {
-    const git = new TypeGit({ home: root, inheritEnv: false, env });
-    await expect(git.clone(root, join(root, 'bad-depth'), { depth: -1 })).rejects.toBeInstanceOf(
-      GitArgumentError,
-    );
+    const git = createContext({ home: root, inheritEnv: false, env });
+    await expect(
+      tg.clone(git, root, join(root, 'bad-depth'), { depth: -1 }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
   });
 });

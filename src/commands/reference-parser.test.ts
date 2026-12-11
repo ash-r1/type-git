@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import corpus from '../../test/fixtures/reference-parser-corpus.json';
+import * as tg from '../../test/support/api.js';
 import { isLiteralOperandRefusal } from '../../test/support/literal-operand.js';
-import { TypeGit } from '../adapters/node/index.js';
+import { createContext } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import { initialParserPass } from './initial-parser-pass.js';
@@ -73,7 +74,7 @@ describe('selected-native final untracked modes', () => {
         GIT_CONFIG_COUNT: '0',
         LC_ALL: 'C',
       };
-      const repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+      const repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
       const cases: string[][] = [];
       for (const value of ['-2147483648', '0x10', 'all']) {
         cases.push(
@@ -101,7 +102,7 @@ describe('selected-native final untracked modes', () => {
             ? [word.slice(0, word.indexOf('=')), word.slice(word.indexOf('=') + 1)]
             : [word],
         );
-        const actual = await strict(repo).command('status', tokens as never);
+        const actual = await command(repo, 'status', tokens as never);
         expect(actual.exitCode, JSON.stringify(words)).toBe(native.status);
         expect(actual.stdout).toBe(native.stdout);
         expect(actual.stderr).toBe(native.stderr);

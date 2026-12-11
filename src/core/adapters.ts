@@ -264,7 +264,7 @@ export interface FsAdapter {
   /**
    * List the names of a directory's entries
    *
-   * Used by `git.open(path, { untrusted: true })`, which fails with `CapabilityMissing` when the
+   * Used by `openRepo(ctx, path, { untrusted: true })`, which fails with `CapabilityMissing` when the
    * adapter does not provide it.
    *
    * @param dirPath - Path to the directory

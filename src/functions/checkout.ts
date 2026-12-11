@@ -1,29 +1,41 @@
 import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
 import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
-import type { CheckoutBranchOpts, CheckoutPathOpts } from '../core/repo.js';
+import type { CheckoutBranchOpts, CheckoutPathOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Checkout a branch, tag, or commit (branch switching mode)
+ *
+ * Wraps: `git checkout <branch>`
+ *
+ * @example
+ * ```typescript
+ * await legacy.checkout(repo, 'main');
+ * await legacy.checkout(repo, 'feature', { createBranch: true });
+ * await legacy.checkout(repo, 'feature', { createBranch: true, startPoint: 'origin/main' });
+ * ```
+ */
 export async function checkout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   target: string,
   opts?: CheckoutBranchOpts & ExecOpts,
 ): Promise<void>;
 
 export function checkout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: [],
   opts: CheckoutPathOpts & { pathspecFromFile: string } & ExecOpts,
 ): Promise<void>;
 
 export function checkout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string[],
   opts?: CheckoutPathOpts & { pathspecFromFile?: never } & ExecOpts,
 ): Promise<void>;
 
 export async function checkout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   targetOrPaths: string | string[],
   opts?: (CheckoutBranchOpts | CheckoutPathOpts) & ExecOpts,
 ): Promise<void> {

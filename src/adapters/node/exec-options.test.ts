@@ -4,8 +4,9 @@
 
 import * as childProcess from 'node:child_process';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import * as tg from '../../../test/support/api.js';
 import { NodeExecAdapter } from './exec.js';
-import { createNodeAdapters, TypeGit } from './index.js';
+import { createContext, createNodeAdapters } from './index.js';
 
 vi.mock('node:child_process', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:child_process')>();
@@ -51,9 +52,9 @@ describe('NodeExecAdapter options', () => {
   });
 
   it('forwards windowsHide through TypeGit.create', async () => {
-    const git = await TypeGit.create({ windowsHide: true, skipVersionCheck: true });
+    const git = await createContext({ windowsHide: true });
     spawnMock.mockClear();
-    await git.raw(['--version']);
+    await tg.raw(git, ['--version']);
     expect(spawnMock).toHaveBeenCalled();
     for (const call of spawnMock.mock.calls) {
       expect((call[2] as childProcess.SpawnOptions).windowsHide).toBe(true);
@@ -61,9 +62,9 @@ describe('NodeExecAdapter options', () => {
   });
 
   it('forwards windowsHide through the deprecated TypeGit constructor', async () => {
-    const git = new TypeGit({ windowsHide: true, skipVersionCheck: true });
+    const git = createContext({ windowsHide: true });
     spawnMock.mockClear();
-    await git.raw(['--version']);
+    await tg.raw(git, ['--version']);
     expect(spawnMock).toHaveBeenCalled();
     for (const call of spawnMock.mock.calls) {
       expect((call[2] as childProcess.SpawnOptions).windowsHide).toBe(true);

@@ -21,12 +21,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import { GitError, type GitErrorCategory } from '../core/types.js';
-import { createGit } from './git-impl.js';
-
-const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 const IDENTITY: Record<string, string> = {
   GIT_AUTHOR_NAME: 'Test',
@@ -66,7 +64,7 @@ async function closedPort(): Promise<number> {
 
 describe('transport error categories against real Git', () => {
   let tempDir: string;
-  let git: Git;
+  let git: GitContext;
   let httpServer: HttpServer;
   let httpBase: string;
   let rawServer: Server;
@@ -80,15 +78,14 @@ describe('transport error categories against real Git', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-transport-errors-'));
     const home = join(tempDir, 'home');
     await mkdir(home);
-    git = await createGit({
-      adapters: createNodeAdapters(),
+    git = {
+      runtime: createNodeAdapters(),
       home,
       // Proxies would turn every failure into the proxy's own answer, and a prompt would hang.
       inheritEnv: { remove: PROXY_VARIABLES },
       // The patterns read Git's English messages.
       env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C' },
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    };
 
     // `/<status>/repo.git` answers every request with that HTTP status.
     // A repository with one commit, whose refs `/rpc/<status>/repo.git` lists.
@@ -184,7 +181,7 @@ describe('transport error categories against real Git', () => {
 
   /** The error of a failing `lsRemote`, which is a typed operation. */
   async function failure(url: string): Promise<GitError> {
-    const error = await git.lsRemote(url).then(
+    const error = await tg.lsRemote(git, url).then(
       () => undefined,
       (e: unknown) => e,
     );
@@ -222,8 +219,8 @@ describe('transport error categories against real Git', () => {
     ['502', 'network'],
     ['404', 'unknown'],
   ] as const)('classifies HTTP %s of the pack request as %s', async (status, category) => {
-    const error = await git
-      .clone(`${httpBase}/rpc/${status}/repo.git`, join(tempDir, `clone-rpc-${status}`))
+    const error = await tg
+      .clone(git, `${httpBase}/rpc/${status}/repo.git`, join(tempDir, `clone-rpc-${status}`))
       .then(
         () => undefined,
         (e: unknown) => e,
@@ -247,8 +244,8 @@ describe('transport error categories against real Git', () => {
   });
 
   it('classifies a stalled transfer stopped by http.lowSpeedTime as network', async () => {
-    const error = await git
-      .raw(['ls-remote', `${rawBase}/stall/repo.git`], {
+    const error = await tg
+      .raw(git, ['ls-remote', `${rawBase}/stall/repo.git`], {
         throwOnNonZero: true,
         env: { GIT_HTTP_LOW_SPEED_LIMIT: '1000', GIT_HTTP_LOW_SPEED_TIME: '1' },
       })
@@ -281,8 +278,8 @@ describe('transport error categories against real Git', () => {
    * does when the server refuses the session. Git adds its own lines after it.
    */
   async function sshFailure(stderr: string): Promise<GitError> {
-    const error = await git
-      .raw(['ls-remote', 'ssh://git@example.invalid/owner/repo.git'], {
+    const error = await tg
+      .raw(git, ['ls-remote', 'ssh://git@example.invalid/owner/repo.git'], {
         throwOnNonZero: true,
         env: {
           // Git appends the ssh arguments, which the function ignores.

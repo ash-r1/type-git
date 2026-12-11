@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -46,10 +47,10 @@ describe('index, ref update and low-level merge grammars', () => {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -117,7 +118,7 @@ describe('index, ref update and low-level merge grammars', () => {
         false,
       );
     }
-    const result = await strict(repo).command('update-ref', [['--stdin']], {
+    const result = await strictCommand(repo, 'update-ref', [['--stdin']], {
       stdin: `verify HEAD ${direct(['rev-parse', 'HEAD']).stdout.trim()}\n`,
     });
     expect(result.exitCode).toBe(0);

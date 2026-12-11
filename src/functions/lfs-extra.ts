@@ -4,6 +4,7 @@ import type {
   LfsPreDownloadResult,
   LfsPreUploadOpts,
   LfsPreUploadResult,
+  WorktreeRepo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { runWithConcurrency } from '../internal/concurrency.js';
@@ -12,7 +13,7 @@ import {
   lfsIncludePattern,
   parseLfsRefObjectsJson,
 } from '../internal/lfs-output.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseLfsStderrProgress, parseLines } from '../parsers/index.js';
 
 /**
@@ -81,27 +82,25 @@ const PRE_DOWNLOAD_MAX_INCLUDE_LENGTH = 24_000;
 const PRE_UPLOAD_DEFAULT_BATCH_SIZE = 200;
 
 /**
- * Pre-upload LFS objects before commit/push (2-phase commit pattern)
+ * Pre-upload LFS objects before refs push (§10.3)
  *
- * This allows uploading LFS objects to the remote before creating a commit,
- * ensuring reliable large file handling. Objects are batched to stay within
- * command-line length limits, and batches run with bounded concurrency to
- * overlap per-invocation fixed costs with other batches' transfers.
+ * Enables 2-phase commit pattern for improved reliability with large files.
+ * Objects are uploaded in batches to handle Windows command line limits.
  *
- * Failure handling: once a batch fails, no new batch is started (in-flight
- * batches are awaited), and the objects of failed and unstarted batches are
- * reported in `skippedCount`. The first batch always runs alone before the
- * remaining batches widen to the concurrency limit, so a failure common to
- * all batches costs a single round-trip.
+ * @example
+ * ```typescript
+ * // Phase 1: Upload LFS objects first
+ * await lfs.lfsPreUpload(repo, { onProgress: handleProgress });
  *
- * Usage pattern:
- * 1. Stage changes: git add
- * 2. Pre-upload LFS: await repo.lfsExtra.preUpload()
- * 3. Commit: git commit
- * 4. Push refs: git push (only refs, objects already uploaded)
+ * // Phase 2: Create commit
+ * await git.commit(repo, { message: 'Add large files' });
+ *
+ * // Phase 3: Push refs (LFS already uploaded, so this is fast)
+ * await git.push(repo);
+ * ```
  */
 export async function lfsPreUpload(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsPreUploadOpts & ExecOpts,
 ): Promise<LfsPreUploadResult> {
   const state = repoStateOf(repo);
@@ -206,24 +205,13 @@ export async function lfsPreUpload(
 }
 
 /**
- * Pre-download LFS objects before checkout (2-phase fetch pattern)
+ * Pre-download LFS objects before checkout (§10.3)
  *
- * This allows downloading LFS objects before switching branches,
- * ensuring files are available locally before checkout.
- *
- * Usage pattern:
- * 1. Fetch refs: git fetch
- * 2. Pre-download LFS: await repo.lfsExtra.preDownload({ ref: 'origin/feature' })
- * 3. Checkout: git checkout feature
- *
- * `git lfs fetch` takes refs, not object IDs, so the objects are found through the ref's tree:
- * `git lfs ls-files --json <ref>` lists each object with its path and whether it is already
- * stored locally. Without `oids` the whole ref is fetched in one `git lfs fetch <remote> <ref>`;
- * with `oids` only their paths are, through anchored `--include` patterns. The same listing,
- * read again afterwards, gives the counts and the byte total.
+ * Enables controlled download of large files before checkout.
+ * Useful when you need to verify available space or report progress separately.
  */
 export async function lfsPreDownload(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsPreDownloadOpts & ExecOpts,
 ): Promise<LfsPreDownloadResult> {
   const state = repoStateOf(repo);

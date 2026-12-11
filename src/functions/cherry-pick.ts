@@ -1,11 +1,22 @@
 import { checkedOperands, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
-import type { CherryPickOpts } from '../core/repo.js';
+import type { CherryPickOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Apply changes from existing commits
+ *
+ * Wraps: `git cherry-pick`
+ *
+ * @example
+ * ```typescript
+ * await git.cherryPick(repo, 'abc123');
+ * await git.cherryPick(repo, ['abc123', 'def456']);
+ * ```
+ */
 export async function cherryPick(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   commits: string | string[],
   opts?: CherryPickOpts & ExecOpts,
 ): Promise<void> {

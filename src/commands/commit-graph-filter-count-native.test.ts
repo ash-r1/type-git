@@ -3,10 +3,11 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 const unavailableOption: RegExp = /unknown option.*max-new-filters/;
 
@@ -56,7 +57,7 @@ describe('native commit-graph filter count callback', () => {
       GIT_CONFIG_GLOBAL: join(root, 'none'),
       LC_ALL: 'C',
     };
-    repo = await new TypeGit({ inheritEnv: false, env }).init(root);
+    repo = await tg.init(createContext({ inheritEnv: false, env }), root);
     const help = native(['-h']);
     registered = (help.stdout + help.stderr).includes('max-new-filters');
   }, 120_000);
@@ -68,7 +69,7 @@ describe('native commit-graph filter count callback', () => {
     words: string[],
   ): Promise<SpawnSyncReturns<string>> => {
     const expected = native(words);
-    const actual = await strict(repo).command('commit-graph write', args as never, { stdin: '' });
+    const actual = await command(repo, 'commit-graph write', args as never, { stdin: '' });
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
     expect(actual.stderr).toBe(expected.stderr);
@@ -111,10 +112,7 @@ describe('native commit-graph filter count callback', () => {
           expect(expected.status).toBe(129);
           expect(expected.stderr).toContain('expects a numerical value');
           await expect(
-            strict(repo).command('commit-graph write', [
-              ['--max-new-filters', value],
-              [flag],
-            ] as never),
+            command(repo, 'commit-graph write', [['--max-new-filters', value], [flag]] as never),
           ).rejects.toBeInstanceOf(GitArgumentError);
         }
       }

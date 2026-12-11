@@ -1,10 +1,20 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { PullOpts } from '../core/repo.js';
+import type { PullOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 
-export async function pull(repo: WorktreeRepoHandle, opts?: PullOpts & ExecOpts): Promise<void> {
+/**
+ * Pull from remote (fetch + merge/rebase)
+ *
+ * Wraps: `git pull`
+ *
+ * @example
+ * ```typescript
+ * await git.pull(repo, { remote: 'origin', rebase: true });
+ * ```
+ */
+export async function pull(repo: WorktreeRepo, opts?: PullOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('pull', opts);

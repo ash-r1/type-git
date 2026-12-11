@@ -1,73 +1,74 @@
-import type { StrictGit } from '../../src/strict/index.js';
-declare const git: StrictGit;
-git.command('cat-file', [['-t'], { operand: 'HEAD' }]);
-git.command('cat-file', [{ operand: 'commit' }, { operand: 'HEAD' }]);
-git.command('cat-file', [['--batch'], ['--textconv'], ['--path', 'tracked'], { operand: 'ignored' }]);
-git.command('cat-file', [['--unordered'], ['-t'], { operand: 'HEAD' }]);
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
+declare const git: GitContext;
+command(git, 'cat-file', [['-t'], { operand: 'HEAD' }]);
+command(git, 'cat-file', [{ operand: 'commit' }, { operand: 'HEAD' }]);
+command(git, 'cat-file', [['--batch'], ['--textconv'], ['--path', 'tracked'], { operand: 'ignored' }]);
+command(git, 'cat-file', [['--unordered'], ['-t'], { operand: 'HEAD' }]);
 // @ts-expect-error Same batch option cannot be repeated.
-git.command('cat-file', [['--batch'], ['--batch']]);
+command(git, 'cat-file', [['--batch'], ['--batch']]);
 // @ts-expect-error Different batch options also conflict, before help.
-git.command('cat-file', [['--batch'], ['--batch-check'], ['-h']]);
+command(git, 'cat-file', [['--batch'], ['--batch-check'], ['-h']]);
 // @ts-expect-error Even the disabled buffer setting requires batch mode.
-git.command('cat-file', [['--no-buffer'], ['-t'], { operand: 'HEAD' }]);
+command(git, 'cat-file', [['--no-buffer'], ['-t'], { operand: 'HEAD' }]);
 // @ts-expect-error Batch query modes reject operands.
-git.command('cat-file', [['--batch-check'], { operand: 'HEAD' }]);
+command(git, 'cat-file', [['--batch-check'], { operand: 'HEAD' }]);
 // @ts-expect-error Single-object queries cannot combine with batch mode.
-git.command('cat-file', [['-s'], ['--batch']]);
-git.command('repack', [['-a'], ['-b'], ['--no-write-midx'], { operand: 'ignored' }]);
-git.command('repack', [['--write-midx', 'incremental']]);
-git.command('repack', [['--write-midx', '']]);
+command(git, 'cat-file', [['-s'], ['--batch']]);
+command(git, 'repack', [['-a'], ['-b'], ['--no-write-midx'], { operand: 'ignored' }]);
+command(git, 'repack', [['--write-midx', 'incremental']]);
+command(git, 'repack', [['--write-midx', '']]);
 // @ts-expect-error Unknown callback value cannot be overwritten.
-git.command('repack', [['--write-midx', 'bad'], ['--no-write-midx']]);
+command(git, 'repack', [['--write-midx', 'bad'], ['--no-write-midx']]);
 // @ts-expect-error Unreachable strategies are exclusive.
-git.command('repack', [['-A'], ['--cruft']]);
+command(git, 'repack', [['-A'], ['--cruft']]);
 // @ts-expect-error Explicit bitmap writing with MIDX disabled requires a full repack.
-git.command('repack', [['-b'], ['--no-write-midx']]);
+command(git, 'repack', [['-b'], ['--no-write-midx']]);
 // @ts-expect-error Filter output requires a filter.
-git.command('repack', [['--filter-to', 'out']]);
-git.command('replace', []);
-git.command('replace', [['--format', ''], ['--list']]);
-git.command('replace', [['--format', 'bad earlier'], ['--format', 'short']]);
-git.command('replace', [{ operand: 'old' }, { operand: 'new' }]);
-git.command('replace', [['--graft'], { operand: 'HEAD' }]);
+command(git, 'repack', [['--filter-to', 'out']]);
+command(git, 'replace', []);
+command(git, 'replace', [['--format', ''], ['--list']]);
+command(git, 'replace', [['--format', 'bad earlier'], ['--format', 'short']]);
+command(git, 'replace', [{ operand: 'old' }, { operand: 'new' }]);
+command(git, 'replace', [['--graft'], { operand: 'HEAD' }]);
 // @ts-expect-error Implicit replacement requires two objects.
-git.command('replace', [{ operand: 'old' }]);
+command(git, 'replace', [{ operand: 'old' }]);
 // @ts-expect-error Force cannot apply to implicit listing.
-git.command('replace', [['--force']]);
+command(git, 'replace', [['--force']]);
 // @ts-expect-error Raw requires edit mode.
-git.command('replace', [['--raw'], { operand: 'old' }, { operand: 'new' }]);
+command(git, 'replace', [['--raw'], { operand: 'old' }, { operand: 'new' }]);
 // @ts-expect-error Delete cannot have a listing format.
-git.command('replace', [['--delete'], ['--format', 'short'], { operand: 'old' }]);
-git.command('rerere', []);
-git.command('rerere', [{ operand: 'status' }, { operand: 'ignored' }]);
+command(git, 'replace', [['--delete'], ['--format', 'short'], { operand: 'old' }]);
+command(git, 'rerere', []);
+command(git, 'rerere', [{ operand: 'status' }, { operand: 'ignored' }]);
 // @ts-expect-error Unknown rerere operation.
-git.command('rerere', [{ operand: 'unknown' }]);
-git.command('rerere clear', [{ operand: 'ignored' }]);
-git.command('rerere forget', []);
-git.command('rerere diff', []);
-git.command('rerere status', []);
-git.command('rerere remaining', []);
-git.command('rerere gc', []);
-git.command('for-each-repo', [['--config', 'missing.repos']]);
-git.command('for-each-repo', [['--config', 'example.repos'], { operand: 'status' }, { operand: '--short' }]);
+command(git, 'rerere', [{ operand: 'unknown' }]);
+command(git, 'rerere clear', [{ operand: 'ignored' }]);
+command(git, 'rerere forget', []);
+command(git, 'rerere diff', []);
+command(git, 'rerere status', []);
+command(git, 'rerere remaining', []);
+command(git, 'rerere gc', []);
+command(git, 'for-each-repo', [['--config', 'missing.repos']]);
+command(git, 'for-each-repo', [['--config', 'example.repos'], { operand: 'status' }, { operand: '--short' }]);
 // @ts-expect-error The configuration key is required.
-git.command('for-each-repo', [{ operand: 'status' }]);
-git.command('column', [['--mode', 'column'], ['--width', 40]]);
+command(git, 'for-each-repo', [{ operand: 'status' }]);
+command(git, 'column', [['--mode', 'column'], ['--width', 40]]);
 // @ts-expect-error Column takes no operands.
-git.command('column', [{ operand: 'extra' }]);
-git.command('fmt-merge-msg', [['--log', -1], ['-m', 'message']]);
-git.command('bugreport', [['--diagnose', 'stats'], ['--no-suffix']]);
+command(git, 'column', [{ operand: 'extra' }]);
+command(git, 'fmt-merge-msg', [['--log', -1], ['-m', 'message']]);
+command(git, 'bugreport', [['--diagnose', 'stats'], ['--no-suffix']]);
 // @ts-expect-error Diagnose callback values are case-sensitive.
-git.command('bugreport', [['--diagnose', 'STATS']]);
-git.command('diagnose', [['--mode', 'all'], { operand: 'ignored' }]);
-git.command('version', [['--build-options'], { operand: 'ignored' }]);
-git.command('var', [['-l']]);
-git.command('var', [{ operand: 'GIT_AUTHOR_IDENT' }]);
+command(git, 'bugreport', [['--diagnose', 'STATS']]);
+command(git, 'diagnose', [['--mode', 'all'], { operand: 'ignored' }]);
+command(git, 'version', [['--build-options'], { operand: 'ignored' }]);
+command(git, 'var', [['-l']]);
+command(git, 'var', [{ operand: 'GIT_AUTHOR_IDENT' }]);
 // @ts-expect-error Unknown native variable.
-git.command('var', [{ operand: 'UNKNOWN' }]);
+command(git, 'var', [{ operand: 'UNKNOWN' }]);
 // @ts-expect-error Native manual parser requires a single word.
-git.command('var', [['-l'], ['-l']]);
+command(git, 'var', [['-l'], ['-l']]);
 
 // @ts-expect-error An incremental bitmap request requires an explicit MIDX writer.
-git.command('repack', [['-b']]);
-git.command('repack', [['-b'], ['-m']]);
+command(git, 'repack', [['-b']]);
+command(git, 'repack', [['-b'], ['-m']]);

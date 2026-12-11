@@ -16,8 +16,7 @@ describe('GitError', () => {
       workdir: '/tmp/repo',
       exitCode: 0,
       stdout: 'some output',
-      stderr: '',
-    });
+      stderr: '' });
 
     expect(error.context.argv).toEqual(['git', 'status']);
     expect(error.context.workdir).toBe('/tmp/repo');

@@ -19,6 +19,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import {
   ADD,
   BRANCH,
@@ -48,12 +49,11 @@ import { commandArguments } from '../commands/build.js';
 import { commandSpecs } from '../commands/catalogue.js';
 import type { GitCommandName } from '../commands/types.js';
 import type { RuntimeAdapters } from '../core/adapters.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
+import { createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
-import { GitImpl } from './git-impl.js';
-import { WorktreeRepoImpl } from './worktree-repo-impl.js';
 
 type Options = Record<string, unknown>;
 type Case = {
@@ -64,41 +64,51 @@ type Case = {
   samples: Record<string, unknown>;
   /** Options every call needs (for example a commit message so no editor starts). */
   base?: Options;
-  call: (target: { repo: WorktreeRepo; git: Git }, options: Options) => Promise<unknown>;
+  call: (target: { repo: WorktreeRepo; git: GitContext }, options: Options) => Promise<unknown>;
 };
 
 const CASES: Case[] = [
-  { method: 'status', command: 'status', samples: STATUS, call: ({ repo }, o) => repo.status(o) },
-  { method: 'log', command: 'log', samples: LOG, call: ({ repo }, o) => repo.log(o) },
+  {
+    method: 'status',
+    command: 'status',
+    samples: STATUS,
+    call: ({ repo }, o) => tg.status(repo, o),
+  },
+  { method: 'log', command: 'log', samples: LOG, call: ({ repo }, o) => tg.log(repo, o) },
   {
     method: 'diff',
     command: 'diff',
     samples: DIFF,
     // Git accepts --merge-base only with a revision; every other option is checked without one.
-    call: ({ repo }, o) => repo.diff('mergeBase' in o ? 'HEAD' : undefined, o as never),
+    call: ({ repo }, o) => tg.diff(repo, 'mergeBase' in o ? 'HEAD' : undefined, o as never),
   },
-  { method: 'show', command: 'show', samples: SHOW, call: ({ repo }, o) => repo.show('HEAD', o) },
+  {
+    method: 'show',
+    command: 'show',
+    samples: SHOW,
+    call: ({ repo }, o) => tg.show(repo, 'HEAD', o),
+  },
   {
     method: 'add',
     command: 'add',
     samples: ADD,
     call: ({ repo }, o) =>
       o.pathspecFromFile === undefined
-        ? repo.add('file.txt', o as never)
-        : repo.add([], o as never),
+        ? tg.add(repo, 'file.txt', o as never)
+        : tg.add(repo, [], o as never),
   },
   {
     method: 'commit',
     command: 'commit',
     samples: COMMIT,
     base: { message: 'message' },
-    call: ({ repo }, o) => repo.commit(o as never),
+    call: ({ repo }, o) => tg.commit(repo, o as never),
   },
   {
     method: 'switch',
     command: 'switch',
     samples: SWITCH,
-    call: ({ repo }, o) => repo.switch('topic', o),
+    call: ({ repo }, o) => tg.switch(repo, 'topic', o),
   },
   {
     method: 'restore',
@@ -106,67 +116,74 @@ const CASES: Case[] = [
     samples: RESTORE,
     call: ({ repo }, o) =>
       o.pathspecFromFile === undefined
-        ? repo.restore('file.txt', o as never)
-        : repo.restore([], o as never),
+        ? tg.restore(repo, 'file.txt', o as never)
+        : tg.restore(repo, [], o as never),
   },
   {
     method: 'branch.list',
     command: 'branch',
     samples: BRANCH,
-    call: ({ repo }, o) => repo.branch.list(o),
+    call: ({ repo }, o) => tg.branchList(repo, o),
   },
   {
     method: 'branch.create',
     command: 'branch',
     samples: BRANCH_CREATE,
-    call: ({ repo }, o) => repo.branch.create('topic', o),
+    call: ({ repo }, o) => tg.branchCreate(repo, 'topic', o),
   },
   {
     method: 'branch.delete',
     command: 'branch',
     samples: BRANCH_DELETE,
-    call: ({ repo }, o) => repo.branch.delete('topic', o),
+    call: ({ repo }, o) => tg.branchDelete(repo, 'topic', o),
   },
   {
     method: 'clone',
     command: 'clone',
     samples: CLONE,
-    call: ({ git }, o) => git.clone('https://example.com/repo.git', '/tmp/clone', o as never),
+    call: ({ git }, o) => tg.clone(git, 'https://example.com/repo.git', '/tmp/clone', o as never),
   },
-  { method: 'fetch', command: 'fetch', samples: FETCH, call: ({ repo }, o) => repo.fetch(o) },
-  { method: 'pull', command: 'pull', samples: PULL, call: ({ repo }, o) => repo.pull(o) },
-  { method: 'push', command: 'push', samples: PUSH, call: ({ repo }, o) => repo.push(o) },
+  { method: 'fetch', command: 'fetch', samples: FETCH, call: ({ repo }, o) => tg.fetch(repo, o) },
+  { method: 'pull', command: 'pull', samples: PULL, call: ({ repo }, o) => tg.pull(repo, o) },
+  { method: 'push', command: 'push', samples: PUSH, call: ({ repo }, o) => tg.push(repo, o) },
   {
     method: 'merge',
     command: 'merge',
     samples: MERGE,
-    call: ({ repo }, o) => repo.merge('topic', o),
+    call: ({ repo }, o) => tg.merge(repo, 'topic', o),
   },
-  { method: 'rebase', command: 'rebase', samples: REBASE, call: ({ repo }, o) => repo.rebase(o) },
+  {
+    method: 'rebase',
+    command: 'rebase',
+    samples: REBASE,
+    call: ({ repo }, o) => tg.rebase(repo, o),
+  },
   {
     method: 'reset',
     command: 'reset',
     samples: RESET,
     call: ({ repo }, o) =>
-      o.pathspecFromFile === undefined ? repo.reset('HEAD', o as never) : repo.reset(undefined, o),
+      o.pathspecFromFile === undefined
+        ? tg.reset(repo, 'HEAD', o as never)
+        : tg.reset(repo, undefined, o),
   },
   {
     method: 'stash.push',
     command: 'stash push',
     samples: STASH_PUSH,
-    call: ({ repo }, o) => repo.stash.push(o),
+    call: ({ repo }, o) => tg.stashPush(repo, o),
   },
   {
     method: 'stash.apply',
     command: 'stash apply',
     samples: STASH_APPLY,
-    call: ({ repo }, o) => repo.stash.apply(o),
+    call: ({ repo }, o) => tg.stashApply(repo, o),
   },
   {
     method: 'stash.pop',
     command: 'stash pop',
     samples: STASH_APPLY,
-    call: ({ repo }, o) => repo.stash.pop(o),
+    call: ({ repo }, o) => tg.stashPop(repo, o),
   },
 ];
 
@@ -268,8 +285,8 @@ async function argvFor(
   const calls: string[][] = [];
   const adapters = recordingAdapters(calls);
   const runner = new CliRunner(adapters);
-  const repo = new WorktreeRepoImpl(runner, REPO);
-  const git = new GitImpl({ adapters });
+  const repo = createWorktreeRepo(runner, REPO);
+  const git = { runtime: adapters };
   let error: unknown;
   try {
     await c.call({ repo, git }, { ...c.base, ...options });
@@ -350,10 +367,10 @@ describe('the sync check itself', () => {
       call: async ({ repo }, o) => {
         if (o.late) {
           // Refused only after Git already ran.
-          await repo.raw(['status']);
+          await tg.raw(repo, ['status']);
           throw new GitArgumentError('late refusal');
         }
-        return o.misspelled ? repo.raw(['status', '--porcelain=v3']) : repo.raw(['status']);
+        return o.misspelled ? tg.raw(repo, ['status', '--porcelain=v3']) : tg.raw(repo, ['status']);
       },
     });
     expect([...problems.keys()].sort()).toEqual([

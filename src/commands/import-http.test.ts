@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -79,7 +80,7 @@ describe('import and HTTP entrypoint grammars', () => {
       LC_ALL: 'C',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     const signingProbe = direct([
       'fast-import',
       '--signed-tags=verbatim',
@@ -115,11 +116,11 @@ describe('import and HTTP entrypoint grammars', () => {
     imapList = (imapHelp.stdout + imapHelp.stderr).includes('--list');
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await writeFile(join(repo.workdir, 'second'), 'two\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
-    await repo.add('.');
-    await repo.commit({ message: 'second' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'second' });
     for (let i = 0; i < 4; i++) {
       expect(direct(['commit', '--allow-empty', '-m', `step ${i}`]).status).toBe(0);
     }
@@ -210,7 +211,7 @@ describe('import and HTTP entrypoint grammars', () => {
         '\ncommit refs/heads/imported\ncommitter Test <test@example.com> 0 +0000\ndata 6\nimport\nM 100644 :1 binary\ndone\n',
       ),
     ]);
-    const imported = await strict(repo).command('fast-import', [['--quiet'], ['--done']], {
+    const imported = await strictCommand(repo, 'fast-import', [['--quiet'], ['--done']], {
       stdin: new Uint8Array(stream),
       stdout: 'bytes',
     });

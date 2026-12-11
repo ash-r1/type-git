@@ -3,9 +3,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 const nativeVersion = spawnSync('git', ['--version'], { encoding: 'utf8', timeout: 10000 });
 expect(nativeVersion.error).toBeUndefined();
@@ -25,7 +26,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
         GIT_CONFIG_NOSYSTEM: '1',
         LC_ALL: 'C',
       };
-      const repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+      const repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
       await writeFile(join(repo.workdir, 'message'), 'fixture message\n');
       const words = ['tag', '--list', '--file=:(optional)message/child', '--color=invalid'];
       const native = spawnSync('git', words, {
@@ -40,7 +41,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
         expect(native.status).toBe(129);
         expect(native.stderr).toContain('color');
         await expect(
-          strict(repo).command('tag', [
+          command(repo, 'tag', [
             ['--list'],
             ['--file', ':(optional)message/child'],
             ['--color', 'invalid'],
@@ -50,7 +51,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
       }
       expect(native.status).toBe(128);
       expect(native.stderr).toContain('could not stat message/child');
-      const result = await strict(repo).command('tag', [
+      const result = await command(repo, 'tag', [
         ['--list'],
         ['--file', ':(optional)message/child'],
         ['--color', 'invalid'],
@@ -72,7 +73,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
         GIT_CONFIG_NOSYSTEM: '1',
         LC_ALL: 'C',
       };
-      const repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+      const repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
       await writeFile(join(repo.workdir, 'message'), 'fixture message\n');
       const native = spawnSync(
         'git',
@@ -83,7 +84,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
       expect(native.status).toBe(129);
       expect(native.stderr).toMatch(/option .*color.* expects/);
       await expect(
-        strict(repo).command('tag', [
+        command(repo, 'tag', [
           ['--list'],
           ['--color', 'invalid'],
           ['--file', ':(optional)message/child'],
@@ -105,7 +106,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
         GIT_CONFIG_COUNT: '0',
         LC_ALL: 'C',
       };
-      const repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+      const repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
       await writeFile(join(repo.workdir, 'message'), 'fixture\n');
       const args = [
         ['--list'],
@@ -127,9 +128,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
       expect(native.error).toBeUndefined();
       expect(native.status).toBe(129);
       expect(native.stderr).toContain('color');
-      await expect(strict(repo).command('tag', args as never)).rejects.toBeInstanceOf(
-        GitArgumentError,
-      );
+      await expect(command(repo, 'tag', args as never)).rejects.toBeInstanceOf(GitArgumentError);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
@@ -150,7 +149,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
         GIT_CONFIG_COUNT: '0',
         LC_ALL: 'C',
       };
-      const repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+      const repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
       await writeFile(join(repo.workdir, 'file'), 'fixture\n');
       const words = ['tag', '--list', '--file=:(optional)file/child', tail];
       const native = spawnSync('git', words, {
@@ -163,7 +162,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
       if (process.platform === 'win32') {
         expect(native.status).toBe(129);
         await expect(
-          strict(repo).command('tag', [
+          command(repo, 'tag', [
             ['--list'],
             ['--file', ':(optional)file/child'],
             { operand: tail },
@@ -172,7 +171,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
         return;
       }
       expect(native.status).toBe(128);
-      const result = await strict(repo).command('tag', [
+      const result = await command(repo, 'tag', [
         ['--list'],
         ['--file', ':(optional)file/child'],
         { operand: tail },
@@ -181,7 +180,7 @@ describe.skipIf(!supportsOptionalStat)('selected native optional stat and callba
       expect(result.stderr).toBe(native.stderr);
       // ENOENT returns to parsing, so the same later syntax still rejects.
       await expect(
-        strict(repo).command('tag', [
+        command(repo, 'tag', [
           ['--list'],
           ['--file', ':(optional)missing'],
           { operand: tail },

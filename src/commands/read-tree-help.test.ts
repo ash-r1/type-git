@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 describe('read-tree selected exclude callback family', () => {
   let root: string;
@@ -50,7 +51,7 @@ describe('read-tree selected exclude callback family', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -64,7 +65,7 @@ describe('read-tree selected exclude callback family', () => {
     words: string[],
   ) => {
     const expected = native([command, ...words]);
-    const actual = await strict(repo).command(command, args as never);
+    const actual = await strictCommand(repo, command, args as never);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
     expect(actual.stderr).toBe(expected.stderr);
@@ -93,7 +94,7 @@ describe('read-tree selected exclude callback family', () => {
     });
     it(`${command}: reached multiword completion still rejects`, async () => {
       await expect(
-        strict(repo).command(command, [['--git-completion-helper'], ['--help-all']] as never),
+        strictCommand(repo, command, [['--git-completion-helper'], ['--help-all']] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       const result = native([command, '--git-completion-helper', '--help-all']);
       expect(result.status).toBe(129);
@@ -101,10 +102,10 @@ describe('read-tree selected exclude callback family', () => {
     });
     it(`${command}: help preserves representation constraints`, async () => {
       await expect(
-        strict(repo).command(command, [['--help-all'], [option, true]] as never),
+        strictCommand(repo, command, [['--help-all'], [option, true]] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       await expect(
-        strict(repo).command(command, [['--help-all'], { operand: '\0' }] as never),
+        strictCommand(repo, command, [['--help-all'], { operand: '\0' }] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
     });
   }
@@ -119,7 +120,7 @@ describe('read-tree selected exclude callback family', () => {
           ['--help-all'],
         ];
         if (expected.status === 128) {
-          await expect(strict(repo).command('read-tree', args as never)).rejects.toBeInstanceOf(
+          await expect(strictCommand(repo, 'read-tree', args as never)).rejects.toBeInstanceOf(
             GitArgumentError,
           );
           expect(expected.stderr).toContain('exclude-per-directory');
@@ -147,7 +148,7 @@ describe('read-tree selected exclude callback family', () => {
     const expected = native(['read-tree', ...words]);
     if (expected.status === 128) {
       expect(expected.stderr).toContain('more than one --exclude-per-directory');
-      await expect(strict(repo).command('read-tree', args as never)).rejects.toBeInstanceOf(
+      await expect(strictCommand(repo, 'read-tree', args as never)).rejects.toBeInstanceOf(
         GitArgumentError,
       );
     } else {

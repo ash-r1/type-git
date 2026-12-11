@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -45,14 +46,14 @@ describe('local transport command grammars', () => {
       LC_ALL: 'C',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await writeFile(join(repo.workdir, 'second'), 'two\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
-    await repo.add('.');
-    await repo.commit({ message: 'second' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'second' });
     for (let i = 0; i < 4; i++) {
       expect(direct(['commit', '--allow-empty', '-m', `step ${i}`]).status).toBe(0);
     }
@@ -136,7 +137,8 @@ describe('local transport command grammars', () => {
     for (const command of ['upload-pack', 'receive-pack'] as const) {
       const expected = direct([command, '--advertise-refs', repo.workdir]);
       expect(expected.status).toBe(0);
-      const actual = await strict(repo).command(
+      const actual = await strictCommand(
+        repo,
         command,
         [['--advertise-refs'], { operand: repo.workdir }],
         { stdout: 'bytes' },

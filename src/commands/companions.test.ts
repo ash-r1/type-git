@@ -3,11 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createNodeAdapters, TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, createNodeAdapters } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -40,7 +40,7 @@ describe.skipIf(!available)('scalar native grammar and routing', () => {
       LC_ALL: 'C',
     };
     await writeFile(join(root, 'global'), '[scalar]\n\trepo = /fixture\n');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -76,10 +76,10 @@ describe.skipIf(!available)('scalar native grammar and routing', () => {
     }
   };
   it('executes real scalar instead of a nonexistent git subcommand', async () => {
-    const result = await strict(repo).command('scalar version', [['--build-options']]);
+    const result = await strictCommand(repo, 'scalar version', [['--build-options']]);
     expect(result.exitCode).toBe(0);
     expect(result.stderr).toContain('git version');
-    const dispatched = await strict(repo).command('scalar', [
+    const dispatched = await strictCommand(repo, 'scalar', [
       { operand: 'version' },
       ['--build-options'],
     ]);
@@ -197,11 +197,11 @@ describe('GUI and CGI executable selection', () => {
     const spawn = vi
       .spyOn(adapters.exec, 'spawn')
       .mockResolvedValue({ stdout: '', stderr: '', exitCode: 0, aborted: false });
-    const git = createGitSync({
-      adapters,
+    const git = {
+      runtime: adapters,
       companionBinaries: { gitk: '/fixture/gitk', gitweb: '/fixture/gitweb.cgi' },
-    });
-    await strict(git).command('gitk', [
+    };
+    await strictCommand(git, 'gitk', [
       ['--select-commit', 'HEAD'],
       { operand: '--all' },
       ['--'],
@@ -213,7 +213,7 @@ describe('GUI and CGI executable selection', () => {
       }),
       undefined,
     );
-    await strict(git).command('gitweb', [['--nproc', 2]]);
+    await strictCommand(git, 'gitweb', [['--nproc', 2]]);
     expect(spawn).toHaveBeenLastCalledWith(
       expect.objectContaining({ argv: ['/fixture/gitweb.cgi', '--nproc=2'] }),
       undefined,

@@ -4,11 +4,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NodeExecAdapter, NodeFsAdapter, TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, NodeExecAdapter, NodeFsAdapter } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('get-tar-commit-id sole usage and tar input controls', () => {
   let root: string;
@@ -63,7 +63,7 @@ describe('get-tar-commit-id sole usage and tar input controls', () => {
     expect(archived.status).toBe(0);
     archive = new Uint8Array(archived.stdout);
     commit = native(['rev-parse', 'HEAD']).stdout.trim();
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -109,16 +109,14 @@ describe('get-tar-commit-id sole usage and tar input controls', () => {
       const spawn = exec.spawn.bind(exec);
       exec.spawn = (options) => spawn({ ...options, cwd });
       const git = outside
-        ? new TypeGit(
-            createGitSync({
-              adapters: { exec, fs: new NodeFsAdapter() },
-              home: root,
-              inheritEnv: false,
-              env,
-            }),
-          )
+        ? {
+            runtime: { exec, fs: new NodeFsAdapter() },
+            home: root,
+            inheritEnv: false,
+            env,
+          }
         : repo;
-      const actual = await strict(git).command('get-tar-commit-id', args as never, {
+      const actual = await command(git, 'get-tar-commit-id', args as never, {
         stdin: input,
       });
       expect(await snapshot()).toEqual(before);
@@ -157,13 +155,13 @@ describe('get-tar-commit-id sole usage and tar input controls', () => {
   it('rejects non-usage operands and multiword help', async () => {
     expect(native(['get-tar-commit-id', 'ordinary', '--help']).status).toBe(129);
     await expect(
-      strict(repo).command('get-tar-commit-id', [{ operand: 'ordinary' }, ['--help']] as never),
+      command(repo, 'get-tar-commit-id', [{ operand: 'ordinary' }, ['--help']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     await expect(
-      strict(repo).command('get-tar-commit-id', [{ operand: 'ordinary' }] as never),
+      command(repo, 'get-tar-commit-id', [{ operand: 'ordinary' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     await expect(
-      strict(repo).command('get-tar-commit-id', [['-h'], { operand: 'ignored' }] as never),
+      command(repo, 'get-tar-commit-id', [['-h'], { operand: 'ignored' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 });

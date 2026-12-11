@@ -1,5 +1,5 @@
 /**
- * Configuration keys accepted by `git.clone(url, path, { config })`.
+ * Configuration keys accepted by `clone(ctx, url, path, { config })`.
  *
  * `git clone -c <key>=<value>` writes the key into the new repository and applies it to the
  * initial fetch, so a caller-supplied key can make Git run commands: `protocol.ext.allow=always`

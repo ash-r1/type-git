@@ -32,10 +32,10 @@ declare const NonEmptyBrand: unique symbol;
  * ```typescript
  * // Using helper function (recommended for variables)
  * const branch = nonEmpty(userInput);
- * await repo.branch.create(branch);
+ * await git.branchCreate(repo, branch);
  *
  * // Casting literals (safe for known values)
- * await repo.checkout('main' as NonEmptyString);
+ * await checkout(repo, 'main' as NonEmptyString);
  * ```
  */
 export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
@@ -48,13 +48,13 @@ export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
  * type to reject `''` written in the source. A value typed as plain `string` still compiles and is
  * refused at runtime with `GitArgumentError`; to leave the revision out, pass `undefined`.
  * A caller generic over the operand (`<S extends string>(s: S)`) cannot be proven nonempty, so it
- * passes the type argument explicitly, as in `repo.reset<string>(s)`.
+ * passes the type argument explicitly, as in `reset<string>(repo, s)`.
  *
  * @example
  * ```typescript
- * await repo.reset('HEAD~1'); // OK
- * await repo.reset(); // OK: same as `git reset`
- * await repo.reset(''); // type error
+ * await git.reset(repo, 'HEAD~1'); // OK
+ * await git.reset(repo); // OK: same as `git reset`
+ * await git.reset(repo, ''); // type error
  * ```
  */
 export type NonEmptyOperand<T extends string> = T extends '' ? never : T;
@@ -89,7 +89,7 @@ export function nonEmpty(s: string): NonEmptyString {
  * ```typescript
  * const input = getUserInput();
  * if (isNonEmpty(input)) {
- *   await repo.branch.create(input); // input is NonEmptyString here
+ *   await git.branchCreate(repo, input); // input is NonEmptyString here
  * }
  * ```
  */
@@ -165,7 +165,7 @@ export type ExecOpts = {
 };
 
 /**
- * Options for `raw()` and `strict(...).command()` calls.
+ * Options for `raw()` and `command()` from `type-git/strict` calls.
  *
  * Extends {@link ExecOpts} with standard input and a per-call environment overlay.
  */
@@ -176,7 +176,7 @@ export type CommandExecOpts = ExecOpts & {
    *
    * @example
    * ```ts
-   * const { stdout } = await repo.raw(['hash-object', '-w', '--stdin'], { stdin: 'hello\n' });
+   * const { stdout } = await git.raw(repo, ['hash-object', '-w', '--stdin'], { stdin: 'hello\n' });
    * ```
    */
   stdin?: string | Uint8Array;
@@ -196,20 +196,20 @@ export type CommandExecOpts = ExecOpts & {
    *
    * @example
    * ```ts
-   * await repo.raw(['lfs', 'push', '--stdin', 'origin'], { stdin: oidList, failOnStdinError: true });
+   * await git.raw(repo, ['lfs', 'push', '--stdin', 'origin'], { stdin: oidList, failOnStdinError: true });
    * ```
    */
   failOnStdinError?: boolean;
   /**
    * Extra environment variables for this call only, applied on top of the environment
-   * resolved from `createGit` / `open` options (`env`, `inheritEnv`, `home`, `pathPrefix`).
+   * resolved from context and open options (`env`, `inheritEnv`, `home`, `pathPrefix`).
    * Values here win over those settings, apply to any internal probe the call starts, and do
    * not persist to later calls. Names must be non-empty, not `__proto__`, and contain neither `=` nor NUL;
    * values must be strings without NUL.
    *
    * @example
    * ```ts
-   * await repo.raw(['checkout', 'main'], { env: { GIT_LFS_SKIP_SMUDGE: '1' } });
+   * await git.raw(repo, ['checkout', 'main'], { env: { GIT_LFS_SKIP_SMUDGE: '1' } });
    * ```
    */
   env?: Record<string, string>;
@@ -232,7 +232,7 @@ export type RawExecOpts = CommandExecOpts & {
    *
    * @example
    * ```ts
-   * const { stdout } = await repo.raw(['rev-parse', 'HEAD'], { throwOnNonZero: true });
+   * const { stdout } = await git.raw(repo, ['rev-parse', 'HEAD'], { throwOnNonZero: true });
    * ```
    */
   throwOnNonZero?: boolean;
@@ -380,7 +380,7 @@ export class GitError extends Error {
  * @example
  * ```typescript
  * try {
- *   await repo.branch.create(nonEmpty('')); // throws GitArgumentError
+ *   await git.branchCreate(repo, nonEmpty('')); // throws GitArgumentError
  * } catch (e) {
  *   if (e instanceof GitArgumentError) {
  *     console.log('Invalid argument:', e.message);
@@ -436,12 +436,12 @@ export type Capabilities = {
  * LFS mode configuration.
  *
  * - `'enabled'` (default): LFS behaves normally.
- * - `'disabled'`: the `repo.lfs.*` / `repo.lfsExtra.*` helpers become no-ops.
+ * - `'disabled'`: the repository LFS functions (`lfsPull()`, `lfsPreUpload()`, ...) become no-ops.
  * - object form: working-tree-populating operations (`checkout`, `switch`,
  *   `reset`, `merge`, `pull`, `rebase`, `restore`) run with
  *   `GIT_LFS_SKIP_SMUDGE=1` so Git leaves LFS pointer files in place instead of
  *   downloading their contents. The objects can be materialized later via the
- *   explicit `repo.lfs.pull()` / `repo.lfs.checkout()` helpers.
+ *   explicit `lfsPull()` / `lfsCheckout()` functions.
  */
 export type LfsMode =
   | 'enabled'
@@ -538,8 +538,8 @@ export type GitOpenOptions = {
   inheritEnv?: EnvInheritance;
   /**
    * Let Git print its own messages in the language of `LANG` / `LC_*` for this repository.
-   * Defaults to the value given to `createGit()` (`false` unless set there). Translated
-   * messages leave `GitError.category` `unknown`; see `localizedMessages` on `createGit()`.
+   * Defaults to the context's `localizedMessages` (`false` unless set there). Translated
+   * messages leave `GitError.category` `unknown`; see `localizedMessages` on the context.
    */
   localizedMessages?: boolean;
   /** Directories to prepend to PATH */
@@ -703,8 +703,7 @@ export type AuditEventEnd = {
  *
  * @example
  * ```typescript
- * const git = await createGit({
- *   adapters: createNodeAdapters(),
+ * const ctx = createContext({
  *   audit: {
  *     onAudit: (event) => {
  *       if (event.type === 'start') {
@@ -727,8 +726,7 @@ export type AuditEvent = AuditEventStart | AuditEventEnd;
  *
  * @example
  * ```typescript
- * const git = await createGit({
- *   adapters: createNodeAdapters(),
+ * const ctx = createContext({
  *   audit: {
  *     onTrace: (trace) => {
  *       console.log(`[GIT_TRACE] ${trace.line}`);
@@ -752,8 +750,7 @@ export type TraceEvent = {
  *
  * @example
  * ```typescript
- * const git = await createGit({
- *   adapters: createNodeAdapters(),
+ * const ctx = createContext({
  *   audit: {
  *     onAudit: (event) => {
  *       if (event.type === 'start') {
@@ -786,5 +783,5 @@ export type AuditConfig = {
   onTrace?: (trace: TraceEvent) => void;
 };
 
-/** Standalone upstream programs that `strict(...).command()` can launch next to Git. */
+/** Standalone upstream programs that `command()` from `type-git/strict` can launch next to Git. */
 export type CompanionExecutable = 'scalar' | 'gitk' | 'gitweb';

@@ -3,10 +3,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -47,12 +48,12 @@ describe('file, ref and object inspection grammars', () => {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await writeFile(join(repo.workdir, '.gitignore'), '*.tmp\n');
     await writeFile(join(repo.workdir, '.gitattributes'), 'tracked text\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     branch = direct(['symbolic-ref', 'HEAD']).stdout.trim();
     const name = branch.replace('refs/heads/', '');
     expect(direct(['config', `branch.${name}.remote`, '.']).status).toBe(0);
@@ -116,7 +117,7 @@ describe('file, ref and object inspection grammars', () => {
       const expected = direct([command, ...argv], input);
       expect(expected.status, expected.stderr).toBe(0);
       expect(commandArguments(command, args, true)).toEqual([command, ...argv]);
-      const result = await strict(repo).command(command, args as never, { stdin: input });
+      const result = await strictCommand(repo, command, args as never, { stdin: input });
       expect(result.exitCode, result.stderr).toBe(0);
       expect(result.stdout).toBe(expected.stdout);
     }
@@ -302,7 +303,8 @@ describe('file, ref and object inspection grammars', () => {
           : ['ignored'];
       const expected = direct([command, ...operands], input);
       expect(expected.status, expected.stderr).toBe(0);
-      const result = await strict(repo).command(
+      const result = await strictCommand(
+        repo,
         command,
         operands.map((operand) => ({ operand })) as never,
         {
@@ -313,7 +315,7 @@ describe('file, ref and object inspection grammars', () => {
       expect(result.stdout).toBe(expected.stdout);
     }
     const blob = direct(['rev-parse', 'HEAD:tracked']).stdout.trim();
-    const result = await strict(repo).command('unpack-file', [{ operand: blob }]);
+    const result = await strictCommand(repo, 'unpack-file', [{ operand: blob }]);
     expect(result.exitCode, result.stderr).toBe(0);
     const file = join(repo.workdir, result.stdout.trim());
     expect(await readFile(file, 'utf8')).toBe('one\n');
@@ -322,7 +324,7 @@ describe('file, ref and object inspection grammars', () => {
       // Unsigned objects fail verification, but their invocation is valid.
       const object = command === 'verify-tag' ? 'v1' : 'HEAD';
       const actual = direct([command, object]);
-      const wrapped = await strict(repo).command(command, [{ operand: object }] as never);
+      const wrapped = await strictCommand(repo, command, [{ operand: object }] as never);
       expect(wrapped.exitCode).toBe(actual.status);
     }
     expect(direct(['repack', '-ad']).status).toBe(0);
@@ -332,7 +334,7 @@ describe('file, ref and object inspection grammars', () => {
     if (!index) {
       throw new Error('Missing generated pack index');
     }
-    const verified = await strict(repo).command('verify-pack', [
+    const verified = await strictCommand(repo, 'verify-pack', [
       ['--stat-only'],
       { operand: join('.git', 'objects', 'pack', index) },
     ]);
@@ -360,7 +362,8 @@ describe('file, ref and object inspection grammars', () => {
     compare('format-rev', [['--format', '%H']], ['--format=%H']);
     const expected = direct(['format-rev', '--format=%H', '--stdin-mode=rev'], 'HEAD\n');
     expect(expected.status, expected.stderr).toBe(0);
-    const result = await strict(repo).command(
+    const result = await strictCommand(
+      repo,
       'format-rev',
       [
         ['--format', '%H'],

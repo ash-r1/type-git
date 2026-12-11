@@ -1,8 +1,8 @@
 // ECMAScript number comparisons independently determine these literal expectations.
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
 import type { NumberLiteralOrder, PositiveNumberMatch, SafeIntegerAtLeast } from '../../src/constraints/number-types.js';
 import type { Constrained } from '../../src/constraints/types.js';
-import type { TypeGit } from '../../src/adapters/node/index.js';
-import type { Strict } from '../../src/strict/index.js';
 type Check<T extends true> = T;
 export type NumericOrderCases = readonly [
   Check<NumberLiteralOrder<-9007199254740992, -10> extends -1 ? true : false>,
@@ -226,25 +226,25 @@ export type RuleCases = readonly [
   Check<([{ value: 0 }] extends [Constrained<{ value: 0 }, readonly [{ id: 'fixture'; origin: 'git'; reason: 'ECMAScript comparison fixture'; source: 'src/constraints/model.ts'; kind: 'required'; required: readonly [{ key: 'value'; test: 'positive' }] }]>] ? true : false) extends false ? true : false>,
   Check<([{ value: number }] extends [Constrained<{ value: number }, readonly [{ id: 'fixture'; origin: 'git'; reason: 'ECMAScript comparison fixture'; source: 'src/constraints/model.ts'; kind: 'range'; key: 'value'; min: 0 }]>] ? true : false) extends true ? true : false>,
 ];
-declare const git: Strict<TypeGit>;
+declare const git: GitContext;
 declare const dynamic: number;
-git.command('log', [['--expand-tabs', dynamic]]);
-git.command('log', [['--expand-tabs', 0]]);
-git.command('log', [['--skip', 0], ['--max-count-oldest', 1]]);
-git.command('log', [['--skip', -1], ['--max-count-oldest', 1]]);
+command(git, 'log', [['--expand-tabs', dynamic]]);
+command(git, 'log', [['--expand-tabs', 0]]);
+command(git, 'log', [['--skip', 0], ['--max-count-oldest', 1]]);
+command(git, 'log', [['--skip', -1], ['--max-count-oldest', 1]]);
 // @ts-expect-error A positive skip also conflicts when oldest mode is selected first.
-git.command('log', [['--max-count-oldest', 1], ['--skip', 1]]);
+command(git, 'log', [['--max-count-oldest', 1], ['--skip', 1]]);
 // @ts-expect-error A negative tab width is rejected at its own token.
-git.command('log', [['--expand-tabs', -1]]);
+command(git, 'log', [['--expand-tabs', -1]]);
 // @ts-expect-error A later value cannot hide the first negative tab width.
-git.command('log', [['--expand-tabs', -1], ['--expand-tabs', 1]]);
+command(git, 'log', [['--expand-tabs', -1], ['--expand-tabs', 1]]);
 // @ts-expect-error A positive skip before oldest mode is invalid.
-git.command('log', [['--skip', 1], ['--max-count-oldest', 1]]);
+command(git, 'log', [['--skip', 1], ['--max-count-oldest', 1]]);
 
 // Branded numbers remain unknown runtime values, not known positive literals.
 type BrandedNumber = number & { readonly numericBrand: unique symbol };
 declare const branded: BrandedNumber;
-git.command('log', [['--skip', branded], ['--max-count-oldest', 1]]);
+command(git, 'log', [['--skip', branded], ['--max-count-oldest', 1]]);
 export type BrandedChecks = readonly [
   Check<NumberLiteralOrder<BrandedNumber, 0> extends 'dynamic' ? true : false>,
   Check<SafeIntegerAtLeast<BrandedNumber, 0, false> extends BrandedNumber ? true : false>,
@@ -253,6 +253,6 @@ export type BrandedChecks = readonly [
   Check<NumberLiteralOrder<5e-324, 1e-200> extends -1 ? true : false>,
 ];
 // Older atoi narrows overflow instead of rejecting it.
-git.command('log', [['--skip', 2147483648]]);
+command(git, 'log', [['--skip', 2147483648]]);
 // Older atoi consumes the decimal prefix of a fractional spelling.
-git.command('log', [['--skip', 0.5]]);
+command(git, 'log', [['--skip', 0.5]]);

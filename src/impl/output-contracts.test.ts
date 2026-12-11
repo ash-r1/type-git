@@ -3,12 +3,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createNodeAdapters } from '../adapters/node/index.js';
-import type { Git } from '../core/git.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { parseGitLog, parseLsTree, parsePorcelainV2 } from '../parsers/index.js';
-import { createGitSync } from './git-impl.js';
 
 const LEGACY = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 const HAS_LFS = spawnSync('git', ['lfs', 'version']).status === 0;
@@ -26,12 +26,12 @@ const SPECIAL_NAMES =
 
 describe('0.4 typed output contracts (real Git)', () => {
   let root: string;
-  let git: Git;
+  let git: GitContext;
   let repo: WorktreeRepo;
   beforeEach(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-contracts-'));
-    git = createGitSync({
-      adapters: createNodeAdapters(),
+    git = {
+      runtime: createNodeAdapters(),
       home: root,
       env: {
         GIT_CONFIG_NOSYSTEM: '1',
@@ -40,9 +40,9 @@ describe('0.4 typed output contracts (real Git)', () => {
         GIT_COMMITTER_NAME: 'Test',
         GIT_COMMITTER_EMAIL: 'test@example.com',
       },
-    });
-    repo = await git.init(join(root, 'repo'), { initialBranch: 'main' });
-    await repo.commit({ message: 'initial', allowEmpty: true });
+    };
+    repo = await tg.init(git, join(root, 'repo'), { initialBranch: 'main' });
+    await tg.commit(repo, { message: 'initial', allowEmpty: true });
   });
   afterEach(async () => {
     await rm(root, { recursive: true, force: true });
@@ -52,56 +52,57 @@ describe('0.4 typed output contracts (real Git)', () => {
     for (const path of SPECIAL_NAMES) {
       await writeFile(join(repo.workdir, path), 'contents\n');
     }
-    expect((await repo.status({ untracked: 'all' })).entries.map((e) => e.path).sort()).toEqual(
+    expect((await tg.status(repo, { untracked: 'all' })).entries.map((e) => e.path).sort()).toEqual(
       [...SPECIAL_NAMES].sort(),
     );
-    await repo.add(SPECIAL_NAMES);
-    expect(await repo.diff(undefined, { staged: true, nameOnly: true })).toEqual(
+    await tg.add(repo, SPECIAL_NAMES);
+    expect(await tg.diff(repo, undefined, { staged: true, nameOnly: true })).toEqual(
       expect.arrayContaining(SPECIAL_NAMES),
     );
-    expect((await repo.diff(undefined, { staged: true, nameStatus: true })).files).toEqual(
+    expect((await tg.diff(repo, undefined, { staged: true, nameStatus: true })).files).toEqual(
       expect.arrayContaining(SPECIAL_NAMES.map((path) => ({ path, status: 'A' }))),
     );
-    await repo.commit({ message: 'files' });
-    expect(await repo.lsTree('HEAD', { nameOnly: true })).toEqual(
+    await tg.commit(repo, { message: 'files' });
+    expect(await tg.lsTree(repo, 'HEAD', { nameOnly: true })).toEqual(
       expect.arrayContaining(SPECIAL_NAMES),
     );
-    const entries = await repo.lsTree('HEAD', { long: true });
+    const entries = await tg.lsTree(repo, 'HEAD', { long: true });
     expect(entries).toHaveLength(SPECIAL_NAMES.length);
     expect(
       entries.every(
         (entry) => entry.type === 'blob' && entry.size === 9 && entry.hash.length === 40,
       ),
     ).toBe(true);
-    const bare = await git.clone(repo.workdir, join(root, 'bare'), { bare: true });
+    const bare = await tg.clone(git, repo.workdir, join(root, 'bare'), { bare: true });
     expect(bare.kind).toBe('bare');
-    expect(await bare.lsTree('HEAD')).toEqual(await repo.lsTree('HEAD'));
-    expect(await bare.lsTree('HEAD', { objectOnly: true })).toEqual(entries.map((e) => e.hash));
+    expect(await tg.lsTree(bare, 'HEAD')).toEqual(await tg.lsTree(repo, 'HEAD'));
+    expect(await tg.lsTree(bare, 'HEAD', { objectOnly: true })).toEqual(entries.map((e) => e.hash));
   });
 
   it('preserves both rename paths and the similarity score', async () => {
     const oldPath = SPECIAL_NAMES[0]!;
     const path = SPECIAL_NAMES[1]!;
     await writeFile(join(repo.workdir, oldPath), 'unchanged\n');
-    await repo.add(oldPath);
-    await repo.commit({ message: 'before rename' });
-    await repo.mv(oldPath, path);
-    expect((await repo.status()).entries).toEqual([
+    await tg.add(repo, oldPath);
+    await tg.commit(repo, { message: 'before rename' });
+    await tg.mv(repo, oldPath, path);
+    expect((await tg.status(repo)).entries).toEqual([
       { path, originalPath: oldPath, index: 'R', workdir: '.' },
     ]);
     expect(
-      (await repo.diff(undefined, { staged: true, nameStatus: true, detectRenames: true })).files,
+      (await tg.diff(repo, undefined, { staged: true, nameStatus: true, detectRenames: true }))
+        .files,
     ).toEqual([{ path, oldPath, status: 'R', similarity: 100 }]);
   });
 
   it('preserves control characters and whitespace in commit bodies with user log settings enabled', async () => {
-    await repo.config.setRaw('log.showSignature', 'true');
-    await repo.config.setRaw('log.showNotes', 'true');
-    await repo.config.setRaw('log.decorate', 'full');
-    await repo.config.setRaw('color.ui', 'always');
+    await tg.configSetRaw(repo, 'log.showSignature', 'true');
+    await tg.configSetRaw(repo, 'log.showNotes', 'true');
+    await tg.configSetRaw(repo, 'log.decorate', 'full');
+    await tg.configSetRaw(repo, 'color.ui', 'always');
     const message = 'subject\n\n  body\x01with record-like text\nlast line  \n';
-    await repo.commit({ message, allowEmpty: true, cleanup: 'verbatim' });
-    const commits = await repo.log({ maxCount: 2 });
+    await tg.commit(repo, { message, allowEmpty: true, cleanup: 'verbatim' });
+    const commits = await tg.log(repo, { maxCount: 2 });
     expect(commits).toHaveLength(2);
     expect(commits[0]?.subject).toBe('subject');
     expect(commits[0]?.body).toBe('  body\x01with record-like text\nlast line  \n');
@@ -109,8 +110,26 @@ describe('0.4 typed output contracts (real Git)', () => {
   });
 
   it('returns actual config values including whitespace, newlines, tabs, and empty strings in all contexts', async () => {
-    const bare = await git.init(join(root, 'bare'), { bare: true });
-    for (const config of [repo.config, bare.config, git.config]) {
+    const bare = await tg.init(git, join(root, 'bare'), { bare: true });
+    // The same checks run against repository config and global config.
+    const repoView = (target: tg.Repo) => ({
+      get: (key: 'core.filemode' | 'push.default') => tg.configGet(target, key),
+      getAll: (key: 'push.default') => tg.configGetAll(target, key),
+      getRaw: (key: string, opts?: Parameters<typeof tg.configGetRaw>[2]) =>
+        tg.configGetRaw(target, key, opts as never) as Promise<string | string[] | undefined>,
+      setRaw: (key: string, value: string, opts?: Parameters<typeof tg.configSetRaw>[3]) =>
+        tg.configSetRaw(target, key, value, opts),
+      list: (opts?: Parameters<typeof tg.configList>[1]) => tg.configList(target, opts),
+    });
+    const globalView: ReturnType<typeof repoView> = {
+      get: (key) => tg.globalConfigGet(git, key),
+      getAll: (key) => tg.globalConfigGetAll(git, key),
+      getRaw: (key, opts) =>
+        tg.globalConfigGetRaw(git, key, opts as never) as Promise<string | string[] | undefined>,
+      setRaw: (key, value, opts) => tg.globalConfigSetRaw(git, key, value, opts),
+      list: (opts) => tg.globalConfigList(git, opts),
+    };
+    for (const config of [repoView(repo), repoView(bare), globalView]) {
       await config.setRaw('test.multi', '  first\nsecond\t= third  ');
       await config.setRaw('test.multi', '', { add: true });
       expect(await config.getRaw('test.multi', { all: true })).toEqual([
@@ -142,48 +161,48 @@ describe('0.4 typed output contracts (real Git)', () => {
   });
 
   it('distinguishes implicit true from an explicitly empty false config value', async () => {
-    await repo.raw(['config', '--unset-all', 'core.filemode']);
+    await tg.raw(repo, ['config', '--unset-all', 'core.filemode']);
     await writeFile(join(repo.workdir, '.git', 'config'), '\n[core]\n filemode\n', { flag: 'a' });
-    expect(await repo.config.get('core.filemode')).toBe('true');
-    await repo.config.setRaw('core.filemode', '');
-    expect(await repo.config.get('core.filemode')).toBe('false');
+    expect(await tg.configGet(repo, 'core.filemode')).toBe('true');
+    await tg.configSetRaw(repo, 'core.filemode', '');
+    expect(await tg.configGet(repo, 'core.filemode')).toBe('false');
   });
 
   it('does not hide malformed config as a missing key', async () => {
     await writeFile(join(repo.workdir, '.git', 'config'), '[invalid');
-    await expect(repo.config.get('user.name')).rejects.toMatchObject({ kind: 'NonZeroExit' });
-    await expect(repo.config.getAll('user.name')).rejects.toMatchObject({ kind: 'NonZeroExit' });
-    await expect(repo.config.getRaw('user.name')).rejects.toMatchObject({ kind: 'NonZeroExit' });
+    await expect(tg.configGet(repo, 'user.name')).rejects.toMatchObject({ kind: 'NonZeroExit' });
+    await expect(tg.configGetAll(repo, 'user.name')).rejects.toMatchObject({ kind: 'NonZeroExit' });
+    await expect(tg.configGetRaw(repo, 'user.name')).rejects.toMatchObject({ kind: 'NonZeroExit' });
   });
 
   it('propagates cancellation across optional results and merge', async () => {
     const signal = AbortSignal.abort();
     for (const operation of [
-      () => repo.config.get('user.name', { signal }),
-      () => repo.config.getRaw('user.name', { signal }),
-      () => repo.branch.current({ signal }),
-      () => repo.merge('main', { signal }),
+      () => tg.configGet(repo, 'user.name', { signal }),
+      () => tg.configGetRaw(repo, 'user.name', { signal }),
+      () => tg.branchCurrent(repo, { signal }),
+      () => tg.merge(repo, 'main', { signal }),
     ]) {
       await expect(operation()).rejects.toMatchObject({ kind: 'Aborted' });
     }
   });
 
   it('throws on failed merge operands instead of inventing a conflict result', async () => {
-    await expect(repo.merge('missing-branch')).rejects.toMatchObject({ kind: 'NonZeroExit' });
+    await expect(tg.merge(repo, 'missing-branch')).rejects.toMatchObject({ kind: 'NonZeroExit' });
   });
 
   it('returns all real unmerged paths, including modify/delete conflicts', async () => {
     await writeFile(join(repo.workdir, 'conflict'), 'base\n');
-    await repo.add('conflict');
-    await repo.commit({ message: 'base' });
-    await repo.branch.create('other');
-    await repo.rm('conflict');
-    await repo.commit({ message: 'delete' });
-    await repo.checkout('other');
+    await tg.add(repo, 'conflict');
+    await tg.commit(repo, { message: 'base' });
+    await tg.branchCreate(repo, 'other');
+    await tg.rm(repo, 'conflict');
+    await tg.commit(repo, { message: 'delete' });
+    await tg.checkout(repo, 'other');
     await writeFile(join(repo.workdir, 'conflict'), 'changed\n');
-    await repo.add('conflict');
-    await repo.commit({ message: 'modify' });
-    expect(await repo.merge('main')).toMatchObject({ success: false, conflicts: ['conflict'] });
+    await tg.add(repo, 'conflict');
+    await tg.commit(repo, { message: 'modify' });
+    expect(await tg.merge(repo, 'main')).toMatchObject({ success: false, conflicts: ['conflict'] });
   });
 
   it('keeps pre-existing files when init or clone is cancelled', async () => {
@@ -191,8 +210,8 @@ describe('0.4 typed output contracts (real Git)', () => {
     await mkdir(destination);
     await writeFile(join(destination, 'keep'), 'user data');
     for (const operation of [
-      () => git.init(destination, { signal: AbortSignal.abort() }),
-      () => git.clone(repo.workdir, destination, { signal: AbortSignal.abort() }),
+      () => tg.init(git, destination, { signal: AbortSignal.abort() }),
+      () => tg.clone(git, repo.workdir, destination, { signal: AbortSignal.abort() }),
     ]) {
       await expect(operation()).rejects.toMatchObject({ kind: 'Aborted' });
       expect(await readFile(join(destination, 'keep'), 'utf8')).toBe('user data');
@@ -200,35 +219,35 @@ describe('0.4 typed output contracts (real Git)', () => {
   });
 
   it('uses the complete transport option set for bare repositories', async () => {
-    const destination = await git.init(join(root, 'remote'), { bare: true });
-    const bare = await git.clone(repo.workdir, join(root, 'source'), { bare: true });
-    await bare.remote.add('destination', destination.gitDir);
-    await bare.push({ remote: 'destination', refspec: 'main', dryRun: true });
-    expect((await destination.raw(['show-ref'])).exitCode).toBe(1);
-    await bare.push({
+    const destination = await tg.init(git, join(root, 'remote'), { bare: true });
+    const bare = await tg.clone(git, repo.workdir, join(root, 'source'), { bare: true });
+    await tg.remoteAdd(bare, 'destination', destination.gitDir);
+    await tg.push(bare, { remote: 'destination', refspec: 'main', dryRun: true });
+    expect((await tg.raw(destination, ['show-ref'])).exitCode).toBe(1);
+    await tg.push(bare, {
       remote: 'destination',
       refspec: 'main',
       forceWithLease: { refname: 'refs/heads/main', expect: '' },
     });
-    expect((await destination.raw(['show-ref'])).exitCode).toBe(0);
+    expect((await tg.raw(destination, ['show-ref'])).exitCode).toBe(0);
   });
 
   it('rejects invalid runtime options before spawning Git', async () => {
     const adapters = createNodeAdapters();
     const spy = vi.spyOn(adapters.exec, 'spawn');
-    const client = createGitSync({ adapters });
-    const checkedRepo = await client.open(repo.workdir);
+    const client = { runtime: adapters };
+    const checkedRepo = await tg.openRepo(client, repo.workdir);
     spy.mockClear();
     const invalidCalls = [
-      () => checkedRepo.log({ stat: true } as never),
-      () => checkedRepo.status({ porcelain: 1 } as never),
-      () => checkedRepo.lsTree('HEAD', { nameOnly: true, objectOnly: true } as never),
-      () => checkedRepo.fetch({ all: true, remote: 'origin' } as never),
-      () => checkedRepo.push({ all: true, refspec: 'main' } as never),
-      () => checkedRepo.commit({ dryRun: true } as never),
-      () => checkedRepo.revParse({ gitDir: true, isBareRepository: true } as never),
-      () => checkedRepo.log({ maxCount: Number.NaN }),
-      () => checkedRepo.diff(undefined, { context: -1 }),
+      () => tg.log(checkedRepo, { stat: true } as never),
+      () => tg.status(checkedRepo, { porcelain: 1 } as never),
+      () => tg.lsTree(checkedRepo, 'HEAD', { nameOnly: true, objectOnly: true } as never),
+      () => tg.fetch(checkedRepo, { all: true, remote: 'origin' } as never),
+      () => tg.push(checkedRepo, { all: true, refspec: 'main' } as never),
+      () => tg.commit(checkedRepo, { dryRun: true } as never),
+      () => tg.revParse(checkedRepo, { gitDir: true, isBareRepository: true } as never),
+      () => tg.log(checkedRepo, { maxCount: Number.NaN }),
+      () => tg.diff(checkedRepo, undefined, { context: -1 }),
     ];
     for (const call of invalidCalls) {
       await expect(call()).rejects.toBeInstanceOf(GitArgumentError);
@@ -237,27 +256,27 @@ describe('0.4 typed output contracts (real Git)', () => {
   });
 
   it.runIf(HAS_LFS)('returns LFS status and file metadata from validated JSON', async () => {
-    await repo.lfs.install();
-    await repo.lfs.track('*.bin');
-    expect((await repo.lfs.status()).files).toEqual([]);
-    expect(await repo.lfs.lsFiles()).toEqual([]);
+    await tg.lfsInstall(repo);
+    await tg.lfsTrack(repo, '*.bin');
+    expect((await tg.lfsStatus(repo)).files).toEqual([]);
+    expect(await tg.lfsLsFiles(repo)).toEqual([]);
     await writeFile(join(repo.workdir, 'asset.bin'), 'contents');
-    await repo.add('.');
-    expect((await repo.lfs.status()).files).toContainEqual({ name: 'asset.bin', status: 'A' });
+    await tg.add(repo, '.');
+    expect((await tg.lfsStatus(repo)).files).toContainEqual({ name: 'asset.bin', status: 'A' });
   });
 
   // Several native Git/LFS processes must finish before fixture cleanup begins.
   it.runIf(HAS_LFS)(
     'returns committed LFS file metadata from validated JSON',
     async () => {
-      await repo.lfs.install();
-      await repo.lfs.track('*.bin');
+      await tg.lfsInstall(repo);
+      await tg.lfsTrack(repo, '*.bin');
       await writeFile(join(repo.workdir, 'asset.bin'), 'contents');
-      await repo.add('.');
-      await repo.remote.add('origin', repo.workdir);
-      await repo.commit({ message: 'LFS file' });
-      await repo.lfs.fetch({ remote: 'origin', dryRun: true, onLfsProgress: vi.fn() });
-      const files = await repo.lfs.lsFiles();
+      await tg.add(repo, '.');
+      await tg.remoteAdd(repo, 'origin', repo.workdir);
+      await tg.commit(repo, { message: 'LFS file' });
+      await tg.lfsFetch(repo, { remote: 'origin', dryRun: true, onLfsProgress: vi.fn() });
+      const files = await tg.lfsLsFiles(repo);
       expect(files).toHaveLength(1);
       expect(files[0]).toMatchObject({ path: 'asset.bin', size: 8, status: 'checked-out' });
       expect(files[0]?.oid).toHaveLength(64);
@@ -279,16 +298,14 @@ describe('malformed machine output', () => {
 });
 
 import { checkRepositoryContract } from '../../test/contracts/repository.js';
-import { TypeGit } from '../adapters/node/index.js';
 
 // The shared contract exercises a sequence of real Git commands on hosted workers.
 it('shared repository contracts through the Node TypeGit entrypoint', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-node-contracts-'));
   try {
-    const git = await TypeGit.create({
+    const git = await createContext({
       home: directory,
       companionBinaries: { gitk: 'git' },
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
     });
     await checkRepositoryContract(git, directory, (path, value) => writeFile(path, value));
   } finally {
@@ -299,20 +316,20 @@ it('shared repository contracts through the Node TypeGit entrypoint', async () =
 it('commit stats are independent of human-readable quiet output', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-commit-stats-'));
   try {
-    const git = createGitSync({ adapters: createNodeAdapters(), home: directory });
-    const repo = await git.init(join(directory, 'repo'));
-    await repo.config.set('user.name', 'Test');
-    await repo.config.set('user.email', 'test@example.com');
+    const git = { runtime: createNodeAdapters(), home: directory };
+    const repo = await tg.init(git, join(directory, 'repo'));
+    await tg.configSet(repo, 'user.name', 'Test');
+    await tg.configSet(repo, 'user.email', 'test@example.com');
     await writeFile(join(repo.workdir, 'file'), 'one\ntwo\n');
-    await repo.add('file');
-    expect(await repo.commit({ message: 'initial', quiet: true })).toMatchObject({
+    await tg.add(repo, 'file');
+    expect(await tg.commit(repo, { message: 'initial', quiet: true })).toMatchObject({
       filesChanged: 1,
       insertions: 2,
       deletions: 0,
     });
     await writeFile(join(repo.workdir, 'file'), 'one\n');
-    await repo.stash.push({ message: 'subject: with punctuation' });
-    const stashes = await repo.stash.list();
+    await tg.stashPush(repo, { message: 'subject: with punctuation' });
+    const stashes = await tg.stashList(repo);
     expect(stashes).toHaveLength(1);
     expect(stashes[0]?.commit).toHaveLength(40);
     expect(stashes[0]?.message).toBe('subject: with punctuation');
@@ -326,9 +343,8 @@ import { checkWorkflowContract } from '../../test/contracts/workflow.js';
 it('shared workflow contracts through the Node TypeGit entrypoint', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-node-workflow-'));
   try {
-    const git = await TypeGit.create({
+    const git = await createContext({
       home: directory,
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
     });
     await checkWorkflowContract(git, directory, {
       write: (path, value) => writeFile(path, value),

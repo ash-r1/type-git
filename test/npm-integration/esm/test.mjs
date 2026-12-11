@@ -12,16 +12,18 @@ console.log('Testing ESM imports...\n');
 // Test 1: Main entry point
 console.log('1. Testing main entry point (type-git)...');
 const main = await import('type-git');
-assert(main.createGit, 'createGit should be exported from main entry');
-assert(typeof main.createGit === 'function', 'createGit should be a function');
+for (const name of ['openRepo', 'init', 'status', 'version', 'checkVersion']) {
+  assert(typeof main[name] === 'function', `${name} should be a function of the main entry`);
+}
+assert.strictEqual(main.createGit, undefined, 'createGit() was removed in 0.9.0');
 console.log('   ✓ Main entry point works');
 
 // Test 2: Node adapter entry point
 console.log('2. Testing Node adapter (type-git/node)...');
 const node = await import('type-git/node');
-assert(node.TypeGit, 'TypeGit should be exported from node entry');
-assert(node.createNodeAdapters, 'createNodeAdapters should be exported from node entry');
-assert(typeof node.TypeGit === 'function', 'TypeGit should be a constructor');
+assert(typeof node.createContext === 'function', 'createContext should be a function');
+assert(node.node && typeof node.node.exec.spawn === 'function', 'node runtime should be exported');
+assert.strictEqual(node.TypeGit, undefined, 'TypeGit was removed in 0.9.0');
 assert(typeof node.createNodeAdapters === 'function', 'createNodeAdapters should be a function');
 console.log('   ✓ Node adapter entry point works');
 
@@ -41,16 +43,16 @@ console.log('   ✓ Deno adapter entry point works');
 
 // Test 5: Strict entry point
 console.log('5. Testing strict entry point (type-git/strict)...');
-const { strict } = await import('type-git/strict');
-assert(typeof strict === 'function', 'strict should be exported from strict entry');
-assert.strictEqual(main.strict, undefined, 'strict() should only be exported from type-git/strict');
+const { command } = await import('type-git/strict');
+assert(typeof command === 'function', 'command should be exported from strict entry');
+assert.strictEqual(main.command, undefined, 'command() should only be exported from type-git/strict');
 console.log('   ✓ Strict entry point works');
 
 // Test 6: Runtime test - actually use the library
 console.log('6. Testing runtime functionality...');
-const git = new node.TypeGit();
-assert.strictEqual(git.command, undefined, 'lightweight clients no longer expose command()');
-const version = await git.version();
+const git = node.createContext();
+assert.strictEqual(git.command, undefined, 'contexts carry no methods');
+const version = await main.version(git);
 assert(version, 'version() should return a string');
 assert(version.match(/^\d+\.\d+/), 'version should be in semver format');
 
@@ -62,12 +64,12 @@ for (const value of ['0x10', 16n]) {
   assert.strictEqual(native.signal, null);
   assert([0, 129].includes(native.status), 'Git help must finish normally');
   assert.match(native.stdout + native.stderr, /usage: git column/);
-  const actual = await strict(git).command('column', [['--width', value], ['-h']]);
+  const actual = await command(git, 'column', [['--width', value], ['-h']]);
   assert.strictEqual(actual.exitCode, native.status);
   assert.strictEqual(actual.stdout, native.stdout);
   assert.strictEqual(actual.stderr, native.stderr);
 }
-await assert.rejects(strict(git).command('column', [['--width', 2147483648], ['-h']]), { name: 'GitArgumentError', message: /invalid integer/ });
+await assert.rejects(command(git, 'column', [['--width', 2147483648], ['-h']]), { name: 'GitArgumentError', message: /invalid integer/ });
 console.log(`   ✓ Runtime works (Git version: ${version})`);
 
 console.log('\n✓ All ESM integration tests passed!\n');

@@ -1,5 +1,5 @@
 /**
- * `git.clone(url, path, { config })` accepts only data-only config keys.
+ * `clone(ctx, url, path, { config })` accepts only data-only config keys.
  *
  * `git clone -c` applies the key to the initial fetch and writes it into the new repository, so a
  * key such as `protocol.ext.allow=always` with an `ext::` URL, or `include.path` naming a file
@@ -12,14 +12,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { type CloneConfig, cloneConfigArgs, isCloneConfigKey } from '../core/clone-config.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGit } from './git-impl.js';
-
-const USE_LEGACY_VERSION: boolean = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 describe('isCloneConfigKey', () => {
   it.each([
@@ -117,13 +115,13 @@ describe('cloneConfigArgs', () => {
 });
 
 describe('git.clone config', () => {
-  let git: Git;
+  let git: GitContext;
   let tempDir: string;
   let upstream: string;
   let marker: string;
 
   beforeAll(async () => {
-    git = await createGit({ adapters: createNodeAdapters(), useLegacyVersion: USE_LEGACY_VERSION });
+    git = { runtime: createNodeAdapters() };
   });
 
   beforeEach(async () => {
@@ -153,7 +151,7 @@ describe('git.clone config', () => {
   async function expectRefused(url: string, config: Record<string, string>): Promise<void> {
     const destination = join(tempDir, 'clone');
     await expect(
-      git.clone(url, destination, { config: config as CloneConfig }),
+      tg.clone(git, url, destination, { config: config as CloneConfig }),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(existsSync(marker)).toBe(false);
     expect(existsSync(destination)).toBe(false);
@@ -190,8 +188,8 @@ describe('git.clone config', () => {
   it('refuses a key before any Git process starts, including option probes', async () => {
     const adapters = createNodeAdapters();
     let spawned = 0;
-    const counting = await createGit({
-      adapters: {
+    const counting = {
+      runtime: {
         ...adapters,
         exec: new Proxy(adapters.exec, {
           get(target, property, receiver): unknown {
@@ -209,12 +207,11 @@ describe('git.clone config', () => {
           },
         }),
       },
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
-    // createGit probes the Git version; count only what clone starts.
+    };
+    // Count only what clone starts.
     spawned = 0;
     await expect(
-      counting.clone(upstream, join(tempDir, 'clone'), {
+      tg.clone(counting, upstream, join(tempDir, 'clone'), {
         // A depth past INT_MAX makes clone probe Git's integer conversion.
         depth: 2 ** 31,
         config: { 'core.sshCommand': `touch ${marker}` } as CloneConfig,
@@ -226,15 +223,15 @@ describe('git.clone config', () => {
 
   it('writes accepted keys into the new repository', async () => {
     const destination = join(tempDir, 'clone');
-    const repo = (await git.clone(upstream, destination, {
+    const repo = (await tg.clone(git, upstream, destination, {
       config: {
         'user.name': 'Clone User',
         'HTTP.ExtraHeader': 'X-Test: 1',
         'http.https://example.com/.sslVerify': 'false',
       } as CloneConfig,
     })) as WorktreeRepo;
-    expect(await repo.config.getRaw('user.name')).toBe('Clone User');
-    expect(await repo.config.getRaw('http.extraheader')).toBe('X-Test: 1');
-    expect(await repo.config.getRaw('http.https://example.com/.sslverify')).toBe('false');
+    expect(await tg.configGetRaw(repo, 'user.name')).toBe('Clone User');
+    expect(await tg.configGetRaw(repo, 'http.extraheader')).toBe('X-Test: 1');
+    expect(await tg.configGetRaw(repo, 'http.https://example.com/.sslverify')).toBe('false');
   });
 });

@@ -4,10 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import corpus from '../../test/fixtures/conditional-stash-corpus.json';
+import * as tg from '../../test/support/api.js';
 import { refusesLiteralOperand } from '../../test/support/literal-operand.js';
-import { TypeGit } from '../adapters/node/index.js';
+import { createContext } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import { conditionalCommandPaths } from './conditional-command.js';
 import { COMMAND_SPECS } from './generated.js';
@@ -97,8 +98,8 @@ describe('conditional stash-list delegation', () => {
         LC_ALL: 'C',
         GIT_CONFIG_COUNT: '0',
       };
-      const git = new TypeGit({ inheritEnv: false, env });
-      const repo = await git.init(join(root, 'repo'));
+      const git = createContext({ inheritEnv: false, env });
+      const repo = await tg.init(git, join(root, 'repo'));
       /** Observe the selected native parent's status without assuming its normalization profile. */
       const direct = (argv: readonly string[]) => {
         const native = spawnSync('git', ['-C', repo.workdir, ...argv], {
@@ -113,33 +114,29 @@ describe('conditional stash-list delegation', () => {
         return native;
       };
       await writeFile(join(repo.workdir, 'file'), 'one\n');
-      await repo.add('file');
-      await repo.commit({ message: 'seed' });
-      expect((await strict(repo).command('stash list', [['--color', 'bad']])).exitCode).toBe(0);
-      expect(
-        (await strict(repo).command('stash', [{ operand: 'list' }, ['--graph']])).exitCode,
-      ).toBe(0);
+      await tg.add(repo, 'file');
+      await tg.commit(repo, { message: 'seed' });
+      expect((await command(repo, 'stash list', [['--color', 'bad']])).exitCode).toBe(0);
+      expect((await command(repo, 'stash', [{ operand: 'list' }, ['--graph']])).exitCode).toBe(0);
       await writeFile(join(repo.workdir, 'file'), 'two\n');
-      expect((await strict(repo).command('stash push', [['--message', 'saved']])).exitCode).toBe(0);
-      const invalid = await strict(repo).command('stash list', [['--color', 'bad']]);
+      expect((await command(repo, 'stash push', [['--message', 'saved']])).exitCode).toBe(0);
+      const invalid = await command(repo, 'stash list', [['--color', 'bad']]);
       const nativeInvalid = direct(['stash', 'list', '--color=bad']);
       expect(nativeInvalid.status).not.toBe(0);
       expect(invalid.exitCode).toBe(nativeInvalid.status);
       expect(invalid.stderr).toBe(nativeInvalid.stderr);
       expect(invalid.stderr).toContain('color');
-      expect((await strict(repo).command('stash list', [['--format', '%gs']])).stdout).toContain(
-        'saved',
-      );
+      expect((await command(repo, 'stash list', [['--format', '%gs']])).stdout).toContain('saved');
       const nativeHelp = direct(['stash', 'list', '--decorate=bad', '-h']);
       expect([0, 129]).toContain(nativeHelp.status);
       expect(nativeHelp.stdout + nativeHelp.stderr).toContain('usage:');
-      const help = await strict(repo).command('stash list', [['--decorate', 'bad'], ['-h']]);
+      const help = await command(repo, 'stash list', [['--decorate', 'bad'], ['-h']]);
       expect(help.exitCode).toBe(nativeHelp.status);
       expect(help.stdout).toBe(nativeHelp.stdout);
       expect(help.stderr).toBe(nativeHelp.stderr);
       const nativeGraph = direct(['stash', 'list', '--graph']);
       expect(nativeGraph.status).not.toBe(0);
-      const graph = await strict(repo).command('stash', [{ operand: 'list' }, ['--graph']]);
+      const graph = await command(repo, 'stash', [{ operand: 'list' }, ['--graph']]);
       expect(graph.exitCode).toBe(nativeGraph.status);
       expect(graph.stderr).toBe(nativeGraph.stderr);
     } finally {

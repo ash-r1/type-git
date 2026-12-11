@@ -1,29 +1,30 @@
-import type { GitCommandClient } from '../../src/commands/types.js';
-declare const git: GitCommandClient;
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
+declare const git: GitContext;
 declare const opaque: string & { readonly depthInput: unique symbol };
 declare const numeric: `${number}suffix`;
 declare const badOrOpaque: 'bad' | typeof opaque;
-git.command('fetch', [['--all'], ['--depth', '1suffix']]);
-git.command('fetch', [['--all'], ['--depth', '4294967297']]);
-git.command('fetch', [['--all'], ['--depth', opaque]]);
-git.command('fetch', [['--all'], ['--depth', numeric]]);
+command(git, 'fetch', [['--all'], ['--depth', '1suffix']]);
+command(git, 'fetch', [['--all'], ['--depth', '4294967297']]);
+command(git, 'fetch', [['--all'], ['--depth', opaque]]);
+command(git, 'fetch', [['--all'], ['--depth', numeric]]);
 // @ts-expect-error atoi's decimal prefix is zero
-git.command('fetch', [['--all'], ['--depth', '0']]);
+command(git, 'fetch', [['--all'], ['--depth', '0']]);
 // @ts-expect-error no decimal prefix
-git.command('fetch', [['--all'], ['--depth', 'bad']]);
+command(git, 'fetch', [['--all'], ['--depth', 'bad']]);
 // @ts-expect-error no decimal prefix after the sign
-git.command('fetch', [['--all'], ['--depth', '+']]);
+command(git, 'fetch', [['--all'], ['--depth', '+']]);
 // @ts-expect-error decimal conversion stops before the hexadecimal suffix
-git.command('fetch', [['--all'], ['--depth', '0x10']]);
+command(git, 'fetch', [['--all'], ['--depth', '0x10']]);
 // @ts-expect-error zero decimal prefix before a suffix
-git.command('fetch', [['--all'], ['--depth', '000suffix']]);
+command(git, 'fetch', [['--all'], ['--depth', '000suffix']]);
 // @ts-expect-error runtime deferral cannot erase a known-invalid input arm
-git.command('fetch', [['--all'], ['--depth', badOrOpaque]]);
+command(git, 'fetch', [['--all'], ['--depth', badOrOpaque]]);
 
 // @ts-expect-error Both observed atoi profiles reject a negative final depth.
-git.command('fetch', [['--all'], ['--depth', '-1']]);
+command(git, 'fetch', [['--all'], ['--depth', '-1']]);
 // @ts-expect-error Both observed profiles clamp this negative magnitude to a nonpositive int.
-git.command('fetch', [['--all'], ['--depth', '-9223372036854775809']]);
+command(git, 'fetch', [['--all'], ['--depth', '-9223372036854775809']]);
 
 import type { DepthInitialLiteral } from '../../src/constraints/depth-types.js';
 type Check<T extends true> = T;

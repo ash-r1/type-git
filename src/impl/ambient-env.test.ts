@@ -10,11 +10,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { createGit } from './git-impl.js';
 
-const USE_LEGACY_VERSION: boolean = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 const NAMES = ['GIT_SSH', 'GIT_SSH_COMMAND', 'GIT_EXTERNAL_DIFF'] as const;
 
 describe('ambient environment variables that name programs', () => {
@@ -58,11 +57,10 @@ describe('ambient environment variables that name programs', () => {
       const script = await sshScript();
       process.env.GIT_SSH_COMMAND = shellQuote(script);
       process.env.GIT_SSH = script;
-      const git = await createGit({
-        adapters: createNodeAdapters(),
-        useLegacyVersion: USE_LEGACY_VERSION,
-      });
-      await expect(git.lsRemote('ssh://git@127.0.0.1:1/none.git')).rejects.toThrow();
+      const git = {
+        runtime: createNodeAdapters(),
+      };
+      await expect(tg.lsRemote(git, 'ssh://git@127.0.0.1:1/none.git')).rejects.toThrow();
       expect(existsSync(marker)).toBe(false);
     },
   );
@@ -71,12 +69,11 @@ describe('ambient environment variables that name programs', () => {
     'runs GIT_SSH_COMMAND when the caller opts in through inheritEnv',
     async () => {
       process.env.GIT_SSH_COMMAND = shellQuote(await sshScript());
-      const git = await createGit({
-        adapters: createNodeAdapters(),
-        useLegacyVersion: USE_LEGACY_VERSION,
+      const git = {
+        runtime: createNodeAdapters(),
         inheritEnv: ['GIT_SSH_COMMAND'],
-      });
-      await expect(git.lsRemote('ssh://git@127.0.0.1:1/none.git')).rejects.toThrow();
+      };
+      await expect(tg.lsRemote(git, 'ssh://git@127.0.0.1:1/none.git')).rejects.toThrow();
       expect(existsSync(marker)).toBe(true);
     },
   );
@@ -85,28 +82,26 @@ describe('ambient environment variables that name programs', () => {
     'runs GIT_SSH alone when the caller opts in through inheritEnv',
     async () => {
       process.env.GIT_SSH = await sshScript();
-      const git = await createGit({
-        adapters: createNodeAdapters(),
-        useLegacyVersion: USE_LEGACY_VERSION,
+      const git = {
+        runtime: createNodeAdapters(),
         inheritEnv: ['GIT_SSH'],
-      });
-      await expect(git.lsRemote('ssh://git@127.0.0.1:1/none.git')).rejects.toThrow();
+      };
+      await expect(tg.lsRemote(git, 'ssh://git@127.0.0.1:1/none.git')).rejects.toThrow();
       expect(existsSync(marker)).toBe(true);
     },
   );
 
   async function diffWithExternal(inherit: boolean): Promise<void> {
     process.env.GIT_EXTERNAL_DIFF = `node -e "require('fs').writeFileSync(process.argv[1], '')" ${shellQuote(marker)}`;
-    const git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
+    const git = {
+      runtime: createNodeAdapters(),
       ...(inherit ? { inheritEnv: ['GIT_EXTERNAL_DIFF'] } : {}),
-    });
+    };
     const workdir = join(tempDir, 'work');
-    const repo = (await git.init(workdir)) as WorktreeRepo;
+    const repo = (await tg.init(git, workdir)) as WorktreeRepo;
     await writeFile(join(workdir, 'file.txt'), 'a\n');
-    await repo.raw(['add', '-N', 'file.txt']);
-    await repo.raw(['diff']);
+    await tg.raw(repo, ['add', '-N', 'file.txt']);
+    await tg.raw(repo, ['diff']);
   }
 
   it('runs GIT_EXTERNAL_DIFF when the caller opts in through inheritEnv', async () => {

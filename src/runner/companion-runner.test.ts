@@ -7,8 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { EnvInheritance } from '../core/env.js';
 import type { AuditEvent } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { CliRunner } from './cli-runner.js';
 
 function fixture() {
@@ -154,13 +153,14 @@ describe('standalone execution against actual process adapters', () => {
   });
 
   it('retains offset binary input and undecoded companion output', async () => {
-    const git = createGitSync({
-      adapters: createNodeAdapters(),
+    const git = {
+      runtime: createNodeAdapters(),
       companionBinaries: { gitk: process.execPath },
-    });
+    };
     const backing = new Uint8Array([99, 0, 255, 128, 13, 10, 99]);
     const input = backing.subarray(1, 6);
-    const result = await strict(git).command(
+    const result = await command(
+      git,
       'gitk',
       [
         { operand: '-e' },

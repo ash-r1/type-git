@@ -5,10 +5,12 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import svnDispatchBoundaries from '../../test/fixtures/svn-dispatch-boundaries.json';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import { svnDispatch } from './svn-dispatch.js';
@@ -63,7 +65,7 @@ async function withLocalSvn(
   check: (fixture: {
     root: string;
     url: string;
-    git: TypeGit;
+    git: GitContext;
     repo: WorktreeRepo;
   }) => Promise<void>,
 ) {
@@ -91,13 +93,13 @@ async function withLocalSvn(
         { env },
       ).status,
     ).toBe(0);
-    const git = new TypeGit({ inheritEnv: false, env });
-    await strict(git).command('svn clone', [
+    const git = createContext({ inheritEnv: false, env });
+    await strictCommand(git, 'svn clone', [
       ['--stdlayout'],
       { operand: url },
       { operand: join(root, 'repo') },
     ]);
-    const repo = await git.open(join(root, 'repo'));
+    const repo = await tg.openRepo(git, join(root, 'repo'));
     await check({ root, url, git, repo });
   } finally {
     await rm(root, { recursive: true, force: true });
@@ -158,8 +160,9 @@ describe('Subversion operation tables', () => {
             expect(native.error).toBeUndefined();
             expect(native.signal).toBeNull();
             expect(native.status, native.stderr).toBe(0);
-            const repo = await new TypeGit({ inheritEnv: false, env }).open(root);
-            const actual = await strict(repo).command(
+            const repo = await tg.openRepo(createContext({ inheritEnv: false, env }), root);
+            const actual = await strictCommand(
+              repo,
               (named ? entry.command : 'svn') as never,
               [...(named ? [] : [{ operand: entry.command.slice(4) }]), token, ['-h']] as never,
             );
@@ -220,16 +223,16 @@ describe('Subversion operation tables', () => {
           expect(native.error).toBeUndefined();
           expect(native.signal).toBeNull();
           expect(native.status, native.stderr).toBe(entry.nativeExitCode);
-          const repo = await new TypeGit({ inheritEnv: false, env }).open(root);
+          const repo = await tg.openRepo(createContext({ inheritEnv: false, env }), root);
           if (entry.nativeAccepts) {
             expect(commandArguments('svn', entry.args, true)).toEqual(['svn', ...entry.words]);
-            const actual = await strict(repo).command('svn', entry.args as never);
+            const actual = await strictCommand(repo, 'svn', entry.args as never);
             expect(actual.exitCode).toBe(native.status);
             expect(actual.stdout).toBe(native.stdout);
             expect(actual.stderr).toBe(native.stderr);
           } else {
             try {
-              const actual = await strict(repo).command('svn', entry.args as never);
+              const actual = await strictCommand(repo, 'svn', entry.args as never);
               expect(actual.exitCode).toBe(native.status);
             } catch (error) {
               expect(error).toBeInstanceOf(GitArgumentError);
@@ -289,7 +292,7 @@ describe('Subversion operation tables', () => {
             command: 'svn fetch',
           });
         }
-        const repo = await new TypeGit({ inheritEnv: false, env }).open(root);
+        const repo = await tg.openRepo(createContext({ inheritEnv: false, env }), root);
         for (const { args, words } of cases) {
           expect(commandArguments('svn', args, true)).toEqual(['svn', ...words]);
           const native = spawnSync('git', ['svn', ...words], {
@@ -298,7 +301,7 @@ describe('Subversion operation tables', () => {
             encoding: 'utf8',
             timeout: 10000,
           });
-          const actual = await strict(repo).command('svn', args as never);
+          const actual = await strictCommand(repo, 'svn', args as never);
           expect(actual.exitCode).toBe(native.status);
           expect(actual.stdout).toBe(native.stdout);
           expect(actual.stderr).toBe(native.stderr);
@@ -524,14 +527,14 @@ describe('Subversion operation tables', () => {
     'reads metadata from an isolated local SVN repository',
     async () => {
       await withLocalSvn(async ({ url, repo }) => {
-        expect((await strict(repo).command('svn info', [])).stdout).toContain(`${url}/trunk`);
+        expect((await strictCommand(repo, 'svn info', [])).stdout).toContain(`${url}/trunk`);
         expect(
-          (await strict(repo).command('svn find-rev', [{ operand: 'r1' }])).stdout.trim(),
+          (await strictCommand(repo, 'svn find-rev', [{ operand: 'r1' }])).stdout.trim(),
         ).toMatch(/^[0-9a-f]{40}$/);
-        expect((await strict(repo).command('svn log', [['--limit', 1]])).stdout).toContain(
+        expect((await strictCommand(repo, 'svn log', [['--limit', 1]])).stdout).toContain(
           'fixture',
         );
-        expect((await strict(repo).command('svn proplist', [])).stdout).toContain('Properties on');
+        expect((await strictCommand(repo, 'svn proplist', [])).stdout).toContain('Properties on');
       });
     },
     60000,
@@ -550,9 +553,9 @@ describe('Subversion operation tables', () => {
           'svn migrate',
           'svn gc',
         ] as const) {
-          expect((await strict(repo).command(command, [])).exitCode).toBe(0);
+          expect((await strictCommand(repo, command, [])).exitCode).toBe(0);
         }
-        await strict(repo).command('svn rebase', [['--local']]);
+        await strictCommand(repo, 'svn rebase', [['--local']]);
       });
     },
     60000,
@@ -561,13 +564,13 @@ describe('Subversion operation tables', () => {
     'accepts local dry runs and a configuration-supplied commit-diff revision',
     async () => {
       await withLocalSvn(async ({ url, repo }) => {
-        await strict(repo).command('svn dcommit', [['--dry-run']]);
-        await strict(repo).command('svn branch', [['--dry-run'], { operand: 'fixture-branch' }]);
-        await strict(repo).command('svn tag', [['--dry-run'], { operand: 'fixture-tag' }]);
-        await repo.raw(['config', 'svn.revision', 'HEAD']);
+        await strictCommand(repo, 'svn dcommit', [['--dry-run']]);
+        await strictCommand(repo, 'svn branch', [['--dry-run'], { operand: 'fixture-branch' }]);
+        await strictCommand(repo, 'svn tag', [['--dry-run'], { operand: 'fixture-tag' }]);
+        await tg.raw(repo, ['config', 'svn.revision', 'HEAD']);
         expect(
           (
-            await strict(repo).command('svn commit-diff', [
+            await strictCommand(repo, 'svn commit-diff', [
               { operand: 'HEAD' },
               { operand: 'HEAD' },
               { operand: `${url}/trunk` },
@@ -582,14 +585,14 @@ describe('Subversion operation tables', () => {
     'accepts a configuration-supplied reset revision and initializes local layouts',
     async () => {
       await withLocalSvn(async ({ root, url, git, repo }) => {
-        await repo.raw(['config', 'svn.revision', '1']);
-        await strict(repo).command('svn reset', []);
-        await strict(git).command('svn init', [
+        await tg.raw(repo, ['config', 'svn.revision', '1']);
+        await strictCommand(repo, 'svn reset', []);
+        await strictCommand(git, 'svn init', [
           ['--stdlayout'],
           { operand: url },
           { operand: join(root, 'initialized') },
         ]);
-        await strict(git).command('svn multi-init', [
+        await strictCommand(git, 'svn multi-init', [
           ['--trunk', 'trunk'],
           { operand: url },
           { operand: join(root, 'multi') },

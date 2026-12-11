@@ -3,10 +3,11 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import type { RuntimeAdapters, SpawnResult } from '../core/adapters.js';
 import { GitArgumentError, GitError } from '../core/types.js';
+import { createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
-import { WorktreeRepoImpl } from './worktree-repo-impl.js';
 
 // Mock adapters for testing
 function createMockAdapters(spawnResults?: Partial<SpawnResult>[]): RuntimeAdapters {
@@ -51,9 +52,9 @@ function createMockAdapters(spawnResults?: Partial<SpawnResult>[]): RuntimeAdapt
 describe('lfs.push', () => {
   it.each([false, true])('pushes OIDs with stdin=%s', async (stdin) => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const oids = ['a'.repeat(64), 'b'.repeat(64)];
-    await repo.lfs.push({ objectId: oids, stdin });
+    await tg.lfsPush(repo, { objectId: oids, stdin });
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
       expect.objectContaining({
         argv: [
@@ -74,8 +75,8 @@ describe('lfs.push', () => {
 
   it('supports a single OID, a custom remote, and dry run', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-    await repo.lfs.push({
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await tg.lfsPush(repo, {
       objectId: 'a'.repeat(64),
       stdin: true,
       remote: 'upstream',
@@ -102,8 +103,8 @@ describe('lfs.push', () => {
 
   it.each([undefined, false])('rejects an empty OID list with stdin=%s', async (stdin) => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-    await expect(repo.lfs.push({ objectId: [], stdin })).rejects.toThrow(
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await expect(tg.lfsPush(repo, { objectId: [], stdin })).rejects.toThrow(
       new TypeError('lfs.push with objectId requires at least one OID unless stdin is enabled'),
     );
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
@@ -111,8 +112,8 @@ describe('lfs.push', () => {
 
   it('sends EOF for an empty OID list without falling back to --all', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-    await repo.lfs.push({ objectId: [], stdin: true });
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await tg.lfsPush(repo, { objectId: [], stdin: true });
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
       expect.objectContaining({
         argv: ['git', '-C', '/repo', 'lfs', 'push', '--object-id', 'origin', '--stdin'],
@@ -124,8 +125,8 @@ describe('lfs.push', () => {
 
   it.each([false, true])('preserves ref selection with stdin=%s', async (stdin) => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-    await repo.lfs.push({ ref: 'feature', stdin });
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await tg.lfsPush(repo, { ref: 'feature', stdin });
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
       expect.objectContaining({
         argv: [
@@ -146,8 +147,8 @@ describe('lfs.push', () => {
 
   it('rejects stdin without object IDs or a ref before spawning', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-    await expect(repo.lfs.push({ stdin: true })).rejects.toThrow(
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await expect(tg.lfsPush(repo, { stdin: true })).rejects.toThrow(
       'lfs.push with stdin requires objectId or ref',
     );
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
@@ -155,8 +156,8 @@ describe('lfs.push', () => {
 
   it('preserves the default all-refs push', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-    await repo.lfs.push();
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await tg.lfsPush(repo);
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
       expect.objectContaining({
         argv: ['git', '-C', '/repo', 'lfs', 'push', '--all', 'origin'],
@@ -168,8 +169,8 @@ describe('lfs.push', () => {
 
   it('does not spawn when LFS is disabled', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo', { lfs: 'disabled' });
-    await repo.lfs.push({ objectId: ['a'.repeat(64)], stdin: true });
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo', 'disabled');
+    await tg.lfsPush(repo, { objectId: ['a'.repeat(64)], stdin: true });
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
 });
@@ -179,9 +180,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     it('should return zero counts when LFS is disabled', async () => {
       const adapters = createMockAdapters();
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo', { lfs: 'disabled' });
+      const repo = createWorktreeRepo(runner, '/repo', 'disabled');
 
-      const result = await repo.lfsExtra.preUpload();
+      const result = await tg.lfsPreUpload(repo);
 
       expect(result).toEqual({
         uploadedCount: 0,
@@ -194,10 +195,10 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     it('should execute lfs push with object IDs when provided', async () => {
       const adapters = createMockAdapters([{ stdout: '', stderr: '', exitCode: 0 }]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
       const oids = ['abc123abc123abc123abc123abc123abc123abc123abc123abc123abc123abcd'];
-      const result = await repo.lfsExtra.preUpload({ oids });
+      const result = await tg.lfsPreUpload(repo, { oids });
 
       expect(adapters.exec.spawn).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -229,9 +230,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         { stdout: '', stderr: '', exitCode: 0 },
       ]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload();
+      const result = await tg.lfsPreUpload(repo);
 
       // Should have called ls-files first
       expect(adapters.exec.spawn).toHaveBeenNthCalledWith(
@@ -255,9 +256,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         { exitCode: 0 }, // Third batch
       ]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload({ oids, batchSize: 2 });
+      const result = await tg.lfsPreUpload(repo, { oids, batchSize: 2 });
 
       // Should have made 3 calls (2 + 2 + 1)
       expect(adapters.exec.spawn).toHaveBeenCalledTimes(3);
@@ -269,9 +270,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
       const adapters = createMockAdapters([{ exitCode: 0 }, { exitCode: 0 }]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload({ oids });
+      const result = await tg.lfsPreUpload(repo, { oids });
 
       // 250 OIDs with the default batch size of 200 -> 2 invocations
       expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
@@ -285,9 +286,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         { exitCode: 1, stderr: 'push failed' }, // First batch fails
       ]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload({ oids, batchSize: 2 });
+      const result = await tg.lfsPreUpload(repo, { oids, batchSize: 2 });
 
       // The first batch runs alone; its failure prevents any further batch.
       expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
@@ -300,9 +301,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
       const adapters = createMockAdapters([{ exitCode: 0, aborted: true }]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload({ oids, batchSize: 2 });
+      const result = await tg.lfsPreUpload(repo, { oids, batchSize: 2 });
 
       expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
       expect(result.uploadedCount).toBe(0);
@@ -323,7 +324,7 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       const adapters = createMockAdapters();
       adapters.exec.spawn = spawn;
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
       const settle = async (): Promise<void> => {
         for (let i = 0; i < 10; i++) {
@@ -332,7 +333,7 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       };
 
       // batchSize 10 -> 6 batches, default concurrency 4
-      const resultPromise = repo.lfsExtra.preUpload({ oids, batchSize: 10 });
+      const resultPromise = tg.lfsPreUpload(repo, { oids, batchSize: 10 });
       await settle();
       // Warmup: only the first batch is in flight
       expect(spawn).toHaveBeenCalledTimes(1);
@@ -359,22 +360,22 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     it('should reject a non-positive batchSize before running anything', async () => {
       const adapters = createMockAdapters();
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
       const oids = ['abc123abc123abc123abc123abc123abc123abc123abc123abc123abc123abcd'];
-      await expect(repo.lfsExtra.preUpload({ oids, batchSize: 0 })).rejects.toThrow(RangeError);
-      await expect(repo.lfsExtra.preUpload({ oids, batchSize: 1.5 })).rejects.toThrow(RangeError);
+      await expect(tg.lfsPreUpload(repo, { oids, batchSize: 0 })).rejects.toThrow(RangeError);
+      await expect(tg.lfsPreUpload(repo, { oids, batchSize: 1.5 })).rejects.toThrow(RangeError);
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
     it('should reject a non-positive concurrency before running anything', async () => {
       const adapters = createMockAdapters();
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
       // No explicit oids: an invalid concurrency must fail before OID auto-detection
-      await expect(repo.lfsExtra.preUpload({ concurrency: 0 })).rejects.toThrow(RangeError);
-      await expect(repo.lfsExtra.preUpload({ concurrency: 1.5 })).rejects.toThrow(RangeError);
+      await expect(tg.lfsPreUpload(repo, { concurrency: 0 })).rejects.toThrow(RangeError);
+      await expect(tg.lfsPreUpload(repo, { concurrency: 1.5 })).rejects.toThrow(RangeError);
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
@@ -383,9 +384,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
       const adapters = createMockAdapters([{ exitCode: 0 }, { exitCode: 0 }]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload({ oids, batchSize: 2, concurrency: 1 });
+      const result = await tg.lfsPreUpload(repo, { oids, batchSize: 2, concurrency: 1 });
 
       expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
       expect(result.uploadedCount).toBe(4);
@@ -394,10 +395,10 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     it('should use custom remote when specified', async () => {
       const adapters = createMockAdapters([{ exitCode: 0 }]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
       const oids = ['abc123abc123abc123abc123abc123abc123abc123abc123abc123abc123abcd'];
-      await repo.lfsExtra.preUpload({ oids, remote: 'upstream' });
+      await tg.lfsPreUpload(repo, { oids, remote: 'upstream' });
 
       expect(adapters.exec.spawn).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -413,9 +414,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         { exitCode: 1, stderr: 'some error' }, // Failed push
       ]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload({ oids });
+      const result = await tg.lfsPreUpload(repo, { oids });
 
       expect(result.uploadedCount).toBe(0);
       expect(result.skippedCount).toBe(1);
@@ -424,9 +425,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     it('should return zero counts when ls-files fails', async () => {
       const adapters = createMockAdapters([{ exitCode: 1, stderr: 'not an LFS repo' }]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload();
+      const result = await tg.lfsPreUpload(repo);
 
       expect(result).toEqual({
         uploadedCount: 0,
@@ -440,9 +441,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         { stdout: '', exitCode: 0 }, // Empty ls-files output
       ]);
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo');
+      const repo = createWorktreeRepo(runner, '/repo');
 
-      const result = await repo.lfsExtra.preUpload();
+      const result = await tg.lfsPreUpload(repo);
 
       expect(result).toEqual({
         uploadedCount: 0,
@@ -472,13 +473,13 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     it('should return zero counts when LFS is disabled', async () => {
       const adapters = createMockAdapters();
       const runner = new CliRunner(adapters);
-      const repo = new WorktreeRepoImpl(runner, '/repo', { lfs: 'disabled' });
+      const repo = createWorktreeRepo(runner, '/repo', 'disabled');
 
-      const result = await repo.lfsExtra.preDownload({ ref: 'origin/main' });
+      const result = await tg.lfsPreDownload(repo, { ref: 'origin/main' });
 
       expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 });
       // With oids too: nothing is listed, so the requested objects are not counted as skipped.
-      expect(await repo.lfsExtra.preDownload({ ref: 'origin/main', oids: [A, B] })).toEqual({
+      expect(await tg.lfsPreDownload(repo, { ref: 'origin/main', oids: [A, B] })).toEqual({
         downloadedCount: 0,
         downloadedBytes: 0,
         skippedCount: 0,
@@ -501,9 +502,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
           { name: 'copy/a.bin', oid: A, size: 10, downloaded: true },
         ]),
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      const result = await repo.lfsExtra.preDownload({ ref: 'origin/feature' });
+      const result = await tg.lfsPreDownload(repo, { ref: 'origin/feature' });
 
       expect(argvOf(adapters)).toEqual([
         pin('origin/feature'),
@@ -521,9 +522,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         pinned,
         listing([{ name: 'a.bin', oid: A, size: 10, downloaded: true }]),
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      const result = await repo.lfsExtra.preDownload({ ref: 'main' });
+      const result = await tg.lfsPreDownload(repo, { ref: 'main' });
 
       expect(argvOf(adapters)).toEqual([pin('main'), ['lfs', 'ls-files', '--json', COMMIT]]);
       expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 1 });
@@ -547,9 +548,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
           { name: 'c.bin', oid: C, size: 30, downloaded: false },
         ]),
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      const result = await repo.lfsExtra.preDownload({
+      const result = await tg.lfsPreDownload(repo, {
         ref: 'origin/main',
         oids: [A, B, A, 'f'.repeat(64)],
         batchSize: 1,
@@ -574,19 +575,19 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         listing([{ name: 'a.bin', oid: A, size: 10, downloaded: false }]),
         { exitCode: 2, stderr: 'batch request failed' },
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      await expect(repo.lfsExtra.preDownload({ ref: 'main', oids: [A] })).rejects.toThrow(GitError);
+      await expect(tg.lfsPreDownload(repo, { ref: 'main', oids: [A] })).rejects.toThrow(GitError);
     });
 
     it('checks its arguments before the LFS mode and the oids list', async () => {
       const adapters = createMockAdapters();
-      const disabled = new WorktreeRepoImpl(new CliRunner(adapters), '/repo', { lfs: 'disabled' });
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const disabled = createWorktreeRepo(new CliRunner(adapters), '/repo', 'disabled');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
       // @ts-expect-error oids needs a ref.
-      await expect(disabled.lfsExtra.preDownload({ oids: [A] })).rejects.toThrow(GitArgumentError);
-      await expect(repo.lfsExtra.preDownload({ ref: '-x', oids: [] })).rejects.toThrow(
+      await expect(tg.lfsPreDownload(disabled, { oids: [A] })).rejects.toThrow(GitArgumentError);
+      await expect(tg.lfsPreDownload(repo, { ref: '-x', oids: [] })).rejects.toThrow(
         GitArgumentError,
       );
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
@@ -594,18 +595,18 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
     it('rejects oids without a ref before running anything', async () => {
       const adapters = createMockAdapters();
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
       // @ts-expect-error git lfs fetch selects objects by ref and path, so oids needs a ref.
-      await expect(repo.lfsExtra.preDownload({ oids: [A] })).rejects.toThrow(GitArgumentError);
+      await expect(tg.lfsPreDownload(repo, { oids: [A] })).rejects.toThrow(GitArgumentError);
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
     it('downloads nothing for an empty oids list', async () => {
       const adapters = createMockAdapters();
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      const result = await repo.lfsExtra.preDownload({ ref: 'main', oids: [] });
+      const result = await tg.lfsPreDownload(repo, { ref: 'main', oids: [] });
 
       expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 });
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
@@ -613,19 +614,19 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
 
     it('should reject a non-positive batchSize before running anything', async () => {
       const adapters = createMockAdapters();
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
       await expect(
-        repo.lfsExtra.preDownload({ ref: 'main', oids: [A], batchSize: 0 }),
+        tg.lfsPreDownload(repo, { ref: 'main', oids: [A], batchSize: 0 }),
       ).rejects.toThrow(RangeError);
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
     it('should return zero counts when no ref or OIDs provided', async () => {
       const adapters = createMockAdapters();
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      const result = await repo.lfsExtra.preDownload({});
+      const result = await tg.lfsPreDownload(repo, {});
 
       expect(result).toEqual({ downloadedCount: 0, downloadedBytes: 0, skippedCount: 0 });
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
@@ -646,9 +647,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         { exitCode: 0 },
         listing(before.map((file) => ({ ...file, downloaded: true }))),
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      const result = await repo.lfsExtra.preDownload({ ref: 'main', oids: [A, B, C] });
+      const result = await tg.lfsPreDownload(repo, { ref: 'main', oids: [A, B, C] });
 
       const fetches = argvOf(adapters).filter((argv) => argv[3] === 'fetch');
       // Two 9,005-character patterns fit in 24,000 characters; the third starts a new batch.
@@ -661,9 +662,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         pinned,
         listing([{ name: `${'x'.repeat(24_000)}.bin`, oid: A, size: 1, downloaded: false }]),
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      await expect(repo.lfsExtra.preDownload({ ref: 'main', oids: [A] })).rejects.toThrow(
+      await expect(tg.lfsPreDownload(repo, { ref: 'main', oids: [A] })).rejects.toThrow(
         GitArgumentError,
       );
       expect(argvOf(adapters).some((argv) => argv[3] === 'fetch')).toBe(false);
@@ -684,9 +685,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         { exitCode: 0 },
         listing(before.map((file) => ({ ...file, downloaded: true }))),
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      await repo.lfsExtra.preDownload({ ref: 'main', oids: [A, B] });
+      await tg.lfsPreDownload(repo, { ref: 'main', oids: [A, B] });
 
       // 7,006 characters each, but about 14,000 once each quote is escaped: one per batch.
       const fetches = argvOf(adapters).filter((argv) => argv[3] === 'fetch');
@@ -697,9 +698,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       const adapters = createMockAdapters([
         { exitCode: 128, stderr: 'fatal: Needed a single revision' },
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      await expect(repo.lfsExtra.preDownload({ ref: 'nonexistent' })).rejects.toThrow(GitError);
+      await expect(tg.lfsPreDownload(repo, { ref: 'nonexistent' })).rejects.toThrow(GitError);
     });
 
     it('throws when the ref cannot be listed', async () => {
@@ -707,9 +708,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
         pinned,
         { exitCode: 2, stderr: 'Could not scan for Git LFS tree' },
       ]);
-      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
 
-      await expect(repo.lfsExtra.preDownload({ ref: 'nonexistent' })).rejects.toThrow(GitError);
+      await expect(tg.lfsPreDownload(repo, { ref: 'nonexistent' })).rejects.toThrow(GitError);
     });
   });
 });
@@ -726,8 +727,8 @@ describe('lfs.trackList', () => {
         }),
       },
     ]);
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-    await expect(repo.lfs.trackList()).resolves.toEqual([
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await expect(tg.lfsTrackList(repo)).resolves.toEqual([
       { pattern: '*.psd', source: '.gitattributes', lockable: true },
     ]);
     expect(argvOf(adapters)).toEqual([['lfs', 'track', '--json']]);
@@ -740,8 +741,8 @@ describe('lfs.trackList', () => {
         stdout: 'Listing tracked patterns\n    *.bin (.gitattributes)\nListing excluded patterns\n',
       },
     ]);
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-    await expect(repo.lfs.trackList()).resolves.toEqual([
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
+    await expect(tg.lfsTrackList(repo)).resolves.toEqual([
       { pattern: '*.bin', source: '.gitattributes', lockable: false },
     ]);
     expect(argvOf(adapters)).toEqual([

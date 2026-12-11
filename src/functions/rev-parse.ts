@@ -5,6 +5,7 @@ import {
   validateRevParseRefOpts,
 } from '../core/option-rules.js';
 import type {
+  Repo,
   RevParseAnyRefOpts,
   RevParseBooleanQuery,
   RevParseListQuery,
@@ -14,57 +15,91 @@ import type {
   RevParseRefOpts,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { type RepoHandle, repoStateOf } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
 /**
  * Parse revision specification and return information about the repository
  *
- * Overloaded implementation handling all rev-parse variants.
+ * Wraps: `git rev-parse`
+ *
+ * This is a versatile command with multiple use cases based on the options provided:
+ *
+ * **Resolve ref to SHA:**
+ * ```typescript
+ * const sha = await plumbing.revParse(repo, 'HEAD');
+ * const parentSha = await plumbing.revParse(repo, 'HEAD~1');
+ * const short = await plumbing.revParse(repo, 'HEAD', { short: true });
+ * const branch = await plumbing.revParse(repo, 'HEAD', { abbrevRef: true });
+ *
+ * // Returns undefined instead of throwing when the commit does not exist.
+ * // Peel with ^{commit}: a full 40-hex SHA is otherwise echoed back without
+ * // checking that the object exists.
+ * const commit = await plumbing.revParse(repo, `${sha}^{commit}`, { verify: true, quiet: true });
+ * ```
+ *
+ * **Query paths:**
+ * ```typescript
+ * const gitDir = await plumbing.revParse(repo, { gitDir: true });
+ * const toplevel = await plumbing.revParse(repo, { showToplevel: true });
+ * ```
+ *
+ * **Query repository state:**
+ * ```typescript
+ * const isShallow = await plumbing.revParse(repo, { isShallowRepository: true });
+ * const isBare = await plumbing.revParse(repo, { isBareRepository: true });
+ * ```
+ *
+ * **List refs:**
+ * ```typescript
+ * const allRefs = await plumbing.revParse(repo, { all: true });
+ * const branches = await plumbing.revParse(repo, { branches: true });
+ * const featureBranches = await plumbing.revParse(repo, { branches: 'feature/*' });
+ * ```
  */
 export function revParse(
-  repo: RepoHandle,
+  repo: Repo,
   ref: string,
   opts: RevParseQuietRefOpts & ExecOpts,
 ): Promise<string | undefined>;
 
 export function revParse(
-  repo: RepoHandle,
+  repo: Repo,
   ref: string,
   opts?: RevParseRefOpts & ExecOpts,
 ): Promise<string>;
 
 export function revParse(
-  repo: RepoHandle,
+  repo: Repo,
   ref: string,
   opts?: RevParseAnyRefOpts & ExecOpts,
 ): Promise<string | undefined>;
 
 export function revParse(
-  repo: RepoHandle,
+  repo: Repo,
   opts: RevParsePathQuery & RevParsePathOpts & ExecOpts,
 ): Promise<string>;
 
-export function revParse(repo: RepoHandle, opts: RevParseBooleanQuery & ExecOpts): Promise<boolean>;
+export function revParse(repo: Repo, opts: RevParseBooleanQuery & ExecOpts): Promise<boolean>;
 
-export function revParse(repo: RepoHandle, opts: RevParseListQuery & ExecOpts): Promise<string[]>;
+export function revParse(repo: Repo, opts: RevParseListQuery & ExecOpts): Promise<string[]>;
 
 export function revParse(
-  repo: RepoHandle,
+  repo: Repo,
   opts: ExclusiveQuery<{ showObjectFormat: true | 'storage' | 'input' | 'output' }> & ExecOpts,
 ): Promise<string>;
 
 export function revParse(
-  repo: RepoHandle,
+  repo: Repo,
   opts: ExclusiveQuery<{ showRefFormat: true }> & ExecOpts,
 ): Promise<string>;
 
 export function revParse(
-  repo: RepoHandle,
+  repo: Repo,
   opts: ExclusiveQuery<{ localEnvVars: true }> & ExecOpts,
 ): Promise<string[]>;
 
 export async function revParse(
-  repo: RepoHandle,
+  repo: Repo,
   refOrOpts:
     | string
     | (RevParsePathQuery & RevParsePathOpts & ExecOpts)

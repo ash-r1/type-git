@@ -3,10 +3,11 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
@@ -34,10 +35,10 @@ describe('patch application parser grammars', () => {
     };
     await writeFile(join(root, 'global'), '');
     await writeFile(join(root, 'context.patch'), patch);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'initial' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -235,7 +236,7 @@ describe('patch application parser grammars', () => {
     const actual = direct(['am', '--quit', '--whitespace=invalid', 'ignored-file']);
     expect(actual.status, actual.stderr).toBe(0);
     await mkdir(stray);
-    const wrapped = await strict(repo).command('am', [
+    const wrapped = await command(repo, 'am', [
       ['--quit'],
       ['--whitespace', 'invalid'],
       { operand: 'ignored-file' },
@@ -274,24 +275,24 @@ describe('patch application parser grammars', () => {
         expect(native.signal).toBe(null);
         expect(native.status, native.stderr).toBe(0);
         await mkdir(stray);
-        const wrapped = await strict(repo).command('am', flags.map((f) => [f]) as never);
+        const wrapped = await command(repo, 'am', flags.map((f) => [f]) as never);
         expect(wrapped.exitCode, wrapped.stderr).toBe(0);
       }
     }
   });
 
   it('applies a patch and a mail series through the public API', async () => {
-    const checked = await strict(repo).command('apply', [['--check']], { stdin: patch });
+    const checked = await command(repo, 'apply', [['--check']], { stdin: patch });
     expect(checked.exitCode, checked.stderr).toBe(0);
-    const applied = await strict(repo).command('apply', [], { stdin: patch });
+    const applied = await command(repo, 'apply', [], { stdin: patch });
     expect(applied.exitCode, applied.stderr).toBe(0);
     expect(await readFile(join(repo.workdir, 'tracked'), 'utf8')).toBe('two\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'patch commit' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'patch commit' });
     const mail = direct(['format-patch', '-1', '--stdout']);
     expect(mail.status, mail.stderr).toBe(0);
     expect(direct(['reset', '--hard', 'HEAD~1']).status).toBe(0);
-    const result = await strict(repo).command('am', [['--patch-format', 'mbox']], {
+    const result = await command(repo, 'am', [['--patch-format', 'mbox']], {
       stdin: mail.stdout,
     });
     expect(result.exitCode, result.stderr).toBe(0);

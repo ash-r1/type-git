@@ -1,22 +1,33 @@
 import { validatePathInput } from '../core/option-rules.js';
-import type { RmOpts } from '../core/repo.js';
+import type { RmOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Remove files from the working tree and from the index
+ *
+ * Wraps: `git rm`
+ *
+ * @example
+ * ```typescript
+ * await git.rm(repo, 'file.txt');
+ * await git.rm(repo, 'dir/', { recursive: true });
+ * ```
+ */
 export function rm(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: [],
   opts: RmOpts & { pathspecFromFile: string } & ExecOpts,
 ): Promise<void>;
 
 export function rm(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string | string[],
   opts?: RmOpts & { pathspecFromFile?: never } & ExecOpts,
 ): Promise<void>;
 
 export async function rm(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string | string[],
   opts?: RmOpts & ExecOpts,
 ): Promise<void> {

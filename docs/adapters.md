@@ -1,7 +1,8 @@
 # Execution adapter contract
 
 type-git never spawns processes itself. Every Git (and companion program) invocation goes
-through the `ExecAdapter` passed to `createGit({ adapters })`. This page describes what the
+through the `ExecAdapter` in the context's `runtime` (`{ runtime: { exec, fs } }`, or
+`createContext()` of a runtime entry). This page describes what the
 built-in runner asks of an adapter, so that a custom adapter (for example one that restricts
 which processes may start) knows which calls to accept and how to answer them.
 
@@ -13,7 +14,7 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
 | Method | Called by the runner | Notes |
 | --- | --- | --- |
 | `spawn(options, handlers?)` | Yes, for every text-output command and every internal probe | Required. |
-| `spawnBytes(options, handlers?)` | Only for `strict(...).command(..., { stdout: 'bytes' })` | Optional. See [Without `spawnBytes`](#without-spawnbytes). |
+| `spawnBytes(options, handlers?)` | Only for `command(..., { stdout: 'bytes' })` from `type-git/strict` | Optional. See [Without `spawnBytes`](#without-spawnbytes). |
 | `spawnStreaming(options)` | No | Optional; offered to callers of the adapter only. |
 | `getCapabilities()` | No | Required by the interface; informational. |
 
@@ -25,7 +26,7 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
   the runner prefixes the host process's current directory, so the program is the same one a
   call without `cwd` would run. A bare name such as `git` is left for `PATH` lookup.
 - `env`: the **complete** environment for the child. The runner has already resolved the
-  inherited variables (see `inheritEnv` on `createGit`/`open`), layered `env`, `home` and
+  inherited variables (see `inheritEnv` on the context), layered `env`, `home` and
   `pathPrefix` on top, and applied any per-call overrides. When the spawn also gets `cwd`, every
   relative or empty `PATH` entry (from `pathPrefix`, `env`, a per-call override, or the inherited
   value) is anchored to the host process's current directory, so the program search does not
@@ -48,7 +49,7 @@ Git commands select the repository with an explicit flag. Companion programs (`s
 
 | Context | argv | `cwd` sent to the adapter |
 | --- | --- | --- |
-| Repository-agnostic (`git.raw`, `git.version`, `clone`, `init`, …) | `git …` | `undefined` |
+| Repository-agnostic (`raw(ctx, …)`, `version`, `clone`, `init`, …) | `git …` | `undefined` |
 | Worktree repository | `git -C <workdir> …` | `<workdir>` if absolute, else `undefined` |
 | Bare repository | `git --git-dir <gitDir> …` | `<gitDir>` if absolute, else `undefined` |
 | Companion program, repository-agnostic | `<program> …` | `undefined` |
@@ -66,7 +67,7 @@ drive-relative `C:x`). A relative path is not sent as `cwd`, because Git resolve
 against the working directory and would otherwise look in `<path>/<path>`; Git then resolves it
 against the host process's current directory, as the Git CLI would. Companion programs get the
 path only as `cwd`, whether absolute or not. Relative path arguments of a repository command
-(for example `repo.raw(['archive', '-o', 'out.tar', 'HEAD'])`) resolve inside the worktree for
+(for example `raw(repo, ['archive', '-o', 'out.tar', 'HEAD'])`) resolve inside the worktree for
 a worktree repository, whether it was opened by an absolute or a relative path, because `-C`
 changes Git's directory. For a bare repository they resolve inside the repository directory
 when it was opened by an absolute path, and against the host process's current directory when
@@ -76,16 +77,17 @@ repository does not depend on the inherited directory and the adapter always rec
 repository calls. `clone`, `init`, repository-agnostic calls, and calls on a repository opened by
 a relative path get `cwd: undefined`, so an adapter that requires a working directory must
 handle `undefined` (for example by using the host's current directory) instead of rejecting
-these calls. Repository-agnostic calls are different: `git.raw()`, `strict(git).command()`
+these calls. Repository-agnostic calls are different: `raw(ctx, …)`, `command(ctx, …)`
 and repository-agnostic companion programs run with `cwd: undefined`, so a command that needs a
-repository (for example `git.raw(['status'])`) resolves it from the host process's current
-directory, as the Git CLI would. Open a repository and use `repo.raw()` to avoid that.
+repository (for example `raw(ctx, ['status'])`) resolves it from the host process's current
+directory, as the Git CLI would. Open a repository and use `raw(repo, …)` to avoid that.
 
 ## Processes started by common operations
 
-- `createGit()`: `git --version` (repository-agnostic) unless `skipVersionCheck` is set.
-  The result is cached per `Git` instance.
-- `git.open(path)`, `git.openBare(path)`, `git.openRaw(path)`:
+- Building a context starts nothing. `checkVersion(ctx)` and `version(ctx)` run
+  `git --version` (repository-agnostic) on every call; nothing is cached.
+- `openRepo(ctx, path)`, `openBareRepo(ctx, path)`, `openAnyRepo(ctx, path)` (with
+  `untrusted: true`, `git --version` runs first, to require Git 2.38):
   1. `git -C <path> rev-parse --is-bare-repository` with `cwd: <path>`.
   2. Only if step 1 exits non-zero and `probeBare` is not `false`:
      `git --git-dir <path> rev-parse --is-bare-repository` with `cwd: <path>`. Git trusts an
@@ -105,7 +107,7 @@ directory, as the Git CLI would. Open a repository and use `repo.raw()` to avoid
   `-C <path>` would fail the same way.
 
   If an absolute `<path>` does not exist, step 1 cannot start because its working directory is
-  missing (the built-in adapters report this like a missing program, `spawn git ENOENT`). `open`
+  missing (the built-in adapters report this like a missing program, `spawn git ENOENT`). Opening
   then checks `fs.exists(<path>)` and throws a `GitError` with kind `NonZeroExit` and the message
   `Not a git repository: <path> (cannot change to '<path>': No such file or directory)`, with
   `context.argv` and `context.workdir` but no `exitCode` or `firstProbe`, since Git never ran;
@@ -114,15 +116,15 @@ directory, as the Git CLI would. Open a repository and use `repo.raw()` to avoid
   `ENOENT` with the file present, so that case stays `SpawnFailed`. Only `ENOENT` and
   `ENOTDIR` start failures are converted, and only when `<path>` is not a usable directory, so a
   missing Git binary or a permission error (`EACCES`) stays `SpawnFailed`. A relative `<path>` that does not exist runs without `cwd`, so
-  both steps run and fail, and `open` throws the `NonZeroExit` error above with `firstProbe`
+  both steps run and fail, and opening throws the `NonZeroExit` error above with `firstProbe`
   (step 1 says `cannot change to '<path>'`).
-- Typed `strict(...).command()` calls may start **internal probes** before the real command when the
+- Typed `command()` calls (`type-git/strict`) may start **internal probes** before the real command when the
   result depends on how the installed Git parses an argument (for example `git <command> -h`,
   `git --exec-path`, or a probe inside a throwaway bare repository created with
   `git init --bare --quiet <tempdir>` in a fresh temporary directory). Probes use the same
   `env` overrides and `signal` as the call, but `GIT_TRACE*` variables are removed and audit
   hooks are not notified. Most calls need no probe.
-- Typed high-level methods (`status()`, `log()`, …) start the Git command they wrap, and
+- Typed command functions (`status()`, `log()`, …) start the Git command they wrap, and
   sometimes a short query such as `rev-parse`.
 
 ## Results and errors
@@ -175,14 +177,14 @@ command's output. Empty input is never written, so it is never reported.
 ## Without `spawnBytes`
 
 `spawnBytes` is optional. Without it, any call that requests byte output
-(`strict(...).command(..., { stdout: 'bytes' })`) throws a `GitError` with kind `CapabilityMissing`
+(`command(..., { stdout: 'bytes' })`) throws a `GitError` with kind `CapabilityMissing`
 ("The selected execution adapter does not support binary stdout") instead of starting the
 command. Text-mode probes may still run before that error, and a call whose `AbortSignal` is
 already aborted returns `aborted: true` first. Text-output calls are unaffected.
 
 ## `FsAdapter`
 
-The runner and repository methods call these `FsAdapter` methods:
+The runner and command functions call these `FsAdapter` methods:
 
 - `exists` / `deleteDirectory`: `clone` and `init` check whether the destination already
   exists, and remove a destination they created if the call is aborted.
@@ -205,9 +207,9 @@ The runner and repository methods call these `FsAdapter` methods:
 `NodeExecAdapter` accepts a small, vetted set of `child_process.spawn` options:
 
 ```ts
-import { TypeGit, createNodeAdapters, NodeExecAdapter } from 'type-git/node';
+import { createContext, createNodeAdapters, NodeExecAdapter } from 'type-git/node';
 
-const git = await TypeGit.create({ windowsHide: true });
+const ctx = createContext({ windowsHide: true });
 // or
 const adapters = createNodeAdapters({ windowsHide: true });
 // or

@@ -3,11 +3,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NodeExecAdapter, NodeFsAdapter, TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, NodeExecAdapter, NodeFsAdapter } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('merge-one-file first raw help and safe native controls', () => {
   let root: string;
@@ -51,7 +51,7 @@ describe('merge-one-file first raw help and safe native controls', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -79,16 +79,14 @@ describe('merge-one-file first raw help and safe native controls', () => {
       const spawn = exec.spawn.bind(exec);
       exec.spawn = (options) => spawn({ ...options, cwd });
       const git = outside
-        ? new TypeGit(
-            createGitSync({
-              adapters: { exec, fs: new NodeFsAdapter() },
-              home: root,
-              inheritEnv: false,
-              env,
-            }),
-          )
+        ? {
+            runtime: { exec, fs: new NodeFsAdapter() },
+            home: root,
+            inheritEnv: false,
+            env,
+          }
         : repo;
-      const actual = await strict(git).command('merge-one-file', args as never);
+      const actual = await command(git, 'merge-one-file', args as never);
       expect(await snapshot()).toEqual(before);
       expect(actual.exitCode).toBe(expected.status);
       expect(actual.stdout).toBe(expected.stdout);
@@ -131,7 +129,7 @@ describe('merge-one-file first raw help and safe native controls', () => {
   });
   it('does not turn later -h into a usage exit', async () => {
     await expect(
-      strict(repo).command('merge-one-file', [{ operand: 'a' }, { operand: '-h' }] as never),
+      command(repo, 'merge-one-file', [{ operand: 'a' }, { operand: '-h' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     const words = ['a', '-h', 'c', 'missing', '100644', '120000', '100644'];
     const result = await compare(
