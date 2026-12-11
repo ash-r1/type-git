@@ -112,9 +112,10 @@ describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () =
     await mkdir(catalogDir, { recursive: true });
     await writeFile(join(catalogDir, 'git.mo'), compileCatalog({ [MSGID]: MSGSTR }));
     // `lsRemote` runs in the test's working directory; an empty repository of our own keeps the
-    // checkout's `.git/config` (an `insteadOf` rewriting the URL, say) out of the commands.
+    // checkout's `.git/config` (an `insteadOf` rewriting the URL, say) out of the commands. An empty
+    // `--template=` keeps a template directory's `config` from being copied into it.
     const isolated = join(tempDir, 'isolated.git');
-    execFileSync('git', ['init', '-q', '--bare', isolated]);
+    execFileSync('git', ['init', '-q', '--bare', '--template=', isolated]);
     env = {
       GIT_DIR: isolated,
       LOCPATH: LOCALES as string,
