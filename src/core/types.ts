@@ -340,7 +340,7 @@ export class GitError extends Error {
       stdout?: string;
       stderr?: string;
       /**
-       * Set when `open` / `openRaw` / `openBare` fail: the result of the first probe
+       * Set when `openRepo` / `openAnyRepo` / `openBareRepo` fail: the result of the first probe
        * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
        * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
        * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
@@ -576,7 +576,7 @@ export type GitOpenOptions = {
    */
   untrusted?: boolean;
   /**
-   * Whether `open` / `openRaw` / `openBare` may fall back to opening `path` as a Git directory.
+   * Whether `openRepo` / `openAnyRepo` / `openBareRepo` may fall back to opening `path` as a Git directory.
    *
    * Opening first runs `git -C <path> rev-parse --is-bare-repository`, where Git discovers the
    * repository and applies `safe.directory` and `safe.bareRepository`. When that fails, it runs

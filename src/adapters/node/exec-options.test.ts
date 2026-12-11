@@ -51,17 +51,7 @@ describe('NodeExecAdapter options', () => {
     expect(lastSpawnOptions().windowsHide).toBe(true);
   });
 
-  it('forwards windowsHide through TypeGit.create', async () => {
-    const git = await createContext({ windowsHide: true });
-    spawnMock.mockClear();
-    await tg.raw(git, ['--version']);
-    expect(spawnMock).toHaveBeenCalled();
-    for (const call of spawnMock.mock.calls) {
-      expect((call[2] as childProcess.SpawnOptions).windowsHide).toBe(true);
-    }
-  });
-
-  it('forwards windowsHide through the deprecated TypeGit constructor', async () => {
+  it('forwards windowsHide through createContext', async () => {
     const git = createContext({ windowsHide: true });
     spawnMock.mockClear();
     await tg.raw(git, ['--version']);

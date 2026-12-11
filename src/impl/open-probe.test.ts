@@ -1,5 +1,5 @@
 /**
- * How `open` / `openRaw` / `openBare` probe a path and report a failed probe.
+ * How `openRepo` / `openAnyRepo` / `openBareRepo` probe a path and report a failed probe.
  */
 
 import { mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';

@@ -105,9 +105,10 @@ to the command functions. Only handles that type-git created are accepted, becau
 also carries the context it was opened with.
 
 Functions for worktree commands (`status`, `add`, `commit`, `switch`, ...) accept only
-`WorktreeRepo`; functions that work in a bare repository (`log`, `fetch`, `push`, `configGet`,
-...) accept either kind. Git LFS commands live in `type-git/lfs`, plumbing helpers such as
-`revParse` and `lsTree` in `type-git/plumbing`, and `checkout` in `type-git/legacy`.
+`WorktreeRepo`; functions that work in a bare repository (`fetch`, `push`, `configGet`,
+`remoteList`, ...) accept either kind. Git LFS commands live in `type-git/lfs`, plumbing
+helpers such as `revParse` and `lsTree` in `type-git/plumbing`, and `checkout` in
+`type-git/legacy`.
 
 ### Checking the Git version
 

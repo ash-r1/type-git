@@ -300,7 +300,7 @@ describe('malformed machine output', () => {
 import { checkRepositoryContract } from '../../test/contracts/repository.js';
 
 // The shared contract exercises a sequence of real Git commands on hosted workers.
-it('shared repository contracts through the Node TypeGit entrypoint', async () => {
+it('shared repository contracts through the type-git/node createContext entrypoint', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-node-contracts-'));
   try {
     const git = await createContext({
@@ -340,7 +340,7 @@ it('commit stats are independent of human-readable quiet output', async () => {
 
 import { checkWorkflowContract } from '../../test/contracts/workflow.js';
 
-it('shared workflow contracts through the Node TypeGit entrypoint', async () => {
+it('shared workflow contracts through the type-git/node createContext entrypoint', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-node-workflow-'));
   try {
     const git = await createContext({

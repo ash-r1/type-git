@@ -193,8 +193,8 @@ export function cloneConfigArgs(config: Readonly<Record<string, unknown>>): stri
     if (!isCloneConfigKey(key)) {
       throw new GitArgumentError(
         `clone: config key ${JSON.stringify(key)} is not accepted; clone only takes data-only ` +
-          'keys (see CloneConfigSchema). Set other keys with repo.config after cloning, or use ' +
-          'raw() or strict command() if the value is trusted.',
+          'keys (see CloneConfigSchema). Set other keys with configSet(repo, ...) after cloning, or ' +
+          'use raw() or strict command() if the value is trusted.',
       );
     }
     if (typeof value !== 'string') {

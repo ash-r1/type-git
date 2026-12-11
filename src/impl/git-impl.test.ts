@@ -10,7 +10,7 @@ import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { AuditEvent } from '../core/types.js';
-import { GitError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { LEGACY_GIT_VERSION, MIN_GIT_VERSION } from '../functions/git/check-version.js';
 import { compareVersions, parseVersion } from '../internal/version.js';
 
@@ -167,6 +167,29 @@ describe('version validation errors', () => {
       kind: 'UnsupportedGitVersion',
     });
     await expect(tg.checkVersion(ctx, { minimum: '2.40.0' })).resolves.toBe('2.40.0');
+  });
+
+  it('accepts a two-part minimum', async () => {
+    const ctx = reporting('2.40.0');
+    await expect(tg.checkVersion(ctx, { minimum: '2.41' })).rejects.toMatchObject({
+      kind: 'UnsupportedGitVersion',
+    });
+    await expect(tg.checkVersion(ctx, { minimum: '2.40' })).resolves.toBe('2.40.0');
+  });
+
+  it('refuses a malformed minimum before running Git', async () => {
+    const runtime = createNodeAdapters();
+    let spawned = 0;
+    runtime.exec.spawn = async () => {
+      spawned += 1;
+      return { stdout: 'git version 1.0.0\n', stderr: '', exitCode: 0, aborted: false };
+    };
+    for (const minimum of ['', '2', 'v2.38.0', '2.38.0.1', '2.38.x']) {
+      await expect(tg.checkVersion({ runtime }, { minimum }), minimum).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+    }
+    expect(spawned).toBe(0);
   });
 });
 

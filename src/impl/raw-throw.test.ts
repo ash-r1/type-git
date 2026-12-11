@@ -95,7 +95,7 @@ describe('raw() throwOnNonZero', () => {
     expect(returned.aborted).toBe(true);
   });
 
-  it('throws from TypeGit.raw', async () => {
+  it('throws from raw() on a type-git/node context', async () => {
     await expect(
       tg.raw(createContext(), ['config', '--file', join(tempDir, 'none'), '--get', 'x.y'], {
         throwOnNonZero: true,
