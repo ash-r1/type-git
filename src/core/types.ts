@@ -518,9 +518,17 @@ export type ExecutionContext =
 export type GitOpenOptions = {
   /** Custom HOME directory (~/.gitconfig source) */
   home?: string;
-  /** Ignore system config (--config-env=GIT_CONFIG_GLOBAL=/dev/null equivalent) */
+  /**
+   * Skip the system configuration file (`$(prefix)/etc/gitconfig`) when Git reads its
+   * configuration: sets `GIT_CONFIG_NOSYSTEM=1` for the repository's commands. `false` only does
+   * not set it; an inherited `GIT_CONFIG_NOSYSTEM` still applies. A value other than a boolean
+   * throws `GitArgumentError`.
+   */
   ignoreSystemConfig?: boolean;
-  /** Custom credential helper */
+  /**
+   * Credential helper, passed as `-c credential.helper=<helper>`; the same setting as
+   * `credential.helper`. Setting both to different values throws `GitArgumentError`.
+   */
   credentialHelper?: string;
   /** Additional environment variables */
   env?: Record<string, string>;
@@ -616,31 +624,35 @@ export type Credential = {
 /**
  * Credential configuration for Git authentication (§6.4)
  *
- * Supports multiple authentication methods:
- * 1. Built-in helper (store, cache, manager-core)
- * 2. Custom helper binary
- * 3. Programmatic authentication (recommended)
- * 4. Static credentials (dev/test only)
+ * Git asks a credential helper for credentials: name one with `helper` (passed as
+ * `-c credential.helper=<helper>`, after any helpers from your own configuration; an empty
+ * string clears that list), and put its directory on `PATH` with `helperPath`. `username` is
+ * passed as `-c credential.username=<name>`. `GIT_ASKPASS` in `env` also works. Credentials given
+ * to `open` replace those given to `createGit` (both `helper` and `helperPath`) when either field
+ * is set. The other fields are not implemented: setting any of them makes `open`, `openRaw` and
+ * `openBare` throw `GitArgumentError`.
  */
 export type CredentialConfig = {
-  /** Method 1: Built-in helper name */
+  /** Credential helper, such as `store`, `cache`, `manager` or `!<shell command>` */
   helper?: 'store' | 'cache' | 'manager-core' | string;
 
-  /** Method 2: Custom helper binary path */
+  /** Path to a custom helper binary; its directory is prepended to `PATH` */
   helperPath?: string;
 
-  /** Method 3: Programmatic authentication provider (recommended) */
+  /** @deprecated Not implemented; setting it throws `GitArgumentError`. Use `helper`. */
   provider?: (request: CredentialRequest) => Promise<Credential>;
 
-  /** Method 4: Static credentials (dev/test only) */
+  /** Default user name for every URL (`credential.username`); a helper may still override it */
   username?: string;
+  /** @deprecated Not implemented; setting it throws `GitArgumentError`. Use `helper`. */
   password?: string;
+  /** @deprecated Not implemented; setting it throws `GitArgumentError`. Use `helper`. */
   token?: string;
 
-  /** Fallback credential configuration */
+  /** @deprecated Not implemented; setting it throws `GitArgumentError`. */
   fallback?: CredentialConfig;
 
-  /** Callback when authentication fails */
+  /** @deprecated Not implemented; setting it throws `GitArgumentError`. */
   onAuthFailure?: (error: Error, request: CredentialRequest) => void;
 };
 

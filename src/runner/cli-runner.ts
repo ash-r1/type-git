@@ -518,9 +518,9 @@ export class CliRunner {
 
   /** `key=value` pairs passed with `-c`: the credential helper, then the configured overrides. */
   private configParameters(): string[] {
-    const parameters = this.credential?.helper
-      ? [`credential.helper=${this.credential.helper}`]
-      : [];
+    // An empty helper is passed too: `credential.helper=` clears the configured helper list.
+    const parameters =
+      this.credential?.helper !== undefined ? [`credential.helper=${this.credential.helper}`] : [];
     return [...parameters, ...this.configOverrides];
   }
 

@@ -234,26 +234,78 @@ export function compareVersions(a: string, b: string): number {
   return aPatch - bPatch;
 }
 
+/** CredentialConfig fields that type-git does not implement; setting one throws. */
+const UNSUPPORTED_CREDENTIAL_FIELDS = [
+  'provider',
+  'password',
+  'token',
+  'fallback',
+  'onAuthFailure',
+] as const;
+
 /**
- * Convert GitOpenOptions to CliRunnerOptions
+ * Convert GitOpenOptions to CliRunnerOptions.
+ *
+ * `credentialHelper` is the same setting as `credential.helper`; `credential.username` becomes
+ * `-c credential.username=<name>`; `ignoreSystemConfig` sets `GIT_CONFIG_NOSYSTEM`. Credential fields that would need type-git to answer Git's credential
+ * requests itself are refused rather than ignored, so a caller does not believe authentication
+ * is configured when it is not.
  */
 function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
   if (!opts) {
     return {};
   }
+  if (opts.ignoreSystemConfig !== undefined && typeof opts.ignoreSystemConfig !== 'boolean') {
+    throw new GitArgumentError('open: ignoreSystemConfig must be a boolean');
+  }
+  const credential = opts.credential;
+  for (const field of UNSUPPORTED_CREDENTIAL_FIELDS) {
+    if (credential?.[field] !== undefined) {
+      throw new GitArgumentError(
+        `open: credential.${field} is not supported; configure a credential helper with ` +
+          'credential.helper or credential.helperPath, or set GIT_ASKPASS through env.',
+      );
+    }
+  }
+  for (const [name, value] of [
+    ['credentialHelper', opts.credentialHelper],
+    ['credential.helper', credential?.helper],
+    ['credential.helperPath', credential?.helperPath],
+    ['credential.username', credential?.username],
+  ] as const) {
+    if (value !== undefined && (typeof value !== 'string' || /[\0\n]/.test(value))) {
+      throw new GitArgumentError(`open: ${name} must be a string without NUL or newline`);
+    }
+  }
+  if (
+    opts.credentialHelper !== undefined &&
+    credential?.helper !== undefined &&
+    opts.credentialHelper !== credential.helper
+  ) {
+    throw new GitArgumentError(
+      'open: credentialHelper and credential.helper name different helpers; set only one.',
+    );
+  }
+  const helper = credential?.helper ?? opts.credentialHelper;
+  const helperPath = credential?.helperPath;
 
   return {
-    env: opts.env,
+    env: opts.ignoreSystemConfig === true ? { ...opts.env, GIT_CONFIG_NOSYSTEM: '1' } : opts.env,
     inheritEnv: opts.inheritEnv,
     pathPrefix: opts.pathPrefix,
     home: opts.home,
-    credential: opts.credential
-      ? {
-          helper: opts.credential.helper,
-          helperPath: opts.credential.helperPath,
-        }
-      : undefined,
-    configOverrides: opts.untrusted === true ? untrustedRepoConfigOverrides() : undefined,
+    // Without a helper or a path, keep the credential configured on createGit.
+    credential:
+      helper !== undefined || helperPath !== undefined
+        ? {
+            ...(helper !== undefined ? { helper } : {}),
+            ...(helperPath !== undefined ? { helperPath } : {}),
+          }
+        : undefined,
+    configOverrides: [
+      ...(opts.untrusted === true ? untrustedRepoConfigOverrides() : []),
+      ...(credential?.username !== undefined ? [`credential.username=${credential.username}`] : []),
+    ],
   };
 }
 
@@ -618,6 +670,8 @@ export class GitImpl implements Git {
     if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
       throw new GitArgumentError('open: probeBare must be a boolean');
     }
+    // Validates the options before any process starts.
+    const runnerOptions = opts ? toCliRunnerOptions(opts) : undefined;
     if (opts?.untrusted === true) {
       const version = await this.version();
       if (compareVersions(version, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
@@ -629,7 +683,7 @@ export class GitImpl implements Git {
     }
 
     // Create a runner with custom options if provided
-    const repoRunner = opts ? this.runner.withOptions(toCliRunnerOptions(opts)) : this.runner;
+    const repoRunner = runnerOptions ? this.runner.withOptions(runnerOptions) : this.runner;
 
     // Check if it's a bare repository
     const untrusted = opts?.untrusted === true;
