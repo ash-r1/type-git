@@ -84,6 +84,8 @@ Node.js, Bun and Deno adapters use `SocketCredentialBridge`:
   executable application and a `deno compile` executable) makes `helperCommand` throw
   `CapabilityMissing`.
 - A connection must send its request within 30 seconds and in at most 64 KiB.
+- Under Deno, listening needs `--allow-net`; without it the command fails with `SpawnFailed`
+  before Git starts.
 
 `undefined` means "do not set one"; the child then inherits the host process's current
 directory. The runner passes repository paths unchanged, as the table shows. Git commands get the

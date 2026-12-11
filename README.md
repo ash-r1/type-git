@@ -267,6 +267,8 @@ await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
   `RunAsNode` fuse enabled). A Node.js single executable application and a `deno compile`
   executable cannot run the helper and throw `CapabilityMissing`: pass your own
   `SocketCredentialBridge` with a runtime executable as the adapters' `credential`.
+- Under Deno, `provider`, `password` and `token` need `--allow-net` (the endpoint is a Unix
+  socket, or loopback TCP on Windows) besides the permissions for running Git.
 - `url` limits a configuration to the remotes that match it, the way Git matches
   `credential.<url>.*` keys (passed as `-c credential.<url>.helper=…`). Set it whenever a
   `password` or `token` belongs to one server, or check `request.host` in your `provider`.

@@ -2,7 +2,7 @@
  * Deno Smoke Tests
  *
  * Tests basic functionality of DenoExecAdapter, DenoFsAdapter, and High-level API.
- * Run with: deno test --allow-run --allow-read --allow-write --allow-env test/deno/smoke.test.ts
+ * Run with: deno test --allow-run --allow-read --allow-write --allow-env --allow-net test/deno/smoke.test.ts
  */
 
 import {
