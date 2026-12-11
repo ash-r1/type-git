@@ -32,9 +32,29 @@ describe('SocketCredentialBridge.helperCommand', () => {
 
   it('runs Electron as Node.js and a compiled Bun executable as Bun', () => {
     expect(currentBunRuntime().env).toEqual({ BUN_BE_BUN: '1' });
-    expect(currentNodeRuntime().env).toEqual(
-      process.versions.electron === undefined ? undefined : { ELECTRON_RUN_AS_NODE: '1' },
+    expect(currentNodeRuntime().env).toEqual({
+      NODE_OPTIONS: '',
+      ...(process.versions.electron === undefined ? {} : { ELECTRON_RUN_AS_NODE: '1' }),
+    });
+    expect(currentNodeRuntime().unavailable).toBeUndefined();
+  });
+
+  it('refuses a runtime that cannot run the helper program', () => {
+    const bridge = new SocketCredentialBridge({
+      executable: '/opt/app/app',
+      evalArgs: ['-e'],
+      unavailable: 'a single executable application',
+    });
+    expect(() => bridge.helperCommand(0)).toThrow(
+      expect.objectContaining({ kind: 'CapabilityMissing' }),
     );
+    const failing = new SocketCredentialBridge({
+      executable: () => {
+        throw new Error('permission denied');
+      },
+      evalArgs: ['eval'],
+    });
+    expect(() => failing.helperCommand(0)).toThrow(/permission denied/);
   });
 
   it.skipIf(process.platform === 'win32')(

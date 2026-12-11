@@ -41,6 +41,7 @@ import type {
   RawResult,
 } from '../core/types.js';
 import { type CredentialConfig, GitArgumentError, GitError } from '../core/types.js';
+import { CREDENTIAL_ADDRESS_ENV, CREDENTIAL_TOKEN_ENV } from '../internal/credential-env.js';
 import {
   type CredentialPlan,
   type CredentialResponderState,
@@ -707,9 +708,22 @@ export class CliRunner {
         );
       }
     }
-    const session = await this.credentialBridge.listen(
-      createCredentialResponder(slots, controller.signal, state),
-    );
+    let session: CredentialBridgeSession;
+    try {
+      session = await this.credentialBridge.listen(
+        createCredentialResponder(slots, controller.signal, state),
+      );
+    } catch (error) {
+      // Also removes the listener on the command's signal.
+      controller.abort();
+      throw new GitError(
+        'SpawnFailed',
+        `Could not open the credential endpoint: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        {},
+      );
+    }
     Object.assign(env, session.env);
     return session;
   }
@@ -1102,21 +1116,11 @@ export class CliRunner {
       env.GIT_LFS_FORCE_PROGRESS = '1';
     }
 
-    // type-git's own credential helpers reach this process through a per-command endpoint.
-    const credentialState: CredentialResponderState = {};
-    const credentialController = new AbortController();
-    const credentialSession = internal
-      ? undefined
-      : await this.openCredentialSession(signal, credentialController, credentialState, env);
-    const closeCredentialSession = async (): Promise<void> => {
-      credentialController.abort();
-      await credentialSession?.close();
-    };
-
     // Capture start timestamp for duration calculation
     const startTimestamp = Date.now();
 
-    // Emit audit start event
+    // Emit audit start event (before the credential endpoint opens, so a throwing callback
+    // leaves nothing open)
     if (audit?.onAudit) {
       audit.onAudit({
         type: 'start',
@@ -1126,6 +1130,20 @@ export class CliRunner {
         context: { ...target },
       });
     }
+
+    // type-git's own credential helpers reach this process through a per-command endpoint.
+    // Variables inherited from an outer type-git process must not lead a helper to its endpoint.
+    delete env[CREDENTIAL_ADDRESS_ENV];
+    delete env[CREDENTIAL_TOKEN_ENV];
+    const credentialState: CredentialResponderState = {};
+    const credentialController = new AbortController();
+    const credentialSession = internal
+      ? undefined
+      : await this.openCredentialSession(signal, credentialController, credentialState, env);
+    const closeCredentialSession = async (): Promise<void> => {
+      credentialController.abort();
+      await credentialSession?.close();
+    };
 
     // Buffer for handling carriage return lines (LFS uses \r for in-place updates)
     let stderrBuffer = '';

@@ -6,13 +6,13 @@
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { SocketCredentialBridge } from '../adapters/credential-bridge.js';
+import { currentNodeRuntime, SocketCredentialBridge } from '../adapters/credential-bridge.js';
 import { NodeExecAdapter } from '../adapters/node/exec.js';
 import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions, StreamHandler } from '../core/adapters.js';
@@ -511,6 +511,57 @@ describe('open() credential options against real Git', () => {
       expect(providerSignal?.aborted).toBe(true);
     });
 
+    it('leaves no endpoint open when the audit callback throws', async () => {
+      const endpoints = async (): Promise<number> =>
+        (await readdir(tmpdir())).filter((name) => name.startsWith('type-git-cred-')).length;
+      const before = await endpoints();
+      let failAudit = false;
+      const auditing = await createGit({
+        adapters: {
+          exec: recording,
+          fs: new NodeFsAdapter(),
+          credential: new SocketCredentialBridge(currentNodeRuntime()),
+        },
+        useLegacyVersion: USE_LEGACY_VERSION,
+        credential: { token: PASSWORD },
+        audit: {
+          onAudit: () => {
+            if (failAudit) {
+              throw new Error('audit failed');
+            }
+          },
+        },
+      });
+      failAudit = true;
+      await expect(auditing.raw(['version'])).rejects.toThrow('audit failed');
+      expect(await endpoints()).toBe(before);
+    });
+
+    it('answers only for the URL that url names', async () => {
+      const hosts: string[] = [];
+      const scoped = await bridgedGit({
+        url: 'https://example.com',
+        username: USER,
+        provider: (request) => {
+          hosts.push(request.host);
+          return { username: USER, password: PASSWORD };
+        },
+      });
+      const fill = (host: string) =>
+        scoped.raw(['credential', 'fill'], {
+          stdin: `protocol=https\nhost=${host}\n\n`,
+          env: { GIT_ASKPASS: 'false' },
+        });
+      const matching = await fill('example.com');
+      expect(matching.stdout).toContain(`password=${PASSWORD}\n`);
+      const other = await fill('other.example');
+      // Git found no helper for the host, then failed to prompt.
+      expect(other.exitCode).not.toBe(0);
+      expect(other.stdout).not.toContain(PASSWORD);
+      expect(hosts).toEqual(['example.com']);
+      expect(spawned.at(-1)?.argv).toContain(`credential.https://example.com.username=${USER}`);
+    });
+
     it('needs an adapter with a credential bridge, and checks the values', async () => {
       const path = await client();
       await expect(git.open(path, { credential: { token: PASSWORD } })).rejects.toMatchObject({
@@ -520,6 +571,10 @@ describe('open() credential options against real Git', () => {
         { password: 'a\nb' },
         { provider: 'x' as unknown as CredentialConfig['provider'] },
         { configuredHelpers: 'all' as unknown as 'keep' },
+        { token: '' },
+        { password: '' },
+        { token: PASSWORD, url: 'https://example.com/?a=b' },
+        { token: PASSWORD, url: '' },
       ]) {
         await expect(bridged.open(path, { credential })).rejects.toBeInstanceOf(GitArgumentError);
       }

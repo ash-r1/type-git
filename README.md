@@ -248,7 +248,9 @@ const repo = await git.open('/path/to/repo', {
 // Static credentials: `token` is sent as the password.
 const ci = await createGit({
   adapters: createNodeAdapters(),
-  credential: { username: 'x-access-token', token: process.env.GIT_TOKEN },
+  // `url` keeps the token for this server: without it, type-git answers any host Git asks
+  // about, including an LFS endpoint or submodule URL that a repository names itself.
+  credential: { url: 'https://example.com', username: 'x-access-token', token: process.env.GIT_TOKEN },
 });
 await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
 ```
@@ -261,8 +263,13 @@ await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
   forwards Git's request to the calling process over a private socket. The address and a random
   token travel in the environment, so neither the secret nor the token appears in the argv of
   audit events. An Electron main process runs the helper with `ELECTRON_RUN_AS_NODE=1`, and a
-  `bun build --compile` executable with `BUN_BE_BUN=1`. To run the helper with another program,
-  pass your own `SocketCredentialBridge` as the adapters' `credential`.
+  `bun build --compile` executable with `BUN_BE_BUN=1` (an Electron application must keep its
+  `RunAsNode` fuse enabled). A Node.js single executable application and a `deno compile`
+  executable cannot run the helper and throw `CapabilityMissing`: pass your own
+  `SocketCredentialBridge` with a runtime executable as the adapters' `credential`.
+- `url` limits a configuration to the remotes that match it, the way Git matches
+  `credential.<url>.*` keys (passed as `-c credential.<url>.helper=…`). Set it whenever a
+  `password` or `token` belongs to one server, or check `request.host` in your `provider`.
 - When `provider`, `password` or `token` is set, the helpers from your Git configuration files
   (for example Git Credential Manager from Git for Windows' system configuration) are not asked,
   so they cannot answer or prompt first. `configuredHelpers: 'keep'` asks them first again.
@@ -270,6 +277,8 @@ await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
 - `onAuthFailure` is called when Git rejects a credential that `provider`, `password` or
   `token` gave (Git `erase`s it, for example after HTTP 401). A `provider` that throws makes the
   command reject with that error.
+- Git sends `store` to every helper after a credential works, so a `helper` such as `store`
+  also saves what `provider` returned (in plain text for `store`).
 - Git does not use credential helpers for SSH: use keys, `ssh-agent` or `GIT_SSH_COMMAND`.
 
 ### Push LFS objects through standard input

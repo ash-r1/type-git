@@ -1,13 +1,16 @@
-import process from 'node:process';
 import type { RuntimeAdapters } from '../../core/adapters.js';
 import type { Git } from '../../core/git.js';
 import { type CreateGitOptions, createGit, createGitSync } from '../../impl/git-impl.js';
 import { GitClient } from '../../internal/client.js';
-import { SocketCredentialBridge } from '../credential-bridge.js';
+import { currentDenoRuntime, SocketCredentialBridge } from '../credential-bridge.js';
 import { DenoExecAdapter } from './exec.js';
 import { DenoFsAdapter } from './fs.js';
 
-export { type CredentialHelperRuntime, SocketCredentialBridge } from '../credential-bridge.js';
+export {
+  type CredentialHelperRuntime,
+  currentDenoRuntime,
+  SocketCredentialBridge,
+} from '../credential-bridge.js';
 export { DenoExecAdapter } from './exec.js';
 export { DenoFsAdapter } from './fs.js';
 
@@ -18,12 +21,7 @@ export function createDenoAdapters(): RuntimeAdapters {
   return {
     exec: new DenoExecAdapter(),
     fs: new DenoFsAdapter(),
-    credential: new SocketCredentialBridge({
-      // The deno executable; reading it can need --allow-read, so only when a helper is used.
-      // `deno eval` runs with every permission, so the helper needs no flags.
-      executable: () => process.execPath,
-      evalArgs: ['eval', '--no-config'],
-    }),
+    credential: new SocketCredentialBridge(currentDenoRuntime()),
   };
 }
 

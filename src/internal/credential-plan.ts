@@ -65,6 +65,17 @@ function checkConfig(config: CredentialConfig, path: string): void {
   for (const name of ['username', 'password', 'token'] as const) {
     checkText(`${prefix}${name}`, config[name], true);
   }
+  for (const name of ['password', 'token'] as const) {
+    // Usually an environment variable that is set but empty.
+    if (config[name] === '') {
+      throw new GitArgumentError(`credential.${prefix}${name} must not be empty`);
+    }
+  }
+  checkText(`${prefix}url`, config.url, true);
+  if (config.url !== undefined && (config.url === '' || config.url.includes('='))) {
+    // `-c credential.<url>.helper=…` ends the key at the first `=`.
+    throw new GitArgumentError(`credential.${prefix}url must be a non-empty URL without "="`);
+  }
   for (const name of ['provider', 'onAuthFailure'] as const) {
     if (config[name] !== undefined && typeof config[name] !== 'function') {
       throw new GitArgumentError(`credential${path}.${name} must be a function`);
@@ -94,7 +105,9 @@ export function planCredential(
     return EMPTY_CREDENTIAL_PLAN;
   }
   const slots: CredentialConfig[] = [];
-  const helpers: (string | number)[] = [];
+  /** Helpers in order, each with the URL its configuration is limited to */
+  const helpers: { helper: string | number; url: string | undefined }[] = [];
+  const usernames: { username: string; url: string | undefined }[] = [];
   const helperPaths: string[] = [];
   let current: CredentialConfig | undefined = config;
   let path = '';
@@ -105,12 +118,16 @@ export function planCredential(
       );
     }
     checkConfig(current, path);
+    const url = current.url;
     if (answersItself(current)) {
-      helpers.push(slots.length);
+      helpers.push({ helper: slots.length, url });
       slots.push(current);
     }
     if (current.helper !== undefined) {
-      helpers.push(current.helper);
+      helpers.push({ helper: current.helper, url });
+    }
+    if (current.username !== undefined && (depth === 0 || url !== undefined)) {
+      usernames.push({ username: current.username, url });
     }
     if (current.helperPath !== undefined) {
       helperPaths.push(current.helperPath);
@@ -127,13 +144,16 @@ export function planCredential(
   }
   const replace =
     (config.configuredHelpers ?? (slots.length > 0 ? 'replace' : 'keep')) === 'replace';
+  // `credential.<url>.*` applies only to URLs that match <url>, as in a Git configuration file.
+  const key = (url: string | undefined, name: string): string =>
+    url === undefined ? `credential.${name}` : `credential.${url}.${name}`;
   const parameters = [
     ...(replace ? ['credential.helper='] : []),
     ...helpers.map(
-      (helper) =>
-        `credential.helper=${typeof helper === 'number' ? bridge?.helperCommand(helper) : helper}`,
+      ({ helper, url }) =>
+        `${key(url, 'helper')}=${typeof helper === 'number' ? bridge?.helperCommand(helper) : helper}`,
     ),
-    ...(config.username !== undefined ? [`credential.username=${config.username}`] : []),
+    ...usernames.map(({ username, url }) => `${key(url, 'username')}=${username}`),
   ];
   return { parameters, helperPaths, slots };
 }

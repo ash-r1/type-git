@@ -691,6 +691,16 @@ export type CredentialConfig = {
    */
   token?: string;
 
+  /**
+   * Limit this configuration (its `provider`, static credentials, `helper` and `username`) to
+   * remotes that match this URL, the way Git matches `credential.<url>.*` keys: for example
+   * `https://example.com` or `https://example.com/org/`. Without it, the configuration answers
+   * for every HTTP(S) host Git asks about, including hosts that a repository names itself (an
+   * LFS endpoint in a committed `.lfsconfig`, a submodule URL, a redirect). Set it whenever
+   * `password` or `token` is meant for one server. Must not contain `=`.
+   */
+  url?: string;
+
   /** Asked after this configuration's provider, static credentials and helper */
   fallback?: CredentialConfig;
 

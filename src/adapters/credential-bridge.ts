@@ -23,13 +23,17 @@ import type {
   CredentialBridgeRequest,
   CredentialBridgeSession,
 } from '../core/adapters.js';
+import { GitError } from '../core/types.js';
 
-export const CREDENTIAL_ADDRESS_ENV = 'TYPE_GIT_CREDENTIAL_ADDRESS';
-export const CREDENTIAL_TOKEN_ENV = 'TYPE_GIT_CREDENTIAL_TOKEN';
+import { CREDENTIAL_ADDRESS_ENV, CREDENTIAL_TOKEN_ENV } from '../internal/credential-env.js';
+
+export { CREDENTIAL_ADDRESS_ENV, CREDENTIAL_TOKEN_ENV };
 
 /** Largest request the bridge reads from a helper (Git's requests are a few hundred bytes). */
 const MAX_REQUEST_BYTES: number = 64 * 1024;
 const TRAILING_CR: RegExp = /\r$/;
+/** How long the bridge waits for a helper to send its request. */
+const REQUEST_TIMEOUT_MS: number = 30_000;
 
 /**
  * The helper program: runs under `node -e`, `bun -e` and `deno eval`. The last two arguments
@@ -67,6 +71,12 @@ export type CredentialHelperRuntime = {
    * Names must be shell identifiers.
    */
   env?: Readonly<Record<string, string>>;
+  /**
+   * Why the executable cannot run the helper program, such as a Node.js single executable
+   * application or a `deno compile` executable (they would start the application again).
+   * `provider`, `password` and `token` then throw `GitError` kind `CapabilityMissing`.
+   */
+  unavailable?: string;
 };
 
 const SHELL_NAME: RegExp = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -76,10 +86,45 @@ const SHELL_NAME: RegExp = /^[A-Za-z_][A-Za-z0-9_]*$/;
  * `ELECTRON_RUN_AS_NODE`), or Bun (also a `bun build --compile` executable, through `BUN_BE_BUN`).
  */
 export function currentNodeRuntime(): CredentialHelperRuntime {
+  // A single executable application runs its own program, whatever its arguments.
+  const sea = (
+    process as { getBuiltinModule?: (id: string) => { isSea?: () => boolean } | undefined }
+  ).getBuiltinModule?.('node:sea');
   return {
     executable: process.execPath,
     evalArgs: ['-e'],
-    ...(process.versions.electron !== undefined ? { env: { ELECTRON_RUN_AS_NODE: '1' } } : {}),
+    // NODE_OPTIONS could preload a module that writes to stdout, which Git reads as the answer.
+    // An Electron executable runs as Node.js only with ELECTRON_RUN_AS_NODE (and only when the
+    // application keeps the RunAsNode fuse enabled).
+    env: {
+      NODE_OPTIONS: '',
+      ...(process.versions.electron !== undefined ? { ELECTRON_RUN_AS_NODE: '1' } : {}),
+    },
+    ...(sea?.isSea?.() === true
+      ? {
+          unavailable:
+            'a Node.js single executable application cannot run the credential helper; pass ' +
+            'a SocketCredentialBridge with a Node.js executable as the adapters credential',
+        }
+      : {}),
+  };
+}
+
+/** Deno, except a `deno compile` executable, which cannot run other programs. */
+export function currentDenoRuntime(): CredentialHelperRuntime {
+  const deno = (globalThis as { Deno?: { build?: { standalone?: boolean } } }).Deno;
+  return {
+    // Reading the deno executable path can need --allow-read, so only when a helper is used.
+    executable: () => process.execPath,
+    // `deno eval` runs with every permission, so the helper needs no flags.
+    evalArgs: ['eval', '--no-config'],
+    ...(deno?.build?.standalone === true
+      ? {
+          unavailable:
+            'a deno compile executable cannot run the credential helper; pass a ' +
+            'SocketCredentialBridge with a Deno or Node.js executable as the adapters credential',
+        }
+      : {}),
   };
 }
 
@@ -90,16 +135,25 @@ export function currentBunRuntime(): CredentialHelperRuntime {
 
 function readRequest(socket: Socket): Promise<string> {
   return new Promise((resolve, reject) => {
-    let data = '';
-    socket.setEncoding('utf8');
-    socket.on('data', (chunk: string) => {
-      data += chunk;
-      if (data.length > MAX_REQUEST_BYTES) {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    // A helper writes its whole request at once; a connection that sends nothing is dropped.
+    socket.setTimeout(REQUEST_TIMEOUT_MS, () => {
+      reject(new Error('credential request timed out'));
+      socket.destroy();
+    });
+    socket.on('data', (chunk: Buffer) => {
+      size += chunk.length;
+      chunks.push(chunk);
+      if (size > MAX_REQUEST_BYTES) {
         reject(new Error('credential request too large'));
         socket.destroy();
       }
     });
-    socket.on('end', () => resolve(data));
+    socket.on('end', () => {
+      socket.setTimeout(0);
+      resolve(Buffer.concat(chunks).toString('utf8'));
+    });
     socket.on('error', reject);
   });
 }
@@ -161,13 +215,22 @@ export class SocketCredentialBridge implements CredentialBridgeAdapter {
   }
 
   public helperCommand(slot: number): string {
-    const { executable } = this.runtime;
-    const words = [
-      typeof executable === 'string' ? executable : executable(),
-      ...this.runtime.evalArgs,
-      HELPER_PROGRAM,
-      String(slot),
-    ];
+    const { executable, unavailable } = this.runtime;
+    if (unavailable !== undefined) {
+      throw new GitError('CapabilityMissing', `credential: ${unavailable}`);
+    }
+    let program: string;
+    try {
+      program = typeof executable === 'string' ? executable : executable();
+    } catch (error) {
+      throw new GitError(
+        'CapabilityMissing',
+        `credential: cannot find the runtime executable for the credential helper: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+    const words = [program, ...this.runtime.evalArgs, HELPER_PROGRAM, String(slot)];
     const assignments = Object.entries(this.runtime.env ?? {}).map(([name, value]) => {
       if (!SHELL_NAME.test(name)) {
         throw new TypeError(`credential helper: invalid environment variable name ${name}`);
