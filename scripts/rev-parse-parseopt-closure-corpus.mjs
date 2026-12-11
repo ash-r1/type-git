@@ -80,8 +80,10 @@ const WORDS = [
   ['--end-of-options'],
   ['-'],
 ];
-/** Abbreviations and --end-of-options, which the typed arguments cannot spell (a type-git restriction). */
-const UNSPELLED = ['--keep', '--no-k', '--stu', '--end-of-options'];
+/** Abbreviations, --end-of-options and a lone - as an option word, which the typed arguments cannot spell (a type-git restriction). */
+const UNSPELLED = ['--keep', '--no-k', '--stu', '--end-of-options', '-'];
+/** Words the typed arguments cannot name at all; rows that use them are not argument types. */
+const UNTYPED = [...UNSPELLED, '--s', '--no-s', '--keep-dashdash=1', '--no-help-all', '-k'];
 const UNPAIRED = ['--git-completion-helper-all', '--keep', '--no-k', '--stu', '--s', '--no-s', '--keep-dashdash=1', '--no-help-all', '-k', '--end-of-options', '-'];
 const TAILS = [
   [],
@@ -104,6 +106,10 @@ const TAILS = [
   [operand('arg'), ['--']],
   [operand(''), ['--']],
   [operand('-')],
+  [operand('-h')],
+  [operand('--help-all')],
+  [operand('--git-completion-helper')],
+  [operand('-h'), ['--']],
 ];
 const QUOTED = [
   [],
@@ -186,9 +192,10 @@ try {
   // replays every case. Delegated rows and unknown spellings are not argument types.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated && candidate.site !== 'parse-options' && !candidate.tokens.some((token) => Array.isArray(token) && UNPAIRED.includes(token[0])))) {
+  for (const row of cases.filter((candidate) => !candidate.delegated && candidate.site !== 'parse-options' && !candidate.restricted && !candidate.tokens.some((token) => Array.isArray(token) && UNTYPED.includes(token[0])))) {
     const family = `${row.command}:${row.exit ?? ''}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}:${row.site ?? ''}:${row.valid}`;
-    if ((taken.get(family) ?? 0) < 2) {
+    // Every word of the vocabulary keeps its single-word row, so each exit spelling is pinned.
+    if (row.tokens.length === 1 || (taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
       typeRows.push(row);
     }

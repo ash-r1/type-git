@@ -10706,6 +10706,1937 @@
     {
       "command": "rev-parse --parseopt",
       "tokens": [
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper-all",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-k"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-k",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stu"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stu",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--s"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--s",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: ambiguous option: s (could be --stop-at-non-option or --stuck-long)",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-s"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-s",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: ambiguous option: no-s (could be --no-stop-at-non-option or --no-stuck-long)",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash=1"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash=1",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `keep-dashdash' takes no value",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-help-all"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-help-all",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-help-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-k"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-k",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `k'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--end-of-options",
+        "-h"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-parse --parseopt [<options>] -- [<args>...]",
+      "site": "separator"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-"
+        ],
+        {
+          "operand": "-h"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-",
+        "-h"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper-all",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-k"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-k",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stu"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stu",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--s"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--s",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: ambiguous option: s (could be --stop-at-non-option or --stuck-long)",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-s"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-s",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: ambiguous option: no-s (could be --no-stop-at-non-option or --no-stuck-long)",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash=1"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash=1",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `keep-dashdash' takes no value",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-help-all"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-help-all",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-help-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-k"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-k",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `k'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--end-of-options",
+        "--help-all"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-parse --parseopt [<options>] -- [<args>...]",
+      "site": "separator"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-"
+        ],
+        {
+          "operand": "--help-all"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-",
+        "--help-all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "--git-completion-helper"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper-all",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-k"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-k",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stu"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stu",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--s"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--s",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: ambiguous option: s (could be --stop-at-non-option or --stuck-long)",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-s"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-s",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: ambiguous option: no-s (could be --no-stop-at-non-option or --no-stuck-long)",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash=1"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash=1",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `keep-dashdash' takes no value",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-help-all"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-help-all",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-help-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-k"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-k",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `k'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--end-of-options",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-parse --parseopt [<options>] -- [<args>...]",
+      "site": "separator"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-"
+        ],
+        {
+          "operand": "--git-completion-helper"
+        }
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-h",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help-all",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper",
+        "-h",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--git-completion-helper-all",
+        "-h",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-keep-dashdash"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-keep-dashdash",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stop-at-non-option"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stop-at-non-option",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stop-at-non-option"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stop-at-non-option",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stuck-long"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stuck-long",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-stuck-long"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-stuck-long",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-k"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-k",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--stu"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--stu",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--s"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--s",
+        "-h",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: ambiguous option: s (could be --stop-at-non-option or --stuck-long)",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-s"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-s",
+        "-h",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: ambiguous option: no-s (could be --no-stop-at-non-option or --no-stuck-long)",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--keep-dashdash=1"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--keep-dashdash=1",
+        "-h",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: option `keep-dashdash' takes no value",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--no-help-all"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--no-help-all",
+        "-h",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `no-help-all'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-k"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-k",
+        "-h",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown switch `k'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--end-of-options"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--end-of-options",
+        "-h",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git rev-parse --parseopt [<options>] -- [<args>...]",
+      "site": "separator"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "-"
+        ],
+        {
+          "operand": "-h"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "-",
+        "-h",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "",
+      "restricted": "spelling"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
         [
           "-h"
         ],
