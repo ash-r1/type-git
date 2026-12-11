@@ -1,0 +1,116 @@
+import { checkedOperands, checkedOptionValue } from '../core/operands.js';
+import { validateInput } from '../core/option-rules.js';
+import type { CherryPickOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+
+export async function cherryPick(
+  repo: WorktreeRepoHandle,
+  commits: string | string[],
+  opts?: CherryPickOpts & ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  const control = opts?.abort || opts?.continue || opts?.skip;
+  // Check operands before option probes can spawn Git.
+  const commitList = control
+    ? []
+    : checkedOperands('cherryPick', 'commits', Array.isArray(commits) ? commits : [commits]);
+  validateInput(
+    'sequencerCommits',
+    { control: Boolean(control), commits: commitList, emptyCommit: '' },
+    'cherryPick',
+  );
+  // Refused before validateMainlineOptions, which may run Git to probe integer widths.
+  // Git accepts --strategy with every control option; --continue and --skip resume the
+  // sequencer with it, so only --abort leaves the value unused.
+  if (opts?.strategy !== undefined && !opts.abort) {
+    checkedOptionValue('cherryPick', 'strategy', opts.strategy);
+  }
+  await runner.validateMainlineOptions(context, 'cherryPick', opts, {
+    signal: opts?.signal,
+  });
+  const args = ['cherry-pick'];
+  if (opts?.abort) {
+    args.push('--abort');
+  }
+  if (opts?.continue) {
+    args.push('--continue');
+  }
+  if (opts?.skip) {
+    args.push('--skip');
+  }
+
+  if (opts?.edit) {
+    args.push('-e');
+  }
+
+  if (opts?.noCommit) {
+    args.push('-n');
+  }
+
+  if (opts?.signoff) {
+    args.push('-s');
+  }
+
+  if (opts?.mainline !== undefined) {
+    args.push('-m', opts.mainline.toString());
+  }
+
+  if (opts?.strategy !== undefined) {
+    args.push('--strategy', opts.strategy);
+  }
+
+  // New options
+  if (opts?.cleanup) {
+    args.push('--cleanup', opts.cleanup);
+  }
+
+  if (opts?.rerereAutoupdate === true) {
+    args.push('--rerere-autoupdate');
+  } else if (opts?.rerereAutoupdate === false) {
+    args.push('--no-rerere-autoupdate');
+  }
+
+  if (opts?.strategyOption) {
+    const strategyOptions = Array.isArray(opts.strategyOption)
+      ? opts.strategyOption
+      : [opts.strategyOption];
+    for (const so of strategyOptions) {
+      args.push('-X', so);
+    }
+  }
+
+  if (opts?.gpgSign === true) {
+    args.push('-S');
+  } else if (typeof opts?.gpgSign === 'string') {
+    args.push(`-S${opts.gpgSign}`);
+  }
+
+  if (opts?.appendCommitName) {
+    args.push('-x');
+  }
+
+  if (opts?.ff) {
+    args.push('--ff');
+  }
+
+  if (opts?.allowEmpty) {
+    args.push('--allow-empty');
+  }
+
+  if (opts?.allowEmptyMessage) {
+    args.push('--allow-empty-message');
+  }
+
+  if (opts?.empty) {
+    args.push('--empty', opts.empty);
+  }
+
+  if (!control) {
+    args.push(...commitList);
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+}
