@@ -923,8 +923,9 @@ const ERROR_PATTERNS: Array<{
     category: 'auth',
   },
   // ssh servers that refuse the key or user: GitHub (a key that may not push or read the repository,
-  // or a read-only deploy key), GitLab (gitlab-shell prints the refusal on `remote: ` lines) and
-  // Bitbucket Cloud (with or without its older `conq: ` prefix).
+  // or a read-only deploy key), GitLab (gitlab-shell prints the refusal on `remote: ` lines; the
+  // Ruby gitlab-shell of older releases printed it after a `GitLab: ` prefix instead) and Bitbucket
+  // Cloud (with or without its older `conq: ` prefix).
   { pattern: /^ERROR: Permission to .* denied to /m, category: 'auth' },
   {
     pattern: /^ERROR: The key you are authenticating with has been marked as read only\./m,
@@ -932,12 +933,12 @@ const ERROR_PATTERNS: Array<{
   },
   {
     pattern:
-      /^(?:remote: )?(?:ERROR: )?You are not allowed to (?:push|download|upload) code(?: (?:to|from|for) this project)?\./m,
+      /^(?:remote: )?(?:GitLab: |ERROR: )?You are not allowed to (?:push|download|upload) code(?: (?:to|from|for) this project)?\./m,
     category: 'auth',
   },
   {
     pattern:
-      /^(?:remote: )?(?:ERROR: )?This deploy key does not have write access to this project\./m,
+      /^(?:remote: )?(?:GitLab: |ERROR: )?This deploy key does not have write access to this project\./m,
     category: 'auth',
   },
   { pattern: /^(?:conq: )?repository access denied\./m, category: 'auth' },
@@ -945,26 +946,28 @@ const ERROR_PATTERNS: Array<{
   // A missing repository is not a network failure: Git prints "Could not read from remote
   // repository" after it too, but retrying cannot help. Git's own message covers a local path, a
   // `file://` URL and an unknown remote name; ssh servers print their own (GitHub, GitLab,
-  // Bitbucket).
+  // Bitbucket, Azure DevOps).
   // The quoted path can span lines, as Git prints it unchanged.
   { pattern: { test: hasMissingRepositoryMessage }, category: 'unknown' },
   { pattern: /^ERROR: Repository not found\./m, category: 'unknown' },
   {
-    pattern: /^(?:remote: )?(?:ERROR: )?The project you were looking for could not be found/m,
+    pattern:
+      /^(?:remote: )?(?:GitLab: |ERROR: )?The project you were looking for could not be found/m,
     category: 'unknown',
   },
   {
-    pattern: /^(?:remote: )?(?:ERROR: )?A repository for this project does not exist yet\./m,
+    pattern:
+      /^(?:remote: )?(?:GitLab: |ERROR: )?A repository for this project does not exist yet\./m,
     category: 'unknown',
   },
   // GitLab refuses every push to an archived project, whoever pushes.
   {
-    pattern: /^(?:remote: )?(?:ERROR: )?You can't push code to an archived project\./m,
+    pattern: /^(?:remote: )?(?:GitLab: |ERROR: )?You can't push code to an archived project\./m,
     category: 'unknown',
   },
   { pattern: /^conq: repository does not exist\./m, category: 'unknown' },
-  // Bitbucket Cloud and Bitbucket Data Center, which do not say whether the repository is missing
-  // or hidden from the user.
+  // Bitbucket Cloud, Bitbucket Data Center and Azure DevOps, which do not say whether the
+  // repository is missing or hidden from the user.
   {
     pattern: /^The requested repository either does not exist or you do not have access\./m,
     category: 'unknown',
@@ -972,6 +975,10 @@ const ERROR_PATTERNS: Array<{
   {
     pattern:
       /^The requested repository does not exist, or you do not have permission to access it\./m,
+    category: 'unknown',
+  },
+  {
+    pattern: /^(?:remote: )?TF401019: The Git repository with name or identifier /m,
     category: 'unknown',
   },
 

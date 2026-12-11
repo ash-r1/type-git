@@ -378,6 +378,28 @@ describe('detectErrorCategory', () => {
         "this repository exists and you have access, make sure you're authenticated.",
       'Repository not found\nThe requested repository does not exist, or you do not have ' +
         'permission to access it.',
+      'remote: TF401019: The Git repository with name or identifier repo does not exist or you ' +
+        'do not have permissions for the operation you are attempting.',
+    ]) {
+      expect(detectErrorCategory(`${missing}\n${after}`), missing).toBe('unknown');
+    }
+  });
+
+  it('should classify the refusals of the Ruby gitlab-shell in older GitLab releases', () => {
+    // That gitlab-shell printed the refusal after a `GitLab: ` prefix, without `remote: `.
+    const after = 'fatal: Could not read from remote repository.\n';
+    for (const refusal of [
+      'GitLab: You are not allowed to push code to this project.',
+      'GitLab: You are not allowed to download code from this project.',
+      'GitLab: You are not allowed to upload code for this project.',
+      'GitLab: This deploy key does not have write access to this project.',
+    ]) {
+      expect(detectErrorCategory(`${refusal}\n${after}`), refusal).toBe('auth');
+    }
+    for (const missing of [
+      'GitLab: The project you were looking for could not be found.',
+      'GitLab: A repository for this project does not exist yet.',
+      "GitLab: You can't push code to an archived project.",
     ]) {
       expect(detectErrorCategory(`${missing}\n${after}`), missing).toBe('unknown');
     }
@@ -410,6 +432,8 @@ describe('detectErrorCategory', () => {
       'x does not appear to be a git repository.txt',
       'You are not allowed to push code.txt',
       'repository access denied.txt',
+      'GitLab: The project you were looking for could not be found.txt',
+      'TF401019: The Git repository with name or identifier x.txt',
     ]) {
       expect(detectErrorCategory(`CONFLICT (content): Merge conflict in ${name}\n`)).toBe(
         'conflict',
