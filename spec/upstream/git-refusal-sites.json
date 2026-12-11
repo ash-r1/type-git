@@ -9543,6 +9543,35 @@
             "show_rev"
           ]
         },
+        "cmd_parseopt": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 456
+            },
+            {
+              "call": "die",
+              "text": "premature end of input",
+              "line": 462
+            },
+            {
+              "call": "die",
+              "text": "no usage string given before the `--' separator",
+              "line": 465
+            },
+            {
+              "call": "die",
+              "text": "missing opt-spec before option flags",
+              "line": 506
+            }
+          ],
+          "references": [
+            "findspace",
+            "parseopt_dump",
+            "skipspaces"
+          ]
+        },
         "cmd_rev_parse": {
           "sites": [
             {
@@ -9666,6 +9695,10 @@
             "try_parent_shorthands"
           ]
         },
+        "cmd_sq_quote": {
+          "sites": [],
+          "references": []
+        },
         "die_no_single_rev": {
           "sites": [
             {
@@ -9681,6 +9714,10 @@
           ],
           "references": []
         },
+        "findspace": {
+          "sites": [],
+          "references": []
+        },
         "handle_ref_opt": {
           "sites": [],
           "references": [
@@ -9692,6 +9729,10 @@
           "references": []
         },
         "opt_with_value": {
+          "sites": [],
+          "references": []
+        },
+        "parseopt_dump": {
           "sites": [],
           "references": []
         },
@@ -9758,6 +9799,10 @@
           "references": [
             "show"
           ]
+        },
+        "skipspaces": {
+          "sites": [],
+          "references": []
         },
         "try_difference": {
           "sites": [
