@@ -3,10 +3,12 @@
  * apply.c:apply_option_parse_directory). Normalization fails when a `..` component climbs above
  * the start of the path; `.` components and repeated slashes are dropped. A leading slash is kept
  * as the root, which `..` cannot climb above either. Only `/` separates components, as in Git on
- * POSIX; Git for Windows also splits at `\` and drive prefixes, which this check does not model.
+ * POSIX. Git for Windows also splits at `\`, so a value that contains `\` is left to Git (it is a
+ * file name character on POSIX). A drive prefix only makes Git for Windows refuse more, and this
+ * check never refuses a value for it.
  */
 export function normalizablePath(value: unknown): boolean {
-  if (typeof value !== 'string') {
+  if (typeof value !== 'string' || value.includes('\\')) {
     return true;
   }
   let depth = 0;

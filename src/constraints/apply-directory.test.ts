@@ -13,4 +13,10 @@ describe('apply --directory normalization (Git 2.55.0 normalize_path_copy_len)',
       expect(normalizablePath(value), value).toBe(true);
     }
   });
+
+  it('leaves values with a backslash to Git, which splits at it on Windows', () => {
+    for (const value of ['a\\b/../..', '..\\x', 'a\\..']) {
+      expect(normalizablePath(value), value).toBe(true);
+    }
+  });
 });

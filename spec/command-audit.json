@@ -24050,7 +24050,7 @@
               "apply_option_parse_directory: unable to normalize directory: '%s'"
             ],
             "disposition": "modeled",
-            "summary": "Each --directory value must normalize (normalize_path_copy_len): a .. that climbs above the start of the path is refused at its position (apply-directory parser). --no-directory makes Git abort (BUG_ON_OPT_NEG) where it is reached, so it is refused there.",
+            "summary": "Each --directory value must normalize (normalize_path_copy_len): a .. that climbs above the start of the path is refused at its position (apply-directory parser). A value containing a backslash is left to Git, because Git for Windows also splits components at it. --no-directory makes Git abort (BUG_ON_OPT_NEG) where it is reached, so it is refused there.",
             "evidence": [
               "test/fixtures/apply-closure-corpus.json",
               "src/commands/apply-closure-corpus.test.ts",
@@ -24522,13 +24522,23 @@
               "split_mail_conv: could not open '%s' for reading",
               "split_mail_conv: could not open '%s' for writing",
               "split_mail_conv: could not parse patch '%s'",
-              "split_mail_stgit_series: Only one StGIT patch series can be applied at once",
               "split_mail_stgit_series: could not open '%s' for reading"
             ],
             "disposition": "delegated",
             "basis": "file-content",
             "summary": "The mailbox and patch files decide splitting, format detection, header parsing and hg dates.",
             "reason": "Mailboxes are read at runtime."
+          },
+          {
+            "id": "stgit-series-count",
+            "kind": "refusal",
+            "sites": [
+              "split_mail_stgit_series: Only one StGIT patch series can be applied at once"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "With --patch-format=stgit-series, a new session refuses any number of paths other than one before it opens a file: the explicit format and the operand count decide the refusal once Git reaches the split.",
+            "reason": "The split runs only when a new session starts, and type-git does not see whether an am session is in progress."
           },
           {
             "id": "application",
@@ -24575,7 +24585,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Ordinary parse-options behavior of the am table (flags 0): internal -h, --help (not first) and --help-all exit at their position, negations, attached and optional values, OPT_CMDMODE conflicts between --continue, --resolved, --skip, --abort, --quit, --show-current-patch, --retry and --allow-empty, passthrough apply options, and unknown-option errors. A first --help is documentation dispatch. type-git restrictions: abbreviated long names, --end-of-options and the NONEG negations, which Git refuses only where it reaches them, are refused regardless of an earlier help word; negated --whitespace and --directory are refused unless a quit, abort or show-current-patch mode returns before any patch is applied (wrapper.am.aborting-apply-negation).",
+            "summary": "Ordinary parse-options behavior of the am table (flags 0): internal -h, --help (not first) and --help-all exit at their position, negations, attached and optional values, OPT_CMDMODE conflicts between --continue, --resolved, --skip, --abort, --quit, --show-current-patch, --retry and --allow-empty, passthrough apply options, and unknown-option errors. A first --help is documentation dispatch. type-git restrictions: abbreviated long names, --end-of-options and the NONEG negations, which Git refuses only where it reaches them, are refused regardless of an earlier help word; negated --whitespace and --directory are refused unless an internal help exit (-h, --help when not first, --help-all) or a quit, abort or show-current-patch mode returns before any patch is applied (wrapper.am.aborting-apply-negation); after a help exit neither Git nor the builder reaches the apply parser.",
             "evidence": [
               "test/fixtures/am-closure-corpus.json",
               "src/commands/am-closure-corpus.test.ts",
@@ -30679,7 +30689,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The format-patch option pass (KEEP_UNKNOWN_OPT, KEEP_DASHDASH) and the retained-word revision/diff pass: every single word and every ordered pair of distinct words of the format-patch vocabulary, with no revision, one patch, a two-patch series and an empty revision word, plus first-pass conflicts followed or preceded by a completion word. Internal -h, --help (not first) and --help-all exit at their position; a completion word exits only as the sole retained word of the revision parser, after the first-pass checks. Longer sequences are not generated.",
+            "summary": "The format-patch option pass (KEEP_UNKNOWN_OPT, KEEP_DASHDASH) and the retained-word revision/diff pass: every single word and every ordered pair of distinct words of the format-patch vocabulary, with no revision, one patch, a two-patch series and an empty revision word, plus first-pass conflicts followed or preceded by a completion word. Internal -h, --help (not first) and --help-all exit at their position; a completion word exits when it is the only word passed to a later one-shot parse_options call, after the first-pass checks: for example, in --name-only --git-completion-helper, setup_revisions consumes --name-only and the diff ONE_SHOT parser receives only the completion word, so Git exits there before refusing --name-only. Longer sequences are not generated.",
             "evidence": [
               "test/fixtures/format-patch-closure-corpus.json",
               "src/commands/format-patch-closure-corpus.test.ts",

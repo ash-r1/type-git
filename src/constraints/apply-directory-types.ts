@@ -1,6 +1,8 @@
-type Components<V extends string> = V extends `${infer Head}/${infer Rest}`
-  ? [Head, ...Components<Rest>]
-  : [V];
+/** Tail-recursive, so long literal paths stay within the instantiation depth limit. */
+type Components<
+  V extends string,
+  Parts extends string[] = [],
+> = V extends `${infer Head}/${infer Rest}` ? Components<Rest, [...Parts, Head]> : [...Parts, V];
 type Climb<Parts, Depth extends unknown[]> = Parts extends [infer Head, ...infer Rest]
   ? Head extends '' | '.'
     ? Climb<Rest, Depth>
@@ -16,5 +18,7 @@ export type NormalizablePathLiteral<V> = V extends string
   ? // `string` and template types with holes are nonliteral: their checks run at runtime.
     {} extends Record<V, unknown>
     ? true
-    : Climb<Components<V>, []>
+    : V extends `${string}\\${string}`
+      ? true
+      : Climb<Components<V>, []>
   : true;
