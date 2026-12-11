@@ -125,7 +125,12 @@ occurrence with its line.
 3. Run `pnpm constraints:check`; it lists uncovered sites, unknown sites and unlisted
    references.
 4. Before publishing, run `pnpm commands:upstream-check <git-baseline-source> <git-lfs-3.8.0>
-   <cobra-1.10.2>` to reproduce the snapshot from the source.
+   <cobra-1.10.2>` to reproduce the snapshot from the source. CI runs the same check on pull
+   requests and pushes to main (the `Upstream snapshots` job, with the versions read from
+   `baselines`). It checks the C option tables and numeric options by source hash only;
+   reproducing their preprocessing needs `--c-tables` on the compiler/target profile recorded in
+   `git-option-tables.json` and `git-numeric-options.json`, so run it there when an importer
+   or those snapshots change.
 
 `pnpm commands:progress` reports `Completion gaps` for every scope, for example
 `facet:serialization`, `closure`, `kind:platform`, `open:<id>` or `unclassified-remaining`.
