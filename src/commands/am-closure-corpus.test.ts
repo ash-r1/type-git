@@ -49,6 +49,18 @@ describe('am subcommand completion closure corpus', () => {
     }
   });
 
+  it('refuses the negated apply options that make Git abort when a patch is applied', () => {
+    // Git's outcome here is a SIGABRT (delegated), so the replay above skips these rows.
+    const rows = corpus.cases.filter((row) => 'signal' in row && row.signal === 'SIGABRT');
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(
+        row.argv.some((word: string) => word === '--no-whitespace' || word === '--no-directory'),
+      ).toBe(true);
+      expect(accepts(row.command, row.tokens as unknown[], row.argv)).not.toBe(true);
+    }
+  });
+
   it('records the documented restriction: negated apply options before patch application', () => {
     const rows = corpus.cases.filter((row) => 'restriction' in row);
     expect(rows.length).toBeGreaterThan(0);

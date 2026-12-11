@@ -89,7 +89,7 @@ const DELEGATED = [
   /^No changes - did you forget to use 'git add'\?/,
   /^error: Failed to merge/,
 ];
-const HELP = [['-h'], ['--help-all'], ['--git-completion-helper']];
+const HELP = [['-h'], ['--help-all'], ['--git-completion-helper'], ['--git-completion-helper-all']];
 const WORDS = [
   ...HELP,
   ['--quoted-cr', 'strip'],
@@ -196,7 +196,19 @@ try {
   )}\n`;
   // Literal checks keep three decisive rows per diagnostic family and length; the runtime test
   // replays every case.
-  const typeRows = [];
+  // Rows that decide help placement are always kept, so another row of the same family and length
+  // cannot replace them.
+  const pinned = [
+    [['-h'], ['--quoted-cr', 'bogus']],
+    [['--quoted-cr', 'bogus'], ['-h']],
+    [['-h'], ['--quoted-cr', 'strip']],
+    [['--git-completion-helper-all']],
+    [['--git-completion-helper-all'], ['-h']],
+  ].map((tokens) => JSON.stringify(tokens));
+  const typeRows = cases.filter(
+    (row) => !row.delegated && !row.restriction && row.state === 'idle' && pinned.includes(JSON.stringify(row.tokens)),
+  );
+  if (typeRows.length !== pinned.length) throw new Error('A pinned literal row is missing from the corpus');
   const taken = new Map();
   for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restriction)) {
     const family = `${row.valid}:${row.site ?? ''}:${row.tokens.length}`;
