@@ -27,6 +27,8 @@ const LEFT_TO_GIT: readonly (readonly string[])[] = [
   ['HEAD', '^'],
   [':..HEAD', '--'],
   ['HEAD..^{tree}', '--'],
+  // Split at the first "..": the right side "HEAD..HEAD" is not a name type-git can rule out.
+  ['HEAD..HEAD..HEAD', '--'],
 ];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
@@ -82,6 +84,8 @@ const CASES: readonly (readonly string[])[] = [
   ['--ignore-missing', '^..'],
   ['--ignore-missing', 'HEAD..^', '--'],
   ['HEAD', '--', '^..'],
+  ['HEAD..^!', '--'],
+  ['^-1..HEAD'],
   ['^', '--ignore-missing', 'HEAD'],
   ['HEAD', '--', '^'],
   ['^^'],

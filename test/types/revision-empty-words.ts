@@ -65,3 +65,8 @@ git.command('log', [{ operand: ':/fix..x' }, ['--']]);
 git.command('log', [{ operand: 'HEAD..^{tree}' }, ['--']]);
 // An earlier --ignore-missing skips it.
 git.command('log', [['--ignore-missing'], { operand: '^..' }]);
+// "..." and "...." with empty sides mean HEAD; "...." splits at the first "..".
+git.command('log', [{ operand: '...' }, ['--']]);
+git.command('log', [{ operand: '....' }, ['--']]);
+// @ts-expect-error A side that starts with "^" never resolves, also next to "!".
+git.command('log', [{ operand: 'HEAD..^!' }, ['--']]);
