@@ -27,10 +27,10 @@ import type { PushRefspecParser } from './push-refspecs.js';
 import type {
   BisectTermLiteral,
   BranchNameLiteral,
+  InitialBranchLiteral,
   NotesRefLiteral,
   ReflogSelectorLiteral,
   ReflogWriteOperandsLiteral,
-  InitialBranchLiteral,
   RefnameOnelevelLiteral,
   TagNameLiteral,
   TagRefnameLiteral,
