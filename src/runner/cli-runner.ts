@@ -346,6 +346,21 @@ function applyEnvOverride(env: Record<string, string>, override: Record<string, 
   }
 }
 
+/**
+ * Refuse an argv word that holds NUL. A process argument is a C string, so the word cannot reach
+ * Git intact: Node, Bun and Deno refuse to spawn it, and an adapter that passed it on would cut
+ * the word at the NUL. Refusing it here reports a caller error instead of a failed spawn.
+ */
+function validateArgv(argv: readonly string[]): void {
+  for (const word of argv) {
+    if (word.includes('\0')) {
+      throw new GitArgumentError(
+        `an argument must not contain a NUL character (got ${JSON.stringify(word)})`,
+      );
+    }
+  }
+}
+
 /** Validate per-call stdin and env before any process starts. */
 export function validateIO(opts: CommandRunOptions | undefined): void {
   validateEnv(opts?.env);
@@ -964,6 +979,7 @@ export class CliRunner {
     const argv = executable
       ? [this.companionBinaries[executable], ...args]
       : this.buildArgv(context, args);
+    validateArgv(argv);
     const { signal, onProgress, onLfsProgress, env: envOverride } = opts ?? {};
 
     if (signal?.aborted) {
