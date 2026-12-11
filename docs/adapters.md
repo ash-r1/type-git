@@ -58,6 +58,26 @@ Git commands select the repository with an explicit flag. Companion programs (`s
 When a credential helper is configured, Git argv starts with
 `git -c credential.helper=<helper>` before the context flag.
 
+### Credential bridge
+
+`RuntimeAdapters.credential` (optional) lets type-git answer Git's credential requests from
+JavaScript for `credential.provider`, `password` and `token`. Without it, those fields throw
+`GitError` kind `CapabilityMissing`; `helper` and `helperPath` work with any adapter. The
+Node.js, Bun and Deno adapters use `SocketCredentialBridge`:
+
+- `helperCommand(slot)` returns a `credential.helper` value
+  `!cd / && [VAR='value' …] '<runtime>' <eval args> '<program>' '<slot>'`. Git runs it with `sh`
+  (also on Windows, through Git for Windows) and appends `get`, `store` or `erase`.
+- `listen(answer)` opens one endpoint per command: a Unix domain socket in a new `0700`
+  temporary directory, or a loopback TCP port on Windows. Its address and a random token are
+  returned as environment variables (`TYPE_GIT_CREDENTIAL_ADDRESS`, `TYPE_GIT_CREDENTIAL_TOKEN`)
+  that the runner adds to the command's environment. A connection with another token is closed
+  without an answer. The endpoint closes when the command ends.
+- `CredentialHelperRuntime` names the program that runs the helper. The defaults are
+  `process.execPath` with `-e` (Node.js; `ELECTRON_RUN_AS_NODE=1` under Electron), with `-e` and
+  `BUN_BE_BUN=1` (Bun), and with `eval --no-config` (Deno). Variables in its `env` are set for
+  the helper process only, not for Git.
+
 `undefined` means "do not set one"; the child then inherits the host process's current
 directory. The runner passes repository paths unchanged, as the table shows. Git commands get the
 path in `-C` / `--git-dir` and, when the path is absolute on the host platform, also as `cwd`

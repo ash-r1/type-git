@@ -61,7 +61,32 @@ export type CredentialHelperRuntime = {
   executable: string | (() => string);
   /** Arguments before the program text, such as `['-e']` or `['eval', '--no-config']` */
   evalArgs: readonly string[];
+  /**
+   * Environment variables set for the helper process only (not for Git or the other programs it
+   * runs), such as `ELECTRON_RUN_AS_NODE=1` so that an Electron executable runs as Node.js.
+   * Names must be shell identifiers.
+   */
+  env?: Readonly<Record<string, string>>;
 };
+
+const SHELL_NAME: RegExp = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
+/**
+ * The runtime that runs the helper for the current process: Node.js (and Electron, through
+ * `ELECTRON_RUN_AS_NODE`), or Bun (also a `bun build --compile` executable, through `BUN_BE_BUN`).
+ */
+export function currentNodeRuntime(): CredentialHelperRuntime {
+  return {
+    executable: process.execPath,
+    evalArgs: ['-e'],
+    ...(process.versions.electron !== undefined ? { env: { ELECTRON_RUN_AS_NODE: '1' } } : {}),
+  };
+}
+
+/** Bun, also when the process is a `bun build --compile` executable. */
+export function currentBunRuntime(): CredentialHelperRuntime {
+  return { executable: process.execPath, evalArgs: ['-e'], env: { BUN_BE_BUN: '1' } };
+}
 
 function readRequest(socket: Socket): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -143,7 +168,13 @@ export class SocketCredentialBridge implements CredentialBridgeAdapter {
       HELPER_PROGRAM,
       String(slot),
     ];
-    return `!cd / && ${words.map(shellQuote).join(' ')}`;
+    const assignments = Object.entries(this.runtime.env ?? {}).map(([name, value]) => {
+      if (!SHELL_NAME.test(name)) {
+        throw new TypeError(`credential helper: invalid environment variable name ${name}`);
+      }
+      return `${name}=${shellQuote(value)}`;
+    });
+    return `!cd / && ${[...assignments, ...words.map(shellQuote)].join(' ')}`;
   }
 
   public async listen(

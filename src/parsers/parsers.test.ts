@@ -250,6 +250,18 @@ describe('parseLfsProgress', () => {
 describe('detectErrorCategory', () => {
   it('should detect auth errors', () => {
     expect(detectErrorCategory('fatal: Authentication failed for')).toBe('auth');
+    // GIT_TERMINAL_PROMPT=0 with no credential helper answer: user name, or the password for a
+    // user name that is known.
+    expect(
+      detectErrorCategory(
+        "fatal: could not read Username for 'https://example.com': terminal prompts disabled",
+      ),
+    ).toBe('auth');
+    expect(
+      detectErrorCategory(
+        "fatal: could not read Password for 'https://alice@example.com': terminal prompts disabled",
+      ),
+    ).toBe('auth');
     expect(detectErrorCategory('Permission denied (publickey).')).toBe('auth');
     expect(detectErrorCategory('HTTP 401 Unauthorized')).toBe('auth');
   });

@@ -527,7 +527,8 @@ export type GitOpenOptions = {
   ignoreSystemConfig?: boolean;
   /**
    * Credential helper, passed as `-c credential.helper=<helper>`; the same setting as
-   * `credential.helper`. Setting both to different values throws `GitArgumentError`.
+   * `credential.helper` (so it also replaces the `createGit` credential configuration). Setting
+   * both to different values throws `GitArgumentError`.
    */
   credentialHelper?: string;
   /** Additional environment variables */
@@ -644,8 +645,8 @@ export type CredentialProviderContext = {
  * Credential configuration for Git authentication (§6.4)
  *
  * Accepted by `createGit` (every command, including `clone` and `lsRemote`) and by `open`,
- * `openRaw` and `openBare` (that repository; it replaces the `createGit` configuration when it
- * sets any field).
+ * `openRaw` and `openBare` (that repository; it replaces the `createGit` configuration as a
+ * whole, so a secret meant for one remote is not sent to another repository's remotes).
  *
  * Git asks credential helpers for user names and passwords over HTTP(S), one after another, until
  * one answers with both. type-git puts its helpers in this order:

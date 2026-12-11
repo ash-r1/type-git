@@ -540,11 +540,9 @@ export class CliRunner {
     const mergedPathPrefix = [...this.pathPrefix, ...(options.pathPrefix ?? [])];
     const inheritEnv = options.inheritEnv ?? this.inheritEnv;
     const home = options.home ?? this.home;
-    // Fields given for this runner replace the parent's, one by one.
-    const credential =
-      options.credential === undefined
-        ? this.credential
-        : { ...this.credential, ...options.credential };
+    // A credential configuration given for this runner replaces the parent's as a whole, so a
+    // secret meant for one remote is not sent to the remotes of another repository.
+    const credential = options.credential ?? this.credential;
     const audit = options.audit ?? this.audit;
 
     return new CliRunner(

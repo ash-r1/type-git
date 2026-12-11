@@ -508,3 +508,25 @@ Deno.test('shared workflow contracts through the Deno TypeGit entrypoint', async
     await checkWorkflowContract(git, directory, { write: Deno.writeTextFile, read: Deno.readTextFile });
   } finally { await Deno.remove(directory, { recursive: true }); }
 });
+
+Deno.test('credential provider answers git credential fill (Deno)', async () => {
+  const requests: string[] = [];
+  const git = await createGit({
+    adapters: createDenoAdapters(),
+    useLegacyVersion: USE_LEGACY_VERSION,
+    env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' },
+    credential: {
+      provider: (request) => {
+        requests.push(`${request.protocol}://${request.host}`);
+        return { username: 'alice', password: 's3cret' };
+      },
+    },
+  });
+  const result = await git.raw(['credential', 'fill'], {
+    stdin: 'protocol=https\nhost=example.com\n\n',
+  });
+  assertEquals(result.exitCode, 0);
+  assert(result.stdout.includes('username=alice\n'));
+  assert(result.stdout.includes('password=s3cret\n'));
+  assertEquals(requests, ['https://example.com']);
+});

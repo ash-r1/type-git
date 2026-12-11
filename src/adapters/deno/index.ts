@@ -7,6 +7,7 @@ import { SocketCredentialBridge } from '../credential-bridge.js';
 import { DenoExecAdapter } from './exec.js';
 import { DenoFsAdapter } from './fs.js';
 
+export { type CredentialHelperRuntime, SocketCredentialBridge } from '../credential-bridge.js';
 export { DenoExecAdapter } from './exec.js';
 export { DenoFsAdapter } from './fs.js';
 
@@ -19,6 +20,7 @@ export function createDenoAdapters(): RuntimeAdapters {
     fs: new DenoFsAdapter(),
     credential: new SocketCredentialBridge({
       // The deno executable; reading it can need --allow-read, so only when a helper is used.
+      // `deno eval` runs with every permission, so the helper needs no flags.
       executable: () => process.execPath,
       evalArgs: ['eval', '--no-config'],
     }),

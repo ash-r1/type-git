@@ -4,6 +4,8 @@
  */
 
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo, Socket } from 'node:net';
@@ -47,6 +49,11 @@ const PROXY_VARIABLES = [
   'no_proxy',
 ];
 
+/** An LFS object on the server, and the pointer that names it. */
+const LFS_CONTENT = 'large file content\n';
+const LFS_OID = createHash('sha256').update(LFS_CONTENT).digest('hex');
+const LFS_POINTER = `version https://git-lfs.github.com/spec/v1\noid sha256:${LFS_OID}\nsize ${LFS_CONTENT.length}\n`;
+
 /** A credential helper that answers `get` with the server's account. */
 const HELPER = `!f() { test "$1" = get && echo username=${USER} && echo password=${PASSWORD}; }; f`;
 
@@ -61,13 +68,40 @@ describe('open() credential options against real Git', () => {
   let server: Server;
   let url: string;
   let clientCount = 0;
+  /** Request paths that the server refused for lack of credentials */
+  const refusedRequests: string[] = [];
 
   /** Smart HTTP (protocol v0) for one bare repository, behind Basic authentication. */
   function serve(sourceRepo: string, req: IncomingMessage, res: ServerResponse): void {
+    // The LFS object itself is served without authentication: the batch response names it.
+    if (req.method === 'GET' && req.url === `/lfs-data/${LFS_OID}`) {
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+      res.end(LFS_CONTENT);
+      return;
+    }
     if (req.headers.authorization !== BASIC) {
+      refusedRequests.push(req.url ?? '');
       req.resume();
       res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="test"' });
       res.end('unauthorized\n');
+      return;
+    }
+    if (req.method === 'POST' && req.url === '/lfs/objects/batch') {
+      req.resume();
+      const base = `http://${req.headers.host}`;
+      res.writeHead(200, { 'Content-Type': 'application/vnd.git-lfs+json' });
+      res.end(
+        JSON.stringify({
+          transfer: 'basic',
+          objects: [
+            {
+              oid: LFS_OID,
+              size: LFS_CONTENT.length,
+              actions: { download: { href: `${base}/lfs-data/${LFS_OID}` } },
+            },
+          ],
+        }),
+      );
       return;
     }
     if (req.method === 'GET') {
@@ -157,6 +191,28 @@ describe('open() credential options against real Git', () => {
       .toString()
       .trim();
     execFileSync('git', ['--git-dir', sourceRepo, 'update-ref', 'refs/heads/main', commit]);
+    // Branch `lfs`: a file stored in Git LFS on the same server.
+    const blob = (content: string): string =>
+      execFileSync('git', ['--git-dir', sourceRepo, 'hash-object', '-w', '--stdin'], {
+        input: content,
+      })
+        .toString()
+        .trim();
+    const lfsTree = execFileSync('git', ['--git-dir', sourceRepo, 'mktree'], {
+      input:
+        `100644 blob ${blob('*.bin filter=lfs diff=lfs merge=lfs -text\n')}\t.gitattributes\n` +
+        `100644 blob ${blob(LFS_POINTER)}\tlarge.bin\n`,
+    })
+      .toString()
+      .trim();
+    const lfsCommit = execFileSync(
+      'git',
+      ['--git-dir', sourceRepo, 'commit-tree', lfsTree, '-m', 'lfs'],
+      { env: { ...process.env, ...IDENTITY } },
+    )
+      .toString()
+      .trim();
+    execFileSync('git', ['--git-dir', sourceRepo, 'update-ref', 'refs/heads/lfs', lfsCommit]);
 
     server = createServer((req, res) => serve(sourceRepo, req, res));
     server.on('connection', (socket) => {
@@ -318,6 +374,33 @@ describe('open() credential options against real Git', () => {
       expect(last?.env).toHaveProperty('TYPE_GIT_CREDENTIAL_TOKEN');
     });
 
+    it('answers Git LFS through the same helper', async () => {
+      const hosts: string[] = [];
+      const path = await client();
+      const repo = await bridged.open(path, {
+        credential: {
+          provider: (request) => {
+            hosts.push(`${request.protocol}://${request.host}`);
+            return { username: USER, password: PASSWORD };
+          },
+        },
+      });
+      await repo.fetch({ remote: 'origin', refspec: 'lfs:refs/remotes/origin/lfs' });
+      const env = { ...process.env, GIT_LFS_SKIP_SMUDGE: '1', HOME: join(tempDir, 'home') };
+      execFileSync('git', ['-C', path, 'config', 'lfs.url', url.replace('/repo.git', '/lfs')], {
+        env,
+      });
+      execFileSync('git', ['-C', path, 'checkout', '-q', '-b', 'lfs', 'origin/lfs'], { env });
+      const before = refusedRequests.length;
+      hosts.length = 0;
+      await repo.lfs.fetch();
+      // git-lfs asked the server without credentials, was refused, then asked Git for them.
+      expect(refusedRequests.slice(before)).toContain('/lfs/objects/batch');
+      expect(hosts.length).toBeGreaterThan(0);
+      const object = join(path, '.git', 'lfs', 'objects', LFS_OID.slice(0, 2), LFS_OID.slice(2, 4));
+      expect(existsSync(join(object, LFS_OID))).toBe(true);
+    });
+
     it('sends a static password or token', async () => {
       for (const credential of [
         { username: USER, password: PASSWORD },
@@ -380,7 +463,7 @@ describe('open() credential options against real Git', () => {
       await expect(invalid.fetch({ remote: 'origin' })).rejects.toBeInstanceOf(GitArgumentError);
     });
 
-    it('applies createGit credentials to clone, and open() fields over them', async () => {
+    it('applies createGit credentials to clone, and replaces them with those of open()', async () => {
       const withProvider = await bridgedGit({
         provider: () => ({ username: USER, password: PASSWORD }),
       });
@@ -390,10 +473,17 @@ describe('open() credential options against real Git', () => {
       expect(execFileSync('git', ['-C', target, 'rev-parse', 'origin/main']).toString()).toMatch(
         /^[0-9a-f]{40}/,
       );
-      // `username` from open() is added to the provider from createGit.
-      const repo = await withProvider.open(await client(), { credential: { username: USER } });
-      await repo.fetch({ remote: 'origin' });
+      // A repository without its own credential keeps the createGit provider.
+      const inherited = await withProvider.open(await client());
+      await inherited.fetch({ remote: 'origin' });
+      // The credential of open() replaces the createGit one as a whole: the provider is gone.
+      const replaced = await withProvider.open(await client(), {
+        credential: { username: USER },
+      });
+      const error = await fetchError(replaced.fetch({ remote: 'origin' }));
+      expect(error.needsAuthentication(), error.context.stderr).toBe(true);
       expect(spawned.at(-1)?.argv).toContain(`credential.username=${USER}`);
+      expect(spawned.at(-1)?.argv.join(' ')).not.toContain('TYPE_GIT');
     });
 
     it('keeps the configured helpers first with configuredHelpers: keep', async () => {

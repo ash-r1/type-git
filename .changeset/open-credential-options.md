@@ -1,13 +1,19 @@
 ---
-'type-git': patch
+'type-git': minor
 ---
 
-`git.open()`, `openRaw()` and `openBare()` no longer ignore options they declared:
+Credential configuration is supported in full, on `createGit` (every command, including `clone` and `lsRemote`) and on `open()` / `openRaw()` / `openBare()`, with the same `CredentialConfig` type. Every field used to be ignored except `helper` and `helperPath`.
 
-- `credentialHelper` now sets the credential helper (`-c credential.helper=<helper>`), the same as `credential.helper`. Naming two different helpers through both throws `GitArgumentError`. An empty helper is now passed as `credential.helper=`, which clears the helpers from your configuration; it used to be dropped.
-- `credential.username` is now passed as `-c credential.username=<name>`, the default user name Git sends.
-- `ignoreSystemConfig: true` now sets `GIT_CONFIG_NOSYSTEM=1` for the repository's commands, so Git skips the system configuration file. A value other than a boolean throws `GitArgumentError`.
-- A helper, helper path or user name that is not a string or holds NUL or a newline throws `GitArgumentError`. All of these checks run before any process starts.
-- An `open()` call whose `credential` names neither `helper` nor `helperPath` keeps the credential helper configured on `createGit`; it used to drop it.
+- `provider`, `password` and `token` are answered by type-git itself: it passes Git a credential helper that runs the current runtime (Node.js, Bun or Deno) and forwards Git's request to the calling process over a private per-command socket (a Unix socket in a `0700` directory, or loopback TCP on Windows, with a random token). Secrets are not put on the command line or in audit events. Git LFS asks Git for credentials, so its transfers use them too. Electron main processes run the helper with `ELECTRON_RUN_AS_NODE=1`, and `bun build --compile` executables with `BUN_BE_BUN=1`; `SocketCredentialBridge` is exported from the runtime entries to run it with another program.
+- `provider` receives `{ protocol, host, path?, username?, wwwAuth? }` and an `AbortSignal` that aborts with the command. It may return `undefined` to let Git ask the next helper; a provider that throws makes the command reject with that error. `CredentialRequest.protocol` is now the string Git sends (Git never asks credential helpers for SSH).
+- Helpers are asked in the order `provider`, `password` / `token`, `helper`, then the same for `fallback`. `onAuthFailure` is called when Git rejects (`erase`s) a credential that type-git gave.
+- When `provider`, `password` or `token` is set, the helpers from your Git configuration files are not asked (`-c credential.helper=` comes first), so a system helper such as Git Credential Manager cannot answer or prompt first. `configuredHelpers: 'keep'` asks them first again.
+- `helper` and `helperPath` keep working as before for a helper you provide yourself; several `helperPath` directories (through `fallback`) are all put on `PATH`. An empty `helper` is now passed as `credential.helper=`, which clears the configured helpers; it used to be dropped.
+- `username` is passed as `-c credential.username=<name>`, the default user name Git sends.
+- `credentialHelper` on `open()` now sets the credential helper, the same as `credential.helper`; two different values throw `GitArgumentError`.
+- `ignoreSystemConfig: true` now sets `GIT_CONFIG_NOSYSTEM=1` for the repository's commands. A value other than a boolean throws `GitArgumentError`.
+- A `credential` (or `credentialHelper`) given to `open()` replaces the `createGit` configuration as a whole, so a secret meant for one remote is not sent to another repository's remotes. Without one, the repository keeps the `createGit` configuration.
+- Values that are not strings, hold NUL (or, for user names and secrets, line breaks), or a provider without a runtime that supports it are refused before any process starts (`GitArgumentError`, or `GitError` kind `CapabilityMissing` for an adapter without `credential`).
+- `fatal: could not read Password for '…': terminal prompts disabled` is now categorized as an authentication error, like the user name variant.
 
-The helpers, `credential.username`, `GIT_ASKPASS` and the authentication error category are now checked against real Git and a local HTTP server that requires Basic authentication.
+`CredentialHelperConfig` (the runner's type) is now an alias of `CredentialConfig`.
