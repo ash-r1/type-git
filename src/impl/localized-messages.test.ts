@@ -1,0 +1,182 @@
+/**
+ * Git translates its messages when the locale names a language it has a catalog for, and the
+ * error categories read Git's English messages. By default type-git keeps Git's messages
+ * untranslated; `localizedMessages: true` lets Git translate them.
+ *
+ * The test needs no installed translation: it compiles a locale into a temporary `LOCPATH`
+ * (glibc does not translate under `C` or `C.UTF-8`) and writes a catalog with one translated
+ * message into a temporary `GIT_TEXTDOMAINDIR`, so it runs on Linux only. When `localedef` (or
+ * the locale sources it reads) is missing the suite is skipped, unless
+ * `TYPE_GIT_REQUIRE_LOCALEDEF=true` (set in CI), in which case it fails so that a skipped run
+ * cannot be mistaken for a passing one.
+ */
+
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createServer, type Server } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import { GitError } from '../core/types.js';
+import { createGit } from './git-impl.js';
+
+const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+const REQUIRE_LOCALEDEF = process.env.TYPE_GIT_REQUIRE_LOCALEDEF === 'true';
+
+/**
+ * Compiles `en_US.UTF-8` into a new temporary directory for `LOCPATH`, or returns `undefined`
+ * when this is not Linux or `localedef` cannot build it. Any real locale works, as the catalog
+ * the tests use is their own.
+ */
+function compileLocale(): string | undefined {
+  if (process.platform !== 'linux') {
+    return undefined;
+  }
+  const locales = mkdtempSync(join(tmpdir(), 'type-git-locales-'));
+  try {
+    execFileSync('localedef', ['-i', 'en_US', '-f', 'UTF-8', join(locales, 'en_US.UTF-8')], {
+      stdio: 'ignore',
+    });
+    return locales;
+  } catch {
+    rmSync(locales, { recursive: true, force: true });
+    return undefined;
+  }
+}
+
+const LOCALES = compileLocale();
+
+if (REQUIRE_LOCALEDEF && process.platform === 'linux' && LOCALES === undefined) {
+  throw new Error(
+    'TYPE_GIT_REQUIRE_LOCALEDEF=true but `localedef -i en_US -f UTF-8` failed: install locales',
+  );
+}
+
+/** The message remote-curl.c prints for a failed HTTP request, and its "translation". */
+const MSGID = "unable to access '%s': %s";
+const MSGSTR = "TRANSLATED-ACCESS '%s': %s";
+
+/** A GNU gettext `.mo` file holding `messages` (no hash table, ids sorted). */
+function compileCatalog(messages: Record<string, string>): Buffer {
+  const entries = Object.entries({
+    '': 'Content-Type: text/plain; charset=UTF-8\n',
+    ...messages,
+  }).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const count = entries.length;
+  const headerSize = 7 * 4;
+  const stringsStart = headerSize + 2 * 8 * count;
+  const ids = entries.map(([id]) => Buffer.from(id, 'utf8'));
+  const strs = entries.map(([, str]) => Buffer.from(str, 'utf8'));
+  const table = Buffer.alloc(stringsStart);
+  table.writeUInt32LE(0x950412de, 0);
+  table.writeUInt32LE(0, 4);
+  table.writeUInt32LE(count, 8);
+  table.writeUInt32LE(headerSize, 12);
+  table.writeUInt32LE(headerSize + 8 * count, 16);
+  table.writeUInt32LE(0, 20);
+  table.writeUInt32LE(0, 24);
+  const chunks: Buffer[] = [table];
+  let offset = stringsStart;
+  for (const [index, strings] of [ids, strs].entries()) {
+    const base = headerSize + index * 8 * count;
+    for (const [i, value] of strings.entries()) {
+      table.writeUInt32LE(value.length, base + 8 * i);
+      table.writeUInt32LE(offset, base + 8 * i + 4);
+      chunks.push(value, Buffer.from([0]));
+      offset += value.length + 1;
+    }
+  }
+  return Buffer.concat(chunks);
+}
+
+function closedPort(): Promise<number> {
+  return new Promise((resolve) => {
+    const server: Server = createServer();
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address() as { port: number };
+      server.close(() => resolve(port));
+    });
+  });
+}
+
+describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () => {
+  let tempDir: string;
+  let env: Record<string, string>;
+  let url: string;
+
+  beforeAll(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'type-git-localized-'));
+    const catalogDir = join(tempDir, 'textdomain', 'en', 'LC_MESSAGES');
+    await mkdir(catalogDir, { recursive: true });
+    await writeFile(join(catalogDir, 'git.mo'), compileCatalog({ [MSGID]: MSGSTR }));
+    // `lsRemote` runs in the test's working directory; an empty repository of our own keeps the
+    // checkout's `.git/config` (an `insteadOf` rewriting the URL, say) out of the commands. An empty
+    // `--template=` keeps a template directory's `config` from being copied into it.
+    const isolated = join(tempDir, 'isolated.git');
+    execFileSync('git', ['init', '-q', '--bare', '--template=', isolated]);
+    env = {
+      GIT_DIR: isolated,
+      LOCPATH: LOCALES as string,
+      LC_ALL: 'en_US.UTF-8',
+      // glibc prefers LANGUAGE to LC_ALL, so a developer's own setting must not pick a language.
+      LANGUAGE: 'en',
+      GIT_TEXTDOMAINDIR: join(tempDir, 'textdomain'),
+      GIT_TERMINAL_PROMPT: '0',
+      GIT_CONFIG_NOSYSTEM: '1',
+    };
+    url = `http://127.0.0.1:${await closedPort()}/repo.git`;
+  });
+
+  afterAll(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+    if (LOCALES !== undefined) {
+      await rm(LOCALES, { recursive: true, force: true });
+    }
+  });
+
+  async function lsRemoteError(localizedMessages: boolean | undefined): Promise<GitError> {
+    const git = await createGit({
+      adapters: createNodeAdapters(),
+      home: tempDir,
+      inheritEnv: {
+        remove: [
+          'HTTP_PROXY',
+          'HTTPS_PROXY',
+          'http_proxy',
+          'https_proxy',
+          'ALL_PROXY',
+          'all_proxy',
+        ],
+      },
+      env,
+      ...(localizedMessages === undefined ? {} : { localizedMessages }),
+      useLegacyVersion: USE_LEGACY_VERSION,
+    });
+    const error = await git.lsRemote(url).then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    return error as GitError;
+  }
+
+  it('lets Git translate its messages with localizedMessages: true', async () => {
+    // The control: the locale and the catalog do translate the message.
+    const error = await lsRemoteError(true);
+    expect(error.context.stderr).toContain('TRANSLATED-ACCESS');
+    expect(error.category).toBe('unknown');
+  });
+
+  it.each([
+    ['by default', undefined],
+    ['with localizedMessages: false', false],
+  ])('keeps Git messages untranslated %s, so the category is read', async (_name, value) => {
+    const error = await lsRemoteError(value);
+    expect(error.context.stderr).toContain('unable to access');
+    expect(error.context.stderr).not.toContain('TRANSLATED-ACCESS');
+    expect(error.category).toBe('network');
+    expect(error.isRetryable()).toBe(true);
+  });
+});
