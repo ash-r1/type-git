@@ -1,4 +1,6 @@
+import type { ArchiveVirtualFileLiteral } from '../constraints/archive-types.js';
 import type { AsciiLower, AsciiUpper } from '../constraints/ascii-types.js';
+import type { ExpiryDateLiteral } from '../constraints/commit-ident-types.js';
 import type { CompoundDecimalParser } from '../constraints/compound-decimal.js';
 import type { CompoundDecimalLiteral } from '../constraints/compound-decimal-types.js';
 import type { FastImportUnsignedParser } from '../constraints/fast-import-unsigned.js';
@@ -679,7 +681,13 @@ type ScalarLiteral<D extends OptionSpec, V> = D extends { nativeIntegerDeferred:
                 ? StringCallbackLiteral<V, P>
                 : D extends { parser: 'shortlog-group' | 'pull-rebase' | 'fast-export-reencode' }
                   ? ParsedScalarLiteral<D, V>
-                  : true;
+                  : D extends { parser: 'expiry-date' }
+                    ? V extends undefined
+                      ? true
+                      : ExpiryDateLiteral<V>
+                    : D extends { parser: 'archive-virtual-file' }
+                      ? ArchiveVirtualFileLiteral<V>
+                      : true;
 type ParsedScalarLiteral<D extends OptionSpec, V> = V extends string
   ? string extends AsciiLower<V>
     ? true
