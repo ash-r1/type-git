@@ -33,19 +33,24 @@ export async function outputUntilAbortedExit<T>(
   isAborted: () => boolean,
   fallback: T,
 ): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
   const abandoned = exited.then(
     () =>
       isAborted()
-        ? new Promise<typeof ABANDONED>((resolve) =>
-            setTimeout(() => resolve(ABANDONED), ABORTED_OUTPUT_GRACE_MS),
-          )
+        ? new Promise<typeof ABANDONED>((resolve) => {
+            timer = setTimeout(() => resolve(ABANDONED), ABORTED_OUTPUT_GRACE_MS);
+          })
         : new Promise<never>(() => undefined),
     () => new Promise<never>(() => undefined),
   );
-  const result = await Promise.race([output, abandoned]);
-  if (result === ABANDONED) {
-    output.catch(() => undefined);
-    return fallback;
+  try {
+    const result = await Promise.race([output, abandoned]);
+    if (result === ABANDONED) {
+      output.catch(() => undefined);
+      return fallback;
+    }
+    return result as T;
+  } finally {
+    clearTimeout(timer);
   }
-  return result as T;
 }

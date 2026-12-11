@@ -161,7 +161,7 @@ describe('BunExecAdapter', () => {
       const started = Date.now();
       setTimeout(() => controller.abort(), 100);
       const result = await adapter.spawn({
-        argv: ['sh', '-c', 'sleep 5 & wait'],
+        argv: ['sh', '-c', 'sleep 3 & wait'],
         signal: controller.signal,
       });
       expect(result.aborted).toBe(true);

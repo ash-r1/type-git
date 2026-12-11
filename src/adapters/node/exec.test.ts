@@ -218,15 +218,49 @@ describe('NodeExecAdapter', () => {
       async () => {
         for (const streaming of [false, true]) {
           const controller = new AbortController();
-          const options = { argv: ['sh', '-c', 'sleep 5 & wait'], signal: controller.signal };
+          const options = { argv: ['sh', '-c', 'sleep 3 & wait'], signal: controller.signal };
           const started = Date.now();
           setTimeout(() => controller.abort(), 100);
           const result = streaming
             ? await adapter.spawnStreaming(options).wait()
             : await adapter.spawn(options);
           expect(result.aborted).toBe(true);
+          expect(result.signal).toBe('SIGTERM');
           expect(Date.now() - started).toBeLessThan(2000);
         }
+      },
+    );
+
+    it.skipIf(process.platform === 'win32')(
+      'resolves an abort that comes after the process exited with a descendant running',
+      async () => {
+        const controller = new AbortController();
+        const started = Date.now();
+        setTimeout(() => controller.abort(), 300);
+        const result = await adapter.spawn({
+          argv: ['sh', '-c', 'echo done; sleep 3 &'],
+          signal: controller.signal,
+        });
+        expect(result.stdout).toBe('done\n');
+        expect(Date.now() - started).toBeLessThan(2000);
+      },
+    );
+
+    it.skipIf(process.platform === 'win32')(
+      'ends the stdout iteration of an aborted streaming handle',
+      async () => {
+        const controller = new AbortController();
+        const handle = adapter.spawnStreaming({
+          argv: ['sh', '-c', 'echo first; sleep 3 & wait'],
+          signal: controller.signal,
+        });
+        setTimeout(() => controller.abort(), 200);
+        const lines: string[] = [];
+        for await (const line of handle.stdout) {
+          lines.push(line);
+        }
+        expect(lines).toEqual(['first']);
+        expect((await handle.wait()).aborted).toBe(true);
       },
     );
 

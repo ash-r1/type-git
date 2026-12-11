@@ -39,13 +39,20 @@ async function* streamToAsyncIterable(
 ): AsyncGenerator<string, void, unknown> {
   let buffer = '';
 
-  for await (const chunk of stream) {
-    buffer += chunk;
-    const lines = buffer.split('\n');
-    buffer = lines.pop() ?? '';
+  try {
+    for await (const chunk of stream) {
+      buffer += chunk;
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
 
-    for (const line of lines) {
-      yield line;
+      for (const line of lines) {
+        yield line;
+      }
+    }
+  } catch (error) {
+    // An aborted handle destroys its streams (see spawnStreaming); end the iteration there.
+    if ((error as NodeJS.ErrnoException).code !== 'ERR_STREAM_PREMATURE_CLOSE') {
+      throw error;
     }
   }
 
@@ -154,9 +161,28 @@ export class NodeExecAdapter implements ExecAdapter {
       let stdinError: string | undefined;
       let exitSignal: string | undefined;
 
+      // A descendant that survives the abort keeps the output pipes open, so 'close' would wait
+      // for it; once the aborted process has exited, stop reading after a short grace period.
+      let releaseTimer: NodeJS.Timeout | undefined;
+      const releaseOutput = (): void => {
+        if (
+          aborted &&
+          releaseTimer === undefined &&
+          (child.exitCode !== null || child.signalCode !== null)
+        ) {
+          releaseTimer = setTimeout(() => {
+            child.stdout?.destroy();
+            child.stderr?.destroy();
+          }, ABORTED_OUTPUT_GRACE_MS);
+          releaseTimer.unref();
+        }
+      };
+
       const abortHandler = (): void => {
         aborted = true;
         child.kill(killSignal);
+        // The process may already have exited, with a descendant still holding the pipes.
+        releaseOutput();
       };
 
       if (signal) {
@@ -204,16 +230,7 @@ export class NodeExecAdapter implements ExecAdapter {
         reject(error);
       });
 
-      // A descendant that survives the abort keeps the output pipes open, so 'close' would wait
-      // for it; once the aborted process has exited, stop reading after a short grace period.
-      child.on('exit', () => {
-        if (aborted) {
-          setTimeout(() => {
-            child.stdout?.destroy();
-            child.stderr?.destroy();
-          }, ABORTED_OUTPUT_GRACE_MS);
-        }
-      });
+      child.on('exit', releaseOutput);
 
       child.on('close', (code, sig) => {
         signal?.removeEventListener('abort', abortHandler);
@@ -262,9 +279,28 @@ export class NodeExecAdapter implements ExecAdapter {
     let stdinError: string | undefined;
     let exitSignal: string | undefined;
 
+    // A descendant that survives the abort keeps the output pipes open, so 'close' would wait
+    // for it; once the aborted process has exited, stop reading after a short grace period.
+    let releaseTimer: NodeJS.Timeout | undefined;
+    const releaseOutput = (): void => {
+      if (
+        aborted &&
+        releaseTimer === undefined &&
+        (child.exitCode !== null || child.signalCode !== null)
+      ) {
+        releaseTimer = setTimeout(() => {
+          child.stdout?.destroy();
+          child.stderr?.destroy();
+        }, ABORTED_OUTPUT_GRACE_MS);
+        releaseTimer.unref();
+      }
+    };
+
     const abortHandler = (): void => {
       aborted = true;
       child.kill(killSignal);
+      // The process may already have exited, with a descendant still holding the pipes.
+      releaseOutput();
     };
 
     if (signal) {
@@ -311,16 +347,7 @@ export class NodeExecAdapter implements ExecAdapter {
         reject(error);
       });
 
-      // A descendant that survives the abort keeps the output pipes open, so 'close' would wait
-      // for it; once the aborted process has exited, stop reading after a short grace period.
-      child.on('exit', () => {
-        if (aborted) {
-          setTimeout(() => {
-            child.stdout?.destroy();
-            child.stderr?.destroy();
-          }, ABORTED_OUTPUT_GRACE_MS);
-        }
-      });
+      child.on('exit', releaseOutput);
 
       child.on('close', (code, sig) => {
         signal?.removeEventListener('abort', abortHandler);
