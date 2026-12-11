@@ -111,7 +111,12 @@ describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () =
     const catalogDir = join(tempDir, 'textdomain', 'en', 'LC_MESSAGES');
     await mkdir(catalogDir, { recursive: true });
     await writeFile(join(catalogDir, 'git.mo'), compileCatalog({ [MSGID]: MSGSTR }));
+    // `lsRemote` runs in the test's working directory; an empty repository of our own keeps the
+    // checkout's `.git/config` (an `insteadOf` rewriting the URL, say) out of the commands.
+    const isolated = join(tempDir, 'isolated.git');
+    execFileSync('git', ['init', '-q', '--bare', isolated]);
     env = {
+      GIT_DIR: isolated,
       LOCPATH: LOCALES as string,
       LC_ALL: 'en_US.UTF-8',
       // glibc prefers LANGUAGE to LC_ALL, so a developer's own setting must not pick a language.
