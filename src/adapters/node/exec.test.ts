@@ -179,6 +179,48 @@ describe('NodeExecAdapter', () => {
       expect(result.aborted).toBe(true);
     });
 
+    // The child reports SIGTERM and exits, or ignores it; only SIGKILL stops the ignoring one.
+    it.skipIf(process.platform === 'win32')(
+      'kills with killSignal on abort, SIGTERM by default',
+      async () => {
+        const reportTerm =
+          "process.on('SIGTERM', () => { process.stdout.write('term\\n'); process.exit(0); });" +
+          "console.log('ready'); setTimeout(() => {}, 10000)";
+        for (const killSignal of ['SIGTERM', undefined] as const) {
+          const controller = new AbortController();
+          const result = await adapter.spawn(
+            {
+              argv: ['node', '-e', reportTerm],
+              signal: controller.signal,
+              ...(killSignal ? { killSignal } : {}),
+            },
+            { onStdout: () => controller.abort() },
+          );
+          expect(result.aborted).toBe(true);
+          expect(result.stdout).toContain('term');
+        }
+
+        const ignoreTerm =
+          "process.on('SIGTERM', () => {}); console.log('ready'); setTimeout(() => {}, 10000)";
+        const controller = new AbortController();
+        const result = await adapter.spawn(
+          { argv: ['node', '-e', ignoreTerm], signal: controller.signal, killSignal: 'SIGKILL' },
+          { onStdout: () => controller.abort() },
+        );
+        expect(result.aborted).toBe(true);
+        expect(result.signal).toBe('SIGKILL');
+      },
+    );
+
+    it('refuses a killSignal other than SIGTERM or SIGKILL', async () => {
+      const options = {
+        argv: ['node', '--version'],
+        killSignal: 'SIGSTOP' as unknown as 'SIGKILL',
+      };
+      await expect(adapter.spawn(options)).rejects.toThrow(TypeError);
+      expect(() => adapter.spawnStreaming(options)).toThrow(TypeError);
+    });
+
     it('should call stream handlers', async () => {
       const stdoutChunks: string[] = [];
       const stderrChunks: string[] = [];

@@ -1,4 +1,5 @@
 import { readBytes } from '../../internal/bytes.js';
+import { abortKillSignal } from '../../internal/kill-signal.js';
 /**
  * Bun ExecAdapter implementation
  *
@@ -99,7 +100,37 @@ async function readStream(
   return result;
 }
 
+/**
+ * Options for {@link BunExecAdapter}.
+ *
+ * Only vetted `Bun.spawn` options are accepted; `stdio`, `cwd` and `env` are controlled per call
+ * through {@link SpawnOptions}.
+ */
+export type BunExecAdapterOptions = {
+  /**
+   * Hide the console window that Windows would otherwise create for each spawned process
+   * (Bun's `windowsHide`). It has no effect on other platforms.
+   *
+   * @default false (Bun's default)
+   */
+  windowsHide?: boolean;
+};
+
 export class BunExecAdapter implements ExecAdapter {
+  private readonly windowsHide: boolean | undefined;
+
+  /**
+   * @param options - Vetted spawn options; see {@link BunExecAdapterOptions}.
+   * @throws TypeError if `windowsHide` is present but not a boolean.
+   */
+  public constructor(options?: BunExecAdapterOptions) {
+    const windowsHide = options?.windowsHide;
+    if (windowsHide !== undefined && typeof windowsHide !== 'boolean') {
+      throw new TypeError('windowsHide must be a boolean');
+    }
+    this.windowsHide = windowsHide;
+  }
+
   public getCapabilities(): Capabilities {
     return {
       canSpawnProcess: true,
@@ -128,6 +159,7 @@ export class BunExecAdapter implements ExecAdapter {
     binary: boolean,
   ): Promise<SpawnResult<string | Uint8Array>> {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -151,6 +183,7 @@ export class BunExecAdapter implements ExecAdapter {
       env: resolveChildEnv(env, inheritEnv),
       stdout: 'pipe',
       stderr: 'pipe',
+      ...(this.windowsHide === undefined ? {} : { windowsHide: this.windowsHide }),
       stdin:
         options.stdin === undefined
           ? 'ignore'
@@ -162,7 +195,7 @@ export class BunExecAdapter implements ExecAdapter {
     // Handle abort signal
     const abortHandler = (): void => {
       aborted = true;
-      proc.kill('SIGTERM');
+      proc.kill(killSignal);
     };
 
     if (signal) {
@@ -254,6 +287,7 @@ export class BunExecAdapter implements ExecAdapter {
 
   public spawnStreaming(options: SpawnOptions): SpawnHandle {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -267,6 +301,7 @@ export class BunExecAdapter implements ExecAdapter {
       env: resolveChildEnv(env, inheritEnv),
       stdout: 'pipe',
       stderr: 'pipe',
+      ...(this.windowsHide === undefined ? {} : { windowsHide: this.windowsHide }),
       stdin:
         options.stdin === undefined
           ? 'ignore'
@@ -277,12 +312,12 @@ export class BunExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      proc.kill('SIGTERM');
+      proc.kill(killSignal);
     };
 
     if (signal) {
       if (signal.aborted) {
-        proc.kill('SIGTERM');
+        proc.kill(killSignal);
         aborted = true;
       } else {
         signal.addEventListener('abort', abortHandler, { once: true });

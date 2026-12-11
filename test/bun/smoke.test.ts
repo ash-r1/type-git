@@ -143,6 +143,28 @@ describe('BunExecAdapter', () => {
       expect(result.aborted).toBe(true);
     });
 
+    test('kills with killSignal on abort', async () => {
+      const controller = new AbortController();
+      const resultPromise = adapter.spawn({
+        argv: ['sleep', '10'],
+        signal: controller.signal,
+        killSignal: 'SIGKILL',
+      });
+      setTimeout(() => controller.abort(), 100);
+      const result = await resultPromise;
+      expect(result.aborted).toBe(true);
+      expect(result.signal).toBe('SIGKILL');
+    });
+
+    test('accepts a boolean windowsHide and refuses other values', async () => {
+      const hidden = new BunExecAdapter({ windowsHide: true });
+      const result = await hidden.spawn({ argv: ['git', '--version'] });
+      expect(result.exitCode).toBe(0);
+      expect(() => new BunExecAdapter({ windowsHide: 'yes' as unknown as boolean })).toThrow(
+        TypeError,
+      );
+    });
+
     test('handles already aborted signal', async () => {
       const controller = new AbortController();
       controller.abort();

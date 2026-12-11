@@ -1,4 +1,5 @@
 import { joinBytes } from '../../internal/bytes.js';
+import { abortKillSignal } from '../../internal/kill-signal.js';
 /**
  * Node.js ExecAdapter implementation
  */
@@ -118,6 +119,7 @@ export class NodeExecAdapter implements ExecAdapter {
     binary: boolean,
   ): Promise<SpawnResult<string | Uint8Array>> {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -154,12 +156,12 @@ export class NodeExecAdapter implements ExecAdapter {
 
       const abortHandler = (): void => {
         aborted = true;
-        child.kill('SIGTERM');
+        child.kill(killSignal);
       };
 
       if (signal) {
         if (signal.aborted) {
-          child.kill('SIGTERM');
+          child.kill(killSignal);
           aborted = true;
         } else {
           signal.addEventListener('abort', abortHandler, { once: true });
@@ -230,6 +232,7 @@ export class NodeExecAdapter implements ExecAdapter {
    */
   public spawnStreaming(options: SpawnOptions): SpawnHandle {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -250,12 +253,12 @@ export class NodeExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      child.kill('SIGTERM');
+      child.kill(killSignal);
     };
 
     if (signal) {
       if (signal.aborted) {
-        child.kill('SIGTERM');
+        child.kill(killSignal);
         aborted = true;
       } else {
         signal.addEventListener('abort', abortHandler, { once: true });

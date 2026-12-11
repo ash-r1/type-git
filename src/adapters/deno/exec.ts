@@ -1,4 +1,5 @@
 import { readBytes } from '../../internal/bytes.js';
+import { abortKillSignal } from '../../internal/kill-signal.js';
 /**
  * Deno ExecAdapter implementation
  *
@@ -197,6 +198,7 @@ export class DenoExecAdapter implements ExecAdapter {
     binary: boolean,
   ): Promise<SpawnResult<string | Uint8Array>> {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -234,7 +236,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       try {
-        child.kill('SIGTERM');
+        child.kill(killSignal);
       } catch {
         // Process may have already exited
       }
@@ -333,6 +335,7 @@ export class DenoExecAdapter implements ExecAdapter {
 
   public spawnStreaming(options: SpawnOptions): SpawnHandle {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -359,7 +362,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       try {
-        child.kill('SIGTERM');
+        child.kill(killSignal);
       } catch {
         // Process may have already exited
       }
@@ -368,7 +371,7 @@ export class DenoExecAdapter implements ExecAdapter {
     if (signal) {
       if (signal.aborted) {
         try {
-          child.kill('SIGTERM');
+          child.kill(killSignal);
         } catch {
           // Ignore
         }
