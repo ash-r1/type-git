@@ -39053,7 +39053,7 @@ const commandSpec68 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side; a range word with ":" or "{" is left to Git, because the whole word may still name an object. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'log.separated-revision-base',
@@ -39065,7 +39065,7 @@ const commandSpec68 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^" or "~" (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
     },
     {
       id: 'log.empty-revision-before-ignore-missing',
@@ -40122,7 +40122,7 @@ const commandSpec69 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side; a range word with ":" or "{" is left to Git, because the whole word may still name an object. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'show.separated-revision-base',
@@ -40134,7 +40134,7 @@ const commandSpec69 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^" or "~" (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
     },
     {
       id: 'show.empty-revision-before-ignore-missing',
@@ -43431,7 +43431,7 @@ const commandSpec73 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side; a range word with ":" or "{" is left to Git, because the whole word may still name an object. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'diff-tree.separated-revision-base',
@@ -43443,7 +43443,7 @@ const commandSpec73 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^" or "~" (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
     },
     {
       id: 'diff-tree.empty-revision-before-ignore-missing',
@@ -73216,7 +73216,7 @@ const commandSpec205 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side; a range word with ":" or "{" is left to Git, because the whole word may still name an object. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'whatchanged.separated-revision-base',
@@ -73228,7 +73228,7 @@ const commandSpec205 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^" or "~" (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
     },
     {
       id: 'whatchanged.empty-revision-before-ignore-missing',
@@ -74157,7 +74157,7 @@ const commandSpec206 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. --ignore-missing skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side; a range word with ":" or "{" is left to Git, because the whole word may still name an object. --ignore-missing skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'shortlog.separated-revision-base',
@@ -74169,7 +74169,7 @@ const commandSpec206 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^" or "~" (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it.',
     },
     {
       id: 'shortlog.empty-pathspec',

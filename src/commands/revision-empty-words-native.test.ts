@@ -12,16 +12,24 @@ import { commandArguments } from './build.js';
 const REFUSALS = [
   /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
   /^fatal: bad revision '(?:\^?|\^?:|\^?[~^].*)'/,
+  /^fatal: bad revision '[^':{]*\.\.[^':{]*'/,
   /^fatal: empty string is not a valid pathspec\./,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
 ];
 
 /**
- * Refused by Git in this repository, but only because the earlier word resolved: without "--"
- * a later word could be a path instead, so type-git leaves it to Git.
+ * Refused by Git in this repository, but left to Git by type-git: without "--" a later word could
+ * be a path instead (it is one only because the earlier word resolved), and a range word with ":"
+ * or "{" may still name one object as a whole (an index path or a "^{/...}" search with "..").
  */
-const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
+const LEFT_TO_GIT: readonly (readonly string[])[] = [
+  ['HEAD', '^'],
+  [':..HEAD', '--'],
+  ['HEAD..^{tree}', '--'],
+  // Split at the first "..": the right side "HEAD..HEAD" is not a name type-git can rule out.
+  ['HEAD..HEAD..HEAD', '--'],
+];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
@@ -55,6 +63,29 @@ const CASES: readonly (readonly string[])[] = [
   ['f', '~1'],
   ['HEAD', 'f', '^'],
   ['--ignore-missing', '^', 'HEAD'],
+  // Ranges: an empty side means HEAD; a side that is ":" or starts with "^" or "~" never resolves.
+  ['^..'],
+  ['^..', '--'],
+  ['^..HEAD'],
+  ['^...HEAD'],
+  ['^HEAD~1..HEAD', '--'],
+  ['..^', '--'],
+  ['HEAD..^', '--'],
+  ['HEAD...^', '--'],
+  ['HEAD..~1', '--'],
+  ['~1..HEAD', '--'],
+  ['HEAD..^^', '--'],
+  ['HEAD^..'],
+  ['HEAD^..', '--'],
+  ['HEAD..', '--'],
+  ['..HEAD', '--'],
+  ['..', '--'],
+  ['...', '--'],
+  ['--ignore-missing', '^..'],
+  ['--ignore-missing', 'HEAD..^', '--'],
+  ['HEAD', '--', '^..'],
+  ['HEAD..^!', '--'],
+  ['^-1..HEAD'],
   ['^', '--ignore-missing', 'HEAD'],
   ['HEAD', '--', '^'],
   ['^^'],
