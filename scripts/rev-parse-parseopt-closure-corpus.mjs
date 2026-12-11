@@ -178,6 +178,14 @@ try {
       for (const second of paired) if (first !== second) record('rev-parse --parseopt', [first, second, ...tail]);
     }
   }
+  // An unknown word spelled as an operand: help before it exits first, after it Git refuses.
+  for (const tokens of [
+    [operand('--bogus'), ['--']],
+    [['--help'], operand('--bogus'), ['--']],
+    [operand('--bogus'), ['--help'], ['--']],
+  ]) {
+    record('rev-parse --parseopt', tokens);
+  }
   for (const tokens of QUOTED) record('rev-parse --sq-quote', tokens);
   if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${unexpected.join('\n')}`);
   const fixture = `${JSON.stringify(
@@ -192,7 +200,7 @@ try {
   // replays every case. Delegated rows and unknown spellings are not argument types.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated && candidate.site !== 'parse-options' && !candidate.restricted && !candidate.tokens.some((token) => Array.isArray(token) && UNTYPED.includes(token[0])))) {
+  for (const row of cases.filter((candidate) => !candidate.delegated && !candidate.restricted && !candidate.tokens.some((token) => Array.isArray(token) && UNTYPED.includes(token[0])))) {
     const family = `${row.command}:${row.exit ?? ''}:${row.diagnostic.replace(/'(?!--)[^']*'/g, "''")}:${row.tokens.length}:${row.site ?? ''}:${row.valid}`;
     // Every word of the vocabulary keeps its single-word row, so each exit spelling is pinned.
     if (row.tokens.length === 1 || (taken.get(family) ?? 0) < 2) {

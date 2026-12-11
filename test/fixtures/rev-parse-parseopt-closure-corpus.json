@@ -17435,6 +17435,77 @@
       "diagnostic": ""
     },
     {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        {
+          "operand": "--bogus"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--bogus",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "--bogus"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--help",
+        "--bogus",
+        "--"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": ""
+    },
+    {
+      "command": "rev-parse --parseopt",
+      "tokens": [
+        {
+          "operand": "--bogus"
+        },
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "rev-parse",
+        "--parseopt",
+        "--bogus",
+        "--help",
+        "--"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `bogus'",
+      "site": "parse-options"
+    },
+    {
       "command": "rev-parse --sq-quote",
       "tokens": [],
       "argv": [
