@@ -64,6 +64,9 @@ jobs:
         env:
           # The hosted images ship git-lfs; fail instead of skipping the real git-lfs tests.
           TYPE_GIT_REQUIRE_LFS: 'true'
+          # The Linux images ship localedef and the locale sources; fail instead of skipping the
+          # real translated-message tests (they run on Linux only).
+          TYPE_GIT_REQUIRE_LOCALEDEF: 'true'
 
   test-legacy-git:
     name: Test (Legacy Git 2.25)
@@ -118,6 +121,7 @@ jobs:
         env:
           TYPE_GIT_USE_LEGACY_VERSION: 'true'
           TYPE_GIT_REQUIRE_LFS: 'true'
+          TYPE_GIT_REQUIRE_LOCALEDEF: 'true'
 
   test-bun:
     name: Test (Bun)
