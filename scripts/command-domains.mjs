@@ -33,10 +33,12 @@ export function commandDomains(spec, referencedKeys) {
     }
   }
   domains.operands = [[], ['value'], ['value', 'value'], ['value', 'value', 'value'], ['value', 'value', 'value', 'value']];
-  // A rule that tests operands for a declared initial value (an empty pathspec) needs that
-  // value in the operand domain, or exploration never reaches the rule.
+  // A rule that tests operands (or the operands before or paths after "--", which share the
+  // operand domain) for a declared initial value (an empty pathspec) needs that value in the
+  // operand domain, or exploration never reaches the rule.
+  const operandKeys = ['operands', 'operandsBeforeSeparator', 'pathsAfterSeparator'];
   const operandIncludes = spec.rules.flatMap(rule => [rule.when, rule.guard].flat().filter(Boolean))
-    .filter(predicate => predicate.key === 'operands' && predicate.test === 'includes' && predicate.valueKey in (spec.initial ?? {}));
+    .filter(predicate => operandKeys.includes(predicate.key) && predicate.test === 'includes' && predicate.valueKey in (spec.initial ?? {}));
   for (const { valueKey } of operandIncludes) {
     add('operands', [spec.initial[valueKey]]);
     add('operands', ['value', spec.initial[valueKey]]);
@@ -105,5 +107,11 @@ export function commandDomains(spec, referencedKeys) {
   // operand0, operand1 and operands are correlated in actual argv; avoid reporting a false
   // reachability proof for this over-approximation.
   for (const rule of spec.rules) for (const key of referencedKeys(rule)) domains[key] ??= key === 'hasSeparator' ? [undefined, true] : key === 'argumentTokens' || key === 'pathsAfterSeparator' || key === 'operandsBeforeSeparator' ? domains.operands : [undefined];
+  // A separator array with its own domain (from a length test) still needs the tested value.
+  for (const { key, valueKey } of operandIncludes) {
+    if (domains[key] === domains.operands) continue;
+    add(key, [spec.initial[valueKey]]);
+    add(key, ['value', spec.initial[valueKey]]);
+  }
   return domains;
 }

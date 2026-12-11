@@ -1,4 +1,4 @@
-import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
+import { checkedOperand, checkedOperands, checkedRefSortKey } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { RepoLsRemoteOpts, RepoLsRemoteResult } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
@@ -33,7 +33,7 @@ export async function lsRemote(
   // Output options
 
   if (opts?.sort !== undefined) {
-    args.push('--sort', checkedOptionValue('lsRemote', 'sort', opts.sort));
+    args.push('--sort', checkedRefSortKey('lsRemote', opts.sort));
   }
 
   // Add remote name

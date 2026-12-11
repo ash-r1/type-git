@@ -119,8 +119,13 @@ describe('internal help in ordinary plumbing parsers', () => {
           expect(expected.stderr).toContain('unknown option');
           const actual = strict(repo).command(command, args as never);
           await expect(actual).rejects.toBeInstanceOf(GitArgumentError);
+          // An audited first pass reports the helper as Git does; the others name the check.
           await expect(actual).rejects.toMatchObject({
-            message: expect.stringContaining(`cli.${command}.${flag.slice(6)}-one-word`),
+            message: expect.stringContaining(
+              command === 'check-ignore'
+                ? `${flag}: unknown option`
+                : `cli.${command}.${flag.slice(6)}-one-word`,
+            ),
           });
         }
         await compare(command, [['--help-all'], [flag]], ['--help-all', flag]);

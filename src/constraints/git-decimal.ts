@@ -1,4 +1,5 @@
 import { integerState } from './git-integer.js';
+import { reachedHelp } from './help-probe.js';
 
 /** Independently changed numeric callbacks, observed on the selected executable. */
 export type GitDecimalCallback =
@@ -42,11 +43,7 @@ export function decimalCallbackFamily(
   ) {
     return 'modern';
   }
-  if (
-    result.exitCode === 129 &&
-    (result.stdout + result.stderr).includes('usage:') &&
-    !/error:|fatal:/.test(result.stderr)
-  ) {
+  if (reachedHelp(result)) {
     return 'legacy';
   }
   return undefined;

@@ -2,7 +2,7 @@ import type { InitOpts } from '../../core/git.js';
 import { checkedOperand, checkedOptionValue } from '../../core/operands.js';
 import { validateOptions } from '../../core/option-rules.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
-import { type ExecOpts, GitError } from '../../core/types.js';
+import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { BareRepoImpl } from '../../impl/bare-repo-impl.js';
 import { WorktreeRepoImpl } from '../../impl/worktree-repo-impl.js';
 import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
@@ -38,6 +38,9 @@ export async function init(
   const state = gitStateOf(git);
   const { runner } = state;
   validateOptions('init', opts);
+  if (path === '') {
+    throw new GitArgumentError('init: path must not be empty; Git cannot create an empty path.');
+  }
   const args = ['init'];
 
   // Quiet mode

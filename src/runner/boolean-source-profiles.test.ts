@@ -155,6 +155,42 @@ describe('boolean parser observations', () => {
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
     expect(adapters.exec.spawn.mock.calls[0]![0].argv).toContain('typegitprofile.boolean=0b1');
   });
+  it('selects the boolean profile for init --shared through the runner', async () => {
+    const run = async (binaryIntegers: boolean) => {
+      const adapters = createNodeAdapters();
+      adapters.exec.spawn = vi.fn(async ({ argv }: { argv: readonly string[] }) => {
+        if (argv.includes('typegitprofile.boolean=m')) {
+          return response(128, '', 'fatal: bad numeric config value');
+        }
+        if (argv.includes('typegitprofile.boolean=-2147483648')) {
+          return response(0, 'true\n');
+        }
+        if (argv.includes('typegitprofile.boolean=0b1')) {
+          return binaryIntegers
+            ? response(0, 'true\n')
+            : response(128, '', 'fatal: bad numeric config value');
+        }
+        return response(0);
+      });
+      const result = new StrictCommandRunner(new CliRunner(adapters)).runCommand(
+        { type: 'global' },
+        'init',
+        [['--shared', '0b1'], { operand: 'repo' }],
+        true,
+      );
+      return { adapters, result };
+    };
+    const supported = await run(true);
+    expect((await supported.result).exitCode).toBe(0);
+    const calls = supported.adapters.exec.spawn.mock.calls;
+    expect(calls.some((call) => call[0].argv.includes('typegitprofile.boolean=0b1'))).toBe(true);
+    expect(calls.at(-1)![0].argv).toEqual(['git', 'init', '--shared=0b1', 'repo']);
+    const unsupported = await run(false);
+    await expect(unsupported.result).rejects.toBeInstanceOf(GitArgumentError);
+    expect(
+      unsupported.adapters.exec.spawn.mock.calls.some((call) => call[0].argv.includes('init')),
+    ).toBe(false);
+  });
   it('retains original argv on an unrecognized config response', async () => {
     const adapters = createNodeAdapters();
     adapters.exec.spawn = vi

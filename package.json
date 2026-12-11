@@ -1,6 +1,6 @@
 {
   "name": "type-git",
-  "version": "0.8.10",
+  "version": "0.8.11",
   "description": "Type-safe Git wrapper library with LFS support, progress tracking, and abort control for Node.js/Deno/Bun",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -93,6 +93,7 @@
     "commands:generate": "node scripts/string-callbacks.mjs && node scripts/compound-decimals.mjs && node scripts/boolean-callbacks.mjs && node scripts/numeric-callbacks.mjs && node scripts/integer-type-tables.mjs && node scripts/url-byte-types.mjs && node scripts/commands.mjs",
     "commands:check": "node scripts/string-callbacks.mjs --check && node scripts/compound-decimals.mjs --check && node scripts/boolean-callbacks.mjs --check && node scripts/numeric-callbacks.mjs --check && node scripts/integer-type-tables.mjs --check && node scripts/url-byte-types.mjs --check && node scripts/commands.mjs --check",
     "commands:upstream-check": "node scripts/verify-upstream.mjs",
+    "commands:baseline-diff": "node scripts/baseline-diff.mjs",
     "commands:progress": "node scripts/command-progress.mjs"
   },
   "keywords": [

@@ -125,10 +125,23 @@ describe('rev-parse full usage and revision controls', () => {
       await compare([['--help-all']], ['--help-all'], '', outside);
       await compare([['-h']], ['-h'], '', outside);
       await compare([['--help-all'], { operand: 'HEAD' }], ['--help-all', 'HEAD'], '', outside);
-      await compare([['--verify'], ['--help-all']], ['--verify', '--help-all'], '', outside);
+      await compare(
+        [['--verify'], ['--help-all'], { operand: 'HEAD' }],
+        ['--verify', '--help-all', 'HEAD'],
+        '',
+        outside,
+      );
       await compare([['--verify'], { operand: 'HEAD' }], ['--verify', 'HEAD'], '', outside);
       await compare([['--is-inside-work-tree']], ['--is-inside-work-tree'], '', outside);
     }
+  });
+  it('refuses --verify with only a passthrough flag, as Git does', async () => {
+    const result = native(['rev-parse', '--verify', '--help-all']);
+    expect(result.status).toBe(128);
+    expect(result.stderr).toContain('Needed a single revision');
+    await expect(
+      strict(repo).command('rev-parse', [['--verify'], ['--help-all']] as never),
+    ).rejects.toThrow('verify-none');
   });
   it('pins successful ordinary payloads', async () => {
     const revision = native(['rev-parse', '--verify', 'HEAD']);
