@@ -1,5 +1,5 @@
 import { joinBytes } from '../../internal/bytes.js';
-import { abortKillSignal } from '../../internal/kill-signal.js';
+import { ABORTED_OUTPUT_GRACE_MS, abortKillSignal } from '../../internal/kill-signal.js';
 /**
  * Node.js ExecAdapter implementation
  */
@@ -204,6 +204,17 @@ export class NodeExecAdapter implements ExecAdapter {
         reject(error);
       });
 
+      // A descendant that survives the abort keeps the output pipes open, so 'close' would wait
+      // for it; once the aborted process has exited, stop reading after a short grace period.
+      child.on('exit', () => {
+        if (aborted) {
+          setTimeout(() => {
+            child.stdout?.destroy();
+            child.stderr?.destroy();
+          }, ABORTED_OUTPUT_GRACE_MS);
+        }
+      });
+
       child.on('close', (code, sig) => {
         signal?.removeEventListener('abort', abortHandler);
         if (sig) {
@@ -298,6 +309,17 @@ export class NodeExecAdapter implements ExecAdapter {
       child.on('error', (error: Error) => {
         signal?.removeEventListener('abort', abortHandler);
         reject(error);
+      });
+
+      // A descendant that survives the abort keeps the output pipes open, so 'close' would wait
+      // for it; once the aborted process has exited, stop reading after a short grace period.
+      child.on('exit', () => {
+        if (aborted) {
+          setTimeout(() => {
+            child.stdout?.destroy();
+            child.stderr?.destroy();
+          }, ABORTED_OUTPUT_GRACE_MS);
+        }
       });
 
       child.on('close', (code, sig) => {

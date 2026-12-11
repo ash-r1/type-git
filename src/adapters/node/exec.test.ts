@@ -212,6 +212,24 @@ describe('NodeExecAdapter', () => {
       },
     );
 
+    // Git's remote helper survives a signal to `git fetch` and keeps the output pipes open.
+    it.skipIf(process.platform === 'win32')(
+      'resolves an abort although a descendant keeps the output open',
+      async () => {
+        for (const streaming of [false, true]) {
+          const controller = new AbortController();
+          const options = { argv: ['sh', '-c', 'sleep 5 & wait'], signal: controller.signal };
+          const started = Date.now();
+          setTimeout(() => controller.abort(), 100);
+          const result = streaming
+            ? await adapter.spawnStreaming(options).wait()
+            : await adapter.spawn(options);
+          expect(result.aborted).toBe(true);
+          expect(Date.now() - started).toBeLessThan(2000);
+        }
+      },
+    );
+
     it('refuses a killSignal other than SIGTERM or SIGKILL', async () => {
       const options = {
         argv: ['node', '--version'],

@@ -12,3 +12,40 @@ export function abortKillSignal(killSignal: unknown): 'SIGTERM' | 'SIGKILL' {
   }
   return killSignal;
 }
+
+/**
+ * How long an adapter keeps reading output after an aborted process has exited. A descendant
+ * that outlives the signal (Git's remote helper `git-remote-http`, for example) inherits the
+ * output pipes and would otherwise hold the call open until it exits by itself.
+ */
+export const ABORTED_OUTPUT_GRACE_MS = 100;
+
+const ABANDONED: unique symbol = Symbol('abandoned');
+
+/**
+ * Resolve with `output`, or with `fallback` when the process was aborted, has exited, and its
+ * output has not ended within {@link ABORTED_OUTPUT_GRACE_MS}. Without an abort it waits for
+ * `output` as before.
+ */
+export async function outputUntilAbortedExit<T>(
+  output: Promise<T>,
+  exited: Promise<unknown>,
+  isAborted: () => boolean,
+  fallback: T,
+): Promise<T> {
+  const abandoned = exited.then(
+    () =>
+      isAborted()
+        ? new Promise<typeof ABANDONED>((resolve) =>
+            setTimeout(() => resolve(ABANDONED), ABORTED_OUTPUT_GRACE_MS),
+          )
+        : new Promise<never>(() => undefined),
+    () => new Promise<never>(() => undefined),
+  );
+  const result = await Promise.race([output, abandoned]);
+  if (result === ABANDONED) {
+    output.catch(() => undefined);
+    return fallback;
+  }
+  return result as T;
+}
