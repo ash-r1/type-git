@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { loadClosureCorpus } from '../../test/support/closure-corpus.js';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 
-const corpus = loadClosureCorpus('format-patch');
+const corpus = readJsonFixture<
+  typeof import('../../test/fixtures/format-patch-closure-corpus.json')
+>('format-patch-closure-corpus.json');
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
 function accepts(command: string, tokens: unknown[], argv: string[]): boolean | string {
