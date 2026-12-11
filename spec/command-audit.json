@@ -30557,7 +30557,7 @@
             "id": "refusal-order",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each of twenty-four tails and every ordered pair of distinct known words with the separator alone and with one argument after it. Longer sequences are not generated.",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each of twenty-four tails, every ordered pair of distinct known words (--git-completion-helper-all and the words the typed arguments cannot spell are not paired; --git-completion-helper-all is run alone with every tail) with the separator alone and with one argument after it, and three fixed sequences with an unknown word spelled as an operand around --help. Longer sequences are not generated.",
             "evidence": [
               "test/fixtures/rev-parse-parseopt-closure-corpus.json",
               "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
