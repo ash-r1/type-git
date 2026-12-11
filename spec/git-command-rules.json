@@ -523,6 +523,43 @@
       "origin": "git",
       "reason": "Unknown reference storage format.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c"
+    },
+    {
+      "id": "cli.init.empty-separate-git-dir",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty --separate-git-dir is not a valid path (real_pathdup dies before any directory is created).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c",
+      "when": [
+        {
+          "key": "separate-git-dir",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "cli.init.empty-directory",
+      "kind": "forbid",
+      "origin": "git",
+      "reason": "An empty directory operand cannot be created (cannot mkdir).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/init-db.c",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": ""
+        }
+      ]
+    },
+    {
+      "id": "cli.init.initial-branch",
+      "kind": "scalar",
+      "key": "initial-branch",
+      "parser": "initial-branch",
+      "origin": "type-git",
+      "reason": "type-git restriction: Git checks refs/heads/<name> with check_refname_format only after it has created the repository files, so an invalid name leaves a partial repository behind; when it reinitializes an existing repository Git ignores the name with a warning. type-git refuses such a name in both cases.",
+      "source": "https://github.com/git/git/blob/v2.55.0/setup.c"
     }
   ],
   "init-db": [
@@ -13948,6 +13985,20 @@
         "key": "fork-point",
         "test": "active"
       }
+    },
+    {
+      "id": "cli.merge-base.empty-operand",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/merge-base.c:get_commit_reference/handle_fork_point",
+      "reason": "An empty name never resolves to a commit or a ref, so every mode refuses it after the mode and operand-count checks; a help exit happens first.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
     }
   ],
   "apply": [
@@ -14092,6 +14143,45 @@
       "origin": "git",
       "reason": "Operand count follows the native command parser.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/show-ref.c"
+    },
+    {
+      "id": "cli.show-ref.verify-name",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "show-ref-verify-name",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "quiet",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Without -q, cmd_show_ref__verify dies for a name it cannot read in any repository: one outside refs/ that fails refname_is_safe, or one that fails check_refname_format with REFNAME_ALLOW_ONELEVEL. With -q it exits 1 instead, which is an answer.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/show-ref.c#L171-L187"
+    },
+    {
+      "id": "cli.show-ref.verify-name-quiet-reset",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "show-ref-verify-name",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "quiet",
+          "test": "lengthEquals",
+          "value": 0
+        }
+      ],
+      "origin": "git",
+      "reason": "The same check as cli.show-ref.verify-name when --no-quiet has reset an earlier -q (the quiet count is back to zero).",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/show-ref.c#L171-L187"
     }
   ],
   "for-each-ref": [
@@ -14487,6 +14577,20 @@
       "origin": "git",
       "reason": "Quiet and verbose modes conflict.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/check-ignore.c"
+    },
+    {
+      "id": "cli.check-ignore.empty-pathspec",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c#L638-L642",
+      "reason": "Every check-ignore operand is a pathspec, and parse_pathspec rejects an empty one after the mode checks (builtin/check-ignore.c:check_ignore); a help exit happens first.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-pathspec"
+        }
+      ]
     }
   ],
   "check-mailmap": [
@@ -14638,7 +14742,23 @@
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/check-ref-format.c"
     }
   ],
-  "ls-remote": [],
+  "ls-remote": [
+    {
+      "id": "cli.ls-remote.sort",
+      "kind": "eachScalar",
+      "key": "sort",
+      "parser": "ref-sort-key",
+      "guard": [
+        {
+          "key": "get-url",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Unless --get-url returns first, cmd_ls_remote parses every --sort key with ref_sorting_options after listing the refs, so each key is an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      "source": "Git 2.55.0 builtin/ls-remote.c:cmd_ls_remote -> ref-filter.c:ref_sorting_options/parse_ref_sorting"
+    }
+  ],
   "stripspace": [
     {
       "id": "cli.stripspace.operands",
@@ -14689,6 +14809,20 @@
       "origin": "git",
       "reason": "These parser states cannot be combined.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/ls-tree.c"
+    },
+    {
+      "id": "cli.ls-tree.empty-operand",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/ls-tree.c:cmd_ls_tree; pathspec.c:init_pathspec_item",
+      "reason": "An empty tree-ish never resolves, and parse_pathspec rejects an empty path after it; both come after the format and operand-count checks, and a help exit happens first.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
     }
   ],
   "ls-files": [
@@ -14906,6 +15040,63 @@
       "origin": "git",
       "reason": "HEAD cannot be deleted as a symbolic reference.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/symbolic-ref.c"
+    },
+    {
+      "id": "cli.symbolic-ref.head-target",
+      "kind": "scalar",
+      "key": "operand1",
+      "parser": "refs-prefix",
+      "guard": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "HEAD"
+        }
+      ],
+      "origin": "git",
+      "reason": "cmd_symbolic_ref refuses to point HEAD (the exact name) at a target outside refs/ before the format check.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/symbolic-ref.c"
+    },
+    {
+      "id": "cli.symbolic-ref.target",
+      "kind": "scalar",
+      "key": "operand1",
+      "parser": "refname-onelevel",
+      "origin": "git",
+      "reason": "cmd_symbolic_ref refuses a target that fails check_refname_format with REFNAME_ALLOW_ONELEVEL before updating the reference.",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/symbolic-ref.c"
+    },
+    {
+      "id": "cli.symbolic-ref.lookup-name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "refname-onelevel",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        }
+      ],
+      "origin": "git",
+      "reason": "With one name (reading or -d), check_symref resolves it with refs_resolve_ref_unsafe, which returns nothing for a name that fails check_refname_format with REFNAME_ALLOW_ONELEVEL, so Git dies with No such ref.",
+      "source": "https://github.com/git/git/blob/v2.55.0/refs.c#L2123-L2126"
+    },
+    {
+      "id": "cli.symbolic-ref.update-name",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "symbolic-ref-update-name",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 2
+        }
+      ],
+      "origin": "git",
+      "reason": "With a target, refs_update_symref refuses a pseudoref or a name that fails refname_is_safe (transaction_refname_valid) before any backend is involved.",
+      "source": "https://github.com/git/git/blob/v2.55.0/refs.c#L1360-L1382"
     }
   ],
   "write-tree": [],
@@ -17670,6 +17861,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": {
@@ -17741,6 +17936,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": [
@@ -17759,6 +17958,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         }
       ],
@@ -17782,6 +17985,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17816,6 +18023,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "count",
           "test": "active"
         }
@@ -17844,6 +18055,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17878,6 +18093,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "count",
           "test": "active"
         }
@@ -17906,6 +18125,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -17994,6 +18217,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": [
@@ -18012,6 +18239,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18038,6 +18269,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18058,6 +18293,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18084,6 +18323,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18104,6 +18347,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18130,6 +18377,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18150,6 +18401,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18176,6 +18431,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18196,6 +18455,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18222,6 +18485,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18242,6 +18509,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18268,6 +18539,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18288,6 +18563,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18314,6 +18593,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18334,6 +18617,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18360,6 +18647,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18380,6 +18671,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18406,6 +18701,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18426,6 +18725,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18452,6 +18755,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18472,6 +18779,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         },
         {
@@ -18498,6 +18809,10 @@
           "test": "inactive"
         },
         {
+          "key": "rev-list-help",
+          "test": "inactive"
+        },
+        {
           "key": "no-output",
           "test": "inactive"
         }
@@ -18519,6 +18834,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": [
@@ -18537,6 +18856,10 @@
       "guard": [
         {
           "key": "test-bitmap",
+          "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
           "test": "inactive"
         }
       ],
@@ -18557,6 +18880,10 @@
         {
           "key": "test-bitmap",
           "test": "inactive"
+        },
+        {
+          "key": "rev-list-help",
+          "test": "inactive"
         }
       ],
       "when": [
@@ -18568,6 +18895,194 @@
       "origin": "git",
       "reason": "Diff-dependent searching is unsupported by rev-list.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c"
+    },
+    {
+      "id": "cli.rev-list.empty-revision",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
+      "reason": "An empty word before \"--\" names no object, and setup_revisions refuses it as an ambiguous argument because no path is empty, unless an earlier --ignore-missing skips revisions that do not resolve.",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.empty-pathspec",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/pathspec.c",
+      "reason": "parse_pathspec rejects an empty path after \"--\".",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.empty-default",
+      "kind": "requiresAny",
+      "when": {
+        "key": "default",
+        "test": "equals",
+        "value": ""
+      },
+      "choices": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "stdin",
+          "test": "active"
+        },
+        {
+          "key": "all",
+          "test": "active"
+        },
+        {
+          "key": "branches",
+          "test": "active"
+        },
+        {
+          "key": "tags",
+          "test": "active"
+        },
+        {
+          "key": "remotes",
+          "test": "active"
+        },
+        {
+          "key": "glob",
+          "test": "active"
+        },
+        {
+          "key": "reflog",
+          "test": "active"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "active"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "active"
+        },
+        {
+          "key": "bisect",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "An empty --default names no revision; when no revision operand, ref selector or --stdin input is given, setup_revisions falls back to it and dies (diagnose_missing_default).",
+      "source": "https://github.com/git/git/blob/v2.55.0/revision.c"
+    },
+    {
+      "id": "cli.rev-list.raw-path-nul",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled -z as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-nul-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-promisor",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --exclude-promisor-objects as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-promisor-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-error",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=error as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-error-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-allow-any",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=allow-any as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-allow-any-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-print",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=print as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-print-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-print-info",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=print-info as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-print-info-word"
+        }
+      ]
+    },
+    {
+      "id": "cli.rev-list.raw-path-missing-allow-promisor",
+      "kind": "forbid",
+      "origin": "type-git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+      "reason": "The raw pre-scan reads a path spelled --missing=allow-promisor as the option; type-git refuses that path instead of letting it change rev-list's output or object handling.",
+      "when": [
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "raw-missing-allow-promisor-word"
+        }
+      ]
     }
   ],
   "bundle create": [
@@ -20131,7 +20646,450 @@
       "source": "Git 2.25.1/2.55.0 builtin/pull.c:run_fetch; builtin/fetch.c:cmd_fetch"
     }
   ],
-  "rev-parse": [],
+  "rev-parse": [
+    {
+      "id": "cli.rev-parse.empty-file",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "revs-only",
+          "test": "inactive"
+        },
+        {
+          "key": "flags",
+          "test": "inactive"
+        },
+        {
+          "key": "prefix",
+          "test": "inactive"
+        }
+      ],
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "An empty word before \"--\" names no revision, so Git takes it as a file argument relative to the working-tree prefix: verify_filename refuses it at the top level (ambiguous argument) but accepts it in a subdirectory, where it names that directory. type-git refuses it unless --revs-only or --flags hides file arguments or --prefix names the directory it stands for, because the outcome depends on the working directory."
+    },
+    {
+      "id": "cli.rev-parse.empty-file-empty-prefix",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "revs-only",
+          "test": "inactive"
+        },
+        {
+          "key": "flags",
+          "test": "inactive"
+        },
+        {
+          "key": "prefix",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "An empty --prefix names no directory, so an empty word is still refused as a file argument (ambiguous argument)."
+    },
+    {
+      "id": "cli.rev-parse.empty-verify",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "verify",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "Under --verify an empty word is a revision that does not resolve."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "With a \"--\" anywhere in argv a word before it that does not resolve is a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "A lone \"^\" looks up the empty name, which never resolves, so with a \"--\" in argv it is a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-default",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "default",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --default value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-prefix",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "prefix",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --prefix value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-git-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "git-path",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --git-path value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-resolve-git-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "resolve-git-dir",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --resolve-git-dir value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.empty-dashdash-n",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "n",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a -n value \"--\" also makes an empty word a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-default",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "default",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --default value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-prefix",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "prefix",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --prefix value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-git-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "git-path",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --git-path value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-resolve-git-dir",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "resolve-git-dir",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a --resolve-git-dir value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.caret-dashdash-n",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "caret-operand"
+        },
+        {
+          "key": "n",
+          "test": "equals",
+          "value": "--"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so a -n value \"--\" also makes a lone \"^\" a bad revision."
+    },
+    {
+      "id": "cli.rev-parse.verify-none",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "--verify (or --short) with no revision before \"--\" and no --default has nothing to show and fails (Needed a single revision)."
+    },
+    {
+      "id": "cli.rev-parse.verify-default-separator",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "active"
+        },
+        {
+          "key": "no-revs",
+          "test": "inactive"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "The \"--\" separator is a file argument, and show_file first shows the --default revision unverified: with no revision before \"--\" (or only a \"^@\" word, which either shows parents or leaves the default to be shown) the default is cleared without counting and --verify fails (Needed a single revision), and with a revision --verify prints two objects. type-git refuses --verify or --short with --default (without --no-revs) and a \"--\" separator."
+    },
+    {
+      "id": "cli.rev-parse.verify-default-no-revs-files",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "active"
+        },
+        {
+          "key": "no-revs",
+          "test": "active"
+        },
+        {
+          "key": "pathsAfterSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "Under --verify the \"--\" separator itself is not shown, but each file argument after it goes through show_file, which clears --default; under --no-revs that drops the default unshown, so with no counted revision --verify fails (Needed a single revision). type-git refuses --verify or --short with --default, --no-revs and a file argument after \"--\"."
+    },
+    {
+      "id": "cli.rev-parse.verify-one",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-one",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "Without --default, --verify needs exactly one plain revision; a range or parent shorthand counts only when it fails as a range and resolves as one object, which needs a \":\" or \"{\"."
+    },
+    {
+      "id": "cli.rev-parse.verify-empty-default",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-one",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "An empty --default never resolves, so --verify still needs exactly one plain revision."
+    },
+    {
+      "id": "cli.rev-parse.verify-default",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        },
+        {
+          "key": "default",
+          "test": "active"
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-default",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "A range or parent shorthand whose ends resolve is shown and clears --default, and one whose ends do not resolve fails, so with such a word --verify still needs exactly one plain revision. Git applies this only to a shorthand read after --default and before --no-revs (a shorthand before --default leaves the later default, and one after --no-revs clears nothing); type-git applies it wherever --default and --no-revs stand."
+    },
+    {
+      "id": "cli.rev-parse.verify-at-most-one",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "verify",
+          "test": "active"
+        }
+      ],
+      "key": "operandsBeforeSeparator",
+      "parser": "rev-parse-verify-at-most-one",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+      "reason": "--verify fails with more than one plain revision or a lone \"^\", whatever the default."
+    }
+  ],
   "rev-parse --parseopt": [
     {
       "id": "cli.rev-parse---parseopt.separator",
@@ -20444,10 +21402,503 @@
       "origin": "git",
       "reason": "Explicit ref formats must name a supported backend.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c"
+    },
+    {
+      "id": "cli.submodule-add.empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": ""
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_add looks the path up in the index (die_on_index_match), whose parse_pathspec refuses an empty string, with or without --force. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.empty-path-dot-url",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": ""
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_add looks the path up in the index (die_on_index_match), whose parse_pathspec refuses an empty string, with or without --force. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.path",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-path",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_add normalizes the path in place and looks it up in the index (die_on_index_match), whose parse_pathspec refuses an empty string (such as \".\" or \"a/..\") and a relative path outside the work tree (such as \"../x\"), with or without --force. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.path-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-path",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_add normalizes the path in place and looks it up in the index (die_on_index_match), whose parse_pathspec refuses an empty string (such as \".\" or \"a/..\") and a relative path outside the work tree (such as \"../x\"), with or without --force. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.path-name",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-path-name",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --name the normalized path is the submodule name, which check_submodule_name refuses when a \"..\" component is left (the in-place normalization of a path such as \"./a/../../x\" stops half-way and leaves \"a/a/../../x\"). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.path-name-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-path-name",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --name the normalized path is the submodule name, which check_submodule_name refuses when a \"..\" component is left (the in-place normalization of a path such as \"./a/../../x\" stops half-way and leaves \"a/a/../../x\"). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.normalized-dash-path",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-unforced-path",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --force, module_add checks the normalized path with an internal `git add --dry-run` call that has no \"--\", which parses a path starting with \"-\" (also \"./-x\") as an option and fails. git add accepts some such words as its own options (-v, --verbose, \"-\"); type-git refuses every path starting with \"-\" without --force (a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.unforced-path-name",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-unforced-path-name",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --name and without --force, module_add checks the normalized path both as the submodule name (check_submodule_name) and in an internal `git add --dry-run` with no \"--\"; Git runs on one platform, so both checks must pass under the same reading of \"\\\\\" (a separator only on Windows). type-git refuses a leading \"-\" even where git add reads it as one of its own options (a restriction)."
+    },
+    {
+      "id": "cli.submodule-add.normalized-dash-path-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-unforced-path",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --force, module_add checks the normalized path with an internal `git add --dry-run` call that has no \"--\", which parses a path starting with \"-\" (also \"./-x\") as an option and fails. git add accepts some such words as its own options (-v, --verbose, \"-\"); type-git refuses every path starting with \"-\" without --force (a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.unforced-path-name-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand1",
+      "parser": "submodule-add-unforced-path-name",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --name and without --force, module_add checks the normalized path both as the submodule name (check_submodule_name) and in an internal `git add --dry-run` with no \"--\"; Git runs on one platform, so both checks must pass under the same reading of \"\\\\\" (a separator only on Windows). type-git refuses a leading \"-\" even where git add reads it as one of its own options (a restriction)."
+    },
+    {
+      "id": "cli.submodule-add.name",
+      "kind": "scalar",
+      "key": "name",
+      "parser": "submodule-name",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_add refuses a --name that check_submodule_name rejects: an empty name or one with a \"..\" path component ('%s' is not a valid submodule name)."
+    },
+    {
+      "id": "cli.submodule-add.empty-repository",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/git-submodule.sh",
+      "reason": "The shell frontend prints its usage when the repository word is empty (test -z \"$1\")."
+    },
+    {
+      "id": "cli.submodule-add.repository-form",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": ""
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-repository",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_add accepts only a relative URL (./ or ../), an absolute path or a word with a colon (repo URL must be absolute or begin with ./|../)."
+    },
+    {
+      "id": "cli.submodule-add.guessable-path",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": ""
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessable-path",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without a path operand, git_url_basename must guess a directory name from the repository (No directory name could be guessed)."
+    },
+    {
+      "id": "cli.submodule-add.guessed-path",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessed-path",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "A guessed \".\" normalizes to an empty pathspec and a guessed \"..\" leaves the work tree. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.guessed-name",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessed-name",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --name the guessed path is the submodule name, which check_submodule_name refuses when it has a \"..\" component (such as \"a\\\\..\" on POSIX, where \"\\\\\" is not a directory separator but check_submodule_name splits on it). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.guessed-path-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessed-path",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "A guessed \".\" normalizes to an empty pathspec and a guessed \"..\" leaves the work tree. The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.guessed-name-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessed-name",
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without --name the guessed path is the submodule name, which check_submodule_name refuses when it has a \"..\" component (such as \"a\\\\..\" on POSIX, where \"\\\\\" is not a directory separator but check_submodule_name splits on it). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.default-dash-path",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": ""
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-default-path",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no \"--\", so a name starting with \"-\" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.guessed-unforced-name",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": ""
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "../"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessed-unforced-name",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without a path operand, --name and --force, module_add checks the guessed path both as the submodule name (check_submodule_name) and in an internal `git add --dry-run` with no \"--\"; Git runs on one platform, so both checks must pass under the same reading of \"\\\\\" (a separator only on Windows). type-git refuses a leading \"-\" even where git add reads it as one of its own options (a restriction)."
+    },
+    {
+      "id": "cli.submodule-add.default-dash-path-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": ""
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-default-path",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without a path operand and without --force, the guessed directory name goes to the internal `git add --dry-run` call with no \"--\", so a name starting with \"-\" fails as an option (refused also where git add takes it as one of its own options, a restriction). The rule applies when the repository is a relative URL (./ or ../), which module_add accepts only from the top level of the work tree; from a subdirectory the path is joined to that prefix first, so other repositories leave it to Git."
+    },
+    {
+      "id": "cli.submodule-add.guessed-unforced-name-dot-url",
+      "kind": "scalar",
+      "guard": [
+        {
+          "key": "name",
+          "test": "inactive"
+        },
+        {
+          "key": "operands",
+          "test": "lengthEquals",
+          "value": 1
+        },
+        {
+          "key": "force",
+          "test": "inactive"
+        },
+        {
+          "key": "operand0",
+          "test": "notEquals",
+          "value": ""
+        },
+        {
+          "key": "operand0",
+          "test": "startsWith",
+          "value": "./"
+        }
+      ],
+      "key": "operand0",
+      "parser": "submodule-add-guessed-unforced-name",
+      "origin": "type-git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Without a path operand, --name and --force, module_add checks the guessed path both as the submodule name (check_submodule_name) and in an internal `git add --dry-run` with no \"--\"; Git runs on one platform, so both checks must pass under the same reading of \"\\\\\" (a separator only on Windows). type-git refuses a leading \"-\" even where git add reads it as one of its own options (a restriction)."
     }
   ],
   "submodule foreach": [],
-  "submodule init": [],
+  "submodule init": [
+    {
+      "id": "cli.submodule-init.empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_list_compute passes every word to parse_pathspec, which refuses an empty string."
+    }
+  ],
   "submodule deinit": [
     {
       "id": "cli.submodule-deinit.all-paths",
@@ -20475,6 +21926,20 @@
       "origin": "git",
       "reason": "Native parser requires this number of arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c"
+    },
+    {
+      "id": "cli.submodule-deinit.empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_list_compute passes every word to parse_pathspec, which refuses an empty string."
     }
   ],
   "submodule update": [
@@ -20523,6 +21988,43 @@
       "origin": "git",
       "source": "https://github.com/git/git/blob/v2.55.0/git-submodule.sh",
       "reason": "The shell forwards its last init spelling unchanged; the helper rejects -i. A later --init replaces it."
+    },
+    {
+      "id": "cli.submodule-update.empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_list_compute passes every word to parse_pathspec, which refuses an empty string."
+    },
+    {
+      "id": "cli.submodule-update.jobs-negative",
+      "kind": "range",
+      "key": "jobs",
+      "min": 0,
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "A negative --jobs is taken as a huge process count and update_submodules dies (data too large to fit into virtual memory space)."
+    },
+    {
+      "id": "cli.submodule-update.jobs-zero",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "jobs",
+          "test": "equals",
+          "value": 0
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "Git 2.55.0 aborts with an internal BUG (you must provide a non-zero number of processes) when --jobs is 0, unless an earlier error (such as an unmatched path) ends the command first."
     }
   ],
   "submodule set-branch": [
@@ -20605,11 +22107,75 @@
       "origin": "git",
       "reason": "Cached and files conflict unless a zero summary limit returns early.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c"
+    },
+    {
+      "id": "cli.submodule-summary.empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "summary-limit",
+          "test": "notEquals",
+          "value": 0
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "An empty word is refused: as the commit it is not a revision, and as a path parse_pathspec refuses an empty string. A zero summary limit returns before the words are read."
     }
   ],
-  "submodule status": [],
-  "submodule sync": [],
-  "submodule absorbgitdirs": [],
+  "submodule status": [
+    {
+      "id": "cli.submodule-status.empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_list_compute passes every word to parse_pathspec, which refuses an empty string."
+    }
+  ],
+  "submodule sync": [
+    {
+      "id": "cli.submodule-sync.empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_list_compute passes every word to parse_pathspec, which refuses an empty string."
+    }
+  ],
+  "submodule absorbgitdirs": [
+    {
+      "id": "cli.submodule-absorbgitdirs.empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c",
+      "reason": "module_list_compute passes every word to parse_pathspec, which refuses an empty string."
+    }
+  ],
   "submodule--helper": [
     {
       "id": "cli.submodule--helper.operation",

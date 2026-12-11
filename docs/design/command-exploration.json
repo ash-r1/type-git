@@ -2046,7 +2046,371 @@
     },
     {
       "command": "init",
-      "rules": 4,
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "origin": "git",
+        "reason": "The ordinary native option pass resolves long prefixes and clusters and runs the --shared callback for each occurrence before help, the operand count or the final checks. Both end markers are consumed. Exact internal --help-all is also a first-pass exit, including first position, unlike documentation-dispatched --help.",
+        "source": "https://github.com/git/git/blob/v2.55.0/parse-options.c#L988; Git 2.55.0 git.c:handle_builtin",
+        "exceptFirst": [
+          "--help"
+        ],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "longForms": {
+          "plain": {
+            "--b": "--bare",
+            "--ba": "--bare",
+            "--bar": "--bare",
+            "--bare": "--bare",
+            "--i": "--initial-branch",
+            "--in": "--initial-branch",
+            "--ini": "--initial-branch",
+            "--init": "--initial-branch",
+            "--initi": "--initial-branch",
+            "--initia": "--initial-branch",
+            "--initial": "--initial-branch",
+            "--initial-": "--initial-branch",
+            "--initial-b": "--initial-branch",
+            "--initial-br": "--initial-branch",
+            "--initial-bra": "--initial-branch",
+            "--initial-bran": "--initial-branch",
+            "--initial-branc": "--initial-branch",
+            "--initial-branch": "--initial-branch",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-b": "--no-bare",
+            "--no-ba": "--no-bare",
+            "--no-bar": "--no-bare",
+            "--no-bare": "--no-bare",
+            "--no-i": "--no-initial-branch",
+            "--no-in": "--no-initial-branch",
+            "--no-ini": "--no-initial-branch",
+            "--no-init": "--no-initial-branch",
+            "--no-initi": "--no-initial-branch",
+            "--no-initia": "--no-initial-branch",
+            "--no-initial": "--no-initial-branch",
+            "--no-initial-": "--no-initial-branch",
+            "--no-initial-b": "--no-initial-branch",
+            "--no-initial-br": "--no-initial-branch",
+            "--no-initial-bra": "--no-initial-branch",
+            "--no-initial-bran": "--no-initial-branch",
+            "--no-initial-branc": "--no-initial-branch",
+            "--no-initial-branch": "--no-initial-branch",
+            "--no-o": "--no-object-format",
+            "--no-ob": "--no-object-format",
+            "--no-obj": "--no-object-format",
+            "--no-obje": "--no-object-format",
+            "--no-objec": "--no-object-format",
+            "--no-object": "--no-object-format",
+            "--no-object-": "--no-object-format",
+            "--no-object-f": "--no-object-format",
+            "--no-object-fo": "--no-object-format",
+            "--no-object-for": "--no-object-format",
+            "--no-object-form": "--no-object-format",
+            "--no-object-forma": "--no-object-format",
+            "--no-object-format": "--no-object-format",
+            "--no-q": "--no-quiet",
+            "--no-qu": "--no-quiet",
+            "--no-qui": "--no-quiet",
+            "--no-quie": "--no-quiet",
+            "--no-quiet": "--no-quiet",
+            "--no-r": "--no-ref-format",
+            "--no-re": "--no-ref-format",
+            "--no-ref": "--no-ref-format",
+            "--no-ref-": "--no-ref-format",
+            "--no-ref-f": "--no-ref-format",
+            "--no-ref-fo": "--no-ref-format",
+            "--no-ref-for": "--no-ref-format",
+            "--no-ref-form": "--no-ref-format",
+            "--no-ref-forma": "--no-ref-format",
+            "--no-ref-format": "--no-ref-format",
+            "--no-s": "--no-separate-git-dir",
+            "--no-se": "--no-separate-git-dir",
+            "--no-sep": "--no-separate-git-dir",
+            "--no-sepa": "--no-separate-git-dir",
+            "--no-separ": "--no-separate-git-dir",
+            "--no-separa": "--no-separate-git-dir",
+            "--no-separat": "--no-separate-git-dir",
+            "--no-separate": "--no-separate-git-dir",
+            "--no-separate-": "--no-separate-git-dir",
+            "--no-separate-g": "--no-separate-git-dir",
+            "--no-separate-gi": "--no-separate-git-dir",
+            "--no-separate-git": "--no-separate-git-dir",
+            "--no-separate-git-": "--no-separate-git-dir",
+            "--no-separate-git-d": "--no-separate-git-dir",
+            "--no-separate-git-di": "--no-separate-git-dir",
+            "--no-separate-git-dir": "--no-separate-git-dir",
+            "--no-t": "--no-template",
+            "--no-te": "--no-template",
+            "--no-tem": "--no-template",
+            "--no-temp": "--no-template",
+            "--no-templ": "--no-template",
+            "--no-templa": "--no-template",
+            "--no-templat": "--no-template",
+            "--no-template": "--no-template",
+            "--o": "--object-format",
+            "--ob": "--object-format",
+            "--obj": "--object-format",
+            "--obje": "--object-format",
+            "--objec": "--object-format",
+            "--object": "--object-format",
+            "--object-": "--object-format",
+            "--object-f": "--object-format",
+            "--object-fo": "--object-format",
+            "--object-for": "--object-format",
+            "--object-form": "--object-format",
+            "--object-forma": "--object-format",
+            "--object-format": "--object-format",
+            "--q": "--quiet",
+            "--qu": "--quiet",
+            "--qui": "--quiet",
+            "--quie": "--quiet",
+            "--quiet": "--quiet",
+            "--r": "--ref-format",
+            "--re": "--ref-format",
+            "--ref": "--ref-format",
+            "--ref-": "--ref-format",
+            "--ref-f": "--ref-format",
+            "--ref-fo": "--ref-format",
+            "--ref-for": "--ref-format",
+            "--ref-form": "--ref-format",
+            "--ref-forma": "--ref-format",
+            "--ref-format": "--ref-format",
+            "--s": null,
+            "--se": "--separate-git-dir",
+            "--sep": "--separate-git-dir",
+            "--sepa": "--separate-git-dir",
+            "--separ": "--separate-git-dir",
+            "--separa": "--separate-git-dir",
+            "--separat": "--separate-git-dir",
+            "--separate": "--separate-git-dir",
+            "--separate-": "--separate-git-dir",
+            "--separate-g": "--separate-git-dir",
+            "--separate-gi": "--separate-git-dir",
+            "--separate-git": "--separate-git-dir",
+            "--separate-git-": "--separate-git-dir",
+            "--separate-git-d": "--separate-git-dir",
+            "--separate-git-di": "--separate-git-dir",
+            "--separate-git-dir": "--separate-git-dir",
+            "--sh": "--shared",
+            "--sha": "--shared",
+            "--shar": "--shared",
+            "--share": "--shared",
+            "--shared": "--shared",
+            "--t": "--template",
+            "--te": "--template",
+            "--tem": "--template",
+            "--temp": "--template",
+            "--templ": "--template",
+            "--templa": "--template",
+            "--templat": "--template",
+            "--template": "--template"
+          },
+          "attached": {
+            "--b": "--bare",
+            "--ba": "--bare",
+            "--bar": "--bare",
+            "--bare": "--bare",
+            "--i": "--initial-branch",
+            "--in": "--initial-branch",
+            "--ini": "--initial-branch",
+            "--init": "--initial-branch",
+            "--initi": "--initial-branch",
+            "--initia": "--initial-branch",
+            "--initial": "--initial-branch",
+            "--initial-": "--initial-branch",
+            "--initial-b": "--initial-branch",
+            "--initial-br": "--initial-branch",
+            "--initial-bra": "--initial-branch",
+            "--initial-bran": "--initial-branch",
+            "--initial-branc": "--initial-branch",
+            "--initial-branch": "--initial-branch",
+            "--no-": null,
+            "--no-b": "--no-bare",
+            "--no-ba": "--no-bare",
+            "--no-bar": "--no-bare",
+            "--no-bare": "--no-bare",
+            "--no-i": "--no-initial-branch",
+            "--no-in": "--no-initial-branch",
+            "--no-ini": "--no-initial-branch",
+            "--no-init": "--no-initial-branch",
+            "--no-initi": "--no-initial-branch",
+            "--no-initia": "--no-initial-branch",
+            "--no-initial": "--no-initial-branch",
+            "--no-initial-": "--no-initial-branch",
+            "--no-initial-b": "--no-initial-branch",
+            "--no-initial-br": "--no-initial-branch",
+            "--no-initial-bra": "--no-initial-branch",
+            "--no-initial-bran": "--no-initial-branch",
+            "--no-initial-branc": "--no-initial-branch",
+            "--no-initial-branch": "--no-initial-branch",
+            "--no-o": "--no-object-format",
+            "--no-ob": "--no-object-format",
+            "--no-obj": "--no-object-format",
+            "--no-obje": "--no-object-format",
+            "--no-objec": "--no-object-format",
+            "--no-object": "--no-object-format",
+            "--no-object-": "--no-object-format",
+            "--no-object-f": "--no-object-format",
+            "--no-object-fo": "--no-object-format",
+            "--no-object-for": "--no-object-format",
+            "--no-object-form": "--no-object-format",
+            "--no-object-forma": "--no-object-format",
+            "--no-object-format": "--no-object-format",
+            "--no-q": "--no-quiet",
+            "--no-qu": "--no-quiet",
+            "--no-qui": "--no-quiet",
+            "--no-quie": "--no-quiet",
+            "--no-quiet": "--no-quiet",
+            "--no-r": "--no-ref-format",
+            "--no-re": "--no-ref-format",
+            "--no-ref": "--no-ref-format",
+            "--no-ref-": "--no-ref-format",
+            "--no-ref-f": "--no-ref-format",
+            "--no-ref-fo": "--no-ref-format",
+            "--no-ref-for": "--no-ref-format",
+            "--no-ref-form": "--no-ref-format",
+            "--no-ref-forma": "--no-ref-format",
+            "--no-ref-format": "--no-ref-format",
+            "--no-s": "--no-separate-git-dir",
+            "--no-se": "--no-separate-git-dir",
+            "--no-sep": "--no-separate-git-dir",
+            "--no-sepa": "--no-separate-git-dir",
+            "--no-separ": "--no-separate-git-dir",
+            "--no-separa": "--no-separate-git-dir",
+            "--no-separat": "--no-separate-git-dir",
+            "--no-separate": "--no-separate-git-dir",
+            "--no-separate-": "--no-separate-git-dir",
+            "--no-separate-g": "--no-separate-git-dir",
+            "--no-separate-gi": "--no-separate-git-dir",
+            "--no-separate-git": "--no-separate-git-dir",
+            "--no-separate-git-": "--no-separate-git-dir",
+            "--no-separate-git-d": "--no-separate-git-dir",
+            "--no-separate-git-di": "--no-separate-git-dir",
+            "--no-separate-git-dir": "--no-separate-git-dir",
+            "--no-t": "--no-template",
+            "--no-te": "--no-template",
+            "--no-tem": "--no-template",
+            "--no-temp": "--no-template",
+            "--no-templ": "--no-template",
+            "--no-templa": "--no-template",
+            "--no-templat": "--no-template",
+            "--no-template": "--no-template",
+            "--o": "--object-format",
+            "--ob": "--object-format",
+            "--obj": "--object-format",
+            "--obje": "--object-format",
+            "--objec": "--object-format",
+            "--object": "--object-format",
+            "--object-": "--object-format",
+            "--object-f": "--object-format",
+            "--object-fo": "--object-format",
+            "--object-for": "--object-format",
+            "--object-form": "--object-format",
+            "--object-forma": "--object-format",
+            "--object-format": "--object-format",
+            "--q": "--quiet",
+            "--qu": "--quiet",
+            "--qui": "--quiet",
+            "--quie": "--quiet",
+            "--quiet": "--quiet",
+            "--r": "--ref-format",
+            "--re": "--ref-format",
+            "--ref": "--ref-format",
+            "--ref-": "--ref-format",
+            "--ref-f": "--ref-format",
+            "--ref-fo": "--ref-format",
+            "--ref-for": "--ref-format",
+            "--ref-form": "--ref-format",
+            "--ref-forma": "--ref-format",
+            "--ref-format": "--ref-format",
+            "--s": null,
+            "--se": "--separate-git-dir",
+            "--sep": "--separate-git-dir",
+            "--sepa": "--separate-git-dir",
+            "--separ": "--separate-git-dir",
+            "--separa": "--separate-git-dir",
+            "--separat": "--separate-git-dir",
+            "--separate": "--separate-git-dir",
+            "--separate-": "--separate-git-dir",
+            "--separate-g": "--separate-git-dir",
+            "--separate-gi": "--separate-git-dir",
+            "--separate-git": "--separate-git-dir",
+            "--separate-git-": "--separate-git-dir",
+            "--separate-git-d": "--separate-git-dir",
+            "--separate-git-di": "--separate-git-dir",
+            "--separate-git-dir": "--separate-git-dir",
+            "--sh": "--shared",
+            "--sha": "--shared",
+            "--shar": "--shared",
+            "--share": "--shared",
+            "--shared": "--shared",
+            "--t": "--template",
+            "--te": "--template",
+            "--tem": "--template",
+            "--temp": "--template",
+            "--templ": "--template",
+            "--templa": "--template",
+            "--templat": "--template",
+            "--template": "--template"
+          }
+        },
+        "firstPassOptions": [
+          "--bare",
+          "--help",
+          "--help-all",
+          "--initial-branch",
+          "--no-bare",
+          "--no-initial-branch",
+          "--no-object-format",
+          "--no-quiet",
+          "--no-ref-format",
+          "--no-separate-git-dir",
+          "--no-template",
+          "--object-format",
+          "--quiet",
+          "--ref-format",
+          "--separate-git-dir",
+          "--shared",
+          "--template",
+          "-b",
+          "-h",
+          "-q"
+        ],
+        "firstPassLongNames": [
+          "bare",
+          "initial-branch",
+          "object-format",
+          "quiet",
+          "ref-format",
+          "separate-git-dir",
+          "shared",
+          "template"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 7,
       "domains": {
         "template": [
           "undefined",
@@ -2085,7 +2449,18 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"main\"",
+          "\"a/b\"",
+          "\"-x\"",
+          "\"HEAD\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\".a\"",
+          "\"a b\"",
+          "\"a@{b\"",
+          "\"@\""
         ],
         "object-format": [
           "undefined",
@@ -2117,6 +2492,7 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
           "\"value\""
         ],
@@ -2126,14 +2502,17 @@
           "true"
         ]
       },
-      "total": "19845000",
-      "accepted": "1069200",
-      "nodes": 44,
+      "total": "95256000",
+      "accepted": "1574640",
+      "nodes": 117,
       "isolatedRuleWitnesses": {
         "cli.init.directory": "{\"operands\":[\"value\",\"value\"]}",
-        "cli.init.bare-directory": "{\"bare\":true,\"operands\":[],\"separate-git-dir\":\"\"}",
+        "cli.init.bare-directory": "{\"bare\":true,\"operands\":[],\"separate-git-dir\":\"value\"}",
         "cli.init.object-format": "{\"object-format\":\"\",\"operands\":[]}",
-        "cli.init.ref-format": "{\"operands\":[],\"ref-format\":\"\"}"
+        "cli.init.ref-format": "{\"operands\":[],\"ref-format\":\"\"}",
+        "cli.init.empty-separate-git-dir": "{\"operands\":[],\"separate-git-dir\":\"\"}",
+        "cli.init.empty-directory": "{\"operand0\":\"\",\"operands\":[]}",
+        "cli.init.initial-branch": "{\"initial-branch\":\"\",\"operands\":[]}"
       }
     },
     {
@@ -26709,7 +27088,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ],
         "operand0": [
           "undefined",
@@ -26753,22 +27136,26 @@
           "[\"^!\"]",
           "[\"1\",\"^!\"]",
           "[\"@\"]",
-          "[\"1\",\"@\"]"
+          "[\"1\",\"@\"]",
+          "[\"value\",\"\"]",
+          "[\"value\",\"^\"]"
         ],
         "pathsAfterSeparator": [
           "undefined",
           "[]",
           "[\"value\"]",
-          "[\"value\",\"value\"]"
+          "[\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "hasSeparator": [
           "undefined",
           "true"
         ]
       },
-      "total": "70102216254846480471914792252503544127341604591725522103625983555545333760000000000000000000000000000000000000",
-      "accepted": "1565965807187148114190516325426607902414561848704674224394831223642466025472000000000000000000000000000000",
-      "nodes": 920072,
+      "total": "200747255638878557715028723268532876364660049512668540569474407454516183040000000000000000000000000000000000000",
+      "accepted": "3418548453509959883135543542021601093220428965760096712996907692810011934720000000000000000000000000000000",
+      "nodes": 1017612,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -26800,7 +27187,7 @@
         "log.revision-base": "{\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
         "log.separated-revision-base": "{\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"]}",
         "log.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[]}",
-        "log.empty-pathspec": null
+        "log.empty-pathspec": "{\"empty-operand\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
     },
     {
@@ -30647,7 +31034,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ],
         "operand0": [
           "undefined",
@@ -30691,22 +31082,26 @@
           "[\"^!\"]",
           "[\"1\",\"^!\"]",
           "[\"@\"]",
-          "[\"1\",\"@\"]"
+          "[\"1\",\"@\"]",
+          "[\"value\",\"\"]",
+          "[\"value\",\"^\"]"
         ],
         "pathsAfterSeparator": [
           "undefined",
           "[]",
           "[\"value\"]",
-          "[\"value\",\"value\"]"
+          "[\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "hasSeparator": [
           "undefined",
           "true"
         ]
       },
-      "total": "70102216254846480471914792252503544127341604591725522103625983555545333760000000000000000000000000000000000000",
-      "accepted": "1565965807187148114190516325426607902414561848704674224394831223642466025472000000000000000000000000000000",
-      "nodes": 920072,
+      "total": "200747255638878557715028723268532876364660049512668540569474407454516183040000000000000000000000000000000000000",
+      "accepted": "3418548453509959883135543542021601093220428965760096712996907692810011934720000000000000000000000000000000",
+      "nodes": 1017612,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -30738,7 +31133,7 @@
         "show.revision-base": "{\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
         "show.separated-revision-base": "{\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"]}",
         "show.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[]}",
-        "show.empty-pathspec": null
+        "show.empty-pathspec": "{\"empty-operand\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
     },
     {
@@ -32308,7 +32703,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"-\"]",
+          "[\"value\",\"-\"]"
         ],
         "operand0": [
           "undefined",
@@ -32322,7 +32719,9 @@
         "operandsBeforeSeparator": [
           "undefined",
           "[]",
-          "[\"value\"]"
+          "[\"value\"]",
+          "[\"-\"]",
+          "[\"value\",\"-\"]"
         ],
         "pathsAfterSeparator": [
           "undefined",
@@ -32335,9 +32734,9 @@
           "true"
         ]
       },
-      "total": "27058076392390690344187873084829836364657026456907316656324419466035200000000000000000000000000000000000",
-      "accepted": "43848638552577780622177919341852981425116735591804590426885695713201199513600000000000000000000000000",
-      "nodes": 241005,
+      "total": "63135511582244944136438370531269618184199728399450405531423645420748800000000000000000000000000000000000",
+      "accepted": "82158507957927382001277393935433504578224072259606903650032923867896432558080000000000000000000000000",
+      "nodes": 432916,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -32367,7 +32766,7 @@
         "diff.max-depth-zero-without-trees": "{\"max-depth\":0,\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "diff.object-pickaxe-regex": "{\"find-object\":\"\",\"operands\":[],\"pickaxe-regex\":true}",
         "diff.object-pickaxe-ignore-case": "{\"find-object\":\"\",\"operands\":[],\"regexp-ignore-case\":true}",
-        "diff.dash-word": null
+        "diff.dash-word": "{\"dash-word\":\"-\",\"operands\":[],\"operandsBeforeSeparator\":[\"-\"]}"
       }
     },
     {
@@ -36663,7 +37062,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ],
         "operand0": [
           "undefined",
@@ -36707,7 +37110,9 @@
           "[\"^!\"]",
           "[\"1\",\"^!\"]",
           "[\"@\"]",
-          "[\"1\",\"@\"]"
+          "[\"1\",\"@\"]",
+          "[\"value\",\"\"]",
+          "[\"value\",\"^\"]"
         ],
         "hasSeparator": [
           "undefined",
@@ -36718,12 +37123,16 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ]
       },
-      "total": "39862344685218427739205348741043955358646512190979529002620796534784000000000000000000000000000000000000",
-      "accepted": "26805972763221079357882106219138930737750612765647520651848606686128373760000000000000000000000000000",
-      "nodes": 141743,
+      "total": "136981511736477869867451107491951046596076196438093290572642373546803200000000000000000000000000000000000",
+      "accepted": "81844198354033498571948453758270140258419631398654799344820155608799694028800000000000000000000000000",
+      "nodes": 177284,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -36745,7 +37154,7 @@
         "diff-tree.revision-base": "{\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.separated-revision-base": "{\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
-        "diff-tree.empty-pathspec": null
+        "diff-tree.empty-pathspec": "{\"empty-operand\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
     },
     {
@@ -58684,16 +59093,148 @@
           "--help",
           "--help-all"
         ],
+        "origin": "git",
+        "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes and short clusters and refuses a second different mode before help, the mode and operand checks or revision lookup. Both end markers are consumed and all retained words are revisions; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.55.0 builtin/merge-base.c:cmd_merge_base parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
         "exceptFirst": [
           "--help"
         ],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
         "singleWordExits": [
           "--git-completion-helper",
           "--git-completion-helper-all"
         ],
-        "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand or mode checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-        "source": "Git 2.55.0 builtin/merge-base.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+        "longForms": {
+          "plain": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--f": "--fork-point",
+            "--fo": "--fork-point",
+            "--for": "--fork-point",
+            "--fork": "--fork-point",
+            "--fork-": "--fork-point",
+            "--fork-p": "--fork-point",
+            "--fork-po": "--fork-point",
+            "--fork-poi": "--fork-point",
+            "--fork-poin": "--fork-point",
+            "--fork-point": "--fork-point",
+            "--i": null,
+            "--in": "--independent",
+            "--ind": "--independent",
+            "--inde": "--independent",
+            "--indep": "--independent",
+            "--indepe": "--independent",
+            "--indepen": "--independent",
+            "--independ": "--independent",
+            "--independe": "--independent",
+            "--independen": "--independent",
+            "--independent": "--independent",
+            "--is": "--is-ancestor",
+            "--is-": "--is-ancestor",
+            "--is-a": "--is-ancestor",
+            "--is-an": "--is-ancestor",
+            "--is-anc": "--is-ancestor",
+            "--is-ance": "--is-ancestor",
+            "--is-ances": "--is-ancestor",
+            "--is-ancest": "--is-ancestor",
+            "--is-ancesto": "--is-ancestor",
+            "--is-ancestor": "--is-ancestor",
+            "--n": "--no-all",
+            "--no": "--no-all",
+            "--no-": null,
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--o": "--octopus",
+            "--oc": "--octopus",
+            "--oct": "--octopus",
+            "--octo": "--octopus",
+            "--octop": "--octopus",
+            "--octopu": "--octopus",
+            "--octopus": "--octopus"
+          },
+          "attached": {
+            "--a": "--all",
+            "--al": "--all",
+            "--all": "--all",
+            "--f": "--fork-point",
+            "--fo": "--fork-point",
+            "--for": "--fork-point",
+            "--fork": "--fork-point",
+            "--fork-": "--fork-point",
+            "--fork-p": "--fork-point",
+            "--fork-po": "--fork-point",
+            "--fork-poi": "--fork-point",
+            "--fork-poin": "--fork-point",
+            "--fork-point": "--fork-point",
+            "--i": null,
+            "--in": "--independent",
+            "--ind": "--independent",
+            "--inde": "--independent",
+            "--indep": "--independent",
+            "--indepe": "--independent",
+            "--indepen": "--independent",
+            "--independ": "--independent",
+            "--independe": "--independent",
+            "--independen": "--independent",
+            "--independent": "--independent",
+            "--is": "--is-ancestor",
+            "--is-": "--is-ancestor",
+            "--is-a": "--is-ancestor",
+            "--is-an": "--is-ancestor",
+            "--is-anc": "--is-ancestor",
+            "--is-ance": "--is-ancestor",
+            "--is-ances": "--is-ancestor",
+            "--is-ancest": "--is-ancestor",
+            "--is-ancesto": "--is-ancestor",
+            "--is-ancestor": "--is-ancestor",
+            "--no-": "--no-all",
+            "--no-a": "--no-all",
+            "--no-al": "--no-all",
+            "--no-all": "--no-all",
+            "--o": "--octopus",
+            "--oc": "--octopus",
+            "--oct": "--octopus",
+            "--octo": "--octopus",
+            "--octop": "--octopus",
+            "--octopu": "--octopus",
+            "--octopus": "--octopus"
+          }
+        },
+        "firstPassOptions": [
+          "--all",
+          "--fork-point",
+          "--help",
+          "--help-all",
+          "--independent",
+          "--is-ancestor",
+          "--no-all",
+          "--octopus",
+          "-a",
+          "-h"
+        ],
+        "firstPassLongNames": [
+          "all",
+          "fork-point",
+          "independent",
+          "is-ancestor",
+          "octopus"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
       },
       "modes": [
         {
@@ -58755,48 +59296,12 @@
           ]
         }
       ],
-      "transitions": [
-        {
-          "flag": "--git-completion-helper",
-          "rules": [
-            "cli.merge-base.completion-helper-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.merge-base.completion-helper-one-word": "{}"
-          }
-        },
-        {
-          "flag": "--git-completion-helper-all",
-          "rules": [
-            "cli.merge-base.completion-helper-all-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.merge-base.completion-helper-all-one-word": "{}"
-          }
-        }
-      ],
-      "rules": 4,
+      "rules": 5,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "all": [
           "undefined",
           "true",
@@ -58822,20 +59327,14 @@
           "undefined",
           "true"
         ],
-        "completion-helper": [
-          "undefined",
-          "true"
-        ],
-        "completion-helper-all": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -58847,14 +59346,15 @@
           "true"
         ]
       },
-      "total": "11520",
-      "accepted": "3840",
-      "nodes": 71,
+      "total": "8064",
+      "accepted": "2556",
+      "nodes": 140,
       "isolatedRuleWitnesses": {
         "merge-base.all": "{\"all\":true,\"is-ancestor\":true,\"operands\":[\"value\",\"value\"]}",
         "merge-base.default-arity": "{\"operands\":[]}",
         "merge-base.ancestor-arity": "{\"is-ancestor\":true,\"operands\":[]}",
-        "merge-base.fork-arity": "{\"fork-point\":true,\"operands\":[]}"
+        "merge-base.fork-arity": "{\"fork-point\":true,\"operands\":[]}",
+        "cli.merge-base.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"value\",\"\"]}"
       }
     },
     {
@@ -59758,7 +60258,7 @@
           }
         }
       ],
-      "rules": 0,
+      "rules": 1,
       "domains": {
         "quiet": [
           "undefined",
@@ -59815,7 +60315,26 @@
           "[\"0b\"]",
           "[\"0b\",\"0b\"]",
           "[\"1kb\"]",
-          "[\"1kb\",\"1kb\"]"
+          "[\"1kb\",\"1kb\"]",
+          "[\"refname\"]",
+          "[\"1\",\"refname\"]",
+          "[\"-refname\"]",
+          "[\"1\",\"-refname\"]",
+          "[\"v:refname\"]",
+          "[\"1\",\"v:refname\"]",
+          "[\"version:-refname\"]",
+          "[\"1\",\"version:-refname\"]",
+          "[\"1\",\"\"]",
+          "[\"-\"]",
+          "[\"1\",\"-\"]",
+          "[\"foo\"]",
+          "[\"1\",\"foo\"]",
+          "[\"objectname:short=0\"]",
+          "[\"1\",\"objectname:short=0\"]",
+          "[\"color:red\"]",
+          "[\"1\",\"color:red\"]",
+          "[\"rest\"]",
+          "[\"1\",\"rest\"]"
         ],
         "exit-code": [
           "undefined",
@@ -59868,10 +60387,12 @@
           "true"
         ]
       },
-      "total": "5248800000",
-      "accepted": "5248800000",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "15221520000",
+      "accepted": "7523280000",
+      "nodes": 6,
+      "isolatedRuleWitnesses": {
+        "cli.ls-remote.sort": "{\"operands\":[],\"sort\":[\"\"]}"
+      }
     },
     {
       "command": "ls-tree",
@@ -59881,16 +60402,217 @@
           "--help",
           "--help-all"
         ],
+        "origin": "git",
+        "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes and short clusters and refuses a second different mode (--name-only, --name-status, --object-only, -l/--long) before help, the format and operand checks, object lookup or the pathspec parse. Both end markers are consumed and all retained words are a tree-ish and paths; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.55.0 builtin/ls-tree.c:cmd_ls_tree parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
         "exceptFirst": [
           "--help"
         ],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
         "singleWordExits": [
           "--git-completion-helper",
           "--git-completion-helper-all"
         ],
-        "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-        "source": "Git 2.55.0 builtin/ls-tree.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+        "longForms": {
+          "plain": {
+            "--a": "--abbrev",
+            "--ab": "--abbrev",
+            "--abb": "--abbrev",
+            "--abbr": "--abbrev",
+            "--abbre": "--abbrev",
+            "--abbrev": "--abbrev",
+            "--f": null,
+            "--fo": "--format",
+            "--for": "--format",
+            "--form": "--format",
+            "--forma": "--format",
+            "--format": "--format",
+            "--fu": null,
+            "--ful": null,
+            "--full": null,
+            "--full-": null,
+            "--full-n": "--full-name",
+            "--full-na": "--full-name",
+            "--full-nam": "--full-name",
+            "--full-name": "--full-name",
+            "--full-t": "--full-tree",
+            "--full-tr": "--full-tree",
+            "--full-tre": "--full-tree",
+            "--full-tree": "--full-tree",
+            "--l": "--long",
+            "--lo": "--long",
+            "--lon": "--long",
+            "--long": "--long",
+            "--n": null,
+            "--na": null,
+            "--nam": null,
+            "--name": null,
+            "--name-": null,
+            "--name-o": "--name-only",
+            "--name-on": "--name-only",
+            "--name-onl": "--name-only",
+            "--name-only": "--name-only",
+            "--name-s": "--name-status",
+            "--name-st": "--name-status",
+            "--name-sta": "--name-status",
+            "--name-stat": "--name-status",
+            "--name-statu": "--name-status",
+            "--name-status": "--name-status",
+            "--no": null,
+            "--no-": null,
+            "--no-a": "--no-abbrev",
+            "--no-ab": "--no-abbrev",
+            "--no-abb": "--no-abbrev",
+            "--no-abbr": "--no-abbrev",
+            "--no-abbre": "--no-abbrev",
+            "--no-abbrev": "--no-abbrev",
+            "--no-f": null,
+            "--no-fu": null,
+            "--no-ful": null,
+            "--no-full": null,
+            "--no-full-": null,
+            "--no-full-n": "--no-full-name",
+            "--no-full-na": "--no-full-name",
+            "--no-full-nam": "--no-full-name",
+            "--no-full-name": "--no-full-name",
+            "--no-full-t": "--no-full-tree",
+            "--no-full-tr": "--no-full-tree",
+            "--no-full-tre": "--no-full-tree",
+            "--no-full-tree": "--no-full-tree",
+            "--o": "--object-only",
+            "--ob": "--object-only",
+            "--obj": "--object-only",
+            "--obje": "--object-only",
+            "--objec": "--object-only",
+            "--object": "--object-only",
+            "--object-": "--object-only",
+            "--object-o": "--object-only",
+            "--object-on": "--object-only",
+            "--object-onl": "--object-only",
+            "--object-only": "--object-only"
+          },
+          "attached": {
+            "--a": "--abbrev",
+            "--ab": "--abbrev",
+            "--abb": "--abbrev",
+            "--abbr": "--abbrev",
+            "--abbre": "--abbrev",
+            "--abbrev": "--abbrev",
+            "--f": null,
+            "--fo": "--format",
+            "--for": "--format",
+            "--form": "--format",
+            "--forma": "--format",
+            "--format": "--format",
+            "--fu": null,
+            "--ful": null,
+            "--full": null,
+            "--full-": null,
+            "--full-n": "--full-name",
+            "--full-na": "--full-name",
+            "--full-nam": "--full-name",
+            "--full-name": "--full-name",
+            "--full-t": "--full-tree",
+            "--full-tr": "--full-tree",
+            "--full-tre": "--full-tree",
+            "--full-tree": "--full-tree",
+            "--l": "--long",
+            "--lo": "--long",
+            "--lon": "--long",
+            "--long": "--long",
+            "--n": null,
+            "--na": null,
+            "--nam": null,
+            "--name": null,
+            "--name-": null,
+            "--name-o": "--name-only",
+            "--name-on": "--name-only",
+            "--name-onl": "--name-only",
+            "--name-only": "--name-only",
+            "--name-s": "--name-status",
+            "--name-st": "--name-status",
+            "--name-sta": "--name-status",
+            "--name-stat": "--name-status",
+            "--name-statu": "--name-status",
+            "--name-status": "--name-status",
+            "--no-": null,
+            "--no-a": "--no-abbrev",
+            "--no-ab": "--no-abbrev",
+            "--no-abb": "--no-abbrev",
+            "--no-abbr": "--no-abbrev",
+            "--no-abbre": "--no-abbrev",
+            "--no-abbrev": "--no-abbrev",
+            "--no-f": null,
+            "--no-fu": null,
+            "--no-ful": null,
+            "--no-full": null,
+            "--no-full-": null,
+            "--no-full-n": "--no-full-name",
+            "--no-full-na": "--no-full-name",
+            "--no-full-nam": "--no-full-name",
+            "--no-full-name": "--no-full-name",
+            "--no-full-t": "--no-full-tree",
+            "--no-full-tr": "--no-full-tree",
+            "--no-full-tre": "--no-full-tree",
+            "--no-full-tree": "--no-full-tree",
+            "--o": "--object-only",
+            "--ob": "--object-only",
+            "--obj": "--object-only",
+            "--obje": "--object-only",
+            "--objec": "--object-only",
+            "--object": "--object-only",
+            "--object-": "--object-only",
+            "--object-o": "--object-only",
+            "--object-on": "--object-only",
+            "--object-onl": "--object-only",
+            "--object-only": "--object-only"
+          }
+        },
+        "firstPassOptions": [
+          "--abbrev",
+          "--format",
+          "--full-name",
+          "--full-tree",
+          "--help",
+          "--help-all",
+          "--long",
+          "--name-only",
+          "--name-status",
+          "--no-abbrev",
+          "--no-full-name",
+          "--no-full-tree",
+          "--object-only",
+          "-d",
+          "-h",
+          "-l",
+          "-r",
+          "-t",
+          "-z"
+        ],
+        "firstPassLongNames": [
+          "abbrev",
+          "format",
+          "full-name",
+          "full-tree",
+          "long",
+          "name-only",
+          "name-status",
+          "object-only"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
+          }
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
       },
       "modes": [
         {
@@ -59958,48 +60680,12 @@
           ]
         }
       ],
-      "transitions": [
-        {
-          "flag": "--git-completion-helper",
-          "rules": [
-            "cli.ls-tree.completion-helper-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.ls-tree.completion-helper-one-word": "{}"
-          }
-        },
-        {
-          "flag": "--git-completion-helper-all",
-          "rules": [
-            "cli.ls-tree.completion-helper-all-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.ls-tree.completion-helper-all-one-word": "{}"
-          }
-        }
-      ],
-      "rules": 2,
+      "rules": 3,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "d": [
           "undefined",
           "true"
@@ -60062,20 +60748,14 @@
           "undefined",
           "true"
         ],
-        "completion-helper": [
-          "undefined",
-          "true"
-        ],
-        "completion-helper-all": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -60087,12 +60767,13 @@
           "true"
         ]
       },
-      "total": "19353600",
-      "accepted": "3870720",
-      "nodes": 40,
+      "total": "13547520",
+      "accepted": "2419200",
+      "nodes": 70,
       "isolatedRuleWitnesses": {
         "cli.ls-tree.operands": "{\"operands\":[]}",
-        "cli.ls-tree.format": "{\"format\":\"\",\"object-only\":true,\"operands\":[\"value\"]}"
+        "cli.ls-tree.format": "{\"format\":\"\",\"object-only\":true,\"operands\":[\"value\"]}",
+        "cli.ls-tree.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
@@ -61251,7 +61932,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 3,
+      "rules": 5,
       "domains": {
         "tags": [
           "undefined",
@@ -61314,7 +61995,8 @@
           "undefined",
           "[]",
           "[true]",
-          "[true,true]"
+          "[true,true]",
+          "[\"value\"]"
         ],
         "exclude-existing": [
           "undefined",
@@ -61333,7 +62015,27 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"HEAD\"]",
+          "[\"1\",\"HEAD\"]",
+          "[\"FOO_BAR\"]",
+          "[\"1\",\"FOO_BAR\"]",
+          "[\"refs/heads/main\"]",
+          "[\"1\",\"refs/heads/main\"]",
+          "[\"main\"]",
+          "[\"1\",\"main\"]",
+          "[\"\"]",
+          "[\"1\",\"\"]",
+          "[\"refs/heads/a..b\"]",
+          "[\"1\",\"refs/heads/a..b\"]",
+          "[\"refs/\"]",
+          "[\"1\",\"refs/\"]",
+          "[\"-x\"]",
+          "[\"1\",\"-x\"]",
+          "[\"refs/heads/@\"]",
+          "[\"1\",\"refs/heads/@\"]",
+          "[\"A.B\"]",
+          "[\"1\",\"A.B\"]"
         ],
         "operand0": [
           "undefined",
@@ -61345,13 +62047,15 @@
           "true"
         ]
       },
-      "total": "308629440",
-      "accepted": "148599360",
-      "nodes": 45,
+      "total": "1928934000",
+      "accepted": "934461360",
+      "nodes": 77,
       "isolatedRuleWitnesses": {
-        "cli.show-ref.modes": "{\"exists\":true,\"operands\":[\"value\"],\"verify\":true}",
+        "cli.show-ref.modes": "{\"exists\":true,\"operands\":[\"value\"],\"quiet\":[true],\"verify\":true}",
         "cli.show-ref.verify": "{\"operands\":[],\"verify\":true}",
-        "cli.show-ref.exists": "{\"exists\":true,\"operands\":[]}"
+        "cli.show-ref.exists": "{\"exists\":true,\"operands\":[]}",
+        "cli.show-ref.verify-name": "{\"operands\":[\"value\"],\"verify\":true}",
+        "cli.show-ref.verify-name-quiet-reset": "{\"operands\":[\"value\"],\"quiet\":[],\"verify\":true}"
       }
     },
     {
@@ -61512,7 +62216,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 4,
+      "rules": 8,
       "domains": {
         "quiet": [
           "undefined",
@@ -61557,7 +62261,47 @@
           "\"\"",
           "undefined",
           "\"value\"",
-          "\"HEAD\""
+          "\"HEAD\"",
+          "\"topic\"",
+          "\"refs/x\"",
+          "\"@\"",
+          "\".a\"",
+          "\"/a\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\"a@{b\"",
+          "\"FOO_BAR\"",
+          "\"foo\"",
+          "\"FETCH_HEAD\"",
+          "\"MERGE_HEAD\"",
+          "\"refs/heads/x\"",
+          "\"refs/heads/a..b\"",
+          "\"refs/\"",
+          "\"refs/a/../b\"",
+          "\"refs/heads//x\"",
+          "\"refs/heads/\"",
+          "\"main-worktree/FOO\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"refs/heads/x\"",
+          "\"refs/\"",
+          "\"refs\"",
+          "\"heads/x\"",
+          "\"Refs/x\"",
+          "\" refs/x\"",
+          "\"topic\"",
+          "\"refs/x\"",
+          "\"@\"",
+          "\".a\"",
+          "\"/a\"",
+          "\"a..b\"",
+          "\"a.lock\"",
+          "\"a/\"",
+          "\"a@{b\""
         ],
         "inRepository": [
           "undefined",
@@ -61565,14 +62309,18 @@
           "true"
         ]
       },
-      "total": "64800",
-      "accepted": "16416",
-      "nodes": 40,
+      "total": "6998400",
+      "accepted": "286848",
+      "nodes": 121,
       "isolatedRuleWitnesses": {
         "cli.symbolic-ref.operands": "{\"operand0\":\"\",\"operands\":[]}",
-        "cli.symbolic-ref.delete": "{\"delete\":true,\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}",
-        "cli.symbolic-ref.message": "{\"m\":\"\",\"operand0\":\"\",\"operands\":[\"value\"]}",
-        "cli.symbolic-ref.delete-head": "{\"delete\":true,\"operand0\":\"HEAD\",\"operands\":[\"value\"]}"
+        "cli.symbolic-ref.delete": "{\"delete\":true,\"operands\":[\"value\",\"value\"]}",
+        "cli.symbolic-ref.message": "{\"m\":\"\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.delete-head": "{\"delete\":true,\"operand0\":\"HEAD\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.head-target": "{\"operand0\":\"HEAD\",\"operand1\":\"value\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.target": "{\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.lookup-name": "{\"operand0\":\"\",\"operands\":[\"value\"]}",
+        "cli.symbolic-ref.update-name": "{\"operand0\":\"\",\"operands\":[\"value\",\"value\"]}"
       }
     },
     {
@@ -62003,59 +62751,221 @@
           "--help",
           "--help-all"
         ],
+        "origin": "git",
+        "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes, negations (--index for --no-index) and short clusters before help, the operand checks or the pathspec parse. Both end markers are consumed and all retained words are paths; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+        "source": "Git 2.55.0 builtin/check-ignore.c:cmd_check_ignore parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
         "exceptFirst": [
           "--help"
         ],
+        "unknownOptions": "error",
+        "keepDashDash": false,
+        "keepEndOfOptions": false,
+        "remainingOperands": "all",
         "singleWordExits": [
           "--git-completion-helper",
           "--git-completion-helper-all"
         ],
-        "origin": "git",
-        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-        "source": "Git 2.55.0 builtin/check-ignore.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
-      },
-      "transitions": [
-        {
-          "flag": "--git-completion-helper",
-          "rules": [
-            "cli.check-ignore.completion-helper-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
+        "longForms": {
+          "plain": {
+            "--i": "--index",
+            "--in": "--index",
+            "--ind": "--index",
+            "--inde": "--index",
+            "--index": "--index",
+            "--n": null,
+            "--no": null,
+            "--no-": null,
+            "--no-i": "--no-index",
+            "--no-in": "--no-index",
+            "--no-ind": "--no-index",
+            "--no-inde": "--no-index",
+            "--no-index": "--no-index",
+            "--no-n": "--no-non-matching",
+            "--no-no": "--no-non-matching",
+            "--no-no-": "--index",
+            "--no-no-i": "--index",
+            "--no-no-in": "--index",
+            "--no-no-ind": "--index",
+            "--no-no-inde": "--index",
+            "--no-no-index": "--index",
+            "--no-non": "--no-non-matching",
+            "--no-non-": "--no-non-matching",
+            "--no-non-m": "--no-non-matching",
+            "--no-non-ma": "--no-non-matching",
+            "--no-non-mat": "--no-non-matching",
+            "--no-non-matc": "--no-non-matching",
+            "--no-non-match": "--no-non-matching",
+            "--no-non-matchi": "--no-non-matching",
+            "--no-non-matchin": "--no-non-matching",
+            "--no-non-matching": "--no-non-matching",
+            "--no-q": "--no-quiet",
+            "--no-qu": "--no-quiet",
+            "--no-qui": "--no-quiet",
+            "--no-quie": "--no-quiet",
+            "--no-quiet": "--no-quiet",
+            "--no-s": "--no-stdin",
+            "--no-st": "--no-stdin",
+            "--no-std": "--no-stdin",
+            "--no-stdi": "--no-stdin",
+            "--no-stdin": "--no-stdin",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--non": "--non-matching",
+            "--non-": "--non-matching",
+            "--non-m": "--non-matching",
+            "--non-ma": "--non-matching",
+            "--non-mat": "--non-matching",
+            "--non-matc": "--non-matching",
+            "--non-match": "--non-matching",
+            "--non-matchi": "--non-matching",
+            "--non-matchin": "--non-matching",
+            "--non-matching": "--non-matching",
+            "--q": "--quiet",
+            "--qu": "--quiet",
+            "--qui": "--quiet",
+            "--quie": "--quiet",
+            "--quiet": "--quiet",
+            "--s": "--stdin",
+            "--st": "--stdin",
+            "--std": "--stdin",
+            "--stdi": "--stdin",
+            "--stdin": "--stdin",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
           },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.check-ignore.completion-helper-one-word": "{}"
+          "attached": {
+            "--i": "--index",
+            "--in": "--index",
+            "--ind": "--index",
+            "--inde": "--index",
+            "--index": "--index",
+            "--n": "--non-matching",
+            "--no": "--non-matching",
+            "--no-": null,
+            "--no-i": "--no-index",
+            "--no-in": "--no-index",
+            "--no-ind": "--no-index",
+            "--no-inde": "--no-index",
+            "--no-index": "--no-index",
+            "--no-n": "--no-non-matching",
+            "--no-no": "--no-non-matching",
+            "--no-no-": "--index",
+            "--no-no-i": "--index",
+            "--no-no-in": "--index",
+            "--no-no-ind": "--index",
+            "--no-no-inde": "--index",
+            "--no-no-index": "--index",
+            "--no-non": "--no-non-matching",
+            "--no-non-": "--no-non-matching",
+            "--no-non-m": "--no-non-matching",
+            "--no-non-ma": "--no-non-matching",
+            "--no-non-mat": "--no-non-matching",
+            "--no-non-matc": "--no-non-matching",
+            "--no-non-match": "--no-non-matching",
+            "--no-non-matchi": "--no-non-matching",
+            "--no-non-matchin": "--no-non-matching",
+            "--no-non-matching": "--no-non-matching",
+            "--no-q": "--no-quiet",
+            "--no-qu": "--no-quiet",
+            "--no-qui": "--no-quiet",
+            "--no-quie": "--no-quiet",
+            "--no-quiet": "--no-quiet",
+            "--no-s": "--no-stdin",
+            "--no-st": "--no-stdin",
+            "--no-std": "--no-stdin",
+            "--no-stdi": "--no-stdin",
+            "--no-stdin": "--no-stdin",
+            "--no-v": "--no-verbose",
+            "--no-ve": "--no-verbose",
+            "--no-ver": "--no-verbose",
+            "--no-verb": "--no-verbose",
+            "--no-verbo": "--no-verbose",
+            "--no-verbos": "--no-verbose",
+            "--no-verbose": "--no-verbose",
+            "--non": "--non-matching",
+            "--non-": "--non-matching",
+            "--non-m": "--non-matching",
+            "--non-ma": "--non-matching",
+            "--non-mat": "--non-matching",
+            "--non-matc": "--non-matching",
+            "--non-match": "--non-matching",
+            "--non-matchi": "--non-matching",
+            "--non-matchin": "--non-matching",
+            "--non-matching": "--non-matching",
+            "--q": "--quiet",
+            "--qu": "--quiet",
+            "--qui": "--quiet",
+            "--quie": "--quiet",
+            "--quiet": "--quiet",
+            "--s": "--stdin",
+            "--st": "--stdin",
+            "--std": "--stdin",
+            "--stdi": "--stdin",
+            "--stdin": "--stdin",
+            "--v": "--verbose",
+            "--ve": "--verbose",
+            "--ver": "--verbose",
+            "--verb": "--verbose",
+            "--verbo": "--verbose",
+            "--verbos": "--verbose",
+            "--verbose": "--verbose"
           }
         },
-        {
-          "flag": "--git-completion-helper-all",
-          "rules": [
-            "cli.check-ignore.completion-helper-all-one-word"
-          ],
-          "domains": {
-            "argumentTokens": [
-              "undefined",
-              "[]",
-              "[\"value\"]",
-              "[\"value\",\"value\"]"
-            ]
-          },
-          "total": "4",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "cli.check-ignore.completion-helper-all-one-word": "{}"
+        "firstPassOptions": [
+          "--help",
+          "--help-all",
+          "--index",
+          "--no-index",
+          "--no-no-index",
+          "--no-non-matching",
+          "--no-quiet",
+          "--no-stdin",
+          "--no-verbose",
+          "--non-matching",
+          "--quiet",
+          "--stdin",
+          "--verbose",
+          "-h",
+          "-n",
+          "-q",
+          "-v",
+          "-z"
+        ],
+        "firstPassLongNames": [
+          "no-index",
+          "non-matching",
+          "quiet",
+          "stdin",
+          "verbose"
+        ],
+        "remainingOptions": {
+          "--end-of-options": {
+            "key": "revision-end-of-options",
+            "value": "flag",
+            "consumesRest": true,
+            "ignore": true
           }
-        }
-      ],
-      "rules": 6,
+        },
+        "remainingShortOptions": [],
+        "remainingLongNames": [],
+        "remainingDetachedOptions": []
+      },
+      "rules": 7,
       "domains": {
+        "empty-pathspec": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "true",
@@ -62089,20 +62999,14 @@
           "undefined",
           "true"
         ],
-        "completion-helper": [
-          "undefined",
-          "true"
-        ],
-        "completion-helper-all": [
-          "undefined",
-          "true"
-        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -62114,16 +63018,17 @@
           "true"
         ]
       },
-      "total": "116640",
-      "accepted": "22464",
-      "nodes": 99,
+      "total": "81648",
+      "accepted": "13536",
+      "nodes": 159,
       "isolatedRuleWitnesses": {
         "cli.check-ignore.stdin-paths": "{\"operands\":[\"value\"],\"stdin\":true}",
         "cli.check-ignore.paths": "{\"operands\":[]}",
         "cli.check-ignore.quiet-paths": "{\"operands\":[\"value\",\"value\"],\"quiet\":true}",
         "cli.check-ignore.nul-input": "{\"operands\":[\"value\"],\"z\":true}",
         "cli.check-ignore.verbose-nonmatches": "{\"non-matching\":true,\"operands\":[],\"stdin\":true}",
-        "cli.check-ignore.quiet-verbose": "{\"operands\":[],\"quiet\":true,\"stdin\":true,\"verbose\":true}"
+        "cli.check-ignore.quiet-verbose": "{\"operands\":[],\"quiet\":true,\"stdin\":true,\"verbose\":true}",
+        "cli.check-ignore.empty-pathspec": "{\"empty-pathspec\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
@@ -71449,9 +72354,12 @@
       "command": "rev-list",
       "transitions": [
         {
-          "flag": "-S",
+          "flag": "-I",
           "rules": [
-            "revision.pickaxe-nonempty-S"
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
           ],
           "domains": {
             "$value": [
@@ -71459,19 +72367,64 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
             ]
           },
-          "total": "5",
+          "total": "10",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+          }
+        },
+        {
+          "flag": "-S",
+          "rules": [
+            "revision.pickaxe-nonempty-S",
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
+            ]
+          },
+          "total": "10",
           "accepted": "3",
           "isolatedRuleWitnesses": {
-            "revision.pickaxe-nonempty-S": "{}"
+            "revision.pickaxe-nonempty-S": "{}",
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
           }
         },
         {
           "flag": "-G",
           "rules": [
-            "revision.pickaxe-nonempty-G"
+            "revision.pickaxe-nonempty-G",
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
           ],
           "domains": {
             "$value": [
@@ -71479,13 +72432,53 @@
               "\"\"",
               "\"value\"",
               "\"0b\"",
-              "\"1kb\""
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
             ]
           },
-          "total": "5",
+          "total": "10",
           "accepted": "3",
           "isolatedRuleWitnesses": {
-            "revision.pickaxe-nonempty-G": "{}"
+            "revision.pickaxe-nonempty-G": "{}",
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+          }
+        },
+        {
+          "flag": "-O",
+          "rules": [
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
+            ]
+          },
+          "total": "10",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
           }
         },
         {
@@ -71540,6 +72533,37 @@
           }
         },
         {
+          "flag": "--default",
+          "rules": [
+            "cli.rev-list.detached-dashdash",
+            "cli.rev-list.detached-nul",
+            "cli.rev-list.detached-promisor",
+            "cli.rev-list.detached-missing"
+          ],
+          "domains": {
+            "$value": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\"",
+              "\"-z\"",
+              "\"--exclude-promisor-objects\"",
+              "\"--missing=\"",
+              "\"--missing=value\""
+            ]
+          },
+          "total": "10",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.detached-dashdash": "{\"$value\":\"--\"}",
+            "cli.rev-list.detached-nul": "{\"$value\":\"-z\"}",
+            "cli.rev-list.detached-promisor": "{\"$value\":\"--exclude-promisor-objects\"}",
+            "cli.rev-list.detached-missing": "{\"$value\":\"--missing=\"}"
+          }
+        },
+        {
           "flag": "--expand-tabs",
           "rules": [
             "revision.tabs-nonnegative"
@@ -71559,6 +72583,36 @@
           "accepted": "5",
           "isolatedRuleWitnesses": {
             "revision.tabs-nonnegative": "{\"$value\":-2}"
+          }
+        },
+        {
+          "flag": "--ignore-missing",
+          "rules": [
+            "cli.rev-list.empty-before-ignore-missing"
+          ],
+          "domains": {
+            "empty-operand": [
+              "undefined",
+              "\"\""
+            ],
+            "ignore-missing": [
+              "undefined",
+              "true"
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]",
+              "[\"\"]",
+              "[\"value\",\"\"]"
+            ]
+          },
+          "total": "28",
+          "accepted": "26",
+          "isolatedRuleWitnesses": {
+            "cli.rev-list.empty-before-ignore-missing": "{\"empty-operand\":\"\",\"operandsBeforeSeparator\":[\"\"]}"
           }
         },
         {
@@ -71704,7 +72758,7 @@
           }
         }
       ],
-      "rules": 49,
+      "rules": 59,
       "domains": {
         "missing": [
           "undefined",
@@ -71713,6 +72767,38 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\""
+        ],
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
+        "raw-nul-word": [
+          "undefined",
+          "\"-z\""
+        ],
+        "raw-promisor-word": [
+          "undefined",
+          "\"--exclude-promisor-objects\""
+        ],
+        "raw-missing-error-word": [
+          "undefined",
+          "\"--missing=error\""
+        ],
+        "raw-missing-allow-any-word": [
+          "undefined",
+          "\"--missing=allow-any\""
+        ],
+        "raw-missing-print-word": [
+          "undefined",
+          "\"--missing=print\""
+        ],
+        "raw-missing-print-info-word": [
+          "undefined",
+          "\"--missing=print-info\""
+        ],
+        "raw-missing-allow-promisor-word": [
+          "undefined",
+          "\"--missing=allow-promisor\""
         ],
         "no-output": [
           "undefined",
@@ -72229,6 +73315,10 @@
           "true"
         ],
         "help": [
+          "undefined",
+          "true"
+        ],
+        "rev-list-help": [
           "undefined",
           "true"
         ],
@@ -72878,7 +73968,23 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"-z\"]",
+          "[\"value\",\"-z\"]",
+          "[\"--exclude-promisor-objects\"]",
+          "[\"value\",\"--exclude-promisor-objects\"]",
+          "[\"--missing=error\"]",
+          "[\"value\",\"--missing=error\"]",
+          "[\"--missing=allow-any\"]",
+          "[\"value\",\"--missing=allow-any\"]",
+          "[\"--missing=print\"]",
+          "[\"value\",\"--missing=print\"]",
+          "[\"--missing=print-info\"]",
+          "[\"value\",\"--missing=print-info\"]",
+          "[\"--missing=allow-promisor\"]",
+          "[\"value\",\"--missing=allow-promisor\"]"
         ],
         "operand0": [
           "undefined",
@@ -72892,69 +73998,120 @@
         "operandsBeforeSeparator": [
           "undefined",
           "[]",
-          "[\"value\"]"
+          "[\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "argumentTokens": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"-z\"]",
+          "[\"value\",\"-z\"]",
+          "[\"--exclude-promisor-objects\"]",
+          "[\"value\",\"--exclude-promisor-objects\"]",
+          "[\"--missing=error\"]",
+          "[\"value\",\"--missing=error\"]",
+          "[\"--missing=allow-any\"]",
+          "[\"value\",\"--missing=allow-any\"]",
+          "[\"--missing=print\"]",
+          "[\"value\",\"--missing=print\"]",
+          "[\"--missing=print-info\"]",
+          "[\"value\",\"--missing=print-info\"]",
+          "[\"--missing=allow-promisor\"]",
+          "[\"value\",\"--missing=allow-promisor\"]"
+        ],
+        "pathsAfterSeparator": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"-z\"]",
+          "[\"value\",\"-z\"]",
+          "[\"--exclude-promisor-objects\"]",
+          "[\"value\",\"--exclude-promisor-objects\"]",
+          "[\"--missing=error\"]",
+          "[\"value\",\"--missing=error\"]",
+          "[\"--missing=allow-any\"]",
+          "[\"value\",\"--missing=allow-any\"]",
+          "[\"--missing=print\"]",
+          "[\"value\",\"--missing=print\"]",
+          "[\"--missing=print-info\"]",
+          "[\"value\",\"--missing=print-info\"]",
+          "[\"--missing=allow-promisor\"]",
+          "[\"value\",\"--missing=allow-promisor\"]"
         ]
       },
-      "total": "5870636217277622994319333178226473425546122704489712453113244580577280000000000000000000000000000000000000",
-      "accepted": "3834797905707555098370102829344361405977032575120067498902440313044231782400000000000000000000000000000",
-      "nodes": 653060,
+      "total": "1855759769880168671586691227769356642781274192768997615898684008472787288064000000000000000000000000000000000000",
+      "accepted": "1019740274448240651877419963801612362055151874642457570172074998726197511838498816000000000000000000000000000",
+      "nodes": 3089221,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"verify-objects\":true}",
-        "diff.pickaxe-kinds": "{\"S\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"test-bitmap\":true}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pickaxe-regex\":true,\"test-bitmap\":true}",
-        "diff.object-pickaxe-all": "{\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pickaxe-all\":true,\"verify-objects\":true}",
-        "revision.graph-walk-order": "{\"argumentTokens\":[],\"operands\":[],\"reverse\":true,\"verify-objects\":true,\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"argumentTokens\":[],\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"verify-objects\":true}",
-        "revision.no-walk-graph": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"verify-objects\":true}",
-        "revision.graph-lanes": "{\"argumentTokens\":[],\"graph-lane-limit\":1,\"operands\":[],\"verify-objects\":true}",
-        "revision.grep-reflog": "{\"argumentTokens\":[],\"grep-reflog\":[\"\"],\"operands\":[],\"verify-objects\":true}",
-        "revision.linear-graph": "{\"argumentTokens\":[],\"graph\":true,\"operands\":[],\"show-linear-break\":\"\",\"verify-objects\":true}",
-        "revision.children-parents": "{\"argumentTokens\":[],\"children\":true,\"operands\":[],\"rewrite-parents\":true,\"verify-objects\":true}",
-        "revision.limited-reflog": "{\"argumentTokens\":[],\"limited\":true,\"operands\":[],\"verify-objects\":true,\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"argumentTokens\":[],\"combined-all-paths\":true,\"operands\":[],\"verify-objects\":true}",
-        "revision.object-filter": "{\"argumentTokens\":[],\"filter\":\"\",\"operands\":[],\"test-bitmap\":true}",
-        "cli.rev-list.missing-promisor": "{\"argumentTokens\":[],\"exclude-promisor-objects\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.nul-output": "{\"argumentTokens\":[],\"operands\":[],\"rev-list-nul\":true,\"verbose-header\":true,\"verify-objects\":true}",
-        "cli.rev-list.notes": "{\"argumentTokens\":[],\"notes-enabled\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.default-notes": "{\"argumentTokens\":[],\"operands\":[],\"show-notes-by-default\":true,\"verify-objects\":true}",
-        "cli.rev-list.marked-count-objects": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects\":true,\"operands\":[]}",
-        "cli.rev-list.marked-count-objects-edge": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects-edge\":true,\"operands\":[]}",
-        "cli.rev-list.marked-count-objects-edge-aggressive": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects-edge-aggressive\":true,\"operands\":[]}",
-        "cli.rev-list.marked-count-verify-objects": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.input": "{\"argumentTokens\":[],\"operands\":[]}",
-        "cli.rev-list.revision-diff": "{\"argumentTokens\":[],\"operands\":[],\"revision-diff\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-patch": "{\"argumentTokens\":[],\"operands\":[],\"patch\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-u": "{\"argumentTokens\":[],\"operands\":[],\"u\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-unified": "{\"argumentTokens\":[],\"operands\":[],\"unified\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-raw": "{\"argumentTokens\":[],\"operands\":[],\"raw\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-patch-with-raw": "{\"argumentTokens\":[],\"operands\":[],\"patch-with-raw\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-patch-with-stat": "{\"argumentTokens\":[],\"operands\":[],\"patch-with-stat\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-numstat": "{\"argumentTokens\":[],\"numstat\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-shortstat": "{\"argumentTokens\":[],\"operands\":[],\"shortstat\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-summary": "{\"argumentTokens\":[],\"operands\":[],\"summary\":true,\"verify-objects\":true}",
-        "cli.rev-list.diff-stat": "{\"argumentTokens\":[],\"operands\":[],\"stat\":\"\",\"verify-objects\":true}",
-        "cli.rev-list.diff-stat-width": "{\"argumentTokens\":[],\"operands\":[],\"stat-width\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-stat-name-width": "{\"argumentTokens\":[],\"operands\":[],\"stat-name-width\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-stat-graph-width": "{\"argumentTokens\":[],\"operands\":[],\"stat-graph-width\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-stat-count": "{\"argumentTokens\":[],\"operands\":[],\"stat-count\":-2,\"verify-objects\":true}",
-        "cli.rev-list.diff-compact-summary": "{\"argumentTokens\":[],\"compact-summary\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-binary": "{\"argumentTokens\":[],\"binary\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-dirstat": "{\"argumentTokens\":[],\"dirstat\":\"\",\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-cumulative": "{\"argumentTokens\":[],\"cumulative\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-dirstat-by-file": "{\"argumentTokens\":[],\"dirstat-by-file\":\"\",\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-name-only": "{\"argumentTokens\":[],\"name-only\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-name-status": "{\"argumentTokens\":[],\"name-status\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.diff-check": "{\"argumentTokens\":[],\"check\":true,\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.search-S": "{\"S\":\"\",\"argumentTokens\":[],\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.search-G": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"verify-objects\":true}",
-        "cli.rev-list.search-follow": "{\"argumentTokens\":[],\"follow\":true,\"operands\":[],\"verify-objects\":true}"
+        "diff.output-formats": "{\"argumentTokens\":[],\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "diff.pickaxe-kinds": "{\"S\":\"\",\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-regex\":true,\"test-bitmap\":true}",
+        "diff.object-pickaxe-all": "{\"argumentTokens\":[],\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-all\":true,\"verify-objects\":true}",
+        "revision.graph-walk-order": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"verify-objects\":true,\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"argumentTokens\":[],\"boundary\":true,\"maximal-only\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.no-walk-graph": "{\"argumentTokens\":[],\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.graph-lanes": "{\"argumentTokens\":[],\"graph-lane-limit\":1,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.grep-reflog": "{\"argumentTokens\":[],\"grep-reflog\":[\"\"],\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.linear-graph": "{\"argumentTokens\":[],\"graph\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"show-linear-break\":\"\",\"verify-objects\":true}",
+        "revision.children-parents": "{\"argumentTokens\":[],\"children\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"rewrite-parents\":true,\"verify-objects\":true}",
+        "revision.limited-reflog": "{\"argumentTokens\":[],\"limited\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true,\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"argumentTokens\":[],\"combined-all-paths\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "revision.object-filter": "{\"argumentTokens\":[],\"filter\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
+        "cli.rev-list.missing-promisor": "{\"argumentTokens\":[],\"exclude-promisor-objects\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.nul-output": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"rev-list-nul\":true,\"verbose-header\":true,\"verify-objects\":true}",
+        "cli.rev-list.notes": "{\"argumentTokens\":[],\"notes-enabled\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.default-notes": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"show-notes-by-default\":true,\"verify-objects\":true}",
+        "cli.rev-list.marked-count-objects": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.marked-count-objects-edge": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects-edge\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.marked-count-objects-edge-aggressive": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"objects-edge-aggressive\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.marked-count-verify-objects": "{\"argumentTokens\":[],\"count\":true,\"left-right\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.input": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.revision-diff": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"revision-diff\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-patch": "{\"argumentTokens\":[],\"operands\":[],\"patch\":true,\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-u": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"u\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-unified": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"unified\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-raw": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"raw\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-patch-with-raw": "{\"argumentTokens\":[],\"operands\":[],\"patch-with-raw\":true,\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-patch-with-stat": "{\"argumentTokens\":[],\"operands\":[],\"patch-with-stat\":true,\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-numstat": "{\"argumentTokens\":[],\"numstat\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-shortstat": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"shortstat\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-summary": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"summary\":true,\"verify-objects\":true}",
+        "cli.rev-list.diff-stat": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat\":\"\",\"verify-objects\":true}",
+        "cli.rev-list.diff-stat-width": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat-width\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-stat-name-width": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat-name-width\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-stat-graph-width": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat-graph-width\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-stat-count": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"stat-count\":-2,\"verify-objects\":true}",
+        "cli.rev-list.diff-compact-summary": "{\"argumentTokens\":[],\"compact-summary\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-binary": "{\"argumentTokens\":[],\"binary\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-dirstat": "{\"argumentTokens\":[],\"dirstat\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-cumulative": "{\"argumentTokens\":[],\"cumulative\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-dirstat-by-file": "{\"argumentTokens\":[],\"dirstat-by-file\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-name-only": "{\"argumentTokens\":[],\"name-only\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-name-status": "{\"argumentTokens\":[],\"name-status\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.diff-check": "{\"argumentTokens\":[],\"check\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.search-S": "{\"S\":\"\",\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.search-G": "{\"G\":\"\",\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.search-follow": "{\"argumentTokens\":[],\"follow\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify-objects\":true}",
+        "cli.rev-list.empty-revision": "{\"argumentTokens\":[],\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.empty-pathspec": "{\"argumentTokens\":[],\"empty-operand\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"],\"verify-objects\":true}",
+        "cli.rev-list.empty-default": "{\"argumentTokens\":[],\"default\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "cli.rev-list.raw-path-nul": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"-z\"],\"raw-nul-word\":\"-z\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-promisor": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--exclude-promisor-objects\"],\"raw-promisor-word\":\"--exclude-promisor-objects\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-error": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=error\"],\"raw-missing-error-word\":\"--missing=error\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-allow-any": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=allow-any\"],\"raw-missing-allow-any-word\":\"--missing=allow-any\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-print": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=print\"],\"raw-missing-print-word\":\"--missing=print\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-print-info": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=print-info\"],\"raw-missing-print-info-word\":\"--missing=print-info\",\"verify-objects\":true}",
+        "cli.rev-list.raw-path-missing-allow-promisor": "{\"argumentTokens\":[],\"operands\":[],\"pathsAfterSeparator\":[\"--missing=allow-promisor\"],\"raw-missing-allow-promisor-word\":\"--missing=allow-promisor\",\"verify-objects\":true}"
       }
     },
     {
@@ -98400,7 +99557,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ],
         "operand0": [
           "undefined",
@@ -98444,21 +99605,25 @@
           "[\"^!\"]",
           "[\"1\",\"^!\"]",
           "[\"@\"]",
-          "[\"1\",\"@\"]"
+          "[\"1\",\"@\"]",
+          "[\"value\",\"\"]",
+          "[\"value\",\"^\"]"
         ],
         "pathsAfterSeparator": [
           "undefined",
           "[]",
-          "[\"value\"]"
+          "[\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "hasSeparator": [
           "undefined",
           "true"
         ]
       },
-      "total": "215256661300179509791708883201637358936691165831289456614152301287833600000000000000000000000000000000000000",
-      "accepted": "30022689501497728873618805787443400387039092156964691599583672574388102758400000000000000000000000000000",
-      "nodes": 251263,
+      "total": "684907558682389349337255537459755232980380982190466452863211867734016000000000000000000000000000000000000000",
+      "accepted": "65475358696989331414157076469032153726010140029770746041711918263798364897280000000000000000000000000000",
+      "nodes": 277849,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"i-still-use-this\":true,\"name-status\":true,\"no-output\":true,\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"i-still-use-this\":true,\"operands\":[]}",
@@ -98482,7 +99647,7 @@
         "whatchanged.revision-base": "{\"i-still-use-this\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
         "whatchanged.separated-revision-base": "{\"hasSeparator\":true,\"i-still-use-this\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"]}",
         "whatchanged.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"i-still-use-this\":true,\"operands\":[]}",
-        "whatchanged.empty-pathspec": null
+        "whatchanged.empty-pathspec": "{\"empty-operand\":\"\",\"i-still-use-this\":true,\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
     },
     {
@@ -99873,7 +101038,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ],
         "operand0": [
           "undefined",
@@ -99917,7 +101086,9 @@
           "[\"^!\"]",
           "[\"1\",\"^!\"]",
           "[\"@\"]",
-          "[\"1\",\"@\"]"
+          "[\"1\",\"@\"]",
+          "[\"value\",\"\"]",
+          "[\"value\",\"^\"]"
         ],
         "hasSeparator": [
           "undefined",
@@ -99928,12 +101099,16 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ]
       },
-      "total": "100901559984459145214863539000767512001573983983416932787883891228672000000000000000000000000000000000000",
-      "accepted": "132689565207512283861083114864147171353431701943727878051731410038590275584000000000000000000000000000",
-      "nodes": 163341,
+      "total": "346734451582959608101985615839001086696317872233923641762001008040345600000000000000000000000000000000000",
+      "accepted": "388759942263374155271557641534878412748185206426763804622664514691302791577600000000000000000000000000",
+      "nodes": 206026,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -99954,7 +101129,7 @@
         "shortlog.bare-caret-revision": "{\"bare-caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
         "shortlog.revision-base": "{\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"],\"pathsAfterSeparator\":[]}",
         "shortlog.separated-revision-base": "{\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"~\"],\"pathsAfterSeparator\":[]}",
-        "shortlog.empty-pathspec": null
+        "shortlog.empty-pathspec": "{\"empty-operand\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
     },
     {
@@ -102368,8 +103543,481 @@
     },
     {
       "command": "rev-parse",
-      "rules": 0,
+      "transitions": [
+        {
+          "flag": "--resolve-git-dir",
+          "rules": [
+            "cli.rev-parse.repeat-after-dashdash-resolve-git-dir"
+          ],
+          "domains": {
+            "resolve-git-dir": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.repeat-after-dashdash-resolve-git-dir": "{\"resolve-git-dir\":\"--\"}"
+          }
+        },
+        {
+          "flag": "--git-path",
+          "rules": [
+            "cli.rev-parse.repeat-after-dashdash-git-path"
+          ],
+          "domains": {
+            "git-path": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.repeat-after-dashdash-git-path": "{\"git-path\":\"--\"}"
+          }
+        },
+        {
+          "flag": "--default",
+          "rules": [
+            "cli.rev-parse.repeat-after-dashdash-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.repeat-after-dashdash-default": "{\"default\":\"--\"}"
+          }
+        },
+        {
+          "flag": "--prefix",
+          "rules": [
+            "cli.rev-parse.empty-before-prefix",
+            "cli.rev-parse.repeat-after-dashdash-prefix"
+          ],
+          "domains": {
+            "empty-operand": [
+              "undefined",
+              "\"\""
+            ],
+            "prefix": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]",
+              "[\"\"]",
+              "[\"value\",\"\"]"
+            ]
+          },
+          "total": "84",
+          "accepted": "60",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.empty-before-prefix": "{\"empty-operand\":\"\",\"operandsBeforeSeparator\":[\"\"]}",
+            "cli.rev-parse.repeat-after-dashdash-prefix": "{\"operandsBeforeSeparator\":[],\"prefix\":\"--\"}"
+          }
+        },
+        {
+          "flag": "--revs-only",
+          "rules": [
+            "cli.rev-parse.empty-before-revs-only"
+          ],
+          "domains": {
+            "empty-operand": [
+              "undefined",
+              "\"\""
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]",
+              "[\"\"]",
+              "[\"value\",\"\"]"
+            ]
+          },
+          "total": "14",
+          "accepted": "12",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.empty-before-revs-only": "{\"empty-operand\":\"\",\"operandsBeforeSeparator\":[\"\"]}"
+          }
+        },
+        {
+          "flag": "--flags",
+          "rules": [
+            "cli.rev-parse.empty-before-flags"
+          ],
+          "domains": {
+            "empty-operand": [
+              "undefined",
+              "\"\""
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]",
+              "[\"\"]",
+              "[\"value\",\"\"]"
+            ]
+          },
+          "total": "14",
+          "accepted": "12",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.empty-before-flags": "{\"empty-operand\":\"\",\"operandsBeforeSeparator\":[\"\"]}"
+          }
+        },
+        {
+          "flag": "--verify",
+          "rules": [
+            "cli.rev-parse.verify-after-revision"
+          ],
+          "domains": {
+            "verify": [
+              "undefined",
+              "true"
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]"
+            ]
+          },
+          "total": "10",
+          "accepted": "6",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.verify-after-revision": "{\"operandsBeforeSeparator\":[\"value\"]}"
+          }
+        },
+        {
+          "flag": "--all",
+          "rules": [
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ]
+          },
+          "total": "20",
+          "accepted": "16",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--bisect",
+          "rules": [
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ]
+          },
+          "total": "20",
+          "accepted": "16",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "-n",
+          "rules": [
+            "cli.rev-parse.repeat-after-dashdash-n"
+          ],
+          "domains": {
+            "n": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\"",
+              "\"--\""
+            ]
+          },
+          "total": "6",
+          "accepted": "5",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.repeat-after-dashdash-n": "{\"n\":\"--\"}"
+          }
+        },
+        {
+          "flag": "--disambiguate",
+          "rules": [
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ]
+          },
+          "total": "20",
+          "accepted": "16",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--glob",
+          "rules": [
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ]
+          },
+          "total": "20",
+          "accepted": "16",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--branches",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-branches",
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ],
+            "exclude-hidden": [
+              "undefined",
+              "false",
+              "\"fetch\"",
+              "\"receive\"",
+              "\"uploadpack\""
+            ]
+          },
+          "total": "100",
+          "accepted": "32",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.exclude-hidden-branches": "{\"exclude-hidden\":\"fetch\"}",
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--tags",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-tags",
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ],
+            "exclude-hidden": [
+              "undefined",
+              "false",
+              "\"fetch\"",
+              "\"receive\"",
+              "\"uploadpack\""
+            ]
+          },
+          "total": "100",
+          "accepted": "32",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.exclude-hidden-tags": "{\"exclude-hidden\":\"fetch\"}",
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--remotes",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-remotes",
+            "cli.rev-parse.selector-after-default"
+          ],
+          "domains": {
+            "default": [
+              "undefined",
+              "\"\"",
+              "\"value\"",
+              "\"0b\"",
+              "\"1kb\""
+            ],
+            "no-revs": [
+              "undefined",
+              "true"
+            ],
+            "verify": [
+              "undefined",
+              "true"
+            ],
+            "exclude-hidden": [
+              "undefined",
+              "false",
+              "\"fetch\"",
+              "\"receive\"",
+              "\"uploadpack\""
+            ]
+          },
+          "total": "100",
+          "accepted": "32",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.exclude-hidden-remotes": "{\"exclude-hidden\":\"fetch\"}",
+            "cli.rev-parse.selector-after-default": "{\"default\":\"\",\"verify\":true}"
+          }
+        },
+        {
+          "flag": "--short",
+          "rules": [
+            "cli.rev-parse.verify-after-revision"
+          ],
+          "domains": {
+            "verify": [
+              "undefined",
+              "true"
+            ],
+            "operandsBeforeSeparator": [
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\"]",
+              "[\"value\",\"value\",\"value\",\"value\"]"
+            ]
+          },
+          "total": "10",
+          "accepted": "6",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.verify-after-revision": "{\"operandsBeforeSeparator\":[\"value\"]}"
+          }
+        },
+        {
+          "flag": "--exclude-hidden",
+          "rules": [
+            "cli.rev-parse.exclude-hidden-repeat"
+          ],
+          "domains": {
+            "exclude-hidden": [
+              "undefined",
+              "false",
+              "\"fetch\"",
+              "\"receive\"",
+              "\"uploadpack\""
+            ]
+          },
+          "total": "5",
+          "accepted": "2",
+          "isolatedRuleWitnesses": {
+            "cli.rev-parse.exclude-hidden-repeat": "{\"exclude-hidden\":\"fetch\"}"
+          }
+        }
+      ],
+      "rules": 22,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
+        "caret-operand": [
+          "undefined",
+          "\"^\""
+        ],
         "help": [
           "undefined",
           "true"
@@ -102383,28 +104031,32 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "git-path": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "default": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "prefix": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "revs-only": [
           "undefined",
@@ -102445,6 +104097,13 @@
         "symbolic-full-name": [
           "undefined",
           "true"
+        ],
+        "exclude-hidden": [
+          "undefined",
+          "false",
+          "\"fetch\"",
+          "\"receive\"",
+          "\"uploadpack\""
         ],
         "all": [
           "undefined",
@@ -102511,7 +104170,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"--\""
         ],
         "disambiguate": [
           "undefined",
@@ -102619,12 +104279,6 @@
           "\"loose\"",
           "true"
         ],
-        "exclude-hidden": [
-          "undefined",
-          "\"fetch\"",
-          "\"receive\"",
-          "\"uploadpack\""
-        ],
         "full-help": [
           "undefined",
           "true"
@@ -102634,7 +104288,11 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ],
         "operand0": [
           "undefined",
@@ -102644,12 +104302,66 @@
           "undefined",
           "false",
           "true"
+        ],
+        "operandsBeforeSeparator": [
+          "undefined",
+          "[]",
+          "[\"value\"]",
+          "[\"HEAD\"]",
+          "[\"HEAD\",\"main\"]",
+          "[\"HEAD..main\"]",
+          "[\"HEAD^@\",\"HEAD\"]",
+          "[\"HEAD^!\",\"HEAD^-1\",\"a...b\"]",
+          "[\"HEAD:x..y\"]",
+          "[\"^\"]",
+          "[\"^\",\"HEAD\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"value\",\"^\"]"
+        ],
+        "hasSeparator": [
+          "undefined",
+          "true"
+        ],
+        "pathsAfterSeparator": [
+          "[]",
+          "[\"value\"]",
+          "[\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\"]",
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]",
+          "[\"^\"]",
+          "[\"value\",\"^\"]"
         ]
       },
-      "total": "2935341711360000000000000",
-      "accepted": "2935341711360000000000000",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "16565629596995262873600000000",
+      "accepted": "8580455630101492531200000000",
+      "nodes": 1775,
+      "isolatedRuleWitnesses": {
+        "cli.rev-parse.empty-file": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.empty-file-empty-prefix": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"prefix\":\"\"}",
+        "cli.rev-parse.empty-verify": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true,\"verify\":true}",
+        "cli.rev-parse.empty-dashdash": "{\"empty-operand\":\"\",\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true}",
+        "cli.rev-parse.caret-dashdash": "{\"caret-operand\":\"^\",\"hasSeparator\":true,\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.empty-dashdash-default": "{\"default\":\"--\",\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true}",
+        "cli.rev-parse.empty-dashdash-prefix": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"prefix\":\"--\"}",
+        "cli.rev-parse.empty-dashdash-git-path": "{\"empty-operand\":\"\",\"git-path\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true}",
+        "cli.rev-parse.empty-dashdash-resolve-git-dir": "{\"empty-operand\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"resolve-git-dir\":\"--\",\"revs-only\":true}",
+        "cli.rev-parse.empty-dashdash-n": "{\"empty-operand\":\"\",\"n\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[],\"revs-only\":true}",
+        "cli.rev-parse.caret-dashdash-default": "{\"caret-operand\":\"^\",\"default\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.caret-dashdash-prefix": "{\"caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[],\"prefix\":\"--\"}",
+        "cli.rev-parse.caret-dashdash-git-path": "{\"caret-operand\":\"^\",\"git-path\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.caret-dashdash-resolve-git-dir": "{\"caret-operand\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[],\"resolve-git-dir\":\"--\"}",
+        "cli.rev-parse.caret-dashdash-n": "{\"caret-operand\":\"^\",\"n\":\"--\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[]}",
+        "cli.rev-parse.verify-none": null,
+        "cli.rev-parse.verify-default-separator": "{\"default\":\"\",\"hasSeparator\":true,\"operands\":[],\"pathsAfterSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-default-no-revs-files": "{\"default\":\"\",\"no-revs\":true,\"operands\":[],\"pathsAfterSeparator\":[\"value\"],\"verify\":true}",
+        "cli.rev-parse.verify-one": "{\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"pathsAfterSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-empty-default": "{\"default\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-default": "{\"default\":\"value\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD..main\"],\"pathsAfterSeparator\":[],\"verify\":true}",
+        "cli.rev-parse.verify-at-most-one": null
+      }
     },
     {
       "command": "rev-parse --parseopt",
@@ -103728,8 +105440,12 @@
           }
         }
       ],
-      "rules": 2,
+      "rules": 24,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "branch": [
           "undefined",
           "\"\"",
@@ -103778,7 +105494,15 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "\"n\"",
+          "\"..\"",
+          "\"a/..\"",
+          "\"../a\"",
+          "\"a\\\\..\\\\b\"",
+          "\"a..b\"",
+          "\".a\"",
+          "\"...\""
         ],
         "depth": [
           "undefined",
@@ -103800,8 +105524,50 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"../\"",
+          "\"../value\"",
+          "\"./\"",
+          "\"./value\"",
+          "\"../up\"",
+          "\"./up\"",
+          "\"/abs\"",
+          "\"host:repo\"",
+          "\"https://h/r.git\"",
+          "\"up\"",
+          "\".up\"",
+          "\"..\\\\up\"",
+          "\"../-x\"",
+          "\"./-x\"",
+          "\"./a\\\\..\\\\-x\"",
+          "\"/\"",
+          "\"../up.git\"",
+          "\"host:22\"",
+          "\"../ -x\"",
+          "\"x:\"",
+          "\"../.\"",
+          "\"../..\"",
+          "\"host:a\\\\..\"",
+          "\"./a\\\\..\\\\.\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"new\"",
+          "\"a/b/\"",
+          "\".\"",
+          "\"a/..\"",
+          "\"../x\"",
+          "\"./a/../../x\"",
+          "\"-x\"",
+          "\"./-x\"",
+          "\"/abs\"",
+          "\"c:/x\"",
+          "\"a\\\\..\\\\..\\\\x\"",
+          "\"./a\\\\..\\\\-x\""
         ],
         "inRepository": [
           "undefined",
@@ -103809,12 +105575,34 @@
           "true"
         ]
       },
-      "total": "20160000",
-      "accepted": "3456000",
-      "nodes": 7,
+      "total": "21228480000",
+      "accepted": "1361836800",
+      "nodes": 539,
       "isolatedRuleWitnesses": {
-        "cli.submodule-add.operands": "{\"operands\":[]}",
-        "cli.submodule-add.ref-format": "{\"operands\":[\"value\"],\"ref-format\":\"\"}"
+        "cli.submodule-add.operands": "{\"operand1\":\"\",\"operands\":[]}",
+        "cli.submodule-add.ref-format": "{\"operand1\":\"\",\"operands\":[\"value\"],\"ref-format\":\"\"}",
+        "cli.submodule-add.empty-path": null,
+        "cli.submodule-add.empty-path-dot-url": null,
+        "cli.submodule-add.path": "{\"operand0\":\"../\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-dot-url": "{\"operand0\":\"./\",\"operand1\":\".\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-name": "{\"force\":[],\"operand0\":\"../\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.path-name-dot-url": "{\"force\":[],\"operand0\":\"./\",\"operand1\":\"./a/../../x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.normalized-dash-path": "{\"name\":\"value\",\"operand0\":\"../\",\"operand1\":\"-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.unforced-path-name": "{\"operand0\":\"../\",\"operand1\":\"./a\\\\..\\\\-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.normalized-dash-path-dot-url": "{\"name\":\"value\",\"operand0\":\"./\",\"operand1\":\"-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.unforced-path-name-dot-url": "{\"operand0\":\"./\",\"operand1\":\"./a\\\\..\\\\-x\",\"operands\":[\"value\",\"value\"]}",
+        "cli.submodule-add.name": "{\"name\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.empty-repository": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.repository-form": "{\"operand0\":\"value\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessable-path": "{\"operand0\":\"/\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-path": "{\"operand0\":\"../\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-name": null,
+        "cli.submodule-add.guessed-path-dot-url": "{\"operand0\":\"./\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-name-dot-url": "{\"force\":[],\"operand0\":\"./a\\\\..\\\\.\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.default-dash-path": "{\"name\":\"value\",\"operand0\":\"../-x\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-unforced-name": null,
+        "cli.submodule-add.default-dash-path-dot-url": "{\"name\":\"value\",\"operand0\":\"./-x\",\"operands\":[\"value\"]}",
+        "cli.submodule-add.guessed-unforced-name-dot-url": "{\"operand0\":\"./a\\\\..\\\\-x\",\"operands\":[\"value\"]}"
       }
     },
     {
@@ -103859,8 +105647,12 @@
     },
     {
       "command": "submodule init",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -103876,7 +105668,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103888,15 +105682,21 @@
           "true"
         ]
       },
-      "total": "240",
-      "accepted": "240",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "672",
+      "accepted": "576",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.submodule-init.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "submodule deinit",
-      "rules": 2,
+      "rules": 3,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -103922,7 +105722,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -103934,18 +105736,23 @@
           "true"
         ]
       },
-      "total": "1920",
-      "accepted": "960",
-      "nodes": 9,
+      "total": "5376",
+      "accepted": "2304",
+      "nodes": 20,
       "isolatedRuleWitnesses": {
         "cli.submodule-deinit.all-paths": "{\"all\":true,\"operands\":[\"value\"]}",
-        "cli.submodule-deinit.explicit-paths": "{\"operands\":[]}"
+        "cli.submodule-deinit.explicit-paths": "{\"operands\":[]}",
+        "cli.submodule-deinit.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "submodule update",
-      "rules": 3,
+      "rules": 6,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "force": [
           "undefined",
           "[]",
@@ -104062,7 +105869,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104074,13 +105883,16 @@
           "true"
         ]
       },
-      "total": "209018880000",
-      "accepted": "47775744000",
-      "nodes": 37,
+      "total": "585252864000",
+      "accepted": "57330892800",
+      "nodes": 151,
       "isolatedRuleWitnesses": {
         "cli.submodule-update.filter-init": "{\"filter\":\"\",\"operands\":[]}",
         "cli.submodule-update.ref-format": "{\"operands\":[],\"ref-format\":\"\"}",
-        "cli.submodule-update.short-init-forwarding": "{\"operands\":[],\"short-init\":true}"
+        "cli.submodule-update.short-init-forwarding": "{\"operands\":[],\"short-init\":true}",
+        "cli.submodule-update.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
+        "cli.submodule-update.jobs-negative": "{\"jobs\":-2,\"operands\":[]}",
+        "cli.submodule-update.jobs-zero": "{\"jobs\":0,\"operands\":[]}"
       }
     },
     {
@@ -104201,8 +106013,12 @@
     },
     {
       "command": "submodule summary",
-      "rules": 1,
+      "rules": 2,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "cached": [
           "undefined",
           "true"
@@ -104236,7 +106052,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104248,17 +106066,22 @@
           "true"
         ]
       },
-      "total": "5760",
-      "accepted": "4560",
-      "nodes": 13,
+      "total": "16128",
+      "accepted": "11328",
+      "nodes": 29,
       "isolatedRuleWitnesses": {
-        "cli.submodule-summary.sources": "{\"cached\":true,\"files\":true,\"operands\":[]}"
+        "cli.submodule-summary.sources": "{\"cached\":true,\"files\":true,\"operands\":[]}",
+        "cli.submodule-summary.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "submodule status",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -104282,7 +106105,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104294,15 +106119,21 @@
           "true"
         ]
       },
-      "total": "960",
-      "accepted": "960",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "2688",
+      "accepted": "2304",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.submodule-status.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "submodule sync",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "quiet": [
           "undefined",
           "[]",
@@ -104322,7 +106153,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104334,15 +106167,21 @@
           "true"
         ]
       },
-      "total": "480",
-      "accepted": "480",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "1344",
+      "accepted": "1152",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.submodule-sync.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "submodule absorbgitdirs",
-      "rules": 0,
+      "rules": 1,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "super-prefix": [
           "undefined",
           "\"\"",
@@ -104363,7 +106202,9 @@
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -104375,10 +106216,12 @@
           "true"
         ]
       },
-      "total": "600",
-      "accepted": "600",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "total": "1680",
+      "accepted": "1440",
+      "nodes": 4,
+      "isolatedRuleWitnesses": {
+        "cli.submodule-absorbgitdirs.empty-path": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
+      }
     },
     {
       "command": "submodule--helper",

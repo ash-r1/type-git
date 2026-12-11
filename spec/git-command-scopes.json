@@ -205,7 +205,38 @@
     "tables": [
       "builtin/init-db.c:cmd_init_db:init_db_options"
     ],
-    "source": "builtin/init-db.c"
+    "source": "builtin/init-db.c",
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The ordinary native option pass resolves long prefixes and clusters and runs the --shared callback for each occurrence before help, the operand count or the final checks. Both end markers are consumed. Exact internal --help-all is also a first-pass exit, including first position, unlike documentation-dispatched --help.",
+      "source": "https://github.com/git/git/blob/v2.55.0/parse-options.c#L988; Git 2.55.0 git.c:handle_builtin",
+      "exceptFirst": [
+        "--help"
+      ],
+      "firstPassTables": [
+        "builtin/init-db.c:cmd_init_db:init_db_options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    }
   },
   "remote": {
     "tables": [
@@ -5703,38 +5734,6 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
-      },
-      "--git-completion-helper": {
-        "key": "completion-helper",
-        "value": "flag",
-        "checks": [
-          {
-            "id": "cli.merge-base.completion-helper-one-word",
-            "kind": "arity",
-            "key": "argumentTokens",
-            "min": 1,
-            "max": 1,
-            "origin": "git",
-            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
-            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
-          }
-        ]
-      },
-      "--git-completion-helper-all": {
-        "key": "completion-helper-all",
-        "value": "flag",
-        "checks": [
-          {
-            "id": "cli.merge-base.completion-helper-all-one-word",
-            "kind": "arity",
-            "key": "argumentTokens",
-            "min": 1,
-            "max": 1,
-            "origin": "git",
-            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
-            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
-          }
-        ]
       }
     },
     "parserExit": {
@@ -5743,16 +5742,27 @@
         "--help",
         "--help-all"
       ],
+      "origin": "git",
+      "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes and short clusters and refuses a second different mode before help, the mode and operand checks or revision lookup. Both end markers are consumed and all retained words are revisions; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+      "source": "Git 2.55.0 builtin/merge-base.c:cmd_merge_base parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
       "exceptFirst": [
         "--help"
       ],
+      "firstPassTables": [
+        "builtin/merge-base.c:cmd_merge_base:options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
       "singleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
-      ],
-      "origin": "git",
-      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final operand or mode checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-      "source": "Git 2.55.0 builtin/merge-base.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+      ]
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "apply": {
@@ -6041,38 +6051,6 @@
         "key": "help",
         "value": "flag"
       },
-      "--git-completion-helper": {
-        "key": "completion-helper",
-        "value": "flag",
-        "checks": [
-          {
-            "id": "cli.ls-tree.completion-helper-one-word",
-            "kind": "arity",
-            "key": "argumentTokens",
-            "min": 1,
-            "max": 1,
-            "origin": "git",
-            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
-            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
-          }
-        ]
-      },
-      "--git-completion-helper-all": {
-        "key": "completion-helper-all",
-        "value": "flag",
-        "checks": [
-          {
-            "id": "cli.ls-tree.completion-helper-all-one-word",
-            "kind": "arity",
-            "key": "argumentTokens",
-            "min": 1,
-            "max": 1,
-            "origin": "git",
-            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
-            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
-          }
-        ]
-      },
       "-l": {
         "key": "long",
         "value": "flag",
@@ -6120,16 +6098,27 @@
         "--help",
         "--help-all"
       ],
+      "origin": "git",
+      "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes and short clusters and refuses a second different mode (--name-only, --name-status, --object-only, -l/--long) before help, the format and operand checks, object lookup or the pathspec parse. Both end markers are consumed and all retained words are a tree-ish and paths; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+      "source": "Git 2.55.0 builtin/ls-tree.c:cmd_ls_tree parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
       "exceptFirst": [
         "--help"
       ],
+      "firstPassTables": [
+        "builtin/ls-tree.c:cmd_ls_tree:ls_tree_options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
       "singleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
-      ],
-      "origin": "git",
-      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-      "source": "Git 2.55.0 builtin/ls-tree.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+      ]
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "for-each-ref": {
@@ -6430,38 +6419,6 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
-      },
-      "--git-completion-helper": {
-        "key": "completion-helper",
-        "value": "flag",
-        "checks": [
-          {
-            "id": "cli.check-ignore.completion-helper-one-word",
-            "kind": "arity",
-            "key": "argumentTokens",
-            "min": 1,
-            "max": 1,
-            "origin": "git",
-            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
-            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
-          }
-        ]
-      },
-      "--git-completion-helper-all": {
-        "key": "completion-helper-all",
-        "value": "flag",
-        "checks": [
-          {
-            "id": "cli.check-ignore.completion-helper-all-one-word",
-            "kind": "arity",
-            "key": "argumentTokens",
-            "min": 1,
-            "max": 1,
-            "origin": "git",
-            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
-            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
-          }
-        ]
       }
     },
     "parserExit": {
@@ -6470,16 +6427,27 @@
         "--help",
         "--help-all"
       ],
+      "origin": "git",
+      "reason": "Git reads the configuration first. The ordinary native option pass resolves long prefixes, negations (--index for --no-index) and short clusters before help, the operand checks or the pathspec parse. Both end markers are consumed and all retained words are paths; the typed arguments spell only --. First --help is handled by the Git documentation dispatcher.",
+      "source": "Git 2.55.0 builtin/check-ignore.c:cmd_check_ignore parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin",
       "exceptFirst": [
         "--help"
       ],
+      "firstPassTables": [
+        "builtin/check-ignore.c:global:check_ignore_options"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
       "singleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
-      ],
-      "origin": "git",
-      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and final mode or operand checks. Earlier callbacks still run. Completion shortcuts require a sole parser word; a reached multiword helper is an unknown option. First --help is handled by the Git documentation dispatcher.",
-      "source": "Git 2.55.0 builtin/check-ignore.c parse_options flags 0; parse-options.c:parse_options_step; git.c:handle_builtin"
+      ]
+    },
+    "initial": {
+      "empty-pathspec": ""
     }
   },
   "check-attr": {
@@ -9695,7 +9663,15 @@
       "color-flag"
     ],
     "initial": {
-      "missing": "error"
+      "missing": "error",
+      "empty-operand": "",
+      "raw-nul-word": "-z",
+      "raw-promisor-word": "--exclude-promisor-objects",
+      "raw-missing-error-word": "--missing=error",
+      "raw-missing-allow-any-word": "--missing=allow-any",
+      "raw-missing-print-word": "--missing=print",
+      "raw-missing-print-info-word": "--missing=print-info",
+      "raw-missing-allow-promisor-word": "--missing=allow-promisor"
     },
     "options": {
       "--header": {
@@ -9878,7 +9854,98 @@
             "source": "Git2.25.1 builtin/rev-list.c revision setup/usage; Git2.55.0 builtin/rev-list.c show_usage_if_asked and usage.c"
           }
         ]
+      },
+      "-h": {
+        "key": "rev-list-help",
+        "value": "flag"
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-list.empty-before-ignore-missing",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "includes",
+                "valueKey": "empty-operand"
+              },
+              {
+                "key": "ignore-missing",
+                "test": "inactive"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/revision.c",
+            "reason": "setup_revisions handles words in order, so an empty word before the first --ignore-missing was already refused as an ambiguous argument when it was reached; a repeated --ignore-missing changes nothing."
+          }
+        ]
       }
+    },
+    "detachedWordScan": {
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions); revision.c:setup_revisions (first \"--\" search)",
+      "reason": "cmd_rev_list scans every raw argv word for -z, --exclude-promisor-objects and --missing=<action> before setup_revisions, so a detached option value spelled like one of them also switches the option on; setup_revisions takes the first raw \"--\" as the path separator before any option consumes its value.",
+      "checks": [
+        {
+          "id": "cli.rev-list.detached-dashdash",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--"
+            }
+          ],
+          "origin": "git",
+          "source": "Git 2.55.0 revision.c:setup_revisions",
+          "reason": "setup_revisions takes a detached \"--\" value as the path separator, so the option loses its value."
+        },
+        {
+          "id": "cli.rev-list.detached-nul",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "-z"
+            }
+          ],
+          "origin": "type-git",
+          "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+          "reason": "The raw pre-scan reads a detached -z value as -z and switches the output to NUL termination; type-git refuses the value instead of letting it change the output format."
+        },
+        {
+          "id": "cli.rev-list.detached-promisor",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--exclude-promisor-objects"
+            }
+          ],
+          "origin": "type-git",
+          "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+          "reason": "The raw pre-scan reads a detached --exclude-promisor-objects value as the option; type-git refuses the value instead of letting it change object traversal."
+        },
+        {
+          "id": "cli.rev-list.detached-missing",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "startsWith",
+              "value": "--missing="
+            }
+          ],
+          "origin": "type-git",
+          "source": "Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)",
+          "reason": "The raw pre-scan reads a detached --missing=<action> value as the option; type-git refuses every such value instead of letting it change missing-object handling."
+        }
+      ]
     },
     "numericOption": {
       "key": "max-count",
@@ -11591,6 +11658,10 @@
   "rev-parse": {
     "tables": [],
     "source": "builtin/rev-parse.c",
+    "initial": {
+      "empty-operand": "",
+      "caret-operand": "^"
+    },
     "options": {
       "--local-env-vars": {
         "key": "local-env-vars",
@@ -11599,26 +11670,120 @@
       "--resolve-git-dir": {
         "key": "resolve-git-dir",
         "value": "string",
-        "separateValue": true
+        "separateValue": true,
+        "checks": [
+          {
+            "id": "cli.rev-parse.repeat-after-dashdash-resolve-git-dir",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "resolve-git-dir",
+                "test": "equals",
+                "value": "--"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so an earlier --resolve-git-dir value \"--\" still counts after a later --resolve-git-dir replaces it; type-git refuses repeating --resolve-git-dir after a \"--\" value."
+          }
+        ]
       },
       "--git-path": {
         "key": "git-path",
         "value": "string",
-        "separateValue": true
+        "separateValue": true,
+        "checks": [
+          {
+            "id": "cli.rev-parse.repeat-after-dashdash-git-path",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "git-path",
+                "test": "equals",
+                "value": "--"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so an earlier --git-path value \"--\" still counts after a later --git-path replaces it; type-git refuses repeating --git-path after a \"--\" value."
+          }
+        ]
       },
       "--default": {
         "key": "default",
         "value": "string",
-        "separateValue": true
+        "separateValue": true,
+        "checks": [
+          {
+            "id": "cli.rev-parse.repeat-after-dashdash-default",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "default",
+                "test": "equals",
+                "value": "--"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so an earlier --default value \"--\" still counts after a later --default replaces it; type-git refuses repeating --default after a \"--\" value."
+          }
+        ]
       },
       "--prefix": {
         "key": "prefix",
         "value": "string",
-        "separateValue": true
+        "separateValue": true,
+        "checks": [
+          {
+            "id": "cli.rev-parse.empty-before-prefix",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "includes",
+                "valueKey": "empty-operand"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "After an empty word Git takes every later word before \"--\" as a file argument: without --revs-only or --flags it refuses --prefix there (ambiguous argument at the top level, or \"must come before non-option arguments\" in a subdirectory), and with them it hides --prefix as a file argument instead of parsing it. type-git refuses --prefix after an empty word because its presence anywhere would otherwise lift cli.rev-parse.empty-file; other words after the empty word are left as Git hides or refuses them."
+          },
+          {
+            "id": "cli.rev-parse.repeat-after-dashdash-prefix",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "prefix",
+                "test": "equals",
+                "value": "--"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so an earlier --prefix value \"--\" still counts after a later --prefix replaces it; type-git refuses repeating --prefix after a \"--\" value."
+          }
+        ]
       },
       "--revs-only": {
         "key": "revs-only",
-        "value": "flag"
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-parse.empty-before-revs-only",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "includes",
+                "valueKey": "empty-operand"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "After an empty word Git takes every later word before \"--\" as a file argument: without --revs-only or --flags it refuses --revs-only there (ambiguous argument at the top level, or \"must come before non-option arguments\" in a subdirectory), and with them it hides --revs-only as a file argument instead of parsing it. type-git refuses --revs-only after an empty word because its presence anywhere would otherwise lift cli.rev-parse.empty-file; other words after the empty word are left as Git hides or refuses them."
+          }
+        ]
       },
       "--no-revs": {
         "key": "no-revs",
@@ -11626,7 +11791,23 @@
       },
       "--flags": {
         "key": "flags",
-        "value": "flag"
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-parse.empty-before-flags",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "includes",
+                "valueKey": "empty-operand"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "After an empty word Git takes every later word before \"--\" as a file argument: without --revs-only or --flags it refuses --flags there (ambiguous argument at the top level, or \"must come before non-option arguments\" in a subdirectory), and with them it hides --flags as a file argument instead of parsing it. type-git refuses --flags after an empty word because its presence anywhere would otherwise lift cli.rev-parse.empty-file; other words after the empty word are left as Git hides or refuses them."
+          }
+        ]
       },
       "--no-flags": {
         "key": "no-flags",
@@ -11634,7 +11815,26 @@
       },
       "--verify": {
         "key": "verify",
-        "value": "flag"
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-parse.verify-after-revision",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "nonempty"
+              },
+              {
+                "key": "verify",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "--verify and --short count only the revisions after them, and a revision before them is printed unverified; type-git requires the first --verify or --short before every revision."
+          }
+        ]
       },
       "--quiet": {
         "key": "quiet",
@@ -11658,11 +11858,63 @@
       },
       "--all": {
         "key": "all",
-        "value": "flag"
+        "value": "flag",
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ],
+        "checks": [
+          {
+            "id": "cli.rev-parse.selector-after-default",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "verify",
+                "test": "active"
+              },
+              {
+                "key": "default",
+                "test": "active"
+              },
+              {
+                "key": "no-revs",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
+          }
+        ]
       },
       "--bisect": {
         "key": "bisect",
-        "value": "flag"
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.rev-parse.selector-after-default",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "verify",
+                "test": "active"
+              },
+              {
+                "key": "default",
+                "test": "active"
+              },
+              {
+                "key": "no-revs",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
+          }
+        ]
       },
       "--show-toplevel": {
         "key": "show-toplevel",
@@ -11718,7 +11970,23 @@
       },
       "-n": {
         "key": "n",
-        "value": "string"
+        "value": "string",
+        "checks": [
+          {
+            "id": "cli.rev-parse.repeat-after-dashdash-n",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "n",
+                "test": "equals",
+                "value": "--"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "cmd_rev_parse looks for \"--\" in the raw argv, so an earlier -n value \"--\" still counts after a later -n replaces it; type-git refuses repeating -n after a \"--\" value."
+          }
+        ]
       },
       "-q": {
         "key": "quiet",
@@ -11726,11 +11994,63 @@
       },
       "--disambiguate": {
         "key": "disambiguate",
-        "value": "string"
+        "value": "string",
+        "checks": [
+          {
+            "id": "cli.rev-parse.selector-after-default",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "verify",
+                "test": "active"
+              },
+              {
+                "key": "default",
+                "test": "active"
+              },
+              {
+                "key": "no-revs",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
+          }
+        ]
       },
       "--glob": {
         "key": "glob",
-        "value": "string"
+        "value": "string",
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ],
+        "checks": [
+          {
+            "id": "cli.rev-parse.selector-after-default",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "verify",
+                "test": "active"
+              },
+              {
+                "key": "default",
+                "test": "active"
+              },
+              {
+                "key": "no-revs",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
+          }
+        ]
       },
       "--exclude": {
         "key": "exclude",
@@ -11754,19 +12074,170 @@
       },
       "--branches": {
         "key": "branches",
-        "value": "optional-string"
+        "value": "optional-string",
+        "checks": [
+          {
+            "id": "cli.rev-parse.exclude-hidden-branches",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "exclude-hidden",
+                "test": "active"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An --exclude-hidden still pending when --branches is reached is refused, because hidden-ref exclusions do not apply to --branches (exit 255)."
+          },
+          {
+            "id": "cli.rev-parse.selector-after-default",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "verify",
+                "test": "active"
+              },
+              {
+                "key": "default",
+                "test": "active"
+              },
+              {
+                "key": "no-revs",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
+          }
+        ],
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ]
       },
       "--tags": {
         "key": "tags",
-        "value": "optional-string"
+        "value": "optional-string",
+        "checks": [
+          {
+            "id": "cli.rev-parse.exclude-hidden-tags",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "exclude-hidden",
+                "test": "active"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An --exclude-hidden still pending when --tags is reached is refused, because hidden-ref exclusions do not apply to --tags (exit 255)."
+          },
+          {
+            "id": "cli.rev-parse.selector-after-default",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "verify",
+                "test": "active"
+              },
+              {
+                "key": "default",
+                "test": "active"
+              },
+              {
+                "key": "no-revs",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
+          }
+        ],
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ]
       },
       "--remotes": {
         "key": "remotes",
-        "value": "optional-string"
+        "value": "optional-string",
+        "checks": [
+          {
+            "id": "cli.rev-parse.exclude-hidden-remotes",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "exclude-hidden",
+                "test": "active"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "An --exclude-hidden still pending when --remotes is reached is refused, because hidden-ref exclusions do not apply to --remotes (exit 255)."
+          },
+          {
+            "id": "cli.rev-parse.selector-after-default",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "verify",
+                "test": "active"
+              },
+              {
+                "key": "default",
+                "test": "active"
+              },
+              {
+                "key": "no-revs",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify."
+          }
+        ],
+        "effects": [
+          {
+            "key": "exclude-hidden",
+            "set": false
+          }
+        ]
       },
       "--short": {
         "key": "short",
-        "value": "optional-string"
+        "value": "optional-string",
+        "effects": [
+          {
+            "key": "verify",
+            "set": true
+          }
+        ],
+        "checks": [
+          {
+            "id": "cli.rev-parse.verify-after-revision",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "operandsBeforeSeparator",
+                "test": "nonempty"
+              },
+              {
+                "key": "verify",
+                "test": "inactive"
+              }
+            ],
+            "origin": "type-git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "--verify and --short count only the revisions after them, and a revision before them is printed unverified; type-git requires the first --verify or --short before every revision."
+          }
+        ]
       },
       "--path-format": {
         "key": "path-format",
@@ -11810,6 +12281,21 @@
           "fetch",
           "receive",
           "uploadpack"
+        ],
+        "checks": [
+          {
+            "id": "cli.rev-parse.exclude-hidden-repeat",
+            "kind": "forbid",
+            "when": [
+              {
+                "key": "exclude-hidden",
+                "test": "active"
+              }
+            ],
+            "origin": "git",
+            "source": "https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c",
+            "reason": "A second --exclude-hidden before a ref selector consumes the first is refused (--exclude-hidden= passed more than once)."
+          }
         ]
       },
       "--help-all": {
@@ -12011,7 +12497,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule foreach": {
     "tables": [
@@ -12041,7 +12530,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule deinit": {
     "tables": [
@@ -12058,7 +12550,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule update": {
     "tables": [
@@ -12135,7 +12630,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule set-branch": {
     "tables": [
@@ -12227,7 +12725,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule status": {
     "tables": [
@@ -12243,7 +12744,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule sync": {
     "tables": [
@@ -12258,7 +12762,10 @@
       "-h",
       "--help"
     ],
-    "optionParsing": "stop-at-operand"
+    "optionParsing": "stop-at-operand",
+    "initial": {
+      "empty-operand": ""
+    }
   },
   "submodule absorbgitdirs": {
     "tables": [
@@ -12276,6 +12783,9 @@
         "value": "flag",
         "before": 1
       }
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "submodule--helper": {
