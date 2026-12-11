@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/status-closure-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/status-closure-corpus.json')>(
+  'status-closure-corpus.json',
+);
 
 /** Typed status rules, keyed by the native diagnostic of the refusal site they model. */
 const RULE_FOR_DIAGNOSTIC: [RegExp, string][] = [

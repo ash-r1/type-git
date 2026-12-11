@@ -1,12 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/boolean-callback-corpus.json';
-import differences from '../../test/fixtures/boolean-source-overrides.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import {
   type GitBooleanCallback,
   type GitBooleanSource,
   gitBoolean,
   parseBooleanCallback,
 } from './git-boolean.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/boolean-callback-corpus.json')>(
+  'boolean-callback-corpus.json',
+);
+const differences = readJsonFixture<
+  typeof import('../../test/fixtures/boolean-source-overrides.json')
+>('boolean-source-overrides.json');
 
 describe('native-derived boolean source families', () => {
   for (const profile of differences.profiles) {

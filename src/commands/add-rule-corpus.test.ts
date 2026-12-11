@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/add-rule-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
+
+const corpus =
+  readJsonFixture<typeof import('../../test/fixtures/add-rule-corpus.json')>(
+    'add-rule-corpus.json',
+  );
 
 const EMPTY_PATHSPEC_RULE = /cli\.add\.empty-pathspec/;
 
