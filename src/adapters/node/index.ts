@@ -1,7 +1,9 @@
+import process from 'node:process';
 import type { RuntimeAdapters } from '../../core/adapters.js';
 import type { Git } from '../../core/git.js';
 import { type CreateGitOptions, createGit, createGitSync } from '../../impl/git-impl.js';
 import { GitClient } from '../../internal/client.js';
+import { SocketCredentialBridge } from '../credential-bridge.js';
 import { NodeExecAdapter, type NodeExecAdapterOptions } from './exec.js';
 import { NodeFsAdapter } from './fs.js';
 
@@ -18,6 +20,7 @@ export function createNodeAdapters(options?: NodeAdaptersOptions): RuntimeAdapte
   return {
     exec: new NodeExecAdapter(options),
     fs: new NodeFsAdapter(),
+    credential: new SocketCredentialBridge({ executable: process.execPath, evalArgs: ['-e'] }),
   };
 }
 

@@ -237,8 +237,8 @@ export function compareVersions(a: string, b: string): number {
 /**
  * Convert GitOpenOptions to CliRunnerOptions.
  *
- * `credentialHelper` is the same setting as `credential.helper`; `credential.username` becomes
- * `-c credential.username=<name>`; `ignoreSystemConfig` sets `GIT_CONFIG_NOSYSTEM`.
+ * `credentialHelper` is the same setting as `credential.helper`; `ignoreSystemConfig` sets
+ * `GIT_CONFIG_NOSYSTEM`. The credential fields are checked when the runner is created.
  */
 function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
   if (!opts) {
@@ -248,15 +248,14 @@ function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
     throw new GitArgumentError('open: ignoreSystemConfig must be a boolean');
   }
   const credential = opts.credential;
-  for (const [name, value] of [
-    ['credentialHelper', opts.credentialHelper],
-    ['credential.helper', credential?.helper],
-    ['credential.helperPath', credential?.helperPath],
-    ['credential.username', credential?.username],
-  ] as const) {
-    if (value !== undefined && (typeof value !== 'string' || /[\0\n]/.test(value))) {
-      throw new GitArgumentError(`open: ${name} must be a string without NUL or newline`);
-    }
+  if (credential !== undefined && (typeof credential !== 'object' || credential === null)) {
+    throw new GitArgumentError('open: credential must be an object');
+  }
+  if (
+    opts.credentialHelper !== undefined &&
+    (typeof opts.credentialHelper !== 'string' || opts.credentialHelper.includes('\0'))
+  ) {
+    throw new GitArgumentError('open: credentialHelper must be a string without NUL');
   }
   if (
     opts.credentialHelper !== undefined &&
@@ -267,26 +266,19 @@ function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
       'open: credentialHelper and credential.helper name different helpers; set only one.',
     );
   }
-  const helper = credential?.helper ?? opts.credentialHelper;
-  const helperPath = credential?.helperPath;
+  const merged =
+    opts.credentialHelper !== undefined && credential?.helper === undefined
+      ? { ...credential, helper: opts.credentialHelper }
+      : credential;
 
   return {
     env: opts.ignoreSystemConfig === true ? { ...opts.env, GIT_CONFIG_NOSYSTEM: '1' } : opts.env,
     inheritEnv: opts.inheritEnv,
     pathPrefix: opts.pathPrefix,
     home: opts.home,
-    // Without a helper or a path, keep the credential configured on createGit.
-    credential:
-      helper !== undefined || helperPath !== undefined
-        ? {
-            ...(helper !== undefined ? { helper } : {}),
-            ...(helperPath !== undefined ? { helperPath } : {}),
-          }
-        : undefined,
-    configOverrides: [
-      ...(opts.untrusted === true ? untrustedRepoConfigOverrides() : []),
-      ...(credential?.username !== undefined ? [`credential.username=${credential.username}`] : []),
-    ],
+    // Merged field by field over the credential configured on createGit.
+    ...(merged !== undefined ? { credential: merged } : {}),
+    configOverrides: opts.untrusted === true ? untrustedRepoConfigOverrides() : [],
   };
 }
 
@@ -653,6 +645,8 @@ export class GitImpl implements Git {
     }
     // Validates the options before any process starts.
     const runnerOptions = opts ? toCliRunnerOptions(opts) : undefined;
+    // Creating the runner checks the credential configuration, also before any process starts.
+    const repoRunner = runnerOptions ? this.runner.withOptions(runnerOptions) : this.runner;
     if (opts?.untrusted === true) {
       const version = await this.version();
       if (compareVersions(version, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
@@ -662,9 +656,6 @@ export class GitImpl implements Git {
         );
       }
     }
-
-    // Create a runner with custom options if provided
-    const repoRunner = runnerOptions ? this.runner.withOptions(runnerOptions) : this.runner;
 
     // Check if it's a bare repository
     const untrusted = opts?.untrusted === true;

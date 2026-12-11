@@ -605,12 +605,19 @@ export type GitOpenOptions = {
 // =============================================================================
 
 /**
- * Credential request information
+ * What Git asks a credential provider for: the fields Git sends to a credential helper.
  */
 export type CredentialRequest = {
-  protocol: 'https' | 'ssh';
+  /** URL scheme, such as `https` or `http`. Git asks helpers only for HTTP(S), not for SSH. */
+  protocol: string;
+  /** Host name, with `:<port>` when the URL names one */
   host: string;
+  /** Repository path; Git sends it only with `credential.useHttpPath` */
   path?: string;
+  /** User name from the URL or from `credential.username`, when Git knows one */
+  username?: string;
+  /** The server's `WWW-Authenticate` headers (Git 2.41 and later) */
+  wwwAuth?: string[];
 };
 
 /**
@@ -621,39 +628,78 @@ export type Credential = {
   password: string;
 };
 
+/** Context passed to a {@link CredentialConfig.provider} call */
+export type CredentialProviderContext = {
+  /** Aborted when the Git command that asked is aborted or ends */
+  signal: AbortSignal;
+};
+
 /**
  * Credential configuration for Git authentication (§6.4)
  *
- * Git asks a credential helper for credentials: name one with `helper` (passed as
- * `-c credential.helper=<helper>`, after any helpers from your own configuration; an empty
- * string clears that list), and put its directory on `PATH` with `helperPath`. `username` is
- * passed as `-c credential.username=<name>`. `GIT_ASKPASS` in `env` also works. Credentials given
- * to `open` replace those given to `createGit` (both `helper` and `helperPath`) when either field
- * is set. `provider`, `password`, `token`, `fallback` and `onAuthFailure` are not passed to Git
- * yet; type-git will answer Git's credential requests itself for them in a later release.
+ * Accepted by `createGit` (every command, including `clone` and `lsRemote`) and by `open`,
+ * `openRaw` and `openBare` (that repository; it replaces the `createGit` configuration when it
+ * sets any field).
+ *
+ * Git asks credential helpers for user names and passwords over HTTP(S), one after another, until
+ * one answers with both. type-git puts its helpers in this order:
+ *
+ * 1. `provider`, then the static `password` / `token`: type-git answers these itself through a
+ *    helper it passes to Git. Git LFS asks Git for credentials, so its transfers use them too.
+ * 2. `helper`, a Git credential helper.
+ * 3. The same for `fallback`.
+ *
+ * When `provider`, `password` or `token` is set anywhere, the helpers from your Git configuration
+ * are not asked (see {@link CredentialConfig.configuredHelpers}). Git does not use credential
+ * helpers for SSH; use SSH keys, `ssh-agent` or `GIT_SSH_COMMAND` in `env` for SSH remotes.
+ * Running a `provider` needs an adapter that implements {@link CredentialBridgeAdapter} (the
+ * Node.js, Bun and Deno adapters do).
  */
 export type CredentialConfig = {
-  /** Credential helper, such as `store`, `cache`, `manager` or `!<shell command>` */
+  /** Git credential helper, such as `store`, `cache`, `manager` or `!<shell command>` */
   helper?: 'store' | 'cache' | 'manager-core' | string;
 
   /** Path to a custom helper binary; its directory is prepended to `PATH` */
   helperPath?: string;
 
-  /** Not passed to Git yet (planned); use `helper` for now. */
-  provider?: (request: CredentialRequest) => Promise<Credential>;
+  /**
+   * Answer Git's credential requests from JavaScript. Return `undefined` to let Git ask the next
+   * helper. A rejection is reported when the command fails: the call rejects with that error.
+   */
+  provider?: (
+    request: CredentialRequest,
+    context: CredentialProviderContext,
+  ) => Promise<Credential | undefined> | Credential | undefined;
 
-  /** Default user name for every URL (`credential.username`); a helper may still override it */
+  /**
+   * User name. Passed as `-c credential.username=<name>` (the default user name Git sends), and
+   * used with `password` or `token`.
+   */
   username?: string;
-  /** Not passed to Git yet (planned); use `helper` for now. */
+  /** Static password, sent with `username` (or the user name in the URL) */
   password?: string;
-  /** Not passed to Git yet (planned); use `helper` for now. */
+  /**
+   * Static access token, sent as the password. The user name is `username`, else the one in
+   * the URL, else `token` (accepted by servers that ignore it for token authentication).
+   */
   token?: string;
 
-  /** Not passed to Git yet (planned). */
+  /** Asked after this configuration's provider, static credentials and helper */
   fallback?: CredentialConfig;
 
-  /** Not passed to Git yet (planned). */
+  /**
+   * Called when Git rejects a credential that `provider`, `password` or `token` gave (Git asks
+   * the helper to `erase` it, for example after HTTP 401).
+   */
   onAuthFailure?: (error: Error, request: CredentialRequest) => void;
+
+  /**
+   * Whether the credential helpers from Git's configuration files are asked first (`'keep'`) or
+   * not at all (`'replace'`, passed as `-c credential.helper=` before type-git's helpers).
+   * Defaults to `'replace'` when `provider`, `password` or `token` is set anywhere in this
+   * configuration, else `'keep'`.
+   */
+  configuredHelpers?: 'keep' | 'replace';
 };
 
 // =============================================================================

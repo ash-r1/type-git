@@ -290,6 +290,44 @@ export interface FsAdapter {
 }
 
 // =============================================================================
+// Credential Bridge
+// =============================================================================
+
+/** One request from Git to a credential helper that type-git answers */
+export type CredentialBridgeRequest = {
+  /** Which of the runner's helpers Git ran (the number in its helper command) */
+  slot: number;
+  /** `get`, `store` or `erase` */
+  action: string;
+  /** The `key=value` lines Git wrote, without the terminating blank line */
+  lines: string[];
+};
+
+/** A listening endpoint for one Git command */
+export interface CredentialBridgeSession {
+  /** Environment variables that tell the helper process where to connect */
+  readonly env: Record<string, string>;
+  /** Stop listening and remove the endpoint */
+  close(): Promise<void>;
+}
+
+/**
+ * Lets type-git answer Git's credential helper requests from JavaScript.
+ *
+ * `helperCommand(slot)` is a `credential.helper` value (starting with `!`) that runs a small
+ * program. When Git runs it, the program connects to the session that `listen` opened (found
+ * through the session's `env`), forwards Git's request and prints the answer back to Git.
+ */
+export interface CredentialBridgeAdapter {
+  /** The `credential.helper` value for `slot` */
+  helperCommand(slot: number): string;
+  /** Open an endpoint; `answer` returns the `key=value` lines to print (none to pass) */
+  listen(
+    answer: (request: CredentialBridgeRequest) => Promise<string[]>,
+  ): Promise<CredentialBridgeSession>;
+}
+
+// =============================================================================
 // Adapter Factory
 // =============================================================================
 
@@ -299,6 +337,8 @@ export interface FsAdapter {
 export interface RuntimeAdapters {
   exec: ExecAdapter;
   fs: FsAdapter;
+  /** Needed for `credential.provider`, `password` and `token` */
+  credential?: CredentialBridgeAdapter;
 }
 
 /**

@@ -1,7 +1,9 @@
+import process from 'node:process';
 import type { RuntimeAdapters } from '../../core/adapters.js';
 import type { Git } from '../../core/git.js';
 import { type CreateGitOptions, createGit, createGitSync } from '../../impl/git-impl.js';
 import { GitClient } from '../../internal/client.js';
+import { SocketCredentialBridge } from '../credential-bridge.js';
 import { BunExecAdapter } from './exec.js';
 import { BunFsAdapter } from './fs.js';
 
@@ -15,6 +17,7 @@ export function createBunAdapters(): RuntimeAdapters {
   return {
     exec: new BunExecAdapter(),
     fs: new BunFsAdapter(),
+    credential: new SocketCredentialBridge({ executable: process.execPath, evalArgs: ['-e'] }),
   };
 }
 
