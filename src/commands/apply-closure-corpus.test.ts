@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/apply-closure-corpus.json';
+import { loadClosureCorpus } from '../../test/support/closure-corpus.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
+
+const corpus = loadClosureCorpus('apply');
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
 function accepts(command: string, tokens: unknown[], argv: string[]): boolean | string {
