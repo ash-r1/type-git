@@ -49,3 +49,19 @@ git.command('log', [{ operand: 'f' }, { operand: '^^HEAD' }]);
 git.command('log', [{ operand: 'f' }, { operand: '^' }, ['--']]);
 // @ts-expect-error A lone "^" first, before a later --ignore-missing.
 git.command('log', [{ operand: '^' }, ['--ignore-missing']]);
+// @ts-expect-error A range whose side starts with "^" never resolves, and the word starts with "^".
+git.command('log', [{ operand: '^..HEAD' }]);
+// @ts-expect-error With "--", a range with a "~" side is a bad revision.
+git.command('log', [{ operand: 'HEAD..~1' }, ['--']]);
+// @ts-expect-error With "--", a symmetric range with a "^" side is a bad revision.
+git.command('show', [{ operand: 'HEAD...^' }, ['--']]);
+// Without "--" Git tries "HEAD..~1" as a path, which depends on the work tree.
+git.command('log', [{ operand: 'HEAD..~1' }]);
+// An empty side means HEAD.
+git.command('log', [{ operand: 'HEAD^..' }, ['--']]);
+git.command('log', [{ operand: '..HEAD' }, ['--']]);
+// A range word with ":" or "{" may still name one object as a whole; left to Git.
+git.command('log', [{ operand: ':/fix..x' }, ['--']]);
+git.command('log', [{ operand: 'HEAD..^{tree}' }, ['--']]);
+// An earlier --ignore-missing skips it.
+git.command('log', [['--ignore-missing'], { operand: '^..' }]);
