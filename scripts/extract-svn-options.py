@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract the pinned git-svn declaration tables without loading Perl/SVN code.
 
-Usage: python3 scripts/extract-svn-options.py /path/to/git-2.55.0 [--check]
+Usage: python3 scripts/extract-svn-options.py /path/to/git-<baseline> [--check]
 This intentionally supports the pinned table syntax, not arbitrary Perl.
 """
 import hashlib
@@ -9,10 +9,9 @@ import json
 import re
 import sys
 from pathlib import Path
+from upstream_baseline import require_git_source
 
-versions = [line for line in (Path(sys.argv[1]) / 'GIT-VERSION-GEN').read_text().splitlines() if line.startswith('DEF_VER=')]
-if versions != ['DEF_VER=v2.55.0']:
-    raise ValueError('Expected Git 2.55.0 source tree')
+baseline = require_git_source(sys.argv[1])
 
 source_path = Path(sys.argv[1]) / 'git-svn.perl'
 source = source_path.read_text()
@@ -76,7 +75,7 @@ for i, match in enumerate(starts):
 if len(entries) != 25:
     raise ValueError(f'Expected 25 pinned SVN operations; found {len(entries)}')
 entries['svn'] = {'declarations': global_decls, 'options': options(global_decls)}
-output = json.dumps({'version': '2.55.0', 'source': 'git-svn.perl', 'sha256': hashlib.sha256(source_path.read_bytes()).hexdigest(), 'commands': entries}, indent=2) + '\n'
+output = json.dumps({'version': baseline, 'source': 'git-svn.perl', 'sha256': hashlib.sha256(source_path.read_bytes()).hexdigest(), 'commands': entries}, indent=2) + '\n'
 target = Path(__file__).resolve().parent.parent / 'spec/upstream/svn-options.json'
 if '--check' in sys.argv:
     if target.read_text() != output: raise SystemExit('SVN option snapshot is stale')

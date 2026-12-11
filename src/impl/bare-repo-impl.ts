@@ -4,6 +4,7 @@ import {
   checkedOperand,
   checkedOperands,
   checkedOptionValue,
+  checkedRefSortKey,
 } from '../core/operands.js';
 import {
   type ExclusiveQuery,
@@ -453,7 +454,7 @@ export class BareRepoImpl implements BareRepo {
     // Output options
 
     if (opts?.sort !== undefined) {
-      args.push('--sort', checkedOptionValue('lsRemote', 'sort', opts.sort));
+      args.push('--sort', checkedRefSortKey('lsRemote', opts.sort));
     }
 
     // Add remote name

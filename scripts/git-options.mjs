@@ -167,15 +167,19 @@ function withoutAbortingForms(forms) {
 function applyDetachedWordScan(command, options, scan) {
   const { stopKey, wordKey, checks, origin, source, reason } = scan;
   const keyPattern = /^[a-z][a-z0-9-]*$/;
-  if (origin !== 'git' || !source || !reason || !keyPattern.test(stopKey ?? '') || !keyPattern.test(wordKey ?? '') || stopKey === wordKey || !Array.isArray(checks) || !checks.length) throw new Error(`${command}: invalid detached word scan`);
+  // A scan without a prefix stop (cmd_rev_list's whole-argv loop) only checks detached values.
+  const tracked = stopKey !== undefined || wordKey !== undefined;
+  if (origin !== 'git' || !source || !reason || (tracked && (!keyPattern.test(stopKey ?? '') || !keyPattern.test(wordKey ?? '') || stopKey === wordKey)) || !Array.isArray(checks) || !checks.length) throw new Error(`${command}: invalid detached word scan`);
   if (Object.values(options).some(option => [option.key, ...(option.effects ?? []).map(effect => effect.key)].some(key => key === stopKey || key === wordKey))) throw new Error(`${command}: detached word scan keys collide with option state`);
-  for (const check of checks) if (check.origin !== 'git' || !check.source || !check.reason || !check.id || !check.when?.some(predicate => predicate.key === '$value')) throw new Error(`${command}: detached word checks must test the incoming value with evidence`);
+  for (const check of checks) if (!['git', 'type-git'].includes(check.origin) || !check.source || !check.reason || !check.id || !check.when?.some(predicate => predicate.key === '$value')) throw new Error(`${command}: detached word checks must test the incoming value with evidence`);
   for (const [flag, option] of Object.entries(options)) {
     if (option.value === 'flag' || option.value === 'boolean' || option.value.startsWith('optional-')) continue;
     if (!(option.separateValue || (!flag.startsWith('--') && !option.attachedValue))) continue;
     if (option.repeat || !['string', 'integer'].includes(option.value)) throw new Error(`${command}: unaudited detached word shape ${flag}`);
     // Integers are emitted in decimal: only a negative value keeps the leading dash.
-    const effects = option.value === 'integer'
+    const effects = !tracked
+      ? []
+      : option.value === 'integer'
       ? [
           { key: stopKey, set: true, when: { all: [{ key: option.key, test: 'positive' }] } },
           { key: stopKey, set: true, when: { all: [{ key: option.key, test: 'equals', value: 0 }] } },
@@ -185,7 +189,7 @@ function applyDetachedWordScan(command, options, scan) {
           { key: wordKey, set: false, when: { all: [{ key: option.key, test: 'startsWith', value: '-' }] } },
           { key: stopKey, set: true, when: { all: [{ key: wordKey, test: 'equals', value: true }] } },
         ];
-    options[flag] = { ...option, effects: [...(option.effects ?? []), ...effects], ...(option.value === 'string' ? { checks: [...(option.checks ?? []), ...checks] } : {}) };
+    options[flag] = { ...option, ...(effects.length || option.effects ? { effects: [...(option.effects ?? []), ...effects] } : {}), ...(option.value === 'string' ? { checks: [...(option.checks ?? []), ...checks] } : {}) };
   }
 }
 
@@ -211,7 +215,7 @@ function tableOptions(definitions, command, numericOption, callbacks) {
       let value = noarg ? 'flag' : `${optional ? 'optional-' : ''}${numeric ? 'integer' : 'string'}`;
       const defaultString = optional && fields.defval?.match(/"(?:\\.|[^"\\])*"/);
       const callback = (fields.callback ?? '').replace(/[&()]/g, '');
-      let parser = numeric ? { kind: 'integer', signed: kind === 'OPTION_INTEGER', bits: definition.numeric.bits, ...(definition.nativeWidth ? { nativeWidth: definition.nativeWidth } : {}), ...(definition.nativeWidth === 'size_t' ? { negativeMagnitudes: false } : {}) } : { diff_opt_dirstat: 'diff-dirstat', diff_opt_ws_error_highlight: 'diff-ws-error-highlight', diff_opt_color_moved: 'diff-color-moved', diff_opt_color_moved_ws: 'diff-color-moved-ws', diff_opt_diff_filter: 'diff-filter-letters', diff_opt_find_renames: 'diff-rename-score', diff_opt_find_copies: 'diff-rename-score', diff_opt_break_rewrites: 'diff-break-score', parseopt_column_callback: 'column-mode', opt_parse_list_objects_filter: 'object-filter', option_fetch_parse_recurse_submodules: 'fetch-recurse', option_parse_push_signed: 'push-signed', option_parse_recurse_submodules: 'push-recurse' }[callback];
+      let parser = numeric ? { kind: 'integer', signed: kind === 'OPTION_INTEGER', bits: definition.numeric.bits, ...(definition.nativeWidth ? { nativeWidth: definition.nativeWidth } : {}), ...(definition.nativeWidth === 'size_t' ? { negativeMagnitudes: false } : {}) } : { diff_opt_dirstat: 'diff-dirstat', diff_opt_ws_error_highlight: 'diff-ws-error-highlight', diff_opt_color_moved: 'diff-color-moved', diff_opt_color_moved_ws: 'diff-color-moved-ws', diff_opt_diff_filter: 'diff-filter-letters', diff_opt_find_renames: 'diff-rename-score', diff_opt_find_copies: 'diff-rename-score', diff_opt_break_rewrites: 'diff-break-score', parseopt_column_callback: 'column-mode', opt_parse_list_objects_filter: 'object-filter', option_fetch_parse_recurse_submodules: 'fetch-recurse', option_parse_push_signed: 'push-signed', option_parse_recurse_submodules: 'push-recurse', shared_callback: 'shared-permission' }[callback];
       const numericCallback = Object.values(callbacks.profiles).find(profile => profile.callbacks.some(entry => entry.name === callback && (!entry.file || entry.file === definition.file)));
       if (numericCallback) {
         parser = numericCallback.parser;

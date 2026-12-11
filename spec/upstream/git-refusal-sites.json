@@ -562,6 +562,76 @@
         }
       }
     },
+    "builtin/check-ignore.c": {
+      "sha256": "baa8f5981c70f23bb1dc32ff1099cacff7b2f1d0dacd3b5a0973e429a5600d13",
+      "functions": {
+        "check_ignore": {
+          "sites": [],
+          "references": [
+            "output_pattern"
+          ]
+        },
+        "check_ignore_stdin_paths": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "line is badly quoted",
+              "line": 142
+            }
+          ],
+          "references": [
+            "check_ignore"
+          ]
+        },
+        "cmd_check_ignore": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "cannot specify pathnames with --stdin",
+              "line": 170
+            },
+            {
+              "call": "die",
+              "text": "-z only makes sense with --stdin",
+              "line": 173
+            },
+            {
+              "call": "die",
+              "text": "no path specified",
+              "line": 175
+            },
+            {
+              "call": "die",
+              "text": "--quiet is only valid with a single pathname",
+              "line": 179
+            },
+            {
+              "call": "die",
+              "text": "cannot have both --quiet and --verbose",
+              "line": 181
+            },
+            {
+              "call": "die",
+              "text": "--non-matching is only valid with --verbose",
+              "line": 184
+            },
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 188
+            }
+          ],
+          "references": [
+            "check_ignore",
+            "check_ignore_stdin_paths"
+          ]
+        },
+        "output_pattern": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/checkout.c": {
       "sha256": "d61e44ee7c4047af7a36f3c7e7a749550fdbd0583953fe6c2c12c1aef0bfcd0c",
       "functions": {
@@ -3650,6 +3720,82 @@
         }
       }
     },
+    "builtin/init-db.c": {
+      "sha256": "1f1c59c4868056ce415760f525e651ccaf352fe71967fa814ccbe5b6e654a868",
+      "functions": {
+        "cmd_init_db": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--separate-git-dir, --bare]",
+              "line": 120
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot mkdir %s",
+              "line": 149
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot mkdir %s",
+              "line": 154
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot chdir to %s",
+              "line": 158
+            },
+            {
+              "call": "usage",
+              "text": "<init_db_usage[0]>",
+              "line": 161
+            },
+            {
+              "call": "die",
+              "text": "unknown hash algorithm '%s'",
+              "line": 172
+            },
+            {
+              "call": "die",
+              "text": "unknown ref storage format '%s'",
+              "line": 178
+            },
+            {
+              "call": "die",
+              "text": "%s (or --work-tree=<directory>) not allowed without specifying %s (or --git-dir=<directory>)",
+              "line": 191
+            },
+            {
+              "call": "die_errno",
+              "text": "cannot chdir to %s",
+              "line": 219
+            },
+            {
+              "call": "die_errno",
+              "text": "Cannot access work tree '%s'",
+              "line": 244
+            },
+            {
+              "call": "die",
+              "text": "--separate-git-dir incompatible with bare repository",
+              "line": 249
+            }
+          ],
+          "references": [
+            "guess_repository_type",
+            "shared_callback"
+          ]
+        },
+        "guess_repository_type": {
+          "sites": [],
+          "references": []
+        },
+        "shared_callback": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/log.c": {
       "sha256": "fcd109d84314e40de11a186ebae6d58c5955e26bcc61425433bd4c45be35df80",
       "functions": {
@@ -3833,6 +3979,222 @@
           "references": []
         },
         "show_tree_object": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "builtin/ls-remote.c": {
+      "sha256": "e64f589a94787667912cc3de6f7daf03404bb70f86b44f4860592eacdc406f85",
+      "functions": {
+        "cmd_ls_remote": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "bad repository '%s'",
+              "line": 130
+            },
+            {
+              "call": "die",
+              "text": "No remote configured to list refs from.",
+              "line": 131
+            }
+          ],
+          "references": [
+            "tail_match"
+          ]
+        },
+        "tail_match": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "builtin/ls-tree.c": {
+      "sha256": "f243d0860492392641e6ddd72a82fd9ba6df76936247246617ff1dafcc79ba8d",
+      "functions": {
+        "cmd_ls_tree": {
+          "sites": [
+            {
+              "call": "usage_msg_opt",
+              "text": "--format can't be combined with other format-altering options",
+              "line": 405
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 409
+            },
+            {
+              "call": "die",
+              "text": "Not a valid object name %s",
+              "line": 412
+            },
+            {
+              "call": "die",
+              "text": "not a tree object",
+              "line": 429
+            }
+          ],
+          "references": [
+            "show_tree_default",
+            "show_tree_fmt"
+          ]
+        },
+        "expand_objectsize": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not get object info about '%s'",
+              "line": 37
+            }
+          ],
+          "references": []
+        },
+        "show_recursive": {
+          "sites": [],
+          "references": []
+        },
+        "show_tree_common": {
+          "sites": [],
+          "references": [
+            "show_recursive"
+          ]
+        },
+        "show_tree_common_default_long": {
+          "sites": [],
+          "references": []
+        },
+        "show_tree_default": {
+          "sites": [],
+          "references": [
+            "show_tree_common",
+            "show_tree_common_default_long"
+          ]
+        },
+        "show_tree_fmt": {
+          "sites": [],
+          "references": [
+            "expand_objectsize",
+            "show_recursive"
+          ]
+        },
+        "show_tree_long": {
+          "sites": [],
+          "references": [
+            "show_tree_common",
+            "show_tree_common_default_long"
+          ]
+        },
+        "show_tree_name_only": {
+          "sites": [],
+          "references": [
+            "show_tree_common"
+          ]
+        },
+        "show_tree_object": {
+          "sites": [],
+          "references": [
+            "show_tree_common"
+          ]
+        }
+      }
+    },
+    "builtin/merge-base.c": {
+      "sha256": "efb664b7329f418bd0d50c0d09e41d36d01d5e1f7a574ce1b19fbb2668128957",
+      "functions": {
+        "cmd_merge_base": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 178
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--is-ancestor, --all]",
+              "line": 180
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--independent, --all]",
+              "line": 186
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 197
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 202
+            }
+          ],
+          "references": [
+            "get_commit_reference",
+            "handle_fork_point",
+            "handle_independent",
+            "handle_is_ancestor",
+            "handle_octopus",
+            "show_merge_base"
+          ]
+        },
+        "get_commit_reference": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Not a valid object name %s",
+              "line": 52
+            },
+            {
+              "call": "die",
+              "text": "Not a valid commit name %s",
+              "line": 55
+            }
+          ],
+          "references": []
+        },
+        "handle_fork_point": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Not a valid object name: '%s'",
+              "line": 136
+            }
+          ],
+          "references": []
+        },
+        "handle_independent": {
+          "sites": [],
+          "references": [
+            "get_commit_reference"
+          ]
+        },
+        "handle_is_ancestor": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--is-ancestor takes exactly two commits",
+              "line": 116
+            },
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 121
+            }
+          ],
+          "references": [
+            "get_commit_reference"
+          ]
+        },
+        "handle_octopus": {
+          "sites": [],
+          "references": [
+            "get_commit_reference"
+          ]
+        },
+        "show_merge_base": {
           "sites": [],
           "references": []
         }
@@ -6208,6 +6570,442 @@
         }
       }
     },
+    "builtin/rev-list.c": {
+      "sha256": "c56a783e7d8298efbcd91847ad78146864f2a337750703a1d71c8139692c30a4",
+      "functions": {
+        "add_missing_object_entry": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_rev_list": {
+          "sites": [
+            {
+              "call": "show_usage_if_asked",
+              "text": null,
+              "line": 711
+            },
+            {
+              "call": "die_for_incompatible_opt2",
+              "text": "--exclude_promisor_objects / --missing",
+              "line": 758
+            },
+            {
+              "call": "die",
+              "text": "invalid value for '%s': '%s', the only allowed format is '%s' [--disk-usage=<format>, *, human]",
+              "line": 852
+            },
+            {
+              "call": "usage",
+              "text": "<rev_list_usage>",
+              "line": 860
+            },
+            {
+              "call": "usage",
+              "text": "<rev_list_usage>",
+              "line": 867
+            },
+            {
+              "call": "die",
+              "text": "-z option used with unsupported option",
+              "line": 881
+            },
+            {
+              "call": "usage",
+              "text": "<rev_list_usage>",
+              "line": 903
+            },
+            {
+              "call": "die",
+              "text": "rev-list does not support display of notes",
+              "line": 906
+            },
+            {
+              "call": "die",
+              "text": "marked counting and '%s' cannot be used together [--objects]",
+              "line": 911
+            },
+            {
+              "call": "die",
+              "text": "revision walk setup failed",
+              "line": 933
+            }
+          ],
+          "references": [
+            "add_missing_object_entry",
+            "missing_objects_map_entry_free",
+            "parse_missing_action_value",
+            "prepare_maximal_independent",
+            "print_disk_usage",
+            "print_missing_object",
+            "show_bisect_vars",
+            "show_commit",
+            "show_edge",
+            "show_object",
+            "try_bitmap_count",
+            "try_bitmap_disk_usage",
+            "try_bitmap_traversal"
+          ]
+        },
+        "finish_commit": {
+          "sites": [],
+          "references": []
+        },
+        "finish_object": {
+          "sites": [],
+          "references": [
+            "finish_object__ma"
+          ]
+        },
+        "finish_object__ma": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "missing %s object '%s'",
+              "line": 203
+            },
+            {
+              "call": "die",
+              "text": "unexpected missing %s object '%s'",
+              "line": 218
+            }
+          ],
+          "references": [
+            "add_missing_object_entry"
+          ]
+        },
+        "get_object_disk_usage": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to get disk usage of %s",
+              "line": 134
+            }
+          ],
+          "references": []
+        },
+        "missing_objects_map_entry_free": {
+          "sites": [],
+          "references": []
+        },
+        "parse_missing_action_value": {
+          "sites": [],
+          "references": []
+        },
+        "prepare_maximal_independent": {
+          "sites": [],
+          "references": []
+        },
+        "print_disk_usage": {
+          "sites": [],
+          "references": []
+        },
+        "print_missing_object": {
+          "sites": [],
+          "references": []
+        },
+        "print_var_int": {
+          "sites": [],
+          "references": []
+        },
+        "print_var_str": {
+          "sites": [],
+          "references": []
+        },
+        "show_bisect_vars": {
+          "sites": [],
+          "references": [
+            "print_var_int",
+            "print_var_str",
+            "show_commit",
+            "show_object"
+          ]
+        },
+        "show_commit": {
+          "sites": [],
+          "references": [
+            "finish_commit",
+            "finish_object__ma",
+            "get_object_disk_usage"
+          ]
+        },
+        "show_edge": {
+          "sites": [],
+          "references": []
+        },
+        "show_object": {
+          "sites": [],
+          "references": [
+            "finish_object",
+            "get_object_disk_usage"
+          ]
+        },
+        "show_object_fast": {
+          "sites": [],
+          "references": []
+        },
+        "try_bitmap_count": {
+          "sites": [],
+          "references": []
+        },
+        "try_bitmap_disk_usage": {
+          "sites": [],
+          "references": [
+            "print_disk_usage"
+          ]
+        },
+        "try_bitmap_traversal": {
+          "sites": [],
+          "references": [
+            "show_object_fast"
+          ]
+        }
+      }
+    },
+    "builtin/rev-parse.c": {
+      "sha256": "1e77dfa6479d38301ac791288be9b81ff86ea5b4d88232f4af4c3c1fab0e88e5",
+      "functions": {
+        "anti_reference": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "cmd_rev_parse": {
+          "sites": [
+            {
+              "call": "show_usage_if_asked",
+              "text": null,
+              "line": 723
+            },
+            {
+              "call": "usage",
+              "text": "<builtin_rev_parse_usage>",
+              "line": 732
+            },
+            {
+              "call": "die",
+              "text": "--resolve-git-dir requires an argument",
+              "line": 767
+            },
+            {
+              "call": "die",
+              "text": "not a gitdir '%s'",
+              "line": 770
+            },
+            {
+              "call": "die",
+              "text": "--git-path requires an argument",
+              "line": 798
+            },
+            {
+              "call": "die",
+              "text": "-n requires an argument",
+              "line": 808
+            },
+            {
+              "call": "die",
+              "text": "--path-format requires an argument",
+              "line": 822
+            },
+            {
+              "call": "die",
+              "text": "unknown argument to --path-format: %s",
+              "line": 828
+            },
+            {
+              "call": "die",
+              "text": "--default requires an argument",
+              "line": 835
+            },
+            {
+              "call": "die",
+              "text": "--prefix requires an argument",
+              "line": 841
+            },
+            {
+              "call": "die",
+              "text": "no object format specified",
+              "line": 874
+            },
+            {
+              "call": "die",
+              "text": "unsupported object format: %s",
+              "line": 886
+            },
+            {
+              "call": "die",
+              "text": "unknown mode for --abbrev-ref: %s",
+              "line": 927
+            },
+            {
+              "call": "error",
+              "text": "options '%s' and '%s' cannot be used together [--exclude-hidden, --branches]",
+              "line": 965
+            },
+            {
+              "call": "error",
+              "text": "options '%s' and '%s' cannot be used together [--exclude-hidden, --tags]",
+              "line": 972
+            },
+            {
+              "call": "error",
+              "text": "options '%s' and '%s' cannot be used together [--exclude-hidden, --remotes]",
+              "line": 983
+            },
+            {
+              "call": "die",
+              "text": "this operation must be run in a work tree",
+              "line": 1001
+            },
+            {
+              "call": "die",
+              "text": "Could not read the index",
+              "line": 1099
+            },
+            {
+              "call": "die",
+              "text": "unknown mode for --show-object-format: %s",
+              "line": 1130
+            },
+            {
+              "call": "die",
+              "text": "bad revision '%s'",
+              "line": 1183
+            }
+          ],
+          "references": [
+            "anti_reference",
+            "cmd_parseopt",
+            "cmd_sq_quote",
+            "die_no_single_rev",
+            "handle_ref_opt",
+            "opt_with_value",
+            "print_path",
+            "show",
+            "show_abbrev",
+            "show_datestring",
+            "show_default",
+            "show_file",
+            "show_flag",
+            "show_reference",
+            "show_rev",
+            "try_difference",
+            "try_parent_shorthands"
+          ]
+        },
+        "die_no_single_rev": {
+          "sites": [
+            {
+              "call": "exit",
+              "text": "exit 1",
+              "line": 584
+            },
+            {
+              "call": "die",
+              "text": "Needed a single revision",
+              "line": 586
+            }
+          ],
+          "references": []
+        },
+        "handle_ref_opt": {
+          "sites": [],
+          "references": [
+            "show_reference"
+          ]
+        },
+        "is_rev_argument": {
+          "sites": [],
+          "references": []
+        },
+        "opt_with_value": {
+          "sites": [],
+          "references": []
+        },
+        "print_path": {
+          "sites": [],
+          "references": []
+        },
+        "show": {
+          "sites": [],
+          "references": []
+        },
+        "show_abbrev": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "show_datestring": {
+          "sites": [],
+          "references": [
+            "show"
+          ]
+        },
+        "show_default": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "show_file": {
+          "sites": [],
+          "references": [
+            "show",
+            "show_default"
+          ]
+        },
+        "show_flag": {
+          "sites": [],
+          "references": [
+            "is_rev_argument",
+            "show"
+          ]
+        },
+        "show_reference": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "show_rev": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "refname '%s' is ambiguous",
+              "line": 178
+            }
+          ],
+          "references": [
+            "show_with_type"
+          ]
+        },
+        "show_with_type": {
+          "sites": [],
+          "references": [
+            "show"
+          ]
+        },
+        "try_difference": {
+          "sites": [
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 315
+            }
+          ],
+          "references": [
+            "show_rev"
+          ]
+        },
+        "try_parent_shorthands": {
+          "sites": [],
+          "references": [
+            "show_rev"
+          ]
+        }
+      }
+    },
     "builtin/revert.c": {
       "sha256": "85cb66e32c147b0f3526dbf0350484058f91688c765461c9b1eb5c78e47dfde9",
       "functions": {
@@ -6397,6 +7195,110 @@
           "sites": [],
           "references": [
             "get_ours_cache_pos"
+          ]
+        }
+      }
+    },
+    "builtin/show-ref.c": {
+      "sha256": "a972a01a04d6b3b25cf50b3f99e42d9e8ee5dc166c946f11aff1dce0a8eac702",
+      "functions": {
+        "add_existing": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_show_ref": {
+          "sites": [
+            {
+              "call": "die_for_incompatible_opt3",
+              "text": "--exclude-existing / --verify / --exists",
+              "line": 340
+            }
+          ],
+          "references": [
+            "cmd_show_ref__exclude_existing",
+            "cmd_show_ref__exists",
+            "cmd_show_ref__patterns",
+            "cmd_show_ref__verify",
+            "exclude_existing_callback",
+            "hash_callback"
+          ]
+        },
+        "cmd_show_ref__exclude_existing": {
+          "sites": [],
+          "references": [
+            "add_existing"
+          ]
+        },
+        "cmd_show_ref__exists": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--exists requires a reference",
+              "line": 251
+            },
+            {
+              "call": "die",
+              "text": "--exists requires exactly one reference",
+              "line": 254
+            },
+            {
+              "call": "error",
+              "text": "reference does not exist",
+              "line": 260
+            },
+            {
+              "call": "error_errno",
+              "text": "failed to look up reference",
+              "line": 264
+            }
+          ],
+          "references": []
+        },
+        "cmd_show_ref__patterns": {
+          "sites": [],
+          "references": [
+            "show_ref"
+          ]
+        },
+        "cmd_show_ref__verify": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--verify requires a reference",
+              "line": 171
+            },
+            {
+              "call": "die",
+              "text": "'%s' - not a valid ref",
+              "line": 185
+            }
+          ],
+          "references": [
+            "show_one"
+          ]
+        },
+        "exclude_existing_callback": {
+          "sites": [],
+          "references": []
+        },
+        "hash_callback": {
+          "sites": [],
+          "references": []
+        },
+        "show_one": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git show-ref: bad ref %s (%s)",
+              "line": 41
+            }
+          ],
+          "references": []
+        },
+        "show_ref": {
+          "sites": [],
+          "references": [
+            "show_one"
           ]
         }
       }
@@ -7021,6 +7923,966 @@
             }
           ],
           "references": []
+        }
+      }
+    },
+    "builtin/submodule--helper.c": {
+      "sha256": "9100468addf53dfc4d0a721ed6be38dac5dd839e617b0676e5abc2911a2be89d",
+      "functions": {
+        "absorb_git_dirs": {
+          "sites": [],
+          "references": [
+            "module_list_compute",
+            "module_list_release"
+          ]
+        },
+        "add_possible_reference_from_superproject": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not get a repository handle for gitdir '%s'",
+              "line": 1785
+            },
+            {
+              "call": "die",
+              "text": "submodule '%s' cannot add alternate: %s",
+              "line": 1810
+            }
+          ],
+          "references": []
+        },
+        "add_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "'%s' already exists and is not a valid git repo",
+              "line": 3420
+            },
+            {
+              "call": "die",
+              "text": "%s",
+              "line": 3452
+            },
+            {
+              "call": "die",
+              "text": "unable to checkout submodule '%s'",
+              "line": 3494
+            }
+          ],
+          "references": [
+            "append_fetch_remotes",
+            "clone_submodule"
+          ]
+        },
+        "append_fetch_remotes": {
+          "sites": [],
+          "references": []
+        },
+        "clone_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 1911
+            },
+            {
+              "call": "die",
+              "text": "directory not empty: '%s'",
+              "line": 1920
+            },
+            {
+              "call": "die",
+              "text": "could not create directory '%s'",
+              "line": 1923
+            },
+            {
+              "call": "die",
+              "text": "clone of '%s' into submodule path '%s' failed",
+              "line": 1967
+            },
+            {
+              "call": "die",
+              "text": "directory not empty: '%s'",
+              "line": 1975
+            },
+            {
+              "call": "die",
+              "text": "directory not empty: '%s'",
+              "line": 1982
+            },
+            {
+              "call": "die",
+              "text": "could not create directory '%s'",
+              "line": 1984
+            },
+            {
+              "call": "die",
+              "text": "refusing to create/use '%s' in another submodule's git dir. Enabling extensions.submodulePathConfig should fix this.",
+              "line": 2003
+            },
+            {
+              "call": "die",
+              "text": "could not get submodule directory for '%s'",
+              "line": 2012
+            }
+          ],
+          "references": [
+            "clone_submodule_sm_gitdir",
+            "dir_contains_only_dotgit",
+            "prepare_possible_alternates"
+          ]
+        },
+        "clone_submodule_sm_gitdir": {
+          "sites": [],
+          "references": []
+        },
+        "compute_rev_name": {
+          "sites": [],
+          "references": []
+        },
+        "compute_summary_module_list": {
+          "sites": [],
+          "references": [
+            "get_diff_cmd",
+            "module_cb_list_release",
+            "prepare_submodule_summary",
+            "submodule_summary_callback"
+          ]
+        },
+        "config_submodule_in_gitmodules": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "please make sure that the .gitmodules file is in the working tree",
+              "line": 3509
+            }
+          ],
+          "references": []
+        },
+        "configure_added_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Failed to add submodule '%s'",
+              "line": 3538
+            },
+            {
+              "call": "die",
+              "text": "Failed to register submodule '%s'",
+              "line": 3542
+            },
+            {
+              "call": "die",
+              "text": "Failed to register submodule '%s'",
+              "line": 3547
+            },
+            {
+              "call": "die",
+              "text": "Failed to register submodule '%s'",
+              "line": 3555
+            }
+          ],
+          "references": [
+            "config_submodule_in_gitmodules"
+          ]
+        },
+        "create_default_gitdir_config": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "failed to set a valid default config for 'submodule.%s.gitdir'. Please ensure it is set, for example by running something like: 'git config submodule.%s.gitdir .git/modules/%s'",
+              "line": 567
+            }
+          ],
+          "references": [
+            "validate_and_set_submodule_gitdir"
+          ]
+        },
+        "deinit_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 1588
+            },
+            {
+              "call": "die",
+              "text": "Submodule work tree '%s' contains local modifications; use '-f' to discard them",
+              "line": 1621
+            }
+          ],
+          "references": [
+            "get_submodule_displaypath"
+          ]
+        },
+        "deinit_submodule_cb": {
+          "sites": [],
+          "references": [
+            "deinit_submodule"
+          ]
+        },
+        "determine_submodule_update_strategy": {
+          "sites": [
+            {
+              "call": "die_message",
+              "text": "Invalid update mode '%s' configured for submodule path '%s'",
+              "line": 2131
+            }
+          ],
+          "references": []
+        },
+        "die_on_index_match": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 3599
+            },
+            {
+              "call": "die",
+              "text": "'%s' already exists in the index",
+              "line": 3617
+            },
+            {
+              "call": "die",
+              "text": "'%s' already exists in the index and is not a submodule",
+              "line": 3620
+            }
+          ],
+          "references": []
+        },
+        "die_on_repo_without_commits": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "'%s' does not have a commit checked out",
+              "line": 3637
+            }
+          ],
+          "references": []
+        },
+        "dir_contains_only_dotgit": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unexpected item '%s' in '%s'",
+              "line": 1891
+            }
+          ],
+          "references": []
+        },
+        "ensure_core_worktree": {
+          "sites": [
+            {
+              "call": "die_message",
+              "text": "could not get a repository handle for submodule '%s'",
+              "line": 2723
+            }
+          ],
+          "references": []
+        },
+        "fetch_in_submodule": {
+          "sites": [],
+          "references": [
+            "get_default_remote_submodule"
+          ]
+        },
+        "for_each_listed_submodule": {
+          "sites": [],
+          "references": []
+        },
+        "generate_submodule_summary": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "couldn't hash object from '%s'",
+              "line": 1039
+            }
+          ],
+          "references": [
+            "get_submodule_displaypath",
+            "handle_submodule_head_ref",
+            "print_submodule_summary",
+            "verify_submodule_committish"
+          ]
+        },
+        "get_default_remote": {
+          "sites": [],
+          "references": []
+        },
+        "get_default_remote_submodule": {
+          "sites": [
+            {
+              "call": "die_message",
+              "text": "could not get a repository handle for submodule '%s'",
+              "line": 100
+            }
+          ],
+          "references": [
+            "resolve_relative_url"
+          ]
+        },
+        "get_diff_cmd": {
+          "sites": [],
+          "references": []
+        },
+        "get_submodule_displaypath": {
+          "sites": [],
+          "references": []
+        },
+        "get_up_path": {
+          "sites": [],
+          "references": []
+        },
+        "git_update_clone_config": {
+          "sites": [],
+          "references": []
+        },
+        "handle_submodule_head_ref": {
+          "sites": [],
+          "references": []
+        },
+        "init_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "No url found for submodule path '%s' in .gitmodules",
+              "line": 587
+            },
+            {
+              "call": "die",
+              "text": "No url found for submodule path '%s' in .gitmodules",
+              "line": 610
+            },
+            {
+              "call": "die",
+              "text": "Failed to register url for submodule path '%s'",
+              "line": 625
+            },
+            {
+              "call": "die",
+              "text": "Failed to register update mode for submodule path '%s'",
+              "line": 647
+            }
+          ],
+          "references": [
+            "create_default_gitdir_config",
+            "get_submodule_displaypath",
+            "resolve_relative_url"
+          ]
+        },
+        "init_submodule_cb": {
+          "sites": [],
+          "references": [
+            "init_submodule"
+          ]
+        },
+        "is_tip_reachable": {
+          "sites": [],
+          "references": []
+        },
+        "module_add": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "please make sure that the .gitmodules file is in the working tree",
+              "line": 3680
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 3687
+            },
+            {
+              "call": "die",
+              "text": "unknown ref storage format '%s'",
+              "line": 3692
+            },
+            {
+              "call": "die",
+              "text": "Relative path can only be used from the toplevel of the working tree",
+              "line": 3711
+            },
+            {
+              "call": "die",
+              "text": "repo URL: '%s' must be absolute or begin with ./|../",
+              "line": 3720
+            },
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 3732
+            },
+            {
+              "call": "die",
+              "text": "submodule name '%s' already used for path '%s'",
+              "line": 3761
+            },
+            {
+              "call": "die",
+              "text": "'%s' is not a valid submodule name",
+              "line": 3778
+            }
+          ],
+          "references": [
+            "add_submodule",
+            "configure_added_submodule",
+            "create_default_gitdir_config",
+            "die_on_index_match",
+            "die_on_repo_without_commits",
+            "resolve_relative_url"
+          ]
+        },
+        "module_cb_list_release": {
+          "sites": [],
+          "references": [
+            "module_cb_release"
+          ]
+        },
+        "module_cb_release": {
+          "sites": [],
+          "references": []
+        },
+        "module_deinit": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "pathspec and --all are incompatible",
+              "line": 1702
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1703
+            },
+            {
+              "call": "die",
+              "text": "Use '--all' if you really want to deinitialize all submodules",
+              "line": 1708
+            }
+          ],
+          "references": [
+            "deinit_submodule_cb",
+            "for_each_listed_submodule",
+            "module_list_compute",
+            "module_list_release"
+          ]
+        },
+        "module_foreach": {
+          "sites": [],
+          "references": [
+            "for_each_listed_submodule",
+            "module_list_compute",
+            "module_list_release",
+            "runcommand_in_submodule_cb"
+          ]
+        },
+        "module_init": {
+          "sites": [],
+          "references": [
+            "for_each_listed_submodule",
+            "init_submodule_cb",
+            "module_list_active",
+            "module_list_compute",
+            "module_list_release"
+          ]
+        },
+        "module_list_active": {
+          "sites": [],
+          "references": [
+            "module_list_release"
+          ]
+        },
+        "module_list_compute": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 238
+            }
+          ],
+          "references": []
+        },
+        "module_list_release": {
+          "sites": [],
+          "references": []
+        },
+        "module_set_branch": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--branch or --default required",
+              "line": 3298
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--branch, --default]",
+              "line": 3301
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 3304
+            },
+            {
+              "call": "die",
+              "text": "no submodule mapping found in .gitmodules for path '%s'",
+              "line": 3309
+            }
+          ],
+          "references": []
+        },
+        "module_set_url": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 3248
+            },
+            {
+              "call": "die",
+              "text": "no submodule mapping found in .gitmodules for path '%s'",
+              "line": 3253
+            }
+          ],
+          "references": [
+            "sync_submodule"
+          ]
+        },
+        "module_status": {
+          "sites": [],
+          "references": [
+            "for_each_listed_submodule",
+            "module_list_compute",
+            "module_list_release",
+            "status_submodule_cb"
+          ]
+        },
+        "module_summary": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not fetch a revision for HEAD",
+              "line": 1324
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--cached, --files]",
+              "line": 1329
+            }
+          ],
+          "references": [
+            "compute_summary_module_list"
+          ]
+        },
+        "module_sync": {
+          "sites": [],
+          "references": [
+            "for_each_listed_submodule",
+            "module_list_compute",
+            "module_list_release",
+            "sync_submodule_cb"
+          ]
+        },
+        "module_update": {
+          "sites": [
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 3053
+            },
+            {
+              "call": "die",
+              "text": "unknown ref storage format '%s'",
+              "line": 3060
+            }
+          ],
+          "references": [
+            "for_each_listed_submodule",
+            "git_update_clone_config",
+            "init_submodule_cb",
+            "module_list_active",
+            "module_list_compute",
+            "module_list_release",
+            "update_data_release",
+            "update_submodules"
+          ]
+        },
+        "next_submodule_warn_missing": {
+          "sites": [],
+          "references": []
+        },
+        "prepare_possible_alternates": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Value '%s' for submodule.alternateErrorStrategy is not recognized",
+              "line": 1851
+            },
+            {
+              "call": "die",
+              "text": "Value '%s' for submodule.alternateLocation is not recognized",
+              "line": 1859
+            }
+          ],
+          "references": [
+            "add_possible_reference_from_superproject"
+          ]
+        },
+        "prepare_submodule_summary": {
+          "sites": [],
+          "references": [
+            "generate_submodule_summary"
+          ]
+        },
+        "prepare_to_clone_next_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "cannot clone submodule '%s' without a URL",
+              "line": 2321
+            }
+          ],
+          "references": [
+            "get_submodule_displaypath",
+            "next_submodule_warn_missing",
+            "resolve_relative_url"
+          ]
+        },
+        "print_status": {
+          "sites": [],
+          "references": [
+            "compute_rev_name"
+          ]
+        },
+        "print_submodule_summary": {
+          "sites": [],
+          "references": []
+        },
+        "remote_submodule_branch": {
+          "sites": [
+            {
+              "call": "die_message",
+              "text": "could not initialize submodule at path '%s'",
+              "line": 2678
+            },
+            {
+              "call": "die_message",
+              "text": "No such ref: %s [HEAD]",
+              "line": 2697
+            },
+            {
+              "call": "die_message",
+              "text": "Submodule (%s) branch configured to inherit branch from superproject, but the superproject is not on any branch",
+              "line": 2701
+            },
+            {
+              "call": "die_message",
+              "text": "Expecting a full ref name, got %s",
+              "line": 2706
+            }
+          ],
+          "references": []
+        },
+        "resolve_relative_url": {
+          "sites": [],
+          "references": [
+            "get_default_remote"
+          ]
+        },
+        "run_update_command": {
+          "sites": [
+            {
+              "call": "die_message",
+              "text": "Unable to checkout '%s' in submodule path '%s'",
+              "line": 2588
+            },
+            {
+              "call": "die_message",
+              "text": "Unable to rebase '%s' in submodule path '%s'",
+              "line": 2593
+            },
+            {
+              "call": "die_message",
+              "text": "Unable to merge '%s' in submodule path '%s'",
+              "line": 2597
+            },
+            {
+              "call": "die_message",
+              "text": "Execution of '%s %s' failed in submodule path '%s'",
+              "line": 2601
+            }
+          ],
+          "references": []
+        },
+        "run_update_procedure": {
+          "sites": [
+            {
+              "call": "die_message",
+              "text": "Fetched in submodule path '%s', but it did not contain %s. Direct fetching of that commit failed.",
+              "line": 2662
+            }
+          ],
+          "references": [
+            "fetch_in_submodule",
+            "is_tip_reachable",
+            "run_update_command"
+          ]
+        },
+        "runcommand_in_submodule_cb": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 335
+            },
+            {
+              "call": "die",
+              "text": "No url found for submodule path '%s' in .gitmodules",
+              "line": 343
+            },
+            {
+              "call": "die",
+              "text": "run_command returned non-zero status for %s\n.",
+              "line": 399
+            },
+            {
+              "call": "die",
+              "text": "run_command returned non-zero status while recursing in the nested submodules of %s\n.",
+              "line": 423
+            }
+          ],
+          "references": [
+            "get_submodule_displaypath"
+          ]
+        },
+        "status_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 756
+            },
+            {
+              "call": "die",
+              "text": "no submodule mapping found in .gitmodules for path '%s'",
+              "line": 759
+            },
+            {
+              "call": "die",
+              "text": "could not resolve HEAD ref inside the submodule '%s'",
+              "line": 806
+            },
+            {
+              "call": "die",
+              "text": "failed to recurse into submodule '%s'",
+              "line": 836
+            }
+          ],
+          "references": [
+            "get_submodule_displaypath",
+            "handle_submodule_head_ref",
+            "print_status"
+          ]
+        },
+        "status_submodule_cb": {
+          "sites": [],
+          "references": [
+            "status_submodule"
+          ]
+        },
+        "submodule_summary_callback": {
+          "sites": [],
+          "references": []
+        },
+        "submodule_update_clone_release": {
+          "sites": [],
+          "references": []
+        },
+        "submodule_update_type_to_label": {
+          "sites": [],
+          "references": []
+        },
+        "sync_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 1443
+            },
+            {
+              "call": "die",
+              "text": "failed to register url for submodule path '%s'",
+              "line": 1473
+            },
+            {
+              "call": "exit",
+              "text": "exit code",
+              "line": 1482
+            },
+            {
+              "call": "die",
+              "text": "failed to update remote for submodule '%s'",
+              "line": 1491
+            },
+            {
+              "call": "die",
+              "text": "failed to recurse into submodule '%s'",
+              "line": 1509
+            }
+          ],
+          "references": [
+            "get_default_remote_submodule",
+            "get_submodule_displaypath",
+            "get_up_path",
+            "resolve_relative_url"
+          ]
+        },
+        "sync_submodule_cb": {
+          "sites": [],
+          "references": [
+            "sync_submodule"
+          ]
+        },
+        "update_clone_get_next_task": {
+          "sites": [],
+          "references": [
+            "prepare_to_clone_next_submodule"
+          ]
+        },
+        "update_clone_start_failure": {
+          "sites": [],
+          "references": []
+        },
+        "update_clone_task_finished": {
+          "sites": [],
+          "references": []
+        },
+        "update_data_release": {
+          "sites": [],
+          "references": [
+            "module_list_release"
+          ]
+        },
+        "update_data_to_args": {
+          "sites": [],
+          "references": [
+            "submodule_update_type_to_label"
+          ]
+        },
+        "update_submodule": {
+          "sites": [
+            {
+              "call": "die_message",
+              "text": "Unable to find current revision in submodule path '%s'",
+              "line": 2838
+            },
+            {
+              "call": "die_message",
+              "text": "Unable to fetch in submodule path '%s'",
+              "line": 2863
+            },
+            {
+              "call": "die_message",
+              "text": "Unable to find %s revision in submodule path '%s'",
+              "line": 2870
+            },
+            {
+              "call": "die_message",
+              "text": "Failed to recurse into submodule path '%s'",
+              "line": 2900
+            }
+          ],
+          "references": [
+            "determine_submodule_update_strategy",
+            "fetch_in_submodule",
+            "get_default_remote_submodule",
+            "remote_submodule_branch",
+            "run_update_procedure",
+            "update_data_to_args"
+          ]
+        },
+        "update_submodules": {
+          "sites": [],
+          "references": [
+            "ensure_core_worktree",
+            "get_submodule_displaypath",
+            "submodule_update_clone_release",
+            "update_clone_get_next_task",
+            "update_clone_start_failure",
+            "update_clone_task_finished",
+            "update_submodule"
+          ]
+        },
+        "validate_and_set_submodule_gitdir": {
+          "sites": [],
+          "references": []
+        },
+        "verify_submodule_committish": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "builtin/symbolic-ref.c": {
+      "sha256": "08665787fb87abea5c7980e2a33edd0e6d19b95ff849cc768d9d03ef88a22410",
+      "functions": {
+        "check_symref": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "No such ref: %s",
+              "line": 27
+            },
+            {
+              "call": "die",
+              "text": "ref %s is not a symbolic ref",
+              "line": 30
+            }
+          ],
+          "references": []
+        },
+        "cmd_symbolic_ref": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Refusing to perform update with empty message",
+              "line": 67
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 71
+            },
+            {
+              "call": "die",
+              "text": "Cannot delete %s, not a symbolic ref",
+              "line": 74
+            },
+            {
+              "call": "die",
+              "text": "deleting '%s' is not allowed",
+              "line": 76
+            },
+            {
+              "call": "die",
+              "text": "Refusing to point HEAD outside of refs/",
+              "line": 88
+            },
+            {
+              "call": "die",
+              "text": "Refusing to set '%s' to invalid ref '%s'",
+              "line": 90
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 95
+            }
+          ],
+          "references": [
+            "check_symref"
+          ]
         }
       }
     },
@@ -7866,6 +9728,200 @@
               "call": "error",
               "text": "Could not open directory %s",
               "line": 31
+            }
+          ],
+          "references": []
+        }
+      }
+    },
+    "git-submodule.sh": {
+      "sha256": "55a1a450b48fb98cc8c3f5745c411e3391ac7659f46eb4b7eef9053aa3614353",
+      "functions": {
+        "cmd_absorbgitdirs": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_add": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-b | --branch: empty value",
+              "line": 74
+            },
+            {
+              "call": "usage",
+              "text": "--reference: empty value",
+              "line": 91
+            },
+            {
+              "call": "usage",
+              "text": "--ref-format: empty value",
+              "line": 99
+            },
+            {
+              "call": "usage",
+              "text": "--name: empty value",
+              "line": 110
+            },
+            {
+              "call": "usage",
+              "text": "--depth: empty value",
+              "line": 118
+            },
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 130
+            },
+            {
+              "call": "usage",
+              "text": "if test -z \"$1\"",
+              "line": 141
+            }
+          ],
+          "references": []
+        },
+        "cmd_deinit": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 250
+            }
+          ],
+          "references": []
+        },
+        "cmd_foreach": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 177
+            }
+          ],
+          "references": []
+        },
+        "cmd_init": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 212
+            }
+          ],
+          "references": []
+        },
+        "cmd_set_branch": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-b|--branch: empty value",
+              "line": 418
+            },
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 430
+            }
+          ],
+          "references": []
+        },
+        "cmd_set_url": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 465
+            }
+          ],
+          "references": []
+        },
+        "cmd_status": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 562
+            }
+          ],
+          "references": []
+        },
+        "cmd_summary": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-n|--summary-limit: empty value",
+              "line": 503
+            },
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 515
+            }
+          ],
+          "references": []
+        },
+        "cmd_sync": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 603
+            }
+          ],
+          "references": []
+        },
+        "cmd_update": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "--ref-format: empty value",
+              "line": 306
+            },
+            {
+              "call": "usage",
+              "text": "--reference: empty value",
+              "line": 314
+            },
+            {
+              "call": "usage",
+              "text": "--depth: empty value",
+              "line": 337
+            },
+            {
+              "call": "usage",
+              "text": "-j|--jobs: empty value",
+              "line": 345
+            },
+            {
+              "call": "usage",
+              "text": "--filter: empty value",
+              "line": 356
+            },
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 368
+            }
+          ],
+          "references": []
+        },
+        "main": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "-*",
+              "line": 645
+            },
+            {
+              "call": "usage",
+              "text": "else of if test $# = 0",
+              "line": 661
+            },
+            {
+              "call": "usage",
+              "text": "if test -n \"$cached\" && test \"$command\" != status && test \"$command\" != summary",
+              "line": 668
             }
           ],
           "references": []

@@ -121,12 +121,36 @@ occurrence with its line.
 ## Workflow
 
 1. Write or extend the closure in `spec/command-audit.json`.
-2. Run `node scripts/import-refusal-sites.mjs <git-2.55.0-source>` to refresh the snapshot.
+2. Run `node scripts/import-refusal-sites.mjs <git-baseline-source>` to refresh the snapshot.
 3. Run `pnpm constraints:check`; it lists uncovered sites, unknown sites and unlisted
    references.
-4. Before publishing, run `pnpm commands:upstream-check <git-2.55.0> <git-lfs-3.8.0>
+4. Before publishing, run `pnpm commands:upstream-check <git-baseline-source> <git-lfs-3.8.0>
    <cobra-1.10.2>` to reproduce the snapshot from the source.
 
 `pnpm commands:progress` reports `Completion gaps` for every scope, for example
 `facet:serialization`, `closure`, `kind:platform`, `open:<id>` or `unclassified-remaining`.
 A scope with no gaps is complete.
+
+## Changing the baseline
+
+The baseline of record is `baselines.git` in `spec/upstream/command-inventory.json`. Every
+importer reads it and refuses a source tree of another release, so the baseline moves in one
+place:
+
+1. Extract both releases. In two scratch copies of the repository, run the importers that
+   write `command-inventory`, `git-option-tables`, `git-numeric-options` and
+   `git-revision-options` against the current and the new source (in the new copy, start with
+   `node scripts/import-command-inventory.mjs <git> <lfs> <cobra> --rebaseline`). Skip
+   `import-refusal-sites.mjs` in the new copy: it fails while a closure still lists a function
+   the new release removed, which the report below names.
+2. Run `pnpm commands:baseline-diff <old-git> <new-git> --snapshots <old>/spec/upstream
+   <new>/spec/upstream`. It lists, for every closure function, added or removed refusal sites,
+   added or removed same-file references and signature or body changes (comments and spacing
+   ignored), the complete scopes they touch, and the option-table, numeric, revision and
+   command differences. The old source must be the current baseline.
+3. Review the cross-cutting changes once: parse-options.c, revision.c, diff.c and the other
+   shared files are not part of any one closure, but their behavior reaches many obligations
+   (for example Git 2.56 exits 0 instead of 129 on a directly requested `-h`).
+4. Move the baseline in the repository (`--rebaseline`, then the other importers), update each
+   closure's `git`, and re-audit the scopes the report names. A scope whose functions are all
+   unchanged still needs step 3, but not a new enumeration.
