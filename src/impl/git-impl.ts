@@ -174,12 +174,7 @@ export class GitImpl implements Git {
     path: string,
     opts?: CloneOpts & ExecOpts,
   ): Promise<WorktreeRepo | BareRepo> {
-    return (clone as unknown as (...args: unknown[]) => Promise<WorktreeRepo | BareRepo>)(
-      this,
-      url,
-      path,
-      opts,
-    );
+    return clone(this, url, path, opts);
   }
 
   /**
@@ -189,11 +184,7 @@ export class GitImpl implements Git {
   public init(path: string, opts?: InitOpts & { bare?: false } & ExecOpts): Promise<WorktreeRepo>;
   public init(path: string, opts?: InitOpts & ExecOpts): Promise<WorktreeRepo | BareRepo>;
   public init(path: string, opts?: InitOpts & ExecOpts): Promise<WorktreeRepo | BareRepo> {
-    return (init as unknown as (...args: unknown[]) => Promise<WorktreeRepo | BareRepo>)(
-      this,
-      path,
-      opts,
-    );
+    return init(this, path, opts);
   }
 
   /**

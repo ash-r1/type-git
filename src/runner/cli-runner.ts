@@ -1019,7 +1019,8 @@ export class CliRunner {
         type: 'start',
         timestamp: startTimestamp,
         argv,
-        context,
+        // A copy: a callback that edits the event must not redirect later commands.
+        context: { ...context },
       });
     }
 
@@ -1107,7 +1108,7 @@ export class CliRunner {
           type: 'end',
           timestamp: endTimestamp,
           argv,
-          context,
+          context: { ...context },
           stdout: '',
           stderr: error instanceof Error ? error.message : String(error),
           exitCode: -1,
@@ -1139,7 +1140,7 @@ export class CliRunner {
         type: 'end',
         timestamp: endTimestamp,
         argv,
-        context,
+        context: { ...context },
         stdout: typeof result.stdout === 'string' ? result.stdout : '',
         ...(typeof result.stdout === 'string'
           ? {}

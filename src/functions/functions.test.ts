@@ -6,11 +6,11 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { Git } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { GitArgumentError } from '../core/types.js';
+import { type AuditEvent, GitArgumentError } from '../core/types.js';
 import { createGit } from '../impl/git-impl.js';
 import { gitStateOf, repoStateOf } from '../internal/repo-state.js';
 import { add } from './add.js';
@@ -27,17 +27,36 @@ describe('command functions', () => {
   let tempDir: string;
   let repo: WorktreeRepo;
   let git: Git;
+  // The developer's global and system Git settings (e.g. status.showUntrackedFiles) must not
+  // change what these tests observe.
+  let env: Record<string, string>;
 
   beforeAll(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-functions-'));
+    env = {
+      GIT_CONFIG_GLOBAL: join(tempDir, 'empty-global-config'),
+      GIT_CONFIG_NOSYSTEM: '1',
+    };
+    await writeFile(env.GIT_CONFIG_GLOBAL, '');
     git = await createGit({
       adapters: createNodeAdapters(),
+      env,
       useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
     });
     repo = await git.init(join(tempDir, 'repo'), { initialBranch: 'main' });
     await repo.raw(['config', 'user.email', 'test@example.com']);
     await repo.raw(['config', 'user.name', 'Test User']);
   });
+
+  /** Make sure the shared repository has a commit to branch from, whichever test runs first. */
+  async function ensureCommit(): Promise<void> {
+    if ((await repo.raw(['rev-parse', '--verify', '--quiet', 'HEAD'])).exitCode === 0) {
+      return;
+    }
+    await writeFile(join(repo.workdir, 'seed.txt'), 'seed\n');
+    await repo.raw(['add', 'seed.txt']);
+    await repo.raw(['commit', '-m', 'seed']);
+  }
 
   afterAll(async () => {
     await rm(tempDir, { recursive: true, force: true });
@@ -75,7 +94,8 @@ describe('command functions', () => {
   });
 
   it('registers state on every repository type-git creates', async () => {
-    const bare = await git.init(join(tempDir, 'bare.git'), { bare: true });
+    await ensureCommit();
+    const bare = await git.init(join(tempDir, 'registered.git'), { bare: true });
     expect(repoStateOf(bare).context).toEqual({ type: 'bare', gitDir: bare.gitDir });
     const cloned = await git.clone(repo.workdir, join(tempDir, 'clone'), {});
     expect(repoStateOf(cloned).context).toEqual({ type: 'worktree', workdir: cloned.workdir });
@@ -91,7 +111,8 @@ describe('command functions', () => {
   });
 
   it('runs the shared commands on a bare repository', async () => {
-    const bare = await git.openBare(join(tempDir, 'bare.git'));
+    const created = await git.init(join(tempDir, 'shared.git'), { bare: true });
+    const bare = await git.openBare(created.gitDir);
     await remoteAdd(bare, 'origin', repo.workdir);
     expect(await remoteList(bare)).toEqual([
       { name: 'origin', fetchUrl: repo.workdir, pushUrl: repo.workdir },
@@ -101,9 +122,45 @@ describe('command functions', () => {
   });
 
   it('caches the Git version in the client state', async () => {
-    const first = await version(git);
-    expect(gitStateOf(git).cachedVersion).toBe(first);
-    expect(await git.version()).toBe(first);
+    const adapters = createNodeAdapters();
+    const spawn = vi.spyOn(adapters.exec, 'spawn');
+    const fresh = await createGit({ adapters, env, skipVersionCheck: true });
+    const versionRuns = (): number =>
+      spawn.mock.calls.filter(([options]) => options.argv.includes('--version')).length;
+    expect(versionRuns()).toBe(0);
+    const first = await version(fresh);
+    expect(gitStateOf(fresh).cachedVersion).toBe(first);
+    expect(await fresh.version()).toBe(first);
+    expect(await version(fresh)).toBe(first);
+    expect(versionRuns()).toBe(1);
+  });
+
+  it('keeps the repository path when an audit callback edits an event', async () => {
+    const redact = (event: AuditEvent): void => {
+      const context = event.context as { workdir?: string; gitDir?: string };
+      if (context.workdir !== undefined) {
+        context.workdir = '<redacted>';
+      }
+      if (context.gitDir !== undefined) {
+        context.gitDir = '<redacted>';
+      }
+    };
+    const audited = await createGit({
+      adapters: createNodeAdapters(),
+      env,
+      skipVersionCheck: true,
+      audit: { onAudit: redact },
+    });
+    const worktree = await audited.open(repo.workdir);
+    await status(worktree);
+    expect(repoStateOf(worktree).context).toEqual({ type: 'worktree', workdir: repo.workdir });
+    expect((await status(worktree)).entries).toEqual((await status(repo)).entries);
+
+    const created = await git.init(join(tempDir, 'audited.git'), { bare: true });
+    const bare = await audited.openBare(created.gitDir);
+    await remoteList(bare);
+    expect(repoStateOf(bare).context).toEqual({ type: 'bare', gitDir: created.gitDir });
+    expect(await revParse(bare, { isBareRepository: true })).toBe(true);
   });
 
   it('refuses a value that only looks like a Git client', async () => {
