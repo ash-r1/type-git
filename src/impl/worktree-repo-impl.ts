@@ -385,11 +385,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   ): Promise<LsTreeEntry[]>;
   public lsTree(treeish: string, opts?: LsTreeOpts & ExecOpts): Promise<LsTreeEntry[] | string[]>;
   public lsTree(treeish: string, opts?: LsTreeOpts & ExecOpts): Promise<LsTreeEntry[] | string[]> {
-    return (lsTree as unknown as (...args: unknown[]) => Promise<LsTreeEntry[] | string[]>)(
-      this,
-      treeish,
-      opts,
-    );
+    return lsTree(this, treeish, opts);
   }
 
   /**
@@ -489,11 +485,7 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   ): Promise<DiffResult>;
   public diff(target?: string, opts?: DiffOpts & ExecOpts): Promise<DiffResult | string[]>;
   public diff(target?: string, opts?: DiffOpts & ExecOpts): Promise<DiffResult | string[]> {
-    return (diff as unknown as (...args: unknown[]) => Promise<DiffResult | string[]>)(
-      this,
-      target,
-      opts,
-    );
+    return diff(this, target, opts);
   }
 
   // ==========================================================================
@@ -680,11 +672,6 @@ export class WorktreeRepoImpl implements WorktreeRepo {
   public symbolicRef(name: string, newRef: string, opts?: ExecOpts): Promise<undefined>;
   public symbolicRef(name: string, newRef?: string, opts?: ExecOpts): Promise<string | undefined>;
   public symbolicRef(name: string, newRef?: string, opts?: ExecOpts): Promise<string | undefined> {
-    return (symbolicRef as unknown as (...args: unknown[]) => Promise<string | undefined>)(
-      this,
-      name,
-      newRef,
-      opts,
-    );
+    return symbolicRef(this, name, newRef, opts);
   }
 }

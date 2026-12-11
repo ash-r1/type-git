@@ -158,11 +158,7 @@ export class BareRepoImpl implements BareRepo {
   ): Promise<LsTreeEntry[]>;
   public lsTree(treeish: string, opts?: LsTreeOpts & ExecOpts): Promise<LsTreeEntry[] | string[]>;
   public lsTree(treeish: string, opts?: LsTreeOpts & ExecOpts): Promise<LsTreeEntry[] | string[]> {
-    return (lsTree as unknown as (...args: unknown[]) => Promise<LsTreeEntry[] | string[]>)(
-      this,
-      treeish,
-      opts,
-    );
+    return lsTree(this, treeish, opts);
   }
 
   /**
