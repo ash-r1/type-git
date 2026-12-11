@@ -43371,6 +43371,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.empty-revision',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates91 as typeof sharedPredicates91,
       guard: sharedPredicates92 as typeof sharedPredicates92,
       origin: 'git',
@@ -43382,6 +43383,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.bare-caret-revision',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates93 as typeof sharedPredicates93,
       guard: sharedPredicates92 as typeof sharedPredicates92,
       origin: 'git',
@@ -43393,6 +43395,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.separated-bare-caret-revision',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates94 as typeof sharedPredicates94,
       guard: sharedPredicates92 as typeof sharedPredicates92,
       origin: 'git',
@@ -43404,6 +43407,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.separated-bare-caret-before-ignore-missing',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates95 as typeof sharedPredicates95,
       origin: 'git',
       source:
@@ -43414,6 +43418,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.first-bare-caret-before-ignore-missing',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates96 as typeof sharedPredicates96,
       origin: 'git',
       source:
@@ -43424,6 +43429,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.revision-base',
       kind: 'scalar',
+      beforeHelp: true,
       key: 'operand0',
       parser: 'revision-base',
       guard: sharedPredicates97 as typeof sharedPredicates97,
@@ -43436,6 +43442,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.separated-revision-base',
       kind: 'eachScalar',
+      beforeHelp: true,
       key: 'operandsBeforeSeparator',
       parser: 'revision-base-separated',
       guard: sharedPredicates98 as typeof sharedPredicates98,
@@ -43448,6 +43455,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.empty-revision-before-ignore-missing',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates99 as typeof sharedPredicates99,
       origin: 'git',
       source:
@@ -43458,12 +43466,81 @@ const commandSpec73 = {
     {
       id: 'diff-tree.empty-pathspec',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates100 as typeof sharedPredicates100,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)',
       reason:
         'Every word after "--" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing.',
+    },
+    {
+      id: 'diff-tree.tree-required',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'lengthEquals',
+          value: 0,
+        },
+        {
+          key: 'stdin',
+          test: 'inactive',
+        },
+        {
+          key: 'sole-full-help',
+          test: 'inactive',
+        },
+        {
+          key: 'all',
+          test: 'inactive',
+        },
+        {
+          key: 'reflog',
+          test: 'inactive',
+        },
+        {
+          key: 'alternate-refs',
+          test: 'inactive',
+        },
+        {
+          key: 'indexed-objects',
+          test: 'inactive',
+        },
+        {
+          key: 'bisect',
+          test: 'inactive',
+        },
+        {
+          key: 'merge',
+          test: 'inactive',
+        },
+        {
+          key: 'branches',
+          test: 'inactive',
+        },
+        {
+          key: 'tags',
+          test: 'inactive',
+        },
+        {
+          key: 'remotes',
+          test: 'inactive',
+        },
+        {
+          key: 'glob',
+          test: 'inactive',
+        },
+        {
+          key: 'default',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (no tree and no --stdin: usage); revision.c:setup_revisions/handle_revision_pseudo_opt',
+      reason:
+        'Without --stdin, diff-tree needs at least one tree from setup_revisions and otherwise exits with its usage on stderr (129). Only words before "--" and the ref-listing options (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --bisect, --merge, --default) can add one; whether those refs exist is decided at runtime. A -h is read after setup_revisions and is left to Git as a help request.',
     },
   ],
   source: 'builtin/diff-tree.c; revision.c; diff.c; diff-merges.c',
@@ -69384,9 +69461,91 @@ const commandSpec199 = {
       when: sharedPredicates46 as typeof sharedPredicates46,
       origin: 'git',
       reason:
-        'An empty word is refused in every operand position: as the path, setup_scoreboard finds no such path in the final commit or cannot lstat it for the working tree; as a revision, setup_revisions refuses it. A help exit happens first.',
+        'An empty word is refused in every operand position: as the path, setup_scoreboard finds no such path in the final commit or cannot lstat it for the working tree; as a revision, setup_revisions refuses it. With --ignore-missing (read in the option pass, so its position does not matter) an empty revision is skipped, and only an empty path is refused. A help exit happens first.',
       source:
         'Git 2.55.0 builtin/blame.c:cmd_blame; blame.c:setup_scoreboard; revision.c:setup_revisions',
+      guard: sharedPredicates92 as typeof sharedPredicates92,
+    },
+    {
+      id: 'cli.blame.ignore-missing-empty-path',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'ignore-missing',
+          test: 'active',
+        },
+        {
+          key: 'hasSeparator',
+          test: 'inactive',
+        },
+        {
+          key: 'operandLast',
+          test: 'equals',
+          value: '',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)',
+      reason:
+        'Without "--", cmd_blame takes the last operand as the path (the two-operand "<path> <rev>" form needs a final word that names a revision, which an empty word never does), and an empty path is never found ("no such path \'\' in HEAD"). --ignore-missing skips only empty revisions.',
+    },
+    {
+      id: 'cli.blame.ignore-missing-empty-old-path',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'ignore-missing',
+          test: 'active',
+        },
+        {
+          key: 'hasSeparator',
+          test: 'active',
+        },
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'lengthEquals',
+          value: 0,
+        },
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)',
+      reason:
+        'With nothing before "--", the first word after it is the path ("-- <path> [<rev>]"), and an empty path is never found. --ignore-missing skips only empty revisions.',
+    },
+    {
+      id: 'cli.blame.ignore-missing-empty-separated-path',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'ignore-missing',
+          test: 'active',
+        },
+        {
+          key: 'hasSeparator',
+          test: 'active',
+        },
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'nonempty',
+        },
+        {
+          key: 'pathsAfterSeparator',
+          test: 'includes',
+          valueKey: 'empty-operand',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)',
+      reason:
+        'With revisions before "--", the single word after it is the path, and an empty path is never found. --ignore-missing skips only empty revisions.',
     },
     {
       id: 'cli.blame.empty-ignore-rev',

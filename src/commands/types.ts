@@ -199,6 +199,7 @@ type Empty<C extends GitCommandName> = {
     | 'hasSeparator'
     | 'operand0'
     | 'operand1'
+    | 'operandLast'
     | 'inRepository']?: undefined;
 } & {
   operands: readonly [];
@@ -1171,7 +1172,7 @@ type ApplyToken<
           ? AddOperand<
               Put<
                 Put<
-                  Put<S, 'operands', readonly [...P, V]>,
+                  Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
                   'operand1',
                   P extends readonly [string]
                     ? V
@@ -1481,13 +1482,21 @@ type ProfiledConstraint<S, R extends Constraint> = R extends {
   : R;
 /** An input union is safe only when every non-exiting state satisfies each rule. */
 type RuleStateValid<S, H extends Constraint> = S extends
-  | { help: true }
   | { parserExited: true }
   | { repositoryDependent: true }
+  | (H extends { beforeHelp: true } ? never : { help: true })
   ? true
   : S extends ConstraintRequirement<S, ProfiledConstraint<S, H>>
     ? true
     : false;
+/** Help bypasses final rules, except those Git checks before it reaches the help word. */
+type HelpExit<C extends GitCommandName, S, A> = [
+  Extract<Spec<C>['rules'][number], { beforeHelp: true }>,
+] extends [never]
+  ? A
+  : CheckRules<S, Spec<C>['rules']> extends true
+    ? A
+    : never;
 // Evaluate one rule at a time without forming a Cartesian union of all rules.
 type CheckRules<S, R extends readonly Constraint[]> = R extends readonly [
   infer H extends Constraint,
@@ -1531,7 +1540,7 @@ type CheckedLegacyIntegerArguments<
 > = [S] extends [never]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : CheckRules<S, Spec<C>['rules']> extends true
       ? A
       : never;
@@ -1813,7 +1822,7 @@ type DeferredConflictResult<C extends GitCommandName, A extends readonly unknown
 ] extends [never]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : DeferredConflictValid<S> extends true
       ? CheckRules<DeferredConflictFinalState<S>, Spec<C>['rules']> extends true
         ? A
@@ -1876,7 +1885,7 @@ type CheckedLocalParserArguments<
           | { help: true }
           | { parserExited: true }
           | { repositoryDependent: true }
-      ? A
+      ? HelpExit<C, CommandState<C, A>, A>
       : CheckRules<CommandState<C, A>, Spec<C>['rules']> extends true
         ? A
         : CheckedNumericAlternatives<C, A>;
@@ -1959,7 +1968,7 @@ type PinnedCallbackArguments<
   : [S] extends [never]
     ? never
     : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-      ? A
+      ? HelpExit<C, S, A>
       : CheckRules<S, Spec<C>['rules']> extends true
         ? A
         : never;
@@ -2398,7 +2407,7 @@ type BooleanTupleResult<C extends GitCommandName, A extends readonly unknown[], 
 ]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : [S] extends [{ conflictStyle: 'deferred' }]
       ? DeferredConflictResult<C, A, S>
       : CheckRules<S, Spec<C>['rules']> extends true
