@@ -20,7 +20,7 @@ const additional = JSON.parse(await readFile(new URL('spec/lfs-command-rules.jso
 const temp = await mkdtemp(join(tmpdir(), 'type-git-cli-spec-'));
 try {
   await writeFile(join(temp, 'package.json'), '{"type":"module"}');
-  for (const name of ['blame-line-range', 'log-line-range', 'fast-import-unsigned', 'commands', 'inputs', 'model', 'scalars', 'git-scalars', 'string-callback', 'string-callbacks.generated', 'ascii', 'git-boolean', 'boolean-callbacks.generated', 'git-integer', 'git-decimal', 'help-probe', 'git-timestamp', 'compound-decimal', 'compound-decimals.generated', 'numeric-callbacks.generated', 'c-abi', 'object-filter', 'refname', 'symbolic-ref', 'ref-format', 'shared-permission', 'commit-ident', 'push-refspecs', 'config-parameters', 'config-values', 'decision-diagram', 'submodule']) {
+  for (const name of ['blame-line-range', 'log-line-range', 'revision-base', 'fast-import-unsigned', 'commands', 'inputs', 'model', 'scalars', 'git-scalars', 'string-callback', 'string-callbacks.generated', 'ascii', 'git-boolean', 'boolean-callbacks.generated', 'git-integer', 'git-decimal', 'help-probe', 'git-timestamp', 'compound-decimal', 'compound-decimals.generated', 'numeric-callbacks.generated', 'c-abi', 'object-filter', 'refname', 'reflog', 'notes', 'archive', 'sparse-checkout', 'symbolic-ref', 'ref-format', 'shared-permission', 'commit-ident', 'push-refspecs', 'config-parameters', 'config-values', 'decision-diagram', 'submodule']) {
     const source = await readFile(new URL(`src/constraints/${name}.ts`, root), 'utf8');
     await writeFile(join(temp, `${name}.js`), ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText);
   }
@@ -105,7 +105,8 @@ try {
       const target = entry.options[option.emptyValueFlag];
       if (flag.startsWith('--') || !option.emptyValueFlag.startsWith('--') || !option.value.startsWith('optional-') || !target || target.key !== option.key || target.value !== option.value) throw new Error(`${name} ${flag}: invalid empty-value alias`);
     }
-    const keys = new Set([...Object.keys(entry.initial ?? {}), ...Object.values(entry.options).flatMap(option => [option.key, ...(option.effects ?? []).map(effect => effect.key)])]);
+    // Operands read so far are also live state: an effect may test the words that precede its option.
+    const keys = new Set(['operandsBeforeSeparator', ...Object.keys(entry.initial ?? {}), ...Object.values(entry.options).flatMap(option => [option.key, ...(option.effects ?? []).map(effect => effect.key)])]);
     for (const [flag, option] of Object.entries(entry.options)) for (const effect of option.effects ?? []) for (const predicate of effect.when?.all ?? []) {
       for (const key of [predicate.key, ...(predicate.valueKey ? [predicate.valueKey] : [])]) if (!keys.has(key)) throw new Error(`${name} ${flag}: effect refers to unknown input ${key}`);
     }
