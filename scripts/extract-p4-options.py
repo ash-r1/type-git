@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""Extract Git 2.55's git-p4 option declarations without executing its Python code.
+"""Extract the pinned Git baseline's git-p4 option declarations without executing its Python code.
 
-Usage: python3 scripts/extract-p4-options.py /path/to/git-2.55.0 [--check]
+Usage: python3 scripts/extract-p4-options.py /path/to/git-<baseline> [--check]
 """
 import ast
 import hashlib
 import json
 import sys
 from pathlib import Path
+from upstream_baseline import require_git_source
 
-versions = [line for line in (Path(sys.argv[1]) / 'GIT-VERSION-GEN').read_text().splitlines() if line.startswith('DEF_VER=')]
-if versions != ['DEF_VER=v2.55.0']:
-    raise ValueError('Expected Git 2.55.0 source tree')
+baseline = require_git_source(sys.argv[1])
 
 source_path = Path(sys.argv[1]) / 'git-p4.py'
 source = source_path.read_text()
@@ -58,7 +57,7 @@ for command, cls in commands.items():
         options['--git-dir'] = {'key': 'gitdir', 'value': 'string'}
     options.update({flag: {'key': 'help', 'value': 'flag'} for flag in ['--help', '-h']})
     entries['p4 ' + command] = {'class': cls, 'options': options}
-output = json.dumps({'version': '2.55.0', 'source': 'git-p4.py', 'sha256': hashlib.sha256(source_path.read_bytes()).hexdigest(), 'commands': entries}, indent=2) + '\n'
+output = json.dumps({'version': baseline, 'source': 'git-p4.py', 'sha256': hashlib.sha256(source_path.read_bytes()).hexdigest(), 'commands': entries}, indent=2) + '\n'
 target = Path(__file__).resolve().parent.parent / 'spec/upstream/p4-options.json'
 if '--check' in sys.argv:
     if target.read_text() != output:

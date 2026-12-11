@@ -8,7 +8,7 @@ import {tmpdir} from 'node:os';
 const w=fileURLToPath(new URL('..',import.meta.url));
 const moduleRoot=mkdtempSync(join(tmpdir(),'type-git-timestamp-modules-'));
 writeFileSync(join(moduleRoot,'package.json'),JSON.stringify({type:'module'}));
-for(const name of ['git-timestamp','git-decimal','git-integer']){
+for(const name of ['git-timestamp','git-decimal','help-probe','git-integer']){
  const source=readFileSync(join(w,'src/constraints',name+'.ts'),'utf8');
  const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}});
  writeFileSync(join(moduleRoot,name+'.js'),compiled.outputText);

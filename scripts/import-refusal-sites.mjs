@@ -1,18 +1,25 @@
 // Snapshot the refusal sites and same-file references of every function that a completion
 // closure in spec/command-audit.json lists, extracted from the pinned Git source.
 //
-//   node scripts/import-refusal-sites.mjs <git-2.55.0>
+//   node scripts/import-refusal-sites.mjs <git-baseline-source>
 //
 // command-coverage.mjs compares closures with this snapshot in CI, where the Git source is
 // not available; verify-upstream.mjs reproduces it byte for byte from the source.
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { referencedFunctions, refusalSites } from './refusal-sites.mjs';
+import {
+  referencedFunctions,
+  refusalSites,
+  shellReferencedFunctions,
+  shellRefusalSites,
+} from './refusal-sites.mjs';
+import { requireGitSource } from './upstream-baseline.mjs';
 
 const [gitInput] = process.argv.slice(2);
-if (!gitInput) throw new Error('Usage: node scripts/import-refusal-sites.mjs <git-2.55.0>');
+if (!gitInput) throw new Error('Usage: node scripts/import-refusal-sites.mjs <git-baseline-source>');
 const git = resolve(gitInput);
+await requireGitSource(git);
 const root = new URL('../', import.meta.url);
 const audit = JSON.parse(await readFile(new URL('spec/command-audit.json', root), 'utf8'));
 const inventory = JSON.parse(await readFile(new URL('spec/upstream/command-inventory.json', root), 'utf8'));
@@ -30,9 +37,15 @@ for (const file of [...wanted.keys()].sort()) {
   const source = bytes.toString('utf8');
   const functions = {};
   for (const name of [...wanted.get(file)].sort()) {
+    // Shell frontends (git-submodule.sh) have their own extractor; `main` is their top level.
+    const shell = file.endsWith('.sh');
     functions[name] = {
-      sites: refusalSites(source, name).map(({ call, text, line }) => ({ call, text, line })),
-      references: referencedFunctions(source, name),
+      sites: (shell ? shellRefusalSites : refusalSites)(source, name).map(({ call, text, line }) => ({
+        call,
+        text,
+        line,
+      })),
+      references: (shell ? shellReferencedFunctions : referencedFunctions)(source, name),
     };
   }
   files[file] = { sha256: createHash('sha256').update(bytes).digest('hex'), functions };

@@ -1,5 +1,24 @@
 # type-git
 
+## 0.8.11
+
+### Patch Changes
+
+- [#429](https://github.com/ash-r1/type-git/pull/429) [`c99dceb`](https://github.com/ash-r1/type-git/commit/c99dceb44d5eef9b2c716cd4c02b834837ab9fb4) Thanks [@ash-r1](https://github.com/ash-r1)! - Keep the typed object-filter and integer-width checks working with Git 2.56. Git 2.56 exits 0 instead of 129 when `-h` is requested directly, so the readonly probes that end in `-h` (`clone --filter=blob:limit=0b1`, `clone --filter=combine:...`, the `pack-objects --max-pack-size=-0` sign check and the decimal-callback family checks) no longer recognized the usage and silently left those values to Git. They now accept the usage with either exit status.
+
+- [#421](https://github.com/ash-r1/type-git/pull/421) [`3e7e10d`](https://github.com/ash-r1/type-git/commit/3e7e10d807712c1dce1f816a55bafe51fc7ed668) Thanks [@ash-r1](https://github.com/ash-r1)! - Close the `init` audit against Git 2.55.0. `git.init()` and strict `init` now refuse `--shared`
+  values that Git refuses while it parses options (an octal mode without owner read and write
+  other than 0, 1 and 2, or text that is neither a sharing name nor a Git boolean; numbers are
+  still written in octal), an empty directory or `--separate-git-dir`, and an initial branch name
+  whose `refs/heads/<name>` is not a valid ref name. Git refuses such a branch name only after it
+  has created the repository files, and ignores it with a warning when it reinitializes; type-git
+  refuses it in both cases. Strict `init` also exits at `-h`, `--help-all` and a lone
+  `--git-completion-helper` like Git, without checking later words. The strict runner now also observes Git's boolean grammar for `init --shared`, so a value such as `--shared=0b1` is checked against the binary-integer support of the Git that will run it.
+
+- [#423](https://github.com/ash-r1/type-git/pull/423) [`9af782e`](https://github.com/ash-r1/type-git/commit/9af782e629943012d21885ee965cfe683f403b05) Thanks [@ash-r1](https://github.com/ash-r1)! - Close the `ls-remote` audit against Git 2.55.0. Strict `ls-remote` now refuses, unless
+  `--get-url` is given, a `--sort` key that ref-filter cannot parse. `git.lsRemote()` and
+  `repo.lsRemote()`, on worktree and bare repositories, check the sort key before running Git too.
+
 ## 0.8.10
 
 ### Patch Changes

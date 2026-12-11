@@ -124,6 +124,13 @@ export type BisectTermLiteral<V> = V extends string
     : RefnameFormat<`refs/bisect/${V}`>
   : false;
 
+/** check_refname_format of refs/heads/<name> (init --initial-branch), with no flags. */
+export type InitialBranchLiteral<V> = V extends string
+  ? string extends V
+    ? true
+    : RefnameFormat<`refs/heads/${V}`>
+  : false;
+
 /** `true` unless a literal name is refused by check_tag_ref (no interpretation). */
 export type TagNameLiteral<V> = V extends string
   ? string extends V

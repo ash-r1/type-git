@@ -3,9 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { ExecAdapter } from '../core/adapters.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
+import { createGitSync } from '../impl/git-impl.js';
 import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
@@ -13,6 +15,8 @@ describe('help and immediate command-mode callbacks', () => {
   let root: string;
   let repo: WorktreeRepo;
   let env: Record<string, string>;
+  // The argv of each Git process the strict client starts, so a test sees what reached Git.
+  const spawned: string[][] = [];
   const native = (args: string[]) => {
     const result = spawnSync('git', ['-C', root, ...args], {
       env,
@@ -51,7 +55,18 @@ describe('help and immediate command-mode callbacks', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    const adapters = createNodeAdapters();
+    const exec: ExecAdapter = Object.create(adapters.exec);
+    exec.spawn = (options, handlers) => {
+      spawned.push(options.argv);
+      return adapters.exec.spawn(options, handlers);
+    };
+    repo = (await createGitSync({
+      adapters: { ...adapters, exec },
+      home: root,
+      inheritEnv: false,
+      env,
+    }).open(root)) as WorktreeRepo;
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -69,7 +84,9 @@ describe('help and immediate command-mode callbacks', () => {
     words: string[],
   ) => {
     const expected = native([command, ...words]);
+    spawned.length = 0;
     const actual = await strict(repo).command(command, args as never);
+    expect(spawned.at(-1)?.slice(-(words.length + 1))).toEqual([command, ...words]);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
     expect(actual.stderr).toBe(expected.stderr);
@@ -156,9 +173,18 @@ describe('help and immediate command-mode callbacks', () => {
         '--',
         '-h',
       ]);
-      expect(() =>
-        commandArguments(command, [{ operand: '-h' }, ['--git-completion-helper']]),
-      ).toThrow(GitArgumentError);
+      if (command === 'merge-base') {
+        // The audited first pass sees the serialized -h as Git does and exits with help before
+        // the multiword completion helper is reached.
+        await compare(command, [{ operand: '-h' }, ['--git-completion-helper']] as never, [
+          '-h',
+          '--git-completion-helper',
+        ]);
+      } else {
+        expect(() =>
+          commandArguments(command, [{ operand: '-h' }, ['--git-completion-helper']]),
+        ).toThrow(GitArgumentError);
+      }
     });
   }
   it('merge-base: final all/independent restriction is bypassed by help', async () => {

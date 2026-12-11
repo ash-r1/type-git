@@ -115,11 +115,13 @@ export type InitOpts = CheckedOptions<
     template?: string;
     /**
      * Set repository sharing level
+     * - 'umask': Use the permissions reported by umask
      * - 'group': Group writable
      * - 'all'/'world'/'everybody': World readable
-     * - number: Octal permissions
+     * - number: Octal permissions, written in octal. Git refuses a mode without owner read and
+     *   write (0o600) other than 0, 1 and 2, and keeps only the low 32 bits of a larger one.
      */
-    shared?: boolean | 'group' | 'all' | 'world' | 'everybody' | number;
+    shared?: boolean | 'umask' | 'group' | 'all' | 'world' | 'everybody' | number;
     /** Operate quietly (suppress output) */
     quiet?: boolean;
     /** Specify the hash algorithm to use (sha1 or sha256) */
