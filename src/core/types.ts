@@ -544,6 +544,12 @@ export type GitOpenOptions = {
    * - `(name) => boolean` — decide each variable individually.
    */
   inheritEnv?: EnvInheritance;
+  /**
+   * Let Git print its own messages in the language of `LANG` / `LC_*` for this repository.
+   * Defaults to the value given to `createGit()` (`false` unless set there). Translated
+   * messages leave `GitError.category` `unknown`; see `localizedMessages` on `createGit()`.
+   */
+  localizedMessages?: boolean;
   /** Directories to prepend to PATH */
   pathPrefix?: string[];
   /** Credential configuration (§6.4) */

@@ -1,0 +1,498 @@
+import type { FsAdapter, RuntimeAdapters } from '../../core/adapters.js';
+import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
+import {
+  type ExecutionContext,
+  GitArgumentError,
+  GitError,
+  type GitOpenOptions,
+  type RawResult,
+} from '../../core/types.js';
+import {
+  parseScopedConfigList,
+  UNTRUSTED_REPO_MIN_GIT_VERSION,
+  unsafeRepoConfigKeys,
+  untrustedRepoConfigOverrides,
+} from '../../core/untrusted-repo.js';
+import { BareRepoImpl } from '../../impl/bare-repo-impl.js';
+import { WorktreeRepoImpl } from '../../impl/worktree-repo-impl.js';
+import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
+import { compareVersions } from '../../internal/version.js';
+import { type CliRunner, type CliRunnerOptions, isRootedPath } from '../../runner/cli-runner.js';
+import { version } from './version.js';
+
+/**
+ * Remove the line break Git prints after a path. A POSIX path may end in a carriage return, so it
+ * is removed only on Windows, where a path cannot contain one.
+ */
+function stripLineBreak(output: string): string {
+  const line = output.endsWith('\n') ? output.slice(0, -1) : output;
+  return process.platform === 'win32' && line.endsWith('\r') ? line.slice(0, -1) : line;
+}
+
+/** Directory entry names, failing as `CapabilityMissing` when the adapter cannot list them. */
+async function listDirectory(fs: RuntimeAdapters['fs'], dirPath: string): Promise<string[]> {
+  if (fs.readDirectory === undefined) {
+    throw new GitError(
+      'CapabilityMissing',
+      'untrusted: true needs a file system adapter that implements readDirectory',
+    );
+  }
+  return await fs.readDirectory(dirPath);
+}
+
+const NO_SUCH_FILE_PATTERN = /ENOENT|no such file or directory/i;
+
+/** Spawn error codes for a working directory that is a file or is missing (Node, Bun, Deno). */
+const NOT_A_DIRECTORY_PATTERN = /ENOTDIR|not a directory/i;
+
+/** The first `fatal:` line of a probe's stderr, without its line ending. */
+const FATAL_LINE_PATTERN = /^fatal: [^\r\n]*/m;
+
+/**
+ * Run `git rev-parse <args>` for a single path and return it whole. Git prints the path as is,
+ * so a newline inside it is kept; only the line break Git adds at the end is removed.
+ */
+async function revParsePath(
+  runner: CliRunner,
+  context: ExecutionContext,
+  args: string[],
+): Promise<{ exitCode: number; stderr: string; path: string }> {
+  const result = await runner.run(context, ['rev-parse', ...args]);
+  return {
+    exitCode: result.exitCode,
+    stderr: result.stderr,
+    path: stripLineBreak(result.stdout),
+  };
+}
+
+/**
+ * Refuse a repository whose own configuration can make Git run a program (untrusted mode).
+ * `label` names the repository in messages. A submodule's Git directory sets `core.worktree`,
+ * which `allowWorktree` accepts; the caller then checks where it points.
+ *
+ * Git also reads a remote that the configuration does not define from the legacy
+ * `$GIT_COMMON_DIR/remotes/<name>` and `branches/<name>` files, whose URLs this check cannot see,
+ * so a repository with any entry there is refused too.
+ */
+async function assertDataOnlyRepoConfig(
+  runner: CliRunner,
+  fs: RuntimeAdapters['fs'],
+  context: Exclude<ExecutionContext, { type: 'global' }>,
+  label: string,
+  allowWorktree = false,
+): Promise<void> {
+  const where = context.type === 'bare' ? { gitDir: context.gitDir } : { workdir: context.workdir };
+  const result = await runner.run(context, ['config', '--list', '--show-scope', '-z']);
+  if (result.exitCode !== 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not read the configuration of untrusted repository ${label}`,
+      { ...where, exitCode: result.exitCode, stderr: result.stderr },
+    );
+  }
+  const unsafe = unsafeRepoConfigKeys(parseScopedConfigList(result.stdout)).filter(
+    (key) => !(allowWorktree && key.toLowerCase() === 'core.worktree'),
+  );
+  if (unsafe.length > 0) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: its configuration sets keys that are not ` +
+        `data-only: ${unsafe.join(', ')}`,
+      where,
+    );
+  }
+
+  for (const name of ['remotes', 'branches']) {
+    const located = await revParsePath(runner, context, [
+      '--path-format=absolute',
+      '--git-path',
+      name,
+    ]);
+    if (located.exitCode !== 0) {
+      throw new GitError(
+        'UnsafeRepoConfig',
+        `Could not locate the Git directory of untrusted repository ${label}`,
+        { ...where, exitCode: located.exitCode, stderr: located.stderr },
+      );
+    }
+    if ((await listDirectory(fs, located.path)).length > 0) {
+      throw new GitError(
+        'UnsafeRepoConfig',
+        `Refusing untrusted repository ${label}: ${located.path} defines remotes outside its ` +
+          'configuration',
+        where,
+      );
+    }
+  }
+}
+
+/** Error for a `.git` directory (or a path inside one) opened in untrusted mode. */
+function gitDirRefusal(path: string, exitCode: number, stderr: string): GitError {
+  return new GitError(
+    'NonZeroExit',
+    `Not a worktree or bare repository: ${path}. In untrusted mode, open a worktree by its ` +
+      'top-level directory, not its .git directory',
+    { exitCode, stderr },
+  );
+}
+
+/**
+ * A rooted `path` is also the first probe's working directory, so when it is missing or is not
+ * a directory the process cannot start, and the adapter reports it the way it reports a missing
+ * Git binary (`spawn git ENOENT`). Report it as Git does for a relative path, which runs without
+ * a working directory: `Not a git repository`, with the reason Git's `-C` would give. Returns
+ * `undefined` for any other failure (the directory is usable, permission errors, an unknown
+ * error code), which then propagates unchanged as `SpawnFailed`.
+ */
+async function unopenablePath(
+  error: unknown,
+  path: string,
+  fs: FsAdapter,
+): Promise<GitError | undefined> {
+  if (!(error instanceof GitError) || error.kind !== 'SpawnFailed' || !isRootedPath(path)) {
+    return undefined;
+  }
+  // The message names the program too (Node: `spawn <program> <code>`), which may contain these
+  // words: remove that one mention and match the rest.
+  const program = error.context.argv?.[0];
+  const message = program ? error.message.replace(program, '') : error.message;
+  const notADirectory = NOT_A_DIRECTORY_PATTERN.test(message);
+  if (!(notADirectory || NO_SUCH_FILE_PATTERN.test(message))) {
+    return undefined;
+  }
+  let reason: string | undefined;
+  try {
+    // `<path>/.` is reachable only for a directory, so a usable directory means Git itself
+    // could not start. A file along the path is ENOTDIR although `path` does not exist.
+    if (await fs.exists(`${path}/.`)) {
+      return undefined;
+    }
+    reason = notADirectory
+      ? 'Not a directory'
+      : (await fs.exists(path))
+        ? undefined
+        : 'No such file or directory';
+  } catch {
+    return undefined;
+  }
+  if (reason === undefined) {
+    return undefined;
+  }
+  return new GitError(
+    'NonZeroExit',
+    `Not a git repository: ${path} (cannot change to '${path}': ${reason})`,
+    {
+      ...(error.context.argv ? { argv: error.context.argv } : {}),
+      workdir: path,
+    },
+  );
+}
+
+/**
+ * Opening failed. The `-C` probe usually names the real cause (for example
+ * `detected dubious ownership`), while the `--git-dir` probe only reports that `path` is not a
+ * Git directory, so the message carries the first probe's `fatal:` line and `firstProbe` keeps
+ * its full result. The top-level result is the `--git-dir` probe's when it ran and failed;
+ * otherwise (`probeBare: false`, or a Git directory that Git refuses from inside) it is the
+ * first probe's.
+ */
+function notARepository(
+  path: string,
+  worktreeArgv: string[],
+  worktreeResult: RawResult,
+  bareResult: RawResult | undefined,
+  label = 'Not a git repository',
+): GitError {
+  const cause = worktreeResult.stderr.match(FATAL_LINE_PATTERN)?.[0];
+  // Without a second probe (`probeBare: false`), the top-level result is the first probe's.
+  const last = bareResult ?? worktreeResult;
+  return new GitError(
+    'NonZeroExit',
+    `${label}: ${path}${cause === undefined ? '' : ` (${cause})`}`,
+    {
+      gitDir: path,
+      exitCode: last.exitCode,
+      ...(last.signal ? { signal: last.signal } : {}),
+      stderr: last.stderr,
+      firstProbe: {
+        argv: ['-C', path, ...worktreeArgv],
+        exitCode: worktreeResult.exitCode,
+        ...(worktreeResult.signal ? { signal: worktreeResult.signal } : {}),
+        stderr: worktreeResult.stderr,
+      },
+    },
+  );
+}
+
+/**
+ * Apply {@link assertDataOnlyRepoConfig} to every populated submodule below `workdir`, at any
+ * depth. Git runs commands such as `status` inside submodules, where the submodule's own
+ * configuration (for example a clean filter) applies; the `-c` overrides reach those commands,
+ * but driver keys cannot be overridden by name.
+ *
+ * `expectedTop`, when given, is the top-level directory Git must report for `workdir`: a
+ * submodule's `core.worktree` must point back at the submodule's own directory.
+ */
+async function assertDataOnlySubmoduleConfigs(
+  runner: CliRunner,
+  fs: RuntimeAdapters['fs'],
+  workdir: string,
+  label: string,
+  expectedTop?: string,
+): Promise<void> {
+  const context: ExecutionContext = { type: 'worktree', workdir };
+  // Each path is queried on its own, because a path may itself contain a newline.
+  const topResult = await revParsePath(runner, context, ['--show-toplevel']);
+  const gitDirResult = await revParsePath(runner, context, ['--absolute-git-dir']);
+  const index = await runner.run(context, ['ls-files', '--stage', '-z', '--full-name', '--', ':/']);
+  const failed = [topResult, gitDirResult, index].find((result) => result.exitCode !== 0);
+  if (failed !== undefined) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Could not list the submodules of untrusted repository ${label}`,
+      { workdir, exitCode: failed.exitCode, stderr: failed.stderr },
+    );
+  }
+  const top = topResult.path;
+  const gitDir = gitDirResult.path;
+  if (expectedTop !== undefined && top !== expectedTop) {
+    throw new GitError(
+      'UnsafeRepoConfig',
+      `Refusing untrusted repository ${label}: its core.worktree points at ${top}`,
+      { workdir },
+    );
+  }
+  for (const entry of index.stdout.split('\0')) {
+    // `<mode> <object> <stage>\t<path>`; mode 160000 is a gitlink (submodule).
+    const tab = entry.indexOf('\t');
+    if (tab === -1 || !entry.startsWith('160000 ')) {
+      continue;
+    }
+    const subpath = entry.slice(tab + 1);
+    const subdir = `${top}/${subpath}`;
+    // A submodule that is not checked out is a missing or empty directory.
+    if ((await listDirectory(fs, subdir)).length === 0) {
+      continue;
+    }
+    const sublabel = `${label} (submodule ${subpath})`;
+    const subContext: ExecutionContext = { type: 'worktree', workdir: subdir };
+    const subGitDir = await revParsePath(runner, subContext, ['--absolute-git-dir']);
+    if (subGitDir.exitCode !== 0) {
+      throw new GitError(
+        'UnsafeRepoConfig',
+        `Could not open submodule of untrusted repository ${sublabel}`,
+        { workdir: subdir, exitCode: subGitDir.exitCode, stderr: subGitDir.stderr },
+      );
+    }
+    // Without a repository of its own, Git finds the superproject: not populated.
+    if (subGitDir.path === gitDir) {
+      continue;
+    }
+    await assertDataOnlyRepoConfig(runner, fs, subContext, sublabel, true);
+    await assertDataOnlySubmoduleConfigs(runner, fs, subdir, sublabel, subdir);
+  }
+}
+
+/**
+ * Convert GitOpenOptions to CliRunnerOptions.
+ *
+ * `credentialHelper` is the same setting as `credential.helper`; `ignoreSystemConfig` sets
+ * `GIT_CONFIG_NOSYSTEM`. The credential fields are checked when the runner is created.
+ */
+function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
+  if (!opts) {
+    return {};
+  }
+  if (opts.ignoreSystemConfig !== undefined && typeof opts.ignoreSystemConfig !== 'boolean') {
+    throw new GitArgumentError('open: ignoreSystemConfig must be a boolean');
+  }
+  const credential = opts.credential;
+  if (credential !== undefined && (typeof credential !== 'object' || credential === null)) {
+    throw new GitArgumentError('open: credential must be an object');
+  }
+  if (
+    opts.credentialHelper !== undefined &&
+    (typeof opts.credentialHelper !== 'string' || opts.credentialHelper.includes('\0'))
+  ) {
+    throw new GitArgumentError('open: credentialHelper must be a string without NUL');
+  }
+  if (
+    opts.credentialHelper !== undefined &&
+    credential?.helper !== undefined &&
+    opts.credentialHelper !== credential.helper
+  ) {
+    throw new GitArgumentError(
+      'open: credentialHelper and credential.helper name different helpers; set only one.',
+    );
+  }
+  const merged =
+    opts.credentialHelper !== undefined && credential?.helper === undefined
+      ? { ...credential, helper: opts.credentialHelper }
+      : credential;
+
+  return {
+    env: opts.ignoreSystemConfig === true ? { ...opts.env, GIT_CONFIG_NOSYSTEM: '1' } : opts.env,
+    inheritEnv: opts.inheritEnv,
+    localizedMessages: opts.localizedMessages,
+    pathPrefix: opts.pathPrefix,
+    home: opts.home,
+    // Merged field by field over the credential configured on createGit.
+    ...(merged !== undefined ? { credential: merged } : {}),
+    configOverrides: opts.untrusted === true ? untrustedRepoConfigOverrides() : [],
+  };
+}
+
+/**
+ * Open an existing worktree repository
+ * Throws GitError if the repository is bare.
+ */
+export async function open(
+  git: GitHandle,
+  path: string,
+  opts?: GitOpenOptions,
+): Promise<WorktreeRepo> {
+  const repo = await openRaw(git, path, opts);
+
+  if (!('workdir' in repo)) {
+    throw new GitError(
+      'NotWorktreeRepo',
+      `Expected worktree repository but found bare repository: ${path}`,
+      {
+        gitDir: path,
+      },
+    );
+  }
+
+  return repo;
+}
+
+/**
+ * Open an existing bare repository
+ * Throws GitError if the repository is not bare.
+ */
+export async function openBare(
+  git: GitHandle,
+  path: string,
+  opts?: GitOpenOptions,
+): Promise<BareRepo> {
+  const repo = await openRaw(git, path, opts);
+
+  if ('workdir' in repo) {
+    throw new GitError(
+      'NotBareRepo',
+      `Expected bare repository but found worktree repository: ${path}`,
+      {
+        workdir: path,
+      },
+    );
+  }
+
+  return repo;
+}
+
+/**
+ * Open an existing repository without type guarantee
+ * Returns either WorktreeRepo or BareRepo depending on the repository type.
+ */
+export async function openRaw(
+  git: GitHandle,
+  path: string,
+  opts?: GitOpenOptions,
+): Promise<WorktreeRepo | BareRepo> {
+  const state = gitStateOf(git);
+  const { runner } = state;
+  // A non-boolean value must not silently keep the permissive `--git-dir` fallback.
+  if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
+    throw new GitArgumentError('open: probeBare must be a boolean');
+  }
+  // Validates the options before any process starts.
+  const runnerOptions = opts ? toCliRunnerOptions(opts) : undefined;
+  // Creating the runner checks the credential configuration, also before any process starts.
+  const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
+  if (opts?.untrusted === true) {
+    const gitVersion = await version(git);
+    if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
+      throw new GitError(
+        'UnsupportedGitVersion',
+        `untrusted: true needs Git ${UNTRUSTED_REPO_MIN_GIT_VERSION} or later (found ${gitVersion})`,
+      );
+    }
+  }
+
+  // Check if it's a bare repository
+  const untrusted = opts?.untrusted === true;
+  // Untrusted mode also asks whether `path` is inside a .git directory, which it refuses.
+  const worktreeArgv = [
+    'rev-parse',
+    '--is-bare-repository',
+    ...(untrusted ? ['--is-inside-git-dir'] : []),
+  ];
+  let result: RawResult;
+  try {
+    result = await repoRunner.run({ type: 'worktree', workdir: path }, worktreeArgv);
+  } catch (error) {
+    throw (await unopenablePath(error, path, state.adapters.fs)) ?? error;
+  }
+
+  if (result.exitCode !== 0) {
+    if (opts?.probeBare === false) {
+      throw notARepository(path, worktreeArgv, result, undefined);
+    }
+    // Try as git-dir directly
+    const bareResult = await repoRunner.run({ type: 'bare', gitDir: path }, [
+      'rev-parse',
+      '--is-bare-repository',
+    ]);
+
+    if (bareResult.exitCode !== 0) {
+      throw notARepository(path, worktreeArgv, result, bareResult);
+    }
+
+    if (bareResult.stdout.trim() === 'true') {
+      if (opts?.untrusted === true) {
+        await assertDataOnlyRepoConfig(
+          repoRunner,
+          state.adapters.fs,
+          { type: 'bare', gitDir: path },
+          path,
+        );
+      }
+      return new BareRepoImpl(repoRunner, path, opts);
+    }
+
+    if (untrusted) {
+      // `safe.bareRepository=explicit` stops `-C <worktree>/.git` on some Git versions.
+      throw gitDirRefusal(path, result.exitCode, result.stderr);
+    }
+    // `path` is a non-bare Git directory (for example `<worktree>/.git`) that the `-C` probe
+    // refused, such as for dubious ownership or a `GIT_DIR` in `env` that does not exist.
+    // Commands run with `-C <path>` would fail the same way, so do not return a repository.
+    throw notARepository(path, worktreeArgv, result, undefined, 'Not an openable repository');
+  }
+
+  const [bareLine, insideGitDirLine] = result.stdout.trim().split(/\r?\n/);
+  const isBare = bareLine === 'true';
+  if (untrusted && !isBare && insideGitDirLine === 'true') {
+    throw gitDirRefusal(path, result.exitCode, result.stderr);
+  }
+
+  if (untrusted) {
+    await assertDataOnlyRepoConfig(
+      repoRunner,
+      state.adapters.fs,
+      isBare ? { type: 'bare', gitDir: path } : { type: 'worktree', workdir: path },
+      path,
+    );
+    if (!isBare) {
+      await assertDataOnlySubmoduleConfigs(repoRunner, state.adapters.fs, path, path);
+    }
+  }
+
+  if (isBare) {
+    // For bare repositories, use the path directly as gitDir
+    // (git-dir is typically '.' when queried from within a bare repo)
+    return new BareRepoImpl(repoRunner, path, opts);
+  }
+
+  return new WorktreeRepoImpl(repoRunner, path, opts);
+}

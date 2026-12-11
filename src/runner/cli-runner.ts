@@ -251,6 +251,28 @@ function processProgressLine(
 export type CredentialHelperConfig = CredentialConfig;
 
 /**
+ * A `GIT_TEXTDOMAINDIR` that cannot be a directory: a path below the runtime's executable,
+ * which is a file. Git sets up message translation only when this variable names a
+ * directory (`git_setup_gettext` in gettext.c), and its shell scripts read it the same way,
+ * so Git prints its messages untranslated.
+ */
+function untranslatedTextDomainDir(): string {
+  return `${process.execPath || '/dev/null'}/type-git-untranslated`;
+}
+
+/** Set `name`, replacing every key that names the same variable (any case on Windows). */
+function setEnvValue(env: Record<string, string>, name: string, value: string): void {
+  if (process.platform === 'win32') {
+    for (const key of Object.keys(env)) {
+      if (key.toUpperCase() === name) {
+        delete env[key];
+      }
+    }
+  }
+  env[name] = value;
+}
+
+/**
  * Options for CliRunner
  */
 export type CliRunnerOptions = {
@@ -270,6 +292,23 @@ export type CliRunnerOptions = {
    * @default undefined (inherit the default allowlist)
    */
   inheritEnv?: EnvInheritance;
+  /**
+   * Let Git print its own messages in the language of `LANG` / `LC_*`.
+   *
+   * By default type-git sets `GIT_TEXTDOMAINDIR` to a path that cannot be a directory, so Git
+   * leaves its messages untranslated whatever the locale is. The error category
+   * (`GitError.category`, `isRetryable()`, `needsAuthentication()`) is read from Git's English
+   * messages, so a translated message would leave it `unknown`. Git skips the rest of its
+   * translation setup too: it does not apply `LC_TIME` (`%a`, `%b` and `%c` in date formats
+   * stay English), and Git before 2.39 does not apply `LC_CTYPE` either (case-insensitive
+   * matching of non-ASCII text in `grep -i` and `log -i --grep` follows the C locale). The
+   * output of ssh, curl and Git LFS is not affected. Set `true` to keep Git's translations
+   * (and any `GIT_TEXTDOMAINDIR` you pass in `env`). A `GIT_TEXTDOMAINDIR` passed in the `env`
+   * of a single call is used as given.
+   *
+   * @default false
+   */
+  localizedMessages?: boolean;
   /** Directories to prepend to PATH */
   pathPrefix?: string[];
   /** Custom HOME directory for git config isolation */
@@ -461,6 +500,7 @@ export class CliRunner {
   private readonly companionBinaries: Record<CompanionExecutable, string>;
   private readonly baseEnv: Record<string, string>;
   private readonly inheritEnv: EnvInheritance | undefined;
+  private readonly localizedMessages: boolean;
   private readonly pathPrefix: string[];
   private readonly home: string | undefined;
   private readonly credential: CredentialConfig | undefined;
@@ -481,6 +521,7 @@ export class CliRunner {
     };
     this.baseEnv = options?.env ?? {};
     this.inheritEnv = options?.inheritEnv;
+    this.localizedMessages = options?.localizedMessages ?? false;
     this.pathPrefix = options?.pathPrefix ?? [];
     this.home = options?.home;
     this.credential = options?.credential;
@@ -521,6 +562,7 @@ export class CliRunner {
         },
         env: mergedEnv,
         inheritEnv,
+        localizedMessages: options.localizedMessages ?? this.localizedMessages,
         pathPrefix: mergedPathPrefix,
         home,
         credential,
@@ -588,6 +630,10 @@ export class CliRunner {
       ...resolveInheritedEnv(process.env, inheritEnv, process.platform),
       ...this.baseEnv,
     };
+
+    if (!this.localizedMessages) {
+      setEnvValue(env, 'GIT_TEXTDOMAINDIR', untranslatedTextDomainDir());
+    }
 
     // Apply home directory override
     if (this.home) {
@@ -1006,6 +1052,9 @@ export class CliRunner {
     internal = false,
   ): Promise<RawResult<string | Uint8Array>> {
     validateIO({ stdin: opts?.stdin, env: opts?.env, failOnStdinError: opts?.failOnStdinError });
+    // The target this call runs against, fixed now: later edits to the caller's object (or to an
+    // event a callback received) must not change what the end event reports.
+    const target: ExecutionContext = { ...context };
     const argv = executable
       ? [this.companionBinaries[executable], ...args]
       : this.buildArgv(context, args);
@@ -1075,7 +1124,8 @@ export class CliRunner {
         type: 'start',
         timestamp: startTimestamp,
         argv,
-        context,
+        // A copy: a callback that edits the event must not redirect later commands.
+        context: { ...target },
       });
     }
 
@@ -1164,7 +1214,7 @@ export class CliRunner {
           type: 'end',
           timestamp: endTimestamp,
           argv,
-          context,
+          context: { ...target },
           stdout: '',
           stderr: error instanceof Error ? error.message : String(error),
           exitCode: -1,
@@ -1198,7 +1248,7 @@ export class CliRunner {
         type: 'end',
         timestamp: endTimestamp,
         argv,
-        context,
+        context: { ...target },
         stdout: typeof result.stdout === 'string' ? result.stdout : '',
         ...(typeof result.stdout === 'string'
           ? {}
