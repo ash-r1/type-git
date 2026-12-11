@@ -206,6 +206,34 @@
       "forbiddenFirst": "",
       "forbidden": "\n",
       "source": "Git 2.55.0 builtin/rebase.c:check_exec_cmd; a command must not contain a newline and must not consist only of spaces, tabs, carriage returns, form feeds and vertical tabs."
+    },
+    "notes-file": {
+      "kind": "text",
+      "blank": "",
+      "forbiddenFirst": "",
+      "forbidden": "",
+      "source": "Git 2.55.0 builtin/notes.c:parse_file_arg; '-' reads stdin and any other name is read with strbuf_read_file, which can never open the empty name (\"could not open or read ''\"). Whether another file is readable is decided at runtime."
+    },
+    "notes-object": {
+      "kind": "text",
+      "blank": "",
+      "forbiddenFirst": "",
+      "forbidden": "",
+      "source": "Git 2.55.0 builtin/notes.c:parse_reuse_arg; repo_get_oid never resolves the empty name (\"failed to resolve '' as a valid ref.\"). Whether another name resolves to a blob is decided at runtime."
+    },
+    "grep-pattern-file": {
+      "kind": "text",
+      "blank": "",
+      "forbiddenFirst": "",
+      "forbidden": "",
+      "source": "Git 2.55.0 builtin/grep.c:file_callback; '-' reads stdin and any other name is opened with fopen while options are parsed, which can never open the empty name (\"cannot open ''\"). Whether another file is readable is decided at runtime."
+    },
+    "archive-add-file": {
+      "kind": "text",
+      "blank": "",
+      "forbiddenFirst": "",
+      "forbidden": "",
+      "source": "Git 2.55.0 archive.c:add_file_cb; --add-file stats its file while options are parsed, and the empty name never names a regular file (\"File not found: \"). Whether another file exists and is regular is decided at runtime."
     }
   }
 }

@@ -15,7 +15,14 @@ import {
   objectFilterUsesNegativeMagnitude,
 } from '../constraints/object-filter.js';
 import { GitArgumentError } from '../core/types.js';
+import { archiveFirstPassProblem } from './archive-first-pass.js';
 import { commandSpecs } from './catalogue.js';
+import {
+  grepOperandProblem,
+  grepPatternExpressionProblem,
+  grepPatternList,
+  grepRevisionWords,
+} from './grep-pattern-expression.js';
 import {
   type GuiGrammar,
   type GuiLaunch,
@@ -225,6 +232,13 @@ export function commandArguments(
           ...(ignoreOptionalFilename ? { ignoreOptionalFilename } : {}),
           ...(deferFinalRules ? { deferFinalRules } : {}),
         };
+  // `git archive --help` is rewritten to `git help archive` before archive's own first pass.
+  if (command === 'archive' && !isDocumentationDispatch(commandSpecs().archive, args)) {
+    const problem = archiveFirstPassProblem(args);
+    if (problem) {
+      throw new GitArgumentError(`archive: ${problem}`);
+    }
+  }
   return buildArguments(command, args, inRepository, selected, guiGrammar, guiLaunch);
 }
 
@@ -1168,6 +1182,39 @@ function buildArguments(
       throw new GitArgumentError(
         `${command}: ${errors.map((rule) => `[${rule.id}] ${rule.reason}`).join('; ')}`,
       );
+    }
+    // git grep compiles its pattern expression after option parsing, unless a zero max count
+    // returns first; the runtime checks the expression grammar, the compiler accepts it.
+    // With -f the pattern list also holds the file's lines (an empty file adds none), so the
+    // expression is left to Git. With -f alone the operands are refused only when both readings
+    // of the first operand refuse them; another list item (-e, parentheses, --and, --not) already
+    // makes the list nonempty, so the operand is never the pattern. Git sees a separator token
+    // as a `--` word among the operands.
+    const grepList = command === 'grep' ? grepPatternList(spec, args, operands[0]) : undefined;
+    if (command === 'grep') {
+      const gitWords =
+        state.hasSeparator === true
+          ? [...operandsBeforeSeparator, '--', ...pathsAfterSeparator]
+          : operands;
+      const withoutRevisions =
+        matches({ key: 'no-index', test: 'active' }, state) ||
+        matches({ key: 'untracked', test: 'active' }, state);
+      const problems = (grepList ? [grepList.positional] : [false, true]).map((positional) =>
+        grepOperandProblem(grepRevisionWords(gitWords, positional), withoutRevisions),
+      );
+      const operandProblem = problems.every((found) => found !== undefined)
+        ? problems[0]
+        : undefined;
+      if (operandProblem) {
+        throw new GitArgumentError(`grep: [cli.grep.operands] ${operandProblem}`);
+      }
+      const problem =
+        grepList?.expression && state['max-count'] !== 0
+          ? grepPatternExpressionProblem(grepList.items)
+          : undefined;
+      if (problem) {
+        throw new GitArgumentError(`grep: [cli.grep.pattern-expression] ${problem}`);
+      }
     }
     if (readTreeExcludeSeen && state.u !== true) {
       throw new GitArgumentError('--exclude-per-directory: legacy callback requires -u');
