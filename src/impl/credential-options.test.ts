@@ -409,10 +409,18 @@ describe('open() credential options against real Git', () => {
         const repo = await bridged.open(await client(), { credential });
         await repo.fetch({ remote: 'origin' });
       }
-      // Without `username`, the user name in the URL is used.
-      const withUser = url.replace('http://', `http://${USER}@`);
-      const repo = await bridged.open(await client(withUser), { credential: { token: PASSWORD } });
-      await repo.fetch({ remote: 'origin' });
+      // Without `username`, the user name Git already knows (from the URL) is used. Asked
+      // through `git credential fill`, because Git 2.25 fetches from a URL with a user name
+      // differently (it fills the credential before the first request).
+      const tokenOnly = await bridgedGit({ token: PASSWORD });
+      const filled = await tokenOnly.raw(['credential', 'fill'], {
+        stdin: `protocol=http\nhost=example.com\nusername=${USER}\n\n`,
+      });
+      expect(filled.stdout).toContain(`username=${USER}\npassword=${PASSWORD}\n`);
+      const anonymous = await tokenOnly.raw(['credential', 'fill'], {
+        stdin: 'protocol=http\nhost=example.com\n\n',
+      });
+      expect(anonymous.stdout).toContain(`username=token\npassword=${PASSWORD}\n`);
     });
 
     it('reports a rejected credential to onAuthFailure', async () => {
