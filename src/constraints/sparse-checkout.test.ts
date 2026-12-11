@@ -15,10 +15,10 @@ describe('sparse-checkout cone directory words', () => {
   });
 
   it('leaves words with a .. component to Git, which may normalize the glob away from a subdirectory', () => {
-    for (const value of ['gone*/..', '../d*r', 'a/[b]/../c', '..']) {
+    for (const value of ['gone*/..', '../d*r', 'a/[b]/../c', '..', 'gone*\\..', '..\\d*r']) {
       expect(sparseConeDirectoryWord(value), value).toBe(true);
     }
-    for (const value of ['d*r/...', 'a..*', '..x*']) {
+    for (const value of ['d*r/...', 'a..*', '..x*', 'd*r\\...']) {
       expect(sparseConeDirectoryWord(value), value).toBe(false);
     }
   });

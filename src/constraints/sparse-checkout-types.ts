@@ -1,12 +1,17 @@
 type GlobCharacter = '*' | '?' | '[' | ']';
-type ParentComponent = '..' | `../${string}` | `${string}/..` | `${string}/../${string}`;
+type Separator = '/' | '\\';
+type ParentComponent =
+  | '..'
+  | `..${Separator}${string}`
+  | `${string}${Separator}..`
+  | `${string}${Separator}..${Separator}${string}`;
 
 /**
  * Literal form of sparseConeDirectoryWord: false for words that contain any of `*?[]` and no
- * `..` component.
+ * `..` component. `string` and template types with holes are left to the runtime check.
  */
 export type SparseConeDirectoryLiteral<V> = V extends string
-  ? string extends V
+  ? {} extends Record<V, unknown>
     ? true
     : V extends ParentComponent
       ? true

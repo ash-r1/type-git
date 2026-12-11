@@ -78375,7 +78375,7 @@ const commandSpec244 = {
       source:
         'Git 2.55.0 builtin/sparse-checkout.c:sparse_checkout_set/update_modes/sanitize_paths',
       reason:
-        'With --cone as the last cone word and no --skip-checks, every pattern word must name a directory: a word containing any of *?[] is refused ("specify directories rather than patterns"), even with --stdin, which still checks the words. A word with a \'..\' component is left to Git, because from a subdirectory Git prefixes and normalizes it first, which can remove the component that holds the character; otherwise prefixing keeps these characters, so the refusal holds in every working directory; the leading / and ! checks and path normalization depend on the working directory and are left to Git.',
+        'With --cone as the last cone word and no --skip-checks, every pattern word must name a directory: a word containing any of *?[] is refused ("specify directories rather than patterns"), even with --stdin, which still checks the words. A word with a \'..\' component (separated by / or, as Git for Windows also does, by \\) is left to Git, because from a subdirectory Git prefixes and normalizes it first, which can remove the component that holds the character; otherwise prefixing keeps these characters, so the refusal holds in every working directory; the leading / and ! checks and path normalization depend on the working directory and are left to Git.',
     },
   ],
   source: 'builtin/sparse-checkout.c',

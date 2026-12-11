@@ -249,7 +249,8 @@ type OidHexPrefix<S extends string, N extends readonly unknown[] = []> = N['leng
   : S extends `${HexDigit}${infer R}`
     ? OidHexPrefix<R, [...N, 0]>
     : false;
-type Literal<S, Check> = S extends string ? (string extends S ? true : Check) : false;
+/** `string` and template types with holes are nonliteral: their checks run at runtime. */
+type Literal<S, Check> = S extends string ? ({} extends Record<S, unknown> ? true : Check) : false;
 type ReflogWriteRef<S extends string> =
   RootRef<S> extends true
     ? true

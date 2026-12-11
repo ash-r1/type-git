@@ -156,7 +156,9 @@ try {
     if (failed && !delegated && site === undefined) {
       unexpected.push(`${diagnostic} <- ${JSON.stringify(argv)}`);
     }
-    cases.push({ command, tokens, argv, valid: !failed, delegated, status: result.status, diagnostic, ...(help ? { help } : {}), ...(completion ? { completion } : {}), ...(site ? { site } : {}) });
+    // The temporary root differs per run, so the stored diagnostic names it by a fixed string.
+    const stored = diagnostic.split(base).join('<oracle>');
+    cases.push({ command, tokens, argv, valid: !failed, delegated, status: result.status, diagnostic: stored, ...(help ? { help } : {}), ...(completion ? { completion } : {}), ...(site ? { site } : {}) });
   };
   for (const [subcommand, { words, operands }] of Object.entries(SUBCOMMANDS)) {
     for (const tail of operands) {

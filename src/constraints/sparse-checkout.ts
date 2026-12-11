@@ -1,4 +1,6 @@
 const GLOB_CHARACTER = /[*?[\]]/;
+// Git for Windows also separates components at `\`; accepting it here only defers to Git.
+const PATH_SEPARATOR = /[\\/]/;
 
 /**
  * Cone-mode pattern words for `git sparse-checkout set --cone` (Git 2.55.0
@@ -12,6 +14,8 @@ const GLOB_CHARACTER = /[*?[\]]/;
  */
 export function sparseConeDirectoryWord(value: unknown): boolean {
   return (
-    typeof value !== 'string' || !GLOB_CHARACTER.test(value) || value.split('/').includes('..')
+    typeof value !== 'string' ||
+    !GLOB_CHARACTER.test(value) ||
+    value.split(PATH_SEPARATOR).includes('..')
   );
 }
