@@ -234,22 +234,11 @@ export function compareVersions(a: string, b: string): number {
   return aPatch - bPatch;
 }
 
-/** CredentialConfig fields that type-git does not implement; setting one throws. */
-const UNSUPPORTED_CREDENTIAL_FIELDS = [
-  'provider',
-  'password',
-  'token',
-  'fallback',
-  'onAuthFailure',
-] as const;
-
 /**
  * Convert GitOpenOptions to CliRunnerOptions.
  *
  * `credentialHelper` is the same setting as `credential.helper`; `credential.username` becomes
- * `-c credential.username=<name>`; `ignoreSystemConfig` sets `GIT_CONFIG_NOSYSTEM`. Credential fields that would need type-git to answer Git's credential
- * requests itself are refused rather than ignored, so a caller does not believe authentication
- * is configured when it is not.
+ * `-c credential.username=<name>`; `ignoreSystemConfig` sets `GIT_CONFIG_NOSYSTEM`.
  */
 function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
   if (!opts) {
@@ -259,14 +248,6 @@ function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
     throw new GitArgumentError('open: ignoreSystemConfig must be a boolean');
   }
   const credential = opts.credential;
-  for (const field of UNSUPPORTED_CREDENTIAL_FIELDS) {
-    if (credential?.[field] !== undefined) {
-      throw new GitArgumentError(
-        `open: credential.${field} is not supported; configure a credential helper with ` +
-          'credential.helper or credential.helperPath, or set GIT_ASKPASS through env.',
-      );
-    }
-  }
   for (const [name, value] of [
     ['credentialHelper', opts.credentialHelper],
     ['credential.helper', credential?.helper],

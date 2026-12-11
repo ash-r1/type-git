@@ -206,7 +206,7 @@ export class CliRunner {
 
 ### 6.4 Credential Helper ファーストクラスサポート
 
-> **実装状況:** 実装されているのは `helper`・`helperPath`・`username`（`-c credential.username`）と、`GitOpenOptions` の `credentialHelper` だけです。`provider`・`password`・`token`・`fallback`・`onAuthFailure` は未実装で、`open()` に渡すと `GitArgumentError` になります。以下は当初の設計案です。
+> **実装状況:** 実装されているのは `helper`・`helperPath`・`username`（`-c credential.username`）と、`GitOpenOptions` の `credentialHelper` だけです。`provider`・`password`・`token`・`fallback`・`onAuthFailure` はまだ Git に渡されていません。現在の実行基盤（`createGit` と `open()` の両方、3ランタイム、`untrusted`）に合わせて再設計し、type-git 自身が credential helper として応答する形でファーストクラスに実装する予定です。以下は当初の設計案です。
 
 Git 認証は実運用で最も問題が発生しやすい領域である。本ライブラリでは、宣言的かつ型安全な認証設定 API を提供する：
 

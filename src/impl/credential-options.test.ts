@@ -14,7 +14,7 @@ import { NodeExecAdapter } from '../adapters/node/exec.js';
 import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions, StreamHandler } from '../core/adapters.js';
 import type { Git } from '../core/git.js';
-import { type CredentialConfig, GitArgumentError, GitError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { createGit } from './git-impl.js';
 
 const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
@@ -228,18 +228,8 @@ describe('open() credential options against real Git', () => {
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
-  it('refuses credential fields it does not implement', async () => {
+  it('refuses two different helpers', async () => {
     const path = await client();
-    const unsupported: CredentialConfig[] = [
-      { provider: async () => ({ username: USER, password: PASSWORD }) },
-      { password: PASSWORD },
-      { token: PASSWORD },
-      { helper: HELPER, fallback: { helper: HELPER } },
-      { helper: HELPER, onAuthFailure: () => undefined },
-    ];
-    for (const credential of unsupported) {
-      await expect(git.open(path, { credential })).rejects.toBeInstanceOf(GitArgumentError);
-    }
     await expect(
       git.open(path, { credentialHelper: 'store', credential: { helper: HELPER } }),
     ).rejects.toThrow(/name different helpers/);

@@ -629,8 +629,8 @@ export type Credential = {
  * string clears that list), and put its directory on `PATH` with `helperPath`. `username` is
  * passed as `-c credential.username=<name>`. `GIT_ASKPASS` in `env` also works. Credentials given
  * to `open` replace those given to `createGit` (both `helper` and `helperPath`) when either field
- * is set. The other fields are not implemented: setting any of them makes `open`, `openRaw` and
- * `openBare` throw `GitArgumentError`.
+ * is set. `provider`, `password`, `token`, `fallback` and `onAuthFailure` are not passed to Git
+ * yet; type-git will answer Git's credential requests itself for them in a later release.
  */
 export type CredentialConfig = {
   /** Credential helper, such as `store`, `cache`, `manager` or `!<shell command>` */
@@ -639,20 +639,20 @@ export type CredentialConfig = {
   /** Path to a custom helper binary; its directory is prepended to `PATH` */
   helperPath?: string;
 
-  /** @deprecated Not implemented; setting it throws `GitArgumentError`. Use `helper`. */
+  /** Not passed to Git yet (planned); use `helper` for now. */
   provider?: (request: CredentialRequest) => Promise<Credential>;
 
   /** Default user name for every URL (`credential.username`); a helper may still override it */
   username?: string;
-  /** @deprecated Not implemented; setting it throws `GitArgumentError`. Use `helper`. */
+  /** Not passed to Git yet (planned); use `helper` for now. */
   password?: string;
-  /** @deprecated Not implemented; setting it throws `GitArgumentError`. Use `helper`. */
+  /** Not passed to Git yet (planned); use `helper` for now. */
   token?: string;
 
-  /** @deprecated Not implemented; setting it throws `GitArgumentError`. */
+  /** Not passed to Git yet (planned). */
   fallback?: CredentialConfig;
 
-  /** @deprecated Not implemented; setting it throws `GitArgumentError`. */
+  /** Not passed to Git yet (planned). */
   onAuthFailure?: (error: Error, request: CredentialRequest) => void;
 };
 
