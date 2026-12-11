@@ -42,3 +42,10 @@ git.command('show', [{ operand: '~1' }]);
 git.command('log', [{ operand: '^@' }]);
 git.command('log', [{ operand: '^!' }]);
 git.command('shortlog', [['--ignore-missing'], { operand: '^~' }]);
+// Without "--", a word after a path is a path, so only the first word is a sure revision.
+git.command('log', [{ operand: 'f' }, { operand: '^' }]);
+git.command('log', [{ operand: 'f' }, { operand: '^^HEAD' }]);
+// @ts-expect-error With "--", every earlier word is a revision.
+git.command('log', [{ operand: 'f' }, { operand: '^' }, ['--']]);
+// @ts-expect-error A lone "^" first, before a later --ignore-missing.
+git.command('log', [{ operand: '^' }, ['--ignore-missing']]);

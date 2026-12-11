@@ -17,6 +17,12 @@ const REFUSALS = [
   /^error: bad --default argument/,
 ];
 
+/**
+ * Refused by Git in this repository, but only because the earlier word resolved: without "--"
+ * a later word could be a path instead, so type-git leaves it to Git.
+ */
+const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
+
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
   [''],
@@ -42,7 +48,12 @@ const CASES: readonly (readonly string[])[] = [
   ['HEAD', '--', 'f'],
   ['^'],
   ['^', '--'],
-  ['HEAD', '^'],
+  // With files named "^", "^^HEAD" and "~1", a word after a path is a path too.
+  ...LEFT_TO_GIT,
+  ['f', '^'],
+  ['f', '^^HEAD'],
+  ['f', '~1'],
+  ['HEAD', 'f', '^'],
   ['--ignore-missing', '^', 'HEAD'],
   ['^', '--ignore-missing', 'HEAD'],
   ['HEAD', '--', '^'],
@@ -109,7 +120,10 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     await repo.add('f');
     await repo.commit({ message: 'one' });
     await writeFile(join(repo.workdir, 'f'), 'two\n');
-    await repo.add('f');
+    for (const name of ['^', '^^HEAD', '~1']) {
+      await writeFile(join(repo.workdir, name), 'path\n');
+    }
+    await repo.add(['f', '^', '^^HEAD', '~1']);
     await repo.commit({ message: 'two' });
   });
   afterAll(async () => {
@@ -151,6 +165,11 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         continue;
       }
       const diagnostic = result.stderr.split('\n')[0] ?? '';
+      if (LEFT_TO_GIT.some((left) => JSON.stringify(left) === JSON.stringify(words))) {
+        expect(result.status, label).toBe(128);
+        expect(() => commandArguments(command, args as never), label).not.toThrow();
+        continue;
+      }
       if (command === 'diff-tree' && result.status === 129 && diagnostic.startsWith('usage:')) {
         // Every revision was skipped, so no tree is left; that arity check is not modeled here.
         continue;

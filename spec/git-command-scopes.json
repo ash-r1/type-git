@@ -3676,7 +3676,7 @@
             }
           },
           {
-            "key": "empty-revision-before-ignore-missing",
+            "key": "bare-caret-before-ignore-missing",
             "set": true,
             "when": {
               "all": [
@@ -4056,7 +4056,7 @@
             }
           },
           {
-            "key": "empty-revision-before-ignore-missing",
+            "key": "bare-caret-before-ignore-missing",
             "set": true,
             "when": {
               "all": [
@@ -4539,7 +4539,7 @@
             }
           },
           {
-            "key": "empty-revision-before-ignore-missing",
+            "key": "bare-caret-before-ignore-missing",
             "set": true,
             "when": {
               "all": [
@@ -11392,7 +11392,7 @@
             }
           },
           {
-            "key": "empty-revision-before-ignore-missing",
+            "key": "bare-caret-before-ignore-missing",
             "set": true,
             "when": {
               "all": [
