@@ -14,7 +14,7 @@ const REFUSALS = [
   /^fatal: bad revision '(?:\^?|\^?:|\^?[~^].*)'/,
   /^fatal: empty string is not a valid pathspec\./,
   /^fatal: option '-[^']*' must come before non-option arguments$/,
-  /^fatal: ambiguous argument ':': unknown revision or path not in the working tree\./,
+  /^fatal: ambiguous argument '(?::|~2)': unknown revision or path not in the working tree\./,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
 ];
@@ -24,8 +24,11 @@ const REFUSALS = [
  * a later word could be a path instead, so type-git leaves it to Git.
  */
 const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
-/** shortlog reads its other options first, so ":" is only a path that this repository lacks. */
-const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [[':', '--stat']];
+/** shortlog reads these options first, so the word is only a path that this repository lacks. */
+const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
+  [':', '--stat'],
+  ['~2', '--stat'],
+];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
@@ -87,11 +90,16 @@ const CASES: readonly (readonly string[])[] = [
   [':', '--ignore-missing'],
   ['--ignore-missing', '~1', '--ignore-missing'],
   // Without "--" a word that never resolves starts the paths, so any later option word that
-  // setup_revisions reads is refused; the first option pass of log, show and whatchanged (and
-  // every option pass of shortlog) reads its options before that.
+  // setup_revisions reads is refused. The first option pass of log, show and whatchanged reads
+  // its own options before that, and shortlog reads all of its options except the pseudo
+  // revision arguments (--all, --not, ...).
   ['~1', '--stat'],
   ['~1', '--oneline'],
   ['~1', '-5'],
+  ['~1', '-O', 'x'],
+  ['~1', '--default', 'HEAD'],
+  ['~1', '--stdin'],
+  ['~2', '--stat'],
   ['~1', '--all'],
   ['~1', '--not'],
   ['~1', '--decorate'],
