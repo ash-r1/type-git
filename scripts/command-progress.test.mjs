@@ -39,6 +39,8 @@ describe('per-command progress report', () => {
     const { baselines } = JSON.parse(await readFile(new URL('../spec/upstream/command-inventory.json', import.meta.url), 'utf8'));
     const [{ scopes: [track] }] = await commandProgress(['lfs track']);
     expect(track.versions).toMatchObject({ tool: 'Git LFS', pinned: baselines.lfs });
+    const [{ scopes }] = await commandProgress(['lfs']);
+    expect(scopes.find((scope) => scope.scope === 'lfs').versions).toMatchObject({ tool: 'Git LFS', pinned: baselines.lfs });
     const [{ scopes: [status] }] = await commandProgress(['status']);
     expect(status.versions).toMatchObject({ tool: 'Git', pinned: baselines.git });
   });

@@ -126,9 +126,9 @@ export async function commandProgress(requested) {
           state: record.state,
           evidence: audit.facets.filter((facet) => record.evidence?.[facet]?.length),
           versions: {
-            // An `lfs …` scope is audited against the pinned git-lfs release, not Git.
-            tool: scope.startsWith('lfs ') ? 'Git LFS' : 'Git',
-            pinned: scope.startsWith('lfs ') ? inventory.baselines.lfs : inventory.baselines.git,
+            // `lfs` and its `lfs …` scopes are audited against the pinned git-lfs release.
+            tool: isLfsScope(scope) ? 'Git LFS' : 'Git',
+            pinned: isLfsScope(scope) ? inventory.baselines.lfs : inventory.baselines.git,
             native: releases(native.flatMap((n) => n.versions)),
             source: schema?.parserExit?.source ?? null,
             legacyTests: record.tests.filter((t) => legacyTests.has(t)),
@@ -159,6 +159,9 @@ export async function commandProgress(requested) {
     };
   });
 }
+
+/** Whether a scope is git-lfs's own: the root `lfs` record or an `lfs …` subcommand. */
+const isLfsScope = (scope) => scope === 'lfs' || scope.startsWith('lfs ');
 
 /** Render a progress report as a summary table followed by one section per scope. */
 function markdown(report, facets) {
