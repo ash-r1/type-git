@@ -372,19 +372,19 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (139 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (142 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `ls-remote`,
   `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`,
-  `describe`, `blame`, `grep`, `gc`, `archive`, `remote` with its 11 subcommands `remote add`,
-  `remote get-url`, `remote prune`, `remote remove`, `remote rename`, `remote rm`, `remote
-  set-branches`, `remote set-head`, `remote set-url`, `remote show`, `remote update`, `worktree`
-  with its 8 subcommands `worktree add`, `worktree list`, `worktree lock`, `worktree move`,
-  `worktree prune`, `worktree remove`, `worktree repair`, `worktree unlock`, the reflog subcommands
-  `reflog list`, `reflog exists`, `reflog write`, `reflog delete`, `reflog drop`, `reflog expire`,
-  the notes subcommands `notes add`, `notes append`, `notes copy`, `notes edit`, `notes get-ref`,
-  `notes list`, `notes merge`, `notes prune`, `notes remove`, `notes show`, the maintenance
-  subcommands `maintenance run`, `maintenance start`, `maintenance stop`, `maintenance register`,
-  `maintenance unregister`, `maintenance is-needed`, the sparse-checkout subcommands
+  `describe`, `blame`, `grep`, `gc`, `archive`, `apply`, `am`, `format-patch`, `remote` with its 11
+  subcommands `remote add`, `remote get-url`, `remote prune`, `remote remove`, `remote rename`,
+  `remote rm`, `remote set-branches`, `remote set-head`, `remote set-url`, `remote show`, `remote
+  update`, `worktree` with its 8 subcommands `worktree add`, `worktree list`, `worktree lock`,
+  `worktree move`, `worktree prune`, `worktree remove`, `worktree repair`, `worktree unlock`, the
+  reflog subcommands `reflog list`, `reflog exists`, `reflog write`, `reflog delete`, `reflog drop`,
+  `reflog expire`, the notes subcommands `notes add`, `notes append`, `notes copy`, `notes edit`,
+  `notes get-ref`, `notes list`, `notes merge`, `notes prune`, `notes remove`, `notes show`, the
+  maintenance subcommands `maintenance run`, `maintenance start`, `maintenance stop`, `maintenance
+  register`, `maintenance unregister`, `maintenance is-needed`, the sparse-checkout subcommands
   `sparse-checkout add`, `sparse-checkout check-rules`, `sparse-checkout clean`, `sparse-checkout
   disable`, `sparse-checkout init`, `sparse-checkout list`, `sparse-checkout reapply`,
   `sparse-checkout set`, the bisect subcommands `bisect start`, `bisect good`, `bisect bad`, `bisect
@@ -392,12 +392,12 @@ coverage.
   `bisect replay`, `bisect run`, `bisect view`, `bisect visualize`, `stash` with all 13 of its
   subcommands, `config` with its 7 subcommands (`config list`, `config get`, `config set`, `config
   unset`, `config rename-section`, `config remove-section` and `config edit`), `check-ignore`,
-  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `rev-list`, `rev-parse` with
-  `rev-parse --parseopt` and `rev-parse --sq-quote`, and `submodule` with
-  its 11 subcommands (`submodule add`, `submodule foreach`, `submodule init`, `submodule deinit`,
-  `submodule update`, `submodule set-branch`, `submodule set-url`, `submodule summary`, `submodule
-  status`, `submodule sync` and `submodule absorbgitdirs`).
-- **Typed but not yet audited:** the other 289 scopes, including plumbing and Git LFS. Their
+  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `rev-list`, `rev-parse` with `rev-parse
+  --parseopt` and `rev-parse --sq-quote`, and `submodule` with its 11 subcommands (`submodule add`,
+  `submodule foreach`, `submodule init`, `submodule deinit`, `submodule update`, `submodule
+  set-branch`, `submodule set-url`, `submodule summary`, `submodule status`, `submodule sync` and
+  `submodule absorbgitdirs`).
+- **Typed but not yet audited:** the other 286 scopes, including plumbing and Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 

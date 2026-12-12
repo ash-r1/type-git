@@ -23813,9 +23813,8 @@
       "remaining": "Tree and parent object validity, signing/configuration, message-file and binary stdin protocols, abbreviations."
     },
     "apply": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
-      "typedCommandAPI": true,
       "tests": [
         "src/commands/patch.test.ts",
         "test/types/command-api.ts",
@@ -23833,14 +23832,509 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/apply-closure-corpus.test.ts",
+        "test/types/apply-closure-corpus.ts",
+        "src/constraints/apply-directory.test.ts"
       ],
-      "remaining": "Patch content/index/repository conditions, path normalization, numeric lexical spellings, abbreviations and binary I/O. Git 2.55 negated whitespace/directory callbacks abort the process; these two spellings are deliberately omitted (documented wrapper exception). Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open."
+      "typedCommandAPI": true,
+      "notes": "An apply closure over builtin/apply.c and apply.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/apply-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Patch content/index/repository conditions, path normalization, numeric lexical spellings, abbreviations and binary I/O. Git 2.55 negated whitespace/directory callbacks abort the process; these two spellings are deliberately omitted (documented wrapper exception). Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/apply-closure-corpus.json",
+          "src/commands/apply-closure-corpus.test.ts",
+          "test/types/apply-closure-corpus.ts",
+          "src/commands/patch.test.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/apply-closure-corpus.json",
+          "src/commands/apply-closure-corpus.test.ts",
+          "test/types/apply-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/apply-closure-corpus.json",
+          "src/commands/apply-closure-corpus.test.ts",
+          "test/types/apply-closure-corpus.ts",
+          "src/commands/patch.test.ts"
+        ],
+        "serialization": [
+          "src/commands/apply-closure-corpus.test.ts",
+          "src/commands/patch.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/apply-closure-corpus.mjs",
+          "src/commands/patch.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/apply-closure-corpus.ts",
+          "test/types/command-api.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_apply",
+        "sources": {
+          "builtin/apply.c": [
+            "cmd_apply"
+          ],
+          "apply.c": [
+            "add_conflicted_stages_file",
+            "add_index_file",
+            "add_name_limit",
+            "add_to_fn_table",
+            "adjust_incomplete",
+            "apply_all_patches",
+            "apply_binary",
+            "apply_binary_fragment",
+            "apply_data",
+            "apply_fragments",
+            "apply_one_fragment",
+            "apply_option_parse_directory",
+            "apply_option_parse_exclude",
+            "apply_option_parse_include",
+            "apply_option_parse_p",
+            "apply_option_parse_space_change",
+            "apply_option_parse_whitespace",
+            "apply_parse_options",
+            "apply_patch",
+            "build_fake_ancestor",
+            "check_apply_state",
+            "check_header_line",
+            "check_old_for_crlf",
+            "check_patch",
+            "check_patch_list",
+            "check_preimage",
+            "check_to_create",
+            "check_unsafe_path",
+            "check_whitespace",
+            "checkout_target",
+            "clear_apply_state",
+            "create_file",
+            "create_one_file",
+            "date_len",
+            "diff_timestamp_len",
+            "find_header",
+            "find_name",
+            "find_name_common",
+            "find_name_gnu",
+            "find_name_traditional",
+            "find_pos",
+            "fractional_time_len",
+            "free_fragment_list",
+            "free_patch",
+            "free_patch_list",
+            "fuzzy_matchlines",
+            "get_current_oid",
+            "git_apply_config",
+            "git_header_name",
+            "gitdiff_copydst",
+            "gitdiff_copysrc",
+            "gitdiff_delete",
+            "gitdiff_dissimilarity",
+            "gitdiff_hdrend",
+            "gitdiff_index",
+            "gitdiff_newfile",
+            "gitdiff_newmode",
+            "gitdiff_newname",
+            "gitdiff_oldmode",
+            "gitdiff_oldname",
+            "gitdiff_renamedst",
+            "gitdiff_renamesrc",
+            "gitdiff_similarity",
+            "gitdiff_unrecognized",
+            "gitdiff_verify_name",
+            "guess_p_value",
+            "has_epoch_timestamp",
+            "hash_line",
+            "image_add_line",
+            "image_clear",
+            "image_init",
+            "image_prepare",
+            "image_remove_first_line",
+            "image_remove_last_line",
+            "in_fn_table",
+            "inflate_it",
+            "init_apply_state",
+            "is_dev_null",
+            "line_by_line_fuzzy_match",
+            "linelen",
+            "load_current",
+            "load_patch_target",
+            "load_preimage",
+            "match_fragment",
+            "metadata_changes",
+            "mute_routine",
+            "name_terminate",
+            "numstat_patch_list",
+            "parse_binary",
+            "parse_binary_hunk",
+            "parse_chunk",
+            "parse_fragment",
+            "parse_fragment_header",
+            "parse_git_diff_header",
+            "parse_ignorewhitespace_option",
+            "parse_mode_line",
+            "parse_num",
+            "parse_range",
+            "parse_single_patch",
+            "parse_traditional_patch",
+            "parse_whitespace_option",
+            "patch_stats",
+            "path_is_beyond_symlink",
+            "path_is_beyond_symlink_1",
+            "prefix_one",
+            "prefix_patch",
+            "preimage_oid_in_gitlink_patch",
+            "prepare_fn_table",
+            "prepare_symlink_changes",
+            "previous_patch",
+            "read_apply_cache",
+            "read_blob_object",
+            "read_file_or_gitlink",
+            "read_old_data",
+            "read_patch_file",
+            "record_ws_error",
+            "recount_diff",
+            "release_patch",
+            "remove_file",
+            "resolve_to",
+            "reverse_patches",
+            "sane_tz_len",
+            "say_patch_name",
+            "set_default_whitespace_mode",
+            "short_time_len",
+            "show_file_mode_name",
+            "show_mode_change",
+            "show_rename_copy",
+            "show_stats",
+            "skip_tree_prefix",
+            "squash_slash",
+            "stat_patch_list",
+            "summary_patch_list",
+            "three_way_merge",
+            "to_be_deleted",
+            "trailing_spaces_len",
+            "try_create_file",
+            "try_threeway",
+            "tz_with_colon_len",
+            "update_image",
+            "update_pre_post_images",
+            "use_patch",
+            "verify_index_match",
+            "was_deleted",
+            "write_out_one_reject",
+            "write_out_one_result",
+            "write_out_results"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "strip-count",
+            "kind": "refusal",
+            "sites": [
+              "apply_option_parse_p: option -p expects a non-negative integer, got '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "Each -p value must be a decimal int that is not negative (strtol_i); otherwise Git dies at that position (strip-count parser).",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts",
+              "src/commands/patch.test.ts"
+            ]
+          },
+          {
+            "id": "directory",
+            "kind": "refusal",
+            "sites": [
+              "apply_option_parse_directory: unable to normalize directory: '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "Each --directory value must normalize (normalize_path_copy_len): a .. that climbs above the start of the path is refused at its position (apply-directory parser). A value containing a backslash is left to Git, because Git for Windows also splits components at it. --no-directory makes Git abort (BUG_ON_OPT_NEG) where it is reached, so it is refused there.",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts",
+              "src/constraints/apply-directory.test.ts"
+            ]
+          },
+          {
+            "id": "whitespace",
+            "kind": "refusal",
+            "sites": [
+              "parse_whitespace_option: unrecognized whitespace option '%s'"
+            ],
+            "disposition": "modeled",
+            "summary": "Each --whitespace value must be warn, nowarn, error, error-all, strip or fix (exact case); other values, the empty one included, are refused at their position. --no-whitespace makes Git abort (BUG_ON_OPT_NEG) where it is reached, so it is refused there.",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "merge-variant",
+            "kind": "refusal",
+            "sites": [
+              "apply_parse_options: --ours, --theirs, and --union require --3way"
+            ],
+            "disposition": "modeled",
+            "summary": "After option parsing, --ours, --theirs or --union needs --3way (cli.apply.merge-variant).",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts",
+              "src/commands/patch.test.ts"
+            ]
+          },
+          {
+            "id": "apply-state",
+            "kind": "refusal",
+            "sites": [
+              "check_apply_state: '%s' outside a repository [--3way]",
+              "check_apply_state: '%s' outside a repository [--cached]",
+              "check_apply_state: '%s' outside a repository [--index]",
+              "check_apply_state: options '%s' and '%s' cannot be used together [--reject, --3way]",
+              "cmd_apply: exit 128"
+            ],
+            "disposition": "modeled",
+            "summary": "check_apply_state refuses --reject with --3way (cli.apply.reject-threeway), and --3way, --index or --cached outside a repository (cli.apply.repository-3way, cli.apply.repository-index, cli.apply.repository-cached, decided from whether the call runs in a repository); cmd_apply then exits 128. cmd_apply also exits 128 when init_apply_state rejects the apply.whitespace or apply.ignoreWhitespace configuration (the configuration obligation).",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts",
+              "src/commands/patch.test.ts"
+            ]
+          },
+          {
+            "id": "patch-files",
+            "kind": "refusal",
+            "sites": [
+              "apply_all_patches: can't open patch '%s': %s"
+            ],
+            "disposition": "modeled",
+            "summary": "An empty patch file name is refused (cli.apply.empty-operand): it does not exist at the top level and names the directory itself in a subdirectory. Other names that cannot be opened are delegated (patch-content).",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "refusal",
+            "sites": [
+              "parse_ignorewhitespace_option: unrecognized whitespace ignore option '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "An invalid apply.ignoreWhitespace (or apply.whitespace) value is refused when the state is initialized.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "patch-content",
+            "kind": "refusal",
+            "sites": [
+              "apply_all_patches: %d line adds whitespace errors.%d lines add whitespace errors.",
+              "apply_binary: binary patch does not apply to '%s'",
+              "apply_binary: binary patch to '%s' creates incorrect result (expecting %s, got %s)",
+              "apply_binary: cannot apply binary patch to '%s' without full index line",
+              "apply_binary: the necessary postimage %s for '%s' cannot be read",
+              "apply_binary: the patch applies to '%s' (%s), which does not match the current contents.",
+              "apply_binary: the patch applies to an empty '%s' but it is not empty",
+              "apply_binary_fragment: cannot reverse-apply a binary patch without the reverse hunk to '%s'",
+              "apply_binary_fragment: missing binary patch data for '%s'",
+              "apply_data: removal patch leaves file contents",
+              "apply_fragments: patch failed: %s:%ld",
+              "apply_one_fragment: invalid start of line: '%c'",
+              "apply_one_fragment: while searching for:\n%.*s",
+              "check_header_line: inconsistent header lines %d and %d",
+              "check_unsafe_path: invalid path '%s'",
+              "find_header: patch fragment without header at %s:%d: %.*s",
+              "gitdiff_verify_name: git apply: bad git-diff - expected /dev/null at %s:%d",
+              "gitdiff_verify_name: git apply: bad git-diff - expected /dev/null on line %d",
+              "gitdiff_verify_name: git apply: bad git-diff - expected /dev/null, got %s at %s:%d",
+              "gitdiff_verify_name: git apply: bad git-diff - expected /dev/null, got %s on line %d",
+              "gitdiff_verify_name: git apply: bad git-diff - inconsistent new filename at %s:%d",
+              "gitdiff_verify_name: git apply: bad git-diff - inconsistent new filename on line %d",
+              "gitdiff_verify_name: git apply: bad git-diff - inconsistent old filename at %s:%d",
+              "gitdiff_verify_name: git apply: bad git-diff - inconsistent old filename on line %d",
+              "parse_binary: unrecognized binary patch at %s:%d",
+              "parse_binary_hunk: corrupt binary patch at %s:%d: %.*s",
+              "parse_chunk: patch with only garbage at %s:%d",
+              "parse_fragment: deleted file still has contents",
+              "parse_fragment: new file depends on old contents",
+              "parse_git_diff_header: git diff header lacks filename information (line %d)",
+              "parse_git_diff_header: git diff header lacks filename information at %s:%d",
+              "parse_git_diff_header: git diff header lacks filename information when removing %d leading pathname component (line %d)git diff header lacks filename information when removing %d leading pathname components (line %d)",
+              "parse_git_diff_header: git diff header lacks filename information when removing %d leading pathname component at %s:%dgit diff header lacks filename information when removing %d leading pathname components at %s:%d",
+              "parse_mode_line: invalid mode at %s:%d: %s",
+              "parse_mode_line: invalid mode on line %d: %s",
+              "parse_single_patch: corrupt patch at %s:%d",
+              "parse_single_patch: deleted file %s still has contents",
+              "parse_single_patch: new file %s depends on old contents",
+              "parse_traditional_patch: unable to find filename in patch at %s:%d",
+              "read_patch_file: failed to read patch",
+              "read_patch_file: patch too large"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "The patch text decides parsing errors, binary hunks, paths outside the work area (check_unsafe_path) and whitespace errors under --whitespace=error.",
+            "reason": "Patches are read at runtime."
+          },
+          {
+            "id": "index-and-tree",
+            "kind": "refusal",
+            "sites": [
+              "add_conflicted_stages_file: unable to add cache entry for %s",
+              "add_index_file: corrupt patch for submodule %s",
+              "add_index_file: unable to add cache entry for %s",
+              "add_index_file: unable to create backing store for newly created file %s",
+              "add_index_file: unable to stat newly created file '%s'",
+              "apply_all_patches: Unable to write new index file",
+              "apply_patch: No valid patches in input (allow with \"--allow-empty\")",
+              "apply_patch: unable to read index file",
+              "build_fake_ancestor: could not add %s to temporary index",
+              "build_fake_ancestor: could not write temporary index to %s",
+              "build_fake_ancestor: make_cache_entry failed for path '%s'",
+              "build_fake_ancestor: mode change for %s, which is not in current HEAD",
+              "build_fake_ancestor: sha1 information is lacking or useless (%s).",
+              "build_fake_ancestor: sha1 information is lacking or useless for submodule %s",
+              "check_patch: %s: already exists in index",
+              "check_patch: %s: already exists in working directory",
+              "check_patch: %s: does not match index",
+              "check_patch: %s: patch does not apply",
+              "check_patch: affected file '%s' is beyond a symbolic link",
+              "check_patch: new mode (%o) of %s does not match old mode (%o)",
+              "check_patch: new mode (%o) of %s does not match old mode (%o) of %s",
+              "check_preimage: %s",
+              "check_preimage: %s: does not exist in index",
+              "check_preimage: %s: does not match index",
+              "check_preimage: %s: wrong type",
+              "check_preimage: path %s has been renamed/deleted",
+              "check_to_create: %s",
+              "checkout_target: cannot checkout %s",
+              "create_one_file: affected file '%s' is beyond a symbolic link",
+              "create_one_file: unable to write file '%s' mode %o",
+              "load_current: %s",
+              "load_current: %s: does not exist in index",
+              "load_current: %s: does not match index",
+              "load_patch_target: failed to read %s",
+              "load_patch_target: reading from '%s' beyond a symbolic link",
+              "load_preimage: failed to read %s",
+              "load_preimage: path %s has been renamed/deleted",
+              "read_old_data: unable to open or read %s",
+              "read_old_data: unable to read symlink %s",
+              "remove_file: unable to remove %s from index",
+              "resolve_to: unable to read blob object %s",
+              "try_create_file: closing file '%s'",
+              "try_create_file: failed to write to '%s'",
+              "try_threeway: cannot read the current contents of '%s'",
+              "try_threeway: repository lacks the necessary blob to perform 3-way merge.",
+              "write_out_one_reject: cannot open %s",
+              "write_out_one_reject: cannot unlink '%s'",
+              "write_out_one_reject: internal error"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Whether each patch applies to the index or the work tree, three-way fallback, reject files, the fake ancestor index and writing the new index are decided by the repository.",
+            "reason": "The index and the work tree are read at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the apply table (flags 0): internal -h, --help (not first) and --help-all exit at their position, negations, attached and separate values, OPT_UNSIGNED -C, NONEG callbacks and unknown-option errors. A first --help is documentation dispatch. type-git restrictions: abbreviated long names, --end-of-options and the NONEG negations (--no-exclude, --no-include, --no-ours, --no-theirs, --no-union), which Git refuses only where it reaches them, are refused regardless of an earlier help word.",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts",
+              "src/commands/patch.test.ts",
+              "src/commands/numeric-callbacks.test.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the apply vocabulary (a word is never paired with itself) with no operand, a patch, an empty name, -- and a patch, and a missing file. Outcomes that Git decides from the patch, the index or the work tree are recorded as delegated. Longer sequences are not generated.",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully only as the sole word.",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "patch-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Operands are patch files; - reads stdin, and without operands stdin is read (cli.apply.empty-operand refuses the empty name).",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-p is a strip count, -C an OPT_UNSIGNED context count, --directory a normalizable path, --whitespace one of six actions; --include, --exclude and --build-fake-ancestor take any value (an empty --build-fake-ancestor leaves it unset).",
+            "evidence": [
+              "test/fixtures/apply-closure-corpus.json",
+              "src/commands/apply-closure-corpus.test.ts",
+              "test/types/apply-closure-corpus.ts",
+              "src/commands/numeric-callbacks.test.ts"
+            ]
+          },
+          {
+            "id": "stdin",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Without operands, or with -, the patch is read from stdin.",
+            "reason": "Standard input is read at runtime."
+          },
+          {
+            "id": "repository",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Whether the call runs in a repository decides --3way, --index and --cached, and the index decides --cached and --index results.",
+            "reason": "The repository is discovered at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of values.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "am": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
-      "typedCommandAPI": true,
       "tests": [
         "src/commands/patch.test.ts",
         "test/types/command-api.ts",
@@ -23849,9 +24343,322 @@
         "test/types/argument-string-predicate.ts",
         "src/commands/argv-string-boundary.test.ts",
         "src/commands/global-help-dispatch.test.ts",
-        "test/types/global-help-dispatch.ts"
+        "test/types/global-help-dispatch.ts",
+        "src/commands/am-closure-corpus.test.ts",
+        "test/types/am-closure-corpus.ts"
       ],
-      "remaining": "Session/configuration-dependent operands and defaults, delegated apply parser (only reached for actual patch application), mail/patch formats, binary I/O and abbreviations. Interactive operand requirements depend on session state; no unconditional rule is imposed. Negated whitespace/directory are permitted only with quit, abort or show-current-patch modes which return before apply; otherwise the typed wrapper rejects them to avoid Git 2.55 aborting callbacks."
+      "typedCommandAPI": true,
+      "notes": "An am closure over builtin/am.c records every refusal site. Independent Git 2.55.0 outcomes (scripts/am-closure-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: Session/configuration-dependent operands and defaults, delegated apply parser (only reached for actual patch application), mail/patch formats, binary I/O and abbreviations. Interactive operand requirements depend on session state; no unconditional rule is imposed. Negated whitespace/directory are permitted only with quit, abort or show-current-patch modes which return before apply; otherwise the typed wrapper rejects them to avoid Git 2.55 aborting callbacks.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/am-closure-corpus.json",
+          "src/commands/am-closure-corpus.test.ts",
+          "test/types/am-closure-corpus.ts",
+          "src/commands/patch.test.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/am-closure-corpus.json",
+          "src/commands/am-closure-corpus.test.ts",
+          "test/types/am-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/am-closure-corpus.json",
+          "src/commands/am-closure-corpus.test.ts",
+          "test/types/am-closure-corpus.ts",
+          "src/commands/patch.test.ts"
+        ],
+        "serialization": [
+          "src/commands/am-closure-corpus.test.ts",
+          "src/commands/patch.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/am-closure-corpus.mjs",
+          "src/commands/patch.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/am-closure-corpus.ts",
+          "test/types/command-api.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_am",
+        "sources": {
+          "builtin/am.c": [
+            "am_abort",
+            "am_append_signoff",
+            "am_destroy",
+            "am_in_progress",
+            "am_load",
+            "am_next",
+            "am_option_parse_empty",
+            "am_option_parse_quoted_cr",
+            "am_path",
+            "am_rerere_clear",
+            "am_resolve",
+            "am_run",
+            "am_setup",
+            "am_skip",
+            "am_state_init",
+            "am_state_release",
+            "build_fake_ancestor",
+            "clean_index",
+            "cmd_am",
+            "copy_notes_for_rebase",
+            "detect_patch_format",
+            "die_user_resolve",
+            "do_commit",
+            "do_interactive",
+            "fall_back_threeway",
+            "fast_forward_to",
+            "get_commit_info",
+            "get_mail_commit_oid",
+            "hg_patch_to_mail",
+            "is_mail",
+            "linelen",
+            "merge_tree",
+            "msgnum",
+            "parse_mail",
+            "parse_mail_rebase",
+            "parse_opt_patchformat",
+            "parse_opt_show_current_patch",
+            "read_am_author_script",
+            "read_commit_msg",
+            "read_state_file",
+            "run_apply",
+            "run_applypatch_msg_hook",
+            "run_post_rewrite_hook",
+            "safe_to_abort",
+            "say",
+            "show_patch",
+            "split_mail",
+            "split_mail_conv",
+            "split_mail_mbox",
+            "split_mail_stgit_series",
+            "stgit_patch_to_mail",
+            "str_isspace",
+            "validate_resume_state",
+            "write_author_script",
+            "write_commit_msg",
+            "write_commit_patch",
+            "write_index_patch",
+            "write_state_bool",
+            "write_state_count",
+            "write_state_text"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "help-shortcut",
+            "kind": "refusal",
+            "sites": [
+              "cmd_am: show_usage_with_options_if_asked"
+            ],
+            "disposition": "modeled",
+            "summary": "show_usage_with_options_if_asked prints the usage for a sole -h or --help-all before configuration and the session are read; internal help elsewhere exits at its parser position. Both are help exits that the typed API accepts.",
+            "evidence": [
+              "test/fixtures/am-closure-corpus.json",
+              "src/commands/am-closure-corpus.test.ts",
+              "test/types/am-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "refusal",
+            "sites": [
+              "am_option_parse_empty: invalid value for '%s': '%s' [--empty, *]",
+              "am_option_parse_quoted_cr: bad action '%s' for '%s' [*, --quoted-cr]",
+              "parse_opt_patchformat: invalid value for '%s': '%s' [--patch-format, *]",
+              "parse_opt_show_current_patch: invalid value for '%s': '%s' [--show-current-patch, *]"
+            ],
+            "disposition": "modeled",
+            "summary": "--quoted-cr takes nowarn, warn or strip; --empty takes stop, drop or keep; --patch-format takes mbox, stgit, stgit-series, hg or mboxrd; --show-current-patch takes raw or diff, or no value. Each is matched exactly and refused at its position, the empty value included. --quoted-cr, --empty and --show-current-patch take no negation; --no-patch-format resets the format.",
+            "evidence": [
+              "test/fixtures/am-closure-corpus.json",
+              "src/commands/am-closure-corpus.test.ts",
+              "test/types/am-closure-corpus.ts",
+              "src/commands/patch.test.ts"
+            ]
+          },
+          {
+            "id": "session",
+            "kind": "refusal",
+            "sites": [
+              "cmd_am: Resolve operation not in progress, we are not resuming.",
+              "cmd_am: Stray %s directory found.\nUse \"git am --abort\" to remove it.",
+              "cmd_am: failed to read the index",
+              "cmd_am: interactive mode requires patches on the command line",
+              "cmd_am: previous rebase directory %s still exists but mbox given.",
+              "am_abort: failed to clean index",
+              "am_load: could not parse %s",
+              "am_load: could not parse author script",
+              "am_skip: failed to clean index",
+              "clean_index: Could not parse object '%s'.",
+              "die_user_resolve: <NULL>",
+              "parse_mail_rebase: could not parse %s",
+              "read_state_file: could not read '%s'",
+              "safe_to_abort: could not parse %s",
+              "show_patch: failed to read '%s'",
+              "validate_resume_state: cannot resume: %s does not exist."
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Whether an am session is in progress decides these refusals: mailboxes or non-terminal stdin with a session, a stray rebase-apply directory, resume options without a session, -i without mailboxes when no session runs, unreadable session files, and resuming, skipping or aborting a session.",
+            "reason": "The session directory is repository state."
+          },
+          {
+            "id": "mailbox",
+            "kind": "refusal",
+            "sites": [
+              "am_setup: <NULL>",
+              "am_setup: Failed to split patches.",
+              "am_setup: failed to create directory '%s'",
+              "hg_patch_to_mail: invalid Date line",
+              "hg_patch_to_mail: invalid timestamp",
+              "hg_patch_to_mail: invalid timezone offset",
+              "is_mail: fseek failed",
+              "is_mail: invalid pattern: %s",
+              "parse_mail: could not parse patch",
+              "split_mail_conv: could not open '%s' for reading",
+              "split_mail_conv: could not open '%s' for writing",
+              "split_mail_conv: could not parse patch '%s'",
+              "split_mail_stgit_series: could not open '%s' for reading"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "The mailbox and patch files decide splitting, format detection, header parsing and hg dates.",
+            "reason": "Mailboxes are read at runtime."
+          },
+          {
+            "id": "stgit-series-count",
+            "kind": "refusal",
+            "sites": [
+              "split_mail_stgit_series: Only one StGIT patch series can be applied at once"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "With --patch-format=stgit-series, a new session refuses any number of paths other than one before it opens a file: the explicit format and the operand count decide the refusal once Git reaches the split.",
+            "reason": "The split runs only when a new session starts, and type-git does not see whether an am session is in progress."
+          },
+          {
+            "id": "application",
+            "kind": "refusal",
+            "sites": [
+              "am_run: Dirty index: cannot apply patches (dirty: %s)",
+              "am_run: exit 1",
+              "am_run: unable to write index file",
+              "copy_notes_for_rebase: <invalid_line>",
+              "copy_notes_for_rebase: Failed to copy notes from '%s' to '%s'",
+              "do_commit: exit 1",
+              "do_commit: failed to write commit object",
+              "do_commit: git write-tree failed to write a tree",
+              "fall_back_threeway: Did you hand edit your patch?\nIt does not apply to blobs recorded in its index.",
+              "fall_back_threeway: Failed to merge in the changes.",
+              "fall_back_threeway: Repository lacks necessary blobs to fall back on 3-way merge.",
+              "fall_back_threeway: could not build fake ancestor",
+              "fall_back_threeway: could not write tree",
+              "fast_forward_to: unable to write new index file",
+              "get_commit_info: invalid ident line: %.*s",
+              "get_commit_info: missing author line in commit %s",
+              "get_commit_info: unable to parse commit %s",
+              "merge_tree: unable to write new index file",
+              "run_apply: unknown option passed through to git apply",
+              "run_applypatch_msg_hook: '%s' was deleted by the applypatch-msg hook"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Applying each patch runs the apply parser in process with the passed-through apply options (an invalid --whitespace, --directory, -p or -C value, a negated --whitespace or --directory, and --no-exclude or --no-include, which apply declares NONEG, fail only here), then three-way fallback, committing, hooks and notes copying; a dirty index is refused.",
+            "reason": "Patches are applied only when the session reaches them."
+          },
+          {
+            "id": "interactive",
+            "kind": "refusal",
+            "sites": [
+              "do_interactive: unable to read from stdin; aborting"
+            ],
+            "disposition": "delegated",
+            "basis": "terminal",
+            "summary": "-i reads its answers from stdin.",
+            "reason": "The terminal is read at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the am table (flags 0): internal -h, --help (not first) and --help-all exit at their position, negations, attached and optional values, OPT_CMDMODE conflicts between --continue, --resolved, --skip, --abort, --quit, --show-current-patch, --retry and --allow-empty, passthrough apply options, and unknown-option errors. A first --help is documentation dispatch. type-git restrictions: abbreviated long names, --end-of-options and the NONEG negations, which Git refuses only where it reaches them, are refused regardless of an earlier help word; negated --whitespace and --directory are refused unless an internal help exit (-h, --help when not first, --help-all) or a quit, abort or show-current-patch mode returns before any patch is applied (wrapper.am.aborting-apply-negation); after a help exit neither Git nor the builder reaches the apply parser. The resume modes are refused with these spellings too (a type-git restriction): with --skip, Git reloads the saved session options before applying the next patch and does not abort, but type-git does not model the session state.",
+            "evidence": [
+              "test/fixtures/am-closure-corpus.json",
+              "src/commands/am-closure-corpus.test.ts",
+              "test/types/am-closure-corpus.ts",
+              "src/commands/patch.test.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word and every ordered pair of two distinct words of the am vocabulary (a word is never paired with itself) with no operand, a mailbox and an empty name, from a repository without a session and from a session stopped on a patch that does not apply. Outcomes that Git decides from the session, the mailbox or patch application are recorded as delegated. Longer sequences are not generated.",
+            "evidence": [
+              "test/fixtures/am-closure-corpus.json",
+              "src/commands/am-closure-corpus.test.ts",
+              "test/types/am-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully only as the sole word.",
+            "evidence": [
+              "test/fixtures/am-closure-corpus.json",
+              "src/commands/am-closure-corpus.test.ts",
+              "test/types/am-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "mailbox-operands",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Operands are mailboxes or patch files, refused while a session is in progress; without operands stdin is read.",
+            "reason": "Whether a session is in progress is repository state."
+          },
+          {
+            "id": "value-domains",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "The enumerated values above; --resolvemsg and the passed-through apply values take any text at parse time.",
+            "evidence": [
+              "test/fixtures/am-closure-corpus.json",
+              "src/commands/am-closure-corpus.test.ts",
+              "test/types/am-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "session-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The session directory decides resumption and the default mode.",
+            "reason": "Repository state."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of values.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "show-ref": {
       "state": "complete",
@@ -29553,7 +30360,7 @@
       }
     },
     "format-patch": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/search-patch.test.ts",
@@ -29586,10 +30393,442 @@
         "src/commands/revision-age.test.ts",
         "test/types/revision-age.ts",
         "src/commands/revision-date-format.test.ts",
-        "test/types/revision-date-format.ts"
+        "test/types/revision-date-format.ts",
+        "src/commands/format-patch-closure-corpus.test.ts",
+        "test/types/format-patch-closure-corpus.ts",
+        "src/constraints/ident-line.test.ts",
+        "test/types/ident-line.ts"
       ],
-      "remaining": "The native format-patch option pass, local help timing and retained revision/diff argv are modeled with 187 independent native cases. Subject/cover rules cannot be changed by the later dictionary; rejection is modeled without promising precedence between diagnostics. Repository/configuration/ref resolution, identity/object-name callback grammars, callback side effects, output files, completion/global help and independent witnesses for every rule remain open. Creation-factor/range-diff checks depend on the resolved nonempty series. Other ABI profiles and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "A format-patch closure over builtin/log.c from cmd_format_patch records every refusal site. Independent Git 2.55.0 outcomes (scripts/format-patch-closure-corpus.mjs, scripts/format-patch-parser-corpus.mjs) witness the mapping. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size. Notes from before the closure, superseded by it where they differ: The native format-patch option pass, local help timing and retained revision/diff argv are modeled with 187 independent native cases. Subject/cover rules cannot be changed by the later dictionary; rejection is modeled without promising precedence between diagnostics. Repository/configuration/ref resolution, identity/object-name callback grammars, callback side effects, output files, completion/global help and independent witnesses for every rule remain open. Creation-factor/range-diff checks depend on the resolved nonempty series. Other ABI profiles and compiler-budget-exceeding literals remain separate obligations. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/format-patch-closure-corpus.json",
+          "src/commands/format-patch-closure-corpus.test.ts",
+          "test/types/format-patch-closure-corpus.ts",
+          "test/fixtures/format-patch-parser-corpus.json",
+          "src/commands/format-patch-parser.test.ts",
+          "test/types/format-patch-parser-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/format-patch-closure-corpus.json",
+          "src/commands/format-patch-closure-corpus.test.ts",
+          "test/types/format-patch-closure-corpus.ts",
+          "test/fixtures/format-patch-parser-corpus.json",
+          "src/commands/format-patch-parser.test.ts",
+          "test/types/format-patch-parser-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/format-patch-closure-corpus.json",
+          "src/commands/format-patch-closure-corpus.test.ts",
+          "test/types/format-patch-closure-corpus.ts",
+          "test/fixtures/format-patch-parser-corpus.json",
+          "src/commands/format-patch-parser.test.ts",
+          "test/types/format-patch-parser-corpus.ts"
+        ],
+        "serialization": [
+          "src/commands/format-patch-closure-corpus.test.ts",
+          "src/commands/format-patch-parser.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/format-patch-closure-corpus.mjs",
+          "scripts/format-patch-parser-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/format-patch-closure-corpus.ts",
+          "test/types/format-patch-parser-corpus.ts",
+          "test/types/ident-line.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_format_patch",
+        "sources": {
+          "builtin/log.c": [
+            "add_header",
+            "attach_callback",
+            "auto_decoration_style",
+            "base_callback",
+            "clean_message_id",
+            "cmd_format_patch",
+            "diff_title",
+            "find_branch_name",
+            "format_config_init",
+            "format_config_release",
+            "from_callback",
+            "gen_message_id",
+            "generate_commit_list_cover",
+            "generate_shortlog_cover_letter",
+            "get_base_commit",
+            "get_notes_args",
+            "get_notes_refs",
+            "get_patch_ids",
+            "git_format_config",
+            "git_log_config",
+            "header_callback",
+            "infer_range_diff_ranges",
+            "inline_callback",
+            "keep_callback",
+            "log_config_init",
+            "log_config_release",
+            "make_cover_letter",
+            "no_numbered_callback",
+            "numbered_callback",
+            "open_next_file",
+            "output_directory_callback",
+            "parse_cover_from_description",
+            "parse_decoration_style",
+            "prepare_bases",
+            "prepare_cover_text",
+            "print_bases",
+            "print_signature",
+            "read_desc_file",
+            "rfc_callback",
+            "session_is_interactive",
+            "set_outdir",
+            "show_diffstat",
+            "subject_prefix_callback",
+            "thread_callback"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "from-ident",
+            "kind": "refusal",
+            "sites": [
+              "cmd_format_patch: invalid ident line: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "The final explicit --from value must split as an ident line, a '<' with a '>' after it (cli.format-patch.from-ident); --from without a value takes the committer ident and --no-from clears it. The check runs after the option pass, so it also refuses when the retained words end in a completion exit of the revision parser (parserExit.firstPassRules). A literal value is checked by the compiler; values next to non-literal words are checked at run time.",
+            "evidence": [
+              "test/fixtures/format-patch-closure-corpus.json",
+              "src/commands/format-patch-closure-corpus.test.ts",
+              "test/types/format-patch-closure-corpus.ts",
+              "src/constraints/ident-line.test.ts",
+              "test/types/ident-line.ts"
+            ]
+          },
+          {
+            "id": "subject-conflicts",
+            "kind": "refusal",
+            "sites": [
+              "cmd_format_patch: options '%s' and '%s' cannot be used together [--subject-prefix/--rfc, -k]",
+              "cmd_format_patch: options '%s' and '%s' cannot be used together [-n, -k]"
+            ],
+            "disposition": "modeled",
+            "summary": "-n (explicit numbering) and -k, and an explicit --subject-prefix (even empty) or a nonempty --rfc with -k, cannot be used together; checked after the option pass, before the revision parser and its completion exit.",
+            "evidence": [
+              "test/fixtures/format-patch-closure-corpus.json",
+              "src/commands/format-patch-closure-corpus.test.ts",
+              "test/types/format-patch-closure-corpus.ts",
+              "test/fixtures/format-patch-parser-corpus.json",
+              "src/commands/format-patch-parser.test.ts",
+              "test/types/format-patch-parser-corpus.ts"
+            ]
+          },
+          {
+            "id": "unrecognized-argument",
+            "kind": "refusal",
+            "sites": [
+              "cmd_format_patch: unrecognized argument: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "A word left after setup_revisions (an unknown option or a negation of a NONEG format-patch option such as --no-keep-subject, --no-output-directory or --no-inline) is refused. type-git restriction (wrapper.format-patch.unreached-noneg-negation): those negations are refused even where an earlier or later help or completion exit means Git never reaches them.",
+            "evidence": [
+              "test/fixtures/format-patch-closure-corpus.json",
+              "src/commands/format-patch-closure-corpus.test.ts",
+              "test/types/format-patch-closure-corpus.ts",
+              "test/fixtures/residual-argv-corpus.json",
+              "src/commands/residual-argv.test.ts"
+            ]
+          },
+          {
+            "id": "diff-output",
+            "kind": "refusal",
+            "sites": [
+              "cmd_format_patch: --check does not make sense",
+              "cmd_format_patch: --name-only does not make sense",
+              "cmd_format_patch: --name-status does not make sense",
+              "cmd_format_patch: --remerge-diff does not make sense"
+            ],
+            "disposition": "modeled",
+            "summary": "--name-only, --name-status, --check and --remerge-diff (also spelled --diff-merges=r or remerge) are refused after setup_revisions. -m and --diff-merges=on or m apply the configured log.diffMerges mode, so with log.diffMerges=remerge they are refused too; that outcome is left to Git with the configuration.",
+            "evidence": [
+              "test/fixtures/format-patch-closure-corpus.json",
+              "src/commands/format-patch-closure-corpus.test.ts",
+              "test/types/format-patch-closure-corpus.ts",
+              "test/fixtures/format-patch-parser-corpus.json",
+              "src/commands/format-patch-parser.test.ts",
+              "test/types/format-patch-parser-corpus.ts"
+            ]
+          },
+          {
+            "id": "destination",
+            "kind": "refusal",
+            "sites": [
+              "cmd_format_patch: --stdout / --output / --output-directory"
+            ],
+            "disposition": "modeled",
+            "summary": "--stdout, --output and --output-directory exclude each other (die_for_incompatible_opt3).",
+            "evidence": [
+              "test/fixtures/format-patch-closure-corpus.json",
+              "src/commands/format-patch-closure-corpus.test.ts",
+              "test/types/format-patch-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "option-callbacks",
+            "kind": "refusal",
+            "sites": [
+              "output_directory_callback: two output directories?",
+              "parse_cover_from_description: %s: invalid cover from description mode"
+            ],
+            "disposition": "modeled",
+            "summary": "The option-pass callbacks refuse a second --output-directory (\"two output directories?\") at its position, and the final --cover-from-description value must be default, none, message, subject or auto; --thread takes shallow or deep (a silent callback failure otherwise), --interdiff refuses an empty object name and the integer options follow the numeric profile.",
+            "evidence": [
+              "test/fixtures/format-patch-closure-corpus.json",
+              "src/commands/format-patch-closure-corpus.test.ts",
+              "test/types/format-patch-closure-corpus.ts",
+              "test/fixtures/format-patch-parser-corpus.json",
+              "src/commands/format-patch-parser.test.ts",
+              "test/types/format-patch-parser-corpus.ts"
+            ]
+          },
+          {
+            "id": "series",
+            "kind": "refusal",
+            "sites": [
+              "cmd_format_patch: --interdiff requires --cover-letter or single patch",
+              "cmd_format_patch: --range-diff requires --cover-letter or single patch",
+              "cmd_format_patch: the option '%s' requires '%s' [--creation-factor, --range-diff]",
+              "clean_message_id: insane in-reply-to: %s",
+              "infer_range_diff_ranges: failed to infer range-diff origin of current series",
+              "make_cover_letter: '%s' is not a valid format string",
+              "make_cover_letter: cover letter needs email format",
+              "make_cover_letter: failed to create cover-letter file"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Checks that run only when the resolved series is not empty: --interdiff and --range-diff need a cover letter or a single patch, --creation-factor needs --range-diff, an --in-reply-to of only spaces and angle brackets is refused, --commit-list-format must be log:<format>, shortlog, modern or contain '%', a cover letter needs an e-mail --pretty format, and --range-diff must infer its origin. With no revision the series is HEAD..HEAD and none of them is reached.",
+            "reason": "Whether the series is empty depends on the repository."
+          },
+          {
+            "id": "base",
+            "kind": "refusal",
+            "sites": [
+              "get_base_commit: base commit should be the ancestor of revision list",
+              "get_base_commit: base commit shouldn't be in revision list",
+              "get_base_commit: could not find exact merge base",
+              "get_base_commit: exit 128",
+              "get_base_commit: failed to find exact merge base",
+              "get_base_commit: failed to get upstream, if you want to record base commit automatically,\nplease use git branch --set-upstream-to to track a remote branch.\nOr you could specify base commit by --base=<base-commit-id> manually",
+              "get_base_commit: failed to resolve '%s' as a valid ref",
+              "get_base_commit: unknown commit %s",
+              "prepare_bases: cannot get patch id",
+              "prepare_bases: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "--base and format.useAutoBase resolve the base commit, its upstream and merge bases, and compute patch ids of the prerequisite commits.",
+            "reason": "They depend on the object database and branch configuration."
+          },
+          {
+            "id": "upstream-patch-ids",
+            "kind": "refusal",
+            "sites": [
+              "get_patch_ids: need exactly one range",
+              "get_patch_ids: not a range",
+              "get_patch_ids: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--ignore-if-in-upstream needs exactly one range and walks it.",
+            "reason": "The range resolves against the repository."
+          },
+          {
+            "id": "walk-setup",
+            "kind": "refusal",
+            "sites": [
+              "cmd_format_patch: revision walk setup failed"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "prepare_revision_walk fails on missing or unreadable objects.",
+            "reason": "It depends on the object database."
+          },
+          {
+            "id": "output-files",
+            "kind": "refusal",
+            "sites": [
+              "cmd_format_patch: could not create directory '%s'",
+              "cmd_format_patch: could not create leading directories of '%s'",
+              "cmd_format_patch: failed to create output files",
+              "cmd_format_patch: unable to read signature file '%s'",
+              "open_next_file: cannot open patch file %s",
+              "read_desc_file: unable to read branch description file '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Creating the output directory, the patch and cover-letter files, and reading --signature-file and --description-file happen at run time.",
+            "reason": "They depend on the file system."
+          },
+          {
+            "id": "configuration-values",
+            "kind": "refusal",
+            "sites": [
+              "git_format_config: bad boolean config value '%s' for '%s'",
+              "git_format_config: exit status",
+              "git_format_config: format.headers without value"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "format.* configuration values (format.headers, boolean settings) are parsed from configuration.",
+            "reason": "Configuration is read at run time."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The format-patch option pass (KEEP_UNKNOWN_OPT, KEEP_DASHDASH) and the retained-word revision/diff pass: every single word and every ordered pair of distinct words of the format-patch vocabulary, with no revision, one patch, a two-patch series and an empty revision word, plus first-pass conflicts followed or preceded by a completion word. Internal -h, --help (not first) and --help-all exit at their position; a completion word exits when it is the only word passed to a later one-shot parse_options call, after the first-pass checks: for example, in --name-only --git-completion-helper, setup_revisions consumes --name-only and the diff ONE_SHOT parser receives only the completion word, so Git exits there before refusing --name-only. Longer sequences are not generated.",
+            "evidence": [
+              "test/fixtures/format-patch-closure-corpus.json",
+              "src/commands/format-patch-closure-corpus.test.ts",
+              "test/types/format-patch-closure-corpus.ts",
+              "test/fixtures/format-patch-parser-corpus.json",
+              "src/commands/format-patch-parser.test.ts",
+              "test/types/format-patch-parser-corpus.ts"
+            ]
+          },
+          {
+            "id": "revision-diff-grammar",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The retained revision and diff options use the shared generated revision, diff and color groups whose spellings, values and orderings are witnessed for log and show (test/fixtures/log-show-option-corpus.json) and, for format-patch, by the format-patch parser corpus; the residual-argv and phased-exit corpora cover retained help, --default and --end-of-options words.",
+            "evidence": [
+              "test/fixtures/format-patch-parser-corpus.json",
+              "src/commands/format-patch-parser.test.ts",
+              "test/types/format-patch-parser-corpus.ts",
+              "test/fixtures/log-show-option-corpus.json",
+              "test/fixtures/residual-argv-corpus.json",
+              "test/fixtures/phased-parser-exit-corpus.json"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "end-of-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "The typed API has no --end-of-options spelling and an operand starting with \"-\" must follow an explicit \"--\" (a restriction where Git accepts --end-of-options before revisions).",
+            "evidence": [
+              "src/commands/literal-operand.test.ts",
+              "test/fixtures/residual-argv-corpus.json",
+              "src/commands/residual-argv.test.ts"
+            ]
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--start-number, --filename-max-length, --creation-factor and the retained numeric options follow the pinned LP64 profile.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "date-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Revision date options follow the shared timestamp and date-format grammars.",
+            "evidence": [
+              "src/commands/revision-date-format.test.ts",
+              "src/commands/revision-age.test.ts",
+              "src/constraints/git-timestamp.test.ts"
+            ]
+          },
+          {
+            "id": "value-domains",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--thread, --cover-from-description and --from values above; --subject-prefix, --rfc, -v, --suffix, --signature, --add-header, --to, --cc, --attach, --inline, --in-reply-to and --range-diff take any text at parse time.",
+            "evidence": [
+              "test/fixtures/format-patch-closure-corpus.json",
+              "src/commands/format-patch-closure-corpus.test.ts",
+              "test/types/format-patch-closure-corpus.ts",
+              "test/fixtures/format-patch-parser-corpus.json",
+              "src/commands/format-patch-parser.test.ts",
+              "test/types/format-patch-parser-corpus.ts"
+            ]
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "approxidate results depend on the clock and timezone.",
+            "reason": "They read the current time and TZ."
+          },
+          {
+            "id": "numeric-profile",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Numbers are modeled for the pinned LP64 profile.",
+            "reason": "C long width is a property of the Git build."
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Whether -G, -I and the grep patterns compile is decided by the platform regcomp.",
+            "reason": "POSIX regcomp acceptance differs between C libraries."
+          },
+          {
+            "id": "revision-words",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Words before \"--\" are revisions (a single revision means <since>..HEAD) or paths resolved against the repository; an empty word is refused by Git as an ambiguous argument.",
+            "reason": "Word meaning depends on the repository."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are paths, passed unchanged.",
+            "evidence": [
+              "test/fixtures/format-patch-parser-corpus.json",
+              "src/commands/format-patch-parser.test.ts",
+              "test/types/format-patch-parser-corpus.ts"
+            ]
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "format.* and diff.* configuration change defaults (numbering, threading, cover letters, output directory, signatures, base) and can supply values that the command line then overrides.",
+            "reason": "Configuration is read at run time."
+          },
+          {
+            "id": "branch-description",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "--cover-from-description reads the branch description of the current branch.",
+            "reason": "It depends on the repository."
+          }
+        ]
+      }
     },
     "archive": {
       "state": "complete",

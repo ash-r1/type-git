@@ -14514,6 +14514,20 @@
       "origin": "git",
       "reason": "This index operation requires a repository.",
       "source": "https://github.com/git/git/blob/v2.55.0/apply.c"
+    },
+    {
+      "id": "cli.apply.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 apply.c:apply_all_patches/read_patch_file",
+      "reason": "An empty patch file name cannot be read: at the top level it does not exist (\"can't open patch ''\"), and in a subdirectory it names that directory, which cannot be read as a patch."
     }
   ],
   "am": [
@@ -14531,7 +14545,7 @@
         }
       ],
       "origin": "type-git",
-      "reason": "Negated whitespace/directory callbacks abort Git 2.55 if patch application is reached; only modes that exit before run_apply are supported with these spellings.",
+      "reason": "Negated whitespace/directory callbacks abort Git 2.55 when a patch is applied with them; only internal help and the modes that exit before run_apply (quit, abort, show-current-patch) are accepted with these spellings. type-git restriction: the resume modes are refused with them too, although with --skip Git reloads the saved session options before applying the next patch and does not abort, because type-git does not model the session state or which resume paths reload the saved options.",
       "source": "Git 2.55.0 builtin/am.c:run_apply/cmd_am and apply.c:apply_option_parse_whitespace/apply_option_parse_directory"
     }
   ],
@@ -20682,6 +20696,15 @@
       "origin": "git",
       "reason": "Patch output destinations are exclusive.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/log.c"
+    },
+    {
+      "id": "cli.format-patch.from-ident",
+      "kind": "scalar",
+      "key": "from",
+      "parser": "ident-line",
+      "origin": "git",
+      "reason": "The final explicit --from value must split as an ident line: a '<' with a '>' after it (\"invalid ident line\"). --from without a value takes the committer ident and --no-from clears the value; this check runs after the option pass, before setup_revisions.",
+      "source": "Git 2.55.0 builtin/log.c:cmd_format_patch -> ident.c:split_ident_line"
     }
   ],
   "archive": [
