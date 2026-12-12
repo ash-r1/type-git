@@ -150,6 +150,11 @@ describe('Git LFS (Go) refusal site extraction', () => {
     ]);
   });
 
+  it('skips an ordinal whose label a literal already takes', () => {
+    const source = 'package commands\n\nfunc f() {\n\tExit("x")\n\tExit("x")\n\tExit("x #2")\n}\n';
+    expect(goRefusalSites(source, 'f').map(({ text }) => text)).toEqual(['x', 'x #3', 'x #2']);
+  });
+
   it('references refusing package methods through selectors, not imports or struct keys', () => {
     const source = [
       'package commands',

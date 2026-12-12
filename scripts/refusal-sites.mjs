@@ -575,13 +575,20 @@ export function goRefusalSites(source, name) {
   for (const match of text.matchAll(new RegExp(`(?<![\\w.])(${values})\\b(?!\\s*\\()`, 'g'))) {
     found.push({ at: body.start + match.index, call: match[1], text: match[1].slice(6) });
   }
+  // Count per text, and skip ordinals whose label is already taken (a literal "x #2").
   const seen = new Map();
+  const used = new Set(found.map((site) => site.text));
   return found
     .sort((a, b) => a.at - b.at)
     .map(({ at, call, text: siteText }) => {
-      const count = (seen.get(siteText) ?? 0) + 1;
+      let count = (seen.get(siteText) ?? 0) + 1;
+      let label = siteText;
+      if (count > 1) {
+        while (used.has(`${siteText} #${count}`)) count += 1;
+        label = `${siteText} #${count}`;
+        used.add(label);
+      }
       seen.set(siteText, count);
-      const label = count === 1 ? siteText : `${siteText} #${count}`;
       return { function: name, call, text: label, line: lineOf(code, at) };
     });
 }
