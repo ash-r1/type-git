@@ -1,5 +1,11 @@
 # type-git
 
+## 0.8.14
+
+### Patch Changes
+
+- [#446](https://github.com/ash-r1/type-git/pull/446) [`32a018f`](https://github.com/ash-r1/type-git/commit/32a018fa784fdc3205aabd7f909d5b642682fc26) Thanks [@ash-r1](https://github.com/ash-r1)! - Let Git LFS audit scopes reach `complete` on the same criterion as Git's: the refusal sites of the `commands` package in the pinned git-lfs 3.8.0 source (the calls that end a command or report a fatal or logged error, such as `Exit`, `ExitWithError`, `ExitWithCode`, `LoggedError`, `Panic` and `os.Exit`, and the cobra argument validators) are extracted into a snapshot that CI compares with every LFS closure. Package methods that reach a refusal count as references through any selector, so a closure cannot leave them out silently. Audit tooling only; no runtime or type change.
+
 ## 0.8.13
 
 ### Patch Changes
