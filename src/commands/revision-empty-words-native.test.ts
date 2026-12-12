@@ -20,10 +20,15 @@ const REFUSALS = [
 ];
 
 /**
- * Refused by Git in this repository, but only because the earlier word resolved: without "--"
- * a later word could be a path instead, so type-git leaves it to Git.
+ * Refused by Git in this repository only: an earlier word resolved (without "--" a later word
+ * could be a path instead), or the word names a ref that another repository may have. type-git
+ * leaves these to Git.
  */
-const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
+const LEFT_TO_GIT: readonly (readonly string[])[] = [
+  ['HEAD', '^'],
+  // "^!" negates a ref named "!", which a repository may have; this one does not.
+  ['^!'],
+];
 /** shortlog reads these options first, so the word is only a path that this repository lacks. */
 const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
   [':', '--stat'],
@@ -124,6 +129,9 @@ const CASES: readonly (readonly string[])[] = [
   ['HEAD', '--ignore-missing', '~', '--'],
   [':', '--ignore-missing', '--'],
   ['^:', '--ignore-missing', '--'],
+  // ":^" names the index entry "^", which this repository tracks.
+  [':^', '--'],
+  [':^', '--stat', '--'],
   ['^~', '--ignore-missing', 'HEAD'],
   ['HEAD', '--ignore-missing', '^^'],
   ['HEAD', '--', '~'],
