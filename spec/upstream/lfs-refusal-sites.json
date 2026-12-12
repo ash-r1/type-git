@@ -1,0 +1,5 @@
+{
+  "baseline": "3.8.0",
+  "extractor": "scripts/refusal-sites.mjs",
+  "files": {}
+}

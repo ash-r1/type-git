@@ -6,6 +6,7 @@ const audit = JSON.parse(await readFile(new URL('spec/command-audit.json', root)
 const exploration = JSON.parse(await readFile(new URL('docs/design/constraint-exploration.json', root), 'utf8'));
 const cli = JSON.parse(await readFile(new URL('docs/design/command-exploration.json', root), 'utf8'));
 const refusalSnapshot = JSON.parse(await readFile(new URL('spec/upstream/git-refusal-sites.json', root), 'utf8'));
+const lfsRefusalSnapshot = JSON.parse(await readFile(new URL('spec/upstream/lfs-refusal-sites.json', root), 'utf8'));
 // Every Git source file the upstream snapshots pin, so a closure can only cite pinned files.
 const pinnedGit = new Map();
 for (const [path, digest] of Object.entries(inventory.sources)) if (path.startsWith('git/')) pinnedGit.set(path.slice(4), digest);
@@ -15,6 +16,10 @@ for (const name of ['git-option-tables', 'git-revision-options']) {
   for (const [path, digest] of Object.entries(snapshot.headers ?? {})) pinnedGit.set(path, digest);
 }
 if (refusalSnapshot.baseline !== inventory.baselines.git) throw new Error('Refusal-site snapshot is for another Git baseline');
+if (lfsRefusalSnapshot.baseline !== inventory.baselines.lfs) throw new Error('LFS refusal-site snapshot is for another Git LFS baseline');
+// Every git-lfs source file the command inventory pins.
+const pinnedLfs = new Map();
+for (const [path, digest] of Object.entries(inventory.sources)) if (path.startsWith('lfs/')) pinnedLfs.set(path.slice(4), digest);
 const cliNames = new Set(cli.commands.map((entry) => entry.command));
 const models = new Set(exploration.filter((r) => r.scope !== 'operands').map((r) => r.command));
 const commands = new Map(inventory.commands.map((entry) => [entry.command, entry]));
@@ -40,12 +45,14 @@ for (const [command, record] of Object.entries(audit.commands)) {
   for (const model of record.models) if (!models.has(model)) throw new Error(`${command}: unknown model ${model}`);
   if (record.closure) {
     checkClosureShape(command, record.closure, audit.completion.exclusions);
-    const problems = closureSourceProblems(record.closure, refusalSnapshot, pinnedGit);
+    const problems = record.closure.lfs
+      ? closureSourceProblems(record.closure, lfsRefusalSnapshot, pinnedLfs)
+      : closureSourceProblems(record.closure, refusalSnapshot, pinnedGit);
     if (problems.length) throw new Error(`${command}: closure disagrees with the pinned source: ${problems.join('; ')}`);
   }
   // The state is derived from the completion criterion, never asserted by hand: a scope
   // with no gaps must say complete, and a complete scope must have no gaps.
-  const gaps = completionGaps(record, { facets: audit.facets, baseline: inventory.baselines.git });
+  const gaps = completionGaps(record, { facets: audit.facets, baseline: inventory.baselines.git, lfsBaseline: inventory.baselines.lfs });
   if (record.state === 'complete' && gaps.length) throw new Error(`${command}: complete with gaps ${gaps.join(', ')}`);
   if (record.state !== 'complete' && !gaps.length) throw new Error(`${command}: meets the completion criterion; record it as complete`);
   for (const test of record.tests) await readFile(new URL(test, root));
@@ -82,7 +89,7 @@ const lines = ['# Upstream command coverage', '',
 /** Ledger prose for scopes without a closure; completion gaps for scopes with one. */
 function remainingWork(record) {
   if (!record?.closure) return record?.remaining ?? 'Audit every applicable facet.';
-  const gaps = completionGaps(record, { facets: audit.facets, baseline: inventory.baselines.git });
+  const gaps = completionGaps(record, { facets: audit.facets, baseline: inventory.baselines.git, lfsBaseline: inventory.baselines.lfs });
   return gaps.length ? `Completion gaps: ${gaps.join(', ')}.` : 'None; the audit closure is complete.';
 }
 for (const entry of rows) {

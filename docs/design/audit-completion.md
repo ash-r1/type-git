@@ -72,6 +72,34 @@ A scope is complete when all of the following hold. The state is derived, not as
 6. **No unclassified prose.** `remaining` is empty. Narrative that is useful to keep moves to
    `notes`, which the criterion does not read.
 
+## Git LFS closures
+
+A Git LFS scope (`lfs …`) is audited against the pinned git-lfs source (`baselines.lfs` in
+`spec/upstream/command-inventory.json`, currently 3.8.0) instead of Git's. Its closure names
+`"lfs": "3.8.0"` in place of `"git"`, and its `sources` are paths in the git-lfs tree, such as
+`commands/command_track.go`. A method is listed as `Type.name`.
+
+- **Refusal sites** are the calls that end a command in the `commands` package: `Exit`,
+  `ExitWithError`, `ExitWithCode`, `FullError`, `LoggedError`, `Panic` and `os.Exit`, plus the
+  cobra argument validators (`cobra.ExactArgs`, `cobra.MinimumNArgs`, `cobra.MaximumNArgs`,
+  `cobra.RangeArgs`, `cobra.NoArgs` and `cobra.OnlyValidArgs`). The site text is the first
+  string literal of the message (both forms of `tr.Tr.GetN`), the expression in angle
+  brackets when there is no literal, and `exit <status>` for the status calls. `Print` and
+  `Error` only write output and are neither sites nor references.
+- **References** are package functions that a listed function calls or passes by name
+  (`RegisterCommand("track", trackCommand, …)`). A Go package spans its directory, so a
+  reference is closed by a function listed for any file of the closure, not only the same
+  file. Methods called through a value are not enumerated; the reviewer of the closure
+  checks what they refuse, as for helpers in other files of a C closure.
+- `node scripts/import-lfs-refusal-sites.mjs <git-lfs-baseline-source>` records the snapshot
+  in `spec/upstream/lfs-refusal-sites.json`; `pnpm commands:upstream-check` reproduces it, and
+  `pnpm constraints:check` compares every LFS closure with it and with the pinned
+  fingerprints of the git-lfs files.
+
+The criterion itself is the same: facets, closure, every site named once, every required
+kind, and closed dispositions. Delegation bases keep their meaning; git-lfs reads Git's
+configuration and repository, its own `.lfsconfig`, the LFS server and the terminal.
+
 ## Exclusions
 
 Exclusions are declared once in `completion.exclusions` and are deliberately few:
@@ -121,7 +149,8 @@ occurrence with its line.
 ## Workflow
 
 1. Write or extend the closure in `spec/command-audit.json`.
-2. Run `node scripts/import-refusal-sites.mjs <git-baseline-source>` to refresh the snapshot.
+2. Run `node scripts/import-refusal-sites.mjs <git-baseline-source>` to refresh the snapshot
+   (`node scripts/import-lfs-refusal-sites.mjs <git-lfs-baseline-source>` for an LFS closure).
 3. Run `pnpm constraints:check`; it lists uncovered sites, unknown sites and unlisted
    references.
 4. Before publishing, run `pnpm commands:upstream-check <git-baseline-source> <git-lfs-3.8.0>

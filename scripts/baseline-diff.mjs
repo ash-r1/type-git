@@ -77,7 +77,8 @@ export function closureImpact(audit, baseline, readOld, readNew) {
   const scopes = [];
   for (const [scope, record] of Object.entries(audit.commands)) {
     const closure = record.closure;
-    if (!closure) continue;
+    // Git LFS closures move with the git-lfs baseline, not with Git's.
+    if (!closure || closure.lfs) continue;
     const hits = [];
     for (const [file, names] of Object.entries(closure.sources)) {
       for (const name of names) {

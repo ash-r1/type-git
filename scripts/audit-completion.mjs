@@ -48,7 +48,8 @@ export function checkClosureShape(scope, closure, exclusions) {
   const fail = (message) => {
     throw new Error(`${scope}: closure ${message}`);
   };
-  if (!isText(closure.git)) fail('names no Git version');
+  // A closure audits either the Git source (`git`) or the git-lfs source (`lfs`), never both.
+  if (isText(closure.git) === isText(closure.lfs)) fail('must name exactly one of a Git or a Git LFS version');
   if (!closure.sources || typeof closure.sources !== 'object' || !Object.keys(closure.sources).length) {
     fail('names no audited source');
   }
@@ -110,9 +111,11 @@ export function closureSourceProblems(closure, snapshot, pinned) {
   const problems = [];
   const named = new Set(closure.obligations.flatMap((o) => o.sites ?? []));
   const found = new Set();
+  const allListed = new Set(Object.values(closure.sources).flat());
   for (const [file, names] of Object.entries(closure.sources)) {
-    // References are same-file calls, so only functions listed for this file close them.
-    const listed = new Set(names);
+    // C references are same-file calls, so only functions listed for this file close them.
+    // A Go package spans its directory, so an LFS closure closes references with any file.
+    const listed = closure.lfs ? allListed : new Set(names);
     const record = snapshot.files[file];
     if (!record) {
       problems.push(`${file} is not in the refusal-site snapshot`);
@@ -142,7 +145,7 @@ export function closureSourceProblems(closure, snapshot, pinned) {
  * What still keeps a scope from "complete", as short machine-readable gap labels. An empty
  * list means every criterion holds and the scope must be recorded as complete.
  */
-export function completionGaps(record, { facets, baseline }) {
+export function completionGaps(record, { facets, baseline, lfsBaseline }) {
   const gaps = [];
   const inapplicable = record.inapplicableFacets ?? {};
   for (const facet of facets) {
@@ -153,7 +156,7 @@ export function completionGaps(record, { facets, baseline }) {
   const closure = record.closure;
   if (!closure) gaps.push('closure');
   else {
-    if (closure.git !== baseline) gaps.push('closure-baseline');
+    if (closure.lfs ? closure.lfs !== lfsBaseline : closure.git !== baseline) gaps.push('closure-baseline');
     const obligations = Array.isArray(closure.obligations) ? closure.obligations : [];
     const kinds = new Set(obligations.map((o) => o.kind));
     for (const kind of REQUIRED_KINDS) if (!kinds.has(kind)) gaps.push(`kind:${kind}`);

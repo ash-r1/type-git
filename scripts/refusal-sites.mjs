@@ -373,3 +373,156 @@ export function shellReferencedFunctions(source, name) {
   }
   return [...found].sort();
 }
+
+// Git LFS (Go). The commands package of the pinned git-lfs release ends a command through a
+// few helpers in commands/commands.go; cobra argument validators refuse argv before Run.
+
+/** Calls that end a git-lfs command with a diagnostic or a status, or validate its operands. */
+export const GO_REFUSAL_CALLS = [
+  'Exit',
+  'ExitWithError',
+  'ExitWithCode',
+  'FullError',
+  'LoggedError',
+  'Panic',
+  'os.Exit',
+  'cobra.ExactArgs',
+  'cobra.MinimumNArgs',
+  'cobra.MaximumNArgs',
+  'cobra.RangeArgs',
+  'cobra.NoArgs',
+  'cobra.OnlyValidArgs',
+];
+/**
+ * Package helpers that only print (Print, Error) or are the refusal calls themselves. They
+ * are not references a closure must list: a call to them is either a site or output.
+ */
+const GO_SINKS = new Set(['Print', 'Error', ...GO_REFUSAL_CALLS.filter((call) => !call.includes('.'))]);
+
+/** Offset just past the Go literal ("...", `raw` or 'r') starting at `start`. */
+function goLiteralEnd(source, start) {
+  const quote = source[start];
+  if (quote === '`') {
+    const end = source.indexOf('`', start + 1);
+    return end < 0 ? source.length : end + 1;
+  }
+  let i = start + 1;
+  while (i < source.length && source[i] !== quote && source[i] !== '\n') i += source[i] === '\\' ? 2 : 1;
+  return i + 1;
+}
+
+/** Offset-preserving views of Go source: `code` blanks comments, `scan` also literal contents. */
+export function goViews(source) {
+  let code = '';
+  let scan = '';
+  for (let i = 0; i < source.length; ) {
+    const c = source[i];
+    if (c === '/' && (source[i + 1] === '*' || source[i + 1] === '/')) {
+      const block = source[i + 1] === '*';
+      const end = block ? source.indexOf('*/', i + 2) : source.indexOf('\n', i);
+      const stop = end < 0 ? source.length : block ? end + 2 : end;
+      const blank = source.slice(i, stop).replace(/[^\n]/g, ' ');
+      code += blank;
+      scan += blank;
+      i = stop;
+    } else if (c === '"' || c === '`' || c === "'") {
+      const end = goLiteralEnd(source, i);
+      const literal = source.slice(i, end);
+      code += literal;
+      scan += c + literal.slice(1, -1).replace(/[^\n]/g, ' ') + literal.slice(-1);
+      i = end;
+    } else {
+      code += c;
+      scan += c;
+      i += 1;
+    }
+  }
+  return { code, scan };
+}
+
+/**
+ * Top-level Go functions of one file, keyed by name; a method is keyed `Type.name`. Each
+ * entry is the body's [start, end) offsets in the scan view, braces excluded.
+ */
+export function goFunctions(scan) {
+  const found = new Map();
+  for (const match of scan.matchAll(/^func\s+(?:\(\s*\w*\s*\*?\s*(\w+)[^)]*\)\s*)?(\w+)\s*\(/gm)) {
+    const name = match[1] ? `${match[1]}.${match[2]}` : match[2];
+    const params = match.index + match[0].length - 1;
+    const afterParams = matching(scan, params) + 1;
+    // gofmt ends the signature line with the body's opening brace.
+    const lineEnd = scan.indexOf('\n', afterParams);
+    const line = scan.slice(afterParams, lineEnd < 0 ? scan.length : lineEnd);
+    const open = afterParams + line.lastIndexOf('{');
+    if (open < afterParams) continue;
+    const close = matching(scan, open);
+    found.set(name, { start: open + 1, end: close });
+  }
+  return found;
+}
+
+/** Package-level function names (methods as `Type.name`) defined in a set of Go files. */
+export function goPackageFunctions(sources) {
+  const names = new Set();
+  for (const source of sources) for (const name of goFunctions(goViews(source).scan).keys()) names.add(name);
+  return names;
+}
+
+function goBody(source, name) {
+  const { code, scan } = goViews(source);
+  const body = goFunctions(scan).get(name);
+  if (!body) throw new Error(`Go function ${name} not found`);
+  return { code, scan, body };
+}
+
+const goDecode = (literal) =>
+  literal.startsWith('`') ? literal.slice(1, -1) : decode(literal.slice(1, -1));
+
+/** Diagnostic text of a Go refusal call. */
+function goSiteText(call, args) {
+  if (call === 'ExitWithCode' || call === 'os.Exit') return `exit ${args[0] ?? ''}`.trim();
+  if (call.startsWith('cobra.')) return `${call.slice(6)}(${args.join(', ')})`;
+  // LoggedError and Panic take the error first and the message second.
+  const message = call === 'LoggedError' || call === 'Panic' ? args[1] : args[0];
+  if (message === undefined) return `<${args.join(', ')}>`;
+  const literals = [...message.matchAll(/"(?:[^"\\\n]|\\.)*"|`[^`]*`/g)].map((m) => goDecode(m[0]));
+  if (!literals.length) return `<${message.replace(/\s+/g, ' ').trim()}>`;
+  // tr.Tr.GetN(singular, plural, n, ...) carries both forms.
+  return /\bGetN\s*\(/.test(message) ? literals.slice(0, 2).join('|') : literals[0];
+}
+
+/** Refusal sites of one Go function (or `Type.method`), in source order. */
+export function goRefusalSites(source, name) {
+  const { code, scan, body } = goBody(source, name);
+  const text = scan.slice(body.start, body.end);
+  const calls = GO_REFUSAL_CALLS.map((call) => call.replace('.', '\\.')).join('|');
+  const sites = [];
+  for (const match of text.matchAll(new RegExp(`(?<![\\w.])(${calls})\\s*\\(`, 'g'))) {
+    const open = body.start + match.index + match[0].length - 1;
+    const close = matching(scan, open);
+    const args = splitArguments(code.slice(open + 1, close), scan.slice(open + 1, close));
+    const line = code.slice(0, body.start + match.index).split('\n').length;
+    sites.push({ function: name, call: match[1], text: goSiteText(match[1], args), line });
+  }
+  // cobra.OnlyValidArgs is passed as a value, not called.
+  for (const match of text.matchAll(/(?<![\w.])cobra\.OnlyValidArgs\b(?!\s*\()/g)) {
+    const line = code.slice(0, body.start + match.index).split('\n').length;
+    sites.push({ function: name, call: 'cobra.OnlyValidArgs', text: 'OnlyValidArgs', line });
+  }
+  return sites.sort((a, b) => a.line - b.line);
+}
+
+/**
+ * Package functions that a Go function calls or passes as a value (RegisterCommand takes the
+ * Run function by name). Methods reached through a value are not enumerated. The output and
+ * refusal helpers are sinks, not references.
+ */
+export function goReferencedFunctions(source, name, packageFunctions) {
+  const { scan, body } = goBody(source, name);
+  const found = new Set();
+  for (const match of scan.slice(body.start, body.end).matchAll(/(?<![\w.])[A-Za-z_]\w*\b/g)) {
+    const word = match[0];
+    if (word !== name && packageFunctions.has(word) && !GO_SINKS.has(word)) found.add(word);
+  }
+  return [...found].sort();
+}

@@ -146,7 +146,7 @@ export async function commandProgress(requested) {
           runtimeTests: record.tests.filter((t) => !t.startsWith('test/types/')),
           completion: {
             closure: Boolean(record.closure),
-            gaps: completionGaps(record, { facets: audit.facets, baseline: inventory.baselines.git }),
+            gaps: completionGaps(record, { facets: audit.facets, baseline: inventory.baselines.git, lfsBaseline: inventory.baselines.lfs }),
           },
           achieved: [...by('modeled'), ...text.filter((s) => classify(s) === 'achieved')],
           delegation: [...by('delegated'), ...text.filter((s) => classify(s) === 'delegation')],
