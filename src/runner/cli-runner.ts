@@ -1007,6 +1007,9 @@ export class CliRunner {
     internal = false,
   ): Promise<RawResult<string | Uint8Array>> {
     validateIO({ stdin: opts?.stdin, env: opts?.env, failOnStdinError: opts?.failOnStdinError });
+    // The target this call runs against, fixed now: later edits to the caller's object (or to an
+    // event a callback received) must not change what the end event reports.
+    const target: ExecutionContext = { ...context };
     const argv = executable
       ? [this.companionBinaries[executable], ...args]
       : this.buildArgv(context, args);
@@ -1065,7 +1068,8 @@ export class CliRunner {
         type: 'start',
         timestamp: startTimestamp,
         argv,
-        context,
+        // A copy: a callback that edits the event must not redirect later commands.
+        context: { ...target },
       });
     }
 
@@ -1153,7 +1157,7 @@ export class CliRunner {
           type: 'end',
           timestamp: endTimestamp,
           argv,
-          context,
+          context: { ...target },
           stdout: '',
           stderr: error instanceof Error ? error.message : String(error),
           exitCode: -1,
@@ -1185,7 +1189,7 @@ export class CliRunner {
         type: 'end',
         timestamp: endTimestamp,
         argv,
-        context,
+        context: { ...target },
         stdout: typeof result.stdout === 'string' ? result.stdout : '',
         ...(typeof result.stdout === 'string'
           ? {}

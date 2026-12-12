@@ -835,6 +835,35 @@ describe('CliRunner', () => {
       }
     });
 
+    it('reports the target fixed at start even when the caller or a callback edits it', async () => {
+      const adapters = createMockAdapters();
+      const context = { type: 'worktree' as const, workdir: '/repo-a' };
+      const spawn = adapters.exec.spawn as ReturnType<typeof vi.fn>;
+      spawn.mockImplementation(async () => {
+        context.workdir = '/repo-b';
+        return { stdout: '', stderr: '', exitCode: 0, aborted: false };
+      });
+      const auditEvents: AuditEvent[] = [];
+      const runner = new CliRunner(adapters, {
+        audit: {
+          onAudit: (event: AuditEvent) => {
+            auditEvents.push(event);
+            if (event.type === 'start' && event.context.type === 'worktree') {
+              event.context.workdir = '<redacted>';
+            }
+          },
+        },
+      });
+
+      await runner.run(context, ['status']);
+
+      expect(spawn.mock.calls[0]?.[0].argv).toContain('/repo-a');
+      expect(auditEvents.map((event) => event.context)).toEqual([
+        { type: 'worktree', workdir: '<redacted>' },
+        { type: 'worktree', workdir: '/repo-a' },
+      ]);
+    });
+
     it('should include worktree context in audit events', async () => {
       const adapters = createMockAdapters();
       const auditEvents: AuditEvent[] = [];
