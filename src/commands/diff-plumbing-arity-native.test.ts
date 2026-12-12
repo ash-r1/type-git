@@ -1,0 +1,180 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TypeGit } from '../adapters/node/index.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { commandArguments } from './build.js';
+
+/**
+ * After setup_revisions, diff-index needs exactly one revision and diff-files needs none. Every
+ * word before "--" is a revision, so some counts are known from argv alone; the words without
+ * "--" can be revisions or paths and are left to Git.
+ */
+type Word = string | { operand: string };
+type Case = readonly [words: readonly Word[], accepted: boolean];
+
+/** ROOT is replaced by the root commit, whose "^@" adds no revision. */
+const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
+  'diff-index': [
+    [[], false],
+    [['--cached'], false],
+    [['--merge-base'], false],
+    [['-m', '-p'], false],
+    [['--', 'f'], false],
+    [['--end-of-options', '--', 'f'], false],
+    [['HEAD'], true],
+    [['HEAD', '--', 'f'], true],
+    [['HEAD', 'f'], true],
+    [['--cached', 'HEAD'], true],
+    [['^HEAD'], true],
+    [['HEAD', 'HEAD', '--', 'f'], false],
+    [['HEAD', 'HEAD~1', '--'], false],
+    [['HEAD', '^HEAD~1', '--', 'f'], false],
+    [['ROOT^@', 'HEAD', '--', 'f'], true],
+    [['--ignore-missing', 'nope', 'HEAD', '--', 'f'], true],
+    [['--default', 'HEAD'], true],
+    [['--default', 'HEAD', '--', 'f'], true],
+    [['--merge'], false],
+    [['--merge', 'HEAD', '--'], false],
+    [['-h'], true],
+    [['--help-all'], true],
+    // Left to Git: a word without "--" can be a path, and refs and stdin are read at runtime.
+    [['HEAD', 'HEAD'], true],
+    [['f'], true],
+    [['HEAD..HEAD', '--'], true],
+    [['--ignore-missing', 'nope', '--', 'f'], true],
+    [['--all', '--', 'f'], true],
+    [['--branches=nomatch', '--', 'f'], true],
+    [['--tags', '--', 'f'], true],
+    [['--remotes', '--', 'f'], true],
+    [['--glob=nomatch', '--', 'f'], true],
+    [['--reflog', '--', 'f'], true],
+    [['--alternate-refs', '--', 'f'], true],
+    [['--indexed-objects', '--', 'f'], true],
+    [['--bisect', '--', 'f'], true],
+    [['--stdin'], true],
+  ],
+  'diff-files': [
+    [[], true],
+    [['f'], true],
+    [['--', 'f'], true],
+    [['-q', '--', 'f'], true],
+    [['HEAD', '--', 'f'], false],
+    [['HEAD', '--'], false],
+    [['^HEAD', '--'], false],
+    [['--end-of-options', 'HEAD', '--', 'f'], false],
+    [['ROOT^@', '--', 'f'], true],
+    [['ROOT^@', 'HEAD', '--', 'f'], false],
+    [['--ignore-missing', 'nope', '--', 'f'], true],
+    [['--default', 'HEAD'], false],
+    [['--default', 'HEAD', '--', 'f'], false],
+    [['--default', 'nope'], false],
+    [['--default', 'HEAD', '--reflog'], false],
+    [['--merge'], false],
+    [['--merge', '--', 'f'], false],
+    // A revision word or a ref-listing option marks revision input as seen even when it adds
+    // nothing, and then setup_revisions skips --default.
+    [['--default', 'HEAD', 'ROOT^@', '--', 'f'], true],
+    [['--default', 'HEAD', 'ROOT^@'], true],
+    [['--default', 'HEAD', '--ignore-missing', 'nope', '--', 'f'], true],
+    [['--default', 'HEAD', '--tags'], true],
+    [['--default', 'HEAD', '--remotes'], true],
+    [['--default', 'HEAD', '--bisect'], true],
+    [['--default', 'HEAD', '--glob=nomatch'], true],
+    [['--default', 'nope', '--tags'], true],
+    // Left to Git: a word without "--" can be a path, and refs and stdin are read at runtime.
+    [['HEAD'], true],
+    [['--all'], true],
+    [['--default', 'HEAD', '--stdin'], true],
+  ],
+};
+
+const VALUED = new Set(['--default']);
+
+function tokens(words: readonly string[]): unknown[] {
+  const result: unknown[] = [];
+  let pending: string | undefined;
+  for (const word of words) {
+    if (pending !== undefined) {
+      result.push([pending, word]);
+      pending = undefined;
+    } else if (word.startsWith('--') && word.includes('=')) {
+      const at = word.indexOf('=');
+      result.push([word.slice(0, at), word.slice(at + 1)]);
+    } else if (VALUED.has(word)) {
+      pending = word;
+    } else if (word === '--' || word.startsWith('-')) {
+      result.push([word]);
+    } else {
+      result.push({ operand: word });
+    }
+  }
+  return result;
+}
+
+describe('diff-index and diff-files revision counts', () => {
+  let root: string;
+  let repo: WorktreeRepo;
+  let env: Record<string, string>;
+  let rootCommit: string;
+  beforeAll(async () => {
+    root = await mkdtemp(join(tmpdir(), 'type-git-diff-plumbing-arity-'));
+    env = {
+      PATH: process.env.PATH ?? '',
+      HOME: root,
+      XDG_CONFIG_HOME: root,
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_COUNT: '0',
+      LC_ALL: 'C',
+      GIT_AUTHOR_NAME: 'Test',
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+    };
+    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    await writeFile(join(repo.workdir, 'f'), 'one\n');
+    await repo.add('f');
+    await repo.commit({ message: 'one' });
+    await writeFile(join(repo.workdir, 'f'), 'two\n');
+    await repo.add('f');
+    await repo.commit({ message: 'two' });
+    await writeFile(join(repo.workdir, 'f'), 'three\n');
+    rootCommit = native(['rev-list', '--max-parents=0', 'HEAD']).stdout.trim();
+  });
+  afterAll(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+  const native = (words: readonly string[]) =>
+    spawnSync('git', ['-C', repo.workdir, ...words], {
+      env,
+      input: '',
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+
+  it.each([
+    'diff-index',
+    'diff-files',
+  ] as const)('%s refuses only counts Git refuses', (command) => {
+    for (const [words, accepted] of CASES[command]) {
+      const plain = words.map((word) =>
+        (typeof word === 'string' ? word : word.operand).replace('ROOT', rootCommit),
+      );
+      const label = JSON.stringify([command, ...plain]);
+      const result = native([command, ...plain]);
+      const build = () => commandArguments(command, tokens(plain) as never);
+      if (accepted) {
+        expect(build, label).not.toThrow();
+      } else {
+        expect(build, label).toThrow(/\[diff-(index|files)\./);
+        expect(result.status, label).not.toBe(0);
+      }
+      if (result.status === 0) {
+        expect(accepted, label).toBe(true);
+      }
+    }
+  });
+});
