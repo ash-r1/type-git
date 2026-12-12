@@ -1,12 +1,22 @@
 import { checkedOperand, checkedOptionValue } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { MergeOpts, MergeResult } from '../core/repo.js';
+import type { MergeOpts, MergeResult, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 import { parsePorcelainV2 } from '../parsers/index.js';
 
+/**
+ * Merge branches
+ *
+ * Wraps: `git merge`
+ *
+ * @example
+ * ```typescript
+ * const result = await git.merge(repo, 'feature-branch');
+ * ```
+ */
 export async function merge(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   branch: string,
   opts?: MergeOpts & ExecOpts,
 ): Promise<MergeResult> {

@@ -3,10 +3,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('unpack-file internal help and callback order', () => {
   let root: string;
@@ -50,7 +51,7 @@ describe('unpack-file internal help and callback order', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -66,7 +67,7 @@ describe('unpack-file internal help and callback order', () => {
     const before = await snapshot();
     const expected = native(['unpack-file', ...words]);
     expect(await snapshot()).toEqual(before);
-    const actual = await strict(repo).command('unpack-file', args as never);
+    const actual = await command(repo, 'unpack-file', args as never);
     expect(await snapshot()).toEqual(before);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
@@ -96,7 +97,7 @@ describe('unpack-file internal help and callback order', () => {
     } finally {
       await rm(expectedFile);
     }
-    const actual = await strict(repo).command('unpack-file', [{ operand: blob }] as never);
+    const actual = await command(repo, 'unpack-file', [{ operand: blob }] as never);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stderr).toBe(expected.stderr);
     expect(actual.stdout.trim()).toMatch(/^\.merge_file_[A-Za-z0-9]+$/);
@@ -117,16 +118,16 @@ describe('unpack-file internal help and callback order', () => {
   it('keeps multiword usage and wrapper operand-count errors separate', async () => {
     for (const flag of ['-h', '--help-all']) {
       await expect(
-        strict(repo).command('unpack-file', [[flag], { operand: 'ignored' }] as never),
+        command(repo, 'unpack-file', [[flag], { operand: 'ignored' }] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       expect(native(['unpack-file', flag, 'ignored']).status).not.toBe(0);
     }
-    await expect(strict(repo).command('unpack-file', [] as never)).rejects.toBeInstanceOf(
+    await expect(command(repo, 'unpack-file', [] as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
     expect(native(['unpack-file']).status).not.toBe(0);
     await expect(
-      strict(repo).command('unpack-file', [
+      command(repo, 'unpack-file', [
         ['--help-all'],
         { operand: 'one' },
         { operand: 'two' },
@@ -136,7 +137,7 @@ describe('unpack-file internal help and callback order', () => {
   });
   it('preserves the literal marker control and invalid tuple boundary', async () => {
     await compare([{ operand: '--' }], ['--']);
-    await expect(strict(repo).command('unpack-file', [['--']] as never)).rejects.toBeInstanceOf(
+    await expect(command(repo, 'unpack-file', [['--']] as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
   });

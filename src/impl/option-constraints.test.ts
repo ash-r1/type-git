@@ -4,15 +4,16 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { COMMAND_CONSTRAINTS } from '../constraints/commands.js';
 import { assignments } from '../constraints/explore.js';
 import { INPUT_CONSTRAINTS } from '../constraints/inputs.js';
 import { violations } from '../constraints/model.js';
-import type { CloneOpts, Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
+import type { CloneOpts } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from './git-impl.js';
 
 const supportsSubmoduleFilter = spawnSync('git', ['clone', '-h'], {
   encoding: 'utf8',
@@ -34,7 +35,7 @@ const supportsWorktreeOrphan = spawnSync('git', ['worktree', 'add', '-h'], {
 
 describe('option constraints against independent Git executions', () => {
   let root: string;
-  let git: Git;
+  let git: GitContext;
   let repo: WorktreeRepo;
   let environment: NodeJS.ProcessEnv;
   beforeEach(async () => {
@@ -52,17 +53,17 @@ describe('option constraints against independent Git executions', () => {
       GIT_TERMINAL_PROMPT: '0',
     };
     await writeFile(join(root, 'empty-config'), '');
-    git = createGitSync({
-      adapters: createNodeAdapters(),
+    git = {
+      runtime: createNodeAdapters(),
       home: root,
       inheritEnv: false,
       env: environment,
-    });
-    repo = await git.init(join(root, 'source'));
-    await repo.raw(['symbolic-ref', 'HEAD', 'refs/heads/main']);
+    };
+    repo = await tg.init(git, join(root, 'source'));
+    await tg.raw(repo, ['symbolic-ref', 'HEAD', 'refs/heads/main']);
     await writeFile(join(repo.workdir, 'file'), 'initial\n');
-    await repo.add('file');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, 'file');
+    await tg.commit(repo, { message: 'initial' });
   });
   afterEach(async () => {
     await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
@@ -79,7 +80,7 @@ describe('option constraints against independent Git executions', () => {
   }
 
   it('checks ls-remote sort keys like Git for every client', async () => {
-    const bare = await git.clone(repo.workdir, join(root, 'bare-sort'), { bare: true });
+    const bare = await tg.clone(git, repo.workdir, join(root, 'bare-sort'), { bare: true });
     for (const sort of [
       'refname',
       '-refname',
@@ -97,9 +98,9 @@ describe('option constraints against independent Git executions', () => {
       const native = raw(['ls-remote', `--sort=${sort}`, repo.workdir]);
       const label = `${JSON.stringify(sort)}: ${native.stderr}`;
       for (const run of [
-        () => git.lsRemote(repo.workdir, { sort }),
-        () => repo.lsRemote(repo.workdir, { sort }),
-        () => bare.lsRemote(repo.workdir, { sort }),
+        () => tg.lsRemote(git, repo.workdir, { sort }),
+        () => tg.lsRemote(repo, repo.workdir, { sort }),
+        () => tg.lsRemote(bare, repo.workdir, { sort }),
       ]) {
         if (native.status === 0) {
           await expect(run(), label).resolves.toBeDefined();
@@ -148,9 +149,9 @@ describe('option constraints against independent Git executions', () => {
       const native = raw(['init', '-q', ...spelled, target()]);
       const label = `${String(shared)}: ${native.stderr}`;
       if (native.status === 0) {
-        await expect(git.init(target(), { shared }), label).resolves.toBeDefined();
+        await expect(tg.init(git, target(), { shared }), label).resolves.toBeDefined();
       } else {
-        await expect(git.init(target(), { shared }), label).rejects.toBeInstanceOf(
+        await expect(tg.init(git, target(), { shared }), label).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       }
@@ -161,23 +162,23 @@ describe('option constraints against independent Git executions', () => {
       const valid = raw(['check-ref-format', `refs/heads/${name}`]).status === 0;
       const directory = target();
       if (valid) {
-        await expect(git.init(directory, { initialBranch: name }), name).resolves.toBeDefined();
+        await expect(tg.init(git, directory, { initialBranch: name }), name).resolves.toBeDefined();
       } else {
-        await expect(git.init(directory, { initialBranch: name }), name).rejects.toBeInstanceOf(
+        await expect(tg.init(git, directory, { initialBranch: name }), name).rejects.toBeInstanceOf(
           GitArgumentError,
         );
         expect(existsSync(directory), name).toBe(false);
       }
     }
     expect(raw(['-C', root, 'init', '-q', '']).status).not.toBe(0);
-    await expect(git.init('')).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.init(git, '')).rejects.toBeInstanceOf(GitArgumentError);
   });
 
   it('preserves boolean ls-tree abbreviation for worktree and bare repositories', async () => {
-    const bare = await git.clone(repo.workdir, join(root, 'bare'), { bare: true });
+    const bare = await tg.clone(git, repo.workdir, join(root, 'bare'), { bare: true });
     for (const client of [repo, bare]) {
       for (const abbrev of [true, false, 7]) {
-        const entries = await client.lsTree('HEAD', { abbrev });
+        const entries = await tg.lsTree(client, 'HEAD', { abbrev });
         expect(entries).toHaveLength(1);
         expect(entries[0]?.path).toBe('file');
       }
@@ -217,10 +218,10 @@ describe('option constraints against independent Git executions', () => {
         expect(result.status).toBe(0);
       }
     }
-    await expect(repo.lfs.checkout('file', { ours: true } as never)).rejects.toBeInstanceOf(
+    await expect(tg.lfsCheckout(repo, 'file', { ours: true } as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
-    await repo.lfs.checkout('file', { onProgress: () => undefined });
+    await tg.lfsCheckout(repo, 'file', { onProgress: () => undefined });
     const result = raw(['-C', repo.workdir, 'lfs', 'checkout', '--include=*.bin']);
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain('unknown flag');
@@ -252,8 +253,8 @@ describe('option constraints against independent Git executions', () => {
         violations(COMMAND_CONSTRAINTS.lfsLocks, options).length === 0,
       );
     }
-    expect(await repo.lfs.locks({ cached: true })).toEqual([]);
-    expect(await repo.lfs.locks({ cached: true, verify: true })).toEqual([]);
+    expect(await tg.lfsLocks(repo, { cached: true })).toEqual([]);
+    expect(await tg.lfsLocks(repo, { cached: true, verify: true })).toEqual([]);
   }, 30000);
 
   it('compares LFS migrate info fixup combinations, including empty filters and default pointers', async () => {
@@ -278,9 +279,9 @@ describe('option constraints against independent Git executions', () => {
       );
     }
     await expect(
-      repo.lfs.migrateInfo({ fixup: true, pointers: 'follow' } as never),
+      tg.lfsMigrateInfo(repo, { fixup: true, pointers: 'follow' } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
-    await repo.lfs.migrateInfo({ fixup: true, pointers: 'ignore', skipFetch: true });
+    await tg.lfsMigrateInfo(repo, { fixup: true, pointers: 'ignore', skipFetch: true });
   }, 30000);
 
   it('checks LFS migrate import size thresholds and no-rewrite prerequisites', async () => {
@@ -305,13 +306,13 @@ describe('option constraints against independent Git executions', () => {
     }
     const result = raw(['-C', repo.workdir, 'lfs', 'migrate', 'import', '--no-rewrite']);
     expect(result.stderr).toContain('Expected one or more files');
-    await expect(repo.lfs.migrateImport({ noRewrite: true } as never)).rejects.toBeInstanceOf(
+    await expect(tg.lfsMigrateImport(repo, { noRewrite: true } as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
-    await expect(repo.lfs.migrateImport({ above: '1kb', include: '*.bin' })).rejects.toBeInstanceOf(
-      GitArgumentError,
-    );
-    await expect(repo.lfs.migrateExport({} as never)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(
+      tg.lfsMigrateImport(repo, { above: '1kb', include: '*.bin' }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.lfsMigrateExport(repo, {} as never)).rejects.toBeInstanceOf(GitArgumentError);
     const missing = raw(['-C', repo.workdir, 'lfs', 'migrate', 'export', '--skip-fetch']);
     expect(missing.stderr).toContain('must be specified with --include');
   });
@@ -335,23 +336,23 @@ describe('option constraints against independent Git executions', () => {
       );
     }
     await expect(
-      repo.reset('HEAD', { mode: 'hard', intentToAdd: true } as never),
+      tg.reset(repo, 'HEAD', { mode: 'hard', intentToAdd: true } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
   it.skipIf(!supportsRebaseUpdateRefs)(
     'checks rebase backend selections and actions against Git',
     async () => {
-      await repo.raw(['checkout', '-q', '-b', 'topic']);
+      await tg.raw(repo, ['checkout', '-q', '-b', 'topic']);
       await writeFile(join(repo.workdir, 'topic'), 'topic\n');
-      await repo.add('topic');
-      await repo.commit({ message: 'topic' });
-      await repo.raw(['checkout', '-q', 'main']);
+      await tg.add(repo, 'topic');
+      await tg.commit(repo, { message: 'topic' });
+      await tg.raw(repo, ['checkout', '-q', 'main']);
       await writeFile(join(repo.workdir, 'main'), 'main\n');
-      await repo.add('main');
-      await repo.commit({ message: 'main' });
-      await repo.raw(['checkout', '-q', 'topic']);
-      const start = (await repo.raw(['rev-parse', 'topic'])).stdout.trim();
+      await tg.add(repo, 'main');
+      await tg.commit(repo, { message: 'main' });
+      await tg.raw(repo, ['checkout', '-q', 'topic']);
+      const start = (await tg.raw(repo, ['rev-parse', 'topic'])).stdout.trim();
       for (const options of assignments({
         apply: [undefined, true],
         whitespace: [undefined, 'fix'],
@@ -390,7 +391,7 @@ describe('option constraints against independent Git executions', () => {
           raw(['-C', repo.workdir, 'reset', '-q', '--hard', start]);
         }
         const opts = { ...options, quiet: true, ...(options.root ? {} : { upstream: 'main' }) };
-        const refused = await repo.rebase(opts as never).then(
+        const refused = await tg.rebase(repo, opts as never).then(
           () => false,
           (error) => {
             if (error instanceof GitArgumentError) {
@@ -402,23 +403,23 @@ describe('option constraints against independent Git executions', () => {
         raw(['-C', repo.workdir, 'reset', '-q', '--hard', start]);
         expect(refused, `${JSON.stringify(options)}: ${result.stderr}`).toBe(result.status !== 0);
       }
-      await expect(repo.rebase({ abort: true, quiet: true })).rejects.toBeInstanceOf(
+      await expect(tg.rebase(repo, { abort: true, quiet: true })).rejects.toBeInstanceOf(
         GitArgumentError,
       );
       // check_exec_cmd refuses a command with a newline, a blank one, and an empty one in a list.
       for (const exec of ['', 'a\nb', ' \t']) {
-        await expect(repo.rebase({ upstream: 'main', exec })).rejects.toBeInstanceOf(
+        await expect(tg.rebase(repo, { upstream: 'main', exec })).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       }
       await expect(
-        repo.rebase({ upstream: 'main', exec: ['true', ''] } as never),
+        tg.rebase(repo, { upstream: 'main', exec: ['true', ''] } as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       for (const exec of ['', 'a\nb', ' \t']) {
         expect(raw(['-C', repo.workdir, 'rebase', '--exec', exec, 'main']).status).not.toBe(0);
       }
       await expect(
-        repo.rebase({ upstream: 'main', whitespace: 'bogus' } as never),
+        tg.rebase(repo, { upstream: 'main', whitespace: 'bogus' } as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       expect(raw(['-C', repo.workdir, 'rebase', '--whitespace', 'bogus', 'main']).status).not.toBe(
         0,
@@ -428,7 +429,7 @@ describe('option constraints against independent Git executions', () => {
   );
 
   it.skipIf(!supportsRebaseEmptyStop)('passes rebase --empty=stop to Git', async () => {
-    await repo.rebase({ upstream: 'main', empty: 'stop' });
+    await tg.rebase(repo, { upstream: 'main', empty: 'stop' });
   });
 
   it('checks show output-format and first-pass quiet combinations against Git', async () => {
@@ -463,16 +464,16 @@ describe('option constraints against independent Git executions', () => {
       ).toBe(true);
     }
     await expect(
-      repo.show('HEAD', { nameOnly: true, nameStatus: true } as never),
+      tg.show(repo, 'HEAD', { nameOnly: true, nameStatus: true } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     await expect(
-      repo.show('HEAD', { quiet: true, nameOnly: true } as never),
+      tg.show(repo, 'HEAD', { quiet: true, nameOnly: true } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     await expect(
-      repo.show('HEAD', { quiet: true, stat: true, nameOnly: true } as never),
+      tg.show(repo, 'HEAD', { quiet: true, stat: true, nameOnly: true } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     // Git releases differ on whether --stat output survives --quiet; only acceptance is portable.
-    await expect(repo.show('HEAD', { quiet: true, stat: true })).resolves.toMatch(/^commit /);
+    await expect(tg.show(repo, 'HEAD', { quiet: true, stat: true })).resolves.toMatch(/^commit /);
   });
 
   it('checks add mode, dry-run and executable-bit combinations against Git', async () => {
@@ -516,10 +517,12 @@ describe('option constraints against independent Git executions', () => {
       const reinterpretedAll = options.all === true && options.ignoreRemoval === true;
       expect(rejected.includes('add.all-ignoreRemoval')).toBe(reinterpretedAll);
       if (rejected.length > 0 || reinterpretedAll) {
-        await expect(repo.add('file', options as never)).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.add(repo, 'file', options as never)).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
       } else {
         // The real emission order must reach the same native acceptance.
-        await expect(repo.add('file', options as never)).resolves.toBeUndefined();
+        await expect(tg.add(repo, 'file', options as never)).resolves.toBeUndefined();
       }
     }
   });
@@ -527,18 +530,18 @@ describe('option constraints against independent Git executions', () => {
   it('checks empty pathspecs in add, rm, path checkout and restore against Git', async () => {
     // rm runs as a dry run so every case starts from the same tracked file.
     const commands = [
-      { name: 'add', argv: ['add'], run: (paths: string[]) => repo.add(paths) },
+      { name: 'add', argv: ['add'], run: (paths: string[]) => tg.add(repo, paths) },
       {
         name: 'rm',
         argv: ['rm', '--dry-run'],
-        run: (paths: string[]) => repo.rm(paths, { dryRun: true }),
+        run: (paths: string[]) => tg.rm(repo, paths, { dryRun: true }),
       },
-      { name: 'checkout', argv: ['checkout'], run: (paths: string[]) => repo.checkout(paths) },
-      { name: 'restore', argv: ['restore'], run: (paths: string[]) => repo.restore(paths) },
+      { name: 'checkout', argv: ['checkout'], run: (paths: string[]) => tg.checkout(repo, paths) },
+      { name: 'restore', argv: ['restore'], run: (paths: string[]) => tg.restore(repo, paths) },
       {
         name: 'restore --staged',
         argv: ['restore', '--staged'],
-        run: (paths: string[]) => repo.restore(paths, { staged: true }),
+        run: (paths: string[]) => tg.restore(repo, paths, { staged: true }),
       },
     ];
     for (const command of commands) {
@@ -558,9 +561,9 @@ describe('option constraints against independent Git executions', () => {
       }
     }
     // A single string is checked like a one-element list.
-    await expect(repo.add('')).rejects.toBeInstanceOf(GitArgumentError);
-    await expect(repo.restore('')).rejects.toBeInstanceOf(GitArgumentError);
-    await expect(repo.rm('', { dryRun: true })).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.add(repo, '')).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.restore(repo, '')).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.rm(repo, '', { dryRun: true })).rejects.toBeInstanceOf(GitArgumentError);
   });
 
   it('checks empty switch targets against Git', async () => {
@@ -575,10 +578,10 @@ describe('option constraints against independent Git executions', () => {
       // Kept independent of the rule table: Git never accepts an empty target.
       expect(result.status, label).toBe(128);
       expect(violations(INPUT_CONSTRAINTS.switchTarget, { branch: '' }), label).toHaveLength(1);
-      await expect(repo.switch('', opts), label).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(tg.switch(repo, '', opts), label).rejects.toBeInstanceOf(GitArgumentError);
     }
     expect(violations(INPUT_CONSTRAINTS.switchTarget, { branch: 'main' })).toHaveLength(0);
-    await expect(repo.switch('main')).resolves.toBeUndefined();
+    await expect(tg.switch(repo, 'main')).resolves.toBeUndefined();
   });
 
   it('checks switch modes, tracking, start points and conflict styles against Git', async () => {
@@ -652,12 +655,12 @@ describe('option constraints against independent Git executions', () => {
         const label = `${JSON.stringify(args.slice(3))}: ${result.stderr} ${rejected.join(',')}`;
         expect(result.status === 0, label).toBe(rejected.length === 0);
         if (rejected.length > 0) {
-          await expect(repo.switch(target, options as never), label).rejects.toBeInstanceOf(
+          await expect(tg.switch(repo, target, options as never), label).rejects.toBeInstanceOf(
             GitArgumentError,
           );
         } else {
           reset();
-          await expect(repo.switch(target, options as never), label).resolves.toBeUndefined();
+          await expect(tg.switch(repo, target, options as never), label).resolves.toBeUndefined();
           reset();
         }
       }
@@ -750,21 +753,21 @@ describe('option constraints against independent Git executions', () => {
         if (rejected.length === 0 && creates && target !== '' && result.status !== 0) {
           // An invalid new branch name is refused at runtime by checkedNewBranchName.
           expect(result.stderr, label).toMatch(/is not a valid branch name/);
-          await expect(repo.checkout(target, options as never), label).rejects.toBeInstanceOf(
+          await expect(tg.checkout(repo, target, options as never), label).rejects.toBeInstanceOf(
             GitArgumentError,
           );
           continue;
         }
         if (rejected.length > 0) {
           expect(result.status, label).not.toBe(0);
-          await expect(repo.checkout(target, options as never), label).rejects.toBeInstanceOf(
+          await expect(tg.checkout(repo, target, options as never), label).rejects.toBeInstanceOf(
             GitArgumentError,
           );
         } else {
           expect(result.status, label).toBe(0);
           expect(startsAt(target), label).toBe(startCommit);
           reset();
-          await expect(repo.checkout(target, options as never), label).resolves.toBeUndefined();
+          await expect(tg.checkout(repo, target, options as never), label).resolves.toBeUndefined();
           expect(startsAt(target), label).toBe(startCommit);
         }
       }
@@ -796,9 +799,10 @@ describe('option constraints against independent Git executions', () => {
       { force: true },
       { source: 'side', pathspecFromFile: '' },
     ]) {
-      await expect(repo.checkout([], opts as never), JSON.stringify(opts)).rejects.toBeInstanceOf(
-        GitArgumentError,
-      );
+      await expect(
+        tg.checkout(repo, [], opts as never),
+        JSON.stringify(opts),
+      ).rejects.toBeInstanceOf(GitArgumentError);
     }
     expect(raw(['-C', repo.workdir, 'symbolic-ref', '--short', 'HEAD']).stdout.trim()).toBe('main');
   });
@@ -840,10 +844,10 @@ describe('option constraints against independent Git executions', () => {
       const label = `${JSON.stringify(argv)}: ${result.stderr}`;
       reset();
       if (result.status === 0) {
-        await expect(repo.switch(target, options as never), label).resolves.toBeUndefined();
+        await expect(tg.switch(repo, target, options as never), label).resolves.toBeUndefined();
       } else {
         expect(result.stderr, label).toMatch(/is not a valid branch name/);
-        await expect(repo.switch(target, options as never), label).rejects.toBeInstanceOf(
+        await expect(tg.switch(repo, target, options as never), label).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       }
@@ -861,7 +865,9 @@ describe('option constraints against independent Git executions', () => {
       const label = `${JSON.stringify(argv)}: ${result.stderr}`;
       reset();
       expect(result.status, label).toBe(128);
-      await expect(repo.switch(target, options), label).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(tg.switch(repo, target, options), label).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
     }
     reset();
   });
@@ -944,7 +950,7 @@ describe('option constraints against independent Git executions', () => {
           );
         }
         if (rejected.length > 0) {
-          await expect(repo.restore(paths, options as never), label).rejects.toBeInstanceOf(
+          await expect(tg.restore(repo, paths, options as never), label).rejects.toBeInstanceOf(
             GitArgumentError,
           );
         }
@@ -955,8 +961,8 @@ describe('option constraints against independent Git executions', () => {
   it('forwards an empty pathspec file option and follows the executing Git', async () => {
     // Git 2.43 cannot open an empty pathspec file; newer Git ignores the empty value.
     for (const [command, call] of [
-      ['restore', () => repo.restore(['file'], { pathspecFromFile: '' } as never)],
-      ['add', () => repo.add(['file'], { pathspecFromFile: '' } as never)],
+      ['restore', () => tg.restore(repo, ['file'], { pathspecFromFile: '' } as never)],
+      ['add', () => tg.add(repo, ['file'], { pathspecFromFile: '' } as never)],
     ] as const) {
       const result = raw(['-C', repo.workdir, command, '--pathspec-from-file=', '--', 'file']);
       if (result.status === 0) {
@@ -967,7 +973,7 @@ describe('option constraints against independent Git executions', () => {
     }
     // A non-empty pathspec file still replaces command-line paths.
     await expect(
-      repo.restore(['file'], { pathspecFromFile: 'paths' } as never),
+      tg.restore(repo, ['file'], { pathspecFromFile: 'paths' } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
@@ -1006,7 +1012,7 @@ describe('option constraints against independent Git executions', () => {
         violations(COMMAND_CONSTRAINTS.stashPush, options).length === 0,
       );
     }
-    await expect(repo.stash.push({ staged: true, all: true } as never)).rejects.toBeInstanceOf(
+    await expect(tg.stashPush(repo, { staged: true, all: true } as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
   }, 30000);
@@ -1031,7 +1037,7 @@ describe('option constraints against independent Git executions', () => {
       );
     }
     await expect(
-      repo.remote.add('invalid', repo.workdir, { mirror: 'push', track: 'main' } as never),
+      tg.remoteAdd(repo, 'invalid', repo.workdir, { mirror: 'push', track: 'main' } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
@@ -1048,7 +1054,7 @@ describe('option constraints against independent Git executions', () => {
       setup(['-C', workdir, 'remote', 'add', 'o', repo.workdir]);
       // The fetch creates refs/remotes/o/main, so `set-head o main` can succeed.
       setup(['-C', workdir, 'fetch', '-q', 'o']);
-      return { workdir, opened: await git.open(workdir) };
+      return { workdir, opened: await tg.openRepo(git, workdir) };
     };
     let index = 0;
     type Outcome = 'ok' | 'argument' | 'git';
@@ -1086,7 +1092,7 @@ describe('option constraints against independent Git executions', () => {
     ] as const) {
       await outcome(
         ['remote', 'add', name, repo.workdir],
-        (r) => r.remote.add(name, repo.workdir),
+        (r) => tg.remoteAdd(r, name, repo.workdir),
         expected,
       );
     }
@@ -1098,7 +1104,7 @@ describe('option constraints against independent Git executions', () => {
     ] as const) {
       await outcome(
         ['remote', 'add', '-f', '-t', track, 'n', repo.workdir],
-        (r) => r.remote.add('n', repo.workdir, { track, fetch: true }),
+        (r) => tg.remoteAdd(r, 'n', repo.workdir, { track, fetch: true }),
         expected,
       );
     }
@@ -1113,7 +1119,7 @@ describe('option constraints against independent Git executions', () => {
     ] as const) {
       await outcome(
         ['remote', 'rename', oldName, newName],
-        (r) => r.remote.rename(oldName, newName),
+        (r) => tg.remoteRename(r, oldName, newName),
         expected,
       );
     }
@@ -1127,7 +1133,7 @@ describe('option constraints against independent Git executions', () => {
     ] as const) {
       await outcome(
         ['remote', 'set-head', 'o', branch],
-        (r) => r.remote.setHead('o', branch),
+        (r) => tg.remoteSetHead(r, 'o', branch),
         expected,
       );
     }
@@ -1144,7 +1150,7 @@ describe('option constraints against independent Git executions', () => {
     ] as const) {
       await outcome(
         ['remote', 'set-head', '-d', name],
-        (r) => r.remote.setHead(name, undefined, { delete: true }),
+        (r) => tg.remoteSetHead(r, name, undefined, { delete: true }),
         expected,
       );
     }
@@ -1155,7 +1161,7 @@ describe('option constraints against independent Git executions', () => {
     const isolated = async () => {
       const workdir = join(root, `worktree-${index++}`);
       raw(['clone', '-q', repo.workdir, workdir]);
-      return { workdir, opened: await git.open(workdir) };
+      return { workdir, opened: await tg.openRepo(git, workdir) };
     };
     const outcome = async (
       args: (place: string) => string[],
@@ -1193,7 +1199,7 @@ describe('option constraints against independent Git executions', () => {
       expect(
         await outcome(
           (place) => ['worktree', 'add', '-b', branch, join(place, at)],
-          (r, place) => r.worktree.add(join(place, at), { branch }),
+          (r, place) => tg.worktreeAdd(r, join(place, at), { branch }),
         ),
         branch,
       ).toBe(expected);
@@ -1201,7 +1207,7 @@ describe('option constraints against independent Git executions', () => {
     // --orphan -b names the orphan branch instead of dropping -b.
     const orphan = await isolated();
     if (supportsWorktreeOrphan) {
-      await orphan.opened.worktree.add(`${orphan.workdir}-trees/orphan`, {
+      await tg.worktreeAdd(orphan.opened, `${orphan.workdir}-trees/orphan`, {
         orphan: true,
         branch: 'named',
       });
@@ -1221,7 +1227,7 @@ describe('option constraints against independent Git executions', () => {
       expect(
         await outcome(
           (place) => ['worktree', 'add', '--', join(place, name)],
-          (r, place) => r.worktree.add(join(place, name)),
+          (r, place) => tg.worktreeAdd(r, join(place, name)),
         ),
         name,
       ).toBe(expected);
@@ -1230,13 +1236,13 @@ describe('option constraints against independent Git executions', () => {
     expect(
       await outcome(
         (place) => ['worktree', 'add', `${join(place, 'slash')}/`],
-        (r, place) => r.worktree.add(`${join(place, 'slash')}/`),
+        (r, place) => tg.worktreeAdd(r, `${join(place, 'slash')}/`),
       ),
     ).not.toBe('argument');
     expect(
       await outcome(
         (place) => ['worktree', 'add', `${join(place, 'HEAD')}/`],
-        (r, place) => r.worktree.add(`${join(place, 'HEAD')}/`),
+        (r, place) => tg.worktreeAdd(r, `${join(place, 'HEAD')}/`),
       ),
     ).toBe('argument');
     for (const [name, opts] of [
@@ -1245,13 +1251,13 @@ describe('option constraints against independent Git executions', () => {
       ['branch-D', { branch: 'b' }],
     ] as const) {
       await expect(
-        orphan.opened.worktree.add(join(`${orphan.workdir}-trees`, name, '-D'), opts),
+        tg.worktreeAdd(orphan.opened, join(`${orphan.workdir}-trees`, name, '-D'), opts),
       ).resolves.toBeDefined();
     }
     expect(
       await outcome(
         (place) => ['worktree', 'add', '--detach', '--track', join(place, 'tracked')],
-        (r, place) => r.worktree.add(join(place, 'tracked'), { detach: true, track: true }),
+        (r, place) => tg.worktreeAdd(r, join(place, 'tracked'), { detach: true, track: true }),
       ),
     ).toBe('argument');
     for (const [expire, expected] of [
@@ -1265,7 +1271,7 @@ describe('option constraints against independent Git executions', () => {
       expect(
         await outcome(
           () => ['worktree', 'prune', '-n', `--expire=${expire}`],
-          (r) => r.worktree.prune({ dryRun: true, expire }),
+          (r) => tg.worktreePrune(r, { dryRun: true, expire }),
         ),
         expire,
       ).toBe(expected);
@@ -1285,13 +1291,13 @@ describe('option constraints against independent Git executions', () => {
         '--rebase',
       ]);
       expect(result.status, result.stderr).toBe(0);
-      await repo.submodule.update({ checkout: true, merge: true, rebase: true });
+      await tg.submoduleUpdate(repo, { checkout: true, merge: true, rebase: true });
       const bad = raw(['-C', repo.workdir, 'submodule', 'update', '--filter=blob:none']);
       expect(bad.status).not.toBe(0);
-      await expect(repo.submodule.update({ filter: 'blob:none' } as never)).rejects.toBeInstanceOf(
-        GitArgumentError,
-      );
-      await repo.submodule.update({ init: true, filter: 'blob:none' });
+      await expect(
+        tg.submoduleUpdate(repo, { filter: 'blob:none' } as never),
+      ).rejects.toBeInstanceOf(GitArgumentError);
+      await tg.submoduleUpdate(repo, { init: true, filter: 'blob:none' });
     },
   );
 
@@ -1312,17 +1318,17 @@ describe('option constraints against independent Git executions', () => {
       expect(native.status === 0, `${key}: ${native.stderr}`).toBe(valid);
       raw(['-C', repo.workdir, 'config', '--unset', key]);
       if (valid) {
-        await repo.config.setRaw(key, 'v');
-        expect(await repo.config.getRaw(key)).toBe('v');
-        await repo.config.unsetRaw(key);
-        expect(await repo.config.getRaw(key)).toBeUndefined();
+        await tg.configSetRaw(repo, key, 'v');
+        expect(await tg.configGetRaw(repo, key)).toBe('v');
+        await tg.configUnsetRaw(repo, key);
+        expect(await tg.configGetRaw(repo, key)).toBeUndefined();
       } else {
         // Git exits 1 for an invalid key, the status of a missing key, so getRaw used to return
         // undefined; the key is now refused before Git runs.
         expect(raw(['-C', repo.workdir, 'config', '--get', key]).status).toBe(1);
-        await expect(repo.config.getRaw(key)).rejects.toBeInstanceOf(GitArgumentError);
-        await expect(repo.config.setRaw(key, 'v')).rejects.toBeInstanceOf(GitArgumentError);
-        await expect(repo.config.unsetRaw(key)).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.configGetRaw(repo, key)).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.configSetRaw(repo, key, 'v')).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.configUnsetRaw(repo, key)).rejects.toBeInstanceOf(GitArgumentError);
       }
     }
     for (const [name, valid] of [
@@ -1338,13 +1344,15 @@ describe('option constraints against independent Git executions', () => {
       expect(native.status === 0, `${name}: ${native.stderr}`).toBe(valid);
       if (valid) {
         raw(['-C', repo.workdir, 'config', '--rename-section', name, 's']);
-        await repo.config.renameSection('s', name);
-        expect(await repo.config.getRaw(`${name}.k`)).toBe('x');
-        expect(await repo.config.getRaw('s.k')).toBeUndefined();
-        await repo.config.renameSection(name, 's');
-        expect(await repo.config.getRaw('s.k')).toBe('x');
+        await tg.configRenameSection(repo, 's', name);
+        expect(await tg.configGetRaw(repo, `${name}.k`)).toBe('x');
+        expect(await tg.configGetRaw(repo, 's.k')).toBeUndefined();
+        await tg.configRenameSection(repo, name, 's');
+        expect(await tg.configGetRaw(repo, 's.k')).toBe('x');
       } else {
-        await expect(repo.config.renameSection('s', name)).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.configRenameSection(repo, 's', name)).rejects.toBeInstanceOf(
+          GitArgumentError,
+        );
       }
     }
   }, 30000);
@@ -1355,11 +1363,11 @@ describe('option constraints against independent Git executions', () => {
     const bad = raw(['-C', repo.workdir, 'tag', '-m', '', '-F', file, 'invalid']);
     expect(bad.status).not.toBe(0);
     expect(bad.stderr).toMatch(/cannot be used together|only one -F or -m option/);
-    await expect(repo.tag.create('invalid', { message: '', file } as never)).rejects.toBeInstanceOf(
-      GitArgumentError,
-    );
-    await repo.tag.create('empty-message', { message: '' });
-    expect((await repo.raw(['cat-file', '-t', 'empty-message'])).stdout.trim()).toBe('tag');
+    await expect(
+      tg.tagCreate(repo, 'invalid', { message: '', file } as never),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    await tg.tagCreate(repo, 'empty-message', { message: '' });
+    expect((await tg.raw(repo, ['cat-file', '-t', 'empty-message'])).stdout.trim()).toBe('tag');
   });
 
   it('checks cherry-pick and revert commits and control options against Git', async () => {
@@ -1368,8 +1376,9 @@ describe('option constraints against independent Git executions', () => {
     for (const command of ['cherry-pick', 'revert'] as const) {
       const call =
         command === 'cherry-pick'
-          ? (commits: string | string[], opts?: object) => repo.cherryPick(commits, opts as never)
-          : (commits: string | string[], opts?: object) => repo.revert(commits, opts as never);
+          ? (commits: string | string[], opts?: object) =>
+              tg.cherryPick(repo, commits, opts as never)
+          : (commits: string | string[], opts?: object) => tg.revert(repo, commits, opts as never);
       // Independent of WorktreeRepo: no commit prints usage, and an empty word is a bad revision.
       expect(raw(['-C', repo.workdir, command]).status).toBe(129);
       const empty = raw(['-C', repo.workdir, command, '']);
@@ -1410,12 +1419,12 @@ describe('option constraints against independent Git executions', () => {
       }
     }
     // A replay without a control option passes the checks and runs.
-    await repo.revert('HEAD', { noCommit: true });
+    await tg.revert(repo, 'HEAD', { noCommit: true });
     expect(raw(['-C', repo.workdir, 'diff', '--cached', '--quiet']).status).toBe(1);
     raw(['-C', repo.workdir, 'reset', '--hard', '-q']);
     // Undo HEAD with plain Git, then pick the original change back onto it.
     expect(raw(['-C', repo.workdir, 'revert', '--no-edit', 'HEAD']).status).toBe(0);
-    await repo.cherryPick(before, { noCommit: true });
+    await tg.cherryPick(repo, before, { noCommit: true });
     expect(raw(['-C', repo.workdir, 'diff', '--cached', '--quiet']).status).toBe(1);
     raw(['-C', repo.workdir, 'reset', '--hard', '-q', before]);
     expect(head()).toBe(before);
@@ -1455,33 +1464,33 @@ describe('option constraints against independent Git executions', () => {
       expect(result.stderr, args.join(' ')).toMatch(/No pathspec was given/);
     }
     const below = raw(['-C', join(repo.workdir, 'sub'), 'rm', '-r', '-n']);
-    const nested = await git.open(join(repo.workdir, 'sub'));
+    const nested = await tg.openRepo(git, join(repo.workdir, 'sub'));
     if (legacy) {
       expect(below.status, below.stderr).toBe(129);
-      await expect(nested.rm([], { recursive: true, dryRun: true })).rejects.toThrow(
+      await expect(tg.rm(nested, [], { recursive: true, dryRun: true })).rejects.toThrow(
         /usage: git rm/,
       );
     } else {
       expect(below.status, below.stderr).toBe(0);
       expect(below.stdout).toContain("rm 'sub/kept'");
-      await expect(nested.rm([], { recursive: true, dryRun: true })).resolves.toBeUndefined();
+      await expect(tg.rm(nested, [], { recursive: true, dryRun: true })).resolves.toBeUndefined();
     }
-    const refused = repo.rm([], { dryRun: true });
+    const refused = tg.rm(repo, [], { dryRun: true });
     await expect(refused).rejects.toThrow(/No pathspec was given|usage: git rm/);
     await expect(refused).rejects.not.toBeInstanceOf(GitArgumentError);
-    await expect(repo.clean({ dryRun: true, paths: [''] })).rejects.toThrow(/empty-pathspec/);
-    await expect(repo.clean({ dryRun: true, paths: ['untracked.txt', ''] })).rejects.toThrow(
+    await expect(tg.clean(repo, { dryRun: true, paths: [''] })).rejects.toThrow(/empty-pathspec/);
+    await expect(tg.clean(repo, { dryRun: true, paths: ['untracked.txt', ''] })).rejects.toThrow(
       /empty-pathspec/,
     );
-    await expect(repo.rm('')).rejects.toThrow(/empty-pathspec/);
+    await expect(tg.rm(repo, '')).rejects.toThrow(/empty-pathspec/);
     // Accepted calls still reach Git.
-    await expect(repo.clean({ dryRun: true, paths: ['untracked.txt'] })).resolves.toEqual([
+    await expect(tg.clean(repo, { dryRun: true, paths: ['untracked.txt'] })).resolves.toEqual([
       'untracked.txt',
     ]);
-    await expect(repo.clean({ dryRun: true })).resolves.toEqual(['untracked.txt']);
+    await expect(tg.clean(repo, { dryRun: true })).resolves.toEqual(['untracked.txt']);
     const tracked = raw(['-C', repo.workdir, 'ls-files']).stdout.split('\n')[0] ?? '';
     expect(tracked).not.toBe('');
-    await expect(repo.rm(tracked, { dryRun: true })).resolves.toBeUndefined();
+    await expect(tg.rm(repo, tracked, { dryRun: true })).resolves.toBeUndefined();
     await rm(join(repo.workdir, 'untracked.txt'));
   });
 
@@ -1496,46 +1505,46 @@ describe('option constraints against independent Git executions', () => {
         // Older Git (the legacy 2.25 job) still creates these; the Git 2.55.0 baseline refuses
         // them in every repository, and so does type-git.
         raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
-        await expect(repo.tag.create(name), label).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.tagCreate(repo, name), label).rejects.toBeInstanceOf(GitArgumentError);
       } else if (created.status === 0) {
         raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
-        await expect(repo.tag.create(name), label).resolves.toBeUndefined();
-        await expect(repo.tag.delete(name), label).resolves.toBeUndefined();
+        await expect(tg.tagCreate(repo, name), label).resolves.toBeUndefined();
+        await expect(tg.tagDelete(repo, name), label).resolves.toBeUndefined();
       } else {
         expect(created.stderr, label).toMatch(/is not a valid tag name/);
-        await expect(repo.tag.create(name), label).rejects.toBeInstanceOf(GitArgumentError);
+        await expect(tg.tagCreate(repo, name), label).rejects.toBeInstanceOf(GitArgumentError);
       }
     }
     // A name whose refs/tags/<name> is malformed can never exist, so deleting it always fails.
     for (const name of ['', 'a..b', 'a.lock', 'a b', '.a']) {
       const deleted = raw(['-C', repo.workdir, 'tag', '-d', '--', name]);
       expect(deleted.stderr, name).toMatch(/not found/);
-      await expect(repo.tag.delete(name), name).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(tg.tagDelete(repo, name), name).rejects.toBeInstanceOf(GitArgumentError);
     }
     for (const cleanup of ['strip', 'verbatim', 'whitespace', 'bogus', 'Strip', 'scissors']) {
       const result = raw(['-C', repo.workdir, 'tag', '-a', '-m', 'm', `--cleanup=${cleanup}`, 'c']);
       raw(['-C', repo.workdir, 'tag', '-d', 'c']);
       const options = { message: 'm', cleanup } as never;
       if (result.status === 0) {
-        await expect(repo.tag.create('c', options), cleanup).resolves.toBeUndefined();
+        await expect(tg.tagCreate(repo, 'c', options), cleanup).resolves.toBeUndefined();
         raw(['-C', repo.workdir, 'tag', '-d', 'c']);
       } else {
         expect(result.stderr, cleanup).toMatch(/Invalid cleanup mode/);
-        await expect(repo.tag.create('c', options), cleanup).rejects.toBeInstanceOf(
+        await expect(tg.tagCreate(repo, 'c', options), cleanup).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       }
     }
     // An empty cleanup is not emitted, so the tag is created with Git's default cleanup.
     await expect(
-      repo.tag.create('c', { message: 'm', cleanup: '' } as never),
+      tg.tagCreate(repo, 'c', { message: 'm', cleanup: '' } as never),
     ).resolves.toBeUndefined();
     raw(['-C', repo.workdir, 'tag', '-d', 'c']);
     expect(raw(['-C', repo.workdir, 'tag', '-l', '--sort=bogus']).stderr).toMatch(
       /unknown field name: bogus/,
     );
-    await expect(repo.tag.list({ sort: 'bogus' })).rejects.toBeInstanceOf(GitArgumentError);
-    await expect(repo.tag.list({ sort: '-version:refname' })).resolves.toEqual([]);
+    await expect(tg.tagList(repo, { sort: 'bogus' })).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.tagList(repo, { sort: '-version:refname' })).resolves.toEqual([]);
     expect(tags()).toBe('');
   });
 
@@ -1569,7 +1578,7 @@ describe('option constraints against independent Git executions', () => {
         ...options,
         ...(o.separateGitDir ? { separateGitDir: join(root, `typed-gitdir-${index}`) } : {}),
       } as CloneOpts;
-      const call = git.clone(repo.workdir, join(root, `typed-${index++}`), typedOptions);
+      const call = tg.clone(git, repo.workdir, join(root, `typed-${index++}`), typedOptions);
       if (rejected) {
         await expect(call).rejects.toBeInstanceOf(GitArgumentError);
       } else {
@@ -1601,7 +1610,8 @@ describe('option constraints against independent Git executions', () => {
         const result = raw(args);
         const rejected = violations(COMMAND_CONSTRAINTS.clone, options).length > 0;
         expect(result.status === 0, `${JSON.stringify(options)}: ${result.stderr}`).toBe(!rejected);
-        const call = git.clone(
+        const call = tg.clone(
+          git,
           repo.workdir,
           join(root, `filter-typed-${index++}`),
           options as CloneOpts,
@@ -1638,21 +1648,22 @@ describe('option constraints against independent Git executions', () => {
     ]);
     expect(result.status, result.stderr).toBe(0);
     await expect(
-      git.clone(repo.workdir, join(root, 'typed-shallow'), options),
+      tg.clone(git, repo.workdir, join(root, 'typed-shallow'), options),
     ).resolves.toHaveProperty('kind', 'worktree');
   });
 
   it('preserves Git precedence for diff output, status rename controls, date aliases, and signing', async () => {
     await writeFile(join(repo.workdir, 'file'), 'changed\n');
     expect(
-      await repo.diff(undefined, { nameOnly: true, patch: true, stat: true, context: 1 }),
+      await tg.diff(repo, undefined, { nameOnly: true, patch: true, stat: true, context: 1 }),
     ).toEqual(['file']);
     expect(
-      (await repo.diff(undefined, { nameStatus: true, numstat: true, patchWithStat: true })).files,
+      (await tg.diff(repo, undefined, { nameStatus: true, numstat: true, patchWithStat: true }))
+        .files,
     ).toEqual([{ path: 'file', status: 'M' }]);
-    expect((await repo.diff(undefined, { stat: true, numstat: true, patch: true })).raw).toContain(
-      'diff --git',
-    );
+    expect(
+      (await tg.diff(repo, undefined, { stat: true, numstat: true, patch: true })).raw,
+    ).toContain('diff --git');
     const result = raw([
       '-C',
       repo.workdir,
@@ -1663,23 +1674,23 @@ describe('option constraints against independent Git executions', () => {
     ]);
     expect(result.status, result.stderr).toBe(0);
     expect(
-      (await repo.log({ since: '2100-01-01', after: '2000-01-01' })).map((c) => c.hash),
+      (await tg.log(repo, { since: '2100-01-01', after: '2000-01-01' })).map((c) => c.hash),
     ).toEqual(result.stdout.trim().split('\n'));
-    expect(await repo.log({ merges: true, noMerges: true })).toEqual([]);
-    await expect(repo.status({ noRenames: true, findRenames: true })).resolves.toHaveProperty(
+    expect(await tg.log(repo, { merges: true, noMerges: true })).toEqual([]);
+    await expect(tg.status(repo, { noRenames: true, findRenames: true })).resolves.toHaveProperty(
       'entries',
     );
-    expect((await repo.log({ maxCount: -1, skip: -1 })).length).toBeGreaterThan(0);
-    await expect(repo.diff(undefined, { abbrev: -1, renameLimit: -1 })).resolves.toHaveProperty(
+    expect((await tg.log(repo, { maxCount: -1, skip: -1 })).length).toBeGreaterThan(0);
+    await expect(tg.diff(repo, undefined, { abbrev: -1, renameLimit: -1 })).resolves.toHaveProperty(
       'raw',
     );
-    await expect(repo.lsTree('HEAD', { abbrev: -1 })).resolves.toHaveLength(1);
-    await repo.add('file');
+    await expect(tg.lsTree(repo, 'HEAD', { abbrev: -1 })).resolves.toHaveLength(1);
+    await tg.add(repo, 'file');
     await expect(
-      repo.commit({ message: 'unsigned', gpgSign: true, noGpgSign: true }),
+      tg.commit(repo, { message: 'unsigned', gpgSign: true, noGpgSign: true }),
     ).resolves.toHaveProperty('hash');
-    await repo.raw(['mv', 'file', 'renamed']);
-    expect((await repo.status({ noRenames: true, findRenames: true })).entries).toEqual(
+    await tg.raw(repo, ['mv', 'file', 'renamed']);
+    expect((await tg.status(repo, { noRenames: true, findRenames: true })).entries).toEqual(
       expect.arrayContaining([expect.objectContaining({ path: 'renamed', index: 'R' })]),
     );
   });
@@ -1697,7 +1708,7 @@ describe('option constraints against independent Git executions', () => {
           args.push(`--ignored=${i}`);
         }
         const result = raw(args);
-        const outcome = await repo.status({ untracked: u, ignored: i }).then(
+        const outcome = await tg.status(repo, { untracked: u, ignored: i }).then(
           () => 'accepted',
           (error: unknown) => (error instanceof GitArgumentError ? 'refused' : 'failed'),
         );
@@ -1713,14 +1724,14 @@ describe('option constraints against independent Git executions', () => {
     // Git reads a bare 5 as 0.5 (50%), so only the percentage spelling separates these.
     const lines = Array.from({ length: 10 }, (_, n) => `line ${n}\n`);
     await writeFile(join(repo.workdir, 'moved'), lines.join(''));
-    await repo.add('moved');
-    await repo.commit({ message: 'moved' });
-    await repo.raw(['mv', 'moved', 'target']);
+    await tg.add(repo, 'moved');
+    await tg.commit(repo, { message: 'moved' });
+    await tg.raw(repo, ['mv', 'moved', 'target']);
     const replaced = Array.from({ length: 7 }, (_, n) => `other ${n}\n`);
     await writeFile(join(repo.workdir, 'target'), [...lines.slice(0, 3), ...replaced].join(''));
-    await repo.add('target');
+    await tg.add(repo, 'target');
     const renamed = async (findRenames: number) =>
-      (await repo.status({ findRenames })).entries.some(
+      (await tg.status(repo, { findRenames })).entries.some(
         (e) => e.path === 'target' && e.index === 'R',
       );
     expect(await renamed(5)).toBe(true);
@@ -1729,45 +1740,45 @@ describe('option constraints against independent Git executions', () => {
     expect(await renamed(100)).toBe(false);
     // Git turns a zero score into its 50% default, so 0 is refused rather than misread.
     for (const bad of [0, -1, 101, 50.5, Number.NaN]) {
-      await expect(repo.status({ findRenames: bad })).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(tg.status(repo, { findRenames: bad })).rejects.toBeInstanceOf(GitArgumentError);
     }
   });
 
   it('passes accepted force/lease and tag combinations through to Git', async () => {
-    const remote = await git.init(join(root, 'remote'), { bare: true });
-    await repo.remote.add('origin', remote.gitDir);
-    await repo.push({
+    const remote = await tg.init(git, join(root, 'remote'), { bare: true });
+    await tg.remoteAdd(repo, 'origin', remote.gitDir);
+    await tg.push(repo, {
       remote: 'origin',
       repo: remote.gitDir,
       refspec: 'main',
       force: true,
       forceWithLease: { refname: 'refs/heads/main', expect: '' },
     });
-    await repo.fetch({ remote: 'origin', tags: true, noTags: true, jobs: 0, deepen: 0 });
-    expect((await remote.raw(['rev-parse', 'main'])).stdout.trim()).toBe(
-      (await repo.raw(['rev-parse', 'HEAD'])).stdout.trim(),
+    await tg.fetch(repo, { remote: 'origin', tags: true, noTags: true, jobs: 0, deepen: 0 });
+    expect((await tg.raw(remote, ['rev-parse', 'main'])).stdout.trim()).toBe(
+      (await tg.raw(repo, ['rev-parse', 'HEAD'])).stdout.trim(),
     );
   });
 
   it('rejects missing clone dependencies before any spawn and preserves sequencer options', async () => {
     const adapters = createNodeAdapters();
     const spy = vi.spyOn(adapters.exec, 'spawn');
-    const client = createGitSync({ adapters, home: root, env: environment });
+    const client = { runtime: adapters, home: root, env: environment };
     await expect(
-      client.clone(repo.workdir, join(root, 'bad'), { alsoFilterSubmodules: true } as never),
+      tg.clone(client, repo.workdir, join(root, 'bad'), { alsoFilterSubmodules: true } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(spy).not.toHaveBeenCalled();
-    const checked = await client.open(repo.workdir);
+    const checked = await tg.openRepo(client, repo.workdir);
     // A rebase action must be the only argument: Git prints usage whatever the state.
-    await expect(checked.rebase({ abort: true, quiet: true })).rejects.toBeInstanceOf(
+    await expect(tg.rebase(checked, { abort: true, quiet: true })).rejects.toBeInstanceOf(
       GitArgumentError,
     );
     // No operation is in progress: the error must come from Git, after serialization.
     await expect(
-      checked.cherryPick([], { continue: true, cleanup: 'strip' }),
+      tg.cherryPick(checked, [], { continue: true, cleanup: 'strip' }),
     ).rejects.not.toBeInstanceOf(GitArgumentError);
     await expect(
-      checked.push({ remote: 'missing', force: true, forceWithLease: true }),
+      tg.push(checked, { remote: 'missing', force: true, forceWithLease: true }),
     ).rejects.not.toBeInstanceOf(GitArgumentError);
     expect(
       spy.mock.calls.some(

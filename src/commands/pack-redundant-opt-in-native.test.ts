@@ -4,11 +4,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NodeExecAdapter, NodeFsAdapter, TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, NodeExecAdapter, NodeFsAdapter } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 const objectSnapshot = async (directory: string): Promise<Record<string, string>> => {
   const hashes: Record<string, string> = {};
@@ -85,7 +85,7 @@ describe('selected-native pack-redundant opt-in controls', () => {
       expect(hash).toMatch(/^[0-9a-f]{40}$/);
     }
     packFiles = hashes.map((hash) => `.git/objects/pack/pack-${hash}.pack`);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -121,16 +121,14 @@ describe('selected-native pack-redundant opt-in controls', () => {
       const spawn = exec.spawn.bind(exec);
       exec.spawn = (options) => spawn({ ...options, cwd });
       const git = outside
-        ? new TypeGit(
-            createGitSync({
-              adapters: { exec, fs: new NodeFsAdapter() },
-              home: root,
-              inheritEnv: false,
-              env,
-            }),
-          )
+        ? {
+            runtime: { exec, fs: new NodeFsAdapter() },
+            home: root,
+            inheritEnv: false,
+            env,
+          }
         : repo;
-      const actual = await strict(git).command('pack-redundant', args as never, { stdin: input });
+      const actual = await command(git, 'pack-redundant', args as never, { stdin: input });
       expect(await snapshot()).toEqual(before);
       expect(actual.exitCode).toBe(expected.status);
       expect(actual.stdout).toBe(expected.stdout);
@@ -185,11 +183,11 @@ describe('selected-native pack-redundant opt-in controls', () => {
     }
   });
   it('retains missing pack/all input validation', async () => {
-    await expect(strict(repo).command('pack-redundant', [] as never)).rejects.toBeInstanceOf(
+    await expect(command(repo, 'pack-redundant', [] as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
     await expect(
-      strict(repo).command('pack-redundant', [['--i-still-use-this']] as never),
+      command(repo, 'pack-redundant', [['--i-still-use-this']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 });

@@ -3,10 +3,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import type { RawResult } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 describe('native blame color ambiguity', () => {
   let root: string;
@@ -57,7 +58,7 @@ describe('native blame color ambiguity', () => {
     await writeFile(join(root, 'file'), 'fixture\n');
     expect(native(['add', 'file']).status).toBe(0);
     expect(native(['commit', '-qm', 'fixture']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -66,8 +67,8 @@ describe('native blame color ambiguity', () => {
   for (const command of ['blame', 'annotate', 'pickaxe'] as const) {
     it(`${command}: rejects reached ambiguity and preserves ignored tails`, async () => {
       // Exercise runtime rejection even for inputs that the literal API type rejects.
-      const strictRepo = strict(repo);
-      const invoke = strictRepo.command.bind(strictRepo) as unknown as (
+      const invoke = ((commandName: string, args: readonly unknown[]) =>
+        strictCommand(repo, commandName as never, args as never)) as (
         commandName: string,
         args: readonly unknown[],
       ) => Promise<RawResult>;
@@ -111,7 +112,7 @@ describe('native blame color ambiguity', () => {
       const before = await snapshot();
       const expected = native([command, '--color-lines', '--', 'file']);
       expect(expected.status).toBe(0);
-      const actual = await strict(repo).command(command, [
+      const actual = await strictCommand(repo, command, [
         ['--color-lines'],
         ['--'],
         { operand: 'file' },

@@ -1,29 +1,30 @@
 import { describe, expect, it, vi } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
+import { createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
-import { WorktreeRepoImpl } from './worktree-repo-impl.js';
 
 function fixture(stdout = '') {
   const adapters = createNodeAdapters();
   const spawn = vi
     .spyOn(adapters.exec, 'spawn')
     .mockResolvedValue({ stdout, stderr: '', exitCode: 0, aborted: false });
-  return { repo: new WorktreeRepoImpl(new CliRunner(adapters), '/repo'), spawn };
+  return { repo: createWorktreeRepo(new CliRunner(adapters), '/repo'), spawn };
 }
 
 describe('LFS option serialization and output contracts', () => {
   it('forwards conflict stages and destinations', async () => {
     const { repo, spawn } = fixture();
-    await repo.lfs.checkout('file.bin', { theirs: true, to: 'theirs.bin' });
+    await tg.lfsCheckout(repo, 'file.bin', { theirs: true, to: 'theirs.bin' });
     expect(spawn.mock.calls[0]![0].argv).toEqual(
       expect.arrayContaining(['lfs', 'checkout', '--theirs', '--to', 'theirs.bin', 'file.bin']),
     );
-    await expect(repo.lfs.checkout('file.bin', { ours: true } as never)).rejects.toBeInstanceOf(
+    await expect(tg.lfsCheckout(repo, 'file.bin', { ours: true } as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
     await expect(
-      repo.lfs.checkout(['a', 'b'], { ours: true, to: 'out' } as never),
+      tg.lfsCheckout(repo, ['a', 'b'], { ours: true, to: 'out' } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(spawn).toHaveBeenCalledTimes(1);
   });
@@ -49,7 +50,7 @@ describe('LFS option serialization and output contracts', () => {
         ],
       }),
     );
-    const locks = await repo.lfs.locks({ verify: true, cached: true, limit: 0 });
+    const locks = await tg.lfsLocks(repo, { verify: true, cached: true, limit: 0 });
     expect(spawn.mock.calls[0]![0].argv).toEqual(
       expect.arrayContaining(['--verify', '--cached', '--limit', '0']),
     );
@@ -57,10 +58,10 @@ describe('LFS option serialization and output contracts', () => {
       { id: '1', ours: true, owner: { name: '' } },
       { id: '2', ours: false, owner: { name: 'Owner' } },
     ]);
-    await expect(repo.lfs.locks({ verify: true, local: true } as never)).rejects.toBeInstanceOf(
+    await expect(tg.lfsLocks(repo, { verify: true, local: true } as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
-    await expect(repo.lfs.locks({ cached: true, limit: 1 })).rejects.toBeInstanceOf(
+    await expect(tg.lfsLocks(repo, { cached: true, limit: 1 })).rejects.toBeInstanceOf(
       GitArgumentError,
     );
     expect(spawn).toHaveBeenCalledTimes(1);
@@ -68,13 +69,13 @@ describe('LFS option serialization and output contracts', () => {
 
   it('handles empty lock JSON arrays and null', async () => {
     for (const json of ['[]', 'null', '{"ours":null,"theirs":null}']) {
-      expect(await fixture(json).repo.lfs.locks()).toEqual([]);
+      expect(await tg.lfsLocks(fixture(json).repo)).toEqual([]);
     }
   });
 
   it('forwards migrate flags in their own modes and combines filter arrays', async () => {
     const { repo, spawn } = fixture();
-    await repo.lfs.migrateInfo({
+    await tg.lfsMigrateInfo(repo, {
       include: ['*.bin', '*.dat'],
       unit: 'tib',
       pointers: 'follow',
@@ -91,7 +92,7 @@ describe('LFS option serialization and output contracts', () => {
         'main',
       ]),
     );
-    await repo.lfs.migrateImport({
+    await tg.lfsMigrateImport(repo, {
       noRewrite: true,
       files: ['a.bin'],
       message: 'Migrate file',
@@ -106,15 +107,19 @@ describe('LFS option serialization and output contracts', () => {
         'a.bin',
       ]),
     );
-    await repo.lfs.migrateExport({ include: '*.bin', objectMap: 'export.csv', remote: 'origin' });
+    await tg.lfsMigrateExport(repo, {
+      include: '*.bin',
+      objectMap: 'export.csv',
+      remote: 'origin',
+    });
     expect(spawn.mock.calls[2]![0].argv).toEqual(
       expect.arrayContaining(['--object-map=export.csv', '--remote=origin']),
     );
-    await expect(repo.lfs.migrateImport({ top: 3 } as never)).rejects.toBeInstanceOf(
+    await expect(tg.lfsMigrateImport(repo, { top: 3 } as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
     await expect(
-      repo.lfs.migrateExport({ include: '*.bin', fixup: true } as never),
+      tg.lfsMigrateExport(repo, { include: '*.bin', fixup: true } as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(spawn).toHaveBeenCalledTimes(3);
   });

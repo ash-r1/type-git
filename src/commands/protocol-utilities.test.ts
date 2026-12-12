@@ -3,10 +3,11 @@ import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -47,10 +48,10 @@ describe('protocol and text utility grammars', () => {
       GIT_EDITOR: 'true',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -248,7 +249,7 @@ describe('protocol and text utility grammars', () => {
       compare('url-parse', [], [], false);
       compare('checkout--worker', [], [], true, '0000');
       compare('checkout--worker', [{ operand: 'extra' }], ['extra'], false);
-      const result = await strict(repo).command('checkout--worker', [], { stdin: '0000' });
+      const result = await strictCommand(repo, 'checkout--worker', [], { stdin: '0000' });
       expect(result.stdout).toBe('0000');
     },
   );

@@ -6,6 +6,7 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
       "import": {
@@ -15,6 +16,36 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./lfs": {
+      "import": {
+        "types": "./dist/lfs/index.d.ts",
+        "default": "./dist/lfs/index.js"
+      },
+      "require": {
+        "types": "./dist/lfs/index.d.cts",
+        "default": "./dist/lfs/index.cjs"
+      }
+    },
+    "./plumbing": {
+      "import": {
+        "types": "./dist/plumbing/index.d.ts",
+        "default": "./dist/plumbing/index.js"
+      },
+      "require": {
+        "types": "./dist/plumbing/index.d.cts",
+        "default": "./dist/plumbing/index.cjs"
+      }
+    },
+    "./legacy": {
+      "import": {
+        "types": "./dist/legacy/index.d.ts",
+        "default": "./dist/legacy/index.js"
+      },
+      "require": {
+        "types": "./dist/legacy/index.d.cts",
+        "default": "./dist/legacy/index.cjs"
       }
     },
     "./node": {

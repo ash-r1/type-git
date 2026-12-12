@@ -3,12 +3,12 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { ExecAdapter } from '../core/adapters.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 describe('help and immediate command-mode callbacks', () => {
@@ -61,12 +61,10 @@ describe('help and immediate command-mode callbacks', () => {
       spawned.push(options.argv);
       return adapters.exec.spawn(options, handlers);
     };
-    repo = (await createGitSync({
-      adapters: { ...adapters, exec },
-      home: root,
-      inheritEnv: false,
-      env,
-    }).open(root)) as WorktreeRepo;
+    repo = await tg.openRepo(
+      { runtime: { ...adapters, exec }, home: root, inheritEnv: false, env },
+      root,
+    );
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -85,7 +83,7 @@ describe('help and immediate command-mode callbacks', () => {
   ) => {
     const expected = native([command, ...words]);
     spawned.length = 0;
-    const actual = await strict(repo).command(command, args as never);
+    const actual = await strictCommand(repo, command, args as never);
     expect(spawned.at(-1)?.slice(-(words.length + 1))).toEqual([command, ...words]);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
@@ -115,7 +113,7 @@ describe('help and immediate command-mode callbacks', () => {
     });
     it(`${command}: reached multiword completion still rejects`, async () => {
       await expect(
-        strict(repo).command(command, [['--git-completion-helper'], ['--help-all']] as never),
+        strictCommand(repo, command, [['--git-completion-helper'], ['--help-all']] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       const result = native([command, '--git-completion-helper', '--help-all']);
       expect(result.status).toBe(129);
@@ -125,10 +123,10 @@ describe('help and immediate command-mode callbacks', () => {
     });
     it(`${command}: help preserves representation constraints`, async () => {
       await expect(
-        strict(repo).command(command, [['--help-all'], [option, true]] as never),
+        strictCommand(repo, command, [['--help-all'], [option, true]] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       await expect(
-        strict(repo).command(command, [['--help-all'], { operand: '\0' }] as never),
+        strictCommand(repo, command, [['--help-all'], { operand: '\0' }] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
     });
   }
@@ -145,7 +143,7 @@ describe('help and immediate command-mode callbacks', () => {
             continue;
           }
           await expect(
-            strict(repo).command(command, [[first], [second], ['--help-all']] as never),
+            strictCommand(repo, command, [[first], [second], ['--help-all']] as never),
           ).rejects.toBeInstanceOf(GitArgumentError);
           const result = native([command, first, second, '--help-all']);
           expect(result.status).toBe(129);
@@ -194,7 +192,7 @@ describe('help and immediate command-mode callbacks', () => {
       ['--all', '--independent', '--help-all'],
     );
     await expect(
-      strict(repo).command('merge-base', [
+      strictCommand(repo, 'merge-base', [
         ['--all'],
         ['--independent'],
         { operand: 'HEAD' },

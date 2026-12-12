@@ -38,30 +38,57 @@ async function walk(dir) {
 
 const esmToCjs = (text) => text.replace(SPECIFIER, '$1$2$3.cjs$2');
 
+// tsup names a chunk `<name>-<hash>`. The hash covers the chunk's text, and a chunk that
+// imports another chunk names it with `.js` in the ESM build and `.cjs` in the CJS build, so
+// the two copies of such a chunk get different hashes. Pair them by the name without the hash.
+const chunkBase = (file) => file.replace(/-[A-Za-z0-9_-]{8}(\.d\.c?ts)$/, '$1').replace(/\.d\.c?ts$/, '');
+
 export async function dedupeDeclarations(root, outDir = 'dist') {
   const pkg = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'));
   const entries = typesTargets(pkg.exports, root);
   const files = await walk(resolve(root, outDir));
   const esm = files.filter((file) => file.endsWith('.d.ts'));
-  const removed = new Set();
+  const cjsByBase = new Map();
+  for (const file of files.filter((f) => f.endsWith('.d.cts') && !entries.has(f))) {
+    const base = chunkBase(file);
+    cjsByBase.set(base, cjsByBase.has(base) ? null : file);
+  }
+  // ESM chunk -> its CJS twin (same name, possibly another hash).
+  const twins = new Map();
   for (const file of esm) {
     if (entries.has(file)) continue;
-    const twin = `${file.slice(0, -'.d.ts'.length)}.d.cts`;
-    if (!files.includes(twin)) continue;
+    const exact = `${file.slice(0, -'.d.ts'.length)}.d.cts`;
+    const twin = files.includes(exact) ? exact : cjsByBase.get(chunkBase(file));
+    if (twin === null) {
+      throw new Error(`Several CJS declaration chunks share the name of ${relative(root, file)}`);
+    }
+    if (twin) twins.set(file, twin);
+  }
+  // Map an ESM specifier (`./x.js`) to the CJS twin's specifier (`./y.cjs`) when the target is
+  // a paired chunk, and otherwise to the same name with `.cjs`.
+  const mapSpecifiers = (from, text) =>
+    text.replace(SPECIFIER, (match, lead, quote, spec) => {
+      const target = resolve(dirname(from), `${spec.split('/').join(sep)}.d.ts`);
+      const twin = twins.get(target);
+      if (twin === undefined) return `${lead}${quote}${spec}.cjs${quote}`;
+      const twinSpec = relative(dirname(from), twin.slice(0, -'.d.cts'.length)).split(sep).join('/');
+      return `${lead}${quote}${twinSpec.startsWith('.') ? twinSpec : `./${twinSpec}`}.cjs${quote}`;
+    });
+  const removed = new Set();
+  for (const [file, twin] of twins) {
     const [esmText, cjsText] = await Promise.all([readFile(file, 'utf8'), readFile(twin, 'utf8')]);
-    if (esmToCjs(esmText) !== cjsText) {
+    if (mapSpecifiers(file, esmText) !== cjsText) {
       throw new Error(`Declaration chunks differ beyond specifiers: ${relative(root, file)}`);
     }
     removed.add(file);
   }
-  const rewrite = (from) => (match, lead, quote, spec) => {
-    const target = resolve(dirname(from), `${spec.split('/').join(sep)}.d.ts`);
-    return removed.has(target) ? `${lead}${quote}${spec}.cjs${quote}` : match;
-  };
   for (const file of esm) {
     if (removed.has(file)) continue;
     const text = await readFile(file, 'utf8');
-    const next = text.replace(SPECIFIER, rewrite(file));
+    const next = text.replace(SPECIFIER, (match, lead, quote, spec) => {
+      const target = resolve(dirname(file), `${spec.split('/').join(sep)}.d.ts`);
+      return removed.has(target) ? mapSpecifiers(file, match) : match;
+    });
     if (next !== text) await writeFile(file, next);
   }
   await Promise.all([...removed].map((file) => rm(file)));

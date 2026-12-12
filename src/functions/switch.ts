@@ -1,11 +1,22 @@
 import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
-import type { SwitchOpts } from '../core/repo.js';
+import type { SwitchOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Switch branches
+ *
+ * Wraps: `git switch`
+ *
+ * @example
+ * ```typescript
+ * await git.switchBranch(repo, 'main');
+ * await git.switchBranch(repo, 'new-branch', { create: true });
+ * ```
+ */
 export async function switchBranch(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   branch: string,
   opts?: SwitchOpts & ExecOpts,
 ): Promise<void> {

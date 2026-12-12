@@ -1,13 +1,14 @@
-/** `git.open(path, { untrusted: true })` keeps the repository's own hooks and config from running programs. */
+/** `openRepo(ctx, path, { untrusted: true })` keeps the repository's own hooks and config from running programs. */
 
 import { execFileSync } from 'node:child_process';
 import { chmod, mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { RuntimeAdapters } from '../core/adapters.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import { GitError } from '../core/types.js';
 import {
   isDataOnlyRepoConfigEntry,
@@ -17,10 +18,8 @@ import {
   unsafeRepoConfigKeys,
   untrustedRepoConfigOverrides,
 } from '../core/untrusted-repo.js';
+import { compareVersions, parseVersion } from '../internal/version.js';
 import { CliRunner } from '../runner/cli-runner.js';
-import { compareVersions, createGit, parseVersion } from './git-impl.js';
-
-const USE_LEGACY_VERSION: boolean = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 
 /** Whether the Git under test supports untrusted mode (the legacy CI job runs Git 2.25). */
 const GIT_VERSION: string = parseVersion(
@@ -300,14 +299,13 @@ describe('CliRunner config overrides', () => {
 
 describe.runIf(!SUPPORTS_UNTRUSTED)('git.open with untrusted: true on old Git', () => {
   it('refuses to open with UnsupportedGitVersion', async () => {
-    const git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    const git = {
+      runtime: createNodeAdapters(),
+    };
     const tempDir = await mkdtemp(join(tmpdir(), 'type-git-untrusted-old-'));
     try {
       execFileSync('git', ['init', '-q', tempDir]);
-      const error = await git.open(tempDir, { untrusted: true }).then(
+      const error = await tg.openRepo(git, tempDir, { untrusted: true }).then(
         () => undefined,
         (reason: unknown) => reason,
       );
@@ -320,14 +318,14 @@ describe.runIf(!SUPPORTS_UNTRUSTED)('git.open with untrusted: true on old Git', 
 });
 
 describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
-  let git: Git;
+  let git: GitContext;
   let tempDir: string;
   let work: string;
   let marker: string;
   let script: string;
 
   beforeAll(async () => {
-    git = await createGit({ adapters: createNodeAdapters(), useLegacyVersion: USE_LEGACY_VERSION });
+    git = { runtime: createNodeAdapters() };
   });
 
   beforeEach(async () => {
@@ -348,21 +346,21 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
   });
 
   it('opens a repository that git init and git clone created', async () => {
-    const repo = await git.open(work, { untrusted: true });
-    expect(await repo.status()).toBeDefined();
+    const repo = await tg.openRepo(git, work, { untrusted: true });
+    expect(await tg.status(repo)).toBeDefined();
     const clone = join(tempDir, 'clone');
     execFileSync('git', ['clone', '-q', work, clone]);
     // A clone from a local path records that path, which untrusted mode refuses.
-    await expectRefused(git.open(clone, { untrusted: true }), ['remote.origin.url']);
+    await expectRefused(tg.openRepo(git, clone, { untrusted: true }), ['remote.origin.url']);
     gitIn(clone, ['remote', 'set-url', 'origin', 'https://example.com/repo.git']);
-    await expect(git.open(clone, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openRepo(git, clone, { untrusted: true })).resolves.toBeDefined();
   });
 
   it('refuses a repository whose config names a program, without running it', async () => {
     const program = script.replace(/\\/g, '/');
     gitIn(work, ['config', 'core.fsmonitor', program]);
     gitIn(work, ['config', 'diff.evil.textconv', program]);
-    await expectRefused(git.open(work, { untrusted: true }), [
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
       'core.fsmonitor',
       'diff.evil.textconv',
     ]);
@@ -373,22 +371,24 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
     const included = join(tempDir, 'included.config');
     await writeFile(included, '[alias]\n\tst = !evil\n');
     gitIn(work, ['config', 'include.path', included.replace(/\\/g, '/')]);
-    await expectRefused(git.open(work, { untrusted: true }), ['include.path', 'alias.st']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['include.path', 'alias.st']);
   });
 
   it('refuses keys from the worktree scope', async () => {
     gitIn(work, ['config', 'extensions.worktreeConfig', 'true']);
     gitIn(work, ['config', '--worktree', 'core.sshCommand', 'evil']);
     // Git lists section and variable names in lower case.
-    await expectRefused(git.open(work, { untrusted: true }), ['core.sshcommand']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['core.sshcommand']);
   });
 
   it('refuses unsafe keys in a bare repository', async () => {
     const bare = join(tempDir, 'bare.git');
     execFileSync('git', ['init', '-q', '--bare', bare]);
-    await expect(git.openBare(bare, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openBareRepo(git, bare, { untrusted: true })).resolves.toBeDefined();
     gitIn(bare, ['config', 'remote.origin.uploadpack', 'evil']);
-    await expectRefused(git.openBare(bare, { untrusted: true }), ['remote.origin.uploadpack']);
+    await expectRefused(tg.openBareRepo(git, bare, { untrusted: true }), [
+      'remote.origin.uploadpack',
+    ]);
   });
 
   it('refuses a local-path remote, whose own hooks would run on push', async () => {
@@ -399,7 +399,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
     await chmod(hook, 0o755);
     gitIn(work, ['commit', '-q', '--allow-empty', '-m', 'init']);
     gitIn(work, ['remote', 'add', 'origin', '.git/evil.git']);
-    await expectRefused(git.open(work, { untrusted: true }), ['remote.origin.url']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['remote.origin.url']);
 
     // Git drops the -c overrides for the local transport, so the hook would run.
     gitIn(work, ['-c', 'core.hooksPath=/dev/null', 'push', '-q', 'origin', 'HEAD:refs/heads/x']);
@@ -410,7 +410,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
     // Git versions differ on whether safe.bareRepository=explicit stops `-C <worktree>/.git`;
     // either way the open is refused.
     for (const path of [join(work, '.git'), join(work, '.git', 'refs')]) {
-      const error = await git.open(path, { untrusted: true }).then(
+      const error = await tg.openRepo(git, path, { untrusted: true }).then(
         () => undefined,
         (reason: unknown) => reason,
       );
@@ -418,7 +418,7 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
       // Older Git cannot resolve a path inside .git under `explicit` at all.
       expect((error as GitError).message).toMatch(/top-level directory|Not a git repository/);
     }
-    await expect(git.open(join(work, '.git'))).resolves.toBeDefined();
+    await expect(tg.openRepo(git, join(work, '.git'))).resolves.toBeDefined();
   });
 
   it('checks the configuration of populated submodules', async () => {
@@ -440,10 +440,10 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
     // Clear the local-path URLs that `submodule add` records, which untrusted mode refuses.
     gitIn(work, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
     gitIn(sub, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
-    await expect(git.open(work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
 
     gitIn(sub, ['config', 'filter.evil.clean', script.replace(/\\/g, '/')]);
-    await expectRefused(git.open(work, { untrusted: true }), [
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
       'submodule lib',
       'filter.evil.clean',
     ]);
@@ -453,17 +453,20 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
     const elsewhere = join(tempDir, 'elsewhere');
     execFileSync('git', ['init', '-q', elsewhere]);
     gitIn(sub, ['config', 'core.worktree', elsewhere.replace(/\\/g, '/')]);
-    await expectRefused(git.open(work, { untrusted: true }), ['submodule lib', 'core.worktree']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), [
+      'submodule lib',
+      'core.worktree',
+    ]);
   });
 
   it('refuses a partial-clone remote that is not configured, which Git reads as a path', async () => {
     execFileSync('git', ['init', '-q', '--bare', join(work, 'evil.git')]);
     gitIn(work, ['config', 'core.repositoryformatversion', '1']);
     gitIn(work, ['config', 'extensions.partialClone', 'evil.git']);
-    await expectRefused(git.open(work, { untrusted: true }), ['extensions.partialclone']);
+    await expectRefused(tg.openRepo(git, work, { untrusted: true }), ['extensions.partialclone']);
 
     gitIn(work, ['remote', 'add', 'evil.git', 'https://example.com/repo.git']);
-    await expect(git.open(work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
   it('refuses legacy remotes/ and branches/ files, which define remotes outside the config', async () => {
@@ -474,11 +477,11 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
         join(legacy, 'origin'),
         dir === 'remotes' ? 'URL: ../evil.git\n' : '../evil.git\n',
       );
-      await expectRefused(git.open(work, { untrusted: true }), [dir]);
+      await expectRefused(tg.openRepo(git, work, { untrusted: true }), [dir]);
       await rm(join(legacy, 'origin'));
     }
     // An empty directory, which `git init` creates for branches/ on some versions, is fine.
-    await expect(git.open(work, { untrusted: true })).resolves.toBeDefined();
+    await expect(tg.openRepo(git, work, { untrusted: true })).resolves.toBeDefined();
   });
 
   // Windows does not allow a newline or carriage return in a file name.
@@ -508,10 +511,10 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
       const sub = join(odd, 'lib');
       gitIn(odd, ['config', 'submodule.lib.url', 'https://example.com/lib.git']);
       gitIn(sub, ['remote', 'set-url', 'origin', 'https://example.com/lib.git']);
-      await expect(git.open(odd, { untrusted: true })).resolves.toBeDefined();
+      await expect(tg.openRepo(git, odd, { untrusted: true })).resolves.toBeDefined();
 
       gitIn(sub, ['config', 'filter.evil.clean', script]);
-      await expectRefused(git.open(odd, { untrusted: true }), [
+      await expectRefused(tg.openRepo(git, odd, { untrusted: true }), [
         'submodule lib',
         'filter.evil.clean',
       ]);
@@ -520,13 +523,13 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
       const legacy = join(odd, '.git', 'remotes');
       await mkdir(legacy, { recursive: true });
       await writeFile(join(legacy, 'origin'), 'URL: ../evil.git\n');
-      await expectRefused(git.open(odd, { untrusted: true }), ['remotes']);
+      await expectRefused(tg.openRepo(git, odd, { untrusted: true }), ['remotes']);
     },
   );
 
   it('opens a repository without untrusted mode as before', async () => {
     gitIn(work, ['config', 'alias.st', 'status']);
-    await expect(git.open(work)).resolves.toBeDefined();
+    await expect(tg.openRepo(git, work)).resolves.toBeDefined();
   });
 
   it('runs no hook from the repository', async () => {
@@ -534,29 +537,31 @@ describe.runIf(SUPPORTS_UNTRUSTED)('git.open with untrusted: true', () => {
     await writeFile(hook, `#!/bin/sh\nexec sh "${script.replace(/\\/g, '/')}"\n`);
     await chmod(hook, 0o755);
 
-    const untrusted = await git.open(work, { untrusted: true });
-    await untrusted.commit({ message: 'untrusted', allowEmpty: true });
+    const untrusted = await tg.openRepo(git, work, { untrusted: true });
+    await tg.commit(untrusted, { message: 'untrusted', allowEmpty: true });
     expect(await exists(marker)).toBe(false);
 
     // The same hook runs without untrusted mode, so the check above is meaningful.
-    const trusted = await git.open(work);
-    await trusted.commit({ message: 'trusted', allowEmpty: true });
+    const trusted = await tg.openRepo(git, work);
+    await tg.commit(trusted, { message: 'trusted', allowEmpty: true });
     expect(await exists(marker)).toBe(true);
   });
 
   it('passes the overrides to every command, including raw()', async () => {
     const argvs: string[][] = [];
-    const audited = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
+    const audited = {
+      runtime: createNodeAdapters(),
       audit: { onAudit: (event) => event.type === 'start' && argvs.push(event.argv) },
-    });
+    } satisfies tg.GitContext;
     argvs.length = 0;
-    const repo = await audited.open(work, { untrusted: true });
-    await repo.raw(['status']);
+    const repo = await tg.openRepo(audited, work, { untrusted: true });
+    await tg.raw(repo, ['status']);
     const expected = untrustedRepoConfigOverrides().flatMap((parameter) => ['-c', parameter]);
-    expect(argvs.length).toBeGreaterThan(0);
-    for (const argv of argvs) {
+    // Opening checks the Git version first with a repository-agnostic `git --version`, which
+    // reads no repository configuration; every command in the repository carries the overrides.
+    const inRepository = argvs.filter((argv) => argv[1] !== '--version');
+    expect(inRepository.length).toBeGreaterThan(0);
+    for (const argv of inRepository) {
       expect(argv.slice(1, 1 + expected.length)).toEqual(expected);
     }
   });

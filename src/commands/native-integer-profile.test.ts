@@ -3,10 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import { parseLegacyGitInteger } from '../constraints/git-integer.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 const integerError = /not in range|expects .*integer|expects .*numerical/;
 const cases = [
@@ -34,8 +35,8 @@ describe('selected native integer parser family', () => {
     expect(native.error).toBeUndefined();
     expect(native.signal).toBeNull();
     expect([0, 129], native.stderr).toContain(native.status);
-    const git = new TypeGit();
-    const result = strict(git).command('column', [[flag, value], ['-h']]);
+    const git = createContext();
+    const result = command(git, 'column', [[flag, value], ['-h']]);
     if (integerError.test(native.stderr)) {
       await expect(result).rejects.toBeInstanceOf(GitArgumentError);
     } else {
@@ -58,9 +59,10 @@ describe('selected native integer parser family', () => {
       );
       expect(native.error).toBeUndefined();
       expect(native.signal).toBeNull();
-      const git = new TypeGit({ inheritEnv: false, env });
-      const repo = await git.open(root);
-      const result = strict(repo).command(
+      const git = createContext({ inheritEnv: false, env });
+      const repo = await tg.openRepo(git, root);
+      const result = command(
+        repo,
         'pack-objects',
         [['--stdout'], ['--compression', '4294967297']],
         {

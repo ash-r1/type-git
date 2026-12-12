@@ -3,7 +3,7 @@
  *
  * The main and runtime entry points must not reach the command grammar catalogue, its
  * types, or the strict command runner, through value or type imports. Otherwise bundles and
- * type checks of applications that never call `strict(...).command()` pay for them again.
+ * type checks of applications that never call `....command()` pay for them again.
  */
 
 import { readFileSync } from 'node:fs';
@@ -45,8 +45,16 @@ function reachable(entry: string): Set<string> {
   return new Set([...seen].map((file) => relative(src, file).split('\\').join('/')));
 }
 
+/** Source text without block and line comments (string contents are left alone). */
+function withoutComments(text: string): string {
+  return text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+}
+
 const LIGHTWEIGHT_ENTRIES = [
   'index.ts',
+  'lfs/index.ts',
+  'plumbing/index.ts',
+  'legacy/index.ts',
   'adapters/node/index.ts',
   'adapters/bun/index.ts',
   'adapters/deno/index.ts',
@@ -60,10 +68,11 @@ describe('entry-point boundary', () => {
         files.filter((file) => file.startsWith('commands/') || file.startsWith('strict/')),
       ).toEqual([]);
       expect(files).toContain('runner/cli-runner.ts');
-      // Package self-references would bypass the relative import walk above.
+      // Package self-references would bypass the relative import walk above. Comments are
+      // skipped: usage examples in JSDoc import from 'type-git' as an application would.
       const selfReferences = files.filter((file) =>
         /\bfrom\s*['"]type-git(?:\/[^'"]*)?['"]|\brequire\(\s*['"]type-git/.test(
-          readFileSync(resolve(src, file), 'utf8'),
+          withoutComments(readFileSync(resolve(src, file), 'utf8')),
         ),
       );
       expect(selfReferences).toEqual([]);

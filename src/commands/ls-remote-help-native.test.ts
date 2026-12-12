@@ -3,10 +3,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('ls-remote internal help and callback order', () => {
   let root: string;
@@ -50,7 +51,7 @@ describe('ls-remote internal help and callback order', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -62,7 +63,7 @@ describe('ls-remote internal help and callback order', () => {
     const before = await snapshot();
     const expected = native(['ls-remote', ...words]);
     expect(await snapshot()).toEqual(before);
-    const actual = await strict(repo).command('ls-remote', args as never);
+    const actual = await command(repo, 'ls-remote', args as never);
     expect(await snapshot()).toEqual(before);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
@@ -93,7 +94,7 @@ describe('ls-remote internal help and callback order', () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toBe(`${root}\n`);
     await expect(
-      strict(repo).command('ls-remote', [['-h'], ['--git-completion-helper']] as never),
+      command(repo, 'ls-remote', [['-h'], ['--git-completion-helper']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     const failed = native(['ls-remote', '-h', '--git-completion-helper']);
     expect(failed.status).toBe(129);
@@ -113,11 +114,7 @@ describe('ls-remote internal help and callback order', () => {
       ['--get-url', '--', root, '-h'],
     );
     await expect(
-      strict(repo).command('ls-remote', [
-        ['--get-url'],
-        { operand: root },
-        ['--help-all'],
-      ] as never),
+      command(repo, 'ls-remote', [['--get-url'], { operand: root }, ['--help-all']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
   it('does not mistake required help-looking values for exits', async () => {
@@ -130,7 +127,7 @@ describe('ls-remote internal help and callback order', () => {
       ['--server-option=-h', '--help-all'],
     );
     await expect(
-      strict(repo).command('ls-remote', [
+      command(repo, 'ls-remote', [
         ['--upload-pack', '--help-all'],
         ['--git-completion-helper'],
       ] as never),

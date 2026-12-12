@@ -1,9 +1,10 @@
-import type { StrictGit } from '../../src/strict/index.js';
-declare const git: StrictGit;
-git.command('unpack-objects', [['--help-all']]);
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
+declare const git: GitContext;
+command(git, 'unpack-objects', [['--help-all']]);
 // @ts-expect-error Full usage tuples must be sole words.
-git.command('unpack-objects', [['--help-all'], { operand: 'ignored' }]);
+command(git, 'unpack-objects', [['--help-all'], { operand: 'ignored' }]);
 // @ts-expect-error Full usage does not bypass ordinary options in a multiword call.
-git.command('unpack-objects', [['-n'], ['--help-all']]);
+command(git, 'unpack-objects', [['-n'], ['--help-all']]);
 // @ts-expect-error Flag values remain invalid.
-git.command('unpack-objects', [['--help-all', true]]);
+command(git, 'unpack-objects', [['--help-all', true]]);

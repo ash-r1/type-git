@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks that the lightweight entry points stay lightweight after `pnpm build`.
 //
-// - Bundles a consumer that only calls `repo.status()` through `type-git/node` with esbuild
+// - Bundles a consumer that only calls `openRepo()` and `status()` with esbuild
 //   (minified, Node platform) and checks the minified and gzip sizes.
 // - Measures the declaration files reachable from each lightweight entry's `types` target.
 // - Measures the published `dist/strict` directory, which every install carries even when
@@ -35,7 +35,7 @@ const BUDGET = {
   strictBundleBytes: 256 * 1024,
 };
 
-const LIGHTWEIGHT = ['.', './node', './bun', './deno'];
+const LIGHTWEIGHT = ['.', './lfs', './plumbing', './legacy', './node', './bun', './deno'];
 const SPECIFIER = /\b(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 
 /** Sum the bytes of every declaration file reachable from `entry` through relative imports. */
@@ -88,10 +88,10 @@ try {
   await writeFile(
     consumer,
     [
-      "import { TypeGit } from 'type-git/node';",
-      'const git = await TypeGit.create();',
-      'const repo = await git.open(process.cwd());',
-      'console.log(await repo.status());',
+      "import { openRepo, status } from 'type-git';",
+      "import { createContext } from 'type-git/node';",
+      'const repo = await openRepo(createContext(), process.cwd());',
+      'console.log(await status(repo));',
       '',
     ].join('\n'),
   );

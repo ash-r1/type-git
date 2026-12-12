@@ -9,15 +9,18 @@ import type {
   SubmoduleStatusOpts,
   SubmoduleSummaryOpts,
   SubmoduleSyncOpts,
+  WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
-export async function submoduleList(
-  repo: WorktreeRepoHandle,
-  opts?: ExecOpts,
-): Promise<SubmoduleInfo[]> {
+/**
+ * List submodules
+ *
+ * Wraps: `git submodule status`
+ */
+export async function submoduleList(repo: WorktreeRepo, opts?: ExecOpts): Promise<SubmoduleInfo[]> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.run(context, ['submodule', 'status'], {
     signal: opts?.signal,
@@ -66,8 +69,13 @@ export async function submoduleList(
   return submodules;
 }
 
+/**
+ * Initialize submodules
+ *
+ * Wraps: `git submodule init`
+ */
 export async function submoduleInit(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths?: string[],
   opts?: ExecOpts,
 ): Promise<void> {
@@ -83,8 +91,13 @@ export async function submoduleInit(
   });
 }
 
+/**
+ * Update submodules
+ *
+ * Wraps: `git submodule update`
+ */
 export async function submoduleUpdate(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: SubmoduleOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
@@ -148,8 +161,13 @@ export async function submoduleUpdate(
   });
 }
 
+/**
+ * Add a submodule
+ *
+ * Wraps: `git submodule add <url> <path>`
+ */
 export async function submoduleAdd(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   url: string,
   path: string,
   opts?: SubmoduleAddOpts & ExecOpts,
@@ -187,8 +205,13 @@ export async function submoduleAdd(
   });
 }
 
+/**
+ * Deinitialize a submodule
+ *
+ * Wraps: `git submodule deinit <path>`
+ */
 export async function submoduleDeinit(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   opts?: SubmoduleDeinitOpts & ExecOpts,
 ): Promise<void> {
@@ -210,8 +233,13 @@ export async function submoduleDeinit(
   });
 }
 
+/**
+ * Get submodule status
+ *
+ * Wraps: `git submodule status`
+ */
 export async function submoduleStatus(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths?: string[],
   opts?: SubmoduleStatusOpts & ExecOpts,
 ): Promise<string> {
@@ -233,8 +261,13 @@ export async function submoduleStatus(
   return result.stdout;
 }
 
+/**
+ * Get submodule summary
+ *
+ * Wraps: `git submodule summary`
+ */
 export async function submoduleSummary(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: SubmoduleSummaryOpts & ExecOpts,
 ): Promise<string> {
   const { runner, context } = repoStateOf(repo);
@@ -255,8 +288,13 @@ export async function submoduleSummary(
   return result.stdout;
 }
 
+/**
+ * Run a command in each submodule
+ *
+ * Wraps: `git submodule foreach <command>`
+ */
 export async function submoduleForeach(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   command: string,
   opts?: SubmoduleForeachOpts & ExecOpts,
 ): Promise<string> {
@@ -276,8 +314,13 @@ export async function submoduleForeach(
   return result.stdout;
 }
 
+/**
+ * Sync submodule URL configuration
+ *
+ * Wraps: `git submodule sync`
+ */
 export async function submoduleSync(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths?: string[],
   opts?: SubmoduleSyncOpts & ExecOpts,
 ): Promise<void> {
@@ -297,18 +340,25 @@ export async function submoduleSync(
   });
 }
 
-export async function submoduleAbsorbGitDirs(
-  repo: WorktreeRepoHandle,
-  opts?: ExecOpts,
-): Promise<void> {
+/**
+ * Absorb git directories of submodules into the superproject
+ *
+ * Wraps: `git submodule absorbgitdirs`
+ */
+export async function submoduleAbsorbGitDirs(repo: WorktreeRepo, opts?: ExecOpts): Promise<void> {
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(context, ['submodule', 'absorbgitdirs'], {
     signal: opts?.signal,
   });
 }
 
+/**
+ * Set the branch for a submodule
+ *
+ * Wraps: `git submodule set-branch --branch <branch> -- <path>`
+ */
 export async function submoduleSetBranch(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   branch: string,
   opts?: SubmoduleSetBranchOpts & ExecOpts,
@@ -329,8 +379,13 @@ export async function submoduleSetBranch(
   });
 }
 
+/**
+ * Set the URL for a submodule
+ *
+ * Wraps: `git submodule set-url -- <path> <url>`
+ */
 export async function submoduleSetUrl(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   url: string,
   opts?: ExecOpts,

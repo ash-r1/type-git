@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -31,10 +32,10 @@ describe('merge, rebase and sequencer parser grammars', () => {
       GIT_SEQUENCE_EDITOR: 'true',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'initial' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -205,7 +206,7 @@ describe('merge, rebase and sequencer parser grammars', () => {
         );
       }
       compare(name, [['--quit'], ['--max-count', 1]], ['--quit', '--max-count=1']);
-      expect((await strict(repo).command(name, [['--quit'], ['-S']])).exitCode).toBe(0);
+      expect((await strictCommand(repo, name, [['--quit'], ['-S']])).exitCode).toBe(0);
       expect(() => commandArguments(name, [])).toThrow(GitArgumentError);
     }
     compare(
@@ -226,12 +227,12 @@ describe('merge, rebase and sequencer parser grammars', () => {
   });
   it('supports merge-base modes and concatenated commit-tree messages', async () => {
     expect(
-      (await strict(repo).command('merge-base', [{ operand: 'HEAD' }, { operand: 'HEAD' }]))
+      (await strictCommand(repo, 'merge-base', [{ operand: 'HEAD' }, { operand: 'HEAD' }]))
         .exitCode,
     ).toBe(0);
-    expect((await strict(repo).command('merge-base', [['--independent']])).exitCode).toBe(1);
+    expect((await strictCommand(repo, 'merge-base', [['--independent']])).exitCode).toBe(1);
     expect(
-      (await strict(repo).command('merge-base', [['--all'], ['--fork-point'], { operand: 'HEAD' }]))
+      (await strictCommand(repo, 'merge-base', [['--all'], ['--fork-point'], { operand: 'HEAD' }]))
         .exitCode,
     ).toBe(0);
     compare(
@@ -251,7 +252,7 @@ describe('merge, rebase and sequencer parser grammars', () => {
     );
     const file = join(root, 'message');
     await writeFile(file, 'file paragraph\n');
-    const result = await strict(repo).command('commit-tree', [
+    const result = await strictCommand(repo, 'commit-tree', [
       ['-p', 'HEAD'],
       ['-m', 'first paragraph'],
       ['-F', file],

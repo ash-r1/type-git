@@ -1,5 +1,5 @@
 /**
- * Configuration keys accepted by `git.clone(url, path, { config })`.
+ * Configuration keys accepted by `clone(ctx, url, path, { config })`.
  *
  * `git clone -c <key>=<value>` writes the key into the new repository and applies it to the
  * initial fetch, so a caller-supplied key can make Git run commands: `protocol.ext.allow=always`
@@ -193,8 +193,8 @@ export function cloneConfigArgs(config: Readonly<Record<string, unknown>>): stri
     if (!isCloneConfigKey(key)) {
       throw new GitArgumentError(
         `clone: config key ${JSON.stringify(key)} is not accepted; clone only takes data-only ` +
-          'keys (see CloneConfigSchema). Set other keys with repo.config after cloning, or use ' +
-          'raw() or strict command() if the value is trusted.',
+          'keys (see CloneConfigSchema). Set other keys with configSet(repo, ...) after cloning, or ' +
+          'use raw() or strict command() if the value is trusted.',
       );
     }
     if (typeof value !== 'string') {

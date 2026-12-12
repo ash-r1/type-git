@@ -3,10 +3,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('for-each-repo internal help and callback order', () => {
   let root: string;
@@ -50,7 +51,7 @@ describe('for-each-repo internal help and callback order', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -62,7 +63,7 @@ describe('for-each-repo internal help and callback order', () => {
     const before = await snapshot();
     const expected = native(['for-each-repo', ...words]);
     expect(await snapshot()).toEqual(before);
-    const actual = await strict(repo).command('for-each-repo', args as never);
+    const actual = await command(repo, 'for-each-repo', args as never);
     expect(await snapshot()).toEqual(before);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
@@ -116,14 +117,14 @@ describe('for-each-repo internal help and callback order', () => {
   });
   it('retains reached completion and representation errors', async () => {
     await expect(
-      strict(repo).command('for-each-repo', [
+      command(repo, 'for-each-repo', [
         ['--config', 'typegit.missing'],
         { operand: 'unused' },
         ['--help-all'],
       ] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     await expect(
-      strict(repo).command('for-each-repo', [['--git-completion-helper'], ['--help-all']] as never),
+      command(repo, 'for-each-repo', [['--git-completion-helper'], ['--help-all']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(native(['for-each-repo', '--git-completion-helper', '--help-all']).status).not.toBe(0);
   });

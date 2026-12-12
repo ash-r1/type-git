@@ -1,11 +1,10 @@
 import { cloneConfigArgs } from '../../core/clone-config.js';
+import type { GitContext } from '../../core/context.js';
 import type { CloneOpts } from '../../core/git.js';
 import { checkedOperand } from '../../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitError } from '../../core/types.js';
-import { BareRepoImpl } from '../../impl/bare-repo-impl.js';
-import { WorktreeRepoImpl } from '../../impl/worktree-repo-impl.js';
-import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
+import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 
 /**
  * Build clone command arguments from options using a data-driven approach
@@ -100,43 +99,48 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
 
 /**
  * Clone a repository
+ *
+ * Wraps: `git clone <url> <path>`
+ *
+ * The return type depends on the `bare` or `mirror` option:
+ * - `{ bare: true }` or `{ mirror: true }` → `BareRepo`
+ * - Otherwise → `WorktreeRepo`
  */
 export function clone(
-  git: GitHandle,
+  ctx: GitContext,
   url: string,
   path: string,
   opts: CloneOpts & { bare: true } & ExecOpts,
 ): Promise<BareRepo>;
 
 export function clone(
-  git: GitHandle,
+  ctx: GitContext,
   url: string,
   path: string,
   opts: CloneOpts & { mirror: true } & ExecOpts,
 ): Promise<BareRepo>;
 
 export function clone(
-  git: GitHandle,
+  ctx: GitContext,
   url: string,
   path: string,
   opts?: CloneOpts & { bare?: false; mirror?: false } & ExecOpts,
 ): Promise<WorktreeRepo>;
 
 export function clone(
-  git: GitHandle,
+  ctx: GitContext,
   url: string,
   path: string,
   opts?: CloneOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo>;
 
 export async function clone(
-  git: GitHandle,
+  ctx: GitContext,
   url: string,
   path: string,
   opts?: CloneOpts & ExecOpts,
 ): Promise<WorktreeRepo | BareRepo> {
-  const state = gitStateOf(git);
-  const { runner } = state;
+  const runner = contextRunner(ctx);
   // Check operands before option probes can spawn Git.
   const checkedUrl = checkedOperand('clone', 'url', url);
   const checkedPath = checkedOperand('clone', 'path', path);
@@ -154,7 +158,7 @@ export async function clone(
 
   args.push(checkedUrl, checkedPath);
 
-  const destinationExisted = await state.adapters.fs.exists(path);
+  const destinationExisted = await ctx.runtime.fs.exists(path);
   const alreadyAborted = opts?.signal?.aborted;
   try {
     await runner.runOrThrow({ type: 'global' }, args, {
@@ -171,15 +175,15 @@ export async function clone(
       !destinationExisted &&
       !alreadyAborted
     ) {
-      await state.adapters.fs.deleteDirectory(path);
+      await ctx.runtime.fs.deleteDirectory(path);
     }
     throw error;
   }
 
   // Return the appropriate repo type
   if (opts?.bare || opts?.mirror) {
-    return new BareRepoImpl(runner, path);
+    return createBareRepo(runner, path);
   }
 
-  return new WorktreeRepoImpl(runner, path);
+  return createWorktreeRepo(runner, path);
 }

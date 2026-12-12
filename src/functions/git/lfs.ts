@@ -1,16 +1,34 @@
+import type { GitContext } from '../../core/context.js';
 import type { GlobalLfsInstallOpts, GlobalLfsUninstallOpts } from '../../core/git.js';
 import type { ExecOpts } from '../../core/types.js';
 import { parseLfsVersion } from '../../internal/lfs-output.js';
-import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
+import { contextRunner } from '../../internal/repo-state.js';
 
 /**
  * Install Git LFS hooks globally
+ *
+ * Wraps: `git lfs install`
+ *
+ * Sets up the clean and smudge filters under the name "lfs" in the
+ * global Git config (~/.gitconfig) or system config (/etc/gitconfig).
+ *
+ * @example
+ * ```typescript
+ * // Install globally (to ~/.gitconfig)
+ * await lfs.lfsInstall(ctx);
+ *
+ * // Install system-wide (to /etc/gitconfig)
+ * await lfs.lfsInstall(ctx, { system: true });
+ *
+ * // Install with skip-smudge (manual LFS pull required)
+ * await lfs.lfsInstall(ctx, { skipSmudge: true });
+ * ```
  */
-export async function lfsInstall(
-  git: GitHandle,
+export async function globalLfsInstall(
+  ctx: GitContext,
   opts?: GlobalLfsInstallOpts & ExecOpts,
 ): Promise<void> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   const args = ['lfs', 'install'];
 
   if (opts?.force) {
@@ -40,12 +58,25 @@ export async function lfsInstall(
 
 /**
  * Uninstall Git LFS hooks globally
+ *
+ * Wraps: `git lfs uninstall`
+ *
+ * Removes the clean and smudge filters from global or system config.
+ *
+ * @example
+ * ```typescript
+ * // Uninstall from global config
+ * await lfs.lfsUninstall(ctx);
+ *
+ * // Uninstall from system config
+ * await lfs.lfsUninstall(ctx, { system: true });
+ * ```
  */
-export async function lfsUninstall(
-  git: GitHandle,
+export async function globalLfsUninstall(
+  ctx: GitContext,
   opts?: GlobalLfsUninstallOpts & ExecOpts,
 ): Promise<void> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   const args = ['lfs', 'uninstall'];
 
   if (opts?.system) {
@@ -63,9 +94,14 @@ export async function lfsUninstall(
 
 /**
  * Get Git LFS version
+ *
+ * Wraps: `git lfs version`
+ *
+ * @returns The version number (e.g. "3.4.0" for "git-lfs/3.4.0 (GitHub; linux amd64; go 1.21.1)"),
+ *   as `lfs.lfsVersion(repo)` returns it
  */
-export async function lfsVersion(git: GitHandle, opts?: ExecOpts): Promise<string> {
-  const { runner } = gitStateOf(git);
+export async function lfsVersionInContext(ctx: GitContext, opts?: ExecOpts): Promise<string> {
+  const runner = contextRunner(ctx);
   const result = await runner.runOrThrow({ type: 'global' }, ['lfs', 'version'], {
     signal: opts?.signal,
   });

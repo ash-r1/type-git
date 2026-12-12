@@ -1,18 +1,19 @@
+import type { GitContext } from '../../src/core/context.js';
+import * as tg from '../support/api.js';
 import { expectTypeOf } from 'vitest';
-import type { Git } from '../../src/core/git.js';
 import type { BareRepo, WorktreeRepo } from '../../src/core/repo.js';
 
 // Compile only: these assertions and expected errors are checked by test:types.
-export async function checkRepositoryTypes(git: Git): Promise<void> {
-  expectTypeOf(await git.init('/path')).toEqualTypeOf<WorktreeRepo>();
-  expectTypeOf(await git.init('/path', { bare: true })).toEqualTypeOf<BareRepo>();
-  expectTypeOf(await git.clone('url', '/path')).toEqualTypeOf<WorktreeRepo>();
-  expectTypeOf(await git.clone('url', '/path', { bare: true })).toEqualTypeOf<BareRepo>();
-  expectTypeOf(await git.clone('url', '/path', { mirror: true })).toEqualTypeOf<BareRepo>();
-  expectTypeOf(await git.open('/path')).toEqualTypeOf<WorktreeRepo>();
-  expectTypeOf(await git.openBare('/path')).toEqualTypeOf<BareRepo>();
+export async function checkRepositoryTypes(git: GitContext): Promise<void> {
+  expectTypeOf(await tg.init(git, '/path')).toEqualTypeOf<WorktreeRepo>();
+  expectTypeOf(await tg.init(git, '/path', { bare: true })).toEqualTypeOf<BareRepo>();
+  expectTypeOf(await tg.clone(git, 'url', '/path')).toEqualTypeOf<WorktreeRepo>();
+  expectTypeOf(await tg.clone(git, 'url', '/path', { bare: true })).toEqualTypeOf<BareRepo>();
+  expectTypeOf(await tg.clone(git, 'url', '/path', { mirror: true })).toEqualTypeOf<BareRepo>();
+  expectTypeOf(await tg.openRepo(git, '/path')).toEqualTypeOf<WorktreeRepo>();
+  expectTypeOf(await tg.openBareRepo(git, '/path')).toEqualTypeOf<BareRepo>();
 
-  const repo = await git.openRaw('/path');
+  const repo = await tg.openAnyRepo(git, '/path');
   expectTypeOf(repo).toEqualTypeOf<WorktreeRepo | BareRepo>();
   if ('workdir' in repo) {
     expectTypeOf(repo).toEqualTypeOf<WorktreeRepo>();
@@ -20,13 +21,13 @@ export async function checkRepositoryTypes(git: Git): Promise<void> {
     expectTypeOf(repo).toEqualTypeOf<BareRepo>();
   }
 
-  const bare = await git.init('/path', { bare: true });
+  const bare = await tg.init(git, '/path', { bare: true });
   // @ts-expect-error Bare repositories do not expose a working directory.
   bare.workdir;
   // @ts-expect-error Status requires a working tree.
-  await bare.status();
+  await tg.status(bare);
   // @ts-expect-error Staging files requires a working tree.
-  await bare.add('file.txt');
+  await tg.add(bare, 'file.txt');
   // @ts-expect-error Repository operations are unavailable on the Git factory.
-  await git.status();
+  await tg.status(git);
 }

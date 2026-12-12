@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 describe('source-specific filename parser states', () => {
@@ -66,7 +67,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
       GIT_COMMITTER_NAME: 'Fixture',
       GIT_COMMITTER_EMAIL: 'fixture@example.invalid',
     };
-    repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'message'), 'fixture message\n');
   });
   afterEach(async () => {
@@ -91,14 +92,14 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
     async () => {
       native(['--list', '--file=:(optional)missing'], 0);
       await expect(
-        strict(repo).command('tag', [['--list'], ['--file', ':(optional)missing']]),
+        command(repo, 'tag', [['--list'], ['--file', ':(optional)missing']]),
       ).resolves.toMatchObject({ exitCode: 0 });
     },
   );
   it.skipIf(!older)('honors the older clearing negation after a supplied filename', async () => {
     native(['--list', '--file=message', '--no-file'], 0);
     await expect(
-      strict(repo).command('tag', [['--list'], ['--file', 'message'], ['--no-file']]),
+      command(repo, 'tag', [['--list'], ['--file', 'message'], ['--no-file']]),
     ).resolves.toMatchObject({ exitCode: 0 });
   });
   it('combines an empty ordering filename with native wrapping options', async () => {
@@ -113,7 +114,8 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
     expect(result.signal).toBeNull();
     expect(result.status, result.stderr).toBe(0);
     await expect(
-      strict(repo).command(
+      command(
+        repo,
         'shortlog',
         [
           ['-O', ''],
@@ -125,20 +127,16 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
   });
   it('rejects listing with an ordinary retained filename', async () => {
     native(['--list', '--file=message'], 129);
-    await expect(
-      strict(repo).command('tag', [['--list'], ['--file', 'message']]),
-    ).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(command(repo, 'tag', [['--list'], ['--file', 'message']])).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
   });
   it.skipIf(!modern)(
     'does not turn an optional missing update into a clear of the prior filename',
     async () => {
       native(['--list', '--file=message', '--file=:(optional)missing'], 129);
       await expect(
-        strict(repo).command('tag', [
-          ['--list'],
-          ['--file', 'message'],
-          ['--file', ':(optional)missing'],
-        ]),
+        command(repo, 'tag', [['--list'], ['--file', 'message'], ['--file', ':(optional)missing']]),
       ).rejects.toBeInstanceOf(GitArgumentError);
     },
   );
@@ -152,7 +150,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
       );
       await writeFile(join(repo.workdir, 'tracked'), 'after\n');
       await writeFile(join(repo.workdir, 'paths'), 'tracked\0');
-      const result = await strict(repo).command('commit', [
+      const result = await command(repo, 'commit', [
         ['-m', 'mixed states'],
         ['--file', ':(optional)absent'],
         ['--pathspec-from-file', ':(optional)paths'],
@@ -182,7 +180,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
     async () => {
       const words = ['--list', '--file=:(optional)message/child'];
       const expected = native(words, process.platform === 'win32' ? 0 : 128);
-      const result = await strict(repo).command('tag', [
+      const result = await command(repo, 'tag', [
         ['--list'],
         ['--file', ':(optional)message/child'],
       ]);
@@ -214,7 +212,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
       if (process.platform === 'win32') {
         expect(expected.stderr).toContain("options '-m' and '-F' cannot be used together");
         await expect(
-          strict(repo).command('commit', [
+          command(repo, 'commit', [
             ['--dry-run'],
             ['-m', 'inline'],
             ['-F', 'message'],
@@ -224,7 +222,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
         return;
       }
       expect(expected.stderr).toContain('could not stat message/child');
-      const result = await strict(repo).command('commit', [
+      const result = await command(repo, 'commit', [
         ['--dry-run'],
         ['-m', 'inline'],
         ['-F', 'message'],
@@ -242,7 +240,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
     if (process.platform === 'win32') {
       expect(expected.stderr).toContain('color');
       await expect(
-        strict(repo).command('tag', [
+        command(repo, 'tag', [
           ['--list'],
           ['--file', ':(optional)message/child'],
           ['--color', 'invalid'],
@@ -251,7 +249,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
       return;
     }
     expect(expected.stderr).toContain('could not stat message/child');
-    const result = await strict(repo).command('tag', [
+    const result = await command(repo, 'tag', [
       ['--list'],
       ['--file', ':(optional)message/child'],
       ['--color', 'invalid'],
@@ -261,7 +259,7 @@ describe.skipIf(!(modern || older))('native filename state through the public AP
     const earlier = native(['--list', '--color=invalid', '--file=:(optional)message/child'], 129);
     expect(earlier.status).toBe(129);
     await expect(
-      strict(repo).command('tag', [
+      command(repo, 'tag', [
         ['--list'],
         ['--color', 'invalid'],
         ['--file', ':(optional)message/child'],

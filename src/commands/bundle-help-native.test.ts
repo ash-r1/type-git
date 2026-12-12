@@ -4,10 +4,11 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 const unknownOption: RegExp = /unknown option/;
 
@@ -59,7 +60,7 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
       allowedSignal?: NodeJS.Signals,
     ): Promise<void> => {
       const expected = native(words, allowedSignal);
-      const actual = await strict(repo).command(command, args as never, { stdin: '' });
+      const actual = await strictCommand(repo, command, args as never, { stdin: '' });
       expect(actual.exitCode).toBe(expected.status ?? -1);
       expect(actual.signal ?? null).toBe(expected.signal);
       expect(actual.stdout).toBe(expected.stdout);
@@ -85,7 +86,7 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
         GIT_CONFIG_GLOBAL: join(root, 'none'),
         LC_ALL: 'C',
       };
-      repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+      repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
     });
     afterAll(async () => {
       await rm(root, { recursive: true, force: true });
@@ -97,14 +98,14 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
         await parity([[help], { operand: 'missing.bundle' }], [help, 'missing.bundle']);
         expect(native(['--type-git-unknown-prefix', help]).stderr).toMatch(unknownOption);
         await expect(
-          strict(repo).command(command, [['--type-git-unknown-prefix'], [help]] as never),
+          strictCommand(repo, command, [['--type-git-unknown-prefix'], [help]] as never),
         ).rejects.toBeInstanceOf(GitArgumentError);
         if (subcommand === 'create') {
           await parity([[help], ['--version', 'invalid']], [help, '--version=invalid']);
           await parity([['--version', 4], [help]], ['--version=4', help]);
           expect(native(['--version=invalid', help]).status).not.toBe(0);
           await expect(
-            strict(repo).command(command, [['--version', 'invalid'], [help]] as never),
+            strictCommand(repo, command, [['--version', 'invalid'], [help]] as never),
           ).rejects.toBeInstanceOf(GitArgumentError);
         }
       }
@@ -119,7 +120,7 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
         await parity([[helper]], [helper]);
         expect(native([helper, '-h']).stderr).toMatch(unknownOption);
         await expect(
-          strict(repo).command(command, [[helper], ['-h']] as never),
+          strictCommand(repo, command, [[helper], ['-h']] as never),
         ).rejects.toBeInstanceOf(GitArgumentError);
         await parity([['-h'], [helper]], ['-h', helper]);
       }
@@ -137,7 +138,7 @@ for (const subcommand of ['create', 'verify', 'list-heads', 'unbundle'] as const
         subcommand === 'create' ? 'SIGABRT' : undefined,
       );
       await expect(
-        strict(repo).command(command, [{ operand: 'missing.bundle' }, ['-h']] as never),
+        strictCommand(repo, command, [{ operand: 'missing.bundle' }, ['-h']] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       await parity(
         [['--'], { operand: 'missing.bundle' }, { operand: '-h' }],

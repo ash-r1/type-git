@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 const EMPTY_PATHSPEC = 'empty string is not a valid pathspec';
@@ -30,10 +31,10 @@ describe('stash push empty pathspec', () => {
       GIT_COMMITTER_NAME: 'Test',
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'initial\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'tracked' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'tracked' });
     // Local changes make the rejection independent of the "no local changes" early exit.
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
   });
@@ -71,7 +72,7 @@ describe('stash push empty pathspec', () => {
   });
 
   it('keeps the earlier help exit and nonempty paths', async () => {
-    const help = await strict(repo).command('stash push', [['-h'], ['--'], { operand: '' }]);
+    const help = await strictCommand(repo, 'stash push', [['-h'], ['--'], { operand: '' }]);
     const native = direct(['push', '-h', '--', '']);
     // Usage exits 129 up to Git 2.55 and 0 from Git 2.56; either way it precedes the pathspec.
     expect([0, 129]).toContain(native.status);

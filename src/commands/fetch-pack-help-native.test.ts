@@ -3,11 +3,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NodeExecAdapter, NodeFsAdapter, TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, NodeExecAdapter, NodeFsAdapter } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('fetch-pack sole full usage and diagnostic controls', () => {
   let root: string;
@@ -53,7 +53,7 @@ describe('fetch-pack sole full usage and diagnostic controls', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -101,16 +101,14 @@ describe('fetch-pack sole full usage and diagnostic controls', () => {
       const spawn = exec.spawn.bind(exec);
       exec.spawn = (options) => spawn({ ...options, cwd });
       const git = outside
-        ? new TypeGit(
-            createGitSync({
-              adapters: { exec, fs: new NodeFsAdapter() },
-              home: root,
-              inheritEnv: false,
-              env: commandEnv,
-            }),
-          )
+        ? {
+            runtime: { exec, fs: new NodeFsAdapter() },
+            home: root,
+            inheritEnv: false,
+            env: commandEnv,
+          }
         : repo;
-      const actual = await strict(git).command('fetch-pack', args as never, { stdin: input });
+      const actual = await command(git, 'fetch-pack', args as never, { stdin: input });
       expect(await snapshot()).toEqual(before);
       expect(actual.exitCode).toBe(expected.status);
       expect(actual.stdout).toBe(expected.stdout);
@@ -173,11 +171,9 @@ describe('fetch-pack sole full usage and diagnostic controls', () => {
     }
   });
   it('retains missing destination validation', async () => {
-    await expect(strict(repo).command('fetch-pack', [] as never)).rejects.toBeInstanceOf(
+    await expect(command(repo, 'fetch-pack', [] as never)).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(command(repo, 'fetch-pack', [['--diag-url']] as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
-    await expect(
-      strict(repo).command('fetch-pack', [['--diag-url']] as never),
-    ).rejects.toBeInstanceOf(GitArgumentError);
   });
 });

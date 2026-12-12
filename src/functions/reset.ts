@@ -1,8 +1,8 @@
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { ResetOpts } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError } from '../core/types.js';
-import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import type { ResetOpts, WorktreeRepo } from '../core/repo.js';
+import { type ExecOpts, GitArgumentError, type NonEmptyOperand } from '../core/types.js';
+import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 
 /** Modes `reset` turns into `--<mode>`; checked at runtime because the value names an option. */
 const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
@@ -13,8 +13,29 @@ const RESET_MODES: readonly NonNullable<ResetOpts['mode']>[] = [
   'keep',
 ];
 
+/**
+ * Reset current HEAD to the specified state
+ *
+ * Wraps: `git reset`
+ *
+ * @example
+ * ```typescript
+ * await git.reset(repo, 'HEAD~1', { mode: 'hard' });
+ * await git.reset(repo, undefined, { mode: 'soft' });
+ * ```
+ *
+ * Leaving `target` out runs `git reset` (HEAD). An empty `target` is refused, as Git refuses
+ * `git reset ''`: the literal `''` is a type error and an empty string value throws
+ * `GitArgumentError` before Git runs. A caller generic over the target type (`<S extends
+ * string>`) passes it as `git.reset<string>(repo, target)`.
+ */
+export function reset<T extends string>(
+  repo: WorktreeRepo,
+  target?: NonEmptyOperand<T>,
+  opts?: ResetOpts & ExecOpts,
+): Promise<void>;
 export async function reset(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   target?: string,
   opts?: ResetOpts & ExecOpts,
 ): Promise<void> {
