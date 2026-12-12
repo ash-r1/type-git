@@ -1,0 +1,12 @@
+---
+'type-git': patch
+---
+
+`strict(repo).command()` now refuses an option word that follows a revision word that never resolves (such as `^^`, `^:`, `:` or `~1`), as Git does. In `log`, `show`, `whatchanged` and `diff-tree` this covers every option that `setup_revisions` reads, including `--ignore-missing`, `--stat` and `-5`. In `shortlog` it covers the pseudo revision arguments, such as `--all` and `--not`.
+
+Git reads these words in order. With `--` it refuses such a word with "bad revision" as soon as it reaches it. Without `--` it reads the word and everything after it as paths, so a later option is refused as an option after a non-option argument.
+
+The following are still accepted:
+- options that come before the word;
+- words that come after an earlier `--ignore-missing` (or after any `--ignore-missing` in `shortlog`, which reads it first);
+- the options that the first option pass of `log`, `show` and `whatchanged` reads, such as `--decorate`.

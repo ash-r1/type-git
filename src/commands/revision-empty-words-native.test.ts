@@ -13,15 +13,27 @@ const REFUSALS = [
   /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
   /^fatal: bad revision '(?:\^?|\^?:|\^?[~^].*)'/,
   /^fatal: empty string is not a valid pathspec\./,
+  /^fatal: option '-[^']*' must come before non-option arguments$/,
+  /^fatal: ambiguous argument '(?::|~2)': unknown revision or path not in the working tree\./,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
 ];
 
 /**
- * Refused by Git in this repository, but only because the earlier word resolved: without "--"
- * a later word could be a path instead, so type-git leaves it to Git.
+ * Refused by Git in this repository only: an earlier word resolved (without "--" a later word
+ * could be a path instead), or the word names a ref that another repository may have. type-git
+ * leaves these to Git.
  */
-const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
+const LEFT_TO_GIT: readonly (readonly string[])[] = [
+  ['HEAD', '^'],
+  // "^!" negates a ref named "!", which a repository may have; this one does not.
+  ['^!'],
+];
+/** shortlog reads these options first, so the word is only a path that this repository lacks. */
+const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
+  [':', '--stat'],
+  ['~2', '--stat'],
+];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
@@ -69,6 +81,59 @@ const CASES: readonly (readonly string[])[] = [
   ['@'],
   ['HEAD', '^HEAD~1'],
   ['--ignore-missing', '~', 'HEAD', '--'],
+  // A word that never resolves is refused when it is reached, as a bad revision with "--" or
+  // as the start of the paths without one, so a later option word fails; a later
+  // --ignore-missing does not reach back to it.
+  ['^^', '--ignore-missing'],
+  ['^^HEAD', '--ignore-missing'],
+  ['^^', '--ignore-missing', '--ignore-missing'],
+  ['--ignore-missing', '^^'],
+  ['~1', '--ignore-missing', '--'],
+  ['~1', '--ignore-missing'],
+  ['HEAD', '~1', '--ignore-missing'],
+  ['HEAD', '^^', '--ignore-missing'],
+  [':', '--ignore-missing'],
+  ['--ignore-missing', '~1', '--ignore-missing'],
+  // Without "--" a word that never resolves starts the paths, so any later option word that
+  // setup_revisions reads is refused. The first option pass of log, show and whatchanged reads
+  // its own options before that, and shortlog reads all of its options except the pseudo
+  // revision arguments (--all, --not, ...).
+  ['~1', '--stat'],
+  ['~1', '--oneline'],
+  ['~1', '-5'],
+  ['~1', '-O', 'x'],
+  ['~1', '--default', 'HEAD'],
+  ['~1', '--stdin'],
+  ['~2', '--stat'],
+  ['~1', '--all'],
+  ['~1', '--not'],
+  ['~1', '--decorate'],
+  ['~1', '--quiet'],
+  ['~1', '--no-decorate'],
+  ['HEAD', '~1', '--stat'],
+  ['HEAD', '~1', '-p'],
+  [':', '--stat'],
+  ['^:', '--stat'],
+  ['--stat', '~1'],
+  ['--stat', 'HEAD', '~1'],
+  ['--ignore-missing', '~1', '--stat'],
+  ['~1', '--glob=refs/heads/*'],
+  ['~1', '--branches'],
+  ['~1', '--no-walk'],
+  ['HEAD', ':', '--tags'],
+  ['~1', '--all', '--ignore-missing'],
+  ['~1', '--ignore-missing', '--all'],
+  ['~1', '--stat', '--', 'f'],
+  ['~1', '--', 'f'],
+  ['HEAD', '~', '--ignore-missing', '--'],
+  ['HEAD', '--ignore-missing', '~', '--'],
+  [':', '--ignore-missing', '--'],
+  ['^:', '--ignore-missing', '--'],
+  // ":^" names the index entry "^", which this repository tracks.
+  [':^', '--'],
+  [':^', '--stat', '--'],
+  ['^~', '--ignore-missing', 'HEAD'],
+  ['HEAD', '--ignore-missing', '^^'],
   ['HEAD', '--', '~'],
   ['--all', ''],
   ['--not', ''],
@@ -148,8 +213,11 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       }
     }
     for (const words of CASES) {
-      if (command === 'shortlog' && words.includes('--stdin')) {
-        // shortlog has no --stdin option.
+      if (
+        command === 'shortlog' &&
+        words.some((word) => ['--stdin', '--decorate', '--no-decorate'].includes(word))
+      ) {
+        // shortlog has no --stdin or --decorate option.
         continue;
       }
       if (command === 'diff-tree' && words.includes('-h')) {
@@ -165,7 +233,11 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         continue;
       }
       const diagnostic = result.stderr.split('\n')[0] ?? '';
-      if (LEFT_TO_GIT.some((left) => JSON.stringify(left) === JSON.stringify(words))) {
+      if (
+        [...LEFT_TO_GIT, ...(command === 'shortlog' ? SHORTLOG_LEFT_TO_GIT : [])].some(
+          (left) => JSON.stringify(left) === JSON.stringify(words),
+        )
+      ) {
         expect(result.status, label).toBe(128);
         expect(() => commandArguments(command, args as never), label).not.toThrow();
         continue;

@@ -32,7 +32,11 @@ import type {
   StringCallbackLiteral,
   StringCallbackValue,
 } from '../constraints/string-callback-types.js';
-import type { Constrained, ConstraintRequirement } from '../constraints/types.js';
+import type {
+  Constrained,
+  ConstraintRequirement,
+  RevisionListStatus,
+} from '../constraints/types.js';
 import type { GitOutputMode, RawExecOpts, RawResult } from '../core/types.js';
 import type { ArgumentsHaveLiteralNul } from './argument-string-types.js';
 import type { COMMAND_SPECS } from './generated.js';
@@ -312,14 +316,25 @@ type EffectCondition<
 type EffectReadKeys<P> = P extends { key: infer K extends string }
   ? K | (P extends { valueKey: infer V extends string } ? V : never)
   : never;
-/** Membership in a list of runtime strings stays a runtime decision: the effect is not assumed. */
+/**
+ * Membership in a list of runtime strings, or a revision check on a runtime word, stays a runtime
+ * decision: the effect is not assumed.
+ */
 type WideMembership<S, P> = P extends { test: 'includes'; key: infer K extends keyof S }
   ? S[K] extends readonly (infer E)[]
     ? string extends E
       ? true
       : false
     : false
-  : false;
+  : P extends {
+        test: 'someFails';
+        key: infer K extends keyof S;
+        parser: infer Q;
+      }
+    ? RevisionListStatus<S[K], Q> extends 'unknown'
+      ? true
+      : false
+    : false;
 type Effects<S, E extends NonNullable<OptionSpec['effects']>> = [S] extends [never]
   ? never
   : E extends readonly [

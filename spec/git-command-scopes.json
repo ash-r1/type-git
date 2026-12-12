@@ -4333,7 +4333,26 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^"
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      }
+    ]
   },
   "show": {
     "source": "builtin/log.c; revision.c; diff.c; diff-merges.c",
@@ -4714,7 +4733,26 @@
       "no-walk": true,
       "empty-operand": "",
       "bare-caret-operand": "^"
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      }
+    ]
   },
   "diff": {
     "source": "builtin/diff.c; revision.c; diff.c; diff-merges.c",
@@ -5219,7 +5257,26 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^"
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      }
+    ]
   },
   "diff --no-index": {
     "source": "Git 2.55.0 diff-no-index.c:diff_no_index; diff.c:add_diff_options",
@@ -12647,7 +12704,26 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^"
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      }
+    ]
   },
   "shortlog": {
     "tables": [
@@ -12718,7 +12794,38 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^"
-    }
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      }
+    ],
+    "setupRevisionsOptionFlags": [
+      "--all",
+      "--alternate-refs",
+      "--bisect",
+      "--branches",
+      "--do-walk",
+      "--exclude",
+      "--exclude-hidden",
+      "--glob",
+      "--indexed-objects",
+      "--no-walk",
+      "--not",
+      "--reflog",
+      "--remotes",
+      "--tags"
+    ]
   },
   "show-branch": {
     "tables": [
