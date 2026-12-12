@@ -552,6 +552,28 @@
       "command": "am",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "-h",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--help-all"
         ]
       ],
@@ -1074,6 +1096,28 @@
         "am",
         "--help-all",
         "--no-whitespace"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--help-all",
+        "--no-directory"
       ],
       "valid": true,
       "delegated": false,
@@ -1620,6 +1664,28 @@
       "command": "am",
       "tokens": [
         [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper-all"
         ]
       ],
@@ -2154,6 +2220,28 @@
       "command": "am",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper-all",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--quoted-cr",
           "strip"
         ]
@@ -2684,6 +2772,29 @@
         "am",
         "--quoted-cr=strip",
         "--no-whitespace"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
+          "strip"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=strip",
+        "--no-directory"
       ],
       "valid": true,
       "delegated": false,
@@ -3253,6 +3364,29 @@
       "command": "am",
       "tokens": [
         [
+          "--quoted-cr",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=bogus",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--empty",
           "drop"
         ]
@@ -3783,6 +3917,29 @@
         "am",
         "--empty=drop",
         "--no-whitespace"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
+          "drop"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--empty=drop",
+        "--no-directory"
       ],
       "valid": true,
       "delegated": false,
@@ -4352,6 +4509,29 @@
       "command": "am",
       "tokens": [
         [
+          "--empty",
+          ""
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--empty=",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--patch-format",
           "mbox"
         ]
@@ -4882,6 +5062,29 @@
         "am",
         "--patch-format=mbox",
         "--no-whitespace"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
+          "mbox"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--patch-format=mbox",
+        "--no-directory"
       ],
       "valid": true,
       "delegated": false,
@@ -5451,6 +5654,29 @@
       "command": "am",
       "tokens": [
         [
+          "--patch-format",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--patch-format=bogus",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--no-patch-format"
         ]
       ],
@@ -5958,6 +6184,28 @@
         "am",
         "--no-patch-format",
         "--no-whitespace"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-patch-format"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-patch-format",
+        "--no-directory"
       ],
       "valid": true,
       "delegated": false,
@@ -6483,6 +6731,27 @@
         "am",
         "--show-current-patch",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": true,
@@ -7042,6 +7311,28 @@
       "tokens": [
         [
           "--show-current-patch",
+          "diff"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=diff",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
           "bogus"
         ]
       ],
@@ -7586,6 +7877,29 @@
         "am",
         "--show-current-patch=bogus",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=bogus",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": false,
@@ -8122,6 +8436,27 @@
       "command": "am",
       "tokens": [
         [
+          "--continue"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--continue",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--skip"
         ]
       ],
@@ -8635,6 +8970,27 @@
         "am",
         "--skip",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--skip"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--skip",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": true,
@@ -9170,6 +9526,27 @@
       "command": "am",
       "tokens": [
         [
+          "--abort"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--abort",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--quit"
         ]
       ],
@@ -9683,6 +10060,27 @@
         "am",
         "--quit",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quit"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--quit",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": true,
@@ -10218,6 +10616,27 @@
       "command": "am",
       "tokens": [
         [
+          "--allow-empty"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--allow-empty",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "-3"
         ]
       ],
@@ -10737,6 +11156,28 @@
       "command": "am",
       "tokens": [
         [
+          "-3"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "-3",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "-i"
         ]
       ],
@@ -11255,6 +11696,27 @@
       "command": "am",
       "tokens": [
         [
+          "-i"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "-i",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: interactive mode requires patches on the command line"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--whitespace",
           "bogus"
         ]
@@ -11797,6 +12259,29 @@
       "command": "am",
       "tokens": [
         [
+          "--whitespace",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--whitespace=bogus",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--directory",
           ".."
         ]
@@ -12339,6 +12824,29 @@
       "command": "am",
       "tokens": [
         [
+          "--directory",
+          ".."
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--directory=..",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--no-whitespace"
         ]
       ],
@@ -12853,6 +13361,576 @@
         "am",
         "--no-whitespace",
         "--directory=.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-whitespace"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-whitespace",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "strip"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=strip"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          "drop"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=drop"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          ""
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty="
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "mbox"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-patch-format"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-patch-format"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "diff"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=diff"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--continue"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--continue"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--skip"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--skip"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--abort"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--abort"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quit"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quit"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--allow-empty"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--allow-empty"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-3"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-3"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-i"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-i"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: interactive mode requires patches on the command line"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--whitespace",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--whitespace=bogus"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--directory",
+          ".."
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--directory=.."
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-whitespace"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-whitespace"
       ],
       "valid": true,
       "delegated": false,
@@ -13512,6 +14590,32 @@
       "command": "am",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "-h",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--help-all"
         ],
         {
@@ -14142,6 +15246,32 @@
       "command": "am",
       "tokens": [
         [
+          "--help-all"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--help-all",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper"
         ],
         {
@@ -14772,6 +15902,32 @@
       "command": "am",
       "tokens": [
         [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper-all"
         ],
         {
@@ -15389,6 +16545,32 @@
         "am",
         "--git-completion-helper-all",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper-all",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -16041,6 +17223,33 @@
       "tokens": [
         [
           "--quoted-cr",
+          "strip"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=strip",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
           "bogus"
         ],
         {
@@ -16680,6 +17889,33 @@
         "am",
         "--quoted-cr=bogus",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=bogus",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -17332,6 +18568,33 @@
       "tokens": [
         [
           "--empty",
+          "drop"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--empty=drop",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
           ""
         ],
         {
@@ -17971,6 +19234,33 @@
         "am",
         "--empty=",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
+          ""
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--empty=",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -18623,6 +19913,33 @@
       "tokens": [
         [
           "--patch-format",
+          "mbox"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--patch-format=mbox",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
           "bogus"
         ],
         {
@@ -19262,6 +20579,33 @@
         "am",
         "--patch-format=bogus",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--patch-format=bogus",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -19884,6 +21228,32 @@
       "status": null,
       "signal": "SIGABRT",
       "diagnostic": "BUG: apply.c:5067: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-patch-format"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-patch-format",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
     },
     {
       "state": "idle",
@@ -20498,6 +21868,31 @@
         "am",
         "--show-current-patch",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -21154,6 +22549,32 @@
       "tokens": [
         [
           "--show-current-patch",
+          "diff"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=diff",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
           "bogus"
         ],
         {
@@ -21793,6 +23214,33 @@
         "am",
         "--show-current-patch=bogus",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=bogus",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -22426,6 +23874,31 @@
       "command": "am",
       "tokens": [
         [
+          "--continue"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--continue",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--skip"
         ],
         {
@@ -23034,6 +24507,31 @@
         "am",
         "--skip",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--skip"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--skip",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -23666,6 +25164,31 @@
       "command": "am",
       "tokens": [
         [
+          "--abort"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--abort",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--quit"
         ],
         {
@@ -24274,6 +25797,31 @@
         "am",
         "--quit",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quit"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--quit",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -24906,6 +26454,31 @@
       "command": "am",
       "tokens": [
         [
+          "--allow-empty"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--allow-empty",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "-3"
         ],
         {
@@ -25521,6 +27094,32 @@
       "command": "am",
       "tokens": [
         [
+          "-3"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "-3",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "-i"
         ],
         {
@@ -26123,6 +27722,31 @@
         "am",
         "-i",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: unable to read from stdin; aborting"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "-i"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "-i",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -26772,6 +28396,32 @@
       "command": "am",
       "tokens": [
         [
+          "--whitespace",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--whitespace=bogus",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 129,
+      "diagnostic": "error: unrecognized whitespace option 'bogus'"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--directory",
           ".."
         ],
@@ -27409,6 +29059,32 @@
       "command": "am",
       "tokens": [
         [
+          "--directory",
+          ".."
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--directory=..",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 129,
+      "diagnostic": "error: unable to normalize directory: '..'"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--no-whitespace"
         ],
         {
@@ -28030,6 +29706,680 @@
       "state": "idle",
       "command": "am",
       "tokens": [
+        [
+          "--no-whitespace"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-whitespace",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5067: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-h",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--help-all",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper-all",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "strip"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=strip",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=bogus",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          "drop"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=drop",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          ""
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "mbox"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=mbox",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=bogus",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-patch-format"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-patch-format",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "diff"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=diff",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=bogus",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--continue"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--continue",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--skip"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--skip",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--abort"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--abort",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quit"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quit",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--allow-empty"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--allow-empty",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-3"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-3",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-i"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-i",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: unable to read from stdin; aborting"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--whitespace",
+          "bogus"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--whitespace=bogus",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--directory",
+          ".."
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--directory=..",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-whitespace"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": null,
+      "signal": "SIGABRT",
+      "diagnostic": "BUG: apply.c:5080: option callback does not expect negation"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
         {
           "operand": ""
         }
@@ -28678,6 +31028,32 @@
       "command": "am",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "-h",
+        "--no-directory",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--help-all"
         ],
         {
@@ -29308,6 +31684,32 @@
       "command": "am",
       "tokens": [
         [
+          "--help-all"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--help-all",
+        "--no-directory",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper"
         ],
         {
@@ -29938,6 +32340,32 @@
       "command": "am",
       "tokens": [
         [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper-all"
         ],
         {
@@ -30555,6 +32983,32 @@
         "am",
         "--git-completion-helper-all",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper-all",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -31206,6 +33660,32 @@
       "tokens": [
         [
           "--quoted-cr",
+          "strip"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=strip",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
           "bogus"
         ],
         {
@@ -31845,6 +34325,33 @@
         "am",
         "--quoted-cr=bogus",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=bogus",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -32496,6 +35003,32 @@
       "tokens": [
         [
           "--empty",
+          "drop"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--empty=drop",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
           ""
         ],
         {
@@ -33135,6 +35668,33 @@
         "am",
         "--empty=",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
+          ""
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--empty=",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -33786,6 +36346,32 @@
       "tokens": [
         [
           "--patch-format",
+          "mbox"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--patch-format=mbox",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: cannot stat : No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
           "bogus"
         ],
         {
@@ -34425,6 +37011,33 @@
         "am",
         "--patch-format=bogus",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--patch-format=bogus",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -35040,6 +37653,31 @@
         "am",
         "--no-patch-format",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-patch-format"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-patch-format",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -35660,6 +38298,31 @@
         "am",
         "--show-current-patch",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -36316,6 +38979,32 @@
       "tokens": [
         [
           "--show-current-patch",
+          "diff"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=diff",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
           "bogus"
         ],
         {
@@ -36955,6 +39644,33 @@
         "am",
         "--show-current-patch=bogus",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=bogus",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -37588,6 +40304,31 @@
       "command": "am",
       "tokens": [
         [
+          "--continue"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--continue",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--skip"
         ],
         {
@@ -38196,6 +40937,31 @@
         "am",
         "--skip",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--skip"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--skip",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -38828,6 +41594,31 @@
       "command": "am",
       "tokens": [
         [
+          "--abort"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--abort",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--quit"
         ],
         {
@@ -39436,6 +42227,31 @@
         "am",
         "--quit",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quit"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--quit",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -40068,6 +42884,31 @@
       "command": "am",
       "tokens": [
         [
+          "--allow-empty"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--allow-empty",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "-3"
         ],
         {
@@ -40682,6 +43523,31 @@
       "command": "am",
       "tokens": [
         [
+          "-3"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "-3",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "-i"
         ],
         {
@@ -41296,6 +44162,31 @@
       "command": "am",
       "tokens": [
         [
+          "-i"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "-i",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--whitespace",
           "bogus"
         ],
@@ -41933,6 +44824,32 @@
       "command": "am",
       "tokens": [
         [
+          "--whitespace",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--whitespace=bogus",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--directory",
           ".."
         ],
@@ -42570,6 +45487,32 @@
       "command": "am",
       "tokens": [
         [
+          "--directory",
+          ".."
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--directory=..",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
           "--no-whitespace"
         ],
         {
@@ -43172,6 +46115,670 @@
         "am",
         "--no-whitespace",
         "--directory=..",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-whitespace"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-whitespace",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-h",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--help-all",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper-all",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "strip"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=strip",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          "drop"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=drop",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          ""
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "mbox"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=mbox",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "error: cannot stat : No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-patch-format"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-patch-format",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "diff"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=diff",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--continue"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--continue",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--skip"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--skip",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--abort"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--abort",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quit"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quit",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--allow-empty"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--allow-empty",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: Resolve operation not in progress, we are not resuming."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-3"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-3",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-i"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-i",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--whitespace",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--whitespace=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--directory",
+          ".."
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--directory=..",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: could not open '' for reading: No such file or directory"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-whitespace"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-whitespace",
         ""
       ],
       "valid": false,
@@ -43730,6 +47337,28 @@
       "command": "am",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "-h",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--help-all"
         ]
       ],
@@ -44252,6 +47881,28 @@
         "am",
         "--help-all",
         "--no-whitespace"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--help-all",
+        "--no-directory"
       ],
       "valid": true,
       "delegated": false,
@@ -44798,6 +48449,28 @@
       "command": "am",
       "tokens": [
         [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper-all"
         ]
       ],
@@ -45332,6 +49005,28 @@
       "command": "am",
       "tokens": [
         [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper-all",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--quoted-cr",
           "strip"
         ]
@@ -45874,6 +49569,28 @@
       "tokens": [
         [
           "--quoted-cr",
+          "strip"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=strip",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
           "bogus"
         ]
       ],
@@ -46418,6 +50135,29 @@
         "am",
         "--quoted-cr=bogus",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=bogus",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": false,
@@ -46972,6 +50712,28 @@
       "tokens": [
         [
           "--empty",
+          "drop"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--empty=drop",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
           ""
         ]
       ],
@@ -47516,6 +51278,29 @@
         "am",
         "--empty=",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
+          ""
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--empty=",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": false,
@@ -48070,6 +51855,28 @@
       "tokens": [
         [
           "--patch-format",
+          "mbox"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--patch-format=mbox",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
           "bogus"
         ]
       ],
@@ -48614,6 +52421,29 @@
         "am",
         "--patch-format=bogus",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--patch-format=bogus",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": false,
@@ -49133,6 +52963,27 @@
         "am",
         "--no-patch-format",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-patch-format"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-patch-format",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": true,
@@ -49657,6 +53508,27 @@
         "am",
         "--show-current-patch",
         "--no-whitespace"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch",
+        "--no-directory"
       ],
       "valid": true,
       "delegated": false,
@@ -50216,6 +54088,28 @@
       "tokens": [
         [
           "--show-current-patch",
+          "diff"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=diff",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
           "bogus"
         ]
       ],
@@ -50760,6 +54654,29 @@
         "am",
         "--show-current-patch=bogus",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=bogus",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": false,
@@ -51285,6 +55202,27 @@
         "am",
         "--continue",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "hint: When you have resolved this problem, run \"git am --continue\"."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--continue"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--continue",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": true,
@@ -51821,6 +55759,28 @@
       "command": "am",
       "tokens": [
         [
+          "--skip"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--skip",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--abort"
         ]
       ],
@@ -52334,6 +56294,27 @@
         "am",
         "--abort",
         "--no-whitespace"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--abort"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--abort",
+        "--no-directory"
       ],
       "valid": true,
       "delegated": false,
@@ -52869,6 +56850,27 @@
       "command": "am",
       "tokens": [
         [
+          "--quit"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--quit",
+        "--no-directory"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--allow-empty"
         ]
       ],
@@ -53393,6 +57395,27 @@
       "command": "am",
       "tokens": [
         [
+          "--allow-empty"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--allow-empty",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "hint: When you have resolved this problem, run \"git am --continue\"."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "-3"
         ]
       ],
@@ -53900,6 +57923,27 @@
         "am",
         "-3",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "-3"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "-3",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": true,
@@ -54429,6 +58473,27 @@
       "command": "am",
       "tokens": [
         [
+          "-i"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "-i",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--whitespace",
           "bogus"
         ]
@@ -54970,6 +59035,28 @@
       "command": "am",
       "tokens": [
         [
+          "--whitespace",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--whitespace=bogus",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--directory",
           ".."
         ]
@@ -55500,6 +59587,28 @@
         "am",
         "--directory=..",
         "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--directory",
+          ".."
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--directory=..",
+        "--no-directory"
       ],
       "valid": false,
       "delegated": true,
@@ -56029,6 +60138,567 @@
       "state": "session",
       "command": "am",
       "tokens": [
+        [
+          "--no-whitespace"
+        ],
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-whitespace",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-h"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-h"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--help-all"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--help-all"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper-all"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper-all"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "strip"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=strip"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          "drop"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=drop"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          ""
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty="
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "mbox"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-patch-format"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-patch-format"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "diff"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=diff"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=bogus"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--continue"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--continue"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "hint: When you have resolved this problem, run \"git am --continue\"."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--skip"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--skip"
+      ],
+      "valid": true,
+      "delegated": false,
+      "restriction": "aborting-apply-negation",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--abort"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--abort"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quit"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quit"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--allow-empty"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--allow-empty"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "hint: When you have resolved this problem, run \"git am --continue\"."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-3"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-3"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-i"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-i"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--whitespace",
+          "bogus"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--whitespace=bogus"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--directory",
+          ".."
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--directory=.."
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-whitespace"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-whitespace"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
         {
           "operand": "mbox"
         }
@@ -56677,6 +61347,32 @@
       "command": "am",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "-h",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--help-all"
         ],
         {
@@ -57307,6 +62003,32 @@
       "command": "am",
       "tokens": [
         [
+          "--help-all"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--help-all",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper"
         ],
         {
@@ -57937,6 +62659,32 @@
       "command": "am",
       "tokens": [
         [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper-all"
         ],
         {
@@ -58554,6 +63302,32 @@
         "am",
         "--git-completion-helper-all",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper-all",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -59205,6 +63979,32 @@
       "tokens": [
         [
           "--quoted-cr",
+          "strip"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=strip",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
           "bogus"
         ],
         {
@@ -59844,6 +64644,33 @@
         "am",
         "--quoted-cr=bogus",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=bogus",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -60495,6 +65322,32 @@
       "tokens": [
         [
           "--empty",
+          "drop"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--empty=drop",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
           ""
         ],
         {
@@ -61134,6 +65987,33 @@
         "am",
         "--empty=",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
+          ""
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--empty=",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -61785,6 +66665,32 @@
       "tokens": [
         [
           "--patch-format",
+          "mbox"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--patch-format=mbox",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
           "bogus"
         ],
         {
@@ -62424,6 +67330,33 @@
         "am",
         "--patch-format=bogus",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--patch-format=bogus",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -63039,6 +67972,31 @@
         "am",
         "--no-patch-format",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-patch-format"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-patch-format",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -63659,6 +68617,31 @@
         "am",
         "--show-current-patch",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -64315,6 +69298,32 @@
       "tokens": [
         [
           "--show-current-patch",
+          "diff"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=diff",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
           "bogus"
         ],
         {
@@ -64954,6 +69963,33 @@
         "am",
         "--show-current-patch=bogus",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=bogus",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -65587,6 +70623,31 @@
       "command": "am",
       "tokens": [
         [
+          "--continue"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--continue",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--skip"
         ],
         {
@@ -66195,6 +71256,31 @@
         "am",
         "--skip",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--skip"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--skip",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -66827,6 +71913,31 @@
       "command": "am",
       "tokens": [
         [
+          "--abort"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--abort",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--quit"
         ],
         {
@@ -67435,6 +72546,31 @@
         "am",
         "--quit",
         "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quit"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--quit",
+        "--no-directory",
         "mbox"
       ],
       "valid": false,
@@ -68067,6 +73203,31 @@
       "command": "am",
       "tokens": [
         [
+          "--allow-empty"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--allow-empty",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "-3"
         ],
         {
@@ -68681,6 +73842,31 @@
       "command": "am",
       "tokens": [
         [
+          "-3"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "-3",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "-i"
         ],
         {
@@ -69295,6 +74481,31 @@
       "command": "am",
       "tokens": [
         [
+          "-i"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "-i",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--whitespace",
           "bogus"
         ],
@@ -69932,6 +75143,32 @@
       "command": "am",
       "tokens": [
         [
+          "--whitespace",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--whitespace=bogus",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--directory",
           ".."
         ],
@@ -70569,6 +75806,32 @@
       "command": "am",
       "tokens": [
         [
+          "--directory",
+          ".."
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--directory=..",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--no-whitespace"
         ],
         {
@@ -71182,6 +76445,670 @@
       "state": "session",
       "command": "am",
       "tokens": [
+        [
+          "--no-whitespace"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-whitespace",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-h",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--help-all",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper-all",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "strip"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=strip",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=bogus",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          "drop"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=drop",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          ""
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "mbox"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=mbox",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=bogus",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-patch-format"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-patch-format",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "diff"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=diff",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=bogus",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--continue"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--continue",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--skip"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--skip",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--abort"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--abort",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quit"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quit",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--allow-empty"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--allow-empty",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-3"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-3",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-i"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-i",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--whitespace",
+          "bogus"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--whitespace=bogus",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--directory",
+          ".."
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--directory=..",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-whitespace"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-whitespace",
+        "mbox"
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
         {
           "operand": ""
         }
@@ -71830,6 +77757,32 @@
       "command": "am",
       "tokens": [
         [
+          "-h"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "-h",
+        "--no-directory",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--help-all"
         ],
         {
@@ -72460,6 +78413,32 @@
       "command": "am",
       "tokens": [
         [
+          "--help-all"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--help-all",
+        "--no-directory",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper"
         ],
         {
@@ -73090,6 +79069,32 @@
       "command": "am",
       "tokens": [
         [
+          "--git-completion-helper"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--git-completion-helper-all"
         ],
         {
@@ -73707,6 +79712,32 @@
         "am",
         "--git-completion-helper-all",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--git-completion-helper-all",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -74358,6 +80389,32 @@
       "tokens": [
         [
           "--quoted-cr",
+          "strip"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=strip",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
           "bogus"
         ],
         {
@@ -74997,6 +81054,33 @@
         "am",
         "--quoted-cr=bogus",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=bogus",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -75648,6 +81732,32 @@
       "tokens": [
         [
           "--empty",
+          "drop"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--empty=drop",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
           ""
         ],
         {
@@ -76287,6 +82397,33 @@
         "am",
         "--empty=",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--empty",
+          ""
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--empty=",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -76938,6 +83075,32 @@
       "tokens": [
         [
           "--patch-format",
+          "mbox"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--patch-format=mbox",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
           "bogus"
         ],
         {
@@ -77577,6 +83740,33 @@
         "am",
         "--patch-format=bogus",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--patch-format=bogus",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -78192,6 +84382,31 @@
         "am",
         "--no-patch-format",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-patch-format"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-patch-format",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -78812,6 +85027,31 @@
         "am",
         "--show-current-patch",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -79468,6 +85708,32 @@
       "tokens": [
         [
           "--show-current-patch",
+          "diff"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=diff",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
           "bogus"
         ],
         {
@@ -80107,6 +86373,33 @@
         "am",
         "--show-current-patch=bogus",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--show-current-patch=bogus",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -80740,6 +87033,31 @@
       "command": "am",
       "tokens": [
         [
+          "--continue"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--continue",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--skip"
         ],
         {
@@ -81348,6 +87666,31 @@
         "am",
         "--skip",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--skip"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--skip",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -81980,6 +88323,31 @@
       "command": "am",
       "tokens": [
         [
+          "--abort"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--abort",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--quit"
         ],
         {
@@ -82588,6 +88956,31 @@
         "am",
         "--quit",
         "--no-whitespace",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quit"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--quit",
+        "--no-directory",
         ""
       ],
       "valid": false,
@@ -83220,6 +89613,31 @@
       "command": "am",
       "tokens": [
         [
+          "--allow-empty"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--allow-empty",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "-3"
         ],
         {
@@ -83834,6 +90252,31 @@
       "command": "am",
       "tokens": [
         [
+          "-3"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "-3",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "-i"
         ],
         {
@@ -84448,6 +90891,31 @@
       "command": "am",
       "tokens": [
         [
+          "-i"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "-i",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--whitespace",
           "bogus"
         ],
@@ -85085,6 +91553,32 @@
       "command": "am",
       "tokens": [
         [
+          "--whitespace",
+          "bogus"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--whitespace=bogus",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--directory",
           ".."
         ],
@@ -85722,6 +92216,32 @@
       "command": "am",
       "tokens": [
         [
+          "--directory",
+          ".."
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--directory=..",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
           "--no-whitespace"
         ],
         {
@@ -86324,6 +92844,670 @@
         "am",
         "--no-whitespace",
         "--directory=..",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-whitespace"
+        ],
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-whitespace",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-h"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-h",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--help-all"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--help-all",
+        ""
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--git-completion-helper-all",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: unknown option `git-completion-helper-all'",
+      "site": "parse-options"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "strip"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=strip",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quoted-cr=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          "drop"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=drop",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--empty",
+          ""
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--empty=",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--empty': ''",
+      "site": "empty"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "mbox"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=mbox",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--patch-format",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--patch-format=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--patch-format': 'bogus'",
+      "site": "patch-format"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-patch-format"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-patch-format",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "diff"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=diff",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--show-current-patch",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--show-current-patch=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: invalid value for '--show-current-patch': 'bogus'",
+      "site": "show-current-patch"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--continue"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--continue",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--skip"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--skip",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--abort"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--abort",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--quit"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--quit",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--allow-empty"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--allow-empty",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-3"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-3",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "-i"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "-i",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--whitespace",
+          "bogus"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--whitespace=bogus",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--directory",
+          ".."
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--directory=..",
+        ""
+      ],
+      "valid": false,
+      "delegated": true,
+      "status": 128,
+      "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--no-whitespace"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--no-whitespace",
         ""
       ],
       "valid": false,

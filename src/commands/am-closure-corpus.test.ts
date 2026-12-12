@@ -52,7 +52,12 @@ describe('am subcommand completion closure corpus', () => {
   it('refuses the negated apply options that make Git abort when a patch is applied', () => {
     // Git's outcome here is a SIGABRT (delegated), so the replay above skips these rows.
     const rows = corpus.cases.filter((row) => 'signal' in row && row.signal === 'SIGABRT');
-    expect(rows.length).toBeGreaterThan(0);
+    for (const spelling of ['--no-whitespace', '--no-directory']) {
+      expect(
+        rows.some((row) => row.argv.includes(spelling)),
+        spelling,
+      ).toBe(true);
+    }
     for (const row of rows) {
       expect(
         row.argv.some((word: string) => word === '--no-whitespace' || word === '--no-directory'),

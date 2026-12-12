@@ -112,6 +112,7 @@ const WORDS = [
   ['--whitespace', 'bogus'],
   ['--directory', '..'],
   ['--no-whitespace'],
+  ['--no-directory'],
 ];
 
 try {
