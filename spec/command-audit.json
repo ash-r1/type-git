@@ -14011,7 +14011,7 @@
             ],
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "git-lfs changes to the top of the working tree first and stops when it cannot read or resolve the current directory.",
+            "summary": "git-lfs reads and canonicalizes the current directory first and stops when it cannot; it changes to the top of the working tree only when the current directory lies outside it (GIT_WORK_TREE set elsewhere), so a run from a subdirectory keeps that subdirectory as its base.",
             "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
           },
           {
@@ -14024,7 +14024,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, in a bare repository, or with an unknown core.repositoryformatversion, git-lfs exits 128 before it reads its arguments.",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to anything but 0 (git-lfs writes 0 when it is unset), git-lfs exits 128 before it reads its arguments.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
@@ -14192,7 +14192,7 @@
             ],
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "git-lfs changes to the top of the working tree first and stops when it cannot read or resolve the current directory.",
+            "summary": "git-lfs reads and canonicalizes the current directory first and stops when it cannot; it changes to the top of the working tree only when the current directory lies outside it (GIT_WORK_TREE set elsewhere), so a run from a subdirectory keeps that subdirectory as its base.",
             "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
           },
           {
@@ -14205,7 +14205,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, in a bare repository, or with an unknown core.repositoryformatversion, git-lfs exits 128 before it reads its arguments.",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to anything but 0 (git-lfs writes 0 when it is unset), git-lfs exits 128 before it reads its arguments.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
