@@ -1,5 +1,36 @@
 # type-git
 
+## 0.8.13
+
+### Patch Changes
+
+- [#439](https://github.com/ash-r1/type-git/pull/439) [`c017f33`](https://github.com/ash-r1/type-git/commit/c017f337a666687544fa61434e375f0d31e7dbac) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `am` against Git 2.55.0 and close its audit. The strict API now accepts `--help-all` and the completion helpers (only as the sole word) as Git does, and treats `-h`, `--help` (when not first) and `--help-all` as help exits at their position, so a later bad value or conflicting mode is not refused after them. Negated `--whitespace` and `--directory`, which Git refuses only when a patch is applied, stay refused unless `--abort`, `--quit` or `--show-current-patch` returns first.
+
+- [#439](https://github.com/ash-r1/type-git/pull/439) [`c017f33`](https://github.com/ash-r1/type-git/commit/c017f337a666687544fa61434e375f0d31e7dbac) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `apply` against Git 2.55.0 and close its audit. The strict API now refuses, at runtime and for literal types, a `--directory` value whose `..` climbs above its start (such as `..` or `a/../..`), which Git refuses at that position, and an empty patch file name. A value containing a backslash, which Git for Windows also treats as a separator, and template literal types whose text is not fixed are left to Git and the runtime check. `--no-whitespace` and `--no-directory`, which make Git abort, are refused only where Git reaches them, so internal help given earlier still exits; `--help-all` and the completion helpers (as the sole word) are accepted as Git does.
+
+- [#442](https://github.com/ash-r1/type-git/pull/442) [`11d13c9`](https://github.com/ash-r1/type-git/commit/11d13c9a9d9c2733064b3d847ff23afa06d35125) Thanks [@ash-r1](https://github.com/ash-r1)! - strict: check diff-tree and blame empty words against Git 2.55.0
+
+  - `diff-tree` reads `-h` only after `setup_revisions`, so an empty revision, a lone `^`, a malformed
+    `^`-prefixed revision or an empty pathspec is now refused even when `-h` follows or precedes it
+    (`git diff-tree '' -h`, `git diff-tree -h ''`). A `-h` on its own, or after valid words, is still a
+    help request. Rules can now mark themselves as checked before the help word (`beforeHelp`), at runtime
+    and at the type level.
+  - `diff-tree` without `--stdin` needs a tree: `git diff-tree`, `git diff-tree -p` and
+    `git diff-tree -r -- f` are refused (Git prints its usage and exits 129). The ref-listing options
+    (`--all`, `--branches`, `--tags`, `--remotes`, `--glob`, `--reflog`, `--alternate-refs`,
+    `--indexed-objects`, `--bisect`, `--merge`, `--default`) can supply a tree, so they are left to Git.
+  - `blame --ignore-missing` skips an empty revision wherever the option appears, so
+    `git blame --ignore-missing '' f` is no longer refused. An empty path stays refused: the last word
+    without `--`, the first word after `--` when nothing precedes it, or the word after `--` after
+    revisions. A new `operandLast` state key holds the last operand.
+  - `stash list ''` stays accepted: `git stash list` reads its words only when a stash exists, and
+    returns before that otherwise.
+
+  Left to Git: `blame --ignore-missing '' <rev>` (the empty word is the path only when the final word
+  names a revision), and `diff-tree --ignore-missing ''` or `diff-tree <path>`, which leave no tree.
+
+- [#439](https://github.com/ash-r1/type-git/pull/439) [`c017f33`](https://github.com/ash-r1/type-git/commit/c017f337a666687544fa61434e375f0d31e7dbac) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `format-patch` against Git 2.55.0 and close its audit. The strict API now refuses, at runtime and for literal types, a final `--from` value that is not an ident line (it needs a `<` with a `>` after it, so `--from=` and `--from=name` are refused), which Git refuses before reading any revision. Template literal types whose text is not fixed are left to the runtime check. The checks Git runs between its option pass and the revision parser (`--from`, `--cover-from-description`, `-n` or `--subject-prefix`/`--rfc` with `-k`) now also refuse when the remaining words end in `--git-completion-helper`, where they were accepted before.
+
 ## 0.8.12
 
 ### Patch Changes
