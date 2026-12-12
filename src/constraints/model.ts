@@ -8,6 +8,7 @@ import {
   parseGitScalar,
 } from './git-scalars.js';
 import { TIMESTAMP_DEFAULT } from './git-timestamp.js';
+import { validRevisionBase } from './revision-base.js';
 import { lfsBytes } from './scalars.js';
 /** Declarative constraints: no Git processes, TypeScript compiler, or repository state. */
 export type Evidence = {
@@ -41,7 +42,14 @@ export type Predicate =
   | { key: string; test: 'startsWith'; value: string }
   | { key: string; test: 'optionValuesNonempty'; value: string }
   | { key: string; test: 'includes' | 'equalsKey'; valueKey: string }
-  | { key: string; test: 'lengthEquals'; value: number };
+  | { key: string; test: 'lengthEquals'; value: number }
+  /**
+   * A list of revision words fails the revision-base check: `firstFails` tests the first word,
+   * `someFails` tests every word. A word that fails is one Git refuses as "bad revision".
+   */
+  | { key: string; test: 'firstFails' | 'someFails'; parser: RevisionBaseParser };
+/** Scalar parsers a list predicate can apply; each reads a word without platform context. */
+export type RevisionBaseParser = 'revision-base' | 'revision-base-separated';
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -137,6 +145,19 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return (
         Array.isArray(value) &&
         value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
+      );
+    case 'firstFails':
+      return (
+        Array.isArray(value) &&
+        value.length > 0 &&
+        !validRevisionBase(value[0], predicate.parser === 'revision-base-separated')
+      );
+    case 'someFails':
+      return (
+        Array.isArray(value) &&
+        value.some(
+          (item) => !validRevisionBase(item, predicate.parser === 'revision-base-separated'),
+        )
       );
     case 'equals':
       return value === predicate.value;

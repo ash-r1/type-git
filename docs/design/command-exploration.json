@@ -25419,6 +25419,40 @@
                 }
               },
               {
+                "key": "unresolvable-first-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "firstFails",
+                      "parser": "revision-base"
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "unresolvable-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "someFails",
+                      "parser": "revision-base-separated"
+                    }
+                  ]
+                }
+              },
+              {
                 "key": "ignore-missing-seen",
                 "set": true
               }
@@ -26621,7 +26655,7 @@
           }
         }
       ],
-      "rules": 34,
+      "rules": 36,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -27563,6 +27597,14 @@
           "undefined",
           "true"
         ],
+        "unresolvable-first-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "unresolvable-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing-seen": [
           "undefined",
           "true"
@@ -27934,9 +27976,9 @@
           "true"
         ]
       },
-      "total": "3412703345860935481155488295565058898199220841715365189681064926726775111680000000000000000000000000000000000000",
-      "accepted": "43527792724242031618334465248601796552305981177611881541527851857104347332608000000000000000000000000000000",
-      "nodes": 1284733,
+      "total": "13650813383443741924621953182260235592796883366861460758724259706907100446720000000000000000000000000000000000000",
+      "accepted": "75221778771732718084054072991832415616483819078181829275013359491040971587584000000000000000000000000000000",
+      "nodes": 1631136,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[]}",
@@ -27970,6 +28012,8 @@
         "log.first-bare-caret-before-ignore-missing": "{\"bare-caret-before-ignore-missing\":true,\"ignore-missing\":true,\"operand0\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
         "log.revision-base": "{\"operand0\":\"^^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
         "log.separated-revision-base": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
+        "log.first-revision-base-before-ignore-missing": "{\"operand0\":\"\",\"operands\":[],\"unresolvable-first-revision-before-ignore-missing\":true}",
+        "log.separated-revision-base-before-ignore-missing": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"unresolvable-revision-before-ignore-missing\":true}",
         "log.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operand0\":\"\",\"operands\":[]}",
         "log.empty-pathspec": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
@@ -29387,6 +29431,40 @@
                 }
               },
               {
+                "key": "unresolvable-first-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "firstFails",
+                      "parser": "revision-base"
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "unresolvable-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "someFails",
+                      "parser": "revision-base-separated"
+                    }
+                  ]
+                }
+              },
+              {
                 "key": "ignore-missing-seen",
                 "set": true
               }
@@ -30589,7 +30667,7 @@
           }
         }
       ],
-      "rules": 34,
+      "rules": 36,
       "domains": {
         "no-walk": [
           "undefined",
@@ -31531,6 +31609,14 @@
           "undefined",
           "true"
         ],
+        "unresolvable-first-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "unresolvable-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing-seen": [
           "undefined",
           "true"
@@ -31902,9 +31988,9 @@
           "true"
         ]
       },
-      "total": "3412703345860935481155488295565058898199220841715365189681064926726775111680000000000000000000000000000000000000",
-      "accepted": "43527792724242031618334465248601796552305981177611881541527851857104347332608000000000000000000000000000000",
-      "nodes": 1284733,
+      "total": "13650813383443741924621953182260235592796883366861460758724259706907100446720000000000000000000000000000000000000",
+      "accepted": "75221778771732718084054072991832415616483819078181829275013359491040971587584000000000000000000000000000000",
+      "nodes": 1631136,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[]}",
@@ -31938,6 +32024,8 @@
         "show.first-bare-caret-before-ignore-missing": "{\"bare-caret-before-ignore-missing\":true,\"ignore-missing\":true,\"operand0\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
         "show.revision-base": "{\"operand0\":\"^^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
         "show.separated-revision-base": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
+        "show.first-revision-base-before-ignore-missing": "{\"operand0\":\"\",\"operands\":[],\"unresolvable-first-revision-before-ignore-missing\":true}",
+        "show.separated-revision-base-before-ignore-missing": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"unresolvable-revision-before-ignore-missing\":true}",
         "show.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operand0\":\"\",\"operands\":[]}",
         "show.empty-pathspec": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
@@ -36732,7 +36820,7 @@
           }
         }
       ],
-      "rules": 24,
+      "rules": 26,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -37573,6 +37661,14 @@
           "undefined",
           "true"
         ],
+        "unresolvable-first-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "unresolvable-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing-seen": [
           "undefined",
           "true"
@@ -37955,9 +38051,9 @@
           "[\"value\",\"^\"]"
         ]
       },
-      "total": "2328685699520123787746668827363167792133295339447585939734920350295654400000000000000000000000000000000000",
-      "accepted": "1022824881526060821844723074863731700363814218127293518413349057381560169267200000000000000000000000000",
-      "nodes": 249206,
+      "total": "9314742798080495150986675309452671168533181357790343758939681401182617600000000000000000000000000000000000",
+      "accepted": "1745857832970345861694226507261353008834424397239266703632214470056384397312000000000000000000000000000",
+      "nodes": 345927,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -37981,6 +38077,8 @@
         "diff-tree.first-bare-caret-before-ignore-missing": "{\"bare-caret-before-ignore-missing\":true,\"ignore-missing\":true,\"operand0\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.revision-base": "{\"operand0\":\"^^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.separated-revision-base": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"],\"pathsAfterSeparator\":[]}",
+        "diff-tree.first-revision-base-before-ignore-missing": "{\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"unresolvable-first-revision-before-ignore-missing\":true}",
+        "diff-tree.separated-revision-base-before-ignore-missing": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"unresolvable-revision-before-ignore-missing\":true}",
         "diff-tree.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-tree.empty-pathspec": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
@@ -99386,6 +99484,40 @@
                 }
               },
               {
+                "key": "unresolvable-first-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "firstFails",
+                      "parser": "revision-base"
+                    }
+                  ]
+                }
+              },
+              {
+                "key": "unresolvable-revision-before-ignore-missing",
+                "set": true,
+                "when": {
+                  "all": [
+                    {
+                      "key": "ignore-missing-seen",
+                      "test": "inactive"
+                    },
+                    {
+                      "key": "operandsBeforeSeparator",
+                      "test": "someFails",
+                      "parser": "revision-base-separated"
+                    }
+                  ]
+                }
+              },
+              {
                 "key": "ignore-missing-seen",
                 "set": true
               }
@@ -100588,7 +100720,7 @@
           }
         }
       ],
-      "rules": 26,
+      "rules": 28,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -101479,6 +101611,14 @@
           "undefined",
           "true"
         ],
+        "unresolvable-first-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "unresolvable-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing-seen": [
           "undefined",
           "true"
@@ -101849,9 +101989,9 @@
           "true"
         ]
       },
-      "total": "11643428497600618938733344136815838960666476697237929698674601751478272000000000000000000000000000000000000000",
-      "accepted": "818259905396320947572406956536789889661800419615132873445340616558920408760320000000000000000000000000000",
-      "nodes": 406546,
+      "total": "46573713990402475754933376547263355842665906788951718794698407005913088000000000000000000000000000000000000000",
+      "accepted": "1396686266668730506183095366885423289352121259646910127430207193801227973427200000000000000000000000000000",
+      "nodes": 537264,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"i-still-use-this\":true,\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[]}",
@@ -101877,6 +102017,8 @@
         "whatchanged.first-bare-caret-before-ignore-missing": "{\"bare-caret-before-ignore-missing\":true,\"i-still-use-this\":true,\"ignore-missing\":true,\"operand0\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
         "whatchanged.revision-base": "{\"i-still-use-this\":true,\"operand0\":\"^^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
         "whatchanged.separated-revision-base": "{\"hasSeparator\":true,\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"]}",
+        "whatchanged.first-revision-base-before-ignore-missing": "{\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[],\"unresolvable-first-revision-before-ignore-missing\":true}",
+        "whatchanged.separated-revision-base-before-ignore-missing": "{\"hasSeparator\":true,\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[],\"unresolvable-revision-before-ignore-missing\":true}",
         "whatchanged.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[]}",
         "whatchanged.empty-pathspec": "{\"empty-operand\":\"\",\"i-still-use-this\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
       }
@@ -126460,6 +126602,14 @@
           "undefined",
           "true"
         ],
+        "unresolvable-first-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
+        "unresolvable-revision-before-ignore-missing": [
+          "undefined",
+          "true"
+        ],
         "ignore-missing-seen": [
           "undefined",
           "true"
@@ -126763,8 +126913,8 @@
           "true"
         ]
       },
-      "total": "129531072163426608410781212587774471780010355860542354219560206126284800000000000000000000000000000000000000",
-      "accepted": "129531072163426608410781212587774471780010355860542354219560206126284800000000000000000000000000000000000000",
+      "total": "518124288653706433643124850351097887120041423442169416878240824505139200000000000000000000000000000000000000",
+      "accepted": "518124288653706433643124850351097887120041423442169416878240824505139200000000000000000000000000000000000000",
       "nodes": 0,
       "isolatedRuleWitnesses": {}
     },

@@ -21,7 +21,10 @@ const REFUSALS = [
  * Refused by Git in this repository, but only because the earlier word resolved: without "--"
  * a later word could be a path instead, so type-git leaves it to Git.
  */
-const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
+const LEFT_TO_GIT: readonly (readonly string[])[] = [
+  ['HEAD', '^'],
+  ['HEAD', '^^', '--ignore-missing'],
+];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
@@ -69,6 +72,18 @@ const CASES: readonly (readonly string[])[] = [
   ['@'],
   ['HEAD', '^HEAD~1'],
   ['--ignore-missing', '~', 'HEAD', '--'],
+  // A word Git refuses when it is reached; a later --ignore-missing does not reach back to it.
+  ['^^', '--ignore-missing'],
+  ['^^HEAD', '--ignore-missing'],
+  ['^^', '--ignore-missing', '--ignore-missing'],
+  ['--ignore-missing', '^^'],
+  ['~1', '--ignore-missing', '--'],
+  ['HEAD', '~', '--ignore-missing', '--'],
+  ['HEAD', '--ignore-missing', '~', '--'],
+  [':', '--ignore-missing', '--'],
+  ['^:', '--ignore-missing', '--'],
+  ['^~', '--ignore-missing', 'HEAD'],
+  ['HEAD', '--ignore-missing', '^^'],
   ['HEAD', '--', '~'],
   ['--all', ''],
   ['--not', ''],

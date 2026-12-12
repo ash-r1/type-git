@@ -11086,7 +11086,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
     },
     {
       "id": "log.separated-revision-base",
@@ -11105,7 +11105,37 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "log.first-revision-base-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "unresolvable-first-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
+      "reason": "The first revision word, read before the first --ignore-missing, starts with \"^\" and never resolves, so Git dies with \"bad revision\" at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "log.separated-revision-base-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "unresolvable-revision-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
+      "reason": "With a \"--\" every word before it is a revision, and a word read before the first --ignore-missing that never resolves makes Git die with \"bad revision\" at that point; the later option does not reach back to it."
     },
     {
       "id": "log.empty-revision-before-ignore-missing",
@@ -11512,7 +11542,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
     },
     {
       "id": "show.separated-revision-base",
@@ -11531,7 +11561,37 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "show.first-revision-base-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "unresolvable-first-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
+      "reason": "The first revision word, read before the first --ignore-missing, starts with \"^\" and never resolves, so Git dies with \"bad revision\" at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "show.separated-revision-base-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "unresolvable-revision-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
+      "reason": "With a \"--\" every word before it is a revision, and a word read before the first --ignore-missing that never resolves makes Git die with \"bad revision\" at that point; the later option does not reach back to it."
     },
     {
       "id": "show.empty-revision-before-ignore-missing",
@@ -12729,7 +12789,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
     },
     {
       "id": "diff-tree.separated-revision-base",
@@ -12748,7 +12808,37 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "diff-tree.first-revision-base-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "unresolvable-first-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
+      "reason": "The first revision word, read before the first --ignore-missing, starts with \"^\" and never resolves, so Git dies with \"bad revision\" at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "diff-tree.separated-revision-base-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "unresolvable-revision-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
+      "reason": "With a \"--\" every word before it is a revision, and a word read before the first --ignore-missing that never resolves makes Git die with \"bad revision\" at that point; the later option does not reach back to it."
     },
     {
       "id": "diff-tree.empty-revision-before-ignore-missing",
@@ -21121,7 +21211,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path."
     },
     {
       "id": "whatchanged.separated-revision-base",
@@ -21140,7 +21230,37 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it."
+    },
+    {
+      "id": "whatchanged.first-revision-base-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "unresolvable-first-revision-before-ignore-missing",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
+      "reason": "The first revision word, read before the first --ignore-missing, starts with \"^\" and never resolves, so Git dies with \"bad revision\" at that point; the later option does not reach back to it."
+    },
+    {
+      "id": "whatchanged.separated-revision-base-before-ignore-missing",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "unresolvable-revision-before-ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
+      "reason": "With a \"--\" every word before it is a revision, and a word read before the first --ignore-missing that never resolves makes Git die with \"bad revision\" at that point; the later option does not reach back to it."
     },
     {
       "id": "whatchanged.empty-revision-before-ignore-missing",

@@ -49,3 +49,25 @@ git.command('log', [{ operand: 'f' }, { operand: '^^HEAD' }]);
 git.command('log', [{ operand: 'f' }, { operand: '^' }, ['--']]);
 // @ts-expect-error A lone "^" first, before a later --ignore-missing.
 git.command('log', [{ operand: '^' }, ['--ignore-missing']]);
+// @ts-expect-error A first word that starts with "^" and never resolves, before a later --ignore-missing.
+git.command('log', [{ operand: '^^' }, ['--ignore-missing']]);
+// @ts-expect-error The same word, with a repeated later --ignore-missing.
+git.command('show', [{ operand: '^~1' }, ['--ignore-missing'], ['--ignore-missing']]);
+// @ts-expect-error With "--" every earlier word is a revision; "~1" never resolves.
+git.command('log', [{ operand: 'HEAD' }, { operand: '~1' }, ['--ignore-missing'], ['--']]);
+// @ts-expect-error With "--", ":" never resolves either.
+git.command('diff-tree', [{ operand: ':' }, ['--ignore-missing'], ['--']]);
+// @ts-expect-error whatchanged reads its words in the same order.
+git.command('whatchanged', [['--i-still-use-this'], { operand: '^:' }, ['--ignore-missing']]);
+// An earlier --ignore-missing skips them.
+git.command('log', [['--ignore-missing'], { operand: '^^' }]);
+git.command('log', [{ operand: 'HEAD' }, ['--ignore-missing'], { operand: '~1' }, ['--']]);
+// Without "--" a later word that is not the first may be a path, so it stays with Git.
+git.command('log', [{ operand: 'HEAD' }, { operand: '~1' }, ['--ignore-missing']]);
+git.command('log', [{ operand: '~1' }, ['--ignore-missing']]);
+// shortlog parses every option before the revision words.
+git.command('shortlog', [{ operand: '^^' }, ['--ignore-missing']]);
+git.command('shortlog', [{ operand: '~1' }, ['--ignore-missing'], ['--']]);
+// A runtime word stays a runtime check.
+declare const word: string;
+git.command('log', [{ operand: word }, ['--ignore-missing'], ['--']]);
