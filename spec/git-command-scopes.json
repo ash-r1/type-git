@@ -4307,23 +4307,6 @@
             }
           },
           {
-            "key": "unresolvable-first-revision-before-ignore-missing",
-            "set": true,
-            "when": {
-              "all": [
-                {
-                  "key": "ignore-missing-seen",
-                  "test": "inactive"
-                },
-                {
-                  "key": "operandsBeforeSeparator",
-                  "test": "firstFails",
-                  "parser": "revision-base"
-                }
-              ]
-            }
-          },
-          {
             "key": "unresolvable-revision-before-ignore-missing",
             "set": true,
             "when": {
@@ -4716,23 +4699,6 @@
                   "key": "operandsBeforeSeparator",
                   "test": "includes",
                   "valueKey": "bare-caret-operand"
-                }
-              ]
-            }
-          },
-          {
-            "key": "unresolvable-first-revision-before-ignore-missing",
-            "set": true,
-            "when": {
-              "all": [
-                {
-                  "key": "ignore-missing-seen",
-                  "test": "inactive"
-                },
-                {
-                  "key": "operandsBeforeSeparator",
-                  "test": "firstFails",
-                  "parser": "revision-base"
                 }
               ]
             }
@@ -5233,23 +5199,6 @@
                   "key": "operandsBeforeSeparator",
                   "test": "includes",
                   "valueKey": "bare-caret-operand"
-                }
-              ]
-            }
-          },
-          {
-            "key": "unresolvable-first-revision-before-ignore-missing",
-            "set": true,
-            "when": {
-              "all": [
-                {
-                  "key": "ignore-missing-seen",
-                  "test": "inactive"
-                },
-                {
-                  "key": "operandsBeforeSeparator",
-                  "test": "firstFails",
-                  "parser": "revision-base"
                 }
               ]
             }
@@ -12718,23 +12667,6 @@
                   "key": "operandsBeforeSeparator",
                   "test": "includes",
                   "valueKey": "bare-caret-operand"
-                }
-              ]
-            }
-          },
-          {
-            "key": "unresolvable-first-revision-before-ignore-missing",
-            "set": true,
-            "when": {
-              "all": [
-                {
-                  "key": "ignore-missing-seen",
-                  "test": "inactive"
-                },
-                {
-                  "key": "operandsBeforeSeparator",
-                  "test": "firstFails",
-                  "parser": "revision-base"
                 }
               ]
             }

@@ -11108,34 +11108,17 @@
       "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it."
     },
     {
-      "id": "log.first-revision-base-before-ignore-missing",
-      "kind": "forbid",
-      "when": [
-        {
-          "key": "unresolvable-first-revision-before-ignore-missing",
-          "test": "active"
-        }
-      ],
-      "origin": "git",
-      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
-      "reason": "The first revision word, read before the first --ignore-missing, starts with \"^\" and never resolves, so Git dies with \"bad revision\" at that point; the later option does not reach back to it."
-    },
-    {
-      "id": "log.separated-revision-base-before-ignore-missing",
+      "id": "log.revision-base-before-ignore-missing",
       "kind": "forbid",
       "when": [
         {
           "key": "unresolvable-revision-before-ignore-missing",
           "test": "active"
-        },
-        {
-          "key": "hasSeparator",
-          "test": "active"
         }
       ],
       "origin": "git",
-      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
-      "reason": "With a \"--\" every word before it is a revision, and a word read before the first --ignore-missing that never resolves makes Git die with \"bad revision\" at that point; the later option does not reach back to it."
+      "source": "Git 2.55.0 revision.c:setup_revisions (revs->ignore_missing is read when each word is reached; without \"--\" verify_filename refuses every later option word); object-name.c:get_oid_with_context",
+      "reason": "A word read before the first --ignore-missing that never resolves (\":\", or a name that starts with \"^\" or \"~\") is refused either way: with a \"--\" Git dies with \"bad revision\" at that point, and without one Git reads it and every later word as a path, so the later --ignore-missing dies as an option after a non-option argument (or as an ambiguous argument when the word is not a file)."
     },
     {
       "id": "log.empty-revision-before-ignore-missing",
@@ -11564,34 +11547,17 @@
       "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it."
     },
     {
-      "id": "show.first-revision-base-before-ignore-missing",
-      "kind": "forbid",
-      "when": [
-        {
-          "key": "unresolvable-first-revision-before-ignore-missing",
-          "test": "active"
-        }
-      ],
-      "origin": "git",
-      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
-      "reason": "The first revision word, read before the first --ignore-missing, starts with \"^\" and never resolves, so Git dies with \"bad revision\" at that point; the later option does not reach back to it."
-    },
-    {
-      "id": "show.separated-revision-base-before-ignore-missing",
+      "id": "show.revision-base-before-ignore-missing",
       "kind": "forbid",
       "when": [
         {
           "key": "unresolvable-revision-before-ignore-missing",
           "test": "active"
-        },
-        {
-          "key": "hasSeparator",
-          "test": "active"
         }
       ],
       "origin": "git",
-      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
-      "reason": "With a \"--\" every word before it is a revision, and a word read before the first --ignore-missing that never resolves makes Git die with \"bad revision\" at that point; the later option does not reach back to it."
+      "source": "Git 2.55.0 revision.c:setup_revisions (revs->ignore_missing is read when each word is reached; without \"--\" verify_filename refuses every later option word); object-name.c:get_oid_with_context",
+      "reason": "A word read before the first --ignore-missing that never resolves (\":\", or a name that starts with \"^\" or \"~\") is refused either way: with a \"--\" Git dies with \"bad revision\" at that point, and without one Git reads it and every later word as a path, so the later --ignore-missing dies as an option after a non-option argument (or as an ambiguous argument when the word is not a file)."
     },
     {
       "id": "show.empty-revision-before-ignore-missing",
@@ -12811,34 +12777,17 @@
       "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it."
     },
     {
-      "id": "diff-tree.first-revision-base-before-ignore-missing",
-      "kind": "forbid",
-      "when": [
-        {
-          "key": "unresolvable-first-revision-before-ignore-missing",
-          "test": "active"
-        }
-      ],
-      "origin": "git",
-      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
-      "reason": "The first revision word, read before the first --ignore-missing, starts with \"^\" and never resolves, so Git dies with \"bad revision\" at that point; the later option does not reach back to it."
-    },
-    {
-      "id": "diff-tree.separated-revision-base-before-ignore-missing",
+      "id": "diff-tree.revision-base-before-ignore-missing",
       "kind": "forbid",
       "when": [
         {
           "key": "unresolvable-revision-before-ignore-missing",
           "test": "active"
-        },
-        {
-          "key": "hasSeparator",
-          "test": "active"
         }
       ],
       "origin": "git",
-      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
-      "reason": "With a \"--\" every word before it is a revision, and a word read before the first --ignore-missing that never resolves makes Git die with \"bad revision\" at that point; the later option does not reach back to it."
+      "source": "Git 2.55.0 revision.c:setup_revisions (revs->ignore_missing is read when each word is reached; without \"--\" verify_filename refuses every later option word); object-name.c:get_oid_with_context",
+      "reason": "A word read before the first --ignore-missing that never resolves (\":\", or a name that starts with \"^\" or \"~\") is refused either way: with a \"--\" Git dies with \"bad revision\" at that point, and without one Git reads it and every later word as a path, so the later --ignore-missing dies as an option after a non-option argument (or as an ambiguous argument when the word is not a file)."
     },
     {
       "id": "diff-tree.empty-revision-before-ignore-missing",
@@ -21233,34 +21182,17 @@
       "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it."
     },
     {
-      "id": "whatchanged.first-revision-base-before-ignore-missing",
-      "kind": "forbid",
-      "when": [
-        {
-          "key": "unresolvable-first-revision-before-ignore-missing",
-          "test": "active"
-        }
-      ],
-      "origin": "git",
-      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
-      "reason": "The first revision word, read before the first --ignore-missing, starts with \"^\" and never resolves, so Git dies with \"bad revision\" at that point; the later option does not reach back to it."
-    },
-    {
-      "id": "whatchanged.separated-revision-base-before-ignore-missing",
+      "id": "whatchanged.revision-base-before-ignore-missing",
       "kind": "forbid",
       "when": [
         {
           "key": "unresolvable-revision-before-ignore-missing",
           "test": "active"
-        },
-        {
-          "key": "hasSeparator",
-          "test": "active"
         }
       ],
       "origin": "git",
-      "source": "Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (revs->ignore_missing is read when each word is reached); object-name.c:get_oid_with_context",
-      "reason": "With a \"--\" every word before it is a revision, and a word read before the first --ignore-missing that never resolves makes Git die with \"bad revision\" at that point; the later option does not reach back to it."
+      "source": "Git 2.55.0 revision.c:setup_revisions (revs->ignore_missing is read when each word is reached; without \"--\" verify_filename refuses every later option word); object-name.c:get_oid_with_context",
+      "reason": "A word read before the first --ignore-missing that never resolves (\":\", or a name that starts with \"^\" or \"~\") is refused either way: with a \"--\" Git dies with \"bad revision\" at that point, and without one Git reads it and every later word as a path, so the later --ignore-missing dies as an option after a non-option argument (or as an ambiguous argument when the word is not a file)."
     },
     {
       "id": "whatchanged.empty-revision-before-ignore-missing",

@@ -62,9 +62,12 @@ git.command('whatchanged', [['--i-still-use-this'], { operand: '^:' }, ['--ignor
 // An earlier --ignore-missing skips them.
 git.command('log', [['--ignore-missing'], { operand: '^^' }]);
 git.command('log', [{ operand: 'HEAD' }, ['--ignore-missing'], { operand: '~1' }, ['--']]);
-// Without "--" a later word that is not the first may be a path, so it stays with Git.
+// @ts-expect-error Without "--" "~1" starts the paths, so a later option word is refused.
 git.command('log', [{ operand: 'HEAD' }, { operand: '~1' }, ['--ignore-missing']]);
+// @ts-expect-error The same for a first word.
 git.command('log', [{ operand: '~1' }, ['--ignore-missing']]);
+// Without "--" and without a later option, "~1" may be a path, so it stays with Git.
+git.command('log', [{ operand: '~1' }]);
 // shortlog parses every option before the revision words.
 git.command('shortlog', [{ operand: '^^' }, ['--ignore-missing']]);
 git.command('shortlog', [{ operand: '~1' }, ['--ignore-missing'], ['--']]);

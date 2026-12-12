@@ -43,11 +43,8 @@ export type Predicate =
   | { key: string; test: 'optionValuesNonempty'; value: string }
   | { key: string; test: 'includes' | 'equalsKey'; valueKey: string }
   | { key: string; test: 'lengthEquals'; value: number }
-  /**
-   * A list of revision words fails the revision-base check: `firstFails` tests the first word,
-   * `someFails` tests every word. A word that fails is one Git refuses as "bad revision".
-   */
-  | { key: string; test: 'firstFails' | 'someFails'; parser: RevisionBaseParser };
+  /** A list holds a revision word that the parser refuses, one Git rejects as "bad revision". */
+  | { key: string; test: 'someFails'; parser: RevisionBaseParser };
 /** Scalar parsers a list predicate can apply; each reads a word without platform context. */
 export type RevisionBaseParser = 'revision-base' | 'revision-base-separated';
 export type Constraint = Evidence & {
@@ -145,12 +142,6 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return (
         Array.isArray(value) &&
         value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
-      );
-    case 'firstFails':
-      return (
-        Array.isArray(value) &&
-        value.length > 0 &&
-        !validRevisionBase(value[0], predicate.parser === 'revision-base-separated')
       );
     case 'someFails':
       return (

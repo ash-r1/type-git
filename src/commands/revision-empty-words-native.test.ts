@@ -13,6 +13,8 @@ const REFUSALS = [
   /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
   /^fatal: bad revision '(?:\^?|\^?:|\^?[~^].*)'/,
   /^fatal: empty string is not a valid pathspec\./,
+  /^fatal: option '--ignore-missing' must come before non-option arguments$/,
+  /^fatal: ambiguous argument ':': unknown revision or path not in the working tree\./,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
 ];
@@ -21,10 +23,7 @@ const REFUSALS = [
  * Refused by Git in this repository, but only because the earlier word resolved: without "--"
  * a later word could be a path instead, so type-git leaves it to Git.
  */
-const LEFT_TO_GIT: readonly (readonly string[])[] = [
-  ['HEAD', '^'],
-  ['HEAD', '^^', '--ignore-missing'],
-];
+const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
@@ -72,12 +71,19 @@ const CASES: readonly (readonly string[])[] = [
   ['@'],
   ['HEAD', '^HEAD~1'],
   ['--ignore-missing', '~', 'HEAD', '--'],
-  // A word Git refuses when it is reached; a later --ignore-missing does not reach back to it.
+  // A word that never resolves is refused when it is reached, as a bad revision with "--" or
+  // as the start of the paths without one, so a later option word fails; a later
+  // --ignore-missing does not reach back to it.
   ['^^', '--ignore-missing'],
   ['^^HEAD', '--ignore-missing'],
   ['^^', '--ignore-missing', '--ignore-missing'],
   ['--ignore-missing', '^^'],
   ['~1', '--ignore-missing', '--'],
+  ['~1', '--ignore-missing'],
+  ['HEAD', '~1', '--ignore-missing'],
+  ['HEAD', '^^', '--ignore-missing'],
+  [':', '--ignore-missing'],
+  ['--ignore-missing', '~1', '--ignore-missing'],
   ['HEAD', '~', '--ignore-missing', '--'],
   ['HEAD', '--ignore-missing', '~', '--'],
   [':', '--ignore-missing', '--'],

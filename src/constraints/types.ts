@@ -243,10 +243,11 @@ type RevisionWordStatus<V, P> = [V] extends [string]
         ? 'fail'
         : 'unknown'
   : 'unknown';
-type SomeRevisionStatus<A, P> = A extends readonly [infer H, ...infer R]
+/** Whether a someFails predicate holds for a list type: 'fail' means it holds. */
+export type RevisionListStatus<A, P> = A extends readonly [infer H, ...infer R]
   ? RevisionWordStatus<H, P> extends 'fail'
     ? 'fail'
-    : SomeRevisionStatus<R, P> extends infer Rest
+    : RevisionListStatus<R, P> extends infer Rest
       ? Rest extends 'fail'
         ? 'fail'
         : 'unknown' extends RevisionWordStatus<H, P> | Rest
@@ -256,18 +257,10 @@ type SomeRevisionStatus<A, P> = A extends readonly [infer H, ...infer R]
   : A extends readonly []
     ? 'pass'
     : 'unknown';
-/** Whether a firstFails/someFails predicate holds for a list type: 'fail' means it holds. */
-export type RevisionListStatus<A, Test, P> = Test extends 'firstFails'
-  ? A extends readonly [infer H, ...unknown[]]
-    ? RevisionWordStatus<H, P>
-    : A extends readonly []
-      ? 'pass'
-      : 'unknown'
-  : SomeRevisionStatus<A, P>;
-type RevisionListMatch<A, Test, P, Included extends boolean> = A extends unknown
-  ? RevisionListStatus<A, Test, P> extends 'unknown'
+type RevisionListMatch<A, P, Included extends boolean> = A extends unknown
+  ? RevisionListStatus<A, P> extends 'unknown'
     ? A
-    : RevisionListStatus<A, Test, P> extends 'fail'
+    : RevisionListStatus<A, P> extends 'fail'
       ? Included extends true
         ? A
         : never
@@ -280,8 +273,8 @@ type Satisfy<T, P extends Predicate> = P['key'] extends keyof T
     ? { [K in P['key']]-?: TimestampMatch<T[K], true> }
     : P extends { test: 'gitDisabled' }
       ? { [K in P['key']]-?: GitDisabledMatch<T[K], true> }
-      : P extends { test: infer Test extends 'firstFails' | 'someFails'; parser: infer Q }
-        ? { [K in P['key']]-?: RevisionListMatch<T[K], Test, Q, true> }
+      : P extends { test: 'someFails'; parser: infer Q }
+        ? { [K in P['key']]-?: RevisionListMatch<T[K], Q, true> }
         : P extends { test: 'optionValuesNonempty'; value: infer F extends string }
           ? { [K in P['key']]-?: OptionValuesMatch<T[K], F, true> }
           : P extends { test: 'equalsKey'; valueKey: infer V extends string }
@@ -321,8 +314,8 @@ type Reject<T, P extends Predicate> = P['key'] extends keyof T
     ? { [K in P['key']]?: TimestampMatch<T[K], false> }
     : P extends { test: 'gitDisabled' }
       ? { [K in P['key']]?: GitDisabledMatch<T[K], false> }
-      : P extends { test: infer Test extends 'firstFails' | 'someFails'; parser: infer Q }
-        ? { [K in P['key']]?: RevisionListMatch<T[K], Test, Q, false> }
+      : P extends { test: 'someFails'; parser: infer Q }
+        ? { [K in P['key']]?: RevisionListMatch<T[K], Q, false> }
         : P extends { test: 'optionValuesNonempty'; value: infer F extends string }
           ? { [K in P['key']]?: OptionValuesMatch<T[K], F, false> }
           : P extends { test: 'equalsKey'; valueKey: infer V extends string }

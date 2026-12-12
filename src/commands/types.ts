@@ -327,11 +327,11 @@ type WideMembership<S, P> = P extends { test: 'includes'; key: infer K extends k
       : false
     : false
   : P extends {
-        test: infer Test extends 'firstFails' | 'someFails';
+        test: 'someFails';
         key: infer K extends keyof S;
         parser: infer Q;
       }
-    ? RevisionListStatus<S[K], Test, Q> extends 'unknown'
+    ? RevisionListStatus<S[K], Q> extends 'unknown'
       ? true
       : false
     : false;
