@@ -94391,6 +94391,76 @@ const commandSpec404 = {
       reason: 'Git LFS requires this operand count in the selected mode.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_ls_files.go',
     },
+    {
+      id: 'cli.lfs.ls-files.all-operand',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '--all',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'Git LFS refuses --all as the reference operand and suggests git lfs ls-files --all --.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_ls_files.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.empty-reference',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+        {
+          key: 'operand1',
+          test: 'inactive',
+        },
+        {
+          key: 'deleted',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'With one reference and without --deleted, git-lfs passes it to git ls-tree, which cannot resolve an empty name.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_tree.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.dash-reference-0',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '-',
+        },
+      ],
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs passes the reference operands to git ls-tree as an argument and to git rev-list --stdin as a line, where a dash-prefixed reference such as --branches or --not is read as an option or pseudo-option instead of a revision. Such references are refused, even after --.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_tree.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_refs.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.dash-reference-1',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand1',
+          test: 'startsWith',
+          value: '-',
+        },
+      ],
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs passes the reference operands to git ls-tree as an argument and to git rev-list --stdin as a line, where a dash-prefixed reference such as --branches or --not is read as an option or pseudo-option instead of a revision. Such references are refused, even after --.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_tree.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_refs.go',
+    },
   ],
 } as const satisfies CommandSpec;
 const commandSpec405 = {
