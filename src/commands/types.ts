@@ -1149,6 +1149,21 @@ type ForwardedDashWord<V extends string> = V extends `-${infer Rest}`
     ? false
     : true
   : false;
+/**
+ * cobra (git-lfs) parses every flag before it runs or prints help, so an operand starting
+ * with a dash before `--` is read as a flag whatever words precede it.
+ */
+type CobraDashOperandRejected<
+  C extends GitCommandName,
+  S,
+  V extends string,
+> = C extends `lfs${string}`
+  ? Spec<C> extends { optionParsing: 'none' }
+    ? false
+    : ParsingEnded<C, S> extends true
+      ? false
+      : ForwardedDashWord<V>
+  : false;
 type ApplyToken<
   C extends GitCommandName,
   S,
@@ -1171,24 +1186,26 @@ type ApplyToken<
       ? never
       : LeadingSeparatorOperandRejected<C, S, V> extends true
         ? never
-        : S extends { operands: infer P extends readonly string[] }
-          ? AddOperand<
-              Put<
+        : CobraDashOperandRejected<C, S, V> extends true
+          ? never
+          : S extends { operands: infer P extends readonly string[] }
+            ? AddOperand<
                 Put<
-                  Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
-                  'operand1',
-                  P extends readonly [string]
-                    ? V
-                    : S extends { operand1: infer Second }
-                      ? Second
-                      : undefined
+                  Put<
+                    Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
+                    'operand1',
+                    P extends readonly [string]
+                      ? V
+                      : S extends { operand1: infer Second }
+                        ? Second
+                        : undefined
+                  >,
+                  'operand0',
+                  P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
                 >,
-                'operand0',
-                P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
-              >,
-              V
-            >
-          : never
+                V
+              >
+            : never
     : ParsingEnded<C, S> extends true
       ? never
       : T extends readonly [infer K extends keyof O, ...unknown[]]

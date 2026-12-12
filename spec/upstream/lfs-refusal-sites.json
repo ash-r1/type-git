@@ -1,5 +1,261 @@
 {
   "baseline": "3.8.0",
   "extractor": "scripts/refusal-sites.mjs",
-  "files": {}
+  "files": {
+    "commands/command_track.go": {
+      "sha256": "0599563aa6de442309286def727e7a87744e6080f45db5dc9040ccac04c3e71e",
+      "functions": {
+        "blocklistItem": {
+          "sites": [],
+          "references": []
+        },
+        "escapeAttrPattern": {
+          "sites": [],
+          "references": []
+        },
+        "escapeGlobCharacters": {
+          "sites": [],
+          "references": []
+        },
+        "getAllKnownPatterns": {
+          "sites": [],
+          "references": []
+        },
+        "getAttributeLineEnding": {
+          "sites": [],
+          "references": []
+        },
+        "init": {
+          "sites": [],
+          "references": [
+            "RegisterCommand",
+            "trackCommand"
+          ]
+        },
+        "listPatterns": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "unable to list patterns: %s",
+              "line": 262
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 280
+            }
+          ],
+          "references": [
+            "getAllKnownPatterns"
+          ]
+        },
+        "trackCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "--json option can't be combined with arguments",
+              "line": 55
+            },
+            {
+              "call": "Exit",
+              "text": "Current directory %q outside of Git working directory %q.",
+              "line": 74
+            },
+            {
+              "call": "Exit",
+              "text": "Error getting tracked files for %q: %s",
+              "line": 190
+            },
+            {
+              "call": "LoggedError",
+              "text": "Error marking %q modified: %s",
+              "line": 223
+            },
+            {
+              "call": "LoggedError",
+              "text": "Error changing lockable file permissions: %s",
+              "line": 235
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 2",
+              "line": 240
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 1",
+              "line": 248
+            }
+          ],
+          "references": [
+            "blocklistItem",
+            "cleanRootPath",
+            "escapeAttrPattern",
+            "escapeGlobCharacters",
+            "getAttributeLineEnding",
+            "gitIndexer.Close",
+            "gitLineEnding",
+            "installHooks",
+            "listPatterns",
+            "newLockClient",
+            "requireGitVersion",
+            "setupWorkingCopy",
+            "singleCheckout.Close",
+            "unescapeAttrPattern"
+          ]
+        },
+        "unescapeAttrPattern": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "commands/command_untrack.go": {
+      "sha256": "f48d4c4f39757fcf620db5bd61477e25adccb3e6deb6bc21273c551ebcff9242",
+      "functions": {
+        "init": {
+          "sites": [],
+          "references": [
+            "RegisterCommand",
+            "untrackCommand"
+          ]
+        },
+        "removePath": {
+          "sites": [],
+          "references": [
+            "escapeAttrPattern"
+          ]
+        },
+        "untrackCommand": {
+          "sites": [],
+          "references": [
+            "gitIndexer.Close",
+            "installHooks",
+            "removePath",
+            "setupWorkingCopy",
+            "singleCheckout.Close",
+            "unescapeAttrPattern"
+          ]
+        }
+      }
+    },
+    "commands/commands.go": {
+      "sha256": "ad060f7aa94a05b2f3bccf491d407713ea7642a57af198b979050f54b73f289c",
+      "functions": {
+        "changeToWorkingCopy": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "Could not determine current working directory",
+              "line": 373
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not canonicalize current working directory",
+              "line": 378
+            }
+          ],
+          "references": []
+        },
+        "getAPIClient": {
+          "sites": [],
+          "references": []
+        },
+        "installHooks": {
+          "sites": [],
+          "references": []
+        },
+        "newLockClient": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Unable to create lock system: %v",
+              "line": 106
+            }
+          ],
+          "references": [
+            "getAPIClient"
+          ]
+        },
+        "requireGitVersion": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Error getting Git version: %s",
+              "line": 591
+            },
+            {
+              "call": "Exit",
+              "text": "Git version %s or higher is required for Git LFS; your version: %s",
+              "line": 593
+            }
+          ],
+          "references": []
+        },
+        "requireInRepo": {
+          "sites": [
+            {
+              "call": "ExitWithCode",
+              "text": "exit 128 after Not in a Git repository.",
+              "line": 323
+            }
+          ],
+          "references": []
+        },
+        "requireWorkingCopy": {
+          "sites": [
+            {
+              "call": "ExitWithCode",
+              "text": "exit 128 after This operation must be run in a work tree.",
+              "line": 333
+            }
+          ],
+          "references": []
+        },
+        "setupWorkingCopy": {
+          "sites": [],
+          "references": [
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "requireWorkingCopy",
+            "verifyRepositoryVersion"
+          ]
+        },
+        "verifyRepositoryVersion": {
+          "sites": [
+            {
+              "call": "ExitWithCode",
+              "text": "exit 128 after Unknown repository format version: %s",
+              "line": 358
+            }
+          ],
+          "references": []
+        }
+      }
+    },
+    "commands/path.go": {
+      "sha256": "bb6cb7e165c9fba61292e3eeffdfe998b1c50df2220ea48a53ea6ff0b5dbadcf",
+      "functions": {
+        "gitLineEnding": {
+          "sites": [],
+          "references": [
+            "osLineEnding"
+          ]
+        }
+      }
+    },
+    "commands/path_nix.go": {
+      "sha256": "ff66fcd120fd28888e7f549238755510a850f9b02f4a665a7d43abb93230ef3c",
+      "functions": {
+        "cleanRootPath": {
+          "sites": [],
+          "references": []
+        },
+        "osLineEnding": {
+          "sites": [],
+          "references": []
+        }
+      }
+    }
+  }
 }
