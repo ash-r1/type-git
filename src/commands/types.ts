@@ -1,3 +1,4 @@
+import type { NormalizablePathLiteral } from '../constraints/apply-directory-types.js';
 import type { ArchiveVirtualFileLiteral } from '../constraints/archive-types.js';
 import type { AsciiLower, AsciiUpper } from '../constraints/ascii-types.js';
 import type { ExpiryDateLiteral } from '../constraints/commit-ident-types.js';
@@ -688,7 +689,9 @@ type ScalarLiteral<D extends OptionSpec, V> = D extends { nativeIntegerDeferred:
                       : ExpiryDateLiteral<V>
                     : D extends { parser: 'archive-virtual-file' }
                       ? ArchiveVirtualFileLiteral<V>
-                      : true;
+                      : D extends { parser: 'apply-directory' }
+                        ? NormalizablePathLiteral<V>
+                        : true;
 type ParsedScalarLiteral<D extends OptionSpec, V> = V extends string
   ? string extends AsciiLower<V>
     ? true
@@ -1367,14 +1370,30 @@ type RevisionPassState<
         ? InvalidPass
         : P extends { exited: true }
           ? PartitionRulesValid<C, S> extends true
-            ? S & { parserExited: true }
+            ? FirstPassRulesValid<C, S> extends true
+              ? S & { parserExited: true }
+              : InvalidPass
             : InvalidPass
           : S
       : InvalidPass
     : P extends { dynamic: true }
-      ? { parserExited: true }
+      ? FirstPassRulesValid<C, State<C, E, InitialState>> extends true
+        ? { parserExited: true }
+        : InvalidPass
       : InvalidPass
   : InvalidPass;
+/** Rules listed in parserExit.firstPassRules, in rule order. */
+type RulesWithIds<R, Id> = R extends readonly [infer H extends Constraint, ...infer Rest]
+  ? H extends { id: Id }
+    ? readonly [H, ...RulesWithIds<Rest, Id>]
+    : RulesWithIds<Rest, Id>
+  : readonly [];
+/** Checks between the option pass and the revision parser hold before its completion exit. */
+type FirstPassRulesValid<C extends GitCommandName, S> = Spec<C> extends {
+  parserExit: { firstPassRules: readonly (infer Id)[] };
+}
+  ? CheckRules<S, RulesWithIds<Spec<C>['rules'], Id>>
+  : true;
 /** Rules that read only a partitioned operand key run before the revision parser can exit. */
 type PartitionRuleKeysOnly<H, K extends string> = H extends
   | { keys: unknown }

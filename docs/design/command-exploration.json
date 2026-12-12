@@ -60991,8 +60991,81 @@
     },
     {
       "command": "apply",
-      "rules": 5,
+      "rejectedOptions": {
+        "--no-whitespace": {
+          "origin": "git",
+          "reason": "The --whitespace callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.",
+          "source": "Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_whitespace BUG_ON_OPT_NEG"
+        },
+        "--no-directory": {
+          "origin": "git",
+          "reason": "The --directory callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.",
+          "source": "Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_directory BUG_ON_OPT_NEG"
+        }
+      },
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.",
+        "source": "Git 2.55.0 builtin/apply.c:cmd_apply; apply.c:apply_parse_options; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.apply.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.apply.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.apply.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.apply.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 6,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "exclude": [
           "undefined",
           "\"\"",
@@ -61112,7 +61185,8 @@
           "\"error\"",
           "\"error-all\"",
           "\"strip\"",
-          "\"fix\""
+          "\"fix\"",
+          "true"
         ],
         "ignore-space-change": [
           "undefined",
@@ -61169,7 +61243,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "true"
         ],
         "allow-empty": [
           "undefined",
@@ -61180,12 +61255,22 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -61197,19 +61282,37 @@
           "true"
         ]
       },
-      "total": "21351672957963600000",
-      "accepted": "6062820716458800000",
-      "nodes": 58,
+      "total": "327961696634320896000",
+      "accepted": "79821365318406144000",
+      "nodes": 111,
       "isolatedRuleWitnesses": {
         "cli.apply.reject-threeway": "{\"3way\":true,\"operands\":[],\"reject\":true}",
         "cli.apply.merge-variant": "{\"merge-variant\":\"ours\",\"operands\":[]}",
         "cli.apply.repository-3way": "{\"3way\":true,\"inRepository\":false,\"operands\":[]}",
         "cli.apply.repository-index": "{\"inRepository\":false,\"index\":true,\"operands\":[]}",
-        "cli.apply.repository-cached": "{\"cached\":true,\"inRepository\":false,\"operands\":[]}"
+        "cli.apply.repository-cached": "{\"cached\":true,\"inRepository\":false,\"operands\":[]}",
+        "cli.apply.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "am",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "origin": "git",
+        "reason": "A sole -h or --help-all prints the usage before configuration and session state are read; elsewhere ordinary parse-options internal help exits at its position before later callbacks and the session checks. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.",
+        "source": "Git 2.55.0 builtin/am.c:cmd_am (show_usage_with_options_if_asked, parse_options); parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
       "modes": [
         {
           "group": "&resume_mode",
@@ -61332,6 +61435,46 @@
               ]
             }
           ]
+        }
+      ],
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.am.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.am.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.am.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.am.completion-helper-all-one-word": "{}"
+          }
         }
       ],
       "rules": 1,
@@ -61553,6 +61696,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -61570,8 +61721,8 @@
           "true"
         ]
       },
-      "total": "5355700839936000000000",
-      "accepted": "4016775629952000000000",
+      "total": "21422803359744000000000",
+      "accepted": "16067102519808000000000",
       "nodes": 6,
       "isolatedRuleWitnesses": {
         "wrapper.am.aborting-apply-negation": "{\"operands\":[],\"unsafe-apply-negation\":true}"
@@ -92410,6 +92561,12 @@
           "--git-completion-helper",
           "--git-completion-helper-all"
         ],
+        "firstPassRules": [
+          "cli.format-patch.cover-mode",
+          "cli.format-patch.from-ident",
+          "cli.format-patch.numbered-subject",
+          "cli.format-patch.subject-prefix"
+        ],
         "firstPassOptions": [
           "--add-header",
           "--attach",
@@ -94965,7 +95122,7 @@
           }
         }
       ],
-      "rules": 24,
+      "rules": 25,
       "domains": {
         "no-output": [
           "undefined",
@@ -96219,7 +96376,15 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\"",
-          "true"
+          "true",
+          "\"A <a@example.test>\"",
+          "\"<>\"",
+          "\"a<b>\"",
+          "\"bogus\"",
+          "\"A <a\"",
+          "\"a>b\"",
+          "\"a>b<c\"",
+          "\"<a> <b\""
         ],
         "in-reply-to": [
           "undefined",
@@ -96325,9 +96490,9 @@
           "[\"value\"]"
         ]
       },
-      "total": "101559140037312410212371768996414559366720605344945223821450384542531584000000000000000000000000000000000000000000000000000",
+      "total": "236971326753728957162200794324967305189014745804872188916717563932573696000000000000000000000000000000000000000000000000000",
       "accepted": "7942108597111640037988308896685599036131603431876013061184492078776924944465920000000000000000000000000000000000000000",
-      "nodes": 31211,
+      "nodes": 32802,
       "isolatedRuleWitnesses": {
         "diff.output-formats": null,
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -96352,7 +96517,8 @@
         "cli.format-patch.merge-r": "{\"diff-merges\":\"r\",\"operands\":[]}",
         "cli.format-patch.merge-remerge": "{\"diff-merges\":\"remerge\",\"operands\":[]}",
         "cli.format-patch.destination-stdout": "{\"operands\":[],\"output-directory\":\"\",\"stdout\":true}",
-        "cli.format-patch.destination-output": "{\"operands\":[],\"output\":\"\",\"output-directory\":\"\"}"
+        "cli.format-patch.destination-output": "{\"operands\":[],\"output\":\"\",\"output-directory\":\"\"}",
+        "cli.format-patch.from-ident": "{\"from\":\"\",\"operands\":[]}"
       }
     },
     {
