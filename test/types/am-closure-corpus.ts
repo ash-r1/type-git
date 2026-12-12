@@ -8,6 +8,8 @@ export type NativeAmClosureCases = readonly [
   Check<Accepted<[["--git-completion-helper-all"]]> extends true ? true : false>,
   Check<Accepted<[["--git-completion-helper-all"],["-h"]]> extends false ? true : false>,
   Check<Accepted<[["--quoted-cr","bogus"],["-h"]]> extends false ? true : false>,
+  Check<Accepted<[["--no-directory"],["--help"],{"operand":"mbox"}]> extends true ? true : false>,
+  Check<Accepted<[["--quoted-cr","bogus"],["--help"]]> extends false ? true : false>,
   Check<Accepted<[]> extends true ? true : false>,
   Check<Accepted<[["-h"]]> extends true ? true : false>,
   Check<Accepted<[["-h"],["--help-all"]]> extends true ? true : false>,

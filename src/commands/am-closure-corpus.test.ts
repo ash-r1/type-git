@@ -66,7 +66,7 @@ describe('am subcommand completion closure corpus', () => {
     }
   });
 
-  it('records the documented restriction: negated apply options before patch application', () => {
+  it('records the documented restriction: negated apply options outside help and the pre-apply modes', () => {
     const rows = corpus.cases.filter((row) => 'restriction' in row);
     expect(rows.length).toBeGreaterThan(0);
     for (const row of rows) {

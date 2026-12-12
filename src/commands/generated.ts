@@ -51862,7 +51862,7 @@ const commandSpec90 = {
       ],
       origin: 'type-git',
       reason:
-        'Negated whitespace/directory callbacks abort Git 2.55 if patch application is reached; only modes that exit before run_apply are supported with these spellings.',
+        'Negated whitespace/directory callbacks abort Git 2.55 when a patch is applied with them; only internal help and the modes that exit before run_apply (quit, abort, show-current-patch) are accepted with these spellings. type-git restriction: the resume modes are refused with them too, although with --skip Git reloads the saved session options before applying the next patch and does not abort, because type-git does not model the session state or which resume paths reload the saved options.',
       source:
         'Git 2.55.0 builtin/am.c:run_apply/cmd_am and apply.c:apply_option_parse_whitespace/apply_option_parse_directory',
     },

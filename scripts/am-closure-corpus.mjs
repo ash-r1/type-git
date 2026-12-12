@@ -163,12 +163,13 @@ try {
       unexpected.push(`${diagnostic} <- ${state} ${JSON.stringify(argv)}`);
     }
     // type-git restriction (wrapper.am.aborting-apply-negation): negated --whitespace and
-    // --directory are refused unless a mode returns before patch application, even when Git
-    // reaches no patch to apply.
+    // --directory are refused unless internal help or a mode returns before patch application,
+    // even when Git applies no patch with them (no patch left, or a resume that reloads the saved
+    // session options).
     const restriction =
       !failed &&
       tokens.some((token) => Array.isArray(token) && ['--no-whitespace', '--no-directory'].includes(token[0])) &&
-      !tokens.some((token) => Array.isArray(token) && ['--abort', '--quit', '--show-current-patch', '-h', '--help-all'].includes(token[0]))
+      !tokens.some((token) => Array.isArray(token) && ['--abort', '--quit', '--show-current-patch', '-h', '--help', '--help-all'].includes(token[0]))
         ? 'aborting-apply-negation'
         : undefined;
     cases.push({ state, command, tokens, argv, valid: !failed, delegated, ...(restriction ? { restriction } : {}), status: result.status, ...(aborted ? { signal: result.signal } : {}), diagnostic, ...(help ? { help } : {}), ...(completion ? { completion } : {}), ...(site ? { site } : {}) });
@@ -180,6 +181,18 @@ try {
         record(state, template, [first, ...tail]);
         for (const second of WORDS) if (first !== second) record(state, template, [first, second, ...tail]);
       }
+    }
+  }
+  // A later --help is an internal help exit (a first --help is documentation dispatch, which the
+  // vocabulary leaves out), so these rows are recorded explicitly.
+  for (const [state, template] of [['idle', idle], ['session', session]]) {
+    for (const tokens of [
+      [['--no-directory'], ['--help'], operand('mbox')],
+      [['--no-whitespace'], ['--help'], operand('mbox')],
+      [['--quoted-cr', 'bogus'], ['--help']],
+      [['-h'], ['--help']],
+    ]) {
+      record(state, template, tokens);
     }
   }
   if (unexpected.length > 0) {
@@ -205,6 +218,8 @@ try {
     [['-h'], ['--quoted-cr', 'strip']],
     [['--git-completion-helper-all']],
     [['--git-completion-helper-all'], ['-h']],
+    [['--no-directory'], ['--help'], { operand: 'mbox' }],
+    [['--quoted-cr', 'bogus'], ['--help']],
   ].map((tokens) => JSON.stringify(tokens));
   const typeRows = cases.filter(
     (row) => !row.delegated && !row.restriction && row.state === 'idle' && pinned.includes(JSON.stringify(row.tokens)),

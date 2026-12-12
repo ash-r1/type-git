@@ -93514,6 +93514,200 @@
       "delegated": true,
       "status": 128,
       "diagnostic": "fatal: previous rebase directory .git/rebase-apply still exists but mbox given."
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--help",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-whitespace"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-whitespace",
+        "--help",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=bogus",
+        "--help"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "idle",
+      "command": "am",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "am",
+        "-h",
+        "--help"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-directory"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-directory",
+        "--help",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--no-whitespace"
+        ],
+        [
+          "--help"
+        ],
+        {
+          "operand": "mbox"
+        }
+      ],
+      "argv": [
+        "am",
+        "--no-whitespace",
+        "--help",
+        "mbox"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "--quoted-cr",
+          "bogus"
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "am",
+        "--quoted-cr=bogus",
+        "--help"
+      ],
+      "valid": false,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "error: bad action 'bogus' for '--quoted-cr'",
+      "site": "quoted-cr"
+    },
+    {
+      "state": "session",
+      "command": "am",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--help"
+        ]
+      ],
+      "argv": [
+        "am",
+        "-h",
+        "--help"
+      ],
+      "valid": true,
+      "delegated": false,
+      "status": 129,
+      "diagnostic": "",
+      "help": true
     }
   ]
 }
