@@ -324,6 +324,12 @@ describe('transport error categories against real Git', () => {
       'Repository not found\n' +
         'The requested repository does not exist, or you do not have permission to access it.',
     ],
+    ['older GitLab', 'GitLab: The project you were looking for could not be found.'],
+    [
+      'Azure DevOps',
+      'remote: TF401019: The Git repository with name or identifier repo does not exist or you ' +
+        'do not have permissions for the operation you are attempting.',
+    ],
   ])('does not classify a repository that a %s ssh server does not find as network', async (_host, stderr) => {
     expectCategory(await sshFailure(stderr), 'unknown');
   });
@@ -350,6 +356,7 @@ describe('transport error categories against real Git', () => {
       'GitLab (read-only deploy key)',
       'remote: \nremote: This deploy key does not have write access to this project.\nremote: \n',
     ],
+    ['older GitLab', 'GitLab: You are not allowed to push code to this project.'],
   ])('classifies a %s ssh permission refusal as auth', async (_host, stderr) => {
     expectCategory(await sshFailure(stderr), 'auth');
   });
