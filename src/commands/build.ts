@@ -1157,6 +1157,7 @@ function buildArguments(
   }
   state.operand0 = operands[0];
   state.operand1 = operands[1];
+  state.operandLast = operands[operands.length - 1];
   const firstPassRules = spec.parserExit?.firstPassRules;
   if (replay?.parserExited && firstPassRules && !abi?.deferFinalRules && state.help !== true) {
     // Checks that Git runs between the option pass and the revision parser still refuse when
@@ -1233,6 +1234,15 @@ function buildArguments(
     }
     if (readTreeExcludeSeen && state.u !== true) {
       throw new GitArgumentError('--exclude-per-directory: legacy callback requires -u');
+    }
+  } else if (!(abi?.deferFinalRules || parserExited || replay?.parserExited)) {
+    // Git checks these before it reaches the help word, so a help request does not skip them.
+    const early = spec.rules.filter((rule) => rule.beforeHelp === true);
+    const errors = early.length > 0 ? violations(early, state, abi) : [];
+    if (errors.length > 0) {
+      throw new GitArgumentError(
+        `${command}: ${errors.map((rule) => `[${rule.id}] ${rule.reason}`).join('; ')}`,
+      );
     }
   }
   return argv;
