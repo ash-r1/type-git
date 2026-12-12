@@ -25,6 +25,9 @@ const CASES: readonly { readonly words: readonly string[]; readonly args: readon
   { words: ['--no-walk', 'HEAD'], args: [['--no-walk'], { operand: 'HEAD' }] },
   // A help request that comes first exits before the unknown option is reached.
   { words: ['-h', '--stdin'], args: [['-h'], ['--stdin']] },
+  { words: ['--stdin', '-h'], args: [['--stdin'], ['-h']] },
+  // After "--" the word is a path.
+  { words: ['HEAD', '--', '--stdin'], args: [{ operand: 'HEAD' }, ['--'], { operand: '--stdin' }] },
 ];
 
 const UNKNOWN_OPTION = /^error: unknown option `/;

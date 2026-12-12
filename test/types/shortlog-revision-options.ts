@@ -11,3 +11,5 @@ git.command('shortlog', [{ operand: 'HEAD' }, ['--stdin']]);
 git.command('shortlog', [['--filter', 'blob:none']]);
 // @ts-expect-error --no-filter is unknown to shortlog.
 git.command('shortlog', [['--no-filter']]);
+// A help request that comes first exits before the option is reached.
+git.command('shortlog', [['-h'], ['--stdin']]);
