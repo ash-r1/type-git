@@ -101883,6 +101883,28 @@
     },
     {
       "command": "shortlog",
+      "rejectedOptions": {
+        "--single-worktree": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --single-worktree as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        },
+        "--stdin": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --stdin as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        },
+        "--filter": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --filter as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        },
+        "--no-filter": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --no-filter as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        }
+      },
       "parserExit": {
         "flags": [
           "-h",
@@ -102114,23 +102136,6 @@
           "accepted": "2",
           "isolatedRuleWitnesses": {
             "revision.skip-after-oldest": "{\"max-count-mode\":\"oldest\"}"
-          }
-        },
-        {
-          "flag": "--stdin",
-          "rules": [
-            "revision.stdin-repeated"
-          ],
-          "domains": {
-            "stdin": [
-              "undefined",
-              "true"
-            ]
-          },
-          "total": "2",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "revision.stdin-repeated": "{\"stdin\":true}"
           }
         }
       ],
