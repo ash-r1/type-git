@@ -1,0 +1,586 @@
+/**
+ * Credential and system-config options of `open()` against real Git and a local smart-HTTP
+ * server that requires Basic authentication.
+ */
+
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import type { AddressInfo, Socket } from 'node:net';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { currentNodeRuntime, SocketCredentialBridge } from '../adapters/credential-bridge.js';
+import { NodeExecAdapter } from '../adapters/node/exec.js';
+import { NodeFsAdapter } from '../adapters/node/fs.js';
+import type { ExecAdapter, SpawnOptions, StreamHandler } from '../core/adapters.js';
+import type { Git } from '../core/git.js';
+import {
+  type CredentialConfig,
+  type CredentialRequest,
+  GitArgumentError,
+  GitError,
+} from '../core/types.js';
+import { createGit } from './git-impl.js';
+
+const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+
+const USER = 'alice';
+const PASSWORD = 's3cret';
+const BASIC = `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}`;
+
+const IDENTITY: Record<string, string> = {
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.com',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.com',
+};
+
+const PROXY_VARIABLES = [
+  'HTTP_PROXY',
+  'HTTPS_PROXY',
+  'http_proxy',
+  'https_proxy',
+  'ALL_PROXY',
+  'all_proxy',
+  'NO_PROXY',
+  'no_proxy',
+];
+
+/** An LFS object on the server, and the pointer that names it. */
+const LFS_CONTENT = 'large file content\n';
+const LFS_OID = createHash('sha256').update(LFS_CONTENT).digest('hex');
+const LFS_POINTER = `version https://git-lfs.github.com/spec/v1\noid sha256:${LFS_OID}\nsize ${LFS_CONTENT.length}\n`;
+
+/** A credential helper that answers `get` with the server's account. */
+const HELPER = `!f() { test "$1" = get && echo username=${USER} && echo password=${PASSWORD}; }; f`;
+
+describe('open() credential options against real Git', () => {
+  const spawned: SpawnOptions[] = [];
+  const sockets = new Set<Socket>();
+  const packProcesses = new Set<ChildProcess>();
+  let tempDir: string;
+  let git: Git;
+  /** A Git whose adapters answer credential requests from JavaScript */
+  let bridged: Git;
+  let server: Server;
+  let url: string;
+  let clientCount = 0;
+  /** Request paths that the server refused for lack of credentials */
+  const refusedRequests: string[] = [];
+
+  /** Smart HTTP (protocol v0) for one bare repository, behind Basic authentication. */
+  function serve(sourceRepo: string, req: IncomingMessage, res: ServerResponse): void {
+    // The LFS object itself is served without authentication: the batch response names it.
+    if (req.method === 'GET' && req.url === `/lfs-data/${LFS_OID}`) {
+      res.writeHead(200, { 'Content-Type': 'application/octet-stream' });
+      res.end(LFS_CONTENT);
+      return;
+    }
+    if (req.headers.authorization !== BASIC) {
+      refusedRequests.push(req.url ?? '');
+      req.resume();
+      res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="test"' });
+      res.end('unauthorized\n');
+      return;
+    }
+    if (req.method === 'POST' && req.url === '/lfs/objects/batch') {
+      req.resume();
+      const base = `http://${req.headers.host}`;
+      res.writeHead(200, { 'Content-Type': 'application/vnd.git-lfs+json' });
+      res.end(
+        JSON.stringify({
+          transfer: 'basic',
+          objects: [
+            {
+              oid: LFS_OID,
+              size: LFS_CONTENT.length,
+              actions: { download: { href: `${base}/lfs-data/${LFS_OID}` } },
+            },
+          ],
+        }),
+      );
+      return;
+    }
+    if (req.method === 'GET') {
+      const refs = execFileSync('git', [
+        'upload-pack',
+        '--stateless-rpc',
+        '--advertise-refs',
+        sourceRepo,
+      ]);
+      res.writeHead(200, {
+        'Content-Type': 'application/x-git-upload-pack-advertisement',
+        'Cache-Control': 'no-cache',
+      });
+      res.end(Buffer.concat([Buffer.from('001e# service=git-upload-pack\n0000'), refs]));
+      return;
+    }
+    // Git gzips larger pack requests; these single-want fetches stay below that size.
+    const pack = spawn('git', ['upload-pack', '--stateless-rpc', sourceRepo]);
+    packProcesses.add(pack);
+    pack.on('error', () => res.destroy());
+    pack.stdin.on('error', () => undefined);
+    req.on('error', () => pack.kill());
+    pack.on('close', () => packProcesses.delete(pack));
+    res.writeHead(200, { 'Content-Type': 'application/x-git-upload-pack-result' });
+    req.pipe(pack.stdin);
+    pack.stdout.pipe(res);
+  }
+
+  const recording: ExecAdapter = {
+    getCapabilities: () => new NodeExecAdapter().getCapabilities(),
+    spawn: (options: SpawnOptions, handlers?: StreamHandler) => {
+      spawned.push(options);
+      return new NodeExecAdapter().spawn(options, handlers);
+    },
+  };
+
+  /** createGit with the credential bridge, and `credential` for every command. */
+  function bridgedGit(credential?: CredentialConfig): Promise<Git> {
+    return createGit({
+      adapters: {
+        exec: recording,
+        fs: new NodeFsAdapter(),
+        credential: new SocketCredentialBridge({ executable: process.execPath, evalArgs: ['-e'] }),
+      },
+      home: join(tempDir, 'home'),
+      inheritEnv: { remove: PROXY_VARIABLES },
+      env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C' },
+      useLegacyVersion: USE_LEGACY_VERSION,
+      ...(credential !== undefined ? { credential } : {}),
+    });
+  }
+
+  beforeAll(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'type-git-credential-options-'));
+    const home = join(tempDir, 'home');
+    await mkdir(home);
+    const inner = new NodeExecAdapter();
+    const exec: ExecAdapter = {
+      getCapabilities: () => inner.getCapabilities(),
+      spawn: (options: SpawnOptions, handlers?: StreamHandler) => {
+        spawned.push(options);
+        return inner.spawn(options, handlers);
+      },
+    };
+    git = await createGit({
+      adapters: { exec, fs: new NodeFsAdapter() },
+      home,
+      // A proxy would answer instead of the local server, and a prompt would hang.
+      inheritEnv: { remove: PROXY_VARIABLES },
+      // System helpers (osxkeychain, Git Credential Manager) would run first and store the
+      // test account; GIT_CONFIG_NOSYSTEM keeps them out.
+      env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', LC_ALL: 'C' },
+      useLegacyVersion: USE_LEGACY_VERSION,
+    });
+    bridged = await bridgedGit();
+
+    const sourceRepo = join(tempDir, 'source.git');
+    execFileSync('git', ['init', '-q', '--bare', sourceRepo]);
+    const tree = execFileSync('git', ['--git-dir', sourceRepo, 'mktree'], { input: '' })
+      .toString()
+      .trim();
+    const commit = execFileSync(
+      'git',
+      ['--git-dir', sourceRepo, 'commit-tree', tree, '-m', 'initial'],
+      { env: { ...process.env, ...IDENTITY } },
+    )
+      .toString()
+      .trim();
+    execFileSync('git', ['--git-dir', sourceRepo, 'update-ref', 'refs/heads/main', commit]);
+    // Branch `lfs`: a file stored in Git LFS on the same server.
+    const blob = (content: string): string =>
+      execFileSync('git', ['--git-dir', sourceRepo, 'hash-object', '-w', '--stdin'], {
+        input: content,
+      })
+        .toString()
+        .trim();
+    const lfsTree = execFileSync('git', ['--git-dir', sourceRepo, 'mktree'], {
+      input:
+        `100644 blob ${blob('*.bin filter=lfs diff=lfs merge=lfs -text\n')}\t.gitattributes\n` +
+        `100644 blob ${blob(LFS_POINTER)}\tlarge.bin\n`,
+    })
+      .toString()
+      .trim();
+    const lfsCommit = execFileSync(
+      'git',
+      ['--git-dir', sourceRepo, 'commit-tree', lfsTree, '-m', 'lfs'],
+      { env: { ...process.env, ...IDENTITY } },
+    )
+      .toString()
+      .trim();
+    execFileSync('git', ['--git-dir', sourceRepo, 'update-ref', 'refs/heads/lfs', lfsCommit]);
+
+    server = createServer((req, res) => serve(sourceRepo, req, res));
+    server.on('connection', (socket) => {
+      sockets.add(socket);
+      socket.on('close', () => sockets.delete(socket));
+    });
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
+    const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    url = `${base}/repo.git`;
+  });
+
+  afterAll(async () => {
+    for (const socket of sockets) {
+      socket.destroy();
+    }
+    for (const pack of packProcesses) {
+      pack.kill();
+    }
+    await new Promise<void>((resolve) => server.close(() => resolve()));
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  /** A new repository whose `origin` is the authenticated server. */
+  async function client(remote = url): Promise<string> {
+    clientCount += 1;
+    const path = join(tempDir, `client-${clientCount}`);
+    const env = { ...process.env, HOME: join(tempDir, 'home'), GIT_CONFIG_NOSYSTEM: '1' };
+    execFileSync('git', ['init', '-q', path], { env });
+    execFileSync('git', ['-C', path, 'remote', 'add', 'origin', remote], { env });
+    return path;
+  }
+
+  async function fetchError(fetch: Promise<void>): Promise<GitError> {
+    const error = await fetch.then(
+      () => undefined,
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(GitError);
+    return error as GitError;
+  }
+
+  it('fails as an authentication error without credentials', async () => {
+    const repo = await git.open(await client());
+    const error = await fetchError(repo.fetch({ remote: 'origin' }));
+    expect(error.needsAuthentication(), error.context.stderr).toBe(true);
+  });
+
+  it('authenticates through credential.helper and through credentialHelper', async () => {
+    for (const options of [{ credential: { helper: HELPER } }, { credentialHelper: HELPER }]) {
+      const path = await client();
+      const repo = await git.open(path, options);
+      await repo.fetch({ remote: 'origin' });
+      expect(execFileSync('git', ['-C', path, 'rev-parse', 'origin/main']).toString()).toMatch(
+        /^[0-9a-f]{40}/,
+      );
+      expect(spawned.at(-1)?.argv).toContain(`credential.helper=${HELPER}`);
+    }
+  });
+
+  // A helper program prepared outside type-git: `helper: 'custom'` runs `git-credential-custom`,
+  // found in the directory of `helperPath`. A shell script runs only where Git can execute it.
+  it.skipIf(process.platform === 'win32')(
+    'authenticates through an external helper program named with helperPath',
+    async () => {
+      const bin = join(tempDir, 'external-helper-bin');
+      await mkdir(bin, { recursive: true });
+      const program = join(bin, 'git-credential-custom');
+      await writeFile(
+        program,
+        `#!/bin/sh\ntest "$1" = get && echo username=${USER} && echo password=${PASSWORD}\nexit 0\n`,
+      );
+      await chmod(program, 0o755);
+      const credential = { helper: 'custom', helperPath: program };
+      const repo = await git.open(await client(), { credential });
+      await repo.fetch({ remote: 'origin' });
+      expect(spawned.at(-1)?.argv).toContain('credential.helper=custom');
+      // The same on createGit, for clone.
+      const withHelper = await bridgedGit(credential);
+      clientCount += 1;
+      const target = join(tempDir, `clone-${clientCount}`);
+      await withHelper.clone(url, target);
+    },
+  );
+
+  it('reports a helper that answers with the wrong password as an authentication error', async () => {
+    const wrong = HELPER.replace(PASSWORD, 'wrong');
+    const repo = await git.open(await client(), { credentialHelper: wrong });
+    const error = await fetchError(repo.fetch({ remote: 'origin' }));
+    expect(error.needsAuthentication(), error.context.stderr).toBe(true);
+  });
+
+  // GIT_ASKPASS names a program; a shell script runs only where Git can execute it directly.
+  it.skipIf(process.platform === 'win32')('authenticates through GIT_ASKPASS in env', async () => {
+    const askpass = join(tempDir, 'askpass.sh');
+    await writeFile(
+      askpass,
+      `#!/bin/sh\ncase "$1" in Username*) echo ${USER};; *) echo ${PASSWORD};; esac\n`,
+    );
+    await chmod(askpass, 0o755);
+    const repo = await git.open(await client(), { env: { GIT_ASKPASS: askpass } });
+    await repo.fetch({ remote: 'origin' });
+  });
+
+  it('passes credential.username and clears helpers with an empty helper', async () => {
+    const path = await client();
+    // The username comes from config, so the helper must answer only the password.
+    const passwordOnly = `!f() { test "$1" = get && echo password=${PASSWORD}; }; f`;
+    const repo = await git.open(path, { credential: { helper: passwordOnly, username: USER } });
+    await repo.fetch({ remote: 'origin' });
+    expect(spawned.at(-1)?.argv).toContain(`credential.username=${USER}`);
+
+    const cleared = await git.open(path, { credentialHelper: '' });
+    await cleared.status();
+    expect(spawned.at(-1)?.argv).toContain('credential.helper=');
+    await expect(git.open(path, { credential: { username: 'a\nb' } })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+  });
+
+  it('sets GIT_CONFIG_NOSYSTEM with ignoreSystemConfig', async () => {
+    const path = await client();
+    const repo = await git.open(path, { ignoreSystemConfig: true, env: { TYPE_GIT_PROBE: '1' } });
+    await repo.status();
+    expect(spawned.at(-1)?.env).toMatchObject({ GIT_CONFIG_NOSYSTEM: '1', TYPE_GIT_PROBE: '1' });
+    await expect(
+      git.open(path, { ignoreSystemConfig: 'yes' as unknown as boolean }),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+  });
+
+  it('refuses two different helpers', async () => {
+    const path = await client();
+    await expect(
+      git.open(path, { credentialHelper: 'store', credential: { helper: HELPER } }),
+    ).rejects.toThrow(/name different helpers/);
+    // The same helper named twice is accepted.
+    await git.open(path, { credentialHelper: HELPER, credential: { helper: HELPER } });
+  });
+  describe('credentials that type-git answers itself', () => {
+    it('authenticates through a provider, without the secret on the command line', async () => {
+      const requests: CredentialRequest[] = [];
+      let signalAborted: boolean | undefined;
+      const repo = await bridged.open(await client(), {
+        credential: {
+          provider: (request, { signal }) => {
+            requests.push(request);
+            signalAborted = signal.aborted;
+            return Promise.resolve({ username: USER, password: PASSWORD });
+          },
+        },
+      });
+      await repo.fetch({ remote: 'origin' });
+      const port = (server.address() as AddressInfo).port;
+      expect(requests[0]).toMatchObject({ protocol: 'http', host: `127.0.0.1:${port}` });
+      expect(signalAborted).toBe(false);
+      const last = spawned.at(-1);
+      expect(last?.argv).toContain('credential.helper=');
+      expect(last?.argv.some((word) => word.startsWith('credential.helper=!cd / && '))).toBe(true);
+      expect(last?.argv.some((word) => word.includes(PASSWORD))).toBe(false);
+      expect(last?.env).toHaveProperty('TYPE_GIT_CREDENTIAL_TOKEN');
+    });
+
+    it('answers Git LFS through the same helper', async () => {
+      const hosts: string[] = [];
+      const path = await client();
+      const repo = await bridged.open(path, {
+        credential: {
+          provider: (request) => {
+            hosts.push(`${request.protocol}://${request.host}`);
+            return { username: USER, password: PASSWORD };
+          },
+        },
+      });
+      await repo.fetch({ remote: 'origin', refspec: 'lfs:refs/remotes/origin/lfs' });
+      const env = { ...process.env, GIT_LFS_SKIP_SMUDGE: '1', HOME: join(tempDir, 'home') };
+      execFileSync('git', ['-C', path, 'config', 'lfs.url', url.replace('/repo.git', '/lfs')], {
+        env,
+      });
+      execFileSync('git', ['-C', path, 'checkout', '-q', '-b', 'lfs', 'origin/lfs'], { env });
+      const before = refusedRequests.length;
+      hosts.length = 0;
+      await repo.lfs.fetch();
+      // git-lfs asked the server without credentials, was refused, then asked Git for them.
+      expect(refusedRequests.slice(before)).toContain('/lfs/objects/batch');
+      expect(hosts.length).toBeGreaterThan(0);
+      const object = join(path, '.git', 'lfs', 'objects', LFS_OID.slice(0, 2), LFS_OID.slice(2, 4));
+      expect(existsSync(join(object, LFS_OID))).toBe(true);
+    });
+
+    it('sends a static password or token', async () => {
+      for (const credential of [
+        { username: USER, password: PASSWORD },
+        { username: USER, token: PASSWORD },
+      ]) {
+        const repo = await bridged.open(await client(), { credential });
+        await repo.fetch({ remote: 'origin' });
+      }
+      // Without `username`, the user name in the URL is used.
+      const withUser = url.replace('http://', `http://${USER}@`);
+      const repo = await bridged.open(await client(withUser), { credential: { token: PASSWORD } });
+      await repo.fetch({ remote: 'origin' });
+    });
+
+    it('reports a rejected credential to onAuthFailure', async () => {
+      const failures: [Error, CredentialRequest][] = [];
+      const repo = await bridged.open(await client(), {
+        credential: {
+          username: USER,
+          password: 'wrong',
+          onAuthFailure: (failure, request) => failures.push([failure, request]),
+        },
+      });
+      const error = await fetchError(repo.fetch({ remote: 'origin' }));
+      expect(error.needsAuthentication(), error.context.stderr).toBe(true);
+      expect(failures).toHaveLength(1);
+      expect(failures[0]?.[1]).toMatchObject({ protocol: 'http', username: USER });
+      expect(failures[0]?.[0].message).toMatch(/rejected the credential/);
+    });
+
+    it('falls back to the next helper when a provider has no answer', async () => {
+      let asked = 0;
+      const unanswered = (): undefined => {
+        asked += 1;
+        return undefined;
+      };
+      for (const credential of [
+        { provider: unanswered, fallback: { helper: HELPER } },
+        {
+          provider: unanswered,
+          fallback: { provider: () => ({ username: USER, password: PASSWORD }) },
+        },
+      ] satisfies CredentialConfig[]) {
+        const repo = await bridged.open(await client(), { credential });
+        await repo.fetch({ remote: 'origin' });
+      }
+      expect(asked).toBe(2);
+    });
+
+    it('rejects with the error a provider threw, or with an invalid answer', async () => {
+      const thrown = new Error('vault unavailable');
+      const failing = await bridged.open(await client(), {
+        credential: { provider: () => Promise.reject(thrown) },
+      });
+      await expect(failing.fetch({ remote: 'origin' })).rejects.toBe(thrown);
+
+      const invalid = await bridged.open(await client(), {
+        credential: { provider: () => ({ username: USER, password: `${PASSWORD}\nhost=evil` }) },
+      });
+      await expect(invalid.fetch({ remote: 'origin' })).rejects.toBeInstanceOf(GitArgumentError);
+    });
+
+    it('applies createGit credentials to clone, and replaces them with those of open()', async () => {
+      const withProvider = await bridgedGit({
+        provider: () => ({ username: USER, password: PASSWORD }),
+      });
+      clientCount += 1;
+      const target = join(tempDir, `clone-${clientCount}`);
+      await withProvider.clone(url, target);
+      expect(execFileSync('git', ['-C', target, 'rev-parse', 'origin/main']).toString()).toMatch(
+        /^[0-9a-f]{40}/,
+      );
+      // A repository without its own credential keeps the createGit provider.
+      const inherited = await withProvider.open(await client());
+      await inherited.fetch({ remote: 'origin' });
+      // The credential of open() replaces the createGit one as a whole: the provider is gone.
+      const replaced = await withProvider.open(await client(), {
+        credential: { username: USER },
+      });
+      const error = await fetchError(replaced.fetch({ remote: 'origin' }));
+      expect(error.needsAuthentication(), error.context.stderr).toBe(true);
+      expect(spawned.at(-1)?.argv).toContain(`credential.username=${USER}`);
+      expect(spawned.at(-1)?.argv.join(' ')).not.toContain('TYPE_GIT');
+    });
+
+    it('keeps the configured helpers first with configuredHelpers: keep', async () => {
+      const repo = await bridged.open(await client(), {
+        credential: { configuredHelpers: 'keep', token: PASSWORD, username: USER },
+      });
+      await repo.fetch({ remote: 'origin' });
+      expect(spawned.at(-1)?.argv).not.toContain('credential.helper=');
+    });
+
+    it('aborts a provider together with the command', async () => {
+      const controller = new AbortController();
+      let providerSignal: AbortSignal | undefined;
+      const repo = await bridged.open(await client(), {
+        credential: {
+          provider: (_request, { signal }) => {
+            providerSignal = signal;
+            controller.abort();
+            return new Promise(() => undefined);
+          },
+        },
+      });
+      const error = await fetchError(repo.fetch({ remote: 'origin', signal: controller.signal }));
+      expect(error.kind).toBe('Aborted');
+      expect(providerSignal?.aborted).toBe(true);
+    });
+
+    it('leaves no endpoint open when the audit callback throws', async () => {
+      const endpoints = async (): Promise<number> =>
+        (await readdir(tmpdir())).filter((name) => name.startsWith('type-git-cred-')).length;
+      const before = await endpoints();
+      let failAudit = false;
+      const auditing = await createGit({
+        adapters: {
+          exec: recording,
+          fs: new NodeFsAdapter(),
+          credential: new SocketCredentialBridge(currentNodeRuntime()),
+        },
+        useLegacyVersion: USE_LEGACY_VERSION,
+        credential: { token: PASSWORD },
+        audit: {
+          onAudit: () => {
+            if (failAudit) {
+              throw new Error('audit failed');
+            }
+          },
+        },
+      });
+      failAudit = true;
+      await expect(auditing.raw(['version'])).rejects.toThrow('audit failed');
+      expect(await endpoints()).toBe(before);
+    });
+
+    it('answers only for the URL that url names', async () => {
+      const hosts: string[] = [];
+      const scoped = await bridgedGit({
+        url: 'https://example.com',
+        username: USER,
+        provider: (request) => {
+          hosts.push(request.host);
+          return { username: USER, password: PASSWORD };
+        },
+      });
+      const fill = (host: string) =>
+        scoped.raw(['credential', 'fill'], {
+          stdin: `protocol=https\nhost=${host}\n\n`,
+          env: { GIT_ASKPASS: 'false' },
+        });
+      const matching = await fill('example.com');
+      expect(matching.stdout).toContain(`password=${PASSWORD}\n`);
+      const other = await fill('other.example');
+      // Git found no helper for the host, then failed to prompt.
+      expect(other.exitCode).not.toBe(0);
+      expect(other.stdout).not.toContain(PASSWORD);
+      expect(hosts).toEqual(['example.com']);
+      expect(spawned.at(-1)?.argv).toContain(`credential.https://example.com.username=${USER}`);
+    });
+
+    it('needs an adapter with a credential bridge, and checks the values', async () => {
+      const path = await client();
+      await expect(git.open(path, { credential: { token: PASSWORD } })).rejects.toMatchObject({
+        kind: 'CapabilityMissing',
+      });
+      for (const credential of [
+        { password: 'a\nb' },
+        { provider: 'x' as unknown as CredentialConfig['provider'] },
+        { configuredHelpers: 'all' as unknown as 'keep' },
+        { token: '' },
+        { password: '' },
+        { token: PASSWORD, url: 'https://example.com/?a=b' },
+        { token: PASSWORD, url: '' },
+      ]) {
+        await expect(bridged.open(path, { credential })).rejects.toBeInstanceOf(GitArgumentError);
+      }
+      const cycle: CredentialConfig = { helper: HELPER };
+      cycle.fallback = cycle;
+      await expect(bridged.open(path, { credential: cycle })).rejects.toThrow(/nested/);
+    });
+  });
+});

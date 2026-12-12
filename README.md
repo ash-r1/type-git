@@ -219,6 +219,70 @@ await repo.status();
 - `AuditEventEnd`: Emitted after completion with `stdout`, `stderr`, `exitCode`, `duration`, `aborted`
 - `TraceEvent`: GIT_TRACE output lines with `timestamp` and `line`
 
+### Credentials
+
+Pass a `credential` configuration to `createGit` (every command, including `clone` and
+`lsRemote`) or to `open()` (that repository only; it replaces the `createGit` configuration as a
+whole). Git asks credential helpers over HTTP(S) one after another until one answers; Git LFS
+asks Git, so LFS transfers use the same configuration.
+
+```typescript
+// A credential helper you ship yourself: its directory is put first on PATH and Git runs
+// `git-credential-custom`.
+const git = await createGit({
+  adapters: createNodeAdapters(),
+  credential: { helper: 'custom', helperPath: '/opt/app/bin/git-credential-custom' },
+});
+
+// Answer from JavaScript. Return undefined to let Git ask the next helper.
+const repo = await git.open('/path/to/repo', {
+  credential: {
+    provider: async ({ protocol, host }, { signal }) => {
+      const token = await getToken(host, signal);
+      return token === undefined ? undefined : { username: 'oauth2', password: token };
+    },
+    onAuthFailure: (error, request) => console.warn(error.message, request.host),
+  },
+});
+
+// Static credentials: `token` is sent as the password.
+const ci = await createGit({
+  adapters: createNodeAdapters(),
+  // `url` keeps the token for this server: without it, type-git answers any host Git asks
+  // about, including an LFS endpoint or submodule URL that a repository names itself.
+  credential: { url: 'https://example.com', username: 'x-access-token', token: process.env.GIT_TOKEN },
+});
+await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
+```
+
+- `helper` is any Git credential helper (`store`, `cache`, `manager`, `!<shell command>`, or a
+  name that Git runs as `git-credential-<name>`). An empty string clears the helpers from your
+  Git configuration.
+- `provider`, `password` and `token` are answered by type-git itself: it passes Git a helper
+  command that runs the current runtime (Node.js, Bun or Deno) with a small inline program, which
+  forwards Git's request to the calling process over a private socket. The address and a random
+  token travel in the environment, so neither the secret nor the token appears in the argv of
+  audit events. An Electron main process runs the helper with `ELECTRON_RUN_AS_NODE=1`, and a
+  `bun build --compile` executable with `BUN_BE_BUN=1` (an Electron application must keep its
+  `RunAsNode` fuse enabled). A Node.js single executable application and a `deno compile`
+  executable cannot run the helper and throw `CapabilityMissing`: pass your own
+  `SocketCredentialBridge` with a runtime executable as the adapters' `credential`.
+- Under Deno, `provider`, `password` and `token` need `--allow-net` (the endpoint is a Unix
+  socket, or loopback TCP on Windows) besides the permissions for running Git.
+- `url` limits a configuration to the remotes that match it, the way Git matches
+  `credential.<url>.*` keys (passed as `-c credential.<url>.helper=…`). Set it whenever a
+  `password` or `token` belongs to one server, or check `request.host` in your `provider`.
+- When `provider`, `password` or `token` is set, the helpers from your Git configuration files
+  (for example Git Credential Manager from Git for Windows' system configuration) are not asked,
+  so they cannot answer or prompt first. `configuredHelpers: 'keep'` asks them first again.
+- Order: `provider`, then `password` / `token`, then `helper`, then the same for `fallback`.
+- `onAuthFailure` is called when Git rejects a credential that `provider`, `password` or
+  `token` gave (Git `erase`s it, for example after HTTP 401). A `provider` that throws makes the
+  command reject with that error.
+- Git sends `store` to every helper after a credential works, so a `helper` such as `store`
+  also saves what `provider` returned (in plain text for `store`).
+- Git does not use credential helpers for SSH: use keys, `ssh-agent` or `GIT_SSH_COMMAND`.
+
 ### Push LFS objects through standard input
 
 ```typescript
@@ -254,7 +318,8 @@ lists what each API level checks and what stays the caller's responsibility.
 - Some options exist to run a program, and they run what you give them. Treat these values
   as code: `config.set()`, `config.add()` and `config.setRaw()` (for example `core.sshCommand`,
   `core.pager`, `gpg.program`), `submodule.foreach()`, `rebase({ exec })`, the merge
-  `strategy` (Git runs `git-merge-<strategy>`) and the `credentialHelper` open option.
+  `strategy` (Git runs `git-merge-<strategy>`), and the `credentialHelper` open option and
+  `credential.helper` / `helperPath`.
 
 **Strict API** (`strict(repo).command(...)`)
 

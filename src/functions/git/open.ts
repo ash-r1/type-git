@@ -294,26 +294,51 @@ async function assertDataOnlySubmoduleConfigs(
 }
 
 /**
- * Convert GitOpenOptions to CliRunnerOptions
+ * Convert GitOpenOptions to CliRunnerOptions.
+ *
+ * `credentialHelper` is the same setting as `credential.helper`; `ignoreSystemConfig` sets
+ * `GIT_CONFIG_NOSYSTEM`. The credential fields are checked when the runner is created.
  */
 function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
   if (!opts) {
     return {};
   }
+  if (opts.ignoreSystemConfig !== undefined && typeof opts.ignoreSystemConfig !== 'boolean') {
+    throw new GitArgumentError('open: ignoreSystemConfig must be a boolean');
+  }
+  const credential = opts.credential;
+  if (credential !== undefined && (typeof credential !== 'object' || credential === null)) {
+    throw new GitArgumentError('open: credential must be an object');
+  }
+  if (
+    opts.credentialHelper !== undefined &&
+    (typeof opts.credentialHelper !== 'string' || opts.credentialHelper.includes('\0'))
+  ) {
+    throw new GitArgumentError('open: credentialHelper must be a string without NUL');
+  }
+  if (
+    opts.credentialHelper !== undefined &&
+    credential?.helper !== undefined &&
+    opts.credentialHelper !== credential.helper
+  ) {
+    throw new GitArgumentError(
+      'open: credentialHelper and credential.helper name different helpers; set only one.',
+    );
+  }
+  const merged =
+    opts.credentialHelper !== undefined && credential?.helper === undefined
+      ? { ...credential, helper: opts.credentialHelper }
+      : credential;
 
   return {
-    env: opts.env,
+    env: opts.ignoreSystemConfig === true ? { ...opts.env, GIT_CONFIG_NOSYSTEM: '1' } : opts.env,
     inheritEnv: opts.inheritEnv,
     localizedMessages: opts.localizedMessages,
     pathPrefix: opts.pathPrefix,
     home: opts.home,
-    credential: opts.credential
-      ? {
-          helper: opts.credential.helper,
-          helperPath: opts.credential.helperPath,
-        }
-      : undefined,
-    configOverrides: opts.untrusted === true ? untrustedRepoConfigOverrides() : undefined,
+    // Replaces the credential configured on createGit as a whole.
+    ...(merged !== undefined ? { credential: merged } : {}),
+    configOverrides: opts.untrusted === true ? untrustedRepoConfigOverrides() : [],
   };
 }
 
@@ -380,6 +405,10 @@ export async function openRaw(
   if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
     throw new GitArgumentError('open: probeBare must be a boolean');
   }
+  // Validates the options before any process starts.
+  const runnerOptions = opts ? toCliRunnerOptions(opts) : undefined;
+  // Creating the runner checks the credential configuration, also before any process starts.
+  const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
   if (opts?.untrusted === true) {
     const gitVersion = await version(git);
     if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
@@ -389,9 +418,6 @@ export async function openRaw(
       );
     }
   }
-
-  // Create a runner with custom options if provided
-  const repoRunner = opts ? runner.withOptions(toCliRunnerOptions(opts)) : runner;
 
   // Check if it's a bare repository
   const untrusted = opts?.untrusted === true;

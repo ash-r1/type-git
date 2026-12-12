@@ -496,3 +496,27 @@ test('shared workflow contracts through the Bun TypeGit entrypoint', async () =>
     });
   } finally { await rm(directory, { recursive: true, force: true }); }
 }, 60000);
+
+describe('credential provider (Bun)', () => {
+  test('answers git credential fill through the bundled helper', async () => {
+    const requests: string[] = [];
+    const git = await createGit({
+      adapters: createBunAdapters(),
+      useLegacyVersion: USE_LEGACY_VERSION,
+      env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' },
+      credential: {
+        provider: (request) => {
+          requests.push(`${request.protocol}://${request.host}`);
+          return { username: 'alice', password: 's3cret' };
+        },
+      },
+    });
+    const result = await git.raw(['credential', 'fill'], {
+      stdin: 'protocol=https\nhost=example.com\n\n',
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain('username=alice\n');
+    expect(result.stdout).toContain('password=s3cret\n');
+    expect(requests).toEqual(['https://example.com']);
+  });
+});

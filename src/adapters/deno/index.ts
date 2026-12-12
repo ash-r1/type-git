@@ -2,9 +2,15 @@ import type { RuntimeAdapters } from '../../core/adapters.js';
 import type { Git } from '../../core/git.js';
 import { type CreateGitOptions, createGit, createGitSync } from '../../impl/git-impl.js';
 import { GitClient } from '../../internal/client.js';
+import { currentDenoRuntime, SocketCredentialBridge } from '../credential-bridge.js';
 import { DenoExecAdapter } from './exec.js';
 import { DenoFsAdapter } from './fs.js';
 
+export {
+  type CredentialHelperRuntime,
+  currentDenoRuntime,
+  SocketCredentialBridge,
+} from '../credential-bridge.js';
 export { DenoExecAdapter } from './exec.js';
 export { DenoFsAdapter } from './fs.js';
 
@@ -15,6 +21,7 @@ export function createDenoAdapters(): RuntimeAdapters {
   return {
     exec: new DenoExecAdapter(),
     fs: new DenoFsAdapter(),
+    credential: new SocketCredentialBridge(currentDenoRuntime()),
   };
 }
 

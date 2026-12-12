@@ -19,6 +19,8 @@ import { validateOptions as checkOptions } from '../core/option-rules.js';
 import process from 'node:process';
 import { reachedHelp } from '../constraints/help-probe.js';
 import type {
+  CredentialBridgeAdapter,
+  CredentialBridgeSession,
   ExecAdapter,
   FsAdapter,
   RuntimeAdapters,
@@ -38,7 +40,14 @@ import type {
   LfsProgress,
   RawResult,
 } from '../core/types.js';
-import { GitArgumentError, GitError } from '../core/types.js';
+import { type CredentialConfig, GitArgumentError, GitError } from '../core/types.js';
+import { CREDENTIAL_ADDRESS_ENV, CREDENTIAL_TOKEN_ENV } from '../internal/credential-env.js';
+import {
+  type CredentialPlan,
+  type CredentialResponderState,
+  createCredentialResponder,
+  planCredential,
+} from '../internal/credential-plan.js';
 import { detectErrorCategory, parseGitProgress, parseLfsStderrProgress } from '../parsers/index.js';
 
 /**
@@ -236,14 +245,11 @@ function processProgressLine(
 }
 
 /**
- * Credential helper configuration
+ * Credential configuration
+ *
+ * @deprecated Use {@link CredentialConfig}; this alias is kept for compatibility.
  */
-export type CredentialHelperConfig = {
-  /** Helper name (e.g., 'store', 'cache', 'manager-core', or custom name) */
-  helper?: string;
-  /** Path to custom helper binary */
-  helperPath?: string;
-};
+export type CredentialHelperConfig = CredentialConfig;
 
 /**
  * A `GIT_TEXTDOMAINDIR` that cannot be a directory: a path below the runtime's executable,
@@ -308,8 +314,8 @@ export type CliRunnerOptions = {
   pathPrefix?: string[];
   /** Custom HOME directory for git config isolation */
   home?: string;
-  /** Credential helper configuration */
-  credential?: CredentialHelperConfig;
+  /** Credential configuration; see {@link CredentialConfig} */
+  credential?: CredentialConfig;
   /** Audit configuration for command tracking and tracing */
   audit?: AuditConfig;
   /**
@@ -498,13 +504,16 @@ export class CliRunner {
   private readonly localizedMessages: boolean;
   private readonly pathPrefix: string[];
   private readonly home: string | undefined;
-  private readonly credential: CredentialHelperConfig | undefined;
+  private readonly credential: CredentialConfig | undefined;
+  private readonly credentialBridge: CredentialBridgeAdapter | undefined;
+  private readonly credentialPlan: CredentialPlan;
   private readonly audit: AuditConfig | undefined;
   private readonly configOverrides: readonly string[];
 
   public constructor(adapters: RuntimeAdapters, options?: CliRunnerOptions) {
     this.exec = adapters.exec;
     this.fs = adapters.fs;
+    this.credentialBridge = adapters.credential;
     this.gitBinary = options?.gitBinary ?? 'git';
     this.companionBinaries = {
       scalar: options?.companionBinaries?.scalar ?? 'scalar',
@@ -517,6 +526,7 @@ export class CliRunner {
     this.pathPrefix = options?.pathPrefix ?? [];
     this.home = options?.home;
     this.credential = options?.credential;
+    this.credentialPlan = planCredential(this.credential, this.credentialBridge);
     this.audit = options?.audit;
     this.configOverrides = options?.configOverrides ?? [];
   }
@@ -531,6 +541,8 @@ export class CliRunner {
     const mergedPathPrefix = [...this.pathPrefix, ...(options.pathPrefix ?? [])];
     const inheritEnv = options.inheritEnv ?? this.inheritEnv;
     const home = options.home ?? this.home;
+    // A credential configuration given for this runner replaces the parent's as a whole, so a
+    // secret meant for one remote is not sent to the remotes of another repository.
     const credential = options.credential ?? this.credential;
     const audit = options.audit ?? this.audit;
 
@@ -538,6 +550,7 @@ export class CliRunner {
       {
         exec: this.exec,
         fs: this.fs,
+        ...(this.credentialBridge !== undefined ? { credential: this.credentialBridge } : {}),
       },
       {
         gitBinary: options.gitBinary ?? this.gitBinary,
@@ -560,10 +573,8 @@ export class CliRunner {
 
   /** `key=value` pairs passed with `-c`: the credential helper, then the configured overrides. */
   private configParameters(): string[] {
-    const parameters = this.credential?.helper
-      ? [`credential.helper=${this.credential.helper}`]
-      : [];
-    return [...parameters, ...this.configOverrides];
+    // An empty helper is passed too: `credential.helper=` clears the configured helper list.
+    return [...this.credentialPlan.parameters, ...this.configOverrides];
   }
 
   /**
@@ -633,13 +644,11 @@ export class CliRunner {
     // Collect all PATH prefixes
     const allPathPrefixes = [...this.pathPrefix];
 
-    // Add credential helper path directory if specified
-    if (this.credential?.helperPath) {
-      const helperDir = this.extractDirectory(this.credential.helperPath);
-      if (helperDir) {
-        allPathPrefixes.unshift(helperDir);
-      }
-    }
+    // Add credential helper path directories, if any, in helper order
+    const helperDirs = this.credentialPlan.helperPaths
+      .map((helperPath) => this.extractDirectory(helperPath))
+      .filter((dir): dir is string => dir !== undefined && dir !== '');
+    allPathPrefixes.unshift(...helperDirs);
 
     // Apply PATH prefix
     if (allPathPrefixes.length > 0) {
@@ -669,6 +678,54 @@ export class CliRunner {
     }
 
     return env;
+  }
+
+  /**
+   * Open the endpoint that type-git's credential helpers reach for one command, and add its
+   * variables to `env`. Returns `undefined` when no helper of type-git's is configured.
+   */
+  private async openCredentialSession(
+    signal: AbortSignal | undefined,
+    controller: AbortController,
+    state: CredentialResponderState,
+    env: Record<string, string>,
+  ): Promise<CredentialBridgeSession | undefined> {
+    const { slots } = this.credentialPlan;
+    if (slots.length === 0 || this.credentialBridge === undefined) {
+      return undefined;
+    }
+    // The command's own signal also aborts the providers (AbortSignal.any needs Node.js 20.3).
+    if (signal !== undefined) {
+      const forward = (): void => controller.abort(signal.reason);
+      if (signal.aborted) {
+        forward();
+      } else {
+        signal.addEventListener('abort', forward, { once: true });
+        controller.signal.addEventListener(
+          'abort',
+          () => signal.removeEventListener('abort', forward),
+          { once: true },
+        );
+      }
+    }
+    let session: CredentialBridgeSession;
+    try {
+      session = await this.credentialBridge.listen(
+        createCredentialResponder(slots, controller.signal, state),
+      );
+    } catch (error) {
+      // Also removes the listener on the command's signal.
+      controller.abort();
+      throw new GitError(
+        'SpawnFailed',
+        `Could not open the credential endpoint: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+        {},
+      );
+    }
+    Object.assign(env, session.env);
+    return session;
   }
 
   /**
@@ -1062,7 +1119,8 @@ export class CliRunner {
     // Capture start timestamp for duration calculation
     const startTimestamp = Date.now();
 
-    // Emit audit start event
+    // Emit audit start event (before the credential endpoint opens, so a throwing callback
+    // leaves nothing open)
     if (audit?.onAudit) {
       audit.onAudit({
         type: 'start',
@@ -1072,6 +1130,20 @@ export class CliRunner {
         context: { ...target },
       });
     }
+
+    // type-git's own credential helpers reach this process through a per-command endpoint.
+    // Variables inherited from an outer type-git process must not lead a helper to its endpoint.
+    delete env[CREDENTIAL_ADDRESS_ENV];
+    delete env[CREDENTIAL_TOKEN_ENV];
+    const credentialState: CredentialResponderState = {};
+    const credentialController = new AbortController();
+    const credentialSession = internal
+      ? undefined
+      : await this.openCredentialSession(signal, credentialController, credentialState, env);
+    const closeCredentialSession = async (): Promise<void> => {
+      credentialController.abort();
+      await credentialSession?.close();
+    };
 
     // Buffer for handling carriage return lines (LFS uses \r for in-place updates)
     let stderrBuffer = '';
@@ -1150,6 +1222,7 @@ export class CliRunner {
         processProgressLine(stdoutBuffer, undefined, onLfsProgress);
       }
     } catch (error) {
+      await closeCredentialSession();
       // Emit audit end event for spawn failures
       if (audit?.onAudit) {
         const endTimestamp = Date.now();
@@ -1182,6 +1255,8 @@ export class CliRunner {
       );
     }
 
+    await closeCredentialSession();
+
     // Emit audit end event
     if (audit?.onAudit) {
       const endTimestamp = Date.now();
@@ -1200,6 +1275,12 @@ export class CliRunner {
         aborted: result.aborted,
         duration: endTimestamp - startTimestamp,
       });
+    }
+
+    // A provider that threw (or answered with an invalid credential) explains a failed command
+    // better than Git's authentication error does.
+    if (credentialState.error !== undefined && result.exitCode !== 0 && !result.aborted) {
+      throw credentialState.error;
     }
 
     // A non-zero exit already reports the failure (and keeps its own error kind), so only a run
