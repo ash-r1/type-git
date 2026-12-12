@@ -200,7 +200,10 @@ describe('diff-tree, diff-index and diff-files checks that precede a later -h', 
       expect(native(['blame', '--end-of-options', '--help-all', 'f']).status).toBe(0);
     }
     // Help given before the marker still exits.
-    expect(native(['blame', '--help-all', '--end-of-options', 'f']).status).toBe(129);
+    // (Git 2.56 exits 0 after an explicit help request; earlier releases exit 129.)
+    const help = native(['blame', '--help-all', '--end-of-options', 'f']);
+    expect([0, 129]).toContain(help.status);
+    expect(`${help.stdout}${help.stderr}`).toMatch(/^usage: git blame/);
     expect(() =>
       commandArguments('blame', [['--help-all'], ['--end-of-options'], { operand: 'f' }] as never),
     ).not.toThrow();
