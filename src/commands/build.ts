@@ -748,7 +748,12 @@ function buildArguments(
     if (
       !(
         parserExited ||
-        (replay && index >= replay.firstCount && arg[0] === '--' && arg.length === 1)
+        (replay && index >= replay.firstCount && arg[0] === '--' && arg.length === 1) ||
+        // setup_revisions still takes the first "--" after --end-of-options as the separator.
+        (arg[0] === '--' &&
+          arg.length === 1 &&
+          !ended &&
+          Object.hasOwn(spec.options, '--end-of-options'))
       ) &&
       (literalOperands || (spec.optionParsing === 'stop-at-operand' && operands.length > 0))
     ) {

@@ -5035,6 +5035,55 @@
             "source": "Git2.25.1 builtin/diff-files.c revision setup/usage; Git2.55.0 builtin/diff-files.c show_usage_if_asked and usage.c"
           }
         ]
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "numericOption": {
@@ -5053,7 +5102,39 @@
           "set": false
         }
       ]
-    }
+    },
+    "detachedWordScan": {
+      "stopKey": "revision-prescan-stopped",
+      "wordKey": "revision-prescan-word",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:setup_revisions (first \"--\" search)",
+      "reason": "setup_revisions takes the first raw \"--\" as the path separator before any option consumes its value, so detached option values are raw words in that search.",
+      "checks": [
+        {
+          "id": "diff-files.detached-dashdash",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--"
+            }
+          ],
+          "origin": "git",
+          "source": "Git 2.55.0 revision.c:setup_revisions",
+          "reason": "setup_revisions takes a detached \"--\" value as the path separator, so the option loses its value (\"switch `O' requires a value\", \"bad --default argument\")."
+        }
+      ]
+    },
+    "initial": {
+      "empty-operand": "",
+      "bare-caret-operand": "^",
+      "separator-operand": "--"
+    },
+    "beforeHelpGroups": [
+      "diff",
+      "revision"
+    ]
   },
   "diff-index": {
     "source": "builtin/diff-index.c; revision.c; diff.c; diff-merges.c",
@@ -5093,8 +5174,89 @@
             "source": "Git2.25.1 builtin/diff-index.c revision setup/usage; Git2.55.0 builtin/diff-index.c show_usage_if_asked and usage.c"
           }
         ]
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
-    }
+    },
+    "detachedWordScan": {
+      "stopKey": "revision-prescan-stopped",
+      "wordKey": "revision-prescan-word",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:setup_revisions (first \"--\" search)",
+      "reason": "setup_revisions takes the first raw \"--\" as the path separator before any option consumes its value, so detached option values are raw words in that search.",
+      "checks": [
+        {
+          "id": "diff-index.detached-dashdash",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--"
+            }
+          ],
+          "origin": "git",
+          "source": "Git 2.55.0 revision.c:setup_revisions",
+          "reason": "setup_revisions takes a detached \"--\" value as the path separator, so the option loses its value (\"switch `O' requires a value\", \"bad --default argument\")."
+        }
+      ]
+    },
+    "initial": {
+      "empty-operand": "",
+      "bare-caret-operand": "^",
+      "separator-operand": "--"
+    },
+    "beforeHelpGroups": [
+      "diff",
+      "revision"
+    ]
   },
   "diff-tree": {
     "source": "builtin/diff-tree.c; revision.c; diff.c; diff-merges.c",
@@ -5174,6 +5336,11 @@
             "set": true
           }
         ]
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
+        "value": "flag",
+        "consumesRest": true
       }
     },
     "numericOption": {
@@ -5218,8 +5385,13 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "separator-operand": "--"
+    },
+    "beforeHelpGroups": [
+      "diff",
+      "revision"
+    ]
   },
   "diff --no-index": {
     "source": "Git 2.55.0 diff-no-index.c:diff_no_index; diff.c:add_diff_options",
@@ -12010,6 +12182,10 @@
       },
       "--help-all": {
         "key": "help",
+        "value": "flag"
+      },
+      "--end-of-options": {
+        "key": "end-of-options",
         "value": "flag"
       }
     },
