@@ -36732,7 +36732,7 @@
           }
         }
       ],
-      "rules": 24,
+      "rules": 25,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -37956,8 +37956,8 @@
         ]
       },
       "total": "2328685699520123787746668827363167792133295339447585939734920350295654400000000000000000000000000000000000",
-      "accepted": "1022824881526060821844723074863731700363814218127293518413349057381560169267200000000000000000000000000",
-      "nodes": 249206,
+      "accepted": "1022824846139148985691309584626484943929423453612185010956639308890985044377600000000000000000000000000",
+      "nodes": 396554,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -37965,7 +37965,7 @@
         "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-all\":true}",
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
-        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"sole-full-help\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.linear-graph": "{\"graph\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"show-linear-break\":\"\"}",
@@ -37982,7 +37982,8 @@
         "diff-tree.revision-base": "{\"operand0\":\"^^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.separated-revision-base": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
-        "diff-tree.empty-pathspec": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
+        "diff-tree.empty-pathspec": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}",
+        "diff-tree.tree-required": "{\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}"
       }
     },
     {
@@ -60990,8 +60991,81 @@
     },
     {
       "command": "apply",
-      "rules": 5,
+      "rejectedOptions": {
+        "--no-whitespace": {
+          "origin": "git",
+          "reason": "The --whitespace callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.",
+          "source": "Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_whitespace BUG_ON_OPT_NEG"
+        },
+        "--no-directory": {
+          "origin": "git",
+          "reason": "The --directory callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.",
+          "source": "Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_directory BUG_ON_OPT_NEG"
+        }
+      },
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "origin": "git",
+        "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.",
+        "source": "Git 2.55.0 builtin/apply.c:cmd_apply; apply.c:apply_parse_options; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.apply.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.apply.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.apply.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.apply.completion-helper-all-one-word": "{}"
+          }
+        }
+      ],
+      "rules": 6,
       "domains": {
+        "empty-operand": [
+          "undefined",
+          "\"\""
+        ],
         "exclude": [
           "undefined",
           "\"\"",
@@ -61111,7 +61185,8 @@
           "\"error\"",
           "\"error-all\"",
           "\"strip\"",
-          "\"fix\""
+          "\"fix\"",
+          "true"
         ],
         "ignore-space-change": [
           "undefined",
@@ -61168,7 +61243,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "true"
         ],
         "allow-empty": [
           "undefined",
@@ -61179,12 +61255,22 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\",\"value\",\"value\"]"
+          "[\"value\",\"value\",\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "operand0": [
           "undefined",
@@ -61196,19 +61282,37 @@
           "true"
         ]
       },
-      "total": "21351672957963600000",
-      "accepted": "6062820716458800000",
-      "nodes": 58,
+      "total": "327961696634320896000",
+      "accepted": "79821365318406144000",
+      "nodes": 111,
       "isolatedRuleWitnesses": {
         "cli.apply.reject-threeway": "{\"3way\":true,\"operands\":[],\"reject\":true}",
         "cli.apply.merge-variant": "{\"merge-variant\":\"ours\",\"operands\":[]}",
         "cli.apply.repository-3way": "{\"3way\":true,\"inRepository\":false,\"operands\":[]}",
         "cli.apply.repository-index": "{\"inRepository\":false,\"index\":true,\"operands\":[]}",
-        "cli.apply.repository-cached": "{\"cached\":true,\"inRepository\":false,\"operands\":[]}"
+        "cli.apply.repository-cached": "{\"cached\":true,\"inRepository\":false,\"operands\":[]}",
+        "cli.apply.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}"
       }
     },
     {
       "command": "am",
+      "parserExit": {
+        "flags": [
+          "-h",
+          "--help",
+          "--help-all"
+        ],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "exceptFirst": [
+          "--help"
+        ],
+        "origin": "git",
+        "reason": "A sole -h or --help-all prints the usage before configuration and session state are read; elsewhere ordinary parse-options internal help exits at its position before later callbacks and the session checks. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.",
+        "source": "Git 2.55.0 builtin/am.c:cmd_am (show_usage_with_options_if_asked, parse_options); parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+      },
       "modes": [
         {
           "group": "&resume_mode",
@@ -61331,6 +61435,46 @@
               ]
             }
           ]
+        }
+      ],
+      "transitions": [
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.am.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.am.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.am.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.am.completion-helper-all-one-word": "{}"
+          }
         }
       ],
       "rules": 1,
@@ -61552,6 +61696,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -61569,8 +61721,8 @@
           "true"
         ]
       },
-      "total": "5355700839936000000000",
-      "accepted": "4016775629952000000000",
+      "total": "21422803359744000000000",
+      "accepted": "16067102519808000000000",
       "nodes": 6,
       "isolatedRuleWitnesses": {
         "wrapper.am.aborting-apply-negation": "{\"operands\":[],\"unsafe-apply-negation\":true}"
@@ -89072,7 +89224,7 @@
           }
         }
       ],
-      "rules": 27,
+      "rules": 30,
       "domains": {
         "S": [
           "undefined",
@@ -90362,6 +90514,12 @@
           "[\"value\",\"\"]"
         ],
         "operand0": [
+          "\"\"",
+          "undefined",
+          "\"value\""
+        ],
+        "operandLast": [
+          "\"\"",
           "undefined",
           "\"value\""
         ],
@@ -90380,44 +90538,49 @@
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\"]"
+          "[\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "hasSeparator": [
           "undefined",
           "true"
         ]
       },
-      "total": "145876038063273268563018776382089503188354677299022951020258492096685958758400000000000000000000000000000000000000",
-      "accepted": "30083801647441983993114761173715288121394645790179375512840043577998006145777664000000000000000000000000000000",
-      "nodes": 556959,
+      "total": "919019039798621591947018291207163870086634466983844591427628500209121540177920000000000000000000000000000000000000",
+      "accepted": "173635844901736784385957407155251773248935488747493558821971135908839393851342848000000000000000000000000000000",
+      "nodes": 1016469,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[\"value\"]}",
-        "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operands\":[\"value\"]}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"operands\":[\"value\"],\"pickaxe-regex\":true}",
-        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operands\":[\"value\"],\"pickaxe-all\":true}",
-        "revision.graph-walk-order": "{\"graph\":true,\"operands\":[\"value\"],\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[\"value\"]}",
-        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[]}",
-        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[\"value\"]}",
-        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[\"value\"]}",
-        "revision.linear-graph": "{\"graph\":true,\"operands\":[\"value\"],\"show-linear-break\":\"\"}",
-        "revision.children-parents": "{\"children\":true,\"operands\":[\"value\"],\"rewrite-parents\":true}",
-        "revision.limited-reflog": "{\"limited\":true,\"operands\":[\"value\"],\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[\"value\"]}",
-        "revision.object-filter": "{\"filter\":\"\",\"operands\":[\"value\"]}",
-        "cli.blame.progress": "{\"operands\":[\"value\"],\"porcelain\":true,\"progress\":true}",
-        "cli.blame.reverse-contents": "{\"blame-reverse\":true,\"contents\":\"value\",\"operands\":[\"value\"],\"tags\":\"\"}",
-        "cli.blame.stdin": "{\"operands\":[\"value\"],\"stdin\":true}",
-        "cli.blame.path": "{\"operands\":[]}",
-        "cli.blame.separator-path": "{\"hasSeparator\":true,\"operands\":[\"value\"]}",
-        "cli.blame.old-path-rev": "{\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"]}",
-        "cli.blame.line-range-numbers": "{\"L\":[\"value\"],\"operands\":[\"value\"]}",
-        "cli.blame.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
-        "cli.blame.empty-ignore-rev": "{\"empty-operand\":\"\",\"ignore-rev\":[\"\"],\"operands\":[\"value\"]}",
-        "cli.blame.empty-revs-file": "{\"operands\":[\"value\"],\"revs-file\":\"\"}",
-        "cli.blame.empty-contents": "{\"contents\":\"\",\"operands\":[\"value\"]}",
-        "cli.blame.reverse-start": "{\"blame-reverse\":true,\"operands\":[\"value\"]}",
-        "cli.blame.old-path-rev-pseudo": "{\"operands\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"],\"tags\":\"\"}"
+        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"pickaxe-regex\":true}",
+        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"pickaxe-all\":true}",
+        "revision.graph-walk-order": "{\"graph\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[]}",
+        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "revision.linear-graph": "{\"graph\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"show-linear-break\":\"\"}",
+        "revision.children-parents": "{\"children\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"rewrite-parents\":true}",
+        "revision.limited-reflog": "{\"limited\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"combined-all-paths\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "revision.object-filter": "{\"filter\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.progress": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"porcelain\":true,\"progress\":true}",
+        "cli.blame.reverse-contents": "{\"blame-reverse\":true,\"contents\":\"value\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"tags\":\"\"}",
+        "cli.blame.stdin": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"stdin\":true}",
+        "cli.blame.path": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[]}",
+        "cli.blame.separator-path": "{\"hasSeparator\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.old-path-rev": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"]}",
+        "cli.blame.line-range-numbers": "{\"L\":[\"value\"],\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.empty-operand": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"\"]}",
+        "cli.blame.ignore-missing-empty-path": "{\"ignore-missing\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.ignore-missing-empty-old-path": "{\"hasSeparator\":true,\"ignore-missing\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[\"value\"]}",
+        "cli.blame.ignore-missing-empty-separated-path": "{\"empty-operand\":\"\",\"hasSeparator\":true,\"ignore-missing\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"\"]}",
+        "cli.blame.empty-ignore-rev": "{\"empty-operand\":\"\",\"ignore-rev\":[\"\"],\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.empty-revs-file": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"revs-file\":\"\"}",
+        "cli.blame.empty-contents": "{\"contents\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.reverse-start": "{\"blame-reverse\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.old-path-rev-pseudo": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"],\"tags\":\"\"}"
       }
     },
     {
@@ -92397,6 +92560,12 @@
         "remainingSingleWordExits": [
           "--git-completion-helper",
           "--git-completion-helper-all"
+        ],
+        "firstPassRules": [
+          "cli.format-patch.cover-mode",
+          "cli.format-patch.from-ident",
+          "cli.format-patch.numbered-subject",
+          "cli.format-patch.subject-prefix"
         ],
         "firstPassOptions": [
           "--add-header",
@@ -94953,7 +95122,7 @@
           }
         }
       ],
-      "rules": 24,
+      "rules": 25,
       "domains": {
         "no-output": [
           "undefined",
@@ -96207,7 +96376,15 @@
           "\"value\"",
           "\"0b\"",
           "\"1kb\"",
-          "true"
+          "true",
+          "\"A <a@example.test>\"",
+          "\"<>\"",
+          "\"a<b>\"",
+          "\"bogus\"",
+          "\"A <a\"",
+          "\"a>b\"",
+          "\"a>b<c\"",
+          "\"<a> <b\""
         ],
         "in-reply-to": [
           "undefined",
@@ -96313,9 +96490,9 @@
           "[\"value\"]"
         ]
       },
-      "total": "101559140037312410212371768996414559366720605344945223821450384542531584000000000000000000000000000000000000000000000000000",
+      "total": "236971326753728957162200794324967305189014745804872188916717563932573696000000000000000000000000000000000000000000000000000",
       "accepted": "7942108597111640037988308896685599036131603431876013061184492078776924944465920000000000000000000000000000000000000000",
-      "nodes": 31211,
+      "nodes": 32802,
       "isolatedRuleWitnesses": {
         "diff.output-formats": null,
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[]}",
@@ -96340,7 +96517,8 @@
         "cli.format-patch.merge-r": "{\"diff-merges\":\"r\",\"operands\":[]}",
         "cli.format-patch.merge-remerge": "{\"diff-merges\":\"remerge\",\"operands\":[]}",
         "cli.format-patch.destination-stdout": "{\"operands\":[],\"output-directory\":\"\",\"stdout\":true}",
-        "cli.format-patch.destination-output": "{\"operands\":[],\"output\":\"\",\"output-directory\":\"\"}"
+        "cli.format-patch.destination-output": "{\"operands\":[],\"output\":\"\",\"output-directory\":\"\"}",
+        "cli.format-patch.from-ident": "{\"from\":\"\",\"operands\":[]}"
       }
     },
     {

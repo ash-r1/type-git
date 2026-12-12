@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/pull-forwarding-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments, commandUsesIntegerProfile } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/pull-forwarding-corpus.json')>(
+  'pull-forwarding-corpus.json',
+);
 
 const FORWARDING_RULES = [
   'cli.pull.deepen-minimum',

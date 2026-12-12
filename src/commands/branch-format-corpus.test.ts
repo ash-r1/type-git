@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/branch-format-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { validGitColor, validRefFormat, validRefSortKey } from '../constraints/ref-format.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/branch-format-corpus.json')>(
+  'branch-format-corpus.json',
+);
 
 type Row = (typeof corpus.cases)[number];
 

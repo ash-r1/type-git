@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/pull-closure-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { hasDashOperand, isLiteralOperandRefusal } from '../../test/support/literal-operand.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/pull-closure-corpus.json')>(
+  'pull-closure-corpus.json',
+);
 
 type Row = (typeof corpus.cases)[number];
 

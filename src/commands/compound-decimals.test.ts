@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/compound-decimal-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import type { CompoundDecimalParser } from '../constraints/compound-decimal.js';
 import { parseGitScalar } from '../constraints/git-scalars.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/compound-decimal-corpus.json')>(
+  'compound-decimal-corpus.json',
+);
 
 describe('compound decimal callback grammar', () => {
   it('agrees with the independent native corpus in scalar and command validation', () => {

@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/reset-path-arity-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/reset-path-arity-corpus.json')>(
+  'reset-path-arity-corpus.json',
+);
 
 describe('native reset guaranteed path arity', () => {
   it('matches the independent native corpus and preserves serialized argv', () => {

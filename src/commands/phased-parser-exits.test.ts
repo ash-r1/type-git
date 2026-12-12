@@ -3,12 +3,16 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/phased-parser-exit-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import { initialParserPass } from './initial-parser-pass.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/phased-parser-exit-corpus.json')>(
+  'phased-parser-exit-corpus.json',
+);
 
 describe('initial parser exits before deferred revision/diff callbacks', () => {
   it('matches the independent Git corpus without reordering the serialized argv', () => {

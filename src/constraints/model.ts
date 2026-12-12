@@ -49,6 +49,8 @@ export type Constraint = Evidence & {
   nativeEmptyPickaxe?: boolean;
   /** The selected executable owns this version-dependent deprecation prerequisite. */
   nativeWhatchangedOptIn?: boolean;
+  /** Git checks this before it reaches a help word, so a help request does not skip it. */
+  beforeHelp?: boolean;
   /** The selected executable owns pack-redundant deprecation policy. */
   nativePackRedundantOptIn?: boolean;
 } & (
