@@ -10374,7 +10374,7 @@
               "lsFilesCommand: Could not scan for Git LFS tree: %s #2"
             ],
             "disposition": "modeled",
-            "summary": "The first reference goes to git ls-tree as an argument when it stands alone, and both go to git rev-list --stdin otherwise. An empty single reference without --deleted never resolves and is refused (cli.lfs.ls-files.empty-reference). A dash-prefixed reference is read by git ls-tree as an option and by git rev-list --stdin as a pseudo-option such as --branches or --not, which git-lfs accepts in some modes; type-git refuses a dash-prefixed first or second reference, even after -- (cli.lfs.ls-files.dash-reference-0/1, a type-git restriction). Any other reference that does not resolve is left to git-lfs (object-resolution below).",
+            "summary": "A single reference without --deleted goes to git ls-tree as an argument; with --deleted, or with a second reference, the references go to git rev-list --stdin as lines (the first one negated in a range). An empty single reference without --deleted never resolves and is refused (cli.lfs.ls-files.empty-reference); rev-list drops empty lines, so the other empty forms are accepted. A dash-prefixed reference is read by git ls-tree as an option (a lone - names no object) and by git rev-list --stdin as a pseudo-option such as --branches or --not, which git-lfs accepts in some modes; a line feed inside a reference starts another rev-list line. type-git refuses a first or second reference that starts with a dash, even after --, or that holds a line feed (cli.lfs.ls-files.dash-reference-0/1 and newline-reference-0/1, type-git restrictions). Any other reference that does not resolve is left to git-lfs (object-resolution below).",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -10446,7 +10446,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Up to two references are read (the first is the reference, the second the start of a range); further operands are ignored. The argv refusals are listed above.",
+            "summary": "Up to two references are read: with one, its tree is listed; with two, the commits reachable from the second and not from the first are scanned. Further operands are ignored. The argv refusals are listed above.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -10501,7 +10501,7 @@
           "test/types/lfs-status-closure-corpus.ts"
         ]
       },
-      "notes": "A lfs ls-files closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs ls-files every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit, including empty, missing and dash-prefixed references. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
+      "notes": "A lfs ls-files closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs ls-files every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit, including empty, missing and dash-prefixed references and references with a line feed. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "worktree add": {
       "state": "complete",
@@ -14066,7 +14066,7 @@
               "updateCommand: You cannot use --force and --manual options together"
             ],
             "disposition": "modeled",
-            "summary": "When hooks are installed (--local, --worktree, or inside a repository, and not --skip-repo), --force with --manual exits 2 (cli.lfs.install.hook-options-*); the filters are configured first. With --skip-repo, or outside a repository, the pair is accepted.",
+            "summary": "When hooks are installed (--local, --worktree, or inside a repository, and not --skip-repo), --force with --manual exits 2 (cli.lfs.install.hook-options-*); the filters are configured first. With --skip-repo, or outside a repository, the pair is accepted. The runtime check knows whether the command runs in a repository (inRepository true for a repository, undefined for the repository-agnostic client, where the pair is accepted); the compile-time check assumes a repository and refuses the pair without --skip-repo.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14103,8 +14103,8 @@
             ],
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "Without --force, an existing hook that git-lfs did not write stops the installation with instructions to merge it or overwrite it.",
-            "reason": "The contents of the hooks directory decide this."
+            "summary": "An existing hook that git-lfs did not write (without --force), a hooks directory that cannot be found, or a hook file that cannot be written stops the installation with instructions to merge or overwrite the hook.",
+            "reason": "The configuration and the contents of the hooks directory decide this."
           },
           {
             "id": "git-version",
@@ -14147,7 +14147,7 @@
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs install before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; the hooks operand names the lfs install hooks subcommand, and --worktree is registered because Git 2.55.0 is at least 2.20.0.",
+            "summary": "cobra and pflag parse every flag of lfs install before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; a first operand hooks before -- selects the lfs install hooks subcommand, which runs instead or rejects the flags of lfs install with exit 127, so type-git refuses it (cli.lfs.install.hooks-operand, a type-git restriction); --worktree is registered because Git 2.55.0 is at least 2.20.0.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14169,7 +14169,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Apart from the hooks subcommand, operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --).",
+            "summary": "Apart from a first operand hooks before -- (see parser), operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --, and hooks after --).",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14225,7 +14225,7 @@
           "test/types/lfs-status-closure-corpus.ts"
         ]
       },
-      "notes": "A lfs install closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs install every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit, with fresh global and system configuration files. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
+      "notes": "A lfs install closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs install every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit, with fresh global and system configuration files, the hooks operand, and --force with --manual under --skip-repo, --local and --worktree. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs install hooks": {
       "state": "complete",
@@ -14283,7 +14283,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Printing the manual steps (--manual) needs the hooks directory, which git-lfs reads from core.hooksPath or the repository.",
+            "summary": "Unreachable from lfs install hooks, which cannot select manual mode; listed because updateCommand prints the manual steps from the hooks directory when it is selected.",
             "reason": "Configuration and the repository decide whether the hooks directory can be found."
           },
           {
@@ -14294,8 +14294,8 @@
             ],
             "disposition": "delegated",
             "basis": "filesystem",
-            "summary": "Without --force, an existing hook that git-lfs did not write stops the installation with instructions to merge it or overwrite it.",
-            "reason": "The contents of the hooks directory decide this."
+            "summary": "An existing hook that git-lfs did not write (without --force), a hooks directory that cannot be found, or a hook file that cannot be written stops the installation with instructions to merge or overwrite the hook.",
+            "reason": "The configuration and the contents of the hooks directory decide this."
           },
           {
             "id": "git-version",
@@ -14952,7 +14952,7 @@
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs uninstall before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; the hooks operand names the lfs uninstall hooks subcommand, and --worktree is registered because Git 2.55.0 is at least 2.20.0.",
+            "summary": "cobra and pflag parse every flag of lfs uninstall before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; a first operand hooks before -- selects the lfs uninstall hooks subcommand, which runs instead or rejects the flags of lfs uninstall with exit 127, so type-git refuses it (cli.lfs.uninstall.hooks-operand, a type-git restriction); --worktree is registered because Git 2.55.0 is at least 2.20.0.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14974,7 +14974,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Apart from the hooks subcommand, operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --).",
+            "summary": "Apart from a first operand hooks before -- (see parser), operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --, and hooks after --).",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14986,7 +14986,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "A configuration value that cannot be removed and a hook that cannot be removed are reported as warnings; the command still exits 0.",
+            "summary": "A configuration value that cannot be removed is reported as a warning, and a hook that cannot be removed is reported as an error on stderr; the command still exits 0.",
             "reason": "The configuration files and the hooks directory decide these outcomes."
           },
           {

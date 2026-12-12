@@ -137,6 +137,24 @@
       "origin": "git",
       "reason": "Hook installation rejects force together with manual mode unless repository setup is skipped.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go"
+    },
+    {
+      "id": "cli.lfs.install.hooks-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "hooks"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: cobra reads a first operand hooks before -- as the lfs install hooks subcommand, which runs instead of lfs install (or rejects the flags of lfs install with exit 127). Use the lfs install hooks command, or put -- before the operand.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go"
     }
   ],
   "lfs uninstall": [
@@ -201,6 +219,24 @@
       ],
       "origin": "git",
       "reason": "Only one configuration destination can be selected.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go"
+    },
+    {
+      "id": "cli.lfs.uninstall.hooks-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": "hooks"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: cobra reads a first operand hooks before -- as the lfs uninstall hooks subcommand, which runs instead of lfs uninstall (or rejects the flags of lfs uninstall with exit 127). Use the lfs uninstall hooks command, or put -- before the operand.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go"
     }
   ],
@@ -525,6 +561,34 @@
       "origin": "type-git",
       "reason": "type-git restriction: git-lfs passes the reference operands to git ls-tree as an argument and to git rev-list --stdin as a line, where a dash-prefixed reference such as --branches or --not is read as an option or pseudo-option instead of a revision. Such references are refused, even after --.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_tree.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_refs.go"
+    },
+    {
+      "id": "cli.lfs.ls-files.newline-reference-0",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand0",
+          "test": "contains",
+          "value": "\n"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: git-lfs joins the references with line feeds for git rev-list --stdin, so a line feed inside a reference starts another line, which rev-list reads as a revision or a pseudo-option such as --branches. Such references are refused.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/rev_list_scanner.go"
+    },
+    {
+      "id": "cli.lfs.ls-files.newline-reference-1",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "contains",
+          "value": "\n"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: git-lfs joins the references with line feeds for git rev-list --stdin, so a line feed inside a reference starts another line, which rev-list reads as a revision or a pseudo-option such as --branches. Such references are refused.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/rev_list_scanner.go"
     }
   ],
   "lfs unlock": [

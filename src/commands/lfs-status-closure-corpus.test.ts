@@ -45,10 +45,19 @@ describe('lfs status, ls-files, install and uninstall completion closure corpus'
     expect(mismatches).toEqual([]);
   });
 
-  it('witnesses the dash-prefixed references git-lfs would read as rev-list pseudo-options', () => {
+  it('witnesses the arguments type-git refuses although git-lfs accepts them', () => {
     const accepted = corpus.cases.filter((row) => 'restricted' in row && row.valid);
-    expect(accepted.map((row) => row.argv.slice(2).join(' '))).toEqual(
-      expect.arrayContaining(['--deleted -- --branches', '-- HEAD --not']),
+    expect(accepted.map((row) => row.argv.slice(1).join(' '))).toEqual(
+      expect.arrayContaining([
+        // rev-list --stdin pseudo-options, after -- or behind a line feed
+        'ls-files --deleted -- --branches',
+        'ls-files -- HEAD --not',
+        'ls-files --deleted HEAD\n--branches',
+        'ls-files HEAD HEAD\n--not',
+        // the hooks subcommand runs instead of lfs install or lfs uninstall
+        'install hooks',
+        'uninstall hooks',
+      ]),
     );
   });
 });

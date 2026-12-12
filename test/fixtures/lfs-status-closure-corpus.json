@@ -12024,6 +12024,1318 @@
     {
       "command": "lfs ls-files",
       "tokens": [
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-h",
+        "HEAD\n--branches"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--help",
+        "HEAD\n--branches"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--help=false",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-l",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--long"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--long",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--long",
+          false
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--long=false",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-s",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--size"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--size",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-n"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-n",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--name-only"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--name-only",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-d"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-d",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--debug"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--debug",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-a"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-a",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Cannot use --all with explicit reference",
+      "site": "all-reference",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--all",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Cannot use --all with explicit reference",
+      "site": "all-reference",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--all=false",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--deleted"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--deleted",
+        "HEAD\n--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--deleted",
+          false
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--deleted=false",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--include",
+          "x"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--include=x",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--include",
+          ""
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--include=",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-X",
+          "y"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-X",
+        "y",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "y"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=y",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-j"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-j",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--json"
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--json",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--json",
+          false
+        ],
+        {
+          "operand": "HEAD\n--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--json=false",
+        "HEAD\n--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Could not scan for Git LFS tree: error in `git ls-tree`: exit status 128 fatal: Not a valid object name HEAD",
+      "site": "object-resolution",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-h",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--help",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--help=false",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-l",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--long"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--long",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--long",
+          false
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--long=false",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-s",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--size"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--size",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-n"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-n",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--name-only"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--name-only",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-d"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-d",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--debug"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--debug",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-a"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-a",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Cannot use --all with explicit reference",
+      "site": "all-reference",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--all",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Cannot use --all with explicit reference",
+      "site": "all-reference",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--all=false",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--deleted"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--deleted",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Cannot use --deleted with reference range",
+      "site": "deleted-range",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--deleted",
+          false
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--deleted=false",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--include",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--include=x",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--include",
+          ""
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--include=",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-X",
+          "y"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-X",
+        "y",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "y"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=y",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-j"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-j",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--json"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--json",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--json",
+          false
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD\n--not"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--json=false",
+        "HEAD",
+        "HEAD\n--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
         [
           "-h"
         ],
@@ -39924,6 +41236,137 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        [
+          "--force"
+        ],
+        [
+          "--manual"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-repo",
+        "--force",
+        "--manual"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local"
+        ],
+        [
+          "--force"
+        ],
+        [
+          "--manual"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local",
+        "--force",
+        "--manual"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "You cannot use --force and --manual options together",
+      "site": "force-manual",
+      "delegated": false
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        [
+          "--force"
+        ],
+        [
+          "--manual"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--worktree",
+        "--force",
+        "--manual"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "You cannot use --force and --manual options together",
+      "site": "force-manual",
+      "delegated": false
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        [
+          "--local"
+        ],
+        [
+          "--force"
+        ],
+        [
+          "--manual"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-repo",
+        "--local",
+        "--force",
+        "--manual"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force",
+          false
+        ],
+        [
+          "--manual"
+        ],
+        [
+          "--force"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force=false",
+        "--manual",
+        "--force"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "You cannot use --force and --manual options together",
+      "site": "force-manual",
+      "delegated": false
     },
     {
       "command": "lfs install",
@@ -41227,6 +42670,1035 @@
         "--file=",
         "--",
         "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-h",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--help",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--help=false",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-f",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'f' in -f",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --force",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force",
+          false
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force=false",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --force",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-l",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'l' in -l",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --local",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local",
+          false
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local=false",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --local",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-w",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'w' in -w",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--worktree",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --worktree",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--system"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--system",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --system",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-s",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 's' in -s",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-smudge"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-smudge",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --skip-smudge",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-repo",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --skip-repo",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-m"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-m",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'm' in -m",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--manual"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--manual",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --manual",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--manual",
+          false
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--manual=false",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --manual",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--file",
+          "file-config"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--file=file-config",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --file",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--file",
+          ""
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--file=",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --file",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-h",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--help",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--help=false",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-f",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force=false",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-l",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local=false",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-w",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--worktree",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--system"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--system",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-s",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-smudge"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-smudge",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-repo",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-m"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-m",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--manual"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--manual",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--manual",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--manual=false",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--file",
+          "file-config"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--file=file-config",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--file",
+          ""
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--file=",
+        "x",
+        "hooks"
       ],
       "valid": true,
       "status": 0,
@@ -59290,6 +61762,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -59306,6 +61779,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -59522,6 +61996,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -59542,6 +62017,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -59810,6 +62286,7 @@
         "-x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -59834,6 +62311,7 @@
         "-x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60076,6 +62554,655 @@
         "--file=",
         "--",
         "-x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-h",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--help",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--help=false",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-l",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'l' in -l",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--local"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--local",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --local",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--local",
+          false
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--local=false",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --local",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-w",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'w' in -w",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--worktree",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --worktree",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--system"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--system",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --system",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--skip-repo",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --skip-repo",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--file",
+          "file-config"
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--file=file-config",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --file",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--file",
+          ""
+        ],
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--file=",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --file",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-h",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--help",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--help=false",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-l",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--local"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--local",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--local",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--local=false",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-w",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--worktree",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--system"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--system",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--skip-repo",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--file",
+          "file-config"
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--file=file-config",
+        "x",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--file",
+          ""
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--file=",
+        "x",
+        "hooks"
       ],
       "valid": true,
       "status": 0,
@@ -60098,6 +63225,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60139,6 +63267,7 @@
         "-l"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60159,6 +63288,7 @@
         "--local"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60180,6 +63310,7 @@
         "--local=false"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60200,6 +63331,7 @@
         "-w"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60220,6 +63352,7 @@
         "--worktree"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60240,6 +63373,7 @@
         "--system"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60260,6 +63394,7 @@
         "--skip-repo"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60281,6 +63416,7 @@
         "--file=file-config"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60302,6 +63438,7 @@
         "--file="
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60322,6 +63459,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60363,6 +63501,7 @@
         "-l"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60383,6 +63522,7 @@
         "--local"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60404,6 +63544,7 @@
         "--local=false"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60424,6 +63565,7 @@
         "-w"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60444,6 +63586,7 @@
         "--worktree"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60464,6 +63607,7 @@
         "--system"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60484,6 +63628,7 @@
         "--skip-repo"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60505,6 +63650,7 @@
         "--file=file-config"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60526,6 +63672,7 @@
         "--file="
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60547,6 +63694,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60568,6 +63716,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60780,6 +63929,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -60800,6 +63950,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61012,6 +64163,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61032,6 +64184,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61245,6 +64398,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61266,6 +64420,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61478,6 +64633,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61498,6 +64654,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61710,6 +64867,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61730,6 +64888,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61942,6 +65101,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -61962,6 +65122,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62176,6 +65337,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62196,6 +65358,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62401,6 +65564,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62422,6 +65586,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62645,6 +65810,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62666,6 +65832,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62882,6 +66049,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62931,6 +66099,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62955,6 +66124,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -62980,6 +66150,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63004,6 +66175,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63028,6 +66200,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63052,6 +66225,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63076,6 +66250,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63101,6 +66276,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63126,6 +66302,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63150,6 +66327,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63199,6 +66377,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63223,6 +66402,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63248,6 +66428,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63272,6 +66453,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63296,6 +66478,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63320,6 +66503,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63344,6 +66528,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63369,6 +66554,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63394,6 +66580,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63419,6 +66606,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63444,6 +66632,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63696,6 +66885,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63720,6 +66910,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63972,6 +67163,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -63996,6 +67188,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -64249,6 +67442,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -64274,6 +67468,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -64526,6 +67721,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -64550,6 +67746,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -64802,6 +67999,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -64826,6 +68024,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -65078,6 +68277,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -65102,6 +68302,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -65356,6 +68557,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -65380,6 +68582,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -65625,6 +68828,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -65650,6 +68854,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -65913,6 +69118,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -65938,6 +69144,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66195,6 +69402,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66212,6 +69420,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66285,6 +69494,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66306,6 +69516,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66395,6 +69606,7 @@
         "-x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66420,6 +69632,7 @@
         "-x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66467,6 +69680,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66510,6 +69724,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66554,6 +69769,7 @@
         "-h"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66576,6 +69792,7 @@
         "--help"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66601,6 +69818,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66652,6 +69870,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66704,6 +69923,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     },
@@ -66730,6 +69950,7 @@
         "x"
       ],
       "valid": true,
+      "exit": "help",
       "status": 0,
       "diagnostic": ""
     }

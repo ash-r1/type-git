@@ -131,6 +131,8 @@ const COMMANDS = {
       [operand('--branches')],
       [operand('-')],
       [operand('HEAD'), operand('--not')],
+      [operand('HEAD\n--branches')],
+      [operand('HEAD'), operand('HEAD\n--not')],
     ],
   },
   'lfs install': {
@@ -155,7 +157,14 @@ const COMMANDS = {
       ['--file', 'file-config'],
       ['--file', ''],
     ],
-    operands: [[], [operand('x')], [operand('-x')]],
+    operands: [[], [operand('x')], [operand('-x')], [operand('hooks')], [operand('x'), operand('hooks')]],
+    extra: [
+      [['--skip-repo'], ['--force'], ['--manual']],
+      [['--local'], ['--force'], ['--manual']],
+      [['--worktree'], ['--force'], ['--manual']],
+      [['--skip-repo'], ['--local'], ['--force'], ['--manual']],
+      [['--force', false], ['--manual'], ['--force']],
+    ],
   },
   'lfs install hooks': {
     words: [...HELP, ['--']],
@@ -175,7 +184,7 @@ const COMMANDS = {
       ['--file', 'file-config'],
       ['--file', ''],
     ],
-    operands: [[], [operand('x')], [operand('-x')]],
+    operands: [[], [operand('x')], [operand('-x')], [operand('hooks')], [operand('x'), operand('hooks')]],
   },
   'lfs uninstall hooks': {
     words: [...HELP, ['--']],
@@ -237,13 +246,21 @@ try {
       unexpected.push(`${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
     // cobra prints the usage on stdout and exits 0 for an active help flag.
-    const help = result.status === 0 && /^git lfs [a-z-]+ [[<]/.test(result.stdout);
+    const help = result.status === 0 && /^git lfs [a-z-]+( [[<]|\n)/.test(result.stdout);
     // type-git refuses a dash-prefixed reference operand of lfs ls-files, even after --, where
     // git-lfs may accept it as a rev-list pseudo-option (docs: cli.lfs.ls-files.dash-reference).
+    // A first operand hooks before -- selects the hooks subcommand of lfs install or lfs
+    // uninstall, which type-git refuses (cli.lfs.install.hooks-operand), and a line feed inside
+    // a reference splits it for git rev-list --stdin (cli.lfs.ls-files.newline-reference).
+    const operands = tokens.filter((token) => !Array.isArray(token));
+    const separated = tokens.some((token) => Array.isArray(token) && token[0] === '--');
     const restricted =
-      command === 'lfs ls-files' &&
       !help &&
-      tokens.filter((token) => !Array.isArray(token)).slice(0, 2).some((token) => token.operand.startsWith('-'));
+      ((command === 'lfs ls-files' &&
+        operands.slice(0, 2).some((token) => token.operand.startsWith('-') || token.operand.includes('\n'))) ||
+        ((command === 'lfs install' || command === 'lfs uninstall') &&
+          operands[0]?.operand === 'hooks' &&
+          !separated));
     cases.push({
       command,
       tokens,
@@ -256,7 +273,8 @@ try {
       ...(restricted ? { restricted } : {}),
     });
   };
-  for (const [command, { words, operands }] of Object.entries(COMMANDS)) {
+  for (const [command, { words, operands, extra = [] }] of Object.entries(COMMANDS)) {
+    for (const tokens of extra) await record(command, tokens);
     for (const tail of operands) {
       await record(command, tail);
       for (const first of words) await record(command, [first, ...tail]);
