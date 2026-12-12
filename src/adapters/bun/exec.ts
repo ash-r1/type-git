@@ -1,4 +1,5 @@
 import { readBytes } from '../../internal/bytes.js';
+import { abortKillSignal, outputUntilAbortedExit } from '../../internal/kill-signal.js';
 /**
  * Bun ExecAdapter implementation
  *
@@ -99,7 +100,37 @@ async function readStream(
   return result;
 }
 
+/**
+ * Options for {@link BunExecAdapter}.
+ *
+ * Only vetted `Bun.spawn` options are accepted; `stdio`, `cwd` and `env` are controlled per call
+ * through {@link SpawnOptions}.
+ */
+export type BunExecAdapterOptions = {
+  /**
+   * Hide the console window that Windows would otherwise create for each spawned process
+   * (Bun's `windowsHide`). It has no effect on other platforms.
+   *
+   * @default false (Bun's default)
+   */
+  windowsHide?: boolean;
+};
+
 export class BunExecAdapter implements ExecAdapter {
+  private readonly windowsHide: boolean | undefined;
+
+  /**
+   * @param options - Vetted spawn options; see {@link BunExecAdapterOptions}.
+   * @throws TypeError if `windowsHide` is present but not a boolean.
+   */
+  public constructor(options?: BunExecAdapterOptions) {
+    const windowsHide = options?.windowsHide;
+    if (windowsHide !== undefined && typeof windowsHide !== 'boolean') {
+      throw new TypeError('windowsHide must be a boolean');
+    }
+    this.windowsHide = windowsHide;
+  }
+
   public getCapabilities(): Capabilities {
     return {
       canSpawnProcess: true,
@@ -128,6 +159,7 @@ export class BunExecAdapter implements ExecAdapter {
     binary: boolean,
   ): Promise<SpawnResult<string | Uint8Array>> {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -151,6 +183,7 @@ export class BunExecAdapter implements ExecAdapter {
       env: resolveChildEnv(env, inheritEnv),
       stdout: 'pipe',
       stderr: 'pipe',
+      ...(this.windowsHide === undefined ? {} : { windowsHide: this.windowsHide }),
       stdin:
         options.stdin === undefined
           ? 'ignore'
@@ -162,7 +195,7 @@ export class BunExecAdapter implements ExecAdapter {
     // Handle abort signal
     const abortHandler = (): void => {
       aborted = true;
-      proc.kill('SIGTERM');
+      proc.kill(killSignal);
     };
 
     if (signal) {
@@ -170,73 +203,80 @@ export class BunExecAdapter implements ExecAdapter {
     }
 
     try {
-      // Read streams with handlers if provided
-      let stdout: string | Uint8Array = '';
-      let stderr = '';
+      // Stop waiting for output that a surviving descendant holds open after an abort.
+      const output = (async (): Promise<[string | Uint8Array, string]> => {
+        let out: string | Uint8Array = '';
+        let err = '';
 
-      if (binary) {
-        [stdout, stderr] = await Promise.all([
-          proc.stdout ? readBytes(proc.stdout) : Promise.resolve(new Uint8Array(0)),
-          proc.stderr ? readStream(proc.stderr, handlers?.onStderr) : Promise.resolve(''),
-        ]);
-      } else if (handlers?.onStdout || handlers?.onStderr) {
-        // Stream processing mode
-        const stdoutPromise = (async (): Promise<string> => {
-          if (!proc.stdout) {
-            return '';
-          }
-          const reader = proc.stdout.getReader();
-          const decoder = new TextDecoder();
-          let result = '';
-          try {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) {
-                break;
-              }
-              const text = decoder.decode(value, { stream: true });
-              result += text;
-              handlers?.onStdout?.(text);
+        if (binary) {
+          [out, err] = await Promise.all([
+            proc.stdout ? readBytes(proc.stdout) : Promise.resolve(new Uint8Array(0)),
+            proc.stderr ? readStream(proc.stderr, handlers?.onStderr) : Promise.resolve(''),
+          ]);
+        } else if (handlers?.onStdout || handlers?.onStderr) {
+          // Stream processing mode
+          const stdoutPromise = (async (): Promise<string> => {
+            if (!proc.stdout) {
+              return '';
             }
-            result += decoder.decode();
-          } finally {
-            reader.releaseLock();
-          }
-          return result;
-        })();
-
-        const stderrPromise = (async (): Promise<string> => {
-          if (!proc.stderr) {
-            return '';
-          }
-          const reader = proc.stderr.getReader();
-          const decoder = new TextDecoder();
-          let result = '';
-          try {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) {
-                break;
+            const reader = proc.stdout.getReader();
+            const decoder = new TextDecoder();
+            let result = '';
+            try {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) {
+                  break;
+                }
+                const text = decoder.decode(value, { stream: true });
+                result += text;
+                handlers?.onStdout?.(text);
               }
-              const text = decoder.decode(value, { stream: true });
-              result += text;
-              handlers?.onStderr?.(text);
+              result += decoder.decode();
+            } finally {
+              reader.releaseLock();
             }
-            result += decoder.decode();
-          } finally {
-            reader.releaseLock();
-          }
-          return result;
-        })();
+            return result;
+          })();
 
-        [stdout, stderr] = await Promise.all([stdoutPromise, stderrPromise]);
-      } else {
-        // Simple mode - read all at once
-        [stdout, stderr] = await Promise.all([
-          proc.stdout ? readStream(proc.stdout) : Promise.resolve(''),
-          proc.stderr ? readStream(proc.stderr) : Promise.resolve(''),
-        ]);
-      }
+          const stderrPromise = (async (): Promise<string> => {
+            if (!proc.stderr) {
+              return '';
+            }
+            const reader = proc.stderr.getReader();
+            const decoder = new TextDecoder();
+            let result = '';
+            try {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) {
+                  break;
+                }
+                const text = decoder.decode(value, { stream: true });
+                result += text;
+                handlers?.onStderr?.(text);
+              }
+              result += decoder.decode();
+            } finally {
+              reader.releaseLock();
+            }
+            return result;
+          })();
+
+          [out, err] = await Promise.all([stdoutPromise, stderrPromise]);
+        } else {
+          // Simple mode - read all at once
+          [out, err] = await Promise.all([
+            proc.stdout ? readStream(proc.stdout) : Promise.resolve(''),
+            proc.stderr ? readStream(proc.stderr) : Promise.resolve(''),
+          ]);
+        }
+        return [out, err];
+      })();
+      const [stdout, stderr] = await outputUntilAbortedExit(output, proc.exited, () => aborted, [
+        binary ? new Uint8Array(0) : '',
+        '',
+      ] as [string | Uint8Array, string]);
 
       const exitCode = await proc.exited;
 
@@ -254,6 +294,7 @@ export class BunExecAdapter implements ExecAdapter {
 
   public spawnStreaming(options: SpawnOptions): SpawnHandle {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -267,6 +308,7 @@ export class BunExecAdapter implements ExecAdapter {
       env: resolveChildEnv(env, inheritEnv),
       stdout: 'pipe',
       stderr: 'pipe',
+      ...(this.windowsHide === undefined ? {} : { windowsHide: this.windowsHide }),
       stdin:
         options.stdin === undefined
           ? 'ignore'
@@ -277,12 +319,12 @@ export class BunExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
-      proc.kill('SIGTERM');
+      proc.kill(killSignal);
     };
 
     if (signal) {
       if (signal.aborted) {
-        proc.kill('SIGTERM');
+        proc.kill(killSignal);
         aborted = true;
       } else {
         signal.addEventListener('abort', abortHandler, { once: true });

@@ -38,7 +38,9 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
   `string | Uint8Array`; earlier releases only sent strings.
 - `cwd`: see [Working directory](#working-directory).
 - `signal`: see [Cancellation](#cancellation).
-- `killSignal`: currently never set by the runner, and ignored by the built-in adapters.
+- `killSignal`: the signal to stop the child with when `signal` fires. The runner never sets it,
+  so the built-in adapters use their default, `SIGTERM`; they send `killSignal` when an adapter
+  caller sets it.
 
 ## Working directory
 
@@ -169,8 +171,22 @@ command's output. Empty input is never written, so it is never reported.
 - If the call's `AbortSignal` is already aborted, the runner returns
   `{ exitCode: -1, aborted: true }` without calling the adapter.
 - Otherwise the adapter should stop the child when the signal fires and resolve with
-  `aborted: true`. The built-in adapters send `SIGTERM` and remove their abort listener when
-  the process closes.
+  `aborted: true`. The built-in adapters send `killSignal` (`SIGTERM` when unset) and remove
+  their abort listener when the process closes. They do not escalate to `SIGKILL`: a child
+  that ignores `SIGTERM` keeps running, and the call resolves when it exits. A `killSignal`
+  other than `SIGTERM` or `SIGKILL` throws `TypeError`. `SpawnHandle.kill()` and disposing a
+  handle do not use `killSignal`.
+- The signal reaches the spawned process only, not its descendants. An aborted `git fetch`
+  over HTTP, for example, leaves `git-remote-http` and `fetch-pack` running until the server
+  answers or closes the connection, and they keep the output pipes open. So that the call does
+  not wait for them, the built-in adapters stop waiting for output 100 ms after the aborted
+  process has exited (or, when the abort comes later, 100 ms after the abort):
+  - Node closes the pipes and resolves with the output read so far, in `spawn`, `spawnBytes`
+    and `spawnStreaming` (whose `stdout`/`stderr` iterations then end).
+  - Bun and Deno resolve `spawn`/`spawnBytes` with empty `stdout` and `stderr`, and only when
+    the abort came before the process exited. Their readers keep running until the descendants
+    close the pipes, so stream handlers may still be called after the call settled. Their
+    `spawnStreaming` still waits for the pipes to close.
 
 ## Without `spawnBytes`
 
@@ -200,9 +216,9 @@ The runner and repository methods call these `FsAdapter` methods:
 
 `tail` and `tailStreaming` are part of the interface but are not called by the runner.
 
-## Node-specific options
+## Node and Bun options
 
-`NodeExecAdapter` accepts a small, vetted set of `child_process.spawn` options:
+`NodeExecAdapter` and `BunExecAdapter` accept a small, vetted set of spawn options:
 
 ```ts
 import { TypeGit, createNodeAdapters, NodeExecAdapter } from 'type-git/node';
@@ -212,8 +228,12 @@ const git = await TypeGit.create({ windowsHide: true });
 const adapters = createNodeAdapters({ windowsHide: true });
 // or
 const exec = new NodeExecAdapter({ windowsHide: true });
+
+// Bun: the same option on TypeGit.create(), createBunAdapters() and BunExecAdapter
+import { TypeGit as BunTypeGit } from 'type-git/bun';
+const bunGit = await BunTypeGit.create({ windowsHide: true });
 ```
 
 `windowsHide` hides the console window Windows would otherwise open for each Git process. It
-defaults to Node's default (`false`). Options such as `shell` are intentionally not exposed,
-because they would let Git arguments be reinterpreted.
+defaults to the runtime's default (`false`). The Deno adapter has no such option. Options such as
+`shell` are intentionally not exposed, because they would let Git arguments be reinterpreted.

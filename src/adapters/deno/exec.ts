@@ -1,4 +1,5 @@
 import { readBytes } from '../../internal/bytes.js';
+import { abortKillSignal, outputUntilAbortedExit } from '../../internal/kill-signal.js';
 /**
  * Deno ExecAdapter implementation
  *
@@ -197,6 +198,7 @@ export class DenoExecAdapter implements ExecAdapter {
     binary: boolean,
   ): Promise<SpawnResult<string | Uint8Array>> {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -234,7 +236,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       try {
-        child.kill('SIGTERM');
+        child.kill(killSignal);
       } catch {
         // Process may have already exited
       }
@@ -245,72 +247,80 @@ export class DenoExecAdapter implements ExecAdapter {
     }
 
     try {
-      let stdout: string | Uint8Array = '';
-      let stderr = '';
+      // Stop waiting for output that a surviving descendant holds open after an abort.
+      const output = (async (): Promise<[string | Uint8Array, string]> => {
+        let out: string | Uint8Array = '';
+        let err = '';
 
-      if (binary) {
-        [stdout, stderr] = await Promise.all([
-          child.stdout ? readBytes(child.stdout) : Promise.resolve(new Uint8Array(0)),
-          child.stderr ? readStream(child.stderr, handlers?.onStderr) : Promise.resolve(''),
-        ]);
-      } else if (handlers?.onStdout || handlers?.onStderr) {
-        // Stream processing mode
-        const stdoutPromise = (async (): Promise<string> => {
-          if (!child.stdout) {
-            return '';
-          }
-          const reader = child.stdout.getReader();
-          const decoder = new TextDecoder();
-          let result = '';
-          try {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) {
-                break;
-              }
-              const text = decoder.decode(value, { stream: true });
-              result += text;
-              handlers?.onStdout?.(text);
+        if (binary) {
+          [out, err] = await Promise.all([
+            child.stdout ? readBytes(child.stdout) : Promise.resolve(new Uint8Array(0)),
+            child.stderr ? readStream(child.stderr, handlers?.onStderr) : Promise.resolve(''),
+          ]);
+        } else if (handlers?.onStdout || handlers?.onStderr) {
+          // Stream processing mode
+          const stdoutPromise = (async (): Promise<string> => {
+            if (!child.stdout) {
+              return '';
             }
-            result += decoder.decode();
-          } finally {
-            reader.releaseLock();
-          }
-          return result;
-        })();
-
-        const stderrPromise = (async (): Promise<string> => {
-          if (!child.stderr) {
-            return '';
-          }
-          const reader = child.stderr.getReader();
-          const decoder = new TextDecoder();
-          let result = '';
-          try {
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) {
-                break;
+            const reader = child.stdout.getReader();
+            const decoder = new TextDecoder();
+            let result = '';
+            try {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) {
+                  break;
+                }
+                const text = decoder.decode(value, { stream: true });
+                result += text;
+                handlers?.onStdout?.(text);
               }
-              const text = decoder.decode(value, { stream: true });
-              result += text;
-              handlers?.onStderr?.(text);
+              result += decoder.decode();
+            } finally {
+              reader.releaseLock();
             }
-            result += decoder.decode();
-          } finally {
-            reader.releaseLock();
-          }
-          return result;
-        })();
+            return result;
+          })();
 
-        [stdout, stderr] = await Promise.all([stdoutPromise, stderrPromise]);
-      } else {
-        // Simple mode - read all at once
-        [stdout, stderr] = await Promise.all([
-          child.stdout ? readStream(child.stdout) : Promise.resolve(''),
-          child.stderr ? readStream(child.stderr) : Promise.resolve(''),
-        ]);
-      }
+          const stderrPromise = (async (): Promise<string> => {
+            if (!child.stderr) {
+              return '';
+            }
+            const reader = child.stderr.getReader();
+            const decoder = new TextDecoder();
+            let result = '';
+            try {
+              while (true) {
+                const { done, value } = await reader.read();
+                if (done) {
+                  break;
+                }
+                const text = decoder.decode(value, { stream: true });
+                result += text;
+                handlers?.onStderr?.(text);
+              }
+              result += decoder.decode();
+            } finally {
+              reader.releaseLock();
+            }
+            return result;
+          })();
+
+          [out, err] = await Promise.all([stdoutPromise, stderrPromise]);
+        } else {
+          // Simple mode - read all at once
+          [out, err] = await Promise.all([
+            child.stdout ? readStream(child.stdout) : Promise.resolve(''),
+            child.stderr ? readStream(child.stderr) : Promise.resolve(''),
+          ]);
+        }
+        return [out, err];
+      })();
+      const [stdout, stderr] = await outputUntilAbortedExit(output, child.status, () => aborted, [
+        binary ? new Uint8Array(0) : '',
+        '',
+      ] as [string | Uint8Array, string]);
 
       const status = await child.status;
       const stdinOutcome = await stdinPromise;
@@ -333,6 +343,7 @@ export class DenoExecAdapter implements ExecAdapter {
 
   public spawnStreaming(options: SpawnOptions): SpawnHandle {
     const { argv, env, inheritEnv, cwd, signal } = options;
+    const killSignal = abortKillSignal(options.killSignal);
 
     const command = argv[0];
     if (command === undefined) {
@@ -359,7 +370,7 @@ export class DenoExecAdapter implements ExecAdapter {
     const abortHandler = (): void => {
       aborted = true;
       try {
-        child.kill('SIGTERM');
+        child.kill(killSignal);
       } catch {
         // Process may have already exited
       }
@@ -368,7 +379,7 @@ export class DenoExecAdapter implements ExecAdapter {
     if (signal) {
       if (signal.aborted) {
         try {
-          child.kill('SIGTERM');
+          child.kill(killSignal);
         } catch {
           // Ignore
         }
