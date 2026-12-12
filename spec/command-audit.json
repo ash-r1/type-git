@@ -13861,16 +13861,256 @@
       "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
     },
     "lfs track": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-track-closure-corpus.test.ts",
+        "test/types/lfs-track-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "trackCommand",
+        "sources": {
+          "commands/command_track.go": [
+            "trackCommand",
+            "init",
+            "listPatterns",
+            "getAllKnownPatterns",
+            "blocklistItem",
+            "escapeAttrPattern",
+            "escapeGlobCharacters",
+            "unescapeAttrPattern",
+            "getAttributeLineEnding"
+          ],
+          "commands/commands.go": [
+            "requireGitVersion",
+            "newLockClient",
+            "getAPIClient",
+            "installHooks",
+            "setupWorkingCopy",
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "requireWorkingCopy",
+            "verifyRepositoryVersion"
+          ],
+          "commands/path.go": [
+            "gitLineEnding"
+          ],
+          "commands/path_nix.go": [
+            "cleanRootPath",
+            "osLineEnding"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "json-arguments",
+            "kind": "refusal",
+            "sites": [
+              "trackCommand: --json option can't be combined with arguments"
+            ],
+            "disposition": "modeled",
+            "summary": "--json (or -j, --json=true) with any pattern exits 2 (cli.lfs.track.operands-0); --json=false lifts it, and an active help flag prints usage first.",
+            "evidence": [
+              "test/fixtures/lfs-track-closure-corpus.json",
+              "src/commands/lfs-track-closure-corpus.test.ts",
+              "test/types/lfs-track-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "outside-working-directory",
+            "kind": "refusal",
+            "sites": [
+              "trackCommand: Current directory %q outside of Git working directory %q."
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "A current directory that cannot be expressed relative to the working tree stops the command.",
+            "reason": "Symlinks and the resolved working directory decide this at run time."
+          },
+          {
+            "id": "tracked-files",
+            "kind": "refusal",
+            "sites": [
+              "trackCommand: Error getting tracked files for %q: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs lists the index entries that match each new pattern with git ls-files and stops when that fails.",
+            "reason": "The index and the child Git process decide whether listing succeeds."
+          },
+          {
+            "id": "touch-errors",
+            "kind": "refusal",
+            "sites": [
+              "trackCommand: Error marking %q modified: %s",
+              "trackCommand: Error changing lockable file permissions: %s",
+              "trackCommand: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Updating the timestamps of matching files or the write permission of lockable files can fail; git-lfs logs each failure and exits 2 at the end.",
+            "reason": "File permissions and the file system decide these failures."
+          },
+          {
+            "id": "blocklist",
+            "kind": "refusal",
+            "sites": [
+              "trackCommand: exit 1"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "A new pattern that matches an index entry whose name starts with .git or .lfs (such as .gitignore) is skipped with a message, and git-lfs exits 1 when every new pattern was skipped this way (state blocklisted in the corpus).",
+            "reason": "The refusal depends on which files the index holds, not on the argv."
+          },
+          {
+            "id": "list-patterns",
+            "kind": "refusal",
+            "sites": [
+              "listPatterns: unable to list patterns: %s",
+              "listPatterns: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Without patterns git-lfs lists the tracked patterns (as JSON with --json) and stops when the attributes files cannot be read or the JSON cannot be written.",
+            "reason": "The .gitattributes files and the output stream decide these failures."
+          },
+          {
+            "id": "git-version",
+            "kind": "refusal",
+            "sites": [
+              "requireGitVersion: Error getting Git version: %s",
+              "requireGitVersion: Git version %s or higher is required for Git LFS; your version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "git-lfs refuses to run with a Git older than it supports or whose version it cannot read.",
+            "reason": "The installed Git decides this."
+          },
+          {
+            "id": "lock-client",
+            "kind": "refusal",
+            "sites": [
+              "newLockClient: Unable to create lock system: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Fixing the write permission of lockable files needs a lock client, which reads the remote and lfs.url configuration.",
+            "reason": "Configuration decides whether a lock client can be created."
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "changeToWorkingCopy: Could not determine current working directory",
+              "changeToWorkingCopy: Could not canonicalize current working directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs reads and canonicalizes the current directory first and stops when it cannot; it changes to the top of the working tree only when the current directory lies outside it (GIT_WORK_TREE set elsewhere), so a run from a subdirectory keeps that subdirectory as its base.",
+            "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
+          },
+          {
+            "id": "repository",
+            "kind": "refusal",
+            "sites": [
+              "requireInRepo: exit 128 after Not in a Git repository.",
+              "requireWorkingCopy: exit 128 after This operation must be run in a work tree.",
+              "verifyRepositoryVersion: exit 128 after Unknown repository format version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
+            "reason": "The repository the command runs in decides these refusals; the argv does not."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs track before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds; --lockable together with --not-lockable is accepted.",
+            "evidence": [
+              "test/fixtures/lfs-track-closure-corpus.json",
+              "src/commands/lfs-track-closure-corpus.test.ts",
+              "test/types/lfs-track-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every flag of lfs track is a boolean switch; the typed API spells it bare or with an attached true or false, and Git LFS accepts each spelling (-j=false included).",
+            "evidence": [
+              "test/fixtures/lfs-track-closure-corpus.json",
+              "src/commands/lfs-track-closure-corpus.test.ts",
+              "test/types/lfs-track-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Patterns are free strings, any number of them, the empty string and .git/ paths included; git-lfs only rewrites them (cleanRootPath, escapeAttrPattern, escapeGlobCharacters with --filename) and never refuses one by its spelling.",
+            "evidence": [
+              "test/fixtures/lfs-track-closure-corpus.json",
+              "src/commands/lfs-track-closure-corpus.test.ts",
+              "test/types/lfs-track-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Patterns already present in .gitattributes are reported as already supported; the hooks are installed unless GIT_LFS_TRACK_NO_INSTALL_HOOKS is set; --dry-run implies --no-modify-attrs; a .gitattributes file that cannot be read or opened ends the command with a message and status 0.",
+            "reason": "The repository, its attributes files and the environment decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "On Windows, cleanRootPath (path_windows.go) strips a leading drive-rooted slash from a pattern, osLineEnding chooses CRLF, and escapeAttrPattern, escapeGlobCharacters and unescapeAttrPattern treat backslashes differently (runtime.GOOS); the closure lists the Unix variants from path_nix.go, and none of these refuses anything.",
+            "reason": "The operating system git-lfs runs on selects the build-tag variant; the argv does not."
+          }
+        ],
+        "waived": {
+          "RegisterCommand": "Registers the command and its flags with cobra (run.go); cobra parsing is covered by the parser obligation.",
+          "gitIndexer.Close": "Matched only by the selector attributesFile.Close(), an *os.File; no checkout is closed here.",
+          "singleCheckout.Close": "Matched only by the selector attributesFile.Close(), an *os.File; no checkout is closed here."
+        }
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-track-closure-corpus.json",
+          "src/commands/lfs-track-closure-corpus.test.ts",
+          "test/types/lfs-track-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-track-closure-corpus.json",
+          "src/commands/lfs-track-closure-corpus.test.ts",
+          "test/types/lfs-track-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-track-closure-corpus.json",
+          "src/commands/lfs-track-closure-corpus.test.ts",
+          "test/types/lfs-track-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-track-closure-corpus.json",
+          "src/commands/lfs-track-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-track-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-track-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs track closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-track-closure-corpus.mjs) witness the mapping: lfs track words alone with seven pattern shapes, every ordered pair of distinct words with no pattern and with one, and five patterns in a repository whose index holds .gitignore. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs uninstall": {
       "state": "partial",
@@ -13909,16 +14149,149 @@
       "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
     },
     "lfs untrack": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-track-closure-corpus.test.ts",
+        "test/types/lfs-track-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "untrackCommand",
+        "sources": {
+          "commands/command_untrack.go": [
+            "untrackCommand",
+            "init",
+            "removePath"
+          ],
+          "commands/command_track.go": [
+            "escapeAttrPattern",
+            "unescapeAttrPattern"
+          ],
+          "commands/commands.go": [
+            "installHooks",
+            "setupWorkingCopy",
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "requireWorkingCopy",
+            "verifyRepositoryVersion"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "changeToWorkingCopy: Could not determine current working directory",
+              "changeToWorkingCopy: Could not canonicalize current working directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs reads and canonicalizes the current directory first and stops when it cannot; it changes to the top of the working tree only when the current directory lies outside it (GIT_WORK_TREE set elsewhere), so a run from a subdirectory keeps that subdirectory as its base.",
+            "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
+          },
+          {
+            "id": "repository",
+            "kind": "refusal",
+            "sites": [
+              "requireInRepo: exit 128 after Not in a Git repository.",
+              "requireWorkingCopy: exit 128 after This operation must be run in a work tree.",
+              "verifyRepositoryVersion: exit 128 after Unknown repository format version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
+            "reason": "The repository the command runs in decides these refusals; the argv does not."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs untrack before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds; lfs untrack registers no flag of its own.",
+            "evidence": [
+              "test/fixtures/lfs-track-closure-corpus.json",
+              "src/commands/lfs-track-closure-corpus.test.ts",
+              "test/types/lfs-track-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "lfs untrack takes no option values; only the help flag accepts an attached true or false.",
+            "evidence": [
+              "test/fixtures/lfs-track-closure-corpus.json",
+              "src/commands/lfs-track-closure-corpus.test.ts",
+              "test/types/lfs-track-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Paths are free strings, any number of them; without one git-lfs prints a usage line and exits 0, and a path that matches no LFS pattern in .gitattributes is ignored.",
+            "evidence": [
+              "test/fixtures/lfs-track-closure-corpus.json",
+              "src/commands/lfs-track-closure-corpus.test.ts",
+              "test/types/lfs-track-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Only lines of .gitattributes that contain filter=lfs are removed; a missing .gitattributes or one that cannot be rewritten ends the command with status 0; the hooks are installed first.",
+            "reason": "The repository and its attributes file decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "On Windows, escapeAttrPattern and unescapeAttrPattern treat backslashes differently (runtime.GOOS); untrack writes a fixed LF line ending, and neither branch refuses anything.",
+            "reason": "The operating system git-lfs runs on selects the build-tag variant; the argv does not."
+          }
+        ],
+        "waived": {
+          "RegisterCommand": "Registers the command with cobra (run.go); cobra parsing is covered by the parser obligation.",
+          "gitIndexer.Close": "Matched only by the selector attributesFile.Close(), an *os.File; no checkout is closed here.",
+          "singleCheckout.Close": "Matched only by the selector attributesFile.Close(), an *os.File; no checkout is closed here."
+        }
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-track-closure-corpus.json",
+          "src/commands/lfs-track-closure-corpus.test.ts",
+          "test/types/lfs-track-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-track-closure-corpus.json",
+          "src/commands/lfs-track-closure-corpus.test.ts",
+          "test/types/lfs-track-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-track-closure-corpus.json",
+          "src/commands/lfs-track-closure-corpus.test.ts",
+          "test/types/lfs-track-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-track-closure-corpus.json",
+          "src/commands/lfs-track-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-track-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-track-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs untrack closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-track-closure-corpus.mjs) witness the mapping: lfs untrack words alone with seven path shapes. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs update": {
       "state": "partial",
