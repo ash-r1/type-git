@@ -25,6 +25,8 @@ const audit = JSON.parse(await readFile(new URL('spec/command-audit.json', root)
 const inventory = JSON.parse(await readFile(new URL('spec/upstream/command-inventory.json', root), 'utf8'));
 const wanted = new Map();
 for (const record of Object.values(audit.commands)) {
+  // Git LFS closures read the git-lfs tree; import-lfs-refusal-sites.mjs snapshots them.
+  if (record.closure?.lfs) continue;
   for (const [file, names] of Object.entries(record.closure?.sources ?? {})) {
     const set = wanted.get(file) ?? new Set();
     for (const name of names) set.add(name);
