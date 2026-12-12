@@ -10,16 +10,44 @@ import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
+const TRAILING_CR: RegExp = /\r$/;
+
+/**
+ * The object name atom for `branch.list`, abbreviated as `git branch -v --abbrev=<n>` would show
+ * it: 0 means the full name, and a length below 4 (negative included) means at least 4
+ * characters. Git reads `--abbrev` as a C int, so a value that is not a 32-bit integer is refused
+ * here rather than wrapped as Git would.
+ */
+function branchObjectNameAtom(abbrev: number | undefined): string {
+  if (abbrev === undefined) {
+    return '%(objectname:short)';
+  }
+  if (!Number.isInteger(abbrev) || abbrev < -(2 ** 31) || abbrev >= 2 ** 31) {
+    throw new GitArgumentError(
+      `branch.list: abbrev must be an integer from -2147483648 to 2147483647 (got ${abbrev})`,
+    );
+  }
+  if (abbrev === 0) {
+    return '%(objectname)';
+  }
+  return `%(objectname:short=${Math.min(Math.max(abbrev, 4), 64)})`;
+}
+
 export async function branchList(
   repo: WorktreeRepoHandle,
   opts?: BranchOpts & ExecOpts,
 ): Promise<BranchInfo[]> {
   const { runner, context } = repoStateOf(repo);
-  const args = [
-    'branch',
-    '--list',
-    '--format=%(refname:short)%00%(objectname:short)%00%(upstream:short)%00%(upstream:track,nobracket)%00%(HEAD)',
+  // A --format replaces the -v/--abbrev columns, so the format carries what they would show.
+  const fields = [
+    '%(refname:short)',
+    branchObjectNameAtom(opts?.abbrev),
+    '%(upstream:short)',
+    '%(upstream:track,nobracket)',
+    '%(HEAD)',
+    ...(opts?.verbose ? ['%(contents:subject)'] : []),
   ];
+  const args = ['branch', '--list', `--format=${fields.join('%00')}`];
 
   // Existing options
   if (opts?.all) {
@@ -28,6 +56,10 @@ export async function branchList(
 
   if (opts?.remotes) {
     args.push('--remotes');
+  }
+
+  if (opts?.verbose) {
+    args.push('--verbose');
   }
 
   // New options
@@ -72,13 +104,15 @@ export async function branchList(
   });
 
   const branches: BranchInfo[] = [];
-  for (const line of parseLines(result.stdout)) {
-    const parts = line.split('\0');
+  // Untrimmed, so the subject (the last field) keeps trailing whitespace as Git prints it.
+  for (const line of parseLines(result.stdout, { trim: false })) {
+    const parts = line.replace(TRAILING_CR, '').split('\0');
     const name = parts[0];
     const commit = parts[1];
     const upstream = parts[2];
     const trackInfo = parts[3];
     const head = parts[4];
+    const subject = parts[5];
     if (name !== undefined && commit !== undefined) {
       branches.push({
         name,
@@ -86,6 +120,7 @@ export async function branchList(
         current: head === '*',
         upstream: upstream || undefined,
         gone: trackInfo?.includes('gone'),
+        ...(opts?.verbose ? { subject: subject ?? '' } : {}),
       });
     }
   }
