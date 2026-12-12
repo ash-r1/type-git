@@ -27,3 +27,7 @@ git.command('diff-index', [['--end-of-options'], { operand: '-x' }]);
 git.command('diff-index', [['--end-of-options'], { operand: '--' }]);
 // @ts-expect-error blame's --end-of-options does not end its option parsing.
 git.command('blame', [['--end-of-options'], { operand: 'HEAD' }, { operand: 'f' }]);
+// @ts-expect-error A --help-all after blame's marker is not a help request.
+git.command('blame', [['--end-of-options'], ['--help-all'], { operand: 'f' }]);
+// Help given before the marker still exits.
+git.command('blame', [['--help-all'], ['--end-of-options'], { operand: 'f' }]);

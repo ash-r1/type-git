@@ -69864,6 +69864,13 @@ const commandSpec199 = {
     '--end-of-options': {
       key: 'end-of-options',
       value: 'flag',
+      rejectedWhenReached: {
+        origin: 'git',
+        reason:
+          'Git 2.55.0 blame stops its option pass at --end-of-options but passes the next word to setup_revisions, which still reads it as an option (even --output=<file>), and a later --help-all or -h is not a help request there. Use ["--"] to end the options. Help given before the marker still exits.',
+        source:
+          'Git 2.55.0 builtin/blame.c:cmd_blame (parse_options_step PARSE_OPT_END_OF_OPTIONS, then setup_revisions on the remaining words)',
+      },
     },
   },
   numericOption: {

@@ -196,11 +196,19 @@ describe('diff-tree, diff-index and diff-files checks that precede a later -h', 
       const result = native(['blame', '--end-of-options', `--output=${output}`, 'f']);
       expect(result.status).toBe(0);
       await expect(access(output)).resolves.toBeUndefined();
+      // A --help-all after the marker is not a help request either.
+      expect(native(['blame', '--end-of-options', '--help-all', 'f']).status).toBe(0);
     }
+    // Help given before the marker still exits.
+    expect(native(['blame', '--help-all', '--end-of-options', 'f']).status).toBe(129);
+    expect(() =>
+      commandArguments('blame', [['--help-all'], ['--end-of-options'], { operand: 'f' }] as never),
+    ).not.toThrow();
     for (const args of [
       [['--end-of-options'], { operand: 'HEAD' }, { operand: 'f' }],
       [['--end-of-options'], ['--'], { operand: 'f' }],
       [['--end-of-options'], { operand: '--output=x' }, { operand: 'f' }],
+      [['--end-of-options'], ['--help-all'], { operand: 'f' }],
     ]) {
       expect(() => commandArguments('blame', args as never), JSON.stringify(args)).toThrow(
         GitArgumentError,

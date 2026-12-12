@@ -18,4 +18,6 @@ strict: check diff-tree, diff-index and diff-files before a later `-h`, and acce
   words that start with `-` are left to Git, since they can name refs (`refs/heads/-x`).
 - blame keeps refusing `--end-of-options`, now with a reason: Git's blame stops its option pass
   there but passes the next word to `setup_revisions`, which reads it as an option
-  (`git blame --end-of-options --output=<file> <path>` writes the file). Use `["--"]` instead.
+  (`git blame --end-of-options --output=<file> <path>` writes the file), and a later `--help-all`
+  is not a help request there. It is refused where it is reached; help given before it still
+  exits. Use `["--"]` instead.
