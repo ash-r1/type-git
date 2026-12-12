@@ -232,7 +232,11 @@ async function main(argv) {
     return sources.get(path);
   };
   // Read every closure source up front so the impact computation stays synchronous.
-  const files = new Set(Object.values(audit.commands).flatMap((r) => Object.keys(r.closure?.sources ?? {})));
+  const files = new Set(
+    Object.values(audit.commands)
+      .filter((r) => !r.closure?.lfs)
+      .flatMap((r) => Object.keys(r.closure?.sources ?? {})),
+  );
   const texts = { old: new Map(), new: new Map() };
   for (const file of files) {
     texts.old.set(file, await reader(oldGit)(file));

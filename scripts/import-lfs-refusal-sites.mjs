@@ -9,7 +9,7 @@
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { goPackageFunctions, goReferencedFunctions, goRefusalSites } from './refusal-sites.mjs';
+import { goPackageFunctions, goReferencedFunctions, goRefusalSites, goRefusingMethods } from './refusal-sites.mjs';
 import { requireLfsSource } from './upstream-baseline.mjs';
 
 const [lfsInput] = process.argv.slice(2);
@@ -27,12 +27,14 @@ for (const record of Object.values(audit.commands)) {
     wanted.set(file, set);
   }
 }
-// A Go package spans its directory, so references resolve against every non-test file in it.
+// A Go package spans its directory, so references resolve against every non-test file in it,
+// and a method selector references the package methods of that name that reach a refusal.
 const packages = new Map();
 async function packageFunctions(directory) {
   if (!packages.has(directory)) {
     const names = (await readdir(join(lfs, directory))).filter((n) => n.endsWith('.go') && !n.endsWith('_test.go')).sort();
-    packages.set(directory, goPackageFunctions(await Promise.all(names.map((n) => readFile(join(lfs, directory, n), 'utf8')))));
+    const sources = await Promise.all(names.map((n) => readFile(join(lfs, directory, n), 'utf8')));
+    packages.set(directory, { known: goPackageFunctions(sources), refusing: goRefusingMethods(sources) });
   }
   return packages.get(directory);
 }
@@ -40,12 +42,12 @@ const files = {};
 for (const file of [...wanted.keys()].sort()) {
   const bytes = await readFile(join(lfs, file));
   const source = bytes.toString('utf8');
-  const known = await packageFunctions(dirname(file));
+  const { known, refusing } = await packageFunctions(dirname(file));
   const functions = {};
   for (const name of [...wanted.get(file)].sort()) {
     functions[name] = {
       sites: goRefusalSites(source, name).map(({ call, text, line }) => ({ call, text, line })),
-      references: goReferencedFunctions(source, name, known),
+      references: goReferencedFunctions(source, name, known, refusing),
     };
   }
   files[file] = { sha256: createHash('sha256').update(bytes).digest('hex'), functions };

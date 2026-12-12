@@ -81,7 +81,7 @@ export function views(source) {
 /** Offset of the bracket matching the opener at `start` in a literal-blanked text. */
 function matching(scan, start) {
   const open = scan[start];
-  const close = { '(': ')', '{': '}' }[open];
+  const close = { '(': ')', '{': '}', '[': ']' }[open];
   let depth = 0;
   for (let i = start; i < scan.length; i += 1) {
     if (scan[i] === open) depth += 1;
@@ -374,10 +374,15 @@ export function shellReferencedFunctions(source, name) {
   return [...found].sort();
 }
 
+
 // Git LFS (Go). The commands package of the pinned git-lfs release ends a command through a
 // few helpers in commands/commands.go; cobra argument validators refuse argv before Run.
 
-/** Calls that end a git-lfs command with a diagnostic or a status, or validate its operands. */
+/**
+ * Calls that end a git-lfs command, report a fatal or logged error, or validate its operands.
+ * FullError and LoggedError only print (LoggedError also logs a stack trace) and return; they
+ * are sites because a caller that reaches them is on an error path.
+ */
 export const GO_REFUSAL_CALLS = [
   'Exit',
   'ExitWithError',
@@ -385,14 +390,16 @@ export const GO_REFUSAL_CALLS = [
   'FullError',
   'LoggedError',
   'Panic',
+  'panic',
   'os.Exit',
   'cobra.ExactArgs',
+  'cobra.ExactValidArgs',
   'cobra.MinimumNArgs',
   'cobra.MaximumNArgs',
   'cobra.RangeArgs',
-  'cobra.NoArgs',
-  'cobra.OnlyValidArgs',
 ];
+/** cobra validators that are themselves the `Args` function and are passed by value. */
+export const GO_VALUE_VALIDATORS = ['cobra.NoArgs', 'cobra.OnlyValidArgs'];
 /**
  * Package helpers that only print (Print, Error) or are the refusal calls themselves. They
  * are not references a closure must list: a call to them is either a site or output.
@@ -440,23 +447,54 @@ export function goViews(source) {
   return { code, scan };
 }
 
+const lineOf = (text, offset) => text.slice(0, offset).split('\n').length;
+const skipSpace = (text, i) => {
+  while (i < text.length && (text[i] === ' ' || text[i] === '\t')) i += 1;
+  return i;
+};
+
 /**
  * Top-level Go functions of one file, keyed by name; a method is keyed `Type.name`. Each
- * entry is the body's [start, end) offsets in the scan view, braces excluded.
+ * entry is the body's [start, end) offsets in the scan view, braces excluded. Every `func`
+ * declaration must parse (type parameters, results over several lines and `interface{}` or
+ * `struct{…}` in the signature included); anything else throws instead of being skipped.
  */
 export function goFunctions(scan) {
   const found = new Map();
-  for (const match of scan.matchAll(/^func\s+(?:\(\s*\w*\s*\*?\s*(\w+)[^)]*\)\s*)?(\w+)\s*\(/gm)) {
-    const name = match[1] ? `${match[1]}.${match[2]}` : match[2];
-    const params = match.index + match[0].length - 1;
-    const afterParams = matching(scan, params) + 1;
-    // gofmt ends the signature line with the body's opening brace.
-    const lineEnd = scan.indexOf('\n', afterParams);
-    const line = scan.slice(afterParams, lineEnd < 0 ? scan.length : lineEnd);
-    const open = afterParams + line.lastIndexOf('{');
-    if (open < afterParams) continue;
-    const close = matching(scan, open);
-    found.set(name, { start: open + 1, end: close });
+  for (const match of scan.matchAll(/^func\b/gm)) {
+    const fail = (why) => {
+      throw new Error(`Unparsed Go func declaration at line ${lineOf(scan, match.index)}: ${why}`);
+    };
+    let i = skipSpace(scan, match.index + 4);
+    let receiver;
+    if (scan[i] === '(') {
+      const close = matching(scan, i);
+      receiver = scan.slice(i + 1, close).match(/^\s*(?:\w+\s+)?\*?\s*(\w+)/)?.[1];
+      if (!receiver) fail('receiver');
+      i = skipSpace(scan, close + 1);
+    }
+    const ident = scan.slice(i).match(/^\w+/)?.[0];
+    if (!ident) fail('name');
+    i = skipSpace(scan, i + ident.length);
+    if (scan[i] === '[') i = skipSpace(scan, matching(scan, i) + 1);
+    if (scan[i] !== '(') fail('parameters');
+    i = matching(scan, i) + 1;
+    // gofmt keeps the body's opening brace on the line that ends the signature; brackets of
+    // a result list may span lines, and `interface{…}` / `struct{…}` braces are types.
+    let open = -1;
+    while (i < scan.length && open < 0) {
+      const c = scan[i];
+      if (c === '(' || c === '[') i = matching(scan, i) + 1;
+      else if (c === '{') {
+        if (/\b(?:interface|struct)\s*$/.test(scan.slice(match.index, i))) i = matching(scan, i) + 1;
+        else open = i;
+      } else if (c === '\n') fail('no body');
+      else i += 1;
+    }
+    if (open < 0) fail('no body');
+    const name = receiver ? `${receiver}.${ident}` : ident;
+    if (found.has(name)) fail(`${name} defined twice`);
+    found.set(name, { start: open + 1, end: matching(scan, open) });
   }
   return found;
 }
@@ -478,51 +516,164 @@ function goBody(source, name) {
 const goDecode = (literal) =>
   literal.startsWith('`') ? literal.slice(1, -1) : decode(literal.slice(1, -1));
 
-/** Diagnostic text of a Go refusal call. */
-function goSiteText(call, args) {
-  if (call === 'ExitWithCode' || call === 'os.Exit') return `exit ${args[0] ?? ''}`.trim();
-  if (call.startsWith('cobra.')) return `${call.slice(6)}(${args.join(', ')})`;
-  // LoggedError and Panic take the error first and the message second.
-  const message = call === 'LoggedError' || call === 'Panic' ? args[1] : args[0];
-  if (message === undefined) return `<${args.join(', ')}>`;
+/** Text of a message argument: its first literal (both GetN forms), else the expression. */
+function goMessageText(message) {
+  if (message === undefined) return undefined;
   const literals = [...message.matchAll(/"(?:[^"\\\n]|\\.)*"|`[^`]*`/g)].map((m) => goDecode(m[0]));
   if (!literals.length) return `<${message.replace(/\s+/g, ' ').trim()}>`;
   // tr.Tr.GetN(singular, plural, n, ...) carries both forms.
   return /\bGetN\s*\(/.test(message) ? literals.slice(0, 2).join('|') : literals[0];
 }
 
-/** Refusal sites of one Go function (or `Type.method`), in source order. */
+/** Diagnostic text of a Go refusal call. */
+function goSiteText(call, args) {
+  if (call === 'ExitWithCode' || call === 'os.Exit') return `exit ${args[0] ?? ''}`.trim();
+  if (call.startsWith('cobra.')) return `${call.slice(6)}(${args.join(', ')})`;
+  // LoggedError and Panic take the error first and the message second.
+  const message = call === 'LoggedError' || call === 'Panic' ? args[1] : args[0];
+  return goMessageText(message) ?? `<${args.join(', ')}>`;
+}
+
+/**
+ * The message of the Error or Print call that a status exit follows in the same block (the
+ * text between the last brace before the exit and the exit), or undefined.
+ */
+function goPrecedingMessage(code, scan, blockStart, exitAt) {
+  const before = scan.slice(blockStart, exitAt);
+  const from = blockStart + Math.max(before.lastIndexOf('{'), before.lastIndexOf('}')) + 1;
+  let last;
+  for (const match of scan.slice(from, exitAt).matchAll(/(?<![\w.])(?:Error|Print)\s*\(/g)) last = match;
+  if (!last) return undefined;
+  const open = from + last.index + last[0].length - 1;
+  const close = matching(scan, open);
+  return goMessageText(splitArguments(code.slice(open + 1, close), scan.slice(open + 1, close))[0]);
+}
+
+/**
+ * Refusal sites of one Go function (or `Type.method`), in source order. A status exit is
+ * labelled with the message printed just before it; a label that still repeats in the
+ * function gets an ordinal (`#2`, `#3`, …) so every site is named once.
+ */
 export function goRefusalSites(source, name) {
   const { code, scan, body } = goBody(source, name);
   const text = scan.slice(body.start, body.end);
   const calls = GO_REFUSAL_CALLS.map((call) => call.replace('.', '\\.')).join('|');
-  const sites = [];
+  const found = [];
   for (const match of text.matchAll(new RegExp(`(?<![\\w.])(${calls})\\s*\\(`, 'g'))) {
-    const open = body.start + match.index + match[0].length - 1;
+    const at = body.start + match.index;
+    const open = at + match[0].length - 1;
     const close = matching(scan, open);
     const args = splitArguments(code.slice(open + 1, close), scan.slice(open + 1, close));
-    const line = code.slice(0, body.start + match.index).split('\n').length;
-    sites.push({ function: name, call: match[1], text: goSiteText(match[1], args), line });
+    let siteText = goSiteText(match[1], args);
+    if (match[1] === 'ExitWithCode' || match[1] === 'os.Exit') {
+      const message = goPrecedingMessage(code, scan, body.start, at);
+      if (message !== undefined) siteText += ` after ${message}`;
+    }
+    found.push({ at, call: match[1], text: siteText });
   }
-  // cobra.OnlyValidArgs is passed as a value, not called.
-  for (const match of text.matchAll(/(?<![\w.])cobra\.OnlyValidArgs\b(?!\s*\()/g)) {
-    const line = code.slice(0, body.start + match.index).split('\n').length;
-    sites.push({ function: name, call: 'cobra.OnlyValidArgs', text: 'OnlyValidArgs', line });
+  const values = GO_VALUE_VALIDATORS.map((call) => call.replace('.', '\\.')).join('|');
+  for (const match of text.matchAll(new RegExp(`(?<![\\w.])(${values})\\b(?!\\s*\\()`, 'g'))) {
+    found.push({ at: body.start + match.index, call: match[1], text: match[1].slice(6) });
   }
-  return sites.sort((a, b) => a.line - b.line);
+  const seen = new Map();
+  return found
+    .sort((a, b) => a.at - b.at)
+    .map(({ at, call, text: siteText }) => {
+      const count = (seen.get(siteText) ?? 0) + 1;
+      seen.set(siteText, count);
+      const label = count === 1 ? siteText : `${siteText} #${count}`;
+      return { function: name, call, text: label, line: lineOf(code, at) };
+    });
+}
+
+/** Names a Go file imports packages under (alias or last path element; `.` and `_` skipped). */
+export function goImports(source) {
+  const { code } = goViews(source);
+  const names = new Set();
+  const specs = [];
+  for (const block of code.matchAll(/^import\s*\(([^)]*)\)/gm)) specs.push(...block[1].split('\n'));
+  for (const single of code.matchAll(/^import\s+([^(\n].*)$/gm)) specs.push(single[1]);
+  for (const spec of specs) {
+    const parts = spec.trim().match(/^(?:([\w.]+)\s+)?"([^"]+)"/);
+    if (!parts) continue;
+    if (parts[1]) {
+      if (parts[1] !== '.' && parts[1] !== '_') names.add(parts[1]);
+      continue;
+    }
+    const elements = parts[2].split('/');
+    let last = elements.pop();
+    if (/^v\d+$/.test(last) && elements.length) last = elements.pop();
+    names.add(last.replace(/^go-/, '').replace(/[-.].*$/, ''));
+  }
+  return names;
 }
 
 /**
  * Package functions that a Go function calls or passes as a value (RegisterCommand takes the
- * Run function by name). Methods reached through a value are not enumerated. The output and
- * refusal helpers are sinks, not references.
+ * Run function by name), and package methods it may reach through a selector: `x.name` on
+ * anything but an imported package references every package method `T.name`, whatever the
+ * type of `x`, so a method that refuses cannot be left out of a closure silently. With
+ * `refusingMethods` (see goRefusingMethods), only those methods are referenced. Struct keys
+ * and labels (`name:`) are not references; the output and refusal helpers are sinks.
  */
-export function goReferencedFunctions(source, name, packageFunctions) {
+export function goReferencedFunctions(source, name, packageFunctions, refusingMethods) {
   const { scan, body } = goBody(source, name);
+  const imports = goImports(source);
+  const methods = new Map();
+  for (const key of packageFunctions) {
+    const dot = key.indexOf('.');
+    if (dot < 0) continue;
+    const method = key.slice(dot + 1);
+    methods.set(method, [...(methods.get(method) ?? []), key]);
+  }
+  const text = scan.slice(body.start, body.end);
   const found = new Set();
-  for (const match of scan.slice(body.start, body.end).matchAll(/(?<![\w.])[A-Za-z_]\w*\b/g)) {
+  for (const match of text.matchAll(/(?<![\w.])[A-Za-z_]\w*\b(?!\s*:(?!=))/g)) {
     const word = match[0];
     if (word !== name && packageFunctions.has(word) && !GO_SINKS.has(word)) found.add(word);
   }
+  for (const match of text.matchAll(/\.\s*([A-Za-z_]\w*)\b/g)) {
+    const keys = methods.get(match[1]);
+    if (!keys) continue;
+    // Walk the selector chain back to its root; a chain rooted at an import is another package.
+    let i = match.index;
+    let root;
+    for (;;) {
+      let j = i;
+      while (j > 0 && /\w/.test(text[j - 1])) j -= 1;
+      root = j === i ? undefined : text.slice(j, i); // `)` or `]` before the dot: an expression
+      if (root === undefined || j === 0 || text[j - 1] !== '.') break;
+      i = j - 1;
+    }
+    if (root !== undefined && imports.has(root)) continue;
+    for (const key of keys) if (key !== name && (!refusingMethods || refusingMethods.has(key))) found.add(key);
+  }
   return [...found].sort();
+}
+
+/**
+ * Package methods (`Type.name`) that have a refusal site or reach one through the functions
+ * and methods they reference, computed over every file of the package. Methods reached
+ * through a selector are matched by name only, so this over-approximates dynamic dispatch.
+ */
+export function goRefusingMethods(sources) {
+  const known = goPackageFunctions(sources);
+  const edges = new Map();
+  const refusing = new Set();
+  for (const source of sources) {
+    for (const name of goFunctions(goViews(source).scan).keys()) {
+      if (goRefusalSites(source, name).length) refusing.add(name);
+      edges.set(name, [...(edges.get(name) ?? []), ...goReferencedFunctions(source, name, known)]);
+    }
+  }
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const [name, refs] of edges) {
+      if (!refusing.has(name) && refs.some((ref) => refusing.has(ref))) {
+        refusing.add(name);
+        grew = true;
+      }
+    }
+  }
+  return new Set([...refusing].filter((name) => name.includes('.')));
 }

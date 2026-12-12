@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { checkClosureShape, closureSourceProblems, completionGaps, REQUIRED_KINDS } from './audit-completion.mjs';
-import { goFunctions, goPackageFunctions, goReferencedFunctions, goRefusalSites, goViews } from './refusal-sites.mjs';
+import {
+  goFunctions,
+  goImports,
+  goPackageFunctions,
+  goReferencedFunctions,
+  goRefusalSites,
+  goRefusingMethods,
+  goViews,
+} from './refusal-sites.mjs';
 
 const SOURCE = `package commands
 
@@ -50,7 +58,7 @@ describe('Git LFS (Go) refusal site extraction', () => {
 
   it('lists the refusal calls of one function in source order, skipping comments and literals', () => {
     expect(goRefusalSites(SOURCE, 'demoCommand').map(({ call, text }) => [call, text])).toEqual([
-      ['ExitWithCode', 'exit 1'],
+      ['ExitWithCode', 'exit 1 after usage: demo'],
       ['Exit', "--json option can't be combined with arguments"],
       ['LoggedError', 'one file|%d files'],
       ['ExitWithError', '<err>'],
@@ -66,6 +74,136 @@ describe('Git LFS (Go) refusal site extraction', () => {
   it('lists package functions a function calls or passes by name, without the output sinks', () => {
     expect(goReferencedFunctions(SOURCE, 'demoCommand', PACKAGE)).toEqual(['requireStdin', 'run']);
     expect(goReferencedFunctions(SOURCE, 'init', PACKAGE)).toEqual(['RegisterCommand', 'demoCommand']);
+  });
+
+  it('parses generic functions, multi-line results, one-liners and type braces in signatures', () => {
+    const source = [
+      'package commands',
+      '',
+      'func Map[T any, U comparable](in []T) map[U]T {',
+      '\tExit("generic")',
+      '\treturn nil',
+      '}',
+      '',
+      'func (s *set[K]) keys() []K { return nil }',
+      '',
+      'func multi(a int) (',
+      '\tn int, err error) {',
+      '\tExit("multi")',
+      '\treturn',
+      '}',
+      '',
+      'func one() { if y { Exit("d1") }; Exit("d2") }',
+      '',
+      'func typed(v interface{}, s struct{ a int }) func() {',
+      '\tExit("typed")',
+      '\treturn nil',
+      '}',
+      '',
+    ].join('\n');
+    expect([...goFunctions(goViews(source).scan).keys()]).toEqual(['Map', 'set.keys', 'multi', 'one', 'typed']);
+    expect(goRefusalSites(source, 'one').map(({ text }) => text)).toEqual(['d1', 'd2']);
+    expect(goRefusalSites(source, 'multi').map(({ text }) => text)).toEqual(['multi']);
+    expect(goRefusalSites(source, 'typed').map(({ text }) => text)).toEqual(['typed']);
+  });
+
+  it('throws on a func declaration it cannot parse instead of skipping it', () => {
+    expect(() => goFunctions(goViews('package x\n\nfunc external(a int)\n').scan)).toThrow(/line 3: no body/);
+    expect(() => goFunctions(goViews('package x\n\nfunc f() {\n}\n\nfunc f() {\n}\n').scan)).toThrow(/twice/);
+  });
+
+  it('records NoArgs by value, ExactValidArgs, builtin panic, and gives repeated labels ordinals', () => {
+    const source = [
+      'package commands',
+      '',
+      'func init() {',
+      '\tRegisterCommand("a", aCommand, func(cmd *cobra.Command) {',
+      '\t\tcmd.Args = cobra.NoArgs',
+      '\t\tcmd.Args = cobra.ExactValidArgs(1)',
+      '\t})',
+      '}',
+      '',
+      'func aCommand(cmd *cobra.Command, args []string) {',
+      '\tif a {',
+      '\t\tError("first")',
+      '\t\tExitWithCode(1)',
+      '\t}',
+      '\tif b {',
+      '\t\tError("second")',
+      '\t\tExitWithCode(1)',
+      '\t}',
+      '\tif c {',
+      '\t\tExitWithError(err)',
+      '\t}',
+      '\tExitWithError(err)',
+      '\tpanic("unreachable")',
+      '}',
+      '',
+    ].join('\n');
+    expect(goRefusalSites(source, 'init').map(({ text }) => text)).toEqual(['NoArgs', 'ExactValidArgs(1)']);
+    expect(goRefusalSites(source, 'aCommand').map(({ call, text }) => [call, text])).toEqual([
+      ['ExitWithCode', 'exit 1 after first'],
+      ['ExitWithCode', 'exit 1 after second'],
+      ['ExitWithError', '<err>'],
+      ['ExitWithError', '<err> #2'],
+      ['panic', 'unreachable'],
+    ]);
+  });
+
+  it('references refusing package methods through selectors, not imports or struct keys', () => {
+    const source = [
+      'package commands',
+      '',
+      'import (',
+      '\t"github.com/git-lfs/git-lfs/v3/tr"',
+      '\tlog "github.com/rubyist/tracerx"',
+      ')',
+      '',
+      'func pushCommand(cmd *cobra.Command, args []string) {',
+      '\tctx := newUploadContext()',
+      '\tctx.ReportErrors()',
+      '\tnewHelper().Close()',
+      '\ttr.Tr.ReportErrors("x")',
+      '\tlog.Close()',
+      '\t_ = &cobra.Command{Run: helper}',
+      '}',
+      '',
+      'func (c *uploadContext) ReportErrors() {',
+      '\tExitWithCode(2)',
+      '}',
+      '',
+      'func (c *uploadContext) Close() {',
+      '\tc.flush()',
+      '}',
+      '',
+      'func (c *uploadContext) flush() {',
+      '\tExit("flush failed")',
+      '}',
+      '',
+      'func (q *quiet) Close() {',
+      '}',
+      '',
+      'func newUploadContext() *uploadContext { return nil }',
+      '',
+      'func newHelper() *quiet { return nil }',
+      '',
+      'func helper() {}',
+      '',
+      'func Run() {}',
+      '',
+    ].join('\n');
+    expect([...goImports(source)].sort()).toEqual(['log', 'tr']);
+    const known = goPackageFunctions([source]);
+    const refusing = goRefusingMethods([source]);
+    expect([...refusing].sort()).toEqual(['uploadContext.Close', 'uploadContext.ReportErrors', 'uploadContext.flush']);
+    expect(goReferencedFunctions(source, 'pushCommand', known, refusing)).toEqual([
+      'helper',
+      'newHelper',
+      'newUploadContext',
+      'uploadContext.Close',
+      'uploadContext.ReportErrors',
+    ]);
+    expect(goReferencedFunctions(source, 'pushCommand', known)).toContain('quiet.Close');
   });
 
   it('refuses a missing function', () => {

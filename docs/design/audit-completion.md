@@ -79,18 +79,30 @@ A Git LFS scope (`lfs …`) is audited against the pinned git-lfs source (`basel
 `"lfs": "3.8.0"` in place of `"git"`, and its `sources` are paths in the git-lfs tree, such as
 `commands/command_track.go`. A method is listed as `Type.name`.
 
-- **Refusal sites** are the calls that end a command in the `commands` package: `Exit`,
-  `ExitWithError`, `ExitWithCode`, `FullError`, `LoggedError`, `Panic` and `os.Exit`, plus the
-  cobra argument validators (`cobra.ExactArgs`, `cobra.MinimumNArgs`, `cobra.MaximumNArgs`,
-  `cobra.RangeArgs`, `cobra.NoArgs` and `cobra.OnlyValidArgs`). The site text is the first
-  string literal of the message (both forms of `tr.Tr.GetN`), the expression in angle
-  brackets when there is no literal, and `exit <status>` for the status calls. `Print` and
-  `Error` only write output and are neither sites nor references.
+- **Refusal sites** are the calls in the `commands` package that end a command or report a
+  fatal or logged error: `Exit`, `ExitWithError`, `ExitWithCode`, `FullError`, `LoggedError`
+  (these two only print and return), `Panic`, the builtin `panic` and `os.Exit`, plus the cobra
+  argument validators (`cobra.ExactArgs`, `cobra.ExactValidArgs`, `cobra.MinimumNArgs`,
+  `cobra.MaximumNArgs` and `cobra.RangeArgs` when called, `cobra.NoArgs` and
+  `cobra.OnlyValidArgs` when passed as the `Args` value). The site text is the first string
+  literal of the message (both forms of `tr.Tr.GetN`), the expression in angle brackets when
+  there is no literal, and `exit <status>` for the status calls, followed by
+  `after <message>` when an `Error` or `Print` call precedes the exit in the same block. A
+  label that still repeats within a function gets an ordinal (`<err> #2`), so every site is
+  named once. `Print` and `Error` only write output and are neither sites nor references.
+- **Parser refusals** that cobra and pflag raise before `Run` (unknown flag, bad flag value,
+  unknown subcommand: `root.Execute()` fails and git-lfs exits 127) are not sites in the
+  `commands` package. A closure covers them with `parser` obligations.
 - **References** are package functions that a listed function calls or passes by name
-  (`RegisterCommand("track", trackCommand, …)`). A Go package spans its directory, so a
+  (`RegisterCommand("track", trackCommand, …)`); a struct key or label (`Run:`) is not one.
+  A selector `x.name` whose chain does not start at an imported package also references
+  every package method `T.name` that has a refusal site or reaches one through its own
+  references (`uploadContext.ReportErrors` from `ctx.ReportErrors()`), whatever the type of
+  `x`; a closure lists such a method or waives it. A Go package spans its directory, so a
   reference is closed by a function listed for any file of the closure, not only the same
-  file. Methods called through a value are not enumerated; the reviewer of the closure
-  checks what they refuse, as for helpers in other files of a C closure.
+  file. References are closed by bare name, so a function defined once per build tag
+  (`path_nix.go`, `path_windows.go`) is closed by listing either copy; list both when their
+  refusals differ.
 - `node scripts/import-lfs-refusal-sites.mjs <git-lfs-baseline-source>` records the snapshot
   in `spec/upstream/lfs-refusal-sites.json`; `pnpm commands:upstream-check` reproduces it, and
   `pnpm constraints:check` compares every LFS closure with it and with the pinned
