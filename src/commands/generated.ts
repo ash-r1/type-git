@@ -73886,11 +73886,31 @@ const commandSpec206 = {
     '--simplify-merges': sharedOption575 as typeof sharedOption575,
     '--since': sharedOption480 as typeof sharedOption480,
     '--since-as-filter': sharedOption576 as typeof sharedOption576,
-    '--single-worktree': sharedOption577 as typeof sharedOption577,
+    '--single-worktree': {
+      key: 'single-worktree',
+      value: 'flag',
+      rejectedWhenReached: {
+        origin: 'git',
+        reason:
+          'shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --single-worktree as an unknown option at its position.',
+        source:
+          'Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)',
+      },
+    },
     '--skip': sharedOption578 as typeof sharedOption578,
     '--sparse': sharedOption23 as typeof sharedOption23,
     '--standard-notes': sharedOption579 as typeof sharedOption579,
-    '--stdin': sharedOption580 as typeof sharedOption580,
+    '--stdin': {
+      key: 'stdin',
+      value: 'flag',
+      rejectedWhenReached: {
+        origin: 'git',
+        reason:
+          'shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --stdin as an unknown option at its position.',
+        source:
+          'Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)',
+      },
+    },
     '--tags': sharedOption581 as typeof sharedOption581,
     '--topo-order': sharedOption582 as typeof sharedOption582,
     '--unpacked': sharedOption583 as typeof sharedOption583,
@@ -73908,8 +73928,29 @@ const commandSpec206 = {
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
     '-v': sharedOption590 as typeof sharedOption590,
-    '--filter': sharedOption591 as typeof sharedOption591,
-    '--no-filter': sharedOption592 as typeof sharedOption592,
+    '--filter': {
+      key: 'filter',
+      value: 'string',
+      rejectedWhenReached: {
+        origin: 'git',
+        reason:
+          'shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --filter as an unknown option at its position.',
+        source:
+          'Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)',
+      },
+    },
+    '--no-filter': {
+      key: 'filter',
+      value: 'flag',
+      clear: true,
+      rejectedWhenReached: {
+        origin: 'git',
+        reason:
+          'shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --no-filter as an unknown option at its position.',
+        source:
+          'Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)',
+      },
+    },
     '--numbered': sharedOption1129 as typeof sharedOption1129,
     '--email': sharedOption1139 as typeof sharedOption1139,
     '-e': sharedOption1139 as typeof sharedOption1139,
