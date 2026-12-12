@@ -371,6 +371,204 @@
       "state": "empty",
       "tokens": [
         [
+          "-h",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-h=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-l",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-l=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-v",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-v=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--verbose",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--verbose=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-d",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-d=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-modify-attrs",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-modify-attrs=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-excluded",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-excluded=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          true
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=true"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
           "-h"
         ],
         {
@@ -823,6 +1021,248 @@
       "state": "empty",
       "tokens": [
         [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-h=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-l",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-l=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-v",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-v=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--verbose",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--verbose=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-d",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-d=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-modify-attrs",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-modify-attrs=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-excluded",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-excluded=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          false
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=false",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          true
+        ],
+        {
+          "operand": "x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=true",
+        "x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
           "-h"
         ],
         {
@@ -1275,6 +1715,248 @@
       "state": "empty",
       "tokens": [
         [
+          "-h",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-h=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-l",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-l=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          true
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=true",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-v",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-v=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--verbose",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--verbose=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-d",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-d=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-modify-attrs",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-modify-attrs=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-excluded",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-excluded=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          false
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=false",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          true
+        ],
+        {
+          "operand": "*.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=true",
+        "*.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
           "-h"
         ],
         {
@@ -1727,6 +2409,248 @@
       "state": "empty",
       "tokens": [
         [
+          "-h",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-h=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-l",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-l=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          true
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=true",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-v",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-v=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--verbose",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--verbose=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-d",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-d=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-modify-attrs",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-modify-attrs=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-excluded",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-excluded=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          true
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=true",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
           "-h"
         ],
         {
@@ -2194,6 +3118,259 @@
       "state": "empty",
       "tokens": [
         [
+          "-h",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-h=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-l",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-l=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          true
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=true",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-v",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-v=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--verbose",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--verbose=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-d",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-d=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-modify-attrs",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-modify-attrs=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-excluded",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-excluded=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          false
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=false",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          true
+        ],
+        {
+          "operand": "-x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=true",
+        "-x"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'x' in -x",
+      "site": "parser"
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
           "-h"
         ],
         {
@@ -2646,6 +3823,248 @@
       "state": "empty",
       "tokens": [
         [
+          "-h",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-h=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-l",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-l=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          true
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=true",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-v",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-v=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--verbose",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--verbose=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-d",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-d=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-modify-attrs",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-modify-attrs=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-excluded",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-excluded=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          false
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=false",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          true
+        ],
+        {
+          "operand": ".git/x"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=true",
+        ".git/x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
           "-h"
         ],
         {
@@ -3170,6 +4589,292 @@
         "lfs",
         "track",
         "-j=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-h",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-h=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-l",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-l=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--not-lockable",
+          true
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--not-lockable=true",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-v",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-v=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--verbose",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--verbose=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "-d",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "-d=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-modify-attrs",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-modify-attrs=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--no-excluded",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--no-excluded=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          false
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=false",
+        "x",
+        "y"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs track",
+      "state": "empty",
+      "tokens": [
+        [
+          "--filename",
+          true
+        ],
+        {
+          "operand": "x"
+        },
+        {
+          "operand": "y"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "track",
+        "--filename=true",
         "x",
         "y"
       ],

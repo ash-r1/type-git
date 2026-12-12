@@ -14031,7 +14031,7 @@
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs track before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached true or false, an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds; --lockable together with --not-lockable is accepted.",
+            "summary": "cobra and pflag parse every flag of lfs track before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds; --lockable together with --not-lockable is accepted.",
             "evidence": [
               "test/fixtures/lfs-track-closure-corpus.json",
               "src/commands/lfs-track-closure-corpus.test.ts",
@@ -14073,7 +14073,7 @@
             "kind": "platform",
             "disposition": "delegated",
             "basis": "platform",
-            "summary": "On Windows, cleanRootPath (path_windows.go) strips a leading drive-rooted slash from a pattern and osLineEnding chooses CRLF; the closure lists the Unix variants from path_nix.go, and neither variant refuses anything.",
+            "summary": "On Windows, cleanRootPath (path_windows.go) strips a leading drive-rooted slash from a pattern, osLineEnding chooses CRLF, and escapeAttrPattern, escapeGlobCharacters and unescapeAttrPattern treat backslashes differently (runtime.GOOS); the closure lists the Unix variants from path_nix.go, and none of these refuses anything.",
             "reason": "The operating system git-lfs runs on selects the build-tag variant; the argv does not."
           }
         ],
@@ -14212,7 +14212,7 @@
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs untrack before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached true or false, an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds; lfs untrack registers no flag of its own.",
+            "summary": "cobra and pflag parse every flag of lfs untrack before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds; lfs untrack registers no flag of its own.",
             "evidence": [
               "test/fixtures/lfs-track-closure-corpus.json",
               "src/commands/lfs-track-closure-corpus.test.ts",
@@ -14254,7 +14254,7 @@
             "kind": "platform",
             "disposition": "delegated",
             "basis": "platform",
-            "summary": "On Windows, cleanRootPath (path_windows.go) strips a leading drive-rooted slash from a pattern and osLineEnding chooses CRLF; the closure lists the Unix variants from path_nix.go, and neither variant refuses anything.",
+            "summary": "On Windows, escapeAttrPattern and unescapeAttrPattern treat backslashes differently (runtime.GOOS); untrack writes a fixed LF line ending, and neither branch refuses anything.",
             "reason": "The operating system git-lfs runs on selects the build-tag variant; the argv does not."
           }
         ],

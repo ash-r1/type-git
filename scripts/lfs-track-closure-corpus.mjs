@@ -82,6 +82,22 @@ const TRACK = [
   ['--json', false],
   ['-j', false],
 ];
+/** Attached values for the remaining boolean flags; they share one pflag path, so they run alone. */
+const TRACK_VALUES = [
+  ['-h', false],
+  ['-l', false],
+  ['--not-lockable', false],
+  ['--not-lockable', true],
+  ['-v', false],
+  ['--verbose', false],
+  ['-d', false],
+  ['--no-modify-attrs', false],
+  ['--no-excluded', false],
+  ['--filename', false],
+  ['--filename', true],
+];
+/** Words whose pairs decide the json arity rule and its interaction with help. */
+const JSON_HELP = new Set(['-h', '--help', '-j', '--json']);
 const UNTRACK = [['-h'], ['--help'], ['--help', false], ['--']];
 const OPERANDS = [
   [],
@@ -140,7 +156,10 @@ try {
       ...(site ? { site } : {}),
     });
   };
-  for (const [command, words] of [['lfs track', TRACK], ['lfs untrack', UNTRACK]]) {
+  for (const [command, words] of [
+    ['lfs track', [...TRACK, ...TRACK_VALUES]],
+    ['lfs untrack', UNTRACK],
+  ]) {
     for (const tail of OPERANDS) for (const first of words) await record(command, [first, ...tail]);
   }
   // A word after -- is an operand in typed arguments, so -- only ends the options before one.
@@ -166,7 +185,15 @@ try {
   const typeRows = [];
   const taken = new Map();
   for (const row of cases.filter((candidate) => candidate.state === 'empty')) {
-    const family = `${row.command}:${row.site ?? row.exit ?? 'ok'}:${row.tokens.length}`;
+    // Pairs of json and help words each get a row of their own: they decide the json arity
+    // rule and how an active help flag overrides it.
+    const pair =
+      row.tokens.length >= 2 &&
+      Array.isArray(row.tokens[1]) &&
+      row.tokens.slice(0, 2).every((word) => JSON_HELP.has(word[0]))
+        ? `:${JSON.stringify(row.tokens.slice(0, 2))}`
+        : '';
+    const family = `${row.command}:${row.site ?? row.exit ?? 'ok'}:${row.tokens.length}${pair}`;
     if ((taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
       typeRows.push(row);
