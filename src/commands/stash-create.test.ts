@@ -3,13 +3,17 @@ import { mkdtemp, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/stash-create-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { TypeGit } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { strict } from '../strict/index.js';
 import { commandArguments, commandHasLegacyStashHelp } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/stash-create-corpus.json')>(
+  'stash-create-corpus.json',
+);
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 

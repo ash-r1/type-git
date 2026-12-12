@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/reference-parser-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { isLiteralOperandRefusal } from '../../test/support/literal-operand.js';
 import { TypeGit } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
@@ -12,6 +12,10 @@ import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import { initialParserPass } from './initial-parser-pass.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/reference-parser-corpus.json')>(
+  'reference-parser-corpus.json',
+);
 
 describe('native reference and status parsers', () => {
   it('matches the independent native corpus and preserves serialized argv', () => {

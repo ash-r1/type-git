@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/string-callback-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { parseGitScalar } from '../constraints/git-scalars.js';
 import type { StringCallbackParser } from '../constraints/string-callback.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/string-callback-corpus.json')>(
+  'string-callback-corpus.json',
+);
 
 describe('declarative string callback languages', () => {
   it('matches independent native callback results and preserves argv', () => {

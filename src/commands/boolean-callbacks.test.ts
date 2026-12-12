@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/boolean-callback-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import type { GitBooleanCallback } from '../constraints/git-boolean.js';
 import { gitBoolean, parseGitScalar } from '../constraints/git-scalars.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/boolean-callback-corpus.json')>(
+  'boolean-callback-corpus.json',
+);
 
 describe('native boolean callback grammar', () => {
   it('matches independently recorded Git boolean values and normalized output', () => {

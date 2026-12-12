@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/ref-subcommand-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { isLiteralOperandRefusal } from '../../test/support/literal-operand.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/ref-subcommand-corpus.json')>(
+  'ref-subcommand-corpus.json',
+);
 
 describe('native reference subcommand and signature parsers', () => {
   it('matches the independent native corpus and preserves serialized argv', () => {
