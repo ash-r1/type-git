@@ -31669,7 +31669,7 @@
       }
     },
     "rev-parse --parseopt": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/revision-query.test.ts",
@@ -31677,13 +31677,185 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+        "test/types/rev-parse-parseopt-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+          "test/types/rev-parse-parseopt-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+          "test/types/rev-parse-parseopt-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+          "test/types/rev-parse-parseopt-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/rev-parse-parseopt-closure-corpus.mjs",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/rev-parse-parseopt-closure-corpus.ts"
+        ]
+      },
+      "notes": "A closure over cmd_parseopt in builtin/rev-parse.c records every refusal site. 724 independent Git 2.55.0 outcomes (scripts/rev-parse-parseopt-closure-corpus.mjs, shared with --sq-quote) witness the mapping: every single word of a fixed vocabulary with twenty-four tails, and ordered pairs of distinct known words other than those the generator leaves unpaired (--git-completion-helper-all and the words the typed arguments cannot spell) with the separator alone and with the separator and one argument, plus explicit rows for an unknown word spelled as an operand before and after a help word, each reading a fixed option specification on stdin. --git-completion-helper-all is exercised alone with every tail, not in pairs. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_parseopt",
+        "sources": {
+          "builtin/rev-parse.c": [
+            "cmd_parseopt",
+            "parseopt_dump",
+            "findspace",
+            "skipspaces"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "separator",
+            "kind": "refusal",
+            "sites": [
+              "cmd_parseopt: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "After the first option pass the first retained word must be --; with no word, or a word such as an empty string, - or a name before it, Git prints the --parseopt usage and exits 129 before reading stdin (cli.rev-parse---parseopt.separator, before-separator).",
+            "evidence": [
+              "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+              "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+              "test/types/rev-parse-parseopt-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "premature-end",
+            "kind": "refusal",
+            "sites": [
+              "cmd_parseopt: premature end of input"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Standard input must hold a line that is exactly -- ending the usage text.",
+            "reason": "The option specification is read from stdin at runtime."
+          },
+          {
+            "id": "empty-usage",
+            "kind": "refusal",
+            "sites": [
+              "cmd_parseopt: no usage string given before the `--' separator"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "At least one usage line must precede the -- line on stdin.",
+            "reason": "The option specification is read from stdin at runtime."
+          },
+          {
+            "id": "missing-opt-spec",
+            "kind": "refusal",
+            "sites": [
+              "cmd_parseopt: missing opt-spec before option flags"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "An option definition line (one with a space before its help text) may not start with a flag character (*, =, ? or !), so '* description' is refused; a line with no space, a lone * included, is a group heading and is accepted.",
+            "reason": "The option specification is read from stdin at runtime."
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of parseopt_opts with PARSE_OPT_KEEP_DASHDASH: help exits (-h, --help and --help-all anywhere before the separator; --help is never the first word of git rev-parse here), negations (--no-keep-dashdash, --no-stop-at-non-option, --no-stuck-long), unknown and ambiguous options (--s, --no-s) and repeated flags. Long prefixes (--keep, --no-k, --stu) and --end-of-options are accepted by Git, but the typed arguments name each option exactly and have no --end-of-options word or option token for a lone - (a type-git restriction, rows labeled restricted). An operand object before the separator that spells a help or completion word (-h, --help-all, --git-completion-helper) is serialized as written and Git exits with help or the completion list, as for every strict command (src/commands/literal-operand.test.ts): an exit runs nothing, so no other dash operand reaches Git as an option. An unknown option cannot be spelled as an option tuple, but the same word can be written as an operand object ({ operand: '--bogus' }), and the builder follows Git's left-to-right order for it: --help --bogus -- shows help because help exits before --bogus is read, while --bogus --help -- and --bogus -- report the unknown option (corpus rows).",
+            "evidence": [
+              "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+              "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+              "test/types/rev-parse-parseopt-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as a single word and are unknown options beside another word.",
+            "evidence": [
+              "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+              "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+              "test/types/rev-parse-parseopt-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with each of twenty-four tails, every ordered pair of distinct known words (--git-completion-helper-all and the words the typed arguments cannot spell are not paired; --git-completion-helper-all is run alone with every tail) with the separator alone and with one argument after it, and three fixed sequences with an unknown word spelled as an operand around --help. Longer sequences are not generated.",
+            "evidence": [
+              "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+              "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+              "test/types/rev-parse-parseopt-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every parseopt option is a flag; an attached value (--keep-dashdash=1) is refused by parse-options, and the typed arguments have no value for them.",
+            "evidence": [
+              "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+              "src/commands/rev-parse-parseopt-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "specification-arguments",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "Every word after the first -- (another -- included) is parsed against the option specification read from stdin, with PARSE_OPT_SHELL_EVAL: an unknown option or a missing or unexpected value (-- -x) prints the diagnostic and usage on stderr, prints no shell code on stdout and exits 129; a help word (-- -h) is a separate path that prints the usage as shell code (cat <<\\EOF ...) on stdout and also exits 129; its completion helper exits 0. The typed arguments pass these words through as operands; an option token after the separator is still checked against parseopt_opts, so a word the specification defines is spelled as an operand.",
+            "reason": "The option specification is read from stdin at runtime."
+          },
+          {
+            "id": "specification-output",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "--keep-dashdash, --stop-at-non-option and --stuck-long only change how the words after -- are parsed and printed, which depends on the specification. No repository is read; on macOS, Git normalizes argv to precomposed Unicode when core.precomposeunicode is true (git.c run_builtin), which is delegated to Git.",
+            "reason": "The option specification is read from stdin at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of the words passed through to the specification, and on macOS the precomposed-Unicode normalization of argv that core.precomposeunicode controls.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "rev-parse --sq-quote": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/revision-query.test.ts",
@@ -31691,10 +31863,97 @@
         "test/types/argv-strings.ts",
         "src/commands/build.test.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+        "test/types/rev-parse-parseopt-closure-corpus.ts"
       ],
-      "remaining": "Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+          "test/types/rev-parse-parseopt-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+          "test/types/rev-parse-parseopt-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/rev-parse-parseopt-closure-corpus.mjs",
+          "src/commands/rev-parse-parseopt-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/rev-parse-parseopt-closure-corpus.ts"
+        ]
+      },
+      "notes": "cmd_sq_quote has no option parser and no refusal site: every word, including an empty word, --, -h and --help-all, is quoted and Git exits 0. Thirteen of the 724 independent Git 2.55.0 outcomes in scripts/rev-parse-parseopt-closure-corpus.mjs witness this; completeness rests on the closure below.",
+      "inapplicableFacets": {
+        "combination-rules": "cmd_sq_quote reads no option, so no word constrains another."
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_sq_quote",
+        "sources": {
+          "builtin/rev-parse.c": [
+            "cmd_sq_quote"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "no-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cmd_rev_parse dispatches on --sq-quote as its first word before show_usage_if_asked can apply (that needs exactly one word) and before -h is checked, so no later word is an option. The typed arguments spell every word as an operand and have no option or separator token (a type-git restriction on spelling only).",
+            "evidence": [
+              "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+              "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+              "test/types/rev-parse-parseopt-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every word is quoted as is: empty words, newlines, single quotes and exclamation marks are accepted.",
+            "evidence": [
+              "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+              "src/commands/rev-parse-parseopt-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Any number of words, none included, is accepted and serialized unchanged.",
+            "evidence": [
+              "test/fixtures/rev-parse-parseopt-closure-corpus.json",
+              "src/commands/rev-parse-parseopt-closure-corpus.test.ts",
+              "test/types/rev-parse-parseopt-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "no-state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "No repository or input is read and only the process environment that starts git applies, except that on macOS Git reads core.precomposeunicode and, when it is true, normalizes argv to precomposed Unicode before quoting (git.c run_builtin); that normalization is delegated to Git.",
+            "reason": "The git wrapper's environment is outside argv."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of the quoted words, and on macOS the precomposed-Unicode normalization of argv that core.precomposeunicode controls.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "submodule--helper get-default-remote": {
       "state": "partial",

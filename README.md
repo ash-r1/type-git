@@ -287,6 +287,12 @@ lists what each API level checks and what stays the caller's responsibility.
   `HOME` (and so `~/.gitconfig`), the proxy variables (whose URLs may hold credentials) and the
   SSH agent variables. An HTTPS-only application can drop the agent with
   `inheritEnv: { remove: ['SSH_AUTH_SOCK', 'SSH_AGENT_PID'] }`.
+- Git's own messages stay untranslated whatever `LANG` / `LC_*` say, because `GitError.category`
+  (`isRetryable()`, `needsAuthentication()`) is read from them: type-git points
+  `GIT_TEXTDOMAINDIR` at a path that cannot be a directory. Git then also skips `LC_TIME`, and
+  Git before 2.39 skips `LC_CTYPE`. Pass `localizedMessages: true` to `createGit()`, `TypeGit` or
+  `git.open()` to keep Git's translations; translated messages then leave the category
+  `unknown`.
 
 **Untrusted repositories** (`git.open(path, { untrusted: true })`)
 
@@ -366,7 +372,7 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (140 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (142 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `ls-remote`,
   `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`,
   `describe`, `blame`, `grep`, `gc`, `archive`, `apply`, `am`, `format-patch`, `remote` with its 11
@@ -386,11 +392,12 @@ coverage.
   `bisect replay`, `bisect run`, `bisect view`, `bisect visualize`, `stash` with all 13 of its
   subcommands, `config` with its 7 subcommands (`config list`, `config get`, `config set`, `config
   unset`, `config rename-section`, `config remove-section` and `config edit`), `check-ignore`,
-  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `rev-list`, `rev-parse`, and `submodule` with
-  its 11 subcommands (`submodule add`, `submodule foreach`, `submodule init`, `submodule deinit`,
-  `submodule update`, `submodule set-branch`, `submodule set-url`, `submodule summary`, `submodule
-  status`, `submodule sync` and `submodule absorbgitdirs`).
-- **Typed but not yet audited:** the other 288 scopes, including plumbing and Git LFS. Their
+  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `rev-list`, `rev-parse` with `rev-parse
+  --parseopt` and `rev-parse --sq-quote`, and `submodule` with its 11 subcommands (`submodule add`,
+  `submodule foreach`, `submodule init`, `submodule deinit`, `submodule update`, `submodule
+  set-branch`, `submodule set-url`, `submodule summary`, `submodule status`, `submodule sync` and
+  `submodule absorbgitdirs`).
+- **Typed but not yet audited:** the other 286 scopes, including plumbing and Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 

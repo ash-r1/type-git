@@ -1,0 +1,48 @@
+import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+
+/**
+ * Run a command whose exit code is the answer: `whenZero` on exit 0, `!whenZero` on exit 1.
+ * Any other exit, an abort, or a native signal throws the usual `GitError`.
+ */
+export async function exitCodeAnswer(
+  repo: WorktreeRepoHandle,
+  args: string[],
+  whenZero: boolean,
+  opts?: ExecOpts,
+): Promise<boolean> {
+  const { runner, context } = repoStateOf(repo);
+  const result = await runner.run(context, args, { signal: opts?.signal });
+  if (!(result.aborted || result.signal)) {
+    if (result.exitCode === 0) {
+      return whenZero;
+    }
+    if (result.exitCode === 1) {
+      return !whenZero;
+    }
+  }
+  runner.checkResult(context, args, result);
+  // checkResult throws for every non-zero exit, abort and signal.
+  throw new GitError('NonZeroExit', `Unexpected result from git ${args[0]}`, {
+    exitCode: result.exitCode,
+  });
+}
+
+/** Refuse a path list that is not an array of strings, or a path that holds a NUL character. */
+export function checkedPathList(
+  method: string,
+  name: string,
+  paths: readonly string[],
+): readonly string[] {
+  if (!Array.isArray(paths) || paths.some((path) => typeof path !== 'string')) {
+    throw new GitArgumentError(`${method}: ${name} must be an array of strings`);
+  }
+  for (const path of paths) {
+    if (path.includes('\0')) {
+      throw new GitArgumentError(
+        `${method}: a path must not contain a NUL character (got ${JSON.stringify(path)})`,
+      );
+    }
+  }
+  return paths;
+}

@@ -1,0 +1,51 @@
+import type { StrictGit } from '../../src/strict/index.js';
+declare const git: StrictGit;
+// @ts-expect-error setup_revisions refuses an empty revision word.
+git.command('log', [{ operand: '' }]);
+// @ts-expect-error parse_pathspec refuses an empty pathspec after "--".
+git.command('log', [{ operand: 'HEAD' }, ['--'], { operand: '' }]);
+// An earlier --ignore-missing skips the empty word.
+git.command('log', [['--ignore-missing'], { operand: '' }]);
+git.command('log', [['--ignore-missing'], { operand: '' }, ['--ignore-missing']]);
+// @ts-expect-error A later --ignore-missing does not reach back to the empty word.
+git.command('log', [{ operand: '' }, ['--ignore-missing']]);
+// @ts-expect-error --ignore-missing never skips an empty pathspec.
+git.command('log', [['--ignore-missing'], ['--'], { operand: '' }]);
+// @ts-expect-error setup_revisions refuses an empty revision word.
+git.command('show', [{ operand: '' }]);
+git.command('show', [['--ignore-missing'], { operand: '' }]);
+// @ts-expect-error A later --ignore-missing does not reach back to the empty word.
+git.command('diff-tree', [{ operand: '' }, ['--ignore-missing'], { operand: 'HEAD' }]);
+git.command('diff-tree', [{ operand: 'HEAD' }, ['--ignore-missing'], { operand: '' }]);
+// @ts-expect-error parse_pathspec refuses an empty pathspec after "--".
+git.command('diff-tree', [{ operand: 'HEAD' }, ['--'], { operand: '' }]);
+// shortlog parses every option before the revision words.
+git.command('shortlog', [{ operand: '' }, ['--ignore-missing']]);
+// @ts-expect-error setup_revisions refuses an empty revision word.
+git.command('shortlog', [{ operand: '' }]);
+// @ts-expect-error parse_pathspec refuses an empty pathspec after "--".
+git.command('whatchanged', [['--i-still-use-this'], ['--'], { operand: '' }]);
+// @ts-expect-error A lone "^" negates an empty revision.
+git.command('log', [{ operand: '^' }]);
+git.command('log', [['--ignore-missing'], { operand: '^' }]);
+// @ts-expect-error A later --ignore-missing does not reach back to a lone "^".
+git.command('diff-tree', [{ operand: '^' }, ['--ignore-missing'], { operand: 'HEAD' }]);
+// After "--" a lone "^" is an ordinary pathspec.
+git.command('log', [{ operand: 'HEAD' }, ['--'], { operand: '^' }]);
+// @ts-expect-error An object name that starts with "^" or "~" never resolves after a leading "^".
+git.command('log', [{ operand: '^^HEAD' }]);
+// @ts-expect-error With "--", a "~" object name is a bad revision.
+git.command('show', [{ operand: '~1' }, ['--']]);
+// Without "--" Git tries "~1" as a path, which depends on the work tree.
+git.command('show', [{ operand: '~1' }]);
+// "^@" and "^!" can name refs, so Git decides them.
+git.command('log', [{ operand: '^@' }]);
+git.command('log', [{ operand: '^!' }]);
+git.command('shortlog', [['--ignore-missing'], { operand: '^~' }]);
+// Without "--", a word after a path is a path, so only the first word is a sure revision.
+git.command('log', [{ operand: 'f' }, { operand: '^' }]);
+git.command('log', [{ operand: 'f' }, { operand: '^^HEAD' }]);
+// @ts-expect-error With "--", every earlier word is a revision.
+git.command('log', [{ operand: 'f' }, { operand: '^' }, ['--']]);
+// @ts-expect-error A lone "^" first, before a later --ignore-missing.
+git.command('log', [{ operand: '^' }, ['--ignore-missing']]);

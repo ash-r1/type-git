@@ -1,0 +1,197 @@
+import { checkedOptionValue, checkedRevision } from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
+import type { RebaseOpts } from '../core/repo.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
+import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+
+/**
+ * Apply options (--apply, --whitespace) select the apply backend, which cmd_rebase refuses
+ * once another option has implied the merge backend. These implications depend on two
+ * options at once, so they are checked here rather than in the option types.
+ */
+function checkRebaseBackend(opts: RebaseOpts | undefined): void {
+  if (!(opts?.apply || opts?.whitespace)) {
+    return;
+  }
+  const implied =
+    opts.root && !opts.onto
+      ? '--root without --onto'
+      : opts.reapplyCherryPicks !== undefined && !opts.keepBase
+        ? '--[no-]reapply-cherry-picks without --keep-base'
+        : !opts.apply && opts.ignoreWhitespace
+          ? '--ignore-whitespace without --apply'
+          : undefined;
+  if (implied) {
+    throw new GitArgumentError(
+      `rebase: ${implied} implies the merge backend, which apply options cannot use [rebase.apply-implied-merge]`,
+    );
+  }
+}
+
+export async function rebase(
+  repo: WorktreeRepoHandle,
+  opts?: RebaseOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('rebase', opts);
+  checkRebaseBackend(opts);
+  const args = ['rebase'];
+  if (opts?.abort) {
+    args.push('--abort');
+  }
+  if (opts?.continue) {
+    args.push('--continue');
+  }
+  if (opts?.skip) {
+    args.push('--skip');
+  }
+
+  if (opts?.onto !== undefined) {
+    args.push('--onto', checkedOptionValue('rebase', 'onto', opts.onto));
+  }
+
+  if (opts?.rebaseMerges) {
+    args.push('--rebase-merges');
+  }
+
+  if (opts?.noVerify) {
+    args.push('--no-verify');
+  }
+
+  // New options
+  if (opts?.keepBase) {
+    args.push('--keep-base');
+  }
+
+  if (opts?.quiet) {
+    args.push('--quiet');
+  }
+
+  if (opts?.verbose) {
+    args.push('--verbose');
+  }
+
+  if (opts?.signoff) {
+    args.push('--signoff');
+  }
+
+  if (opts?.committerDateIsAuthorDate) {
+    args.push('--committer-date-is-author-date');
+  }
+
+  if (opts?.resetAuthorDate) {
+    args.push('--reset-author-date');
+  }
+
+  if (opts?.ignoreWhitespace) {
+    args.push('--ignore-whitespace');
+  }
+
+  if (opts?.whitespace) {
+    args.push('--whitespace', opts.whitespace);
+  }
+
+  if (opts?.forceRebase) {
+    args.push('--force-rebase');
+  }
+
+  if (opts?.noFf) {
+    args.push('--no-ff');
+  }
+
+  if (opts?.apply) {
+    args.push('--apply');
+  }
+
+  if (opts?.rerereAutoupdate === true) {
+    args.push('--rerere-autoupdate');
+  } else if (opts?.rerereAutoupdate === false) {
+    args.push('--no-rerere-autoupdate');
+  }
+
+  if (opts?.empty) {
+    args.push('--empty', opts.empty);
+  }
+
+  if (opts?.autosquash === true) {
+    args.push('--autosquash');
+  } else if (opts?.autosquash === false) {
+    args.push('--no-autosquash');
+  }
+
+  if (opts?.updateRefs === true) {
+    args.push('--update-refs');
+  } else if (opts?.updateRefs === false) {
+    args.push('--no-update-refs');
+  }
+
+  if (opts?.gpgSign === true) {
+    args.push('-S');
+  } else if (typeof opts?.gpgSign === 'string') {
+    args.push(`-S${opts.gpgSign}`);
+  }
+
+  if (opts?.autostash === true) {
+    args.push('--autostash');
+  } else if (opts?.autostash === false) {
+    args.push('--no-autostash');
+  }
+
+  if (opts?.exec !== undefined) {
+    const execs: readonly unknown[] = Array.isArray(opts.exec) ? opts.exec : [opts.exec];
+    for (const cmd of execs) {
+      // check_exec_cmd refuses a blank command (only " \t\r\f\v") and one that spans lines.
+      if (typeof cmd !== 'string' || /^[ \t\r\f\v]*$/.test(cmd) || cmd.includes('\n')) {
+        throw new GitArgumentError(
+          'rebase: exec must be a nonempty command without newlines [rebase.exec-command]',
+        );
+      }
+      args.push('--exec', cmd);
+    }
+  }
+
+  if (opts?.forkPoint === true) {
+    args.push('--fork-point');
+  } else if (opts?.forkPoint === false) {
+    args.push('--no-fork-point');
+  }
+
+  if (opts?.strategy !== undefined) {
+    args.push('--strategy', checkedOptionValue('rebase', 'strategy', opts.strategy));
+  }
+
+  if (opts?.strategyOption) {
+    const strategyOptions = Array.isArray(opts.strategyOption)
+      ? opts.strategyOption
+      : [opts.strategyOption];
+    for (const so of strategyOptions) {
+      args.push('-X', so);
+    }
+  }
+
+  if (opts?.root) {
+    args.push('--root');
+  }
+
+  if (opts?.rescheduleFailedExec === true) {
+    args.push('--reschedule-failed-exec');
+  } else if (opts?.rescheduleFailedExec === false) {
+    args.push('--no-reschedule-failed-exec');
+  }
+
+  if (opts?.reapplyCherryPicks === true) {
+    args.push('--reapply-cherry-picks');
+  } else if (opts?.reapplyCherryPicks === false) {
+    args.push('--no-reapply-cherry-picks');
+  }
+
+  if (opts?.upstream !== undefined) {
+    args.push(checkedRevision('rebase', 'upstream', opts.upstream));
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    env: lfsModeEnv(state),
+  });
+}

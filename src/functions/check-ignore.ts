@@ -1,0 +1,54 @@
+import type { CheckIgnoreOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { checkedPathList } from './shared.js';
+
+export async function checkIgnore(
+  repo: WorktreeRepoHandle,
+  paths: readonly string[],
+  opts?: CheckIgnoreOpts & ExecOpts,
+): Promise<string[]> {
+  const { runner, context } = repoStateOf(repo);
+  // Copy before awaiting, so a caller that changes its array cannot change the mapping.
+  const inputs = [...checkedPathList('checkIgnore', 'paths', paths)];
+  // A cancelled call still goes to the runner, which throws GitError for it.
+  if (inputs.length === 0 && !opts?.signal?.aborted) {
+    return [];
+  }
+  // `-v` reports the matching pattern, so a path matched by a negated pattern (`!keep.log`) can
+  // be left out: older Git (such as 2.25) also prints such a path without `-v`.
+  const args = ['check-ignore', '-v', '-z', '--stdin'];
+  if (opts?.noIndex) {
+    args.push('--no-index');
+  }
+  // Git reads each line as a pathspec, so a leading `:` would start pathspec magic. `./` keeps
+  // such a path literal; Git echoes the path as sent, so map the answers back by position.
+  const sent = inputs.map((path) => (path.startsWith(':') ? `./${path}` : path));
+  const result = await runner.run(context, args, {
+    signal: opts?.signal,
+    stdin: sent.map((path) => `${path}\0`).join(''),
+  });
+  if (result.exitCode === 1 && !result.aborted && !result.signal) {
+    return [];
+  }
+  runner.checkResult(context, args, result);
+  // Each answer is four NUL-terminated fields: source, line number, pattern and path. A negated
+  // pattern starts with `!` (a literal leading `!` stays escaped as `\!`).
+  const fields = result.stdout.split('\0');
+  const ignored: string[] = [];
+  let next = 0;
+  for (let i = 0; i + 3 < fields.length; i += 4) {
+    const pattern = fields[i + 2] as string;
+    const answer = fields[i + 3] as string;
+    while (next < sent.length && sent[next] !== answer) {
+      next++;
+    }
+    // Git answers in input order; an answer that matches no input is reported as Git wrote it.
+    const path = next < sent.length ? (inputs[next] as string) : answer;
+    next++;
+    if (!pattern.startsWith('!')) {
+      ignored.push(path);
+    }
+  }
+  return ignored;
+}

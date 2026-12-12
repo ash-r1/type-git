@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 140.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 142.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -307,8 +307,8 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `restore` | documented | complete | yes | restore | None; the audit closure is complete. |
 | `rev-list` | documented | complete | yes |  | None; the audit closure is complete. |
 | `rev-parse` | documented | complete | yes |  | None; the audit closure is complete. |
-| `rev-parse --parseopt` | reviewed-scope | partial | yes |  | Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. |
-| `rev-parse --sq-quote` | reviewed-scope | partial | yes |  | Repository/configuration state, ordered manual parsing, delegated value grammars, numeric lexical edge cases, abbreviations and independent witnesses for every rule. |
+| `rev-parse --parseopt` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
+| `rev-parse --sq-quote` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `revert` | documented | complete | yes | revert | None; the audit closure is complete. |
 | `rm` | documented | complete | yes |  | None; the audit closure is complete. |
 | `scalar` | companion | partial | yes |  | Standalone executable routing is modeled. Scalar version-dependent option availability, repository/enlistment/config conditions, global -C/-c configuration/path failures and clone path derivation remain pending. Gitk delegates revision words as literal operands; its GUI and Tcl command execution are not native-tested in this headless environment. Gitweb native execution is unverified because CGI.pm is unavailable; FastCGI lifecycle, Perl parser abbreviation/error continuation and request configuration require further audit. |

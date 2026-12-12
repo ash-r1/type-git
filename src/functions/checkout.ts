@@ -1,0 +1,170 @@
+import { checkedNewBranchName, checkedOperand, checkedRevision } from '../core/operands.js';
+import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
+import type { CheckoutBranchOpts, CheckoutPathOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+
+export async function checkout(
+  repo: WorktreeRepoHandle,
+  target: string,
+  opts?: CheckoutBranchOpts & ExecOpts,
+): Promise<void>;
+
+export function checkout(
+  repo: WorktreeRepoHandle,
+  paths: [],
+  opts: CheckoutPathOpts & { pathspecFromFile: string } & ExecOpts,
+): Promise<void>;
+
+export function checkout(
+  repo: WorktreeRepoHandle,
+  paths: string[],
+  opts?: CheckoutPathOpts & { pathspecFromFile?: never } & ExecOpts,
+): Promise<void>;
+
+export async function checkout(
+  repo: WorktreeRepoHandle,
+  targetOrPaths: string | string[],
+  opts?: (CheckoutBranchOpts | CheckoutPathOpts) & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  if (!Array.isArray(targetOrPaths)) {
+    // An empty startPoint is refused below by checkedRevision, before Git runs.
+    const branchOpts = opts as CheckoutBranchOpts | undefined;
+    validateInput(
+      'checkoutTarget',
+      {
+        target: targetOrPaths,
+        track: branchOpts?.track,
+        createBranch: branchOpts?.createBranch,
+        forceCreateBranch: branchOpts?.forceCreateBranch,
+        orphan: branchOpts?.orphan,
+      },
+      'checkout',
+    );
+  }
+  validateOptions(Array.isArray(targetOrPaths) ? 'checkoutPath' : 'checkoutBranch', opts);
+  const args = ['checkout'];
+
+  // Determine mode based on first argument type
+  const isPathMode = Array.isArray(targetOrPaths);
+
+  if (isPathMode) {
+    validatePathInput('checkout', targetOrPaths as string[], opts as CheckoutPathOpts);
+    validateInput(
+      'checkoutPaths',
+      {
+        paths: targetOrPaths,
+        pathspecFromFile: (opts as CheckoutPathOpts | undefined)?.pathspecFromFile,
+      },
+      'checkout',
+    );
+    // Pathspec mode: git checkout [<tree-ish>] -- <pathspec>...
+    const pathOpts = opts as (CheckoutPathOpts & ExecOpts) | undefined;
+
+    if (pathOpts?.force) {
+      args.push('--force');
+    }
+
+    if (pathOpts?.quiet) {
+      args.push('--quiet');
+    }
+
+    if (pathOpts?.overlay !== undefined) {
+      args.push(pathOpts.overlay ? '--overlay' : '--no-overlay');
+    }
+
+    if (pathOpts?.ours) {
+      args.push('--ours');
+    }
+
+    if (pathOpts?.theirs) {
+      args.push('--theirs');
+    }
+
+    if (pathOpts?.pathspecFromFile !== undefined) {
+      args.push(`--pathspec-from-file=${pathOpts.pathspecFromFile}`);
+    }
+
+    // Add source tree-ish if specified
+    if (pathOpts?.source !== undefined) {
+      args.push(checkedRevision('checkout', 'source', pathOpts.source));
+    }
+
+    // Add -- separator and pathspecs
+    args.push('--');
+    args.push(...targetOrPaths);
+  } else {
+    // Branch switching mode: git checkout <branch>
+    const branchOpts = opts as (CheckoutBranchOpts & ExecOpts) | undefined;
+
+    if (branchOpts?.force) {
+      args.push('--force');
+    }
+
+    if (branchOpts?.track) {
+      args.push('--track');
+    }
+
+    if (branchOpts?.createReflog) {
+      args.push('-l');
+    }
+
+    if (branchOpts?.guess !== undefined) {
+      args.push(branchOpts.guess ? '--guess' : '--no-guess');
+    }
+
+    if (branchOpts?.quiet) {
+      args.push('--quiet');
+    }
+
+    if (branchOpts?.recurseSubmodules) {
+      args.push('--recurse-submodules');
+    }
+
+    if (branchOpts?.merge) {
+      args.push('--merge');
+    }
+
+    if (branchOpts?.conflict) {
+      args.push(`--conflict=${branchOpts.conflict}`);
+    }
+
+    if (branchOpts?.detach) {
+      args.push('--detach');
+    }
+
+    if (branchOpts?.overwriteIgnore === false) {
+      args.push('--no-overwrite-ignore');
+    }
+
+    if (branchOpts?.ignoreOtherWorktrees) {
+      args.push('--ignore-other-worktrees');
+    }
+
+    // -b, -B and --orphan take the branch as their value, so it must follow them directly.
+    const target = checkedOperand('checkout', 'target', targetOrPaths);
+    if (branchOpts?.createBranch || branchOpts?.forceCreateBranch || branchOpts?.orphan) {
+      checkedNewBranchName('checkout', 'target', target);
+    }
+    if (branchOpts?.forceCreateBranch) {
+      args.push('-B', target);
+    } else if (branchOpts?.createBranch) {
+      args.push('-b', target);
+    } else if (branchOpts?.orphan) {
+      args.push('--orphan', target);
+    } else {
+      args.push(target);
+    }
+
+    if (branchOpts?.startPoint !== undefined) {
+      args.push(checkedRevision('checkout', 'startPoint', branchOpts.startPoint));
+    }
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    env: lfsModeEnv(state),
+  });
+}
