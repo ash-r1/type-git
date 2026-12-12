@@ -3,6 +3,22 @@ import { describe, expect, it } from 'vitest';
 import { nativeCLongBits, nativeSizeTBits } from './c-abi.js';
 import { gitBoolean, parseGitScalar } from './git-scalars.js';
 
+/**
+ * Whether the installed Git rejects the exact negative boundary of a signed config integer,
+ * such as `-2g` or `-2147483648` for an int. Before Git 2.50.0, `git_parse_signed` in parse.c
+ * compared a negative value against `-max / factor` rather than `(-max - 1) / factor`.
+ */
+function installedGitRejectsSignedMinimum(): boolean {
+  const version = /git version (\d+)\.(\d+)/.exec(
+    spawnSync('git', ['--version'], { encoding: 'utf8' }).stdout,
+  );
+  if (!version) {
+    throw new Error('cannot read the installed Git version');
+  }
+  const [major, minor] = [Number(version[1]), Number(version[2])];
+  return major < 2 || (major === 2 && minor < 50);
+}
+
 describe('Git scalar grammars', () => {
   it('matches the independent Git boolean parser across text, base, suffix, sign and overflow boundaries', () => {
     const values = [
@@ -43,6 +59,7 @@ describe('Git scalar grammars', () => {
       '0x',
       '99999999999999999999999999999999999999',
     ];
+    const rejectsSignedMinimum = installedGitRejectsSignedMinimum();
     for (const value of values) {
       const result = spawnSync(
         'git',
@@ -65,11 +82,9 @@ describe('Git scalar grammars', () => {
         expect(gitBoolean(value)).toBe(true);
         continue;
       }
-      // Git 2.25 rejects INT_MIN; the pinned 2.55 parser accepts it.
-      if (
-        process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' &&
-        ['-2g', '-2147483648'].includes(value)
-      ) {
+      // Git before 2.50.0 (including the legacy 2.25 CI job) rejects INT_MIN; the pinned 2.55
+      // parser accepts it.
+      if (rejectsSignedMinimum && ['-2g', '-2147483648'].includes(value)) {
         expect(result.status).not.toBe(0);
         expect(gitBoolean(value)).toBe(true);
         continue;
