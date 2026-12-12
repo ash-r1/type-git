@@ -74,3 +74,19 @@ git.command('shortlog', [{ operand: '~1' }, ['--ignore-missing'], ['--']]);
 // A runtime word stays a runtime check.
 declare const word: string;
 git.command('log', [{ operand: word }, ['--ignore-missing'], ['--']]);
+// @ts-expect-error Without "--", an option word that setup_revisions reads after "~1" is refused.
+git.command('log', [{ operand: '~1' }, ['--stat']]);
+// @ts-expect-error The same for a numeric count.
+git.command('log', [{ operand: 'HEAD' }, { operand: '~1' }, ['-5']]);
+// @ts-expect-error diff-tree hands every option to setup_revisions.
+git.command('diff-tree', [{ operand: ':' }, ['-p']]);
+// @ts-expect-error shortlog leaves the pseudo revision arguments to setup_revisions.
+git.command('shortlog', [{ operand: '~1' }, ['--all']]);
+// The first option pass of log reads --decorate before setup_revisions.
+git.command('log', [{ operand: '~1' }, ['--decorate']]);
+// An option before the word, an earlier --ignore-missing, or shortlog's own options are fine.
+git.command('log', [['--stat'], { operand: '~1' }]);
+git.command('log', [['--ignore-missing'], { operand: '~1' }, ['--stat']]);
+git.command('shortlog', [{ operand: '~1' }, ['--all'], ['--ignore-missing']]);
+git.command('shortlog', [{ operand: '~1' }, ['--stat']]);
+git.command('log', [{ operand: word }, ['--stat']]);

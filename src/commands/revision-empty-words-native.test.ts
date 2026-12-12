@@ -13,7 +13,7 @@ const REFUSALS = [
   /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
   /^fatal: bad revision '(?:\^?|\^?:|\^?[~^].*)'/,
   /^fatal: empty string is not a valid pathspec\./,
-  /^fatal: option '--ignore-missing' must come before non-option arguments$/,
+  /^fatal: option '-[^']*' must come before non-option arguments$/,
   /^fatal: ambiguous argument ':': unknown revision or path not in the working tree\./,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
@@ -24,6 +24,8 @@ const REFUSALS = [
  * a later word could be a path instead, so type-git leaves it to Git.
  */
 const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
+/** shortlog reads its other options first, so ":" is only a path that this repository lacks. */
+const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [[':', '--stat']];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
@@ -84,6 +86,32 @@ const CASES: readonly (readonly string[])[] = [
   ['HEAD', '^^', '--ignore-missing'],
   [':', '--ignore-missing'],
   ['--ignore-missing', '~1', '--ignore-missing'],
+  // Without "--" a word that never resolves starts the paths, so any later option word that
+  // setup_revisions reads is refused; the first option pass of log, show and whatchanged (and
+  // every option pass of shortlog) reads its options before that.
+  ['~1', '--stat'],
+  ['~1', '--oneline'],
+  ['~1', '-5'],
+  ['~1', '--all'],
+  ['~1', '--not'],
+  ['~1', '--decorate'],
+  ['~1', '--quiet'],
+  ['~1', '--no-decorate'],
+  ['HEAD', '~1', '--stat'],
+  ['HEAD', '~1', '-p'],
+  [':', '--stat'],
+  ['^:', '--stat'],
+  ['--stat', '~1'],
+  ['--stat', 'HEAD', '~1'],
+  ['--ignore-missing', '~1', '--stat'],
+  ['~1', '--glob=refs/heads/*'],
+  ['~1', '--branches'],
+  ['~1', '--no-walk'],
+  ['HEAD', ':', '--tags'],
+  ['~1', '--all', '--ignore-missing'],
+  ['~1', '--ignore-missing', '--all'],
+  ['~1', '--stat', '--', 'f'],
+  ['~1', '--', 'f'],
   ['HEAD', '~', '--ignore-missing', '--'],
   ['HEAD', '--ignore-missing', '~', '--'],
   [':', '--ignore-missing', '--'],
@@ -169,8 +197,11 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       }
     }
     for (const words of CASES) {
-      if (command === 'shortlog' && words.includes('--stdin')) {
-        // shortlog has no --stdin option.
+      if (
+        command === 'shortlog' &&
+        words.some((word) => ['--stdin', '--decorate', '--no-decorate'].includes(word))
+      ) {
+        // shortlog has no --stdin or --decorate option.
         continue;
       }
       if (command === 'diff-tree' && words.includes('-h')) {
@@ -186,7 +217,11 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         continue;
       }
       const diagnostic = result.stderr.split('\n')[0] ?? '';
-      if (LEFT_TO_GIT.some((left) => JSON.stringify(left) === JSON.stringify(words))) {
+      if (
+        [...LEFT_TO_GIT, ...(command === 'shortlog' ? SHORTLOG_LEFT_TO_GIT : [])].some(
+          (left) => JSON.stringify(left) === JSON.stringify(words),
+        )
+      ) {
         expect(result.status, label).toBe(128);
         expect(() => commandArguments(command, args as never), label).not.toThrow();
         continue;

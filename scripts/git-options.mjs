@@ -78,6 +78,14 @@ export function gitOptions(upstream, scopes, rules, groups = {}, numericSnapshot
     }
     for (const flag of scope.omitOptions ?? []) delete options[flag];
     if (scope.detachedWordScan) applyDetachedWordScan(command, options, scope.detachedWordScan);
+    // Effects evaluated first by every option word that setup_revisions reads.
+    const revisionWordEffects = scope.setupRevisionsOptionEffects;
+    if (revisionWordEffects && (!Array.isArray(revisionWordEffects) || !revisionWordEffects.length || revisionWordEffects.some(effect => !effect.key || !effect.when?.all))) throw new Error(`${command}: invalid setup_revisions option effects`);
+    // Only the listed option words reach setup_revisions when the command parses the rest itself.
+    const revisionWordFlags = scope.setupRevisionsOptionFlags;
+    if (revisionWordFlags && (!revisionWordEffects || scope.parserExit?.firstPassTables || revisionWordFlags.some(flag => !options[flag]))) throw new Error(`${command}: setup_revisions option flags need effects and known single-pass options`);
+    const withRevisionWordEffects = option => ({ ...option, effects: [...revisionWordEffects, ...(option.effects ?? [])] });
+    if (revisionWordEffects && !scope.parserExit?.firstPassTables) for (const [flag, option] of Object.entries(options)) if (option.key !== 'help' && (!revisionWordFlags || revisionWordFlags.includes(flag))) options[flag] = withRevisionWordEffects(option);
     let parserExit = scope.parserExit;
     if (parserExit?.wrappers && !parserExit.firstPassTables) throw new Error(`${command}: parser wrappers require firstPassTables`);
     if (parserExit?.firstPassTables) {
@@ -122,12 +130,13 @@ export function gitOptions(upstream, scopes, rules, groups = {}, numericSnapshot
       }
       const remainingDetachedOptions = Object.entries(remainingOptions).filter(([flag, option]) => option.separateValue || (flag.startsWith('--') && !option.value.startsWith('optional-') && option.value !== 'flag' && (Object.hasOwn(revisionSnapshot?.options ?? {}, flag) ? revisionSnapshot.options[flag].detachedValue : true))).map(([flag]) => flag).sort();
       if (scope.inheritedOptionMarker) for (const [flag, option] of Object.entries(remainingOptions)) remainingOptions[flag] = { ...option, effects: [...(option.effects ?? []), { key: scope.inheritedOptionMarker, set: true }] };
+      if (revisionWordEffects) for (const [flag, option] of Object.entries(remainingOptions)) if (option.key !== 'help') remainingOptions[flag] = withRevisionWordEffects(option);
       const remainingLongForms = remainingGroups?.includes('diff') ? withoutAbortingForms(parseOptionLongForms(definitionsFor(remainingTables ?? [], command), false)) : undefined;
       if (remainingLongForms) for (const canonical of [...Object.values(remainingLongForms.plain), ...Object.values(remainingLongForms.attached)]) if (canonical !== null && !remainingOptions[canonical]) throw new Error(`${command}: unresolved retained native long form ${canonical}`);
       remainingOptions['--end-of-options'] = { key: 'revision-end-of-options', value: 'flag', consumesRest: true, ignore: true };
       parserExit = { ...exit, ...(longForms ? { longForms } : {}), ...(prefix ? { wrappers: prefix } : {}), firstPassOptions, firstPassLongNames, remainingOptions, remainingShortOptions, remainingLongNames, remainingDetachedOptions, ...(remainingLongForms ? { remainingLongForms } : {}) };
     }
-    result[command] = { argv: command.split(' '), ...(scope.guiScript ? { guiScript: true } : {}), ...(scope.executable ? { executable: scope.executable } : {}), ...(scope.dispatch ? { dispatch: scope.dispatch } : {}), ...(scope.dispatchOptions ? { dispatchOptions: scope.dispatchOptions } : {}), ...(scope.initial ? { initial: scope.initial } : {}), options, ...(scope.numericOption ? { numericOption: resolve(scope.numericOption) } : {}), rules: [...inherited.flatMap(group => group.rules ?? []), ...(rules[command] ?? [])], source: scope.source, separator: scope.separator ?? true, ...(scope.optionParsing ? { optionParsing: scope.optionParsing } : {}), ...(parserExit ? { parserExit } : {}), ...(scope.usageExit ? { usageExit: scope.usageExit } : {}), ...(scope.forwardedOperands ? { forwardedOperands: scope.forwardedOperands } : {}), ...(scope.leadingSeparatorOperand ? { leadingSeparatorOperand: scope.leadingSeparatorOperand } : {}), ...(scope.conditionalCommand ? { conditionalCommand: scope.conditionalCommand } : {}) };
+    result[command] = { argv: command.split(' '), ...(scope.guiScript ? { guiScript: true } : {}), ...(scope.executable ? { executable: scope.executable } : {}), ...(scope.dispatch ? { dispatch: scope.dispatch } : {}), ...(scope.dispatchOptions ? { dispatchOptions: scope.dispatchOptions } : {}), ...(scope.initial ? { initial: scope.initial } : {}), options, ...(scope.numericOption ? { numericOption: revisionWordEffects && !revisionWordFlags ? withRevisionWordEffects(resolve(scope.numericOption)) : resolve(scope.numericOption) } : {}), rules: [...inherited.flatMap(group => group.rules ?? []), ...(rules[command] ?? [])], source: scope.source, separator: scope.separator ?? true, ...(scope.optionParsing ? { optionParsing: scope.optionParsing } : {}), ...(parserExit ? { parserExit } : {}), ...(scope.usageExit ? { usageExit: scope.usageExit } : {}), ...(scope.forwardedOperands ? { forwardedOperands: scope.forwardedOperands } : {}), ...(scope.leadingSeparatorOperand ? { leadingSeparatorOperand: scope.leadingSeparatorOperand } : {}), ...(scope.conditionalCommand ? { conditionalCommand: scope.conditionalCommand } : {}) };
   }
   for (const [command, scope] of Object.entries(scopes)) if (scope.inheritOptions) {
     const target = result[scope.inheritOptions];
