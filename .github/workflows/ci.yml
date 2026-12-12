@@ -24,6 +24,33 @@ jobs:
       - name: Native oracle environment regression
         run: node --test scripts/native-oracle-env.node-test.mjs
 
+  upstream-snapshots:
+    name: Upstream snapshots
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch the pinned upstream sources
+        # The versions come from the baseline of record, so a Git rebaseline needs no workflow edit.
+        run: |
+          read -r GIT_VERSION LFS_VERSION COBRA_VERSION < <(node -e "
+            const { baselines: b } = require('./spec/upstream/command-inventory.json');
+            console.log(b.git, b.lfs, b.cobra);
+          ")
+          mkdir -p "$RUNNER_TEMP/upstream"
+          cd "$RUNNER_TEMP/upstream"
+          git clone --quiet --depth 1 --branch "v$GIT_VERSION" https://github.com/git/git.git git
+          git clone --quiet --depth 1 --branch "v$LFS_VERSION" https://github.com/git-lfs/git-lfs.git lfs
+          git clone --quiet --depth 1 --branch "v$COBRA_VERSION" https://github.com/spf13/cobra.git cobra
+      - name: Verify source fingerprints and reproduce the extracted snapshots
+        # C option tables are checked by source hash only: reproducing their preprocessing needs
+        # the compiler/target profile recorded in spec/upstream/git-option-tables.json.
+        run: >-
+          node scripts/verify-upstream.mjs
+          "$RUNNER_TEMP/upstream/git" "$RUNNER_TEMP/upstream/lfs" "$RUNNER_TEMP/upstream/cobra"
+
   typecheck:
     name: Type Check
     runs-on: ubuntu-latest
