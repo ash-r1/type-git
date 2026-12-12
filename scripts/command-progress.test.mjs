@@ -37,11 +37,12 @@ describe('per-command progress report', () => {
   it('pins an LFS scope to the Git LFS baseline and a Git scope to Git', async () => {
     const { readFile } = await import('node:fs/promises');
     const { baselines } = JSON.parse(await readFile(new URL('../spec/upstream/command-inventory.json', import.meta.url), 'utf8'));
-    const [{ scopes: [track] }] = await commandProgress(['lfs track']);
-    expect(track.versions).toMatchObject({ tool: 'Git LFS', pinned: baselines.lfs });
-    const [{ scopes }] = await commandProgress(['lfs']);
-    expect(scopes.find((scope) => scope.scope === 'lfs').versions).toMatchObject({ tool: 'Git LFS', pinned: baselines.lfs });
-    const [{ scopes: [status] }] = await commandProgress(['status']);
+    // One report for both commands: each call reads every native corpus.
+    const [lfs, git] = await commandProgress(['lfs', 'status']);
+    for (const name of ['lfs', 'lfs track']) {
+      expect(lfs.scopes.find((scope) => scope.scope === name).versions).toMatchObject({ tool: 'Git LFS', pinned: baselines.lfs });
+    }
+    const status = git.scopes.find((scope) => scope.scope === 'status');
     expect(status.versions).toMatchObject({ tool: 'Git', pinned: baselines.git });
   });
 
