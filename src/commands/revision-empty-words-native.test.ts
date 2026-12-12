@@ -3,7 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
@@ -115,16 +116,16 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       GIT_COMMITTER_NAME: 'Test',
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'f'), 'one\n');
-    await repo.add('f');
-    await repo.commit({ message: 'one' });
+    await tg.add(repo, 'f');
+    await tg.commit(repo, { message: 'one' });
     await writeFile(join(repo.workdir, 'f'), 'two\n');
     for (const name of ['^', '^^HEAD', '~1']) {
       await writeFile(join(repo.workdir, name), 'path\n');
     }
-    await repo.add(['f', '^', '^^HEAD', '~1']);
-    await repo.commit({ message: 'two' });
+    await tg.add(repo, ['f', '^', '^^HEAD', '~1']);
+    await tg.commit(repo, { message: 'two' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
