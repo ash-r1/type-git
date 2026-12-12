@@ -14024,7 +14024,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 before it reads its arguments.",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
@@ -14205,7 +14205,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 before it reads its arguments.",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
