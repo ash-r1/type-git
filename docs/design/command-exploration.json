@@ -36732,7 +36732,7 @@
           }
         }
       ],
-      "rules": 24,
+      "rules": 25,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -37956,8 +37956,8 @@
         ]
       },
       "total": "2328685699520123787746668827363167792133295339447585939734920350295654400000000000000000000000000000000000",
-      "accepted": "1022824881526060821844723074863731700363814218127293518413349057381560169267200000000000000000000000000",
-      "nodes": 249206,
+      "accepted": "1022824846139148985691309584626484943929423453612185010956639308890985044377600000000000000000000000000",
+      "nodes": 396554,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -37965,7 +37965,7 @@
         "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"pickaxe-all\":true}",
         "revision.graph-walk-order": "{\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"reverse\":true,\"walk-reflogs\":true}",
         "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
-        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
+        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"sole-full-help\":true}",
         "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "revision.linear-graph": "{\"graph\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"show-linear-break\":\"\"}",
@@ -37982,7 +37982,8 @@
         "diff-tree.revision-base": "{\"operand0\":\"^^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.separated-revision-base": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
-        "diff-tree.empty-pathspec": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}"
+        "diff-tree.empty-pathspec": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}",
+        "diff-tree.tree-required": "{\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}"
       }
     },
     {
@@ -89223,7 +89224,7 @@
           }
         }
       ],
-      "rules": 27,
+      "rules": 30,
       "domains": {
         "S": [
           "undefined",
@@ -90513,6 +90514,12 @@
           "[\"value\",\"\"]"
         ],
         "operand0": [
+          "\"\"",
+          "undefined",
+          "\"value\""
+        ],
+        "operandLast": [
+          "\"\"",
           "undefined",
           "\"value\""
         ],
@@ -90531,44 +90538,49 @@
           "[]",
           "[\"value\"]",
           "[\"value\",\"value\",\"value\"]",
-          "[\"value\",\"value\"]"
+          "[\"value\",\"value\"]",
+          "[\"\"]",
+          "[\"value\",\"\"]"
         ],
         "hasSeparator": [
           "undefined",
           "true"
         ]
       },
-      "total": "145876038063273268563018776382089503188354677299022951020258492096685958758400000000000000000000000000000000000000",
-      "accepted": "30083801647441983993114761173715288121394645790179375512840043577998006145777664000000000000000000000000000000",
-      "nodes": 556959,
+      "total": "919019039798621591947018291207163870086634466983844591427628500209121540177920000000000000000000000000000000000000",
+      "accepted": "173635844901736784385957407155251773248935488747493558821971135908839393851342848000000000000000000000000000000",
+      "nodes": 1016469,
       "isolatedRuleWitnesses": {
-        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[\"value\"]}",
-        "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operands\":[\"value\"]}",
-        "diff.pickaxe-regex": "{\"G\":\"\",\"operands\":[\"value\"],\"pickaxe-regex\":true}",
-        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operands\":[\"value\"],\"pickaxe-all\":true}",
-        "revision.graph-walk-order": "{\"graph\":true,\"operands\":[\"value\"],\"walk-reflogs\":true}",
-        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operands\":[\"value\"]}",
-        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[]}",
-        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operands\":[\"value\"]}",
-        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operands\":[\"value\"]}",
-        "revision.linear-graph": "{\"graph\":true,\"operands\":[\"value\"],\"show-linear-break\":\"\"}",
-        "revision.children-parents": "{\"children\":true,\"operands\":[\"value\"],\"rewrite-parents\":true}",
-        "revision.limited-reflog": "{\"limited\":true,\"operands\":[\"value\"],\"walk-reflogs\":true}",
-        "revision.combined-paths": "{\"combined-all-paths\":true,\"operands\":[\"value\"]}",
-        "revision.object-filter": "{\"filter\":\"\",\"operands\":[\"value\"]}",
-        "cli.blame.progress": "{\"operands\":[\"value\"],\"porcelain\":true,\"progress\":true}",
-        "cli.blame.reverse-contents": "{\"blame-reverse\":true,\"contents\":\"value\",\"operands\":[\"value\"],\"tags\":\"\"}",
-        "cli.blame.stdin": "{\"operands\":[\"value\"],\"stdin\":true}",
-        "cli.blame.path": "{\"operands\":[]}",
-        "cli.blame.separator-path": "{\"hasSeparator\":true,\"operands\":[\"value\"]}",
-        "cli.blame.old-path-rev": "{\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"]}",
-        "cli.blame.line-range-numbers": "{\"L\":[\"value\"],\"operands\":[\"value\"]}",
-        "cli.blame.empty-operand": "{\"empty-operand\":\"\",\"operands\":[\"\"]}",
-        "cli.blame.empty-ignore-rev": "{\"empty-operand\":\"\",\"ignore-rev\":[\"\"],\"operands\":[\"value\"]}",
-        "cli.blame.empty-revs-file": "{\"operands\":[\"value\"],\"revs-file\":\"\"}",
-        "cli.blame.empty-contents": "{\"contents\":\"\",\"operands\":[\"value\"]}",
-        "cli.blame.reverse-start": "{\"blame-reverse\":true,\"operands\":[\"value\"]}",
-        "cli.blame.old-path-rev-pseudo": "{\"operands\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"],\"tags\":\"\"}"
+        "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "diff.pickaxe-kinds": "{\"G\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "diff.pickaxe-regex": "{\"G\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"pickaxe-regex\":true}",
+        "diff.object-pickaxe-all": "{\"find-object\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"pickaxe-all\":true}",
+        "revision.graph-walk-order": "{\"graph\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"walk-reflogs\":true}",
+        "revision.boundary-maximal": "{\"boundary\":true,\"maximal-only\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "revision.no-walk-graph": "{\"graph\":true,\"no-walk\":\"sorted\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[]}",
+        "revision.graph-lanes": "{\"graph-lane-limit\":1,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "revision.grep-reflog": "{\"grep-reflog\":[\"\"],\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "revision.linear-graph": "{\"graph\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"show-linear-break\":\"\"}",
+        "revision.children-parents": "{\"children\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"rewrite-parents\":true}",
+        "revision.limited-reflog": "{\"limited\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"walk-reflogs\":true}",
+        "revision.combined-paths": "{\"combined-all-paths\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "revision.object-filter": "{\"filter\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.progress": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"porcelain\":true,\"progress\":true}",
+        "cli.blame.reverse-contents": "{\"blame-reverse\":true,\"contents\":\"value\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"tags\":\"\"}",
+        "cli.blame.stdin": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"stdin\":true}",
+        "cli.blame.path": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[]}",
+        "cli.blame.separator-path": "{\"hasSeparator\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.old-path-rev": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"]}",
+        "cli.blame.line-range-numbers": "{\"L\":[\"value\"],\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.empty-operand": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"\"]}",
+        "cli.blame.ignore-missing-empty-path": "{\"ignore-missing\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.ignore-missing-empty-old-path": "{\"hasSeparator\":true,\"ignore-missing\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[\"value\"]}",
+        "cli.blame.ignore-missing-empty-separated-path": "{\"empty-operand\":\"\",\"hasSeparator\":true,\"ignore-missing\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[\"\"]}",
+        "cli.blame.empty-ignore-rev": "{\"empty-operand\":\"\",\"ignore-rev\":[\"\"],\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.empty-revs-file": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"revs-file\":\"\"}",
+        "cli.blame.empty-contents": "{\"contents\":\"\",\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.reverse-start": "{\"blame-reverse\":true,\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"]}",
+        "cli.blame.old-path-rev-pseudo": "{\"operand0\":\"\",\"operandLast\":\"\",\"operands\":[\"value\"],\"pathsAfterSeparator\":[\"value\",\"value\"],\"tags\":\"\"}"
       }
     },
     {
