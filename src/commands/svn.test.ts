@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import svnDispatchBoundaries from '../../test/fixtures/svn-dispatch-boundaries.json';
 import * as tg from '../../test/support/api.js';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { createContext } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -14,6 +14,10 @@ import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import { svnDispatch } from './svn-dispatch.js';
+
+const svnDispatchBoundaries = readJsonFixture<
+  typeof import('../../test/fixtures/svn-dispatch-boundaries.json')
+>('svn-dispatch-boundaries.json');
 
 /**
  * Probe budget. `git svn --version` starts Perl and loads its SVN modules while the file is

@@ -1,0 +1,296 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { TypeGit } from '../adapters/node/index.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError } from '../core/types.js';
+import { commandArguments } from './build.js';
+
+/** Native refusals of an empty revision, an empty pathspec or a value lost to the "--" search. */
+const REFUSALS = [
+  /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
+  /^fatal: bad revision '(?:\^?|\^?:|\^?[~^].*)'/,
+  /^fatal: empty string is not a valid pathspec\./,
+  /^error: switch `O' requires a value/,
+  /^error: bad --default argument/,
+];
+
+/**
+ * Refused by Git in this repository, but only because the earlier word resolved: without "--"
+ * a later word could be a path instead, so type-git leaves it to Git.
+ */
+const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
+
+/** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
+const CASES: readonly (readonly string[])[] = [
+  [''],
+  ['', 'HEAD'],
+  ['HEAD', ''],
+  ['', '--'],
+  ['--', ''],
+  ['HEAD', '--', ''],
+  ['HEAD', '--', 'f', ''],
+  ['--ignore-missing', ''],
+  ['--ignore-missing', '', 'HEAD'],
+  ['--ignore-missing', '', '--'],
+  ['--ignore-missing', 'HEAD', '--', ''],
+  ['', '--ignore-missing'],
+  ['', '--ignore-missing', 'HEAD'],
+  ['HEAD', '--ignore-missing', ''],
+  ['--ignore-missing', '', '--ignore-missing'],
+  ['', '--ignore-missing', '--ignore-missing'],
+  ['-O', '--', 'HEAD'],
+  ['-O', '--', 'HEAD', '--', 'f'],
+  ['--default', '--', 'HEAD'],
+  ['-O', 'f', 'HEAD'],
+  ['HEAD', '--', 'f'],
+  ['^'],
+  ['^', '--'],
+  // With files named "^", "^^HEAD" and "~1", a word after a path is a path too.
+  ...LEFT_TO_GIT,
+  ['f', '^'],
+  ['f', '^^HEAD'],
+  ['f', '~1'],
+  ['HEAD', 'f', '^'],
+  ['--ignore-missing', '^', 'HEAD'],
+  ['^', '--ignore-missing', 'HEAD'],
+  ['HEAD', '--', '^'],
+  ['^^'],
+  ['^^HEAD'],
+  ['HEAD', '~', '--'],
+  ['~1', '--'],
+  ['~1', '--', 'f'],
+  ['^~', 'HEAD'],
+  [':', '--'],
+  ['^:', '--'],
+  ['^@'],
+  ['@'],
+  ['HEAD', '^HEAD~1'],
+  ['--ignore-missing', '~', 'HEAD', '--'],
+  ['HEAD', '--', '~'],
+  ['--all', ''],
+  ['--not', ''],
+  ['--stdin', ''],
+  ['--ignore-missing', '--stdin', ''],
+  // log, show and whatchanged reach -h in their first option pass, before any revision word.
+  ['', '--ignore-missing', '-h'],
+];
+
+function tokens(words: readonly string[]): unknown[] {
+  const result: unknown[] = [];
+  let pendingFlag: string | undefined;
+  for (const word of words) {
+    if (pendingFlag !== undefined) {
+      result.push([pendingFlag, word]);
+      pendingFlag = undefined;
+    } else if (word === '-O' || word === '--default') {
+      pendingFlag = word;
+    } else if (word.startsWith('-')) {
+      result.push([word]);
+    } else {
+      result.push({ operand: word });
+    }
+  }
+  return result;
+}
+
+describe('empty revisions, empty pathspecs and detached "--" values in revision walkers', () => {
+  let root: string;
+  let repo: WorktreeRepo;
+  let env: Record<string, string>;
+  beforeAll(async () => {
+    root = await mkdtemp(join(tmpdir(), 'type-git-revision-empty-'));
+    env = {
+      PATH: process.env.PATH ?? '',
+      HOME: root,
+      XDG_CONFIG_HOME: root,
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_COUNT: '0',
+      LC_ALL: 'C',
+      GIT_AUTHOR_NAME: 'Test',
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+    };
+    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    await writeFile(join(repo.workdir, 'f'), 'one\n');
+    await repo.add('f');
+    await repo.commit({ message: 'one' });
+    await writeFile(join(repo.workdir, 'f'), 'two\n');
+    for (const name of ['^', '^^HEAD', '~1']) {
+      await writeFile(join(repo.workdir, name), 'path\n');
+    }
+    await repo.add(['f', '^', '^^HEAD', '~1']);
+    await repo.commit({ message: 'two' });
+  });
+  afterAll(async () => {
+    await rm(root, { recursive: true, force: true });
+  });
+  const native = (words: readonly string[]) =>
+    spawnSync('git', ['-C', repo.workdir, ...words], {
+      env,
+      input: '',
+      encoding: 'utf8',
+      timeout: 10000,
+    });
+
+  const commands = ['log', 'show', 'diff-tree', 'shortlog', 'whatchanged'] as const;
+  it.each(commands)('%s refuses exactly what Git refuses', (command) => {
+    const prefix = command === 'whatchanged' ? ['--i-still-use-this'] : [];
+    if (command === 'whatchanged') {
+      // Older Git has no opt-in word; its whatchanged grammar is not part of this check.
+      const probe = native([command, ...prefix, '-1', 'HEAD']);
+      if (probe.status !== 0) {
+        return;
+      }
+    }
+    for (const words of CASES) {
+      if (command === 'shortlog' && words.includes('--stdin')) {
+        // shortlog has no --stdin option.
+        continue;
+      }
+      const label = JSON.stringify([command, ...prefix, ...words]);
+      const result = native([command, ...prefix, ...words]);
+      const args = [...prefix.map((word) => [word]), ...tokens(words)];
+      if (result.status === 0 || (result.status === 129 && result.stdout.startsWith('usage:'))) {
+        expect(() => commandArguments(command, args as never), label).not.toThrow();
+        continue;
+      }
+      const diagnostic = result.stderr.split('\n')[0] ?? '';
+      if (LEFT_TO_GIT.some((left) => JSON.stringify(left) === JSON.stringify(words))) {
+        expect(result.status, label).toBe(128);
+        expect(() => commandArguments(command, args as never), label).not.toThrow();
+        continue;
+      }
+      if (
+        command === 'diff-tree' &&
+        result.status === 129 &&
+        diagnostic.startsWith('usage:') &&
+        (words.includes('--ignore-missing') || words[0] === 'f')
+      ) {
+        // --ignore-missing skipped every revision, or the words were paths because "f" names no
+        // revision, so no tree is left. Whether a word names a revision is decided at runtime.
+        expect(() => commandArguments(command, args as never), label).not.toThrow();
+        continue;
+      }
+      if (command === 'diff-tree' && result.status === 129 && diagnostic.startsWith('usage:')) {
+        // A -h left over after setup_revisions prints the usage, which type-git treats as help;
+        // otherwise no tree is left, a usage error.
+        if (words.includes('-h')) {
+          expect(() => commandArguments(command, args as never), label).not.toThrow();
+        } else {
+          expect(() => commandArguments(command, args as never), label).toThrow(GitArgumentError);
+        }
+        continue;
+      }
+      expect(
+        REFUSALS.some((pattern) => pattern.test(diagnostic)),
+        `${label}: ${diagnostic}`,
+      ).toBe(true);
+      expect(() => commandArguments(command, args as never), label).toThrow(GitArgumentError);
+    }
+  });
+
+  /** diff-tree reads -h only after setup_revisions, and without --stdin it needs a tree. */
+  const DIFF_TREE_CASES: readonly (readonly string[])[] = [
+    [],
+    ['-p'],
+    ['-r', '--', 'f'],
+    ['--not'],
+    ['--all'],
+    ['--branches'],
+    ['--default', 'HEAD'],
+    ['--stdin'],
+    ['-h'],
+    ['--help-all'],
+    ['HEAD', '-h'],
+    ['-h', 'HEAD'],
+    ['', '-h'],
+    ['-h', ''],
+    ['^', '-h'],
+    ['-h', '^^HEAD', '--'],
+    ['HEAD', '--', '', '-h'],
+    ['--stdin', '-h'],
+  ];
+  it('diff-tree refuses a missing tree, and the revision errors that precede a later -h', () => {
+    for (const words of DIFF_TREE_CASES) {
+      const label = JSON.stringify(['diff-tree', ...words]);
+      const result = native(['diff-tree', ...words]);
+      const args = tokens(words);
+      // Git prints the usage for a -h (on stdout only for a sole -h in Git 2.55.0); type-git
+      // treats every -h as help, but Git refuses the revision words before it reaches a later -h.
+      const usage =
+        result.status === 129 && `${result.stdout}${result.stderr}`.startsWith('usage:');
+      if (result.status === 0 || (usage && words.includes('-h')) || words[0] === '--help-all') {
+        expect(() => commandArguments('diff-tree', args as never), label).not.toThrow();
+        continue;
+      }
+      expect(result.status, label).not.toBe(0);
+      expect(() => commandArguments('diff-tree', args as never), label).toThrow(GitArgumentError);
+    }
+  });
+
+  /** blame reads --ignore-missing in its option pass, so it applies wherever it appears. */
+  const BLAME_CASES: readonly (readonly string[])[] = [
+    ['', 'f'],
+    ['--ignore-missing', '', 'f'],
+    ['', '--ignore-missing', 'f'],
+    ['--ignore-missing', '', '', 'f'],
+    ['--ignore-missing', 'HEAD', '', 'f'],
+    ['--ignore-missing', 'f', ''],
+    ['--ignore-missing', ''],
+    ['--ignore-missing', 'HEAD', 'f', ''],
+    ['--ignore-missing', '', '--', 'f'],
+    ['--ignore-missing', '', '--', ''],
+    ['--ignore-missing', 'HEAD', '--', ''],
+    ['--ignore-missing', '--', '', 'f'],
+    ['--ignore-missing', '--', 'f', ''],
+    ['--ignore-missing', '--', '', 'HEAD'],
+    ['--ignore-missing', '^', 'f'],
+  ];
+  /**
+   * Refused by Git only because the final word names a revision: "<path> <rev>" then makes the
+   * empty first word the path. Whether a word names a revision is decided at runtime.
+   */
+  const BLAME_LEFT_TO_GIT: readonly (readonly string[])[] = [['--ignore-missing', '', 'HEAD']];
+  it('blame with --ignore-missing refuses an empty path but not an empty revision', () => {
+    for (const words of [...BLAME_CASES, ...BLAME_LEFT_TO_GIT]) {
+      const label = JSON.stringify(['blame', ...words]);
+      const result = native(['blame', ...words]);
+      const args = tokens(words);
+      if (result.status === 0) {
+        expect(() => commandArguments('blame', args as never), label).not.toThrow();
+        continue;
+      }
+      if (BLAME_LEFT_TO_GIT.some((left) => JSON.stringify(left) === JSON.stringify(words))) {
+        expect(result.status, label).toBe(128);
+        expect(() => commandArguments('blame', args as never), label).not.toThrow();
+        continue;
+      }
+      expect(() => commandArguments('blame', args as never), label).toThrow(GitArgumentError);
+    }
+  });
+
+  it('stash list leaves empty words to Git, which reads them only when a stash exists', async () => {
+    const words: readonly (readonly string[])[] = [
+      [''],
+      ['--', ''],
+      ['^'],
+      ['--ignore-missing', ''],
+    ];
+    // Without refs/stash, list_stash returns before running log, so every word is accepted.
+    for (const list of words) {
+      const label = JSON.stringify(['stash', 'list', ...list]);
+      expect(native(['stash', 'list', ...list]).status, label).toBe(0);
+      expect(() => commandArguments('stash list', tokens(list) as never), label).not.toThrow();
+    }
+    await writeFile(join(repo.workdir, 'f'), 'three\n');
+    expect(native(['stash', 'push', '-q']).status).toBe(0);
+    // With a stash, the words reach log before refs/stash, so an empty one is refused there.
+    expect(native(['stash', 'list', '']).status).not.toBe(0);
+    expect(native(['stash', 'list', '--ignore-missing', '']).status).toBe(0);
+  });
+});

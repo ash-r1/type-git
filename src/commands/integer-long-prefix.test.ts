@@ -3,13 +3,17 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import fixture from '../../test/fixtures/integer-long-prefix-native.json';
 import * as tg from '../../test/support/api.js';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
+
+const fixture = readJsonFixture<
+  typeof import('../../test/fixtures/integer-long-prefix-native.json')
+>('integer-long-prefix-native.json');
 
 let root: string;
 let repo: WorktreeRepo;

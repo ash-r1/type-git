@@ -3,8 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/conditional-stash-corpus.json';
 import * as tg from '../../test/support/api.js';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { refusesLiteralOperand } from '../../test/support/literal-operand.js';
 import { createContext } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
@@ -14,6 +14,10 @@ import { conditionalCommandPaths } from './conditional-command.js';
 import { COMMAND_SPECS } from './generated.js';
 import { initialParserPass } from './initial-parser-pass.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/conditional-stash-corpus.json')>(
+  'conditional-stash-corpus.json',
+);
 
 describe('conditional stash-list delegation', () => {
   const spec = COMMAND_SPECS['stash list'];

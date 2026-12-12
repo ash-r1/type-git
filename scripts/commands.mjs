@@ -20,7 +20,7 @@ const additional = JSON.parse(await readFile(new URL('spec/lfs-command-rules.jso
 const temp = await mkdtemp(join(tmpdir(), 'type-git-cli-spec-'));
 try {
   await writeFile(join(temp, 'package.json'), '{"type":"module"}');
-  for (const name of ['blame-line-range', 'log-line-range', 'fast-import-unsigned', 'commands', 'inputs', 'model', 'scalars', 'git-scalars', 'string-callback', 'string-callbacks.generated', 'ascii', 'git-boolean', 'boolean-callbacks.generated', 'git-integer', 'git-decimal', 'help-probe', 'git-timestamp', 'compound-decimal', 'compound-decimals.generated', 'numeric-callbacks.generated', 'c-abi', 'object-filter', 'refname', 'reflog', 'notes', 'archive', 'sparse-checkout', 'symbolic-ref', 'ref-format', 'shared-permission', 'commit-ident', 'push-refspecs', 'config-parameters', 'config-values', 'decision-diagram', 'submodule']) {
+  for (const name of ['blame-line-range', 'log-line-range', 'revision-base', 'fast-import-unsigned', 'commands', 'inputs', 'model', 'scalars', 'git-scalars', 'string-callback', 'string-callbacks.generated', 'ascii', 'git-boolean', 'boolean-callbacks.generated', 'git-integer', 'git-decimal', 'help-probe', 'git-timestamp', 'compound-decimal', 'compound-decimals.generated', 'numeric-callbacks.generated', 'c-abi', 'object-filter', 'refname', 'reflog', 'notes', 'archive', 'sparse-checkout', 'apply-directory', 'symbolic-ref', 'ref-format', 'shared-permission', 'commit-ident', 'push-refspecs', 'config-parameters', 'config-values', 'decision-diagram', 'submodule']) {
     const source = await readFile(new URL(`src/constraints/${name}.ts`, root), 'utf8');
     await writeFile(join(temp, `${name}.js`), ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } }).outputText);
   }
@@ -57,16 +57,22 @@ try {
     if (name === 'lfs checkout') inherited.push(...INPUT_CONSTRAINTS.lfsCheckout.map(rename));
     const rules = [...inherited, ...(additional[name] ?? [])];
     if (entry.minimumOperands !== undefined) rules.push({ id: `cli.${name.replaceAll(' ', '.')}.operands`, kind: 'arity', key: 'operands', min: entry.minimumOperands, origin: 'git', reason: 'The completion helper requires at least one literal argument, including an empty fragment.', source: entry.source });
-    const keys = new Set(['argumentTokens', 'operands', 'operand0', 'operand1', 'inRepository', 'hasSeparator', 'operandsBeforeSeparator', 'pathsAfterSeparator', ...Object.keys(entry.initial ?? {}), ...[...Object.values(entry.options), ...(entry.numericOption ? [entry.numericOption] : [])].flatMap((opt) => [opt.key, ...(opt.effects ?? []).map(effect => effect.key)])]);
+    const keys = new Set(['argumentTokens', 'operands', 'operand0', 'operand1', 'operandLast', 'inRepository', 'hasSeparator', 'operandsBeforeSeparator', 'pathsAfterSeparator', ...Object.keys(entry.initial ?? {}), ...[...Object.values(entry.options), ...(entry.numericOption ? [entry.numericOption] : [])].flatMap((opt) => [opt.key, ...(opt.effects ?? []).map(effect => effect.key)])]);
     for (const rule of rules) for (const key of referencedKeys(rule)) if (!keys.has(key)) throw new Error(`${name}: rule ${rule.id} refers to unknown input ${key}`);
     const { minimumOperands: _minimumOperands, ...entrySpec } = entry;
     catalog[name] = { ...entrySpec, options: Object.fromEntries(Object.entries(entry.options).map(([flag, opt]) => [flag, opt.repeat ? { ...opt, skipEmpty: true } : opt])), rules };
   }
   for (const name of Object.keys(additional)) if (!catalog[name]) throw new Error(`Rules for unknown command ${name}`);
   for (const [name, entry] of Object.entries(catalog)) {
-    const keys = new Set(['argumentTokens', 'operands', 'operand0', 'operand1', 'inRepository', 'hasSeparator', 'operandsBeforeSeparator', 'pathsAfterSeparator', ...Object.keys(entry.initial ?? {}), ...[...Object.values(entry.options), ...(entry.numericOption ? [entry.numericOption] : [])].flatMap((opt) => [opt.key, ...(opt.effects ?? []).map(effect => effect.key)])]);
+    const keys = new Set(['argumentTokens', 'operands', 'operand0', 'operand1', 'operandLast', 'inRepository', 'hasSeparator', 'operandsBeforeSeparator', 'pathsAfterSeparator', ...Object.keys(entry.initial ?? {}), ...[...Object.values(entry.options), ...(entry.numericOption ? [entry.numericOption] : [])].flatMap((opt) => [opt.key, ...(opt.effects ?? []).map(effect => effect.key)])]);
     if (entry.parserExit?.remainingPartition) keys.add(entry.parserExit.remainingPartition.operandKey);
     for (const rule of entry.rules) for (const key of referencedKeys(rule)) if (!keys.has(key)) throw new Error(`${name}: rule ${rule.id} refers to unknown input ${key}`);
+    for (const id of entry.parserExit?.firstPassRules ?? []) {
+      const rule = entry.rules.find((candidate) => candidate.id === id);
+      const firstPass = new Set(entry.parserExit.firstPassOptions ?? []);
+      const firstPassKeys = new Set(Object.entries(entry.options).filter(([flag]) => firstPass.has(flag)).flatMap(([, opt]) => [opt.key, ...(opt.effects ?? []).map(effect => effect.key)]));
+      if (!rule || referencedKeys(rule).some((key) => !firstPassKeys.has(key))) throw new Error(`${name}: first-pass rule ${id} must exist and read only first-pass option keys`);
+    }
     for (const option of [...Object.values(entry.options), ...(entry.numericOption ? [entry.numericOption] : [])]) for (const rule of option.checks ?? []) for (const key of referencedKeys(rule)) if (key !== '$value' && key !== '$remaining' && !keys.has(key)) throw new Error(`${name}: transition ${rule.id} refers to unknown input ${key}`);
   }
   for (const [name, entry] of Object.entries(catalog)) {
@@ -105,7 +111,8 @@ try {
       const target = entry.options[option.emptyValueFlag];
       if (flag.startsWith('--') || !option.emptyValueFlag.startsWith('--') || !option.value.startsWith('optional-') || !target || target.key !== option.key || target.value !== option.value) throw new Error(`${name} ${flag}: invalid empty-value alias`);
     }
-    const keys = new Set([...Object.keys(entry.initial ?? {}), ...Object.values(entry.options).flatMap(option => [option.key, ...(option.effects ?? []).map(effect => effect.key)])]);
+    // Operands read so far are also live state: an effect may test the words that precede its option.
+    const keys = new Set(['operandsBeforeSeparator', ...Object.keys(entry.initial ?? {}), ...Object.values(entry.options).flatMap(option => [option.key, ...(option.effects ?? []).map(effect => effect.key)])]);
     for (const [flag, option] of Object.entries(entry.options)) for (const effect of option.effects ?? []) for (const predicate of effect.when?.all ?? []) {
       for (const key of [predicate.key, ...(predicate.valueKey ? [predicate.valueKey] : [])]) if (!keys.has(key)) throw new Error(`${name} ${flag}: effect refers to unknown input ${key}`);
     }

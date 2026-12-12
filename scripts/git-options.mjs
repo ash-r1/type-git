@@ -94,7 +94,7 @@ export function gitOptions(upstream, scopes, rules, groups = {}, numericSnapshot
       if (scope.conditionalCommand && (definitionsFor(firstPassTables, command).length || wrappers?.length || remainingTables?.length || remainingGroups?.length)) throw new Error(`${command}: conditional invocation currently requires an empty first parser without intermediate phases`);
       if (exit.remainingPartition) {
         const { optionPrefix, operandKey } = exit.remainingPartition;
-        const reserved = ['operands', 'operandsBeforeSeparator', 'pathsAfterSeparator', 'operand0', 'operand1', 'argumentTokens', 'inRepository', 'hasSeparator', 'help', 'parserExited', 'ended', 'literalOperands'];
+        const reserved = ['operands', 'operandsBeforeSeparator', 'pathsAfterSeparator', 'operand0', 'operand1', 'operandLast', 'argumentTokens', 'inRepository', 'hasSeparator', 'help', 'parserExited', 'ended', 'literalOperands'];
         if (typeof optionPrefix !== 'string' || !optionPrefix || typeof operandKey !== 'string' || !/^[a-z][a-z0-9-]*$/.test(operandKey) || reserved.includes(operandKey) || Object.hasOwn(scope.initial ?? {}, operandKey) || Object.values(options).some(option => option.key === operandKey || option.effects?.some(effect => effect.key === operandKey))) throw new Error(`${command}: invalid or colliding retained-word partition`);
         if (exit.remainingOperands || scope.conditionalCommand) throw new Error(`${command}: retained-word partition requires a revision pass`);
       }
@@ -133,6 +133,8 @@ export function gitOptions(upstream, scopes, rules, groups = {}, numericSnapshot
     const target = result[scope.inheritOptions];
     if (!target || scopes[scope.inheritOptions].inheritOptions || scope.conditionalCommand?.invoke.command !== scope.inheritOptions) throw new Error(`${command}: option inheritance requires a direct conditional target`);
     result[command].options = { ...target.options, ...result[command].options };
+    // Inherited effects may read the target's constant inputs.
+    if (target.initial) result[command].initial = { ...target.initial, ...result[command].initial };
     if (target.numericOption) result[command].numericOption = target.numericOption;
   }
   for (const command of Object.keys(rules)) if (!result[command]) throw new Error(`Rules for unknown Git scope: ${command}`);

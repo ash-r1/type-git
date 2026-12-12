@@ -57,8 +57,11 @@ export function initialParserPass(
     argv.slice(start).map((_, offset) => flags[start + offset] === true);
   /** Retain the words from `start` with their provenance. */
   const retainFrom = (start: number) => {
-    remaining.push(...argv.slice(start));
-    remainingFlags.push(...flagsFrom(start));
+    // One word at a time: spreading a long argv would exceed the engine's argument limit.
+    for (let index = start; index < argv.length; index++) {
+      remaining.push(argv[index]!);
+      remainingFlags.push(flags[index] === true);
+    }
   };
   // Git's top-level dispatcher owns this position, before the command parser runs.
   if (exit.exceptFirst?.includes(argv[0] ?? '')) {

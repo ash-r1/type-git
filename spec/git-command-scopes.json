@@ -4003,7 +4003,8 @@
         "--no-compact-summary",
         "--no-no-patch",
         "--no-patch",
-        "-s"
+        "-s",
+        "--ignore-missing"
       ]
     },
     "options": {
@@ -4266,6 +4267,50 @@
             "set": false
           }
         ]
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
       }
     },
     "numericOption": {
@@ -4284,6 +4329,10 @@
           "set": false
         }
       ]
+    },
+    "initial": {
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "show": {
@@ -4334,7 +4383,8 @@
         "--no-compact-summary",
         "--no-no-patch",
         "--no-patch",
-        "-s"
+        "-s",
+        "--ignore-missing"
       ]
     },
     "options": {
@@ -4597,6 +4647,50 @@
             "set": false
           }
         ]
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
       }
     },
     "numericOption": {
@@ -4617,7 +4711,9 @@
       ]
     },
     "initial": {
-      "no-walk": true
+      "no-walk": true,
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "diff": {
@@ -5034,6 +5130,50 @@
             "source": "Git2.25.1 builtin/diff-tree.c revision setup/usage; Git2.55.0 builtin/diff-tree.c show_usage_if_asked and usage.c"
           }
         ]
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
       }
     },
     "numericOption": {
@@ -5052,6 +5192,33 @@
           "set": false
         }
       ]
+    },
+    "detachedWordScan": {
+      "stopKey": "revision-prescan-stopped",
+      "wordKey": "revision-prescan-word",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree; revision.c:setup_revisions (first \"--\" search)",
+      "reason": "setup_revisions takes the first raw \"--\" as the path separator before any option consumes its value, so detached option values are raw words in that search.",
+      "checks": [
+        {
+          "id": "diff-tree.detached-dashdash",
+          "kind": "forbid",
+          "when": [
+            {
+              "key": "$value",
+              "test": "equals",
+              "value": "--"
+            }
+          ],
+          "origin": "git",
+          "source": "Git 2.55.0 revision.c:setup_revisions",
+          "reason": "setup_revisions takes a detached \"--\" value as the path separator, so the option loses its value (\"switch `O' requires a value\", \"bad --default argument\")."
+        }
+      ]
+    },
+    "initial": {
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "diff --no-index": {
@@ -6401,10 +6568,6 @@
     "tables": [
       "apply.c:apply_parse_options:builtin_apply_options"
     ],
-    "omitOptions": [
-      "--no-whitespace",
-      "--no-directory"
-    ],
     "options": {
       "-p": {
         "key": "p",
@@ -6446,7 +6609,86 @@
           "signed": false,
           "bits": 32
         }
+      },
+      "--directory": {
+        "key": "directory",
+        "value": "string",
+        "parser": "apply-directory"
+      },
+      "--no-whitespace": {
+        "key": "whitespace",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "The --whitespace callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.",
+          "source": "Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_whitespace BUG_ON_OPT_NEG"
+        }
+      },
+      "--no-directory": {
+        "key": "directory",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "The --directory callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.",
+          "source": "Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_directory BUG_ON_OPT_NEG"
+        }
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.apply.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.apply.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.",
+      "source": "Git 2.55.0 builtin/apply.c:cmd_apply; apply.c:apply_parse_options; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "am": {
@@ -6546,7 +6788,60 @@
             "set": true
           }
         ]
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.am.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.am.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "origin": "git",
+      "reason": "A sole -h or --help-all prints the usage before configuration and session state are read; elsewhere ordinary parse-options internal help exits at its position before later callbacks and the session checks. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.",
+      "source": "Git 2.55.0 builtin/am.c:cmd_am (show_usage_with_options_if_asked, parse_options); parse-options.c:parse_options/parse_long_opt/parse_short_opt"
     }
   },
   "ls-files": {
@@ -12114,6 +12409,12 @@
       "remainingSingleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
+      ],
+      "firstPassRules": [
+        "cli.format-patch.cover-mode",
+        "cli.format-patch.from-ident",
+        "cli.format-patch.numbered-subject",
+        "cli.format-patch.subject-prefix"
       ]
     },
     "numericOption": {
@@ -12394,6 +12695,9 @@
       "remainingSingleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
+      ],
+      "remainingOverrides": [
+        "--ignore-missing"
       ]
     },
     "options": {
@@ -12411,6 +12715,50 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--ignore-missing": {
+        "key": "ignore-missing",
+        "value": "flag",
+        "effects": [
+          {
+            "key": "empty-revision-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "empty-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "bare-caret-before-ignore-missing",
+            "set": true,
+            "when": {
+              "all": [
+                {
+                  "key": "ignore-missing-seen",
+                  "test": "inactive"
+                },
+                {
+                  "key": "operandsBeforeSeparator",
+                  "test": "includes",
+                  "valueKey": "bare-caret-operand"
+                }
+              ]
+            }
+          },
+          {
+            "key": "ignore-missing-seen",
+            "set": true
+          }
+        ]
       }
     },
     "numericOption": {
@@ -12429,6 +12777,10 @@
           "set": false
         }
       ]
+    },
+    "initial": {
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "shortlog": {
@@ -12496,6 +12848,10 @@
           "set": false
         }
       ]
+    },
+    "initial": {
+      "empty-operand": "",
+      "bare-caret-operand": "^"
     }
   },
   "show-branch": {
@@ -13298,7 +13654,41 @@
     "tables": [
       "builtin/rev-parse.c:cmd_parseopt:parseopt_opts"
     ],
-    "source": "builtin/rev-parse.c"
+    "source": "builtin/rev-parse.c:cmd_parseopt",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "cmd_parseopt runs the ordinary option pass with PARSE_OPT_KEEP_DASHDASH before reading stdin: long prefixes, negations and help are resolved, --end-of-options is consumed, and the first retained word must be --. --help is never the first word of git rev-parse here, so the documentation dispatcher does not see it. The words after -- are parsed by the option specification read from stdin.",
+      "source": "Git 2.55.0 builtin/rev-parse.c:cmd_parseopt; parse-options.c:parse_options_step; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/rev-parse.c:cmd_parseopt:parseopt_opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": true,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "remainingSeparator": {
+        "origin": "git",
+        "reason": "cmd_parseopt requires the first retained word to be --; every later word, -- included, belongs to the stdin option specification.",
+        "source": "Git 2.55.0 builtin/rev-parse.c:cmd_parseopt",
+        "maxIndex": 0
+      }
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
   },
   "rev-parse --sq-quote": {
     "tables": [],

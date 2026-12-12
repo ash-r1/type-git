@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import corpus from '../../test/fixtures/parser-exit-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
 import { CliRunner } from '../runner/cli-runner.js';
@@ -7,6 +7,11 @@ import { StrictCommandRunner } from '../strict/command-runner.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import type { GitCommandName } from './types.js';
+
+const corpus =
+  readJsonFixture<typeof import('../../test/fixtures/parser-exit-corpus.json')>(
+    'parser-exit-corpus.json',
+  );
 
 describe('ordered exits in audited single-pass parsers', () => {
   it('agrees with the independent Git corpus and preserves every serialized word', () => {
