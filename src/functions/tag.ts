@@ -1,0 +1,233 @@
+import {
+  checkedNewTagName,
+  checkedOperand,
+  checkedOptionValue,
+  checkedRefSortKey,
+  checkedRevision,
+  checkedTagName,
+} from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
+import type { TagCreateOpts, TagInfo, TagListOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { parseLines } from '../parsers/index.js';
+
+export async function tagList(
+  repo: WorktreeRepoHandle,
+  opts?: TagListOpts & ExecOpts,
+): Promise<string[]> {
+  const { runner, context } = repoStateOf(repo);
+  const args = ['tag', '--list'];
+
+  // Existing options
+  if (opts?.sort !== undefined) {
+    args.push(
+      `--sort=${checkedRefSortKey('tag.list', checkedOptionValue('tag.list', 'sort', opts.sort))}`,
+    );
+  }
+
+  // New options
+  if (opts?.lines !== undefined) {
+    args.push(`-n${opts.lines}`);
+  }
+
+  if (opts?.contains !== undefined) {
+    args.push(`--contains=${checkedOptionValue('tag.list', 'contains', opts.contains)}`);
+  }
+
+  if (opts?.noContains !== undefined) {
+    args.push(`--no-contains=${checkedOptionValue('tag.list', 'noContains', opts.noContains)}`);
+  }
+
+  if (opts?.merged !== undefined) {
+    args.push(`--merged=${checkedOptionValue('tag.list', 'merged', opts.merged)}`);
+  }
+
+  if (opts?.noMerged !== undefined) {
+    args.push(`--no-merged=${checkedOptionValue('tag.list', 'noMerged', opts.noMerged)}`);
+  }
+
+  if (opts?.pointsAt !== undefined) {
+    args.push(`--points-at=${checkedOptionValue('tag.list', 'pointsAt', opts.pointsAt)}`);
+  }
+
+  if (opts?.ignoreCase) {
+    args.push('--ignore-case');
+  }
+
+  // An empty pattern is forwarded: `git tag -l ''` lists no tags.
+  if (opts?.pattern !== undefined) {
+    args.push(checkedOperand('tag.list', 'pattern', opts.pattern));
+  }
+
+  const result = await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+
+  return parseLines(result.stdout);
+}
+
+export async function tagCreate(
+  repo: WorktreeRepoHandle,
+  name: string,
+  opts?: TagCreateOpts & ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  validateOptions('tagCreate', opts);
+  const args = ['tag'];
+
+  // Existing options
+  if (opts?.sign) {
+    args.push('-s');
+  }
+
+  if (opts?.message !== undefined) {
+    // If signing with -s, we don't need -a (signed tags are always annotated)
+    if (!opts.sign) {
+      args.push('-a');
+    }
+    args.push('-m', opts.message);
+  }
+
+  if (opts?.force) {
+    args.push('--force');
+  }
+
+  // New options
+  if (opts?.file !== undefined) {
+    // If using file, we need -a for annotated tag (unless signing)
+    if (!(opts.sign || opts.message)) {
+      args.push('-a');
+    }
+    args.push('--file', opts.file);
+  }
+
+  if (opts?.trailer) {
+    const trailers = Array.isArray(opts.trailer) ? opts.trailer : [opts.trailer];
+    for (const trailer of trailers) {
+      args.push('--trailer', trailer);
+    }
+  }
+
+  if (opts?.cleanup) {
+    args.push(`--cleanup=${opts.cleanup}`);
+  }
+
+  // An empty localUser is forwarded: `-u ''` still asks Git to sign the tag.
+  if (opts?.localUser !== undefined) {
+    args.push(`--local-user=${opts.localUser}`);
+  }
+
+  if (opts?.createReflog) {
+    args.push('--create-reflog');
+  }
+
+  args.push(checkedNewTagName('tag.create', 'name', checkedOperand('tag.create', 'name', name)));
+
+  if (opts?.commit !== undefined) {
+    args.push(checkedRevision('tag.create', 'commit', opts.commit));
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+}
+
+export async function tagDelete(
+  repo: WorktreeRepoHandle,
+  name: string,
+  opts?: ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  await runner.runOrThrow(
+    context,
+    ['tag', '-d', checkedTagName('tag.delete', 'name', checkedOperand('tag.delete', 'name', name))],
+    {
+      signal: opts?.signal,
+    },
+  );
+}
+
+export async function tagShow(
+  repo: WorktreeRepoHandle,
+  name: string,
+  opts?: ExecOpts,
+): Promise<TagInfo> {
+  const { runner, context } = repoStateOf(repo);
+  // Try to get tag info using cat-file
+  const typeResult = await runner.runOrThrow(
+    context,
+    ['cat-file', '-t', checkedOperand('tag.show', 'name', name)],
+    {
+      signal: opts?.signal,
+    },
+  );
+
+  const isAnnotated = typeResult.stdout.trim() === 'tag';
+
+  if (isAnnotated) {
+    const result = await runner.runOrThrow(context, ['cat-file', 'tag', name], {
+      signal: opts?.signal,
+    });
+
+    const lines = result.stdout.split('\n');
+    let commit = '';
+    let taggerName = '';
+    let taggerEmail = '';
+    let taggerDate: Date | undefined;
+    const messageLines: string[] = [];
+    let inMessage = false;
+
+    for (const line of lines) {
+      if (line.startsWith('object ')) {
+        commit = line.slice(7);
+      } else if (line.startsWith('tagger ')) {
+        const match = line.match(/^tagger (.+?) <(.+?)> (\d+)/);
+        if (match) {
+          const matchedName = match[1];
+          const matchedEmail = match[2];
+          const matchedTimestamp = match[3];
+          if (
+            matchedName !== undefined &&
+            matchedEmail !== undefined &&
+            matchedTimestamp !== undefined
+          ) {
+            taggerName = matchedName;
+            taggerEmail = matchedEmail;
+            taggerDate = new Date(Number.parseInt(matchedTimestamp, 10) * 1000);
+          }
+        }
+      } else if (line === '') {
+        inMessage = true;
+      } else if (inMessage) {
+        messageLines.push(line);
+      }
+    }
+
+    return {
+      name,
+      commit,
+      annotated: true,
+      message: messageLines.join('\n').trim() || undefined,
+      tagger:
+        taggerName && taggerDate
+          ? {
+              name: taggerName,
+              email: taggerEmail,
+              date: taggerDate,
+            }
+          : undefined,
+    };
+  } else {
+    // Lightweight tag - get the commit it points to
+    const result = await runner.runOrThrow(context, ['rev-parse', name], {
+      signal: opts?.signal,
+    });
+
+    return {
+      name,
+      commit: result.stdout.trim(),
+      annotated: false,
+    };
+  }
+}

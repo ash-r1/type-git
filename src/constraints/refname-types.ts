@@ -117,6 +117,13 @@ export type TagRefnameLiteral<V> = V extends string
     : RefnameFormat<`refs/tags/${V}`>
   : false;
 
+/** check_refname_format of refs/bisect/<term> (bisect.c:check_term_format), no flags. */
+export type BisectTermLiteral<V> = V extends string
+  ? string extends V
+    ? true
+    : RefnameFormat<`refs/bisect/${V}`>
+  : false;
+
 /** check_refname_format of refs/heads/<name> (init --initial-branch), with no flags. */
 export type InitialBranchLiteral<V> = V extends string
   ? string extends V
@@ -164,3 +171,125 @@ export type WorktreeDefaultBranchLiteral<V> = V extends string
       ? true
       : BranchNameLiteral<AfterLastSeparator<StripTrailing<V>>>
   : false;
+type RootRefCharacter =
+  | 'A'
+  | 'B'
+  | 'C'
+  | 'D'
+  | 'E'
+  | 'F'
+  | 'G'
+  | 'H'
+  | 'I'
+  | 'J'
+  | 'K'
+  | 'L'
+  | 'M'
+  | 'N'
+  | 'O'
+  | 'P'
+  | 'Q'
+  | 'R'
+  | 'S'
+  | 'T'
+  | 'U'
+  | 'V'
+  | 'W'
+  | 'X'
+  | 'Y'
+  | 'Z'
+  | '_'
+  | '-';
+type RootRefSyntax<S extends string> = S extends ''
+  ? true
+  : S extends `${RootRefCharacter}${infer R}`
+    ? RootRefSyntax<R>
+    : false;
+/** refs.c:is_root_ref for a literal name. */
+type RootRef<S extends string> = S extends 'FETCH_HEAD' | 'MERGE_HEAD'
+  ? false
+  : RootRefSyntax<S> extends true
+    ? S extends
+        | `${string}_HEAD`
+        | 'HEAD'
+        | 'AUTO_MERGE'
+        | 'BISECT_EXPECTED_REV'
+        | 'NOTES_MERGE_PARTIAL'
+        | 'NOTES_MERGE_REF'
+        | 'MERGE_AUTOSTASH'
+      ? true
+      : false
+    : false;
+type HexDigit =
+  | '0'
+  | '1'
+  | '2'
+  | '3'
+  | '4'
+  | '5'
+  | '6'
+  | '7'
+  | '8'
+  | '9'
+  | 'a'
+  | 'b'
+  | 'c'
+  | 'd'
+  | 'e'
+  | 'f'
+  | 'A'
+  | 'B'
+  | 'C'
+  | 'D'
+  | 'E'
+  | 'F';
+/** The first 40 characters are hex digits, which both object formats need. */
+type OidHexPrefix<S extends string, N extends readonly unknown[] = []> = N['length'] extends 40
+  ? true
+  : S extends `${HexDigit}${infer R}`
+    ? OidHexPrefix<R, [...N, 0]>
+    : false;
+/** `string` and template types with holes are nonliteral: their checks run at runtime. */
+type Literal<S, Check> = S extends string ? ({} extends Record<S, unknown> ? true : Check) : false;
+type ReflogWriteRef<S extends string> =
+  RootRef<S> extends true
+    ? true
+    : S extends `${string}/${string}`
+      ? RefnameOnelevelLiteral<S>
+      : false;
+
+/** cmd_reflog_write: a root ref or a ref name with no flags, then two hex object IDs. */
+export type ReflogWriteOperandsLiteral<V> = V extends readonly [
+  infer Ref,
+  infer Old,
+  infer New,
+  unknown,
+]
+  ? [
+      Literal<Ref, Ref extends string ? ReflogWriteRef<Ref> : false>,
+      Literal<Old, Old extends string ? OidHexPrefix<Old> : false>,
+      Literal<New, New extends string ? OidHexPrefix<New> : false>,
+    ] extends [true, true, true]
+    ? true
+    : false
+  : true;
+
+/** reflog.c:reflog_delete needs "@{" in every word, with a name before the first one. */
+export type ReflogSelectorLiteral<V> = Literal<
+  V,
+  V extends `@{${string}` ? false : V extends `${string}@{${string}` ? true : false
+>;
+
+/** notes.c:expand_notes_ref, then check_refname_format; see validNotesRef in notes.ts. */
+export type NotesRefLiteral<V> = Literal<
+  V,
+  V extends string
+    ? RefnameOnelevelLiteral<
+        V extends `refs/notes/${string}`
+          ? V
+          : V extends `notes/${string}`
+            ? `refs/${V}`
+            : `refs/notes/${V}`
+      >
+    : false
+>;

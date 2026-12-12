@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/mandatory-subcommand-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { isLiteralOperandRefusal } from '../../test/support/literal-operand.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
+
+const corpus = readJsonFixture<
+  typeof import('../../test/fixtures/mandatory-subcommand-corpus.json')
+>('mandatory-subcommand-corpus.json');
 
 describe('mandatory native subcommand selection', () => {
   it('preserves the selected integer implementation through parent dispatch', () => {

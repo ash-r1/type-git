@@ -48,6 +48,7 @@ export function commandDomains(spec, referencedKeys) {
     ? ['', undefined, 'value']
     : [undefined, 'value'];
   if (spec.rules.some(rule => referencedKeys(rule).includes('operand1'))) domains.operand1 = ['', undefined, 'value'];
+  if (spec.rules.some(rule => referencedKeys(rule).includes('operandLast'))) domains.operandLast = ['', undefined, 'value'];
   domains.inRepository = [undefined, false, true];
   const equalKeys = [];
   function visit(value) {

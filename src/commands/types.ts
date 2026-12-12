@@ -1,4 +1,7 @@
+import type { NormalizablePathLiteral } from '../constraints/apply-directory-types.js';
+import type { ArchiveVirtualFileLiteral } from '../constraints/archive-types.js';
 import type { AsciiLower, AsciiUpper } from '../constraints/ascii-types.js';
+import type { ExpiryDateLiteral } from '../constraints/commit-ident-types.js';
 import type { CompoundDecimalParser } from '../constraints/compound-decimal.js';
 import type { CompoundDecimalLiteral } from '../constraints/compound-decimal-types.js';
 import type { FastImportUnsignedParser } from '../constraints/fast-import-unsigned.js';
@@ -197,6 +200,7 @@ type Empty<C extends GitCommandName> = {
     | 'hasSeparator'
     | 'operand0'
     | 'operand1'
+    | 'operandLast'
     | 'inRepository']?: undefined;
 } & {
   operands: readonly [];
@@ -293,17 +297,31 @@ type EffectCondition<
       },
     ]
   >,
-> = S extends C
-  ? true
-  : {
-        [K in Extract<P[number]['key'], keyof S>]: K extends keyof C
-          ? [C[K]] extends [never]
-            ? K
-            : never
-          : K;
-      }[Extract<P[number]['key'], keyof S>] extends never
-    ? 'unknown'
-    : false;
+> = true extends WideMembership<S, P[number]>
+  ? false
+  : S extends C
+    ? true
+    : {
+          [K in Extract<EffectReadKeys<P[number]>, keyof S>]: K extends keyof C
+            ? [C[K]] extends [never]
+              ? K
+              : never
+            : K;
+        }[Extract<EffectReadKeys<P[number]>, keyof S>] extends never
+      ? 'unknown'
+      : false;
+/** An includes predicate constrains its compared key, so that key decides the effect too. */
+type EffectReadKeys<P> = P extends { key: infer K extends string }
+  ? K | (P extends { valueKey: infer V extends string } ? V : never)
+  : never;
+/** Membership in a list of runtime strings stays a runtime decision: the effect is not assumed. */
+type WideMembership<S, P> = P extends { test: 'includes'; key: infer K extends keyof S }
+  ? S[K] extends readonly (infer E)[]
+    ? string extends E
+      ? true
+      : false
+    : false
+  : false;
 type Effects<S, E extends NonNullable<OptionSpec['effects']>> = [S] extends [never]
   ? never
   : E extends readonly [
@@ -665,7 +683,15 @@ type ScalarLiteral<D extends OptionSpec, V> = D extends { nativeIntegerDeferred:
                 ? StringCallbackLiteral<V, P>
                 : D extends { parser: 'shortlog-group' | 'pull-rebase' | 'fast-export-reencode' }
                   ? ParsedScalarLiteral<D, V>
-                  : true;
+                  : D extends { parser: 'expiry-date' }
+                    ? V extends undefined
+                      ? true
+                      : ExpiryDateLiteral<V>
+                    : D extends { parser: 'archive-virtual-file' }
+                      ? ArchiveVirtualFileLiteral<V>
+                      : D extends { parser: 'apply-directory' }
+                        ? NormalizablePathLiteral<V>
+                        : true;
 type ParsedScalarLiteral<D extends OptionSpec, V> = V extends string
   ? string extends AsciiLower<V>
     ? true
@@ -1149,7 +1175,7 @@ type ApplyToken<
           ? AddOperand<
               Put<
                 Put<
-                  Put<S, 'operands', readonly [...P, V]>,
+                  Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
                   'operand1',
                   P extends readonly [string]
                     ? V
@@ -1344,14 +1370,30 @@ type RevisionPassState<
         ? InvalidPass
         : P extends { exited: true }
           ? PartitionRulesValid<C, S> extends true
-            ? S & { parserExited: true }
+            ? FirstPassRulesValid<C, S> extends true
+              ? S & { parserExited: true }
+              : InvalidPass
             : InvalidPass
           : S
       : InvalidPass
     : P extends { dynamic: true }
-      ? { parserExited: true }
+      ? FirstPassRulesValid<C, State<C, E, InitialState>> extends true
+        ? { parserExited: true }
+        : InvalidPass
       : InvalidPass
   : InvalidPass;
+/** Rules listed in parserExit.firstPassRules, in rule order. */
+type RulesWithIds<R, Id> = R extends readonly [infer H extends Constraint, ...infer Rest]
+  ? H extends { id: Id }
+    ? readonly [H, ...RulesWithIds<Rest, Id>]
+    : RulesWithIds<Rest, Id>
+  : readonly [];
+/** Checks between the option pass and the revision parser hold before its completion exit. */
+type FirstPassRulesValid<C extends GitCommandName, S> = Spec<C> extends {
+  parserExit: { firstPassRules: readonly (infer Id)[] };
+}
+  ? CheckRules<S, RulesWithIds<Spec<C>['rules'], Id>>
+  : true;
 /** Rules that read only a partitioned operand key run before the revision parser can exit. */
 type PartitionRuleKeysOnly<H, K extends string> = H extends
   | { keys: unknown }
@@ -1459,13 +1501,21 @@ type ProfiledConstraint<S, R extends Constraint> = R extends {
   : R;
 /** An input union is safe only when every non-exiting state satisfies each rule. */
 type RuleStateValid<S, H extends Constraint> = S extends
-  | { help: true }
   | { parserExited: true }
   | { repositoryDependent: true }
+  | (H extends { beforeHelp: true } ? never : { help: true })
   ? true
   : S extends ConstraintRequirement<S, ProfiledConstraint<S, H>>
     ? true
     : false;
+/** Help bypasses final rules, except those Git checks before it reaches the help word. */
+type HelpExit<C extends GitCommandName, S, A> = [
+  Extract<Spec<C>['rules'][number], { beforeHelp: true }>,
+] extends [never]
+  ? A
+  : CheckRules<S, Spec<C>['rules']> extends true
+    ? A
+    : never;
 // Evaluate one rule at a time without forming a Cartesian union of all rules.
 type CheckRules<S, R extends readonly Constraint[]> = R extends readonly [
   infer H extends Constraint,
@@ -1509,7 +1559,7 @@ type CheckedLegacyIntegerArguments<
 > = [S] extends [never]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : CheckRules<S, Spec<C>['rules']> extends true
       ? A
       : never;
@@ -1791,7 +1841,7 @@ type DeferredConflictResult<C extends GitCommandName, A extends readonly unknown
 ] extends [never]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : DeferredConflictValid<S> extends true
       ? CheckRules<DeferredConflictFinalState<S>, Spec<C>['rules']> extends true
         ? A
@@ -1854,7 +1904,7 @@ type CheckedLocalParserArguments<
           | { help: true }
           | { parserExited: true }
           | { repositoryDependent: true }
-      ? A
+      ? HelpExit<C, CommandState<C, A>, A>
       : CheckRules<CommandState<C, A>, Spec<C>['rules']> extends true
         ? A
         : CheckedNumericAlternatives<C, A>;
@@ -1937,7 +1987,7 @@ type PinnedCallbackArguments<
   : [S] extends [never]
     ? never
     : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-      ? A
+      ? HelpExit<C, S, A>
       : CheckRules<S, Spec<C>['rules']> extends true
         ? A
         : never;
@@ -2376,7 +2426,7 @@ type BooleanTupleResult<C extends GitCommandName, A extends readonly unknown[], 
 ]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : [S] extends [{ conflictStyle: 'deferred' }]
       ? DeferredConflictResult<C, A, S>
       : CheckRules<S, Spec<C>['rules']> extends true

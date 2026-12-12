@@ -33,7 +33,9 @@ export type Predicate =
         | 'bytesPositive'
         | 'timestampNotDefault'
         /** An array names some value more than once. */
-        | 'repeated';
+        | 'repeated'
+        /** An array holds a word that starts with '-', other than a lone '-'. */
+        | 'includesOptionWord';
     }
   | { key: string; test: 'equals' | 'notEquals'; value: string | number | boolean }
   | { key: string; test: 'startsWith'; value: string }
@@ -47,6 +49,8 @@ export type Constraint = Evidence & {
   nativeEmptyPickaxe?: boolean;
   /** The selected executable owns this version-dependent deprecation prerequisite. */
   nativeWhatchangedOptIn?: boolean;
+  /** Git checks this before it reaches a help word, so a help request does not skip it. */
+  beforeHelp?: boolean;
   /** The selected executable owns pack-redundant deprecation policy. */
   nativePackRedundantOptIn?: boolean;
 } & (
@@ -131,6 +135,11 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return value !== undefined;
     case 'repeated':
       return Array.isArray(value) && new Set(value).size !== value.length;
+    case 'includesOptionWord':
+      return (
+        Array.isArray(value) &&
+        value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
+      );
     case 'equals':
       return value === predicate.value;
     case 'notEquals':
