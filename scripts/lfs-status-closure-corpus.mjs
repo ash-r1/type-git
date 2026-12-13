@@ -178,6 +178,9 @@ const COMMANDS = {
       // rejects the parent-only --force with exit 127.
       [['--force'], ['--help'], operand(''), operand('hooks')],
       [['--help'], operand(''), operand('hooks')],
+      // --help also takes -- as its value, so hooks after it still selects the subcommand.
+      [['--force'], ['--help'], ['--'], operand('hooks')],
+      [['-h'], ['--'], operand('hooks')],
     ],
   },
   'lfs install hooks': {
@@ -209,6 +212,8 @@ const COMMANDS = {
       [operand('-')],
       [operand('-'), operand('hooks')],
     ],
+    // --help takes -- as its value while cobra looks for a subcommand.
+    extra: [[['-h'], ['--'], operand('hooks')]],
   },
   'lfs uninstall hooks': {
     words: [...HELP, ['--']],
@@ -276,11 +281,10 @@ try {
     // git-lfs may accept it as a rev-list pseudo-option (docs: cli.lfs.ls-files.dash-reference),
     // and a line feed inside a reference splits it for git rev-list --stdin
     // (cli.lfs.ls-files.newline-reference). cobra looks for a subcommand among the words before
-    // -- before it parses flags or prints help, skipping empty words and a lone dash, so type-git
-    // refuses hooks, an empty word and a lone dash before -- for lfs install and lfs uninstall,
-    // with or without help.
+    // it parses flags or prints help, skipping empty words and a lone dash and taking the word
+    // after -h or --help as its value even when that word is --, so type-git refuses hooks as
+    // any operand of lfs install and lfs uninstall, before or after --, with or without help.
     const operands = tokens.filter((token) => !Array.isArray(token));
-    const separated = tokens.some((token) => Array.isArray(token) && token[0] === '--');
     const restricted =
       (command === 'lfs ls-files' &&
         !help &&
@@ -288,8 +292,7 @@ try {
           .slice(0, 2)
           .some((token) => token.operand.startsWith('-') || token.operand.includes('\n'))) ||
       ((command === 'lfs install' || command === 'lfs uninstall') &&
-        !separated &&
-        operands.some((token) => ['hooks', '', '-'].includes(token.operand)));
+        operands.some((token) => token.operand === 'hooks'));
     cases.push({
       command,
       tokens,

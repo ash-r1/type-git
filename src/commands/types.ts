@@ -1164,28 +1164,6 @@ type CobraDashOperandRejected<
       ? false
       : ForwardedDashWord<V>
   : false;
-/**
- * cobra (git-lfs) looks for a subcommand among the words before `--` before it parses flags or
- * prints help, skipping empty words and a lone dash, so a subcommand name and those skipped
- * words are refused before `--` wherever they stand.
- */
-type CobraSubcommandOperandRejected<
-  C extends GitCommandName,
-  S,
-  V extends string,
-> = C extends `lfs${string}`
-  ? Spec<C> extends { optionParsing: 'none' }
-    ? false
-    : ParsingEnded<C, S> extends true
-      ? false
-      : `${C} ${V}` extends GitCommandName
-        ? true
-        : V extends '' | '-'
-          ? [Extract<GitCommandName, `${C} ${string}`>] extends [never]
-            ? false
-            : true
-          : false
-  : false;
 type ApplyToken<
   C extends GitCommandName,
   S,
@@ -1210,26 +1188,24 @@ type ApplyToken<
         ? never
         : CobraDashOperandRejected<C, S, V> extends true
           ? never
-          : CobraSubcommandOperandRejected<C, S, V> extends true
-            ? never
-            : S extends { operands: infer P extends readonly string[] }
-              ? AddOperand<
+          : S extends { operands: infer P extends readonly string[] }
+            ? AddOperand<
+                Put<
                   Put<
-                    Put<
-                      Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
-                      'operand1',
-                      P extends readonly [string]
-                        ? V
-                        : S extends { operand1: infer Second }
-                          ? Second
-                          : undefined
-                    >,
-                    'operand0',
-                    P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
+                    Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
+                    'operand1',
+                    P extends readonly [string]
+                      ? V
+                      : S extends { operand1: infer Second }
+                        ? Second
+                        : undefined
                   >,
-                  V
-                >
-              : never
+                  'operand0',
+                  P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
+                >,
+                V
+              >
+            : never
     : ParsingEnded<C, S> extends true
       ? never
       : T extends readonly [infer K extends keyof O, ...unknown[]]
@@ -2879,8 +2855,35 @@ type CheckedOriginalCommandGrammar<
   A extends readonly unknown[],
   Ctx extends CommandGrammarContext,
 > = [A[number]] extends [LocalCommandArgument<C> | LocalCommandArgument<DispatchTarget<C>>]
-  ? CheckedCommandGrammar<C, A, Ctx>
+  ? CobraSubcommandWordUsed<C, A[number]> extends true
+    ? never
+    : CheckedCommandGrammar<C, A, Ctx>
   : never;
+/**
+ * cobra (git-lfs) looks for a subcommand among the words of the command line before it parses
+ * any flag or prints help, and it takes the word after a flag it does not know to be boolean,
+ * such as -h or --help, as that flag's value even when the word is `--`. So a subcommand name
+ * is refused as any operand, before or after `--`, and as any option value, for a git-lfs
+ * command that has subcommands.
+ */
+type CobraSubcommandWordUsed<C extends GitCommandName, T> = C extends `lfs ${string}`
+  ? true extends (
+      T extends { operand: infer V extends string }
+        ? CobraSubcommandName<C, V>
+        : T extends readonly [unknown, ...infer Values]
+          ? CobraSubcommandName<C, Extract<Values[number], string>>
+          : false
+    )
+    ? true
+    : false
+  : false;
+type CobraSubcommandName<C extends GitCommandName, V extends string> = V extends string
+  ? V extends ''
+    ? false
+    : `${C} ${V}` extends GitCommandName
+      ? true
+      : false
+  : false;
 
 /** Select documentation before applying any local parser's option arities or constraints. */
 export type CheckedCommandArguments<

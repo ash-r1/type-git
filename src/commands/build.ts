@@ -294,6 +294,7 @@ function buildArguments(
     throw new GitArgumentError(`Unknown Git command: ${command}`);
   }
   validateArgvStrings(args);
+  refuseCobraSubcommandWords(command, args);
   const documentationDispatch = isDocumentationDispatch(spec, args);
   const documentationLocals: readonly CommandSpec[] = documentationDispatch
     ? [
@@ -704,21 +705,6 @@ function buildArguments(
       ) {
         throw new GitArgumentError(
           'Use an explicit ["--"] separator before an operand starting with a dash',
-        );
-      }
-      // cobra (git-lfs) looks for a subcommand among the words before -- before it parses flags
-      // or prints help, skipping empty words and a lone dash, so type-git refuses a subcommand
-      // name and those skipped words before -- wherever they stand.
-      if (
-        (guard
-          ? !(guardExited || guardEnded || guardLiteral)
-          : !(parserExited || ended || literalOperands)) &&
-        spec.optionParsing !== 'none' &&
-        command.startsWith('lfs ') &&
-        cobraSubcommandWord(command, operand)
-      ) {
-        throw new GitArgumentError(
-          `${command}: cobra may select a subcommand from the operand ${JSON.stringify(operand)}; use an explicit ["--"] separator before it, or the subcommand itself`,
         );
       }
       // Shape passes skip semantic checks but must still refuse a forwarded option word: only a
@@ -1896,22 +1882,36 @@ export function commandUsesConflictStyle(
   );
 }
 
-/** Parsers that read Git's configuration boolean grammar (init --shared falls back to it). */
 /**
- * Whether cobra may read `operand`, before `--`, as a subcommand of `command` or skip it on the
- * way to one: a subcommand name, or an empty word or a lone dash when subcommands exist.
+ * cobra (git-lfs) looks for a subcommand among the words of the command line before it parses
+ * any flag or prints help. It skips empty words and a lone dash, and it takes the word after a
+ * flag it does not know to be boolean, such as -h or --help, as that flag's value even when the
+ * word is --. So type-git refuses a subcommand name as any operand, before or after --, and as
+ * any option value, for a git-lfs command that has subcommands.
  */
-function cobraSubcommandWord(command: string, operand: string): boolean {
-  const specs = commandSpecs();
-  if (operand !== '' && operand !== '-') {
-    return Object.hasOwn(specs, `${command} ${operand}`);
+function refuseCobraSubcommandWords(command: GitCommandName, args: readonly unknown[]): void {
+  if (!command.startsWith('lfs ')) {
+    return;
   }
-  const prefix = `${command} `;
-  return Object.keys(specs).some(
-    (name) => name.startsWith(prefix) && !name.slice(prefix.length).includes(' '),
-  );
+  const specs = commandSpecs();
+  const named = (word: unknown): word is string =>
+    typeof word === 'string' && word !== '' && Object.hasOwn(specs, `${command} ${word}`);
+  for (const arg of args) {
+    const words = Array.isArray(arg)
+      ? arg.slice(1)
+      : arg !== null && typeof arg === 'object' && 'operand' in arg
+        ? [(arg as { operand: unknown }).operand]
+        : [];
+    const word = words.find(named);
+    if (word !== undefined) {
+      throw new GitArgumentError(
+        `${command}: cobra may run the ${command} ${word} subcommand for the word ${JSON.stringify(word)}; call that command instead`,
+      );
+    }
+  }
 }
 
+/** Parsers that read Git's configuration boolean grammar (init --shared falls back to it). */
 function usesBooleanGrammar(parser: string): boolean {
   return isBooleanCallback(parser) || parser === 'shared-permission';
 }

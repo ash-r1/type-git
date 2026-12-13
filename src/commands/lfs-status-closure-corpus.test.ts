@@ -62,9 +62,34 @@ describe('lfs status, ls-files, install and uninstall completion closure corpus'
         'uninstall  hooks',
         'install - hooks',
         'uninstall - hooks',
-        // --help consumes the empty word while cobra looks for the subcommand
+        // -h and --help take the next word, even --, as their value while cobra looks for it
         'install --help  hooks',
+        'install -h -- hooks',
+        'uninstall -h -- hooks',
+        // after -- without help, hooks reaches lfs install as an ignored operand
+        'install -- hooks',
       ]),
     );
+  });
+
+  it('refuses a subcommand name anywhere for the git-lfs commands that have subcommands', () => {
+    // cobra looks for the subcommand before it parses flags; -h and --help take the next word,
+    // even --, as their value, so neither help nor -- protects the word.
+    for (const [command, tokens] of [
+      ['lfs install', [['--help'], ['--'], { operand: 'hooks' }]],
+      ['lfs uninstall', [{ operand: 'x' }, { operand: 'hooks' }]],
+      ['lfs migrate', [['--help'], ['-I', 'export']]],
+      ['lfs ext', [['-h'], ['--'], { operand: 'list' }]],
+      ['lfs logs', [{ operand: 'show' }]],
+    ] as const) {
+      expect(() => commandArguments(command, tokens, true)).toThrow(GitArgumentError);
+    }
+    expect(commandArguments('lfs migrate', [['--help'], ['-I', '*.bin']], true)).toEqual([
+      'lfs',
+      'migrate',
+      '--help',
+      '-I',
+      '*.bin',
+    ]);
   });
 });
