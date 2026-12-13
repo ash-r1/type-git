@@ -43707,6 +43707,1054 @@
     {
       "command": "lfs install",
       "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-h",
+        ""
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--help",
+        ""
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--help=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-f",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-l",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-w",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--worktree",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--system"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--system",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-s",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-smudge"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-smudge",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-repo",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-m"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-m",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--manual"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--manual",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--manual",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--manual=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--file",
+          "file-config"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--file=file-config",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--file",
+          ""
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--file=",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-h",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--help",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--help=false",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-f"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-f",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'f' in -f",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --force",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--force",
+          false
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--force=false",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --force",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-l",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'l' in -l",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --local",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--local",
+          false
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--local=false",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --local",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-w",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'w' in -w",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--worktree",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --worktree",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--system"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--system",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --system",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-s",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 's' in -s",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-smudge"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-smudge",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --skip-smudge",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--skip-repo",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --skip-repo",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "-m"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "-m",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'm' in -m",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--manual"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--manual",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --manual",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--manual",
+          false
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--manual=false",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --manual",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--file",
+          "file-config"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--file=file-config",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --file",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
+        [
+          "--file",
+          ""
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "install",
+        "--file=",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --file",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs install",
+      "tokens": [
         [
           "-h"
         ],
@@ -63207,6 +64255,666 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-h",
+        ""
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--help",
+        ""
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--help=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-l",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--local"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--local",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--local",
+          false
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--local=false",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-w",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--worktree",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--system"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--system",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--skip-repo",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--file",
+          "file-config"
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--file=file-config",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--file",
+          ""
+        ],
+        {
+          "operand": ""
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--file=",
+        ""
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-h",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--help",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--help=false",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--",
+        "",
+        "hooks"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-l"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-l",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'l' in -l",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--local"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--local",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --local",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--local",
+          false
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--local=false",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --local",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "-w"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "-w",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown shorthand flag: 'w' in -w",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--worktree"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--worktree",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --worktree",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--system"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--system",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --system",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--skip-repo"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--skip-repo",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --skip-repo",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--file",
+          "file-config"
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--file=file-config",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --file",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs uninstall",
+      "tokens": [
+        [
+          "--file",
+          ""
+        ],
+        {
+          "operand": ""
+        },
+        {
+          "operand": "hooks"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "uninstall",
+        "--file=",
+        "",
+        "hooks"
+      ],
+      "valid": false,
+      "status": 127,
+      "diagnostic": "Error: unknown flag: --file",
+      "site": "parser",
+      "delegated": false,
+      "restricted": true
     },
     {
       "command": "lfs uninstall",

@@ -157,7 +157,15 @@ const COMMANDS = {
       ['--file', 'file-config'],
       ['--file', ''],
     ],
-    operands: [[], [operand('x')], [operand('-x')], [operand('hooks')], [operand('x'), operand('hooks')]],
+    operands: [
+      [],
+      [operand('x')],
+      [operand('-x')],
+      [operand('hooks')],
+      [operand('x'), operand('hooks')],
+      [operand('')],
+      [operand(''), operand('hooks')],
+    ],
     extra: [
       [['--skip-repo'], ['--force'], ['--manual']],
       [['--local'], ['--force'], ['--manual']],
@@ -184,7 +192,15 @@ const COMMANDS = {
       ['--file', 'file-config'],
       ['--file', ''],
     ],
-    operands: [[], [operand('x')], [operand('-x')], [operand('hooks')], [operand('x'), operand('hooks')]],
+    operands: [
+      [],
+      [operand('x')],
+      [operand('-x')],
+      [operand('hooks')],
+      [operand('x'), operand('hooks')],
+      [operand('')],
+      [operand(''), operand('hooks')],
+    ],
   },
   'lfs uninstall hooks': {
     words: [...HELP, ['--']],
@@ -250,7 +266,9 @@ try {
     // type-git refuses a dash-prefixed reference operand of lfs ls-files, even after --, where
     // git-lfs may accept it as a rev-list pseudo-option (docs: cli.lfs.ls-files.dash-reference).
     // A first operand hooks before -- selects the hooks subcommand of lfs install or lfs
-    // uninstall, which type-git refuses (cli.lfs.install.hooks-operand), and a line feed inside
+    // uninstall, which type-git refuses (cli.lfs.install.hooks-operand); cobra skips empty words
+    // when it looks for that subcommand, so type-git also refuses an empty first operand before
+    // -- (cli.lfs.install.empty-operand), and a line feed inside
     // a reference splits it for git rev-list --stdin (cli.lfs.ls-files.newline-reference).
     const operands = tokens.filter((token) => !Array.isArray(token));
     const separated = tokens.some((token) => Array.isArray(token) && token[0] === '--');
@@ -259,7 +277,7 @@ try {
       ((command === 'lfs ls-files' &&
         operands.slice(0, 2).some((token) => token.operand.startsWith('-') || token.operand.includes('\n'))) ||
         ((command === 'lfs install' || command === 'lfs uninstall') &&
-          operands[0]?.operand === 'hooks' &&
+          (operands[0]?.operand === 'hooks' || operands[0]?.operand === '') &&
           !separated));
     cases.push({
       command,

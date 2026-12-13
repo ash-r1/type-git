@@ -57,6 +57,9 @@ describe('lfs status, ls-files, install and uninstall completion closure corpus'
         // the hooks subcommand runs instead of lfs install or lfs uninstall
         'install hooks',
         'uninstall hooks',
+        // cobra skips the empty word and still selects the hooks subcommand
+        'install  hooks',
+        'uninstall  hooks',
       ]),
     );
   });

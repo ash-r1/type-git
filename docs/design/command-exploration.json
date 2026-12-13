@@ -133866,7 +133866,7 @@
     },
     {
       "command": "lfs install",
-      "rules": 8,
+      "rules": 9,
       "domains": {
         "file": [
           "undefined",
@@ -133942,8 +133942,8 @@
         ]
       },
       "total": "9841500",
-      "accepted": "3594240",
-      "nodes": 257,
+      "accepted": "2695680",
+      "nodes": 315,
       "isolatedRuleWitnesses": {
         "cli.lfs.install.scope": "{\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"system\":true,\"worktree\":true}",
         "cli.lfs.install.file-local": "{\"file\":\"value\",\"local\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
@@ -133952,7 +133952,8 @@
         "cli.lfs.install.hook-options-local": "{\"force\":true,\"local\":true,\"manual\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "cli.lfs.install.hook-options-worktree": "{\"force\":true,\"manual\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"worktree\":true}",
         "cli.lfs.install.hook-options-inRepository": "{\"force\":true,\"inRepository\":true,\"manual\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
-        "cli.lfs.install.hooks-operand": "{\"operand0\":\"hooks\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}"
+        "cli.lfs.install.hooks-operand": "{\"operand0\":\"hooks\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "cli.lfs.install.empty-operand": "{\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}"
       }
     },
     {
@@ -135460,7 +135461,7 @@
     },
     {
       "command": "lfs uninstall",
-      "rules": 5,
+      "rules": 6,
       "domains": {
         "file": [
           "undefined",
@@ -135521,14 +135522,15 @@
         ]
       },
       "total": "364500",
-      "accepted": "138240",
-      "nodes": 80,
+      "accepted": "103680",
+      "nodes": 99,
       "isolatedRuleWitnesses": {
         "cli.lfs.uninstall.scope": "{\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"system\":true,\"worktree\":true}",
         "cli.lfs.uninstall.file-local": "{\"file\":\"value\",\"local\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[]}",
         "cli.lfs.uninstall.file-worktree": "{\"file\":\"value\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"worktree\":true}",
         "cli.lfs.uninstall.file-system": "{\"file\":\"value\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"system\":true}",
-        "cli.lfs.uninstall.hooks-operand": "{\"operand0\":\"hooks\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}"
+        "cli.lfs.uninstall.hooks-operand": "{\"operand0\":\"hooks\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}",
+        "cli.lfs.uninstall.empty-operand": "{\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"]}"
       }
     },
     {
