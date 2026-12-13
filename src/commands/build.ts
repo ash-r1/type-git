@@ -706,6 +706,21 @@ function buildArguments(
           'Use an explicit ["--"] separator before an operand starting with a dash',
         );
       }
+      // cobra (git-lfs) looks for a subcommand among the words before -- before it parses flags
+      // or prints help, skipping empty words and a lone dash, so type-git refuses a subcommand
+      // name and those skipped words before -- wherever they stand.
+      if (
+        (guard
+          ? !(guardExited || guardEnded || guardLiteral)
+          : !(parserExited || ended || literalOperands)) &&
+        spec.optionParsing !== 'none' &&
+        command.startsWith('lfs ') &&
+        cobraSubcommandWord(command, operand)
+      ) {
+        throw new GitArgumentError(
+          `${command}: cobra may select a subcommand from the operand ${JSON.stringify(operand)}; use an explicit ["--"] separator before it, or the subcommand itself`,
+        );
+      }
       // Shape passes skip semantic checks but must still refuse a forwarded option word: only a
       // help exit that precedes the operand makes the forwarded child parser unreachable.
       if (
@@ -1882,6 +1897,21 @@ export function commandUsesConflictStyle(
 }
 
 /** Parsers that read Git's configuration boolean grammar (init --shared falls back to it). */
+/**
+ * Whether cobra may read `operand`, before `--`, as a subcommand of `command` or skip it on the
+ * way to one: a subcommand name, or an empty word or a lone dash when subcommands exist.
+ */
+function cobraSubcommandWord(command: string, operand: string): boolean {
+  const specs = commandSpecs();
+  if (operand !== '' && operand !== '-') {
+    return Object.hasOwn(specs, `${command} ${operand}`);
+  }
+  const prefix = `${command} `;
+  return Object.keys(specs).some(
+    (name) => name.startsWith(prefix) && !name.slice(prefix.length).includes(' '),
+  );
+}
+
 function usesBooleanGrammar(parser: string): boolean {
   return isBooleanCallback(parser) || parser === 'shared-permission';
 }

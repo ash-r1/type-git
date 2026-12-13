@@ -165,6 +165,8 @@ const COMMANDS = {
       [operand('x'), operand('hooks')],
       [operand('')],
       [operand(''), operand('hooks')],
+      [operand('-')],
+      [operand('-'), operand('hooks')],
     ],
     extra: [
       [['--skip-repo'], ['--force'], ['--manual']],
@@ -172,6 +174,10 @@ const COMMANDS = {
       [['--worktree'], ['--force'], ['--manual']],
       [['--skip-repo'], ['--local'], ['--force'], ['--manual']],
       [['--force', false], ['--manual'], ['--force']],
+      // --help consumes the empty word while cobra looks for a subcommand, so hooks runs and
+      // rejects the parent-only --force with exit 127.
+      [['--force'], ['--help'], operand(''), operand('hooks')],
+      [['--help'], operand(''), operand('hooks')],
     ],
   },
   'lfs install hooks': {
@@ -200,6 +206,8 @@ const COMMANDS = {
       [operand('x'), operand('hooks')],
       [operand('')],
       [operand(''), operand('hooks')],
+      [operand('-')],
+      [operand('-'), operand('hooks')],
     ],
   },
   'lfs uninstall hooks': {
@@ -214,7 +222,8 @@ const placeSeparator = (tokens) => {
   const words = tokens.slice(0, index);
   const operands = tokens.slice(index);
   if (words.some((word) => word[0] === '--')) return tokens;
-  return operands.some((token) => token.operand.startsWith('-'))
+  // pflag reads a lone dash as an operand, so it needs no separator.
+  return operands.some((token) => token.operand.startsWith('-') && token.operand !== '-')
     ? [...words, ['--'], ...operands]
     : tokens;
 };
@@ -264,21 +273,23 @@ try {
     // cobra prints the usage on stdout and exits 0 for an active help flag.
     const help = result.status === 0 && /^git lfs [a-z-]+( [[<]|\n)/.test(result.stdout);
     // type-git refuses a dash-prefixed reference operand of lfs ls-files, even after --, where
-    // git-lfs may accept it as a rev-list pseudo-option (docs: cli.lfs.ls-files.dash-reference).
-    // A first operand hooks before -- selects the hooks subcommand of lfs install or lfs
-    // uninstall, which type-git refuses (cli.lfs.install.hooks-operand); cobra skips empty words
-    // when it looks for that subcommand, so type-git also refuses an empty first operand before
-    // -- (cli.lfs.install.empty-operand), and a line feed inside
-    // a reference splits it for git rev-list --stdin (cli.lfs.ls-files.newline-reference).
+    // git-lfs may accept it as a rev-list pseudo-option (docs: cli.lfs.ls-files.dash-reference),
+    // and a line feed inside a reference splits it for git rev-list --stdin
+    // (cli.lfs.ls-files.newline-reference). cobra looks for a subcommand among the words before
+    // -- before it parses flags or prints help, skipping empty words and a lone dash, so type-git
+    // refuses hooks, an empty word and a lone dash before -- for lfs install and lfs uninstall,
+    // with or without help.
     const operands = tokens.filter((token) => !Array.isArray(token));
     const separated = tokens.some((token) => Array.isArray(token) && token[0] === '--');
     const restricted =
-      !help &&
-      ((command === 'lfs ls-files' &&
-        operands.slice(0, 2).some((token) => token.operand.startsWith('-') || token.operand.includes('\n'))) ||
-        ((command === 'lfs install' || command === 'lfs uninstall') &&
-          (operands[0]?.operand === 'hooks' || operands[0]?.operand === '') &&
-          !separated));
+      (command === 'lfs ls-files' &&
+        !help &&
+        operands
+          .slice(0, 2)
+          .some((token) => token.operand.startsWith('-') || token.operand.includes('\n'))) ||
+      ((command === 'lfs install' || command === 'lfs uninstall') &&
+        !separated &&
+        operands.some((token) => ['hooks', '', '-'].includes(token.operand)));
     cases.push({
       command,
       tokens,
@@ -339,7 +350,8 @@ try {
         ? [`${row.command}:${row.site}:${JSON.stringify(row.tokens.filter(Array.isArray))}`]
         : []),
       // Each operand shape with and without --deleted, which decides the empty-reference rule.
-      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--deleted' && token[1] !== false)}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
+      // The separator keeps the accepted rows after -- apart from the refused rows before it.
+      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--deleted' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
     ];
     const family = families.find((name) => (taken.get(name) ?? 0) < (name === families[0] ? 2 : 1));
     if (family !== undefined) {

@@ -1164,6 +1164,28 @@ type CobraDashOperandRejected<
       ? false
       : ForwardedDashWord<V>
   : false;
+/**
+ * cobra (git-lfs) looks for a subcommand among the words before `--` before it parses flags or
+ * prints help, skipping empty words and a lone dash, so a subcommand name and those skipped
+ * words are refused before `--` wherever they stand.
+ */
+type CobraSubcommandOperandRejected<
+  C extends GitCommandName,
+  S,
+  V extends string,
+> = C extends `lfs${string}`
+  ? Spec<C> extends { optionParsing: 'none' }
+    ? false
+    : ParsingEnded<C, S> extends true
+      ? false
+      : `${C} ${V}` extends GitCommandName
+        ? true
+        : V extends '' | '-'
+          ? [Extract<GitCommandName, `${C} ${string}`>] extends [never]
+            ? false
+            : true
+          : false
+  : false;
 type ApplyToken<
   C extends GitCommandName,
   S,
@@ -1188,24 +1210,26 @@ type ApplyToken<
         ? never
         : CobraDashOperandRejected<C, S, V> extends true
           ? never
-          : S extends { operands: infer P extends readonly string[] }
-            ? AddOperand<
-                Put<
+          : CobraSubcommandOperandRejected<C, S, V> extends true
+            ? never
+            : S extends { operands: infer P extends readonly string[] }
+              ? AddOperand<
                   Put<
-                    Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
-                    'operand1',
-                    P extends readonly [string]
-                      ? V
-                      : S extends { operand1: infer Second }
-                        ? Second
-                        : undefined
+                    Put<
+                      Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
+                      'operand1',
+                      P extends readonly [string]
+                        ? V
+                        : S extends { operand1: infer Second }
+                          ? Second
+                          : undefined
+                    >,
+                    'operand0',
+                    P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
                   >,
-                  'operand0',
-                  P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
-                >,
-                V
-              >
-            : never
+                  V
+                >
+              : never
     : ParsingEnded<C, S> extends true
       ? never
       : T extends readonly [infer K extends keyof O, ...unknown[]]

@@ -137,42 +137,6 @@
       "origin": "git",
       "reason": "Hook installation rejects force together with manual mode unless repository setup is skipped.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go"
-    },
-    {
-      "id": "cli.lfs.install.hooks-operand",
-      "kind": "forbid",
-      "when": [
-        {
-          "key": "operand0",
-          "test": "equals",
-          "value": "hooks"
-        },
-        {
-          "key": "operandsBeforeSeparator",
-          "test": "nonempty"
-        }
-      ],
-      "origin": "type-git",
-      "reason": "type-git restriction: cobra reads a first operand hooks before -- as the lfs install hooks subcommand, which runs instead of lfs install (or rejects the flags of lfs install with exit 127). Use the lfs install hooks command, or put -- before the operand.",
-      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go"
-    },
-    {
-      "id": "cli.lfs.install.empty-operand",
-      "kind": "forbid",
-      "when": [
-        {
-          "key": "operand0",
-          "test": "equals",
-          "value": ""
-        },
-        {
-          "key": "operandsBeforeSeparator",
-          "test": "nonempty"
-        }
-      ],
-      "origin": "type-git",
-      "reason": "type-git restriction: cobra skips empty words before -- when it looks for a subcommand, so an empty first operand lets a later hooks operand select the lfs install hooks subcommand. An empty operand has no effect on lfs install; leave it out, or put -- before it.",
-      "source": "https://github.com/spf13/cobra/blob/v1.10.2/command.go"
     }
   ],
   "lfs uninstall": [
@@ -238,42 +202,6 @@
       "origin": "git",
       "reason": "Only one configuration destination can be selected.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go"
-    },
-    {
-      "id": "cli.lfs.uninstall.hooks-operand",
-      "kind": "forbid",
-      "when": [
-        {
-          "key": "operand0",
-          "test": "equals",
-          "value": "hooks"
-        },
-        {
-          "key": "operandsBeforeSeparator",
-          "test": "nonempty"
-        }
-      ],
-      "origin": "type-git",
-      "reason": "type-git restriction: cobra reads a first operand hooks before -- as the lfs uninstall hooks subcommand, which runs instead of lfs uninstall (or rejects the flags of lfs uninstall with exit 127). Use the lfs uninstall hooks command, or put -- before the operand.",
-      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go"
-    },
-    {
-      "id": "cli.lfs.uninstall.empty-operand",
-      "kind": "forbid",
-      "when": [
-        {
-          "key": "operand0",
-          "test": "equals",
-          "value": ""
-        },
-        {
-          "key": "operandsBeforeSeparator",
-          "test": "nonempty"
-        }
-      ],
-      "origin": "type-git",
-      "reason": "type-git restriction: cobra skips empty words before -- when it looks for a subcommand, so an empty first operand lets a later hooks operand select the lfs uninstall hooks subcommand. An empty operand has no effect on lfs uninstall; leave it out, or put -- before it.",
-      "source": "https://github.com/spf13/cobra/blob/v1.10.2/command.go"
     }
   ],
   "lfs update": [
