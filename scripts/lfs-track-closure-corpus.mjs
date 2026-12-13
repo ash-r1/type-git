@@ -193,7 +193,12 @@ try {
       row.tokens.slice(0, 2).every((word) => JSON_HELP.has(word[0]))
         ? `:${JSON.stringify(row.tokens.slice(0, 2))}`
         : '';
-    const family = `${row.command}:${row.site ?? row.exit ?? 'ok'}:${row.tokens.length}${pair}`;
+    // A dash operand before and after -- keeps a row of its own: CobraDashOperandRejected must
+    // refuse the first and, through ParsingEnded, accept the second.
+    const dash = row.tokens.some((token) => !Array.isArray(token) && token.operand.startsWith('-'))
+      ? `:dash:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}`
+      : '';
+    const family = `${row.command}:${row.site ?? row.exit ?? 'ok'}:${row.tokens.length}${pair}${dash}`;
     if ((taken.get(family) ?? 0) < 2) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
       typeRows.push(row);
