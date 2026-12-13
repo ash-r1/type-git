@@ -247,6 +247,19 @@ describe('High-level API', () => {
       const [branch] = await repo.branch.list({ verbose: true });
       expect(branch?.subject).toBe(' lead  trail \t');
     });
+
+    it('reports the verbose subject exactly as Git prints it, a trailing CR included', async () => {
+      const repo = await initRepoWithCommit(join(tempDir, 'repo'));
+      await repo.raw(['commit', '--allow-empty', '--cleanup=verbatim', '-m', 'tail\r']);
+      const printed = await repo.raw([
+        'for-each-ref',
+        '--format=%(contents:subject)%00',
+        'refs/heads/',
+      ]);
+      const [branch] = await repo.branch.list({ verbose: true });
+      // Git 2.25 keeps the CR at the end of the subject; later versions drop it.
+      expect(branch?.subject).toBe(printed.stdout.split('\0')[0]);
+    });
   });
 
   describe('checkout', () => {

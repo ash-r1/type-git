@@ -10,8 +10,6 @@ import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
-const TRAILING_CR: RegExp = /\r$/;
-
 /**
  * The object name atom for `branch.list`, abbreviated as `git branch -v --abbrev=<n>` would show
  * it: 0 means the full name, and a length below 4 (negative included) means at least 4
@@ -47,7 +45,9 @@ export async function branchList(
     '%(HEAD)',
     ...(opts?.verbose ? ['%(contents:subject)'] : []),
   ];
-  const args = ['branch', '--list', `--format=${fields.join('%00')}`];
+  // A closing NUL ends each record, so a CR that Git prints in the subject (Git 2.25 keeps one at
+  // its end) stays apart from a CRLF line ending.
+  const args = ['branch', '--list', `--format=${fields.join('%00')}%00`];
 
   // Existing options
   if (opts?.all) {
@@ -104,9 +104,10 @@ export async function branchList(
   });
 
   const branches: BranchInfo[] = [];
-  // Untrimmed, so the subject (the last field) keeps trailing whitespace as Git prints it.
+  // Untrimmed, so the subject keeps trailing whitespace as Git prints it; whatever follows the
+  // closing NUL is only the line ending.
   for (const line of parseLines(result.stdout, { trim: false })) {
-    const parts = line.replace(TRAILING_CR, '').split('\0');
+    const parts = line.split('\0');
     const name = parts[0];
     const commit = parts[1];
     const upstream = parts[2];
