@@ -303,7 +303,18 @@ try {
   // row per refusal site and word; the runtime test replays every case.
   const typeRows = [];
   const taken = new Map();
-  for (const row of cases.filter((candidate) => !candidate.delegated)) {
+  // The type level has no repository context: cli.lfs.install.hook-options-inRepository refuses
+  // --force with --manual only at runtime inside a repository, so those rows stay runtime-only
+  // unless -l, --local, -w or --worktree makes the refusal decidable from argv.
+  const repositoryOnly = (row) =>
+    row.site === 'force-manual' &&
+    !row.tokens.some(
+      (token) =>
+        Array.isArray(token) &&
+        ['-l', '--local', '-w', '--worktree'].includes(token[0]) &&
+        token[1] !== false,
+    );
+  for (const row of cases.filter((candidate) => !candidate.delegated && !repositoryOnly(candidate))) {
     const families = [
       `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${row.tokens.length}`,
       ...(row.site && row.site !== 'parser'
