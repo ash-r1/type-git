@@ -93996,7 +93996,7 @@ const commandSpec391 = {
       when: sharedPredicates197 as typeof sharedPredicates197,
       origin: 'type-git',
       reason:
-        'type-git restriction: git-lfs resolves each reference operand with git rev-parse <ref> --symbolic-full-name <ref>, which reads a dash-prefixed reference such as --all or --branches as an option and fetches for the refs it lists instead, and no remote name starts with a dash. Such operands are refused, even after --.',
+        'type-git restriction: git-lfs resolves each reference operand with git rev-parse <ref> --symbolic-full-name <ref>, which reads a dash-prefixed reference such as --all or --branches as an option, so lfs fetch fetches for the refs it lists instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory. Such operands are refused, even after --.',
       source:
         'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go',
     },
@@ -95304,7 +95304,7 @@ const commandSpec417 = {
       when: sharedPredicates197 as typeof sharedPredicates197,
       origin: 'type-git',
       reason:
-        'type-git restriction: git-lfs resolves a reference operand with git rev-parse <ref> --symbolic-full-name <ref> and passes it to git rev-list --stdin as a line, which read a dash-prefixed reference such as --all or --branches as an option or pseudo-option; no remote name or object ID starts with a dash. Such operands are refused, even after --.',
+        'type-git restriction: git-lfs resolves a reference operand with git rev-parse <ref> --symbolic-full-name <ref> and passes it to git rev-list --stdin as a line, which read a dash-prefixed reference such as --all or --branches as an option or pseudo-option, so lfs push uploads the objects of every ref instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory, and no object ID starts with a dash. Such operands are refused, even after --.',
       source:
         'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go',
     },

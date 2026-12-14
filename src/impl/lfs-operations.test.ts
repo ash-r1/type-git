@@ -153,6 +153,16 @@ describe('lfs.push', () => {
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
 
+  it.each([
+    '--all',
+    'main\n--all',
+  ])('refuses a stdin ref that git rev-parse would read as an option: %j', async (ref) => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.push({ ref, stdin: true })).rejects.toThrow(GitArgumentError);
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
+
   it('preserves the default all-refs push', async () => {
     const adapters = createMockAdapters();
     const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
@@ -172,7 +182,13 @@ describe('lfs.push', () => {
   ])('refuses an object ID that is not a SHA-256 digest with stdin=%s', async (stdin) => {
     // git lfs push --object-id joins the ID into a path below .git/lfs/objects, so ../ would
     // name a file outside the object store and upload it.
-    for (const objectId of ['../../../secret', 'A'.repeat(64), 'a'.repeat(63), 'abcd']) {
+    for (const objectId of [
+      '../../../secret',
+      'A'.repeat(64),
+      'a'.repeat(63),
+      'a'.repeat(65),
+      '',
+    ]) {
       const adapters = createMockAdapters();
       const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
       await expect(repo.lfs.push({ objectId: ['a'.repeat(64), objectId], stdin })).rejects.toThrow(
@@ -375,9 +391,9 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
     it('should reject an object ID that is not a SHA-256 digest before running anything', async () => {
       const adapters = createMockAdapters();
       const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
-      await expect(repo.lfsExtra.preUpload({ oids: ['../../../secret'] })).rejects.toThrow(
-        GitArgumentError,
-      );
+      for (const oid of ['../../../secret', 'A'.repeat(64), 'a'.repeat(63)]) {
+        await expect(repo.lfsExtra.preUpload({ oids: [oid] })).rejects.toThrow(GitArgumentError);
+      }
       expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
@@ -777,6 +793,17 @@ describe('lfs.trackList', () => {
 });
 
 describe('lfs.prune', () => {
+  it('refuses a whenUnverified value git-lfs does not know before spawning', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const value of ['', 'constructor', 'HALT']) {
+      await expect(repo.lfs.prune({ whenUnverified: value as 'halt' })).rejects.toThrow(
+        GitArgumentError,
+      );
+    }
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
+
   it('spells the Git LFS 3.8.0 flags and values', async () => {
     const adapters = createMockAdapters();
     const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
@@ -823,5 +850,16 @@ describe('lfs.prune', () => {
       }),
       undefined,
     );
+  });
+});
+
+describe('lfs.fetch', () => {
+  it('refuses --json with --prune, which git lfs fetch rejects, before spawning', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.fetch({ json: true, prune: true } as never)).rejects.toThrow();
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    await repo.lfs.fetch({ json: true });
+    expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
   });
 });

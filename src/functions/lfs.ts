@@ -116,6 +116,16 @@ export async function lfsPush(
   args.push(checkedOperand('lfs.push', 'remote', opts?.remote ?? 'origin'));
 
   const values = oids ?? (opts?.ref ? [opts.ref] : []);
+  if (opts?.stdin && oids === undefined && opts.ref) {
+    // git-lfs resolves each stdin line with git rev-parse, which reads --all as an option,
+    // and a line feed inside the ref would start another line.
+    checkedOperand('lfs.push', 'ref', opts.ref);
+    if (opts.ref.includes('\n')) {
+      throw new GitArgumentError(
+        `lfs.push: ref must not contain a line feed with stdin (got ${JSON.stringify(opts.ref)}).`,
+      );
+    }
+  }
   if (opts?.stdin) {
     args.push('--stdin');
   } else {
@@ -141,6 +151,14 @@ export async function lfsStatus(
   const result = await runner.runOrThrow(context, ['lfs', 'status', '--json'], opts);
   return parseLfsStatusJson(result.stdout);
 }
+
+/** The --when-unverified values git-lfs accepts, by option value (panic and ignore are aliases). */
+const WHEN_UNVERIFIED: ReadonlyMap<string, 'halt' | 'continue'> = new Map([
+  ['halt', 'halt'],
+  ['continue', 'continue'],
+  ['panic', 'halt'],
+  ['ignore', 'continue'],
+]);
 
 /**
  * Prune old and unreferenced LFS objects from local storage
@@ -182,14 +200,14 @@ export async function lfsPrune(
     args.push('--verbose');
   }
 
-  if (opts?.whenUnverified) {
+  if (opts?.whenUnverified !== undefined) {
     // Git LFS accepts only halt and continue; panic and ignore are deprecated aliases.
-    const mode =
-      opts.whenUnverified === 'panic'
-        ? 'halt'
-        : opts.whenUnverified === 'ignore'
-          ? 'continue'
-          : opts.whenUnverified;
+    const mode = WHEN_UNVERIFIED.get(opts.whenUnverified);
+    if (mode === undefined) {
+      throw new GitArgumentError(
+        `lfs.prune: whenUnverified must be 'halt' or 'continue' (got ${JSON.stringify(opts.whenUnverified)}).`,
+      );
+    }
     args.push(`--when-unverified=${mode}`);
   }
 

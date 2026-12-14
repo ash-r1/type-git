@@ -141,6 +141,11 @@ const COMMANDS = {
       [operand('origin'), operand('')],
       [operand('origin'), operand('missing')],
       [operand('origin'), operand('-x')],
+      // git rev-parse reads these as options, and git-lfs then fetches for every ref.
+      [operand('origin'), operand('--all')],
+      [operand('origin'), operand('--branches')],
+      // A configured remote may start with a dash; type-git still refuses it.
+      [operand('-dash')],
     ],
   },
   'lfs pull': {
@@ -153,6 +158,7 @@ const COMMANDS = {
       [operand('missing')],
       [operand('-x')],
       [operand('-')],
+      [operand('-dash')],
     ],
   },
   'lfs push': {
@@ -187,6 +193,14 @@ const COMMANDS = {
       [operand('origin'), operand('abc')],
       [operand('origin'), operand('abcd')],
       [operand('origin'), operand(EMPTY_OID), operand('abc')],
+      // An ID with ../ names <case>/outside, a file outside the object store, which lfs push
+      // uploads; IDs of another length or case name no object.
+      [operand('origin'), operand('../../../outside')],
+      [operand('origin'), operand(EMPTY_OID.toUpperCase())],
+      [operand('origin'), operand(EMPTY_OID.slice(1))],
+      [operand('origin'), operand(`${EMPTY_OID}0`)],
+      [operand('origin'), operand('--all')],
+      [operand('-dash'), operand('main')],
     ],
   },
   'lfs checkout': {
@@ -267,6 +281,7 @@ try {
     [['init', '-q', '-b', 'main'], join(template, 'work')],
     [['commit', '-q', '--allow-empty', '-m', 'initial'], join(template, 'work')],
     [['remote', 'add', 'origin', join(caseRoot, 'remote.git')], join(template, 'work')],
+    [['remote', 'add', '--', '-dash', join(caseRoot, 'remote.git')], join(template, 'work')],
     [['push', '-q', 'origin', 'main'], join(template, 'work')],
     [['lfs', 'install', '--skip-repo'], base],
   ];
@@ -274,6 +289,7 @@ try {
     if (git(args, cwd).status !== 0) throw new Error(`Cannot set up: git ${args.join(' ')}`);
   }
   await cp(join(caseRoot, 'remote.git'), join(template, 'remote.git'), { recursive: true });
+  await writeFile(join(template, 'outside'), 'outside the object store\n');
   await cp(env.GIT_CONFIG_GLOBAL, join(base, 'template-global-config'));
   const cases = [];
   const unexpected = [];

@@ -10393,7 +10393,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "The first operand of lfs pull names the remote before the transfer: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". No remote name or URL starts with a dash; type-git refuses such operands, even after -- (see operands).",
+            "summary": "The first operand of lfs pull names the remote before the transfer: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\".",
             "reason": "The configured remotes and the file system decide whether a remote operand is valid."
           },
           {
@@ -10597,7 +10597,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "The first operand of lfs push names the remote after the Git version check; lfs push runs no repository check of its own, so outside a repository the remote is refused: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". No remote name or URL starts with a dash; type-git refuses such operands, even after -- (see operands).",
+            "summary": "The first operand of lfs push names the remote after the Git version check; lfs push runs no repository check of its own, so outside a repository a remote name is refused while a URL or a local path passes and the command fails later: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". A configured remote or a local directory may start with a dash and git-lfs accepts it; type-git refuses such an operand anyway, even after -- (see operands).",
             "reason": "The configured remotes and the file system decide whether a remote operand is valid."
           },
           {
@@ -10660,7 +10660,7 @@
               "uploadsWithObjectIDs: Unable to find local media path:"
             ],
             "disposition": "modeled",
-            "summary": "git-lfs exits 2 for an object ID shorter than four characters, or when it cannot create the local storage directory the ID names. It checks nothing else about the ID and joins it into a path below .git/lfs/objects, so an ID such as ../../../file names a file outside the object store, which lfs push uploads; type-git refuses every object ID operand that is not 64 lowercase hexadecimal digits (cli.lfs.push.object-id-form), the short ones included.",
+            "summary": "git-lfs exits 2 for an object ID shorter than four characters, or when it cannot create the local storage directory the ID names. It checks nothing else about the ID and joins it into a path below .git/lfs/objects, so an ID such as ../../../file names a file outside the object store, which lfs push uploads (to a file:// remote it also writes outside the object store of the remote); type-git refuses every object ID operand that is not 64 lowercase hexadecimal digits (cli.lfs.push.object-id-form), the short ones included.",
             "evidence": [
               "test/fixtures/lfs-transfer-closure-corpus.json",
               "src/commands/lfs-transfer-closure-corpus.test.ts",
@@ -10745,7 +10745,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "The first operand is the remote and the rest are references, or object IDs with --object-id; with --stdin they come from standard input instead and at most the remote is accepted. type-git refuses a dash-prefixed operand, even after -- (cli.lfs.push.option-word): git rev-parse and git rev-list --stdin read a reference such as --all or --branches as an option, and no remote name or object ID starts with a dash. With --object-id, every operand after the remote must be 64 lowercase hexadecimal digits (cli.lfs.push.object-id-form).",
+            "summary": "The first operand is the remote and the rest are references, or object IDs with --object-id; with --stdin they come from standard input instead and at most the remote is accepted. type-git refuses a dash-prefixed operand, even after -- (cli.lfs.push.option-word): git rev-parse and git rev-list --stdin read a reference such as --all or --branches as an option, and lfs push then exits 0 after pushing the objects of every ref; a dash-prefixed remote, which git-lfs accepts when it is configured or names a local directory, is refused with them. With --object-id, every operand after the remote must be 64 lowercase hexadecimal digits (cli.lfs.push.object-id-form). The compile-time check refuses the literals it can see; unions, template strings and words after a spread of unknown length are left to the runtime check.",
             "evidence": [
               "test/fixtures/lfs-transfer-closure-corpus.json",
               "src/commands/lfs-transfer-closure-corpus.test.ts",
@@ -10757,7 +10757,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "With --all and no references, lfs push uploads the objects of every local ref; with --dry-run it prints what it would upload; outside a repository the remote is refused because no remote is configured.",
+            "summary": "With --all and no references, lfs push uploads the objects of every local ref; with --dry-run it prints what it would upload; outside a repository a remote name is refused because no remote is configured, while a URL or a local path passes and the command fails when it lists the local refs (with --object-id it looks for the objects below lfs/objects in the current directory).",
             "reason": "The repository, its remotes and the local object store decide these outcomes."
           },
           {
@@ -11084,7 +11084,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "The first operand of lfs fetch names the remote before any other check: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". No remote name or URL starts with a dash; type-git refuses such operands, even after -- (see operands).",
+            "summary": "The first operand of lfs fetch names the remote before any other check: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". A configured remote or a local directory may start with a dash and git-lfs accepts it; type-git refuses such an operand anyway, even after -- (see operands).",
             "reason": "The configured remotes and the file system decide whether a remote operand is valid."
           },
           {
@@ -11217,7 +11217,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "The first operand is the remote and the rest are references; any number is accepted except a second operand with --stdin. type-git refuses a dash-prefixed operand, even after -- (cli.lfs.fetch.option-word): git rev-parse <ref> reads a reference such as --all or --branches as an option and lfs fetch then fetches for the refs it lists, and no remote name starts with a dash. A lone dash is an operand that resolution decides.",
+            "summary": "The first operand is the remote and the rest are references; any number is accepted except a second operand with --stdin. type-git refuses a dash-prefixed operand, even after -- (cli.lfs.fetch.option-word): git rev-parse <ref> reads a reference such as --all or --branches as an option, and lfs fetch then exits 0 after fetching for the refs it lists; a dash-prefixed remote, which git-lfs accepts when it is configured or names a local directory, is refused with them. A lone dash is an operand that resolution decides. The compile-time check refuses the dash-prefixed literals it can see; unions, template strings and words after a spread of unknown length are left to the runtime check.",
             "evidence": [
               "test/fixtures/lfs-transfer-closure-corpus.json",
               "src/commands/lfs-transfer-closure-corpus.test.ts",

@@ -42,4 +42,21 @@ describe('lfs fetch, pull, push, checkout and prune completion closure corpus', 
     }
     expect(mismatches).toEqual([]);
   });
+
+  it('witnesses the arguments type-git refuses although git-lfs accepts them', () => {
+    const accepted = corpus.cases.filter((row) => 'restricted' in row && row.valid);
+    expect(accepted.map((row) => row.argv.slice(1).join(' '))).toEqual(
+      expect.arrayContaining([
+        // git rev-parse reads these as options and the command runs for every ref
+        'fetch -- origin --all',
+        'fetch -- origin --branches',
+        'push -- origin --all',
+        // a configured remote may start with a dash
+        'fetch -- -dash',
+        'push -- -dash main',
+        // ../ names a file outside the object store, which lfs push uploads
+        'push --object-id origin ../../../outside',
+      ]),
+    );
+  });
 });

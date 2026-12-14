@@ -7390,6 +7390,2281 @@
       "command": "lfs fetch",
       "tokens": [
         [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-h",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--help",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--help=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--include",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--include=x",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--include",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--include=",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-X",
+          "y"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-X",
+        "y",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "y"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=y",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-r"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-r",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--recent"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--recent",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--recent",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--recent=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-a",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--all",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--all=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-p",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--prune"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--prune",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--prune",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--prune=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--refetch"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--refetch",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-d"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-d",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--dry-run",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-j"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-j",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--json"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--json",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--json",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--json=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--stdin",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Further command line arguments are ignored with --stdin",
+      "site": "stdin-operands",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--stdin=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-h",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--help",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--help=false",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--include",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--include=x",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--include",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--include=",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-X",
+          "y"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-X",
+        "y",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "y"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=y",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-r"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-r",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--recent"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--recent",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--recent",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--recent=false",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-a",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--all",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--all=false",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-p",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--prune"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--prune",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--prune",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--prune=false",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--refetch"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--refetch",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-d"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-d",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--dry-run",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-j"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-j",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--json"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--json",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--json",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--json=false",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--stdin",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Further command line arguments are ignored with --stdin",
+      "site": "stdin-operands",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--branches"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--stdin=false",
+        "--",
+        "origin",
+        "--branches"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-h",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--help",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--help=false",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-I",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-I",
+        "x",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--include",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--include=x",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--include",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--include=",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-X",
+          "y"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-X",
+        "y",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          "y"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=y",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--exclude=",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-r"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-r",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--recent"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--recent",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--recent",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--recent=false",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-a",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--all",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--all=false",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-p"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-p",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--prune"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--prune",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--prune",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--prune=false",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--refetch"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--refetch",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-d"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-d",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--dry-run",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "-j"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "-j",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--json"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--json",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--json",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--json=false",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--stdin",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--stdin=false",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
           "-h"
         ],
         [
@@ -42092,6 +44367,253 @@
       "command": "lfs pull",
       "tokens": [
         [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-h",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--help",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--help=false",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-I",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-I",
+        "x",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--include",
+          "x"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--include=x",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--include",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--include=",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "-X",
+          "y"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "-X",
+        "y",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          "y"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=y",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
+          "--exclude",
+          ""
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "pull",
+        "--exclude=",
+        "--",
+        "-dash"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs pull",
+      "tokens": [
+        [
           "-h"
         ],
         [
@@ -47909,7 +50431,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -47986,7 +50508,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -48012,7 +50534,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -48038,7 +50560,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -48064,7 +50586,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -48091,7 +50613,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -48172,7 +50694,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -48225,7 +50747,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -48300,7 +50822,7 @@
       ],
       "valid": false,
       "status": 2,
-      "diagnostic": "ref \"main\":: unable to scan starting at \"6b66c1d762cd2269a3311ee008b511a2f7d39d68\": no remote set",
+      "diagnostic": "ref \"main\":: unable to scan starting at \"ae122010138de42b453dc9be493aad7c4f097571\": no remote set",
       "site": "scan",
       "delegated": true
     },
@@ -51795,6 +54317,2554 @@
       "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "site": "reference",
       "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-h",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help=false",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-d"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-d",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run=false",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-o"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-o",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id=false",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Further command line arguments are ignored with --stdin",
+      "site": "stdin-operands",
+      "delegated": false
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin=false",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-a"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-a",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "../../../outside"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all=false",
+        "origin",
+        "../../../outside"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: ../../../outside",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-h",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help=false",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-d"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-d",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run=false",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-o"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-o",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/E3/B0/E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/E3/B0/E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id=false",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Further command line arguments are ignored with --stdin",
+      "site": "stdin-operands",
+      "delegated": false
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin=false",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-a"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-a",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all=false",
+        "origin",
+        "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-h",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help=false",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-d"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-d",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run=false",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-o"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-o",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/3b/0c/3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/3b/0c/3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id=false",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Further command line arguments are ignored with --stdin",
+      "site": "stdin-operands",
+      "delegated": false
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin=false",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-a"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-a",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all=false",
+        "origin",
+        "3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: 3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-h",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help=false",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-d"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-d",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run=false",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-o"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-o",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/e3/b0/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/e3/b0/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id=false",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Further command line arguments are ignored with --stdin",
+      "site": "stdin-operands",
+      "delegated": false
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin=false",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-a"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-a",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all=false",
+        "origin",
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Invalid ref argument: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b8550",
+      "site": "reference",
+      "delegated": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-h",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-d"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-d",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-o"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-o",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/--/al/--all: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/--/al/--all: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Further command line arguments are ignored with --stdin",
+      "site": "stdin-operands",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-a",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "origin"
+        },
+        {
+          "operand": "--all"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all=false",
+        "--",
+        "origin",
+        "--all"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-h"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-h",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--help",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--help=false",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-d"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-d",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--dry-run",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--dry-run=false",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-o"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-o",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/ma/in/main: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Unable to stat local media path: stat <tmp>/case/work/.git/lfs/objects/ma/in/main: no such file or directory",
+      "site": "object-path",
+      "delegated": true,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--object-id",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--object-id=false",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "Further command line arguments are ignored with --stdin",
+      "site": "stdin-operands",
+      "delegated": false,
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--stdin",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--stdin=false",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "-a"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "-a",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all"
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
+    },
+    {
+      "command": "lfs push",
+      "tokens": [
+        [
+          "--all",
+          false
+        ],
+        [
+          "--"
+        ],
+        {
+          "operand": "-dash"
+        },
+        {
+          "operand": "main"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "push",
+        "--all=false",
+        "--",
+        "-dash",
+        "main"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": true
     },
     {
       "command": "lfs push",
