@@ -14081,7 +14081,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "Without --force, an existing filter.lfs.* value that is not one of the upgradeable values and differs from the one git-lfs would write makes git-lfs print a warning and exit 2 (the values --skip-smudge writes are upgradeable, so a plain lfs install replaces them).",
+            "summary": "Without --force, an existing filter.lfs.* value that is nonempty, is not one of the upgradeable values and differs from the one git-lfs would write makes git-lfs print a warning and exit 2 (shouldReset replaces an empty value and the upgradeable ones, such as the values --skip-smudge writes).",
             "reason": "The existing configuration in the selected file decides this."
           },
           {
