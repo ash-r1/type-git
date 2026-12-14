@@ -231,8 +231,16 @@ describe('open() credential options against real Git', () => {
     for (const pack of packProcesses) {
       pack.kill();
     }
-    await new Promise<void>((resolve) => server.close(() => resolve()));
-    await rm(tempDir, { recursive: true, force: true });
+    try {
+      // Set up only when beforeAll got that far.
+      if ((server as Server | undefined) !== undefined) {
+        await new Promise<void>((resolve) => server.close(() => resolve()));
+      }
+    } finally {
+      if ((tempDir as string | undefined) !== undefined) {
+        await rm(tempDir, { recursive: true, force: true });
+      }
+    }
   });
 
   /** A new repository whose `origin` is the authenticated server. */
@@ -334,7 +342,11 @@ describe('open() credential options against real Git', () => {
 
   it('sets GIT_CONFIG_NOSYSTEM with ignoreSystemConfig', async () => {
     const path = await client();
-    const repo = await git.open(path, { ignoreSystemConfig: true, env: { TYPE_GIT_PROBE: '1' } });
+    // `'0'` here (the createGit env sets `'1'`) shows that the option sets the value itself.
+    const repo = await git.open(path, {
+      ignoreSystemConfig: true,
+      env: { TYPE_GIT_PROBE: '1', GIT_CONFIG_NOSYSTEM: '0' },
+    });
     await repo.status();
     expect(spawned.at(-1)?.env).toMatchObject({ GIT_CONFIG_NOSYSTEM: '1', TYPE_GIT_PROBE: '1' });
     await expect(
@@ -465,6 +477,13 @@ describe('open() credential options against real Git', () => {
       });
       await expect(failing.fetch({ remote: 'origin' })).rejects.toBe(thrown);
 
+      // A rejection without a reason is still reported as a provider failure.
+      const silent = await bridged.open(await client(), {
+        // biome-ignore lint/suspicious/noExplicitAny: a reason-less rejection, on purpose
+        credential: { provider: () => Promise.reject(undefined as any) },
+      });
+      await expect(silent.fetch({ remote: 'origin' })).rejects.toBeUndefined();
+
       const invalid = await bridged.open(await client(), {
         credential: { provider: () => ({ username: USER, password: `${PASSWORD}\nhost=evil` }) },
       });
@@ -517,6 +536,71 @@ describe('open() credential options against real Git', () => {
       const error = await fetchError(repo.fetch({ remote: 'origin', signal: controller.signal }));
       expect(error.kind).toBe('Aborted');
       expect(providerSignal?.aborted).toBe(true);
+    });
+
+    it('keeps the provider of a class instance next to credentialHelper', async () => {
+      class Vault {
+        public calls = 0;
+        public provider(): Promise<{ username: string; password: string }> {
+          this.calls += 1;
+          return Promise.resolve({ username: USER, password: PASSWORD });
+        }
+      }
+      const vault = new Vault();
+      const repo = await bridged.open(await client(), {
+        credential: vault as CredentialConfig,
+        credentialHelper: '!false',
+      });
+      await repo.fetch({ remote: 'origin' });
+      expect(vault.calls).toBe(1);
+    });
+
+    it('keeps type-git helpers when an empty helper clears the configured ones', async () => {
+      const repo = await bridged.open(await client(), {
+        credential: { provider: () => ({ username: USER, password: PASSWORD }), helper: '' },
+      });
+      await repo.fetch({ remote: 'origin' });
+      const argv = spawned.at(-1)?.argv ?? [];
+      const helpers = argv.filter((word) => word.startsWith('credential.helper='));
+      expect(helpers[0]).toBe('credential.helper=');
+      expect(helpers.at(-1)?.startsWith('credential.helper=!cd / && ')).toBe(true);
+    });
+
+    it('answers with the configuration as it was when the runner was created', async () => {
+      const config: CredentialConfig = { url: 'https://a.example', token: 'first' };
+      const scoped = await bridgedGit(config);
+      config.url = 'https://b.example';
+      config.token = 'second';
+      const filled = await scoped.raw(['credential', 'fill'], {
+        stdin: 'protocol=https\nhost=a.example\n\n',
+      });
+      expect(filled.stdout).toContain('password=first\n');
+    });
+
+    it('keeps the credential that credential fill prints out of the audit end event', async () => {
+      const ends: string[] = [];
+      const auditing = await createGit({
+        adapters: {
+          exec: recording,
+          fs: new NodeFsAdapter(),
+          credential: new SocketCredentialBridge(currentNodeRuntime()),
+        },
+        useLegacyVersion: USE_LEGACY_VERSION,
+        env: { GIT_CONFIG_NOSYSTEM: '1' },
+        credential: { token: PASSWORD },
+        audit: {
+          onAudit: (event) => {
+            if (event.type === 'end') {
+              ends.push(event.stdout);
+            }
+          },
+        },
+      });
+      const filled = await auditing.raw(['credential', 'fill'], {
+        stdin: 'protocol=https\nhost=example.com\n\n',
+      });
+      expect(filled.stdout).toContain(`password=${PASSWORD}`);
+      expect(ends.at(-1)).toBe('');
     });
 
     it('leaves no endpoint open when the audit callback throws', async () => {

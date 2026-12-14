@@ -277,8 +277,9 @@ await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
   so they cannot answer or prompt first. `configuredHelpers: 'keep'` asks them first again.
 - Order: `provider`, then `password` / `token`, then `helper`, then the same for `fallback`.
 - `onAuthFailure` is called when Git rejects a credential that `provider`, `password` or
-  `token` gave (Git `erase`s it, for example after HTTP 401). A `provider` that throws makes the
-  command reject with that error.
+  `token` gave (Git `erase`s it, for example after HTTP 401). A `provider` that throws is passed over
+  like one that returns `undefined`; if the command then fails, it rejects with that error (a
+  later helper that answers makes it succeed).
 - Git sends `store` to every helper after a credential works, so a `helper` such as `store`
   also saves what `provider` returned (in plain text for `store`).
 - Git does not use credential helpers for SSH: use keys, `ssh-agent` or `GIT_SSH_COMMAND`.

@@ -914,7 +914,8 @@ const ERROR_PATTERNS: Array<{
 }> = [
   // Auth errors
   { pattern: /fatal:\s*Authentication failed/i, category: 'auth' },
-  { pattern: /fatal:.*could not read (?:Username|Password)/i, category: 'auth' },
+  // Only Git's own prompt failure, not those words inside a path that a message quotes.
+  { pattern: /^fatal: could not read (?:Username|Password) for /im, category: 'auth' },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).

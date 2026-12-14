@@ -15,6 +15,7 @@ import {
 } from '../../core/untrusted-repo.js';
 import { BareRepoImpl } from '../../impl/bare-repo-impl.js';
 import { WorktreeRepoImpl } from '../../impl/worktree-repo-impl.js';
+import { snapshotCredential } from '../../internal/credential-plan.js';
 import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
 import { compareVersions } from '../../internal/version.js';
 import { type CliRunner, type CliRunnerOptions, isRootedPath } from '../../runner/cli-runner.js';
@@ -327,7 +328,11 @@ function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
   }
   const merged =
     opts.credentialHelper !== undefined && credential?.helper === undefined
-      ? { ...credential, helper: opts.credentialHelper }
+      ? // A snapshot keeps a provider defined on a prototype (a class instance), bound to it.
+        {
+          ...(credential !== undefined ? snapshotCredential(credential) : {}),
+          helper: opts.credentialHelper,
+        }
       : credential;
 
   return {

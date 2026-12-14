@@ -245,6 +245,26 @@ function processProgressLine(
 }
 
 /**
+ * Whether `args` run `git credential fill`, whose output holds a user name and password.
+ * Global options before the subcommand are skipped (`-c k=v`, `-C dir` and the like).
+ */
+function printsCredential(args: readonly string[]): boolean {
+  const withValue = new Set(['-c', '-C', '--git-dir', '--work-tree', '--namespace']);
+  for (let index = 0; index < args.length; index++) {
+    const word = args[index] as string;
+    if (withValue.has(word)) {
+      index++;
+      continue;
+    }
+    if (word.startsWith('-')) {
+      continue;
+    }
+    return word === 'credential' && args.slice(index + 1).includes('fill');
+  }
+  return false;
+}
+
+/**
  * Credential configuration
  *
  * @deprecated Use {@link CredentialConfig}; this alias is kept for compatibility.
@@ -1135,14 +1155,18 @@ export class CliRunner {
     // Variables inherited from an outer type-git process must not lead a helper to its endpoint.
     delete env[CREDENTIAL_ADDRESS_ENV];
     delete env[CREDENTIAL_TOKEN_ENV];
-    const credentialState: CredentialResponderState = {};
+    const credentialState: CredentialResponderState = { failed: false };
     const credentialController = new AbortController();
-    const credentialSession = internal
-      ? undefined
-      : await this.openCredentialSession(signal, credentialController, credentialState, env);
+    let credentialSession: CredentialBridgeSession | undefined;
+    // Cleanup failures (such as a temporary directory that cannot be removed) must not replace
+    // Git's result or the original error.
     const closeCredentialSession = async (): Promise<void> => {
       credentialController.abort();
-      await credentialSession?.close();
+      try {
+        await credentialSession?.close();
+      } catch {
+        // Nothing to report to: the command's own outcome stands.
+      }
     };
 
     // Buffer for handling carriage return lines (LFS uses \r for in-place updates)
@@ -1156,6 +1180,15 @@ export class CliRunner {
       stdout: string | Uint8Array;
     };
     try {
+      // Opened inside the try, so that a failure still emits the audit end event.
+      if (!internal) {
+        credentialSession = await this.openCredentialSession(
+          signal,
+          credentialController,
+          credentialState,
+          env,
+        );
+      }
       const spawnProcess:
         | ((
             options: SpawnOptions,
@@ -1265,10 +1298,15 @@ export class CliRunner {
         timestamp: endTimestamp,
         argv,
         context: { ...target },
-        stdout: typeof result.stdout === 'string' ? result.stdout : '',
-        ...(typeof result.stdout === 'string'
-          ? {}
-          : { stdoutBytes: new Uint8Array(result.stdout) }),
+        // `git credential fill` prints the credential: the caller gets it, the audit log does not.
+        ...(printsCredential(args)
+          ? { stdout: '' }
+          : {
+              stdout: typeof result.stdout === 'string' ? result.stdout : '',
+              ...(typeof result.stdout === 'string'
+                ? {}
+                : { stdoutBytes: new Uint8Array(result.stdout) }),
+            }),
         stderr: result.stderr,
         exitCode: result.exitCode,
         ...(result.signal ? { signal: result.signal } : {}),
@@ -1279,7 +1317,7 @@ export class CliRunner {
 
     // A provider that threw (or answered with an invalid credential) explains a failed command
     // better than Git's authentication error does.
-    if (credentialState.error !== undefined && result.exitCode !== 0 && !result.aborted) {
+    if (credentialState.failed && result.exitCode !== 0 && !result.aborted) {
       throw credentialState.error;
     }
 

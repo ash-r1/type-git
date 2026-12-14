@@ -14,6 +14,7 @@
 import { Buffer } from 'node:buffer';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { createServer, type Server, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -87,9 +88,7 @@ const SHELL_NAME: RegExp = /^[A-Za-z_][A-Za-z0-9_]*$/;
  */
 export function currentNodeRuntime(): CredentialHelperRuntime {
   // A single executable application runs its own program, whatever its arguments.
-  const sea = (
-    process as { getBuiltinModule?: (id: string) => { isSea?: () => boolean } | undefined }
-  ).getBuiltinModule?.('node:sea');
+  const sea = nodeSeaModule();
   return {
     executable: process.execPath,
     evalArgs: ['-e'],
@@ -110,15 +109,46 @@ export function currentNodeRuntime(): CredentialHelperRuntime {
   };
 }
 
+/** `node:sea`, when this Node.js has it (20.12 and later), through any loader. */
+function nodeSeaModule(): { isSea?: () => boolean } | undefined {
+  type Sea = { isSea?: () => boolean };
+  const builtin = (process as { getBuiltinModule?: (id: string) => Sea | undefined })
+    .getBuiltinModule;
+  try {
+    if (typeof builtin === 'function') {
+      return builtin('node:sea');
+    }
+    // Before 20.16 (no getBuiltinModule): a require function anchored anywhere loads builtins.
+    return createRequire(process.execPath)('node:sea') as Sea;
+  } catch {
+    // Older than 20.12: no node:sea, and no supported single executable applications.
+    return undefined;
+  }
+}
+
+/**
+ * Whether this Deno process is a `deno compile` executable. `Deno.build.standalone` exists
+ * from Deno 2.3; before it, the main module of a compiled executable lives in the virtual
+ * `deno-compile-<name>` directory.
+ */
+function isDenoStandalone(deno: DenoGlobal | undefined): boolean {
+  if (deno?.build?.standalone !== undefined) {
+    return deno.build.standalone === true;
+  }
+  return typeof deno?.mainModule === 'string' && /[/\\]deno-compile-/.test(deno.mainModule);
+}
+
+type DenoGlobal = { build?: { standalone?: boolean }; mainModule?: string };
+
 /** Deno, except a `deno compile` executable, which cannot run other programs. */
 export function currentDenoRuntime(): CredentialHelperRuntime {
-  const deno = (globalThis as { Deno?: { build?: { standalone?: boolean } } }).Deno;
+  const deno = (globalThis as { Deno?: DenoGlobal }).Deno;
   return {
     // Reading the deno executable path can need --allow-read, so only when a helper is used.
     executable: () => process.execPath,
     // `deno eval` runs with every permission, so the helper needs no flags.
     evalArgs: ['eval', '--no-config'],
-    ...(deno?.build?.standalone === true
+    ...(isDenoStandalone(deno)
       ? {
           unavailable:
             'a deno compile executable cannot run the credential helper; pass a ' +

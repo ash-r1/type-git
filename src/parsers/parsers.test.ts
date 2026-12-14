@@ -262,6 +262,12 @@ describe('detectErrorCategory', () => {
         "fatal: could not read Password for 'https://alice@example.com': terminal prompts disabled",
       ),
     ).toBe('auth');
+    // The same words inside a quoted repository path are not an authentication failure.
+    expect(
+      detectErrorCategory(
+        "fatal: '/tmp/could not read Password for x' does not appear to be a git repository",
+      ),
+    ).not.toBe('auth');
     expect(detectErrorCategory('Permission denied (publickey).')).toBe('auth');
     expect(detectErrorCategory('HTTP 401 Unauthorized')).toBe('auth');
   });

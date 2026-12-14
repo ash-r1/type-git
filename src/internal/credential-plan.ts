@@ -94,6 +94,42 @@ function checkConfig(config: CredentialConfig, path: string): void {
 }
 
 /**
+ * A plain copy of one configuration level: its fields are read once (also from a prototype, as
+ * for a class instance) and its callbacks stay bound to the original object.
+ */
+export function snapshotCredential(config: CredentialConfig): CredentialConfig {
+  const bind = <F extends (...args: never[]) => unknown>(fn: F | undefined): F | undefined =>
+    typeof fn === 'function' ? (fn.bind(config) as F) : fn;
+  const copy: CredentialConfig = {};
+  for (const name of [
+    'helper',
+    'helperPath',
+    'username',
+    'password',
+    'token',
+    'url',
+    'configuredHelpers',
+  ] as const) {
+    const value = config[name];
+    if (value !== undefined) {
+      (copy as Record<string, unknown>)[name] = value;
+    }
+  }
+  const provider = bind(config.provider);
+  if (provider !== undefined) {
+    copy.provider = provider;
+  }
+  const onAuthFailure = bind(config.onAuthFailure);
+  if (onAuthFailure !== undefined) {
+    copy.onAuthFailure = onAuthFailure;
+  }
+  if (config.fallback !== undefined) {
+    copy.fallback = config.fallback;
+  }
+  return copy;
+}
+
+/**
  * Resolve `config` into Git configuration. Throws `GitArgumentError` for invalid values and
  * `GitError` kind `CapabilityMissing` when a slot is needed but `bridge` is missing.
  */
@@ -105,6 +141,8 @@ export function planCredential(
     return EMPTY_CREDENTIAL_PLAN;
   }
   const slots: CredentialConfig[] = [];
+  /** URL scopes whose configured helpers an empty `helper` clears */
+  const resets: (string | undefined)[] = [];
   /** Helpers in order, each with the URL its configuration is limited to */
   const helpers: { helper: string | number; url: string | undefined }[] = [];
   const usernames: { username: string; url: string | undefined }[] = [];
@@ -117,14 +155,24 @@ export function planCredential(
         `credential.fallback is nested more than ${MAX_FALLBACK_DEPTH} levels deep`,
       );
     }
-    checkConfig(current, path);
-    const url = current.url;
-    if (answersItself(current)) {
-      helpers.push({ helper: slots.length, url });
-      slots.push(current);
+    if (typeof current !== 'object' || current === null) {
+      throw new GitArgumentError(`credential${path} must be an object`);
     }
-    if (current.helper !== undefined) {
-      helpers.push({ helper: current.helper, url });
+    // A copy, so that later changes to the caller's object cannot pair the URL scope planned
+    // now with another secret.
+    const level = snapshotCredential(current);
+    checkConfig(level, path);
+    const url = level.url;
+    if (answersItself(level)) {
+      helpers.push({ helper: slots.length, url });
+      slots.push(level);
+    }
+    // An empty helper clears the helpers from the configuration files, not type-git's own:
+    // `credential.helper=` empties the list collected so far, so it goes before every helper.
+    if (level.helper === '') {
+      resets.push(url);
+    } else if (level.helper !== undefined) {
+      helpers.push({ helper: level.helper, url });
     }
     if (current.username !== undefined && (depth === 0 || url !== undefined)) {
       usernames.push({ username: current.username, url });
@@ -132,7 +180,7 @@ export function planCredential(
     if (current.helperPath !== undefined) {
       helperPaths.push(current.helperPath);
     }
-    current = current.fallback;
+    current = level.fallback;
     path += '.fallback';
   }
   if (slots.length > 0 && bridge === undefined) {
@@ -149,6 +197,9 @@ export function planCredential(
     url === undefined ? `credential.${name}` : `credential.${url}.${name}`;
   const parameters = [
     ...(replace ? ['credential.helper='] : []),
+    ...resets
+      .filter((url) => !(replace && url === undefined))
+      .map((url) => `${key(url, 'helper')}=`),
     ...helpers.map(
       ({ helper, url }) =>
         `${key(url, 'helper')}=${typeof helper === 'number' ? bridge?.helperCommand(helper) : helper}`,
@@ -193,9 +244,19 @@ export function parseCredentialRequest(lines: readonly string[]): CredentialRequ
 
 /** State shared between the responder and the command that it serves. */
 export type CredentialResponderState = {
-  /** The first error a provider threw (or an invalid credential it returned) */
+  /** Whether a provider threw (or answered with an invalid credential) */
+  failed: boolean;
+  /** The first error a provider threw, which may itself be `undefined` */
   error?: unknown;
 };
+
+/** Record the first provider failure. */
+function fail(state: CredentialResponderState, error: unknown): void {
+  if (!state.failed) {
+    state.failed = true;
+    state.error = error;
+  }
+}
 
 function validCredential(value: unknown): value is Credential {
   if (typeof value !== 'object' || value === null) {
@@ -253,14 +314,17 @@ async function credentialFor(
         signal,
       );
     } catch (error) {
-      state.error ??= error;
+      fail(state, error);
       return undefined;
     }
     if (credential !== undefined) {
       if (!validCredential(credential)) {
-        state.error ??= new GitArgumentError(
-          'credential.provider must return { username, password } strings without NUL or ' +
-            'line breaks, or undefined',
+        fail(
+          state,
+          new GitArgumentError(
+            'credential.provider must return { username, password } strings without NUL or ' +
+              'line breaks, or undefined',
+          ),
         );
         return undefined;
       }

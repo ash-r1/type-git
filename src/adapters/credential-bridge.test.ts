@@ -3,6 +3,7 @@ import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 import {
   currentBunRuntime,
+  currentDenoRuntime,
   currentNodeRuntime,
   SocketCredentialBridge,
 } from './credential-bridge.js';
@@ -73,4 +74,29 @@ describe('SocketCredentialBridge.helperCommand', () => {
       expect(execFileSync('sh', ['-c', command]).toString()).toBe("it's set");
     },
   );
+});
+
+describe('currentDenoRuntime', () => {
+  const run = (deno: unknown) => {
+    const saved = (globalThis as { Deno?: unknown }).Deno;
+    (globalThis as { Deno?: unknown }).Deno = deno;
+    try {
+      return currentDenoRuntime().unavailable;
+    } finally {
+      (globalThis as { Deno?: unknown }).Deno = saved;
+    }
+  };
+
+  it('refuses a deno compile executable, also before Deno 2.3', () => {
+    expect(run({ build: { standalone: true } })).toBeDefined();
+    expect(run({ build: {}, mainModule: 'file:///tmp/deno-compile-app/main.ts' })).toBeDefined();
+    expect(run({ build: {}, mainModule: 'file:///B:/deno-compile-app/main.ts' })).toBeDefined();
+  });
+
+  it('accepts deno run', () => {
+    expect(
+      run({ build: { standalone: false }, mainModule: 'file:///work/main.ts' }),
+    ).toBeUndefined();
+    expect(run({ build: {}, mainModule: 'file:///work/main.ts' })).toBeUndefined();
+  });
 });
