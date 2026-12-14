@@ -167,6 +167,18 @@ export class BunExecAdapter implements ExecAdapter {
     }
     const args = argv.slice(1);
     let aborted = false;
+    // Output that arrives after the call has settled (a descendant still writing) is not reported.
+    let settled = false;
+    const onStdout = (text: string): void => {
+      if (!settled) {
+        handlers?.onStdout?.(text);
+      }
+    };
+    const onStderr = (text: string): void => {
+      if (!settled) {
+        handlers?.onStderr?.(text);
+      }
+    };
 
     // Check if already aborted
     if (signal?.aborted) {
@@ -211,7 +223,7 @@ export class BunExecAdapter implements ExecAdapter {
         if (binary) {
           [out, err] = await Promise.all([
             proc.stdout ? readBytes(proc.stdout) : Promise.resolve(new Uint8Array(0)),
-            proc.stderr ? readStream(proc.stderr, handlers?.onStderr) : Promise.resolve(''),
+            proc.stderr ? readStream(proc.stderr, onStderr) : Promise.resolve(''),
           ]);
         } else if (handlers?.onStdout || handlers?.onStderr) {
           // Stream processing mode
@@ -230,7 +242,7 @@ export class BunExecAdapter implements ExecAdapter {
                 }
                 const text = decoder.decode(value, { stream: true });
                 result += text;
-                handlers?.onStdout?.(text);
+                onStdout(text);
               }
               result += decoder.decode();
             } finally {
@@ -254,7 +266,7 @@ export class BunExecAdapter implements ExecAdapter {
                 }
                 const text = decoder.decode(value, { stream: true });
                 result += text;
-                handlers?.onStderr?.(text);
+                onStderr(text);
               }
               result += decoder.decode();
             } finally {
@@ -277,6 +289,8 @@ export class BunExecAdapter implements ExecAdapter {
         binary ? new Uint8Array(0) : '',
         '',
       ] as [string | Uint8Array, string]);
+      // Output read after this point is not part of the result, so do not report it either.
+      settled = true;
 
       const exitCode = await proc.exited;
 
@@ -288,6 +302,7 @@ export class BunExecAdapter implements ExecAdapter {
         aborted,
       };
     } finally {
+      settled = true;
       signal?.removeEventListener('abort', abortHandler);
     }
   }

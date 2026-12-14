@@ -185,8 +185,11 @@ command's output. Empty input is never written, so it is never reported.
     and `spawnStreaming` (whose `stdout`/`stderr` iterations then end).
   - Bun and Deno resolve `spawn`/`spawnBytes` with empty `stdout` and `stderr`, and only when
     the abort came before the process exited. Their readers keep running until the descendants
-    close the pipes, so stream handlers may still be called after the call settled. Their
-    `spawnStreaming` still waits for the pipes to close.
+    close the pipes, but stream handlers are no longer called once the output has been given
+    up. Their `spawnStreaming` still waits for the pipes to close.
+  - Deno, in all three methods, also stops waiting for a write to standard input that a
+    descendant holds open without reading it: 100 ms after the abort, or after the output wait
+    when the abort came earlier, the call resolves without the write's outcome.
 
 ## Without `spawnBytes`
 

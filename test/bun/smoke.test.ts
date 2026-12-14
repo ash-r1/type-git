@@ -168,6 +168,28 @@ describe('BunExecAdapter', () => {
       expect(Date.now() - started).toBeLessThan(2000);
     });
 
+    test('does not report output that arrives after an aborted call has settled', async () => {
+      for (const binary of [false, true]) {
+        const chunks: string[] = [];
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 100);
+        const options = {
+          argv: ['sh', '-c', '(sleep 0.5; echo late >&2; echo late) & wait'],
+          signal: controller.signal,
+        };
+        const handlers = {
+          onStdout: (text: string) => chunks.push(text),
+          onStderr: (text: string) => chunks.push(text),
+        };
+        const result = binary
+          ? await adapter.spawnBytes(options, handlers)
+          : await adapter.spawn(options, handlers);
+        expect(result.aborted).toBe(true);
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        expect(chunks).toEqual([]);
+      }
+    });
+
     test('accepts a boolean windowsHide and refuses other values', async () => {
       const hidden = new BunExecAdapter({ windowsHide: true });
       const result = await hidden.spawn({ argv: ['git', '--version'] });

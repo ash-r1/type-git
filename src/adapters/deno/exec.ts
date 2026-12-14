@@ -1,5 +1,9 @@
 import { readBytes } from '../../internal/bytes.js';
-import { abortKillSignal, outputUntilAbortedExit } from '../../internal/kill-signal.js';
+import {
+  abortKillSignal,
+  outputUntilAbortedExit,
+  untilAbortGrace,
+} from '../../internal/kill-signal.js';
 /**
  * Deno ExecAdapter implementation
  *
@@ -206,6 +210,18 @@ export class DenoExecAdapter implements ExecAdapter {
     }
     const args = argv.slice(1);
     let aborted = false;
+    // Output that arrives after the call has settled (a descendant still writing) is not reported.
+    let settled = false;
+    const onStdout = (text: string): void => {
+      if (!settled) {
+        handlers?.onStdout?.(text);
+      }
+    };
+    const onStderr = (text: string): void => {
+      if (!settled) {
+        handlers?.onStderr?.(text);
+      }
+    };
 
     // Check if already aborted
     if (signal?.aborted) {
@@ -226,6 +242,11 @@ export class DenoExecAdapter implements ExecAdapter {
       stderr: 'piped',
     });
 
+    // Resolves on abort; a pending write to standard input is abandoned shortly after it.
+    let markAborted: () => void = () => undefined;
+    const abortSeen = new Promise<void>((resolve) => {
+      markAborted = resolve;
+    });
     const child = cmd.spawn();
     const stdinPromise = writeStdin(
       options.stdin === undefined ? null : child.stdin,
@@ -235,6 +256,7 @@ export class DenoExecAdapter implements ExecAdapter {
     // Handle abort signal
     const abortHandler = (): void => {
       aborted = true;
+      markAborted();
       try {
         child.kill(killSignal);
       } catch {
@@ -255,7 +277,7 @@ export class DenoExecAdapter implements ExecAdapter {
         if (binary) {
           [out, err] = await Promise.all([
             child.stdout ? readBytes(child.stdout) : Promise.resolve(new Uint8Array(0)),
-            child.stderr ? readStream(child.stderr, handlers?.onStderr) : Promise.resolve(''),
+            child.stderr ? readStream(child.stderr, onStderr) : Promise.resolve(''),
           ]);
         } else if (handlers?.onStdout || handlers?.onStderr) {
           // Stream processing mode
@@ -274,7 +296,7 @@ export class DenoExecAdapter implements ExecAdapter {
                 }
                 const text = decoder.decode(value, { stream: true });
                 result += text;
-                handlers?.onStdout?.(text);
+                onStdout(text);
               }
               result += decoder.decode();
             } finally {
@@ -298,7 +320,7 @@ export class DenoExecAdapter implements ExecAdapter {
                 }
                 const text = decoder.decode(value, { stream: true });
                 result += text;
-                handlers?.onStderr?.(text);
+                onStderr(text);
               }
               result += decoder.decode();
             } finally {
@@ -321,9 +343,13 @@ export class DenoExecAdapter implements ExecAdapter {
         binary ? new Uint8Array(0) : '',
         '',
       ] as [string | Uint8Array, string]);
+      // Output read after this point is not part of the result, so do not report it either.
+      settled = true;
 
       const status = await child.status;
-      const stdinOutcome = await stdinPromise;
+      // A descendant that survives the abort can hold standard input open without reading it, so
+      // a pending write would never finish; an aborted call stops waiting for it.
+      const stdinOutcome = await untilAbortGrace(stdinPromise, abortSeen, {});
       if (stdinOutcome.error) {
         throw stdinOutcome.error;
       }
@@ -337,6 +363,7 @@ export class DenoExecAdapter implements ExecAdapter {
         ...(stdinOutcome.brokenPipe ? { stdinError: stdinOutcome.brokenPipe } : {}),
       };
     } finally {
+      settled = true;
       signal?.removeEventListener('abort', abortHandler);
     }
   }
@@ -361,6 +388,11 @@ export class DenoExecAdapter implements ExecAdapter {
       stderr: 'piped',
     });
 
+    // Resolves on abort; a pending write to standard input is abandoned shortly after it.
+    let markAborted: () => void = () => undefined;
+    const abortSeen = new Promise<void>((resolve) => {
+      markAborted = resolve;
+    });
     const child = cmd.spawn();
     const stdinPromise = writeStdin(
       options.stdin === undefined ? null : child.stdin,
@@ -369,6 +401,7 @@ export class DenoExecAdapter implements ExecAdapter {
 
     const abortHandler = (): void => {
       aborted = true;
+      markAborted();
       try {
         child.kill(killSignal);
       } catch {
@@ -384,6 +417,7 @@ export class DenoExecAdapter implements ExecAdapter {
           // Ignore
         }
         aborted = true;
+        markAborted();
       } else {
         signal.addEventListener('abort', abortHandler, { once: true });
       }
@@ -411,7 +445,8 @@ export class DenoExecAdapter implements ExecAdapter {
           child.status,
         ]);
 
-        const stdinOutcome = await stdinPromise;
+        // As in spawn(): an aborted call does not wait for a write that a descendant blocks.
+        const stdinOutcome = await untilAbortGrace(stdinPromise, abortSeen, {});
         if (stdinOutcome.error) {
           throw stdinOutcome.error;
         }

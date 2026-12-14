@@ -54,3 +54,35 @@ export async function outputUntilAbortedExit<T>(
     clearTimeout(timer);
   }
 }
+
+/**
+ * Resolve with `pending`, or with `fallback` when it has not settled within
+ * {@link ABORTED_OUTPUT_GRACE_MS}. For work that an aborted call cannot cancel, such as a write
+ * to standard input that a surviving descendant holds open without reading.
+ */
+export async function settleWithinAbortGrace<T>(pending: Promise<T>, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      pending,
+      new Promise<T>((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ABORTED_OUTPUT_GRACE_MS);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
+ * Resolve with `pending`, or, once `abortSeen` resolves, with `fallback` when `pending` has not
+ * settled within {@link ABORTED_OUTPUT_GRACE_MS} of the abort (or of the call, when the abort came
+ * earlier). Without an abort it waits for `pending` as before.
+ */
+export function untilAbortGrace<T>(
+  pending: Promise<T>,
+  abortSeen: Promise<void>,
+  fallback: T,
+): Promise<T> {
+  return Promise.race([pending, abortSeen.then(() => settleWithinAbortGrace(pending, fallback))]);
+}
