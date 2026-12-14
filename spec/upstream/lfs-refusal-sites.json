@@ -2,6 +2,298 @@
   "baseline": "3.8.0",
   "extractor": "scripts/refusal-sites.mjs",
   "files": {
+    "commands/command_fetch.go": {
+      "sha256": "838733e37911422fbc7062516cfaabf108a2b46c2485af2dfed0038b26e154a2",
+      "functions": {
+        "getIncludeExcludeArgs": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "commands/command_install.go": {
+      "sha256": "08ab356e3761ad488deefe37da086a4bb80a78800df29e78fe0ab05903401ee2",
+      "functions": {
+        "cmdInstallOptions": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Only one of the --local, --system, --worktree, and --file options can be specified.",
+              "line": 59
+            }
+          ],
+          "references": [
+            "requireGitVersion",
+            "setupRepository"
+          ]
+        },
+        "init": {
+          "sites": [],
+          "references": [
+            "NewCommand",
+            "RegisterCommand",
+            "installCommand",
+            "installHooksCommand"
+          ]
+        },
+        "installCommand": {
+          "sites": [
+            {
+              "call": "ExitWithCode",
+              "text": "exit 2 after Run `git lfs install --force` to reset Git configuration.",
+              "line": 27
+            }
+          ],
+          "references": [
+            "cmdInstallOptions",
+            "installHooksCommand"
+          ]
+        },
+        "installHooksCommand": {
+          "sites": [],
+          "references": [
+            "updateCommand"
+          ]
+        }
+      }
+    },
+    "commands/command_ls_files.go": {
+      "sha256": "669ea90f6feaa471e75a120902cb97cf941f0237efde87162e8a308164a4faeb",
+      "functions": {
+        "fileExistsOfSize": {
+          "sites": [],
+          "references": []
+        },
+        "init": {
+          "sites": [],
+          "references": [
+            "RegisterCommand",
+            "lsFilesCommand"
+          ]
+        },
+        "lsFilesCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Cannot use --all with explicit reference",
+              "line": 45
+            },
+            {
+              "call": "Exit",
+              "text": "Did you mean `git lfs ls-files --all --` ?",
+              "line": 53
+            },
+            {
+              "call": "Exit",
+              "text": "Cannot use --deleted with reference range",
+              "line": 59
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not read empty Git tree object",
+              "line": 69
+            },
+            {
+              "call": "Exit",
+              "text": "Could not scan for Git LFS tree: %s",
+              "line": 87
+            },
+            {
+              "call": "Exit",
+              "text": "Could not scan for Git LFS index: %s",
+              "line": 149
+            },
+            {
+              "call": "Exit",
+              "text": "Could not scan for Git LFS history: %s",
+              "line": 154
+            },
+            {
+              "call": "Exit",
+              "text": "Could not scan for Git LFS tree: %s #2",
+              "line": 167
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 177
+            }
+          ],
+          "references": [
+            "buildFilepathFilter",
+            "fileExistsOfSize",
+            "getIncludeExcludeArgs",
+            "lsFilesMarker",
+            "setupRepository"
+          ]
+        },
+        "lsFilesMarker": {
+          "sites": [],
+          "references": [
+            "fileExistsOfSize"
+          ]
+        }
+      }
+    },
+    "commands/command_status.go": {
+      "sha256": "76ff7c765cd2120d706b6e703bbedd310cbb6f066b2fbe7b5b59d142c5e9b95e",
+      "functions": {
+        "blobInfo": {
+          "sites": [],
+          "references": [
+            "gitIndexer.Close",
+            "singleCheckout.Close"
+          ]
+        },
+        "blobInfoFrom": {
+          "sites": [],
+          "references": [
+            "blobInfo"
+          ]
+        },
+        "blobInfoTo": {
+          "sites": [],
+          "references": [
+            "blobInfo"
+          ]
+        },
+        "drainScanner": {
+          "sites": [],
+          "references": [
+            "keyFromEntry"
+          ]
+        },
+        "formatBlobInfo": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 96
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #2",
+              "line": 106
+            }
+          ],
+          "references": [
+            "blobInfoFrom",
+            "blobInfoTo"
+          ]
+        },
+        "init": {
+          "sites": [],
+          "references": [
+            "RegisterCommand",
+            "statusCommand"
+          ]
+        },
+        "jsonStagedPointers": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 268
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #2",
+              "line": 276
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #3",
+              "line": 297
+            }
+          ],
+          "references": [
+            "blobInfoFrom",
+            "scanIndex"
+          ]
+        },
+        "keyFromEntry": {
+          "sites": [],
+          "references": []
+        },
+        "porcelainStagedPointers": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 305
+            }
+          ],
+          "references": [
+            "porcelainStatusLine",
+            "scanIndex"
+          ]
+        },
+        "porcelainStatusLine": {
+          "sites": [],
+          "references": []
+        },
+        "relativize": {
+          "sites": [],
+          "references": []
+        },
+        "scanIndex": {
+          "sites": [],
+          "references": [
+            "drainScanner"
+          ]
+        },
+        "statusCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 35
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #2",
+              "line": 41
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #3",
+              "line": 56
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #4",
+              "line": 89
+            }
+          ],
+          "references": [
+            "formatBlobInfo",
+            "gitIndexer.Close",
+            "jsonStagedPointers",
+            "porcelainStagedPointers",
+            "relativize",
+            "scanIndex",
+            "setupWorkingCopy",
+            "singleCheckout.Close",
+            "statusScanRefRange"
+          ]
+        },
+        "statusScanRefRange": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not scan for Git LFS objects",
+              "line": 242
+            },
+            {
+              "call": "Panic",
+              "text": "Could not scan for Git LFS objects #2",
+              "line": 251
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "commands/command_track.go": {
       "sha256": "0599563aa6de442309286def727e7a87744e6080f45db5dc9040ccac04c3e71e",
       "functions": {
@@ -110,6 +402,33 @@
         }
       }
     },
+    "commands/command_uninstall.go": {
+      "sha256": "44d7f7d06ddad518488d84beba17723e20d5c5fb67470d8618ec70009caa527a",
+      "functions": {
+        "init": {
+          "sites": [],
+          "references": [
+            "NewCommand",
+            "RegisterCommand",
+            "uninstallCommand",
+            "uninstallHooksCommand"
+          ]
+        },
+        "uninstallCommand": {
+          "sites": [],
+          "references": [
+            "cmdInstallOptions",
+            "uninstallHooksCommand"
+          ]
+        },
+        "uninstallHooksCommand": {
+          "sites": [],
+          "references": [
+            "uninstallHooks"
+          ]
+        }
+      }
+    },
     "commands/command_untrack.go": {
       "sha256": "f48d4c4f39757fcf620db5bd61477e25adccb3e6deb6bc21273c551ebcff9242",
       "functions": {
@@ -139,9 +458,47 @@
         }
       }
     },
+    "commands/command_update.go": {
+      "sha256": "d70eabeadc0f503f393dd5079a3195203b1529ee1d06370dc59adefa644630c4",
+      "functions": {
+        "updateCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "You cannot use --force and --manual options together",
+              "line": 42
+            },
+            {
+              "call": "Exit",
+              "text": "%s\n  1: %s\n  2: %s",
+              "line": 50
+            }
+          ],
+          "references": [
+            "getHookInstallSteps",
+            "installHooks",
+            "requireGitVersion",
+            "setupRepository"
+          ]
+        }
+      }
+    },
     "commands/commands.go": {
       "sha256": "ad060f7aa94a05b2f3bccf491d407713ea7642a57af198b979050f54b73f289c",
       "functions": {
+        "buildFilepathFilter": {
+          "sites": [],
+          "references": [
+            "buildFilepathFilterWithPatternType"
+          ]
+        },
+        "buildFilepathFilterWithPatternType": {
+          "sites": [],
+          "references": [
+            "determineFilepathFilterCache",
+            "determineIncludeExcludePaths"
+          ]
+        },
         "changeToWorkingCopy": {
           "sites": [
             {
@@ -157,8 +514,26 @@
           ],
           "references": []
         },
+        "determineFilepathFilterCache": {
+          "sites": [],
+          "references": []
+        },
+        "determineIncludeExcludePaths": {
+          "sites": [],
+          "references": []
+        },
         "getAPIClient": {
           "sites": [],
+          "references": []
+        },
+        "getHookInstallSteps": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 161
+            }
+          ],
           "references": []
         },
         "installHooks": {
@@ -212,6 +587,20 @@
           ],
           "references": []
         },
+        "setupRepository": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "Could not determine bareness",
+              "line": 341
+            }
+          ],
+          "references": [
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "verifyRepositoryVersion"
+          ]
+        },
         "setupWorkingCopy": {
           "sites": [],
           "references": [
@@ -220,6 +609,10 @@
             "requireWorkingCopy",
             "verifyRepositoryVersion"
           ]
+        },
+        "uninstallHooks": {
+          "sites": [],
+          "references": []
         },
         "verifyRepositoryVersion": {
           "sites": [

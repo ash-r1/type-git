@@ -2855,8 +2855,35 @@ type CheckedOriginalCommandGrammar<
   A extends readonly unknown[],
   Ctx extends CommandGrammarContext,
 > = [A[number]] extends [LocalCommandArgument<C> | LocalCommandArgument<DispatchTarget<C>>]
-  ? CheckedCommandGrammar<C, A, Ctx>
+  ? CobraSubcommandWordUsed<C, A[number]> extends true
+    ? never
+    : CheckedCommandGrammar<C, A, Ctx>
   : never;
+/**
+ * cobra (git-lfs) looks for a subcommand among the words of the command line before it parses
+ * any flag or prints help, and it takes the word after a flag it does not know to be boolean,
+ * such as -h or --help, as that flag's value even when the word is `--`. So a subcommand name
+ * is refused as any operand, before or after `--`, and as any option value, for a git-lfs
+ * command that has subcommands.
+ */
+type CobraSubcommandWordUsed<C extends GitCommandName, T> = C extends `lfs ${string}`
+  ? true extends (
+      T extends { operand: infer V extends string }
+        ? CobraSubcommandName<C, V>
+        : T extends readonly [unknown, ...infer Values]
+          ? CobraSubcommandName<C, Extract<Values[number], string>>
+          : false
+    )
+    ? true
+    : false
+  : false;
+type CobraSubcommandName<C extends GitCommandName, V extends string> = V extends string
+  ? V extends ''
+    ? false
+    : `${C} ${V}` extends GitCommandName
+      ? true
+      : false
+  : false;
 
 /** Select documentation before applying any local parser's option arities or constraints. */
 export type CheckedCommandArguments<
