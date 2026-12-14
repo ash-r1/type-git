@@ -1,4 +1,9 @@
-import { checkedOperand, checkedOperands, checkedRevision } from '../core/operands.js';
+import {
+  checkedLfsObjectIds,
+  checkedOperand,
+  checkedOperands,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type {
   LfsCheckoutOpts,
@@ -98,9 +103,11 @@ export async function lfsPush(
 
   const oids =
     opts?.objectId !== undefined
-      ? Array.isArray(opts.objectId)
-        ? opts.objectId
-        : [opts.objectId]
+      ? checkedLfsObjectIds(
+          'lfs.push',
+          'objectId',
+          Array.isArray(opts.objectId) ? opts.objectId : [opts.objectId],
+        )
       : undefined;
   if (oids?.length === 0 && !opts?.stdin) {
     throw new TypeError('lfs.push with objectId requires at least one OID unless stdin is enabled');
@@ -162,8 +169,9 @@ export async function lfsPrune(
     args.push('--verify-remote');
   }
 
-  if (opts?.verifyUnreferenced) {
-    args.push('--verify-unreferenced');
+  // Git LFS names the flag --verify-unreachable; verifyUnreferenced is its deprecated alias.
+  if (opts?.verifyUnreachable || opts?.verifyUnreferenced) {
+    args.push('--verify-unreachable');
   }
 
   if (opts?.recent) {
@@ -175,7 +183,14 @@ export async function lfsPrune(
   }
 
   if (opts?.whenUnverified) {
-    args.push(`--when-unverified=${opts.whenUnverified}`);
+    // Git LFS accepts only halt and continue; panic and ignore are deprecated aliases.
+    const mode =
+      opts.whenUnverified === 'panic'
+        ? 'halt'
+        : opts.whenUnverified === 'ignore'
+          ? 'continue'
+          : opts.whenUnverified;
+    args.push(`--when-unverified=${mode}`);
   }
 
   await runner.runOrThrow(context, args, {
