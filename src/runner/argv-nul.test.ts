@@ -19,6 +19,7 @@ describe('argv words with NUL', () => {
   let dir: string;
   let git: Git;
   let repo: WorktreeRepo;
+  let execAdapter: ExecAdapter;
 
   beforeAll(async () => {
     const inner = new NodeExecAdapter();
@@ -29,6 +30,7 @@ describe('argv words with NUL', () => {
         return inner.spawn(options, handlers);
       },
     };
+    execAdapter = exec;
     git = await createGit({
       adapters: { exec, fs: new NodeFsAdapter() },
       skipVersionCheck: true,
@@ -76,6 +78,26 @@ describe('argv words with NUL', () => {
     const controller = new AbortController();
     controller.abort();
     await expectRefused(() => repo.raw(['status', 'a\0b'], { signal: controller.signal }));
+  });
+
+  it('spawns the validated argv even when an audit callback edits the start event', async () => {
+    const audited = await createGit({
+      adapters: { exec: execAdapter, fs: new NodeFsAdapter() },
+      skipVersionCheck: true,
+      audit: {
+        onAudit: (event) => {
+          if (event.type === 'start') {
+            event.argv.push('a\0b');
+          }
+        },
+      },
+    });
+    const opened = await audited.open(repo.workdir);
+    const before = spawned.length;
+    const result = await opened.raw(['config', '--get', 'a.b-c']);
+    expect(result.exitCode).toBe(1);
+    expect(spawned.length).toBe(before + 1);
+    expect(spawned.at(-1)?.argv.some((word) => word.includes('\0'))).toBe(false);
   });
 
   it('still spawns words without NUL', async () => {

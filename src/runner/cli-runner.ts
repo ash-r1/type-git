@@ -1083,7 +1083,8 @@ export class CliRunner {
       audit.onAudit({
         type: 'start',
         timestamp: startTimestamp,
-        argv,
+        // A copy: a callback that edits the event must not change the validated argv that is spawned.
+        argv: [...argv],
         // A copy: a callback that edits the event must not redirect later commands.
         context: { ...target },
       });
@@ -1172,7 +1173,7 @@ export class CliRunner {
         audit.onAudit({
           type: 'end',
           timestamp: endTimestamp,
-          argv,
+          argv: [...argv],
           context: { ...target },
           stdout: '',
           stderr: error instanceof Error ? error.message : String(error),
@@ -1204,7 +1205,7 @@ export class CliRunner {
       audit.onAudit({
         type: 'end',
         timestamp: endTimestamp,
-        argv,
+        argv: [...argv],
         context: { ...target },
         stdout: typeof result.stdout === 'string' ? result.stdout : '',
         ...(typeof result.stdout === 'string'
