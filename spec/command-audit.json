@@ -10183,14 +10183,14 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs status before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; --porcelain together with --json is accepted and --porcelain wins.",
+            "summary": "cobra and pflag parse every flag of lfs status before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; --porcelain together with --json is accepted and --porcelain wins.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -10417,14 +10417,14 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, when git rev-parse cannot tell whether the repository is bare, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs stops once cobra has parsed the flags and handled help, before the command reads its operands; a bare repository is accepted.",
+            "summary": "Outside a repository, when git rev-parse cannot tell whether the repository is bare, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs stops once cobra has parsed the flags and handled help, before the command reads its operands; a bare repository is accepted.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs ls-files before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; every pair of flags is accepted otherwise (--json, --debug, --name-only and --size only choose the output).",
+            "summary": "cobra and pflag parse every flag of lfs ls-files before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; every pair of flags is accepted otherwise (--json, --debug, --name-only and --size only choose the output).",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14066,7 +14066,7 @@
               "updateCommand: You cannot use --force and --manual options together"
             ],
             "disposition": "modeled",
-            "summary": "When hooks are installed (--local, --worktree, or inside a repository, and not --skip-repo), --force with --manual exits 2 (cli.lfs.install.hook-options-*); the filters are configured first. With --skip-repo, or outside a repository, the pair is accepted. The runtime check knows whether the command runs in a repository (inRepository true for a repository, undefined for the repository-agnostic client, where the pair is accepted); the compile-time check assumes a repository and refuses the pair without --skip-repo.",
+            "summary": "When hooks are installed (--local, --worktree, or inside a repository, and not --skip-repo), --force with --manual exits 2 (cli.lfs.install.hook-options-*); the filters are configured first. --skip-repo skips only that hook step: outside a repository, --local and --worktree still make cmdInstallOptions call setupRepository, which exits 128 first, whatever --skip-repo says. Without --local and --worktree, with --skip-repo or outside a repository, the pair is accepted. The runtime check knows whether the command runs in a repository (inRepository true for a repository, undefined for the repository-agnostic client, where the pair is accepted). The compile-time check has no repository context (inRepository unset): it refuses the pair only with --local or --worktree and without --skip-repo, and the conflict that depends only on running inside a repository is left out of the type-level corpus.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14081,7 +14081,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "Without --force, an existing filter.lfs.* value that differs from the one git-lfs would write (for example after --skip-smudge) makes git-lfs print a warning and exit 2.",
+            "summary": "Without --force, an existing filter.lfs.* value that is not one of the upgradeable values and differs from the one git-lfs would write makes git-lfs print a warning and exit 2 (the values --skip-smudge writes are upgradeable, so a plain lfs install replaces them).",
             "reason": "The existing configuration in the selected file decides this."
           },
           {
@@ -14140,14 +14140,14 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "With --local or --worktree, or when hooks are installed, git-lfs needs a repository and stops outside one, when it cannot tell whether the repository is bare, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty).",
+            "summary": "With --local or --worktree, or when hooks are installed, git-lfs needs a repository and stops outside one, when it cannot tell whether the repository is bare, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails).",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs install before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; before it parses any flag, cobra looks for a subcommand among the words of the command line: it skips empty words and a lone dash, and it takes the word after a flag it does not know to be boolean (such as -h or --help) as that flag's value even when the word is --, so a hooks word can select the lfs install hooks subcommand, which runs instead or rejects the flags of lfs install with exit 127; type-git therefore refuses hooks as any operand, before or after --, with or without help (a type-git restriction in the strict builder and the type-level grammar); --worktree is registered because Git 2.55.0 is at least 2.20.0.",
+            "summary": "cobra and pflag parse every flag of lfs install before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; before it parses any flag, cobra looks for a subcommand among the words of the command line: it skips empty words and a lone dash, and it takes the word after a flag it does not know to be boolean (such as -h or --help) as that flag's value even when the word is --, so a hooks word can select the lfs install hooks subcommand, which runs instead or rejects the flags of lfs install with exit 127; type-git therefore refuses hooks as any operand, before or after --, and as any option value (such as --file hooks), with or without help (a type-git restriction in the strict builder and the type-level grammar); --worktree is registered because Git 2.55.0 is at least 2.20.0.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14158,7 +14158,7 @@
             "id": "values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "--file takes any string, the empty one meaning no file; every other flag is a boolean switch spelled bare or with an attached true or false.",
+            "summary": "--file takes any string, the empty one meaning no file, except hooks, which the strict API refuses as a type-git restriction (see parser); every other flag is a boolean switch spelled bare or with an attached true or false.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14169,7 +14169,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Apart from a first operand hooks before -- (see parser), operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --, and hooks after --).",
+            "summary": "Operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --, a lone dash anywhere), except hooks: the strict API refuses hooks as any operand, before or after --, and as any option value (see parser).",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14331,14 +14331,14 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, when git rev-parse cannot tell whether the repository is bare, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs stops once cobra has parsed the flags and handled help, before the command reads its operands; a bare repository is accepted.",
+            "summary": "Outside a repository, when git rev-parse cannot tell whether the repository is bare, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs stops once cobra has parsed the flags and handled help, before the command reads its operands; a bare repository is accepted.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs install hooks before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; the subcommand registers only the help flag.",
+            "summary": "cobra and pflag parse every flag of lfs install hooks before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; the subcommand registers only the help flag.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14775,14 +14775,14 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs track before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds; --lockable together with --not-lockable is accepted.",
+            "summary": "cobra and pflag parse every flag of lfs track before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds; --lockable together with --not-lockable is accepted.",
             "evidence": [
               "test/fixtures/lfs-track-closure-corpus.json",
               "src/commands/lfs-track-closure-corpus.test.ts",
@@ -14945,14 +14945,14 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "With --local or --worktree, git-lfs needs a repository and stops outside one, when it cannot tell whether the repository is bare, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty).",
+            "summary": "With --local or --worktree, git-lfs needs a repository and stops outside one, when it cannot tell whether the repository is bare, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails).",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs uninstall before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; before it parses any flag, cobra looks for a subcommand among the words of the command line: it skips empty words and a lone dash, and it takes the word after a flag it does not know to be boolean (such as -h or --help) as that flag's value even when the word is --, so a hooks word can select the lfs uninstall hooks subcommand, which runs instead or rejects the flags of lfs uninstall with exit 127; type-git therefore refuses hooks as any operand, before or after --, with or without help (a type-git restriction in the strict builder and the type-level grammar); --worktree is registered because Git 2.55.0 is at least 2.20.0.",
+            "summary": "cobra and pflag parse every flag of lfs uninstall before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; before it parses any flag, cobra looks for a subcommand among the words of the command line: it skips empty words and a lone dash, and it takes the word after a flag it does not know to be boolean (such as -h or --help) as that flag's value even when the word is --, so a hooks word can select the lfs uninstall hooks subcommand, which runs instead or rejects the flags of lfs uninstall with exit 127; type-git therefore refuses hooks as any operand, before or after --, and as any option value (such as --file hooks), with or without help (a type-git restriction in the strict builder and the type-level grammar); --worktree is registered because Git 2.55.0 is at least 2.20.0.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14963,7 +14963,7 @@
             "id": "values",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "--file takes any string, the empty one meaning no file; every other flag is a boolean switch spelled bare or with an attached true or false.",
+            "summary": "--file takes any string, the empty one meaning no file, except hooks, which the strict API refuses as a type-git restriction (see parser); every other flag is a boolean switch spelled bare or with an attached true or false.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14974,7 +14974,7 @@
             "id": "operands",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "Apart from a first operand hooks before -- (see parser), operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --, and hooks after --).",
+            "summary": "Operands are accepted and ignored, any number and any spelling (a dash-prefixed one after --, a lone dash anywhere), except hooks: the strict API refuses hooks as any operand, before or after --, and as any option value (see parser).",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -14994,7 +14994,7 @@
             "kind": "platform",
             "disposition": "delegated",
             "basis": "platform",
-            "summary": "No platform-specific branch is reached.",
+            "summary": "Before it removes the configuration, lfs uninstall calls cmdInstallOptions, which with --system prints a warning that the current user is not root on Unix for a non-root user; on Windows os.Geteuid returns -1 and the warning is skipped. lfs uninstall hooks does not call it. No branch refuses anything.",
             "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
           }
         ],
@@ -15061,7 +15061,7 @@
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs uninstall hooks before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; the subcommand registers only the help flag.",
+            "summary": "cobra and pflag parse every flag of lfs uninstall hooks before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below; the subcommand registers only the help flag.",
             "evidence": [
               "test/fixtures/lfs-status-closure-corpus.json",
               "src/commands/lfs-status-closure-corpus.test.ts",
@@ -15211,14 +15211,14 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs writes 0 when it is unset or empty), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
+            "summary": "Outside a repository, in a bare repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
             "id": "parser",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "cobra and pflag parse every flag of lfs untrack before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), and -h or --help prints usage and exits 0 once parsing succeeds; lfs untrack registers no flag of its own.",
+            "summary": "cobra and pflag parse every flag of lfs untrack before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false), an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand and which needs no --, and -h or --help prints usage and exits 0 once parsing succeeds; lfs untrack registers no flag of its own.",
             "evidence": [
               "test/fixtures/lfs-track-closure-corpus.json",
               "src/commands/lfs-track-closure-corpus.test.ts",
