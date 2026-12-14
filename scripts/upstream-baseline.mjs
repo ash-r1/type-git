@@ -26,3 +26,17 @@ export async function requireGitSource(root) {
   if ((await gitSourceVersion(root)) !== expected) throw new Error(`Expected Git ${expected} source tree`);
   return expected;
 }
+
+/** The Git LFS release that spec/upstream/command-inventory.json pins. */
+export async function lfsBaseline() {
+  const url = new URL('../spec/upstream/command-inventory.json', import.meta.url);
+  return JSON.parse(await readFile(url, 'utf8')).baselines.lfs;
+}
+
+/** Return the LFS baseline after checking that `root` is a git-lfs source tree of that release. */
+export async function requireLfsSource(root) {
+  const expected = await lfsBaseline();
+  const text = await readFile(join(root, 'config/version.go'), 'utf8');
+  if (!text.includes(`Version = "${expected}"`)) throw new Error(`Expected Git LFS ${expected} source tree`);
+  return expected;
+}

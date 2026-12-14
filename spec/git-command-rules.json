@@ -12608,6 +12608,7 @@
     {
       "id": "diff-tree.empty-revision",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "operandsBeforeSeparator",
@@ -12628,6 +12629,7 @@
     {
       "id": "diff-tree.bare-caret-revision",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "operand0",
@@ -12652,6 +12654,7 @@
     {
       "id": "diff-tree.separated-bare-caret-revision",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "operandsBeforeSeparator",
@@ -12676,6 +12679,7 @@
     {
       "id": "diff-tree.separated-bare-caret-before-ignore-missing",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "bare-caret-before-ignore-missing",
@@ -12693,6 +12697,7 @@
     {
       "id": "diff-tree.first-bare-caret-before-ignore-missing",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "bare-caret-before-ignore-missing",
@@ -12715,6 +12720,7 @@
     {
       "id": "diff-tree.revision-base",
       "kind": "scalar",
+      "beforeHelp": true,
       "key": "operand0",
       "parser": "revision-base",
       "guard": [
@@ -12734,6 +12740,7 @@
     {
       "id": "diff-tree.separated-revision-base",
       "kind": "eachScalar",
+      "beforeHelp": true,
       "key": "operandsBeforeSeparator",
       "parser": "revision-base-separated",
       "guard": [
@@ -12753,6 +12760,7 @@
     {
       "id": "diff-tree.empty-revision-before-ignore-missing",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "empty-revision-before-ignore-missing",
@@ -12766,6 +12774,7 @@
     {
       "id": "diff-tree.empty-pathspec",
       "kind": "forbid",
+      "beforeHelp": true,
       "when": [
         {
           "key": "pathsAfterSeparator",
@@ -12776,6 +12785,72 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
       "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
+    },
+    {
+      "id": "diff-tree.tree-required",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "sole-full-help",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "merge",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (no tree and no --stdin: usage); revision.c:setup_revisions/handle_revision_pseudo_opt",
+      "reason": "Without --stdin, diff-tree needs at least one tree from setup_revisions and otherwise exits with its usage on stderr (129). Only words before \"--\" and the ref-listing options (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --bisect, --merge, --default) can add one; whether those refs exist is decided at runtime. A -h is read after setup_revisions and is left to Git as a help request."
     }
   ],
   "diff --no-index": [
@@ -14514,6 +14589,20 @@
       "origin": "git",
       "reason": "This index operation requires a repository.",
       "source": "https://github.com/git/git/blob/v2.55.0/apply.c"
+    },
+    {
+      "id": "cli.apply.empty-operand",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 apply.c:apply_all_patches/read_patch_file",
+      "reason": "An empty patch file name cannot be read: at the top level it does not exist (\"can't open patch ''\"), and in a subdirectory it names that directory, which cannot be read as a patch."
     }
   ],
   "am": [
@@ -14531,7 +14620,7 @@
         }
       ],
       "origin": "type-git",
-      "reason": "Negated whitespace/directory callbacks abort Git 2.55 if patch application is reached; only modes that exit before run_apply are supported with these spellings.",
+      "reason": "Negated whitespace/directory callbacks abort Git 2.55 when a patch is applied with them; only internal help and the modes that exit before run_apply (quit, abort, show-current-patch) are accepted with these spellings. type-git restriction: the resume modes are refused with them too, although with --skip Git reloads the saved session options before applying the next patch and does not abort, because type-git does not model the session state or which resume paths reload the saved options.",
       "source": "Git 2.55.0 builtin/am.c:run_apply/cmd_am and apply.c:apply_option_parse_whitespace/apply_option_parse_directory"
     }
   ],
@@ -20107,8 +20196,89 @@
         }
       ],
       "origin": "git",
-      "reason": "An empty word is refused in every operand position: as the path, setup_scoreboard finds no such path in the final commit or cannot lstat it for the working tree; as a revision, setup_revisions refuses it. A help exit happens first.",
-      "source": "Git 2.55.0 builtin/blame.c:cmd_blame; blame.c:setup_scoreboard; revision.c:setup_revisions"
+      "reason": "An empty word is refused in every operand position: as the path, setup_scoreboard finds no such path in the final commit or cannot lstat it for the working tree; as a revision, setup_revisions refuses it. With --ignore-missing (read in the option pass, so its position does not matter) an empty revision is skipped, and only an empty path is refused. A help exit happens first.",
+      "source": "Git 2.55.0 builtin/blame.c:cmd_blame; blame.c:setup_scoreboard; revision.c:setup_revisions",
+      "guard": [
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "cli.blame.ignore-missing-empty-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandLast",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)",
+      "reason": "Without \"--\", cmd_blame takes the last operand as the path (the two-operand \"<path> <rev>\" form needs a final word that names a revision, which an empty word never does), and an empty path is never found (\"no such path '' in HEAD\"). --ignore-missing skips only empty revisions."
+    },
+    {
+      "id": "cli.blame.ignore-missing-empty-old-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "operand0",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)",
+      "reason": "With nothing before \"--\", the first word after it is the path (\"-- <path> [<rev>]\"), and an empty path is never found. --ignore-missing skips only empty revisions."
+    },
+    {
+      "id": "cli.blame.ignore-missing-empty-separated-path",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "ignore-missing",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "pathsAfterSeparator",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)",
+      "reason": "With revisions before \"--\", the single word after it is the path, and an empty path is never found. --ignore-missing skips only empty revisions."
     },
     {
       "id": "cli.blame.empty-ignore-rev",
@@ -20682,6 +20852,15 @@
       "origin": "git",
       "reason": "Patch output destinations are exclusive.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/log.c"
+    },
+    {
+      "id": "cli.format-patch.from-ident",
+      "kind": "scalar",
+      "key": "from",
+      "parser": "ident-line",
+      "origin": "git",
+      "reason": "The final explicit --from value must split as an ident line: a '<' with a '>' after it (\"invalid ident line\"). --from without a value takes the committer ident and --no-from clears the value; this check runs after the option pass, before setup_revisions.",
+      "source": "Git 2.55.0 builtin/log.c:cmd_format_patch -> ident.c:split_ident_line"
     }
   ],
   "archive": [
