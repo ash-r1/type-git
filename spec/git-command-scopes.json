@@ -6568,10 +6568,6 @@
     "tables": [
       "apply.c:apply_parse_options:builtin_apply_options"
     ],
-    "omitOptions": [
-      "--no-whitespace",
-      "--no-directory"
-    ],
     "options": {
       "-p": {
         "key": "p",
@@ -6613,7 +6609,86 @@
           "signed": false,
           "bits": 32
         }
+      },
+      "--directory": {
+        "key": "directory",
+        "value": "string",
+        "parser": "apply-directory"
+      },
+      "--no-whitespace": {
+        "key": "whitespace",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "The --whitespace callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.",
+          "source": "Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_whitespace BUG_ON_OPT_NEG"
+        }
+      },
+      "--no-directory": {
+        "key": "directory",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "The --directory callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.",
+          "source": "Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_directory BUG_ON_OPT_NEG"
+        }
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.apply.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.apply.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "origin": "git",
+      "reason": "Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.",
+      "source": "Git 2.55.0 builtin/apply.c:cmd_apply; apply.c:apply_parse_options; parse-options.c:parse_options/parse_long_opt/parse_short_opt"
+    },
+    "initial": {
+      "empty-operand": ""
     }
   },
   "am": {
@@ -6713,7 +6788,60 @@
             "set": true
           }
         ]
+      },
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      },
+      "--git-completion-helper": {
+        "key": "completion-helper",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.am.completion-helper-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
+      },
+      "--git-completion-helper-all": {
+        "key": "completion-helper-all",
+        "value": "flag",
+        "checks": [
+          {
+            "id": "cli.am.completion-helper-all-one-word",
+            "kind": "arity",
+            "key": "argumentTokens",
+            "min": 1,
+            "max": 1,
+            "origin": "git",
+            "reason": "This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.",
+            "source": "Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+          }
+        ]
       }
+    },
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ],
+      "exceptFirst": [
+        "--help"
+      ],
+      "origin": "git",
+      "reason": "A sole -h or --help-all prints the usage before configuration and session state are read; elsewhere ordinary parse-options internal help exits at its position before later callbacks and the session checks. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.",
+      "source": "Git 2.55.0 builtin/am.c:cmd_am (show_usage_with_options_if_asked, parse_options); parse-options.c:parse_options/parse_long_opt/parse_short_opt"
     }
   },
   "ls-files": {
@@ -12281,6 +12409,12 @@
       "remainingSingleWordExits": [
         "--git-completion-helper",
         "--git-completion-helper-all"
+      ],
+      "firstPassRules": [
+        "cli.format-patch.cover-mode",
+        "cli.format-patch.from-ident",
+        "cli.format-patch.numbered-subject",
+        "cli.format-patch.subject-prefix"
       ]
     },
     "numericOption": {

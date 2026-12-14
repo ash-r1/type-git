@@ -294,6 +294,7 @@ function buildArguments(
     throw new GitArgumentError(`Unknown Git command: ${command}`);
   }
   validateArgvStrings(args);
+  refuseCobraSubcommandWords(command, args);
   const documentationDispatch = isDocumentationDispatch(spec, args);
   const documentationLocals: readonly CommandSpec[] = documentationDispatch
     ? [
@@ -1157,6 +1158,22 @@ function buildArguments(
   }
   state.operand0 = operands[0];
   state.operand1 = operands[1];
+  state.operandLast = operands[operands.length - 1];
+  const firstPassRules = spec.parserExit?.firstPassRules;
+  if (replay?.parserExited && firstPassRules && !abi?.deferFinalRules && state.help !== true) {
+    // Checks that Git runs between the option pass and the revision parser still refuse when
+    // the retained words end in a completion exit of that parser.
+    const errors = violations(
+      spec.rules.filter((rule) => firstPassRules.includes(rule.id)),
+      state,
+      abi,
+    );
+    if (errors.length > 0) {
+      throw new GitArgumentError(
+        `${command}: ${errors.map((rule) => `[${rule.id}] ${rule.reason}`).join('; ')}`,
+      );
+    }
+  }
   if (!(abi?.deferFinalRules || parserExited || replay?.parserExited) && state.help !== true) {
     if (abi?.conflictStyle === 'deferred') {
       if (state.conflict !== undefined) {
@@ -1218,6 +1235,15 @@ function buildArguments(
     }
     if (readTreeExcludeSeen && state.u !== true) {
       throw new GitArgumentError('--exclude-per-directory: legacy callback requires -u');
+    }
+  } else if (!(abi?.deferFinalRules || parserExited || replay?.parserExited)) {
+    // Git checks these before it reaches the help word, so a help request does not skip them.
+    const early = spec.rules.filter((rule) => rule.beforeHelp === true);
+    const errors = early.length > 0 ? violations(early, state, abi) : [];
+    if (errors.length > 0) {
+      throw new GitArgumentError(
+        `${command}: ${errors.map((rule) => `[${rule.id}] ${rule.reason}`).join('; ')}`,
+      );
     }
   }
   return argv;
@@ -1854,6 +1880,35 @@ export function commandUsesConflictStyle(
       Object.hasOwn(spec.options, arg[0]) &&
       spec.options[arg[0]]?.nativeEnumCallback === 'conflict-style',
   );
+}
+
+/**
+ * cobra (git-lfs) looks for a subcommand among the words of the command line before it parses
+ * any flag or prints help. It skips empty words and a lone dash, and it takes the word after a
+ * flag it does not know to be boolean, such as -h or --help, as that flag's value even when the
+ * word is --. So type-git refuses a subcommand name as any operand, before or after --, and as
+ * any option value, for a git-lfs command that has subcommands.
+ */
+function refuseCobraSubcommandWords(command: GitCommandName, args: readonly unknown[]): void {
+  if (!command.startsWith('lfs ')) {
+    return;
+  }
+  const specs = commandSpecs();
+  const named = (word: unknown): word is string =>
+    typeof word === 'string' && word !== '' && Object.hasOwn(specs, `${command} ${word}`);
+  for (const arg of args) {
+    const words = Array.isArray(arg)
+      ? arg.slice(1)
+      : arg !== null && typeof arg === 'object' && 'operand' in arg
+        ? [(arg as { operand: unknown }).operand]
+        : [];
+    const word = words.find(named);
+    if (word !== undefined) {
+      throw new GitArgumentError(
+        `${command}: cobra may run the ${command} ${word} subcommand for the word ${JSON.stringify(word)}; call that command instead`,
+      );
+    }
+  }
 }
 
 /** Parsers that read Git's configuration boolean grammar (init --shared falls back to it). */

@@ -34,6 +34,14 @@ git.command('lfs fetch', [['--json'], ['--prune']]);
 git.command('lfs install', [['--local'], ['--system']]);
 // @ts-expect-error unknown behavior
 git.command('lfs prune', [['--when-unverified', 'ignore']]);
+// @ts-expect-error cobra may select the hooks subcommand from any hooks word
+git.command('lfs install', [['--help'], ['--'], { operand: 'hooks' }]);
+// @ts-expect-error a short option value after --help can name a subcommand too
+git.command('lfs migrate', [['--help'], ['-I', 'export']]);
+// @ts-expect-error a subcommand name after -h and -- still selects the subcommand
+git.command('lfs ext', [['-h'], ['--'], { operand: 'list' }]);
+git.command('lfs install', [['--'], { operand: '' }]);
+git.command('lfs migrate', [['--help'], ['-I', '*.bin']]);
 export const dynamic: GitCommandArgument<'lfs pointer'>[] = [['--file', 'file.bin']];
 git.command('lfs pointer', dynamic);
 

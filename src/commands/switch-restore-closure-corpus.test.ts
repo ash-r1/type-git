@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/switch-restore-closure-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
+
+const corpus = readJsonFixture<
+  typeof import('../../test/fixtures/switch-restore-closure-corpus.json')
+>('switch-restore-closure-corpus.json');
 
 type Command = 'switch' | 'restore';
 

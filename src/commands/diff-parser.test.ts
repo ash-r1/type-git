@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/diff-parser-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus =
+  readJsonFixture<typeof import('../../test/fixtures/diff-parser-corpus.json')>(
+    'diff-parser-corpus.json',
+  );
 
 /** Evaluate one corpus row through the production builder, keeping only argument rejections. */
 function wrapperAccepts(row: (typeof corpus.cases)[number]): boolean {

@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/submodule-closure-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/submodule-closure-corpus.json')>(
+  'submodule-closure-corpus.json',
+);
 
 type Row = (typeof corpus.cases)[number] & { delegated?: string; restricted?: string };
 
