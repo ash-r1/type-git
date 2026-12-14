@@ -24,6 +24,7 @@ import type {
   RepoLfsUninstallOpts,
 } from '../core/repo.js';
 import type { ExecOpts, LfsMode } from '../core/types.js';
+import { GitArgumentError } from '../core/types.js';
 import {
   parseLfsFilesJson,
   parseLfsStatusJson,
@@ -331,6 +332,11 @@ export async function lfsLsFiles(
   }
 
   if (opts?.ref !== undefined) {
+    // git-lfs hands the reference to git rev-list --stdin as a line (with deleted), where a
+    // line feed would start another line such as --branches.
+    if (opts.ref.includes('\n')) {
+      throw new GitArgumentError('lfs.lsFiles: ref must not contain a line feed.');
+    }
     args.push(checkedRevision('lfs.lsFiles', 'ref', opts.ref));
   }
 

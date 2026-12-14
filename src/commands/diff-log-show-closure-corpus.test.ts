@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/diff-log-show-closure-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<
+  typeof import('../../test/fixtures/diff-log-show-closure-corpus.json')
+>('diff-log-show-closure-corpus.json');
 
 /** Evaluate one corpus row through the production builder, keeping only argument rejections. */
 function wrapperAccepts(row: { command: string; tokens: unknown[]; argv: string[] }): boolean {

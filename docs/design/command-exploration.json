@@ -134661,7 +134661,7 @@
     },
     {
       "command": "lfs ls-files",
-      "rules": 2,
+      "rules": 8,
       "domains": {
         "all": [
           "undefined",
@@ -134725,8 +134725,23 @@
           "[\"value\",\"value\",\"value\",\"value\"]"
         ],
         "operand0": [
+          "\"\"",
           "undefined",
-          "\"value\""
+          "\"value\"",
+          "\"--all\"",
+          "\"-\"",
+          "\"-value\"",
+          "\"\\n\"",
+          "\"value\\nvalue\""
+        ],
+        "operand1": [
+          "\"\"",
+          "undefined",
+          "\"value\"",
+          "\"-\"",
+          "\"-value\"",
+          "\"\\n\"",
+          "\"value\\nvalue\""
         ],
         "inRepository": [
           "undefined",
@@ -134734,12 +134749,18 @@
           "true"
         ]
       },
-      "total": "4920750",
-      "accepted": "2952450",
-      "nodes": 17,
+      "total": "137781000",
+      "accepted": "12083175",
+      "nodes": 149,
       "isolatedRuleWitnesses": {
-        "cli.lfs.ls-files.operands-0": "{\"all\":true,\"operands\":[\"value\"]}",
-        "cli.lfs.ls-files.operands-1": "{\"deleted\":true,\"operands\":[\"value\",\"value\"]}"
+        "cli.lfs.ls-files.operands-0": "{\"all\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
+        "cli.lfs.ls-files.operands-1": "{\"deleted\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\",\"value\"]}",
+        "cli.lfs.ls-files.all-operand": null,
+        "cli.lfs.ls-files.empty-reference": "{\"operand0\":\"\",\"operands\":[]}",
+        "cli.lfs.ls-files.dash-reference-0": "{\"operand0\":\"-\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.lfs.ls-files.dash-reference-1": "{\"operand0\":\"\",\"operand1\":\"-\",\"operands\":[]}",
+        "cli.lfs.ls-files.newline-reference-0": "{\"operand0\":\"\\n\",\"operand1\":\"\",\"operands\":[]}",
+        "cli.lfs.ls-files.newline-reference-1": "{\"operand0\":\"\",\"operand1\":\"\\n\",\"operands\":[]}"
       }
     },
     {
