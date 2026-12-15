@@ -32,3 +32,5 @@ git.command('diff-files', [['--default', 'HEAD'], ['--tags']]);
 git.command('diff-index', [['--merge'], { operand: 'HEAD' }, ['--']]);
 // @ts-expect-error --merge adds revisions, and diff-files takes none.
 git.command('diff-files', [['--merge']]);
+// After -g a revision goes to the reflog walk, not to the pending list.
+git.command('diff-files', [['-g'], { operand: 'HEAD' }, ['--']]);

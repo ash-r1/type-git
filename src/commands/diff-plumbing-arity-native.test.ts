@@ -36,6 +36,8 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['--ignore-missing', 'nope', 'HEAD', '--', 'f'], true],
     [['--default', 'HEAD'], true],
     [['--default', 'HEAD', '--', 'f'], true],
+    [['-g', 'HEAD', 'HEAD^{tree}', '--'], true],
+    [['-g', '--cached'], false],
     [['--merge'], false],
     [['--merge', 'HEAD', '--'], false],
     [['-h'], true],
@@ -84,6 +86,9 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['--default', 'HEAD', '--bisect'], true],
     [['--default', 'HEAD', '--glob=nomatch'], true],
     [['--default', 'nope', '--tags'], true],
+    // After -g a revision goes to the reflog walk, not to the pending list.
+    [['-g', 'HEAD', '--'], true],
+    [['-g', '--default', 'HEAD'], true],
     // Left to Git: a word without "--" can be a path, and refs and stdin are read at runtime.
     [['HEAD'], true],
     [['--all'], true],

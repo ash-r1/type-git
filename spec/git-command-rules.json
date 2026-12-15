@@ -12693,11 +12693,15 @@
         {
           "key": "ignore-missing",
           "test": "inactive"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage); revision.c:setup_revisions",
-      "reason": "Every word before \"--\" is a revision, and diff-files exits with its usage (129) when setup_revisions leaves any revision. A word that does not end in \"^@\" adds at least one revision or dies. \"<rev>^@\" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. Paths go after \"--\" or without it."
+      "reason": "Every word before \"--\" is a revision, and diff-files exits with its usage (129) when setup_revisions leaves any revision. A word that does not end in \"^@\" adds at least one revision or dies. \"<rev>^@\" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. Paths go after \"--\" or without it. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git."
     },
     {
       "id": "diff-files.default-revision",
@@ -12739,11 +12743,15 @@
         {
           "key": "bisect",
           "test": "inactive"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage); revision.c:setup_revisions/--default",
-      "reason": "setup_revisions adds the --default revision when no revision was given and no revision input was seen, so diff-files ends with a revision (129) or dies on an unknown default (128). A revision word (even one that adds nothing, like a root commit's \"<rev>^@\" or a missing revision under --ignore-missing), --stdin, and --all, --branches, --tags, --remotes, --glob or --bisect mark revision input as seen even when they add nothing, so those are left to Git."
+      "reason": "setup_revisions adds the --default revision when no revision was given and no revision input was seen, so diff-files ends with a revision (129) or dies on an unknown default (128). A revision word (even one that adds nothing, like a root commit's \"<rev>^@\" or a missing revision under --ignore-missing), --stdin, and --all, --branches, --tags, --remotes, --glob or --bisect mark revision input as seen even when they add nothing, so those are left to Git. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git."
     },
     {
       "id": "diff-files.merge",
@@ -13153,11 +13161,15 @@
         {
           "key": "ignore-missing",
           "test": "inactive"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "inactive"
         }
       ],
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage); revision.c:setup_revisions",
-      "reason": "Every word before \"--\" is a revision, and diff-index exits with its usage (129) unless setup_revisions leaves exactly one. A word that does not end in \"^@\" adds at least one revision or dies, so two such words are always refused. \"<rev>^@\" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git."
+      "reason": "Every word before \"--\" is a revision, and diff-index exits with its usage (129) unless setup_revisions leaves exactly one. A word that does not end in \"^@\" adds at least one revision or dies, so two such words are always refused. \"<rev>^@\" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git."
     },
     {
       "id": "diff-index.merge",

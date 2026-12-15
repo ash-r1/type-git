@@ -11,7 +11,8 @@ strict: refuse diff-index and diff-files revision counts that Git refuses in any
 - diff-files takes no revision. It now refuses a word before `--` (`git diff-files HEAD -- f`),
   `--merge`, and `--default` when nothing else marks revision input as seen (no word, no
   `--stdin`, and no `--all`, `--branches`, `--tags`, `--remotes`, `--glob` or `--bisect`).
-- `<rev>^@` adds no revision for a root commit, and `--ignore-missing` drops a missing
+- With `--walk-reflogs` (`-g`), a revision goes to the reflog walk instead, so those counts are
+  left to Git. `<rev>^@` adds no revision for a root commit, and `--ignore-missing` drops a missing
   revision, so words like these are not counted. Words without `--` can be paths, so they are
   left to Git.
 - New rule predicate `countWithoutSuffix`: true when an array holds at least `atLeast` words

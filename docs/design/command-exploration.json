@@ -35153,8 +35153,8 @@
         ]
       },
       "total": "56851144492129385395951478969827008546430207066612457869817745073955143680000000000000000000000000000000000",
-      "accepted": "2536650671647799313503954184108809879681325130758553185510239962624960757760000000000000000000000000000",
-      "nodes": 2297040,
+      "accepted": "2650215552505680979893241911268893267894344800154406912686841572055853301760000000000000000000000000000",
+      "nodes": 2590588,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -35179,11 +35179,11 @@
         "diff-files.object-pickaxe-ignore-case": "{\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"regexp-ignore-case\":true}",
         "diff-files.empty-revision": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
         "diff-files.bare-caret-revision": "{\"operand0\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
-        "diff-files.separated-bare-caret-revision": null,
+        "diff-files.separated-bare-caret-revision": "{\"bare-caret-operand\":\"^\",\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^\"],\"pathsAfterSeparator\":[],\"walk-reflogs\":true}",
         "diff-files.separated-bare-caret-before-ignore-missing": "{\"bare-caret-before-ignore-missing\":true,\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-files.first-bare-caret-before-ignore-missing": "{\"bare-caret-before-ignore-missing\":true,\"ignore-missing\":true,\"operand0\":\"^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "diff-files.revision-base": "{\"operand0\":\"^^\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
-        "diff-files.separated-revision-base": null,
+        "diff-files.separated-revision-base": "{\"hasSeparator\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^^\"],\"pathsAfterSeparator\":[],\"walk-reflogs\":true}",
         "diff-files.empty-revision-before-ignore-missing": "{\"empty-revision-before-ignore-missing\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-files.empty-pathspec": "{\"empty-operand\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[\"\"]}",
         "diff-files.end-of-options-separator-word": "{\"end-of-options\":true,\"operand0\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"--\"],\"pathsAfterSeparator\":[],\"separator-operand\":\"--\"}",
@@ -36769,8 +36769,8 @@
         ]
       },
       "total": "63609672159025885757707948497708541030970861053552400413782092390439321600000000000000000000000000000000000",
-      "accepted": "1077576450972898212762882026416086227956608654371239749366386154725569462272000000000000000000000000000",
-      "nodes": 2164636,
+      "accepted": "1102926347815524476244979254092513773340643113920217828713486675815035830272000000000000000000000000000",
+      "nodes": 2122113,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
