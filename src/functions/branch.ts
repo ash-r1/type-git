@@ -5,7 +5,13 @@ import {
   checkedRefSortKey,
   checkedRevision,
 } from '../core/operands.js';
-import type { BranchCreateOpts, BranchDeleteOpts, BranchInfo, BranchOpts } from '../core/repo.js';
+import type {
+  BranchCreateOpts,
+  BranchDeleteOpts,
+  BranchInfo,
+  BranchOpts,
+  BranchRenameOpts,
+} from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
@@ -195,14 +201,14 @@ export async function branchRename(
   repo: WorktreeRepoHandle,
   oldName: string,
   newName: string,
-  opts?: ExecOpts,
+  opts?: BranchRenameOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
     [
       'branch',
-      '-m',
+      opts?.force ? '-M' : '-m',
       checkedOperand('branch.rename', 'oldName', oldName),
       checkedNewBranchName(
         'branch.rename',

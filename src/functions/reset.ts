@@ -52,6 +52,9 @@ export async function reset(
 
   if (opts?.pathspecFromFile !== undefined) {
     args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts.pathspecFileNul) {
+      args.push('--pathspec-file-nul');
+    }
   }
 
   if (target !== undefined) {
