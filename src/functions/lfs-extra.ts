@@ -8,6 +8,7 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { runWithConcurrency } from '../internal/concurrency.js';
+import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
 import {
   type LfsRefObject,
   lfsIncludePattern,
@@ -250,9 +251,14 @@ export async function lfsPreDownload(
     let listed: LfsRefObject[];
     if (lfsRejectedJsonFlag(json)) {
       // Git LFS before 3.2 has no --json; its --debug listing carries the same fields.
-      const debug = ['lfs', 'ls-files', '--debug', ref];
-      const result = await runner.runOrThrow(context, debug, { signal: opts?.signal });
-      listed = parseLfsRefObjectsDebug(result.stdout);
+      const stdout = await lfsLsFilesDebug(
+        runner,
+        context,
+        ['--debug', ref],
+        { ref },
+        opts?.signal,
+      );
+      listed = parseLfsRefObjectsDebug(stdout);
     } else {
       runner.checkResult(context, args, json);
       listed = parseLfsRefObjectsJson(json.stdout);

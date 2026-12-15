@@ -123,8 +123,9 @@ type LfsDebugRecord = {
 function parseLfsDebugRecords(stdout: string): LfsDebugRecord[] {
   const pattern = new RegExp(
     [
-      // The path stops at the first "\n    size: ", so a damaged record cannot be read as part
-      // of the next record's path; a path holding that text itself is refused, not misread.
+      // The path stops at the first "\n    size: ", so a damaged record is refused instead of
+      // being read as part of the next record's path. A path with line feeds can still spell
+      // out whole records; lfsLsFilesDebug refuses repositories that hold one.
       'filepath: ((?:(?!\\n {4}size: )[\\s\\S])*)\\n',
       ' {4}size: (\\d+)\\n',
       'checkout: (true|false)\\n',
@@ -176,8 +177,16 @@ export function parseLfsRefObjectsDebug(stdout: string): LfsRefObject[] {
 }
 
 /** True when Git LFS refused `--json` as an unknown flag (Git LFS before 3.2). */
-export function lfsRejectedJsonFlag(result: { exitCode: number; stderr: string }): boolean {
-  return result.exitCode !== 0 && /unknown flag: --json\b/.test(result.stderr);
+export function lfsRejectedJsonFlag(result: {
+  exitCode: number;
+  stderr: string;
+  aborted?: boolean;
+}): boolean {
+  return (
+    result.aborted !== true &&
+    result.exitCode !== 0 &&
+    /^Error: unknown flag: --json$/m.test(result.stderr)
+  );
 }
 
 /**

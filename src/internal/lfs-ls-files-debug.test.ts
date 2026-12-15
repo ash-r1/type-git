@@ -101,10 +101,19 @@ const argvOf = (a: RuntimeAdapters, call: number): string[] =>
   (a.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[call]?.[0].argv;
 
 describe('lfs.lsFiles on Git LFS before 3.2', () => {
-  it('lists through --debug, keeping the selection options and dropping text-only ones', async () => {
-    const a = adapters([{ exitCode: 127, stderr: UNKNOWN_JSON }, { stdout: DEBUG }]);
-    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
-    const files = await repo.lfs.lsFiles({ long: true, size: true, include: '*.bin', ref: 'HEAD' });
+  const rejected = { exitCode: 127, stderr: UNKNOWN_JSON };
+  const top = { stdout: '/repo\n' };
+  const names = { stdout: 'a b.bin\0sub/c.bin\0' };
+
+  it('lists through --debug from the top level, keeping only the selection options', async () => {
+    const a = adapters([rejected, top, names, { stdout: DEBUG }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo/sub');
+    const files = await repo.lfs.lsFiles({
+      long: true,
+      size: true,
+      include: ['--size', '*.bin'],
+      ref: 'HEAD',
+    });
     expect(files).toEqual(parseLfsFilesJson(JSON_OUTPUT));
     expect(argvOf(a, 0).slice(-8)).toEqual([
       'lfs',
@@ -113,17 +122,60 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
       '--long',
       '--size',
       '--include',
-      '*.bin',
+      '--size,*.bin',
       'HEAD',
     ]);
-    expect(argvOf(a, 1).slice(-6)).toEqual([
+    expect(argvOf(a, 1).slice(-3)).toEqual(['/repo/sub', 'rev-parse', '--show-toplevel']);
+    expect(argvOf(a, 2).slice(-7)).toEqual(
+      ['/repo', 'ls-tree', '-r', '-z', '--name-only', 'HEAD', '--'],
+    );
+    expect(argvOf(a, 3).slice(-7)).toEqual([
+      '/repo',
       'lfs',
       'ls-files',
       '--debug',
       '--include',
-      '*.bin',
+      '--size,*.bin',
       'HEAD',
     ]);
+  });
+
+  it.each([
+    [
+      {},
+      [
+        ['rev-parse', '--verify', '-q', 'HEAD'],
+        ['ls-files', '-z'],
+        ['ls-tree', '-r', '-z', '--name-only', 'HEAD', '--'],
+      ],
+    ],
+    [{ all: true }, [['log', '--all', '-z', '--name-only', '--format=']]],
+    [{ deleted: true }, [['log', '-z', '--name-only', '--format=', 'HEAD', '--']]],
+  ] as const)('checks the paths of the selected scope %j', async (opts, listings) => {
+    const a = adapters([
+      rejected,
+      top,
+      ...listings.map((listing) => (listing[0] === 'rev-parse' ? { stdout: 'abc\n' } : names)),
+      { stdout: DEBUG },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
+    expect(await repo.lfs.lsFiles(opts)).toEqual(parseLfsFilesJson(JSON_OUTPUT));
+    listings.forEach((listing, index) => {
+      expect(argvOf(a, index + 2).slice(-listing.length)).toEqual(listing);
+    });
+  });
+
+  it('refuses a repository with a path that holds a line feed', async () => {
+    // Such a path could spell out further --debug records (a forged object ID or size).
+    const a = adapters([rejected, top, { stdout: 'x\n    size: 7\0y.bin\0' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
+    await expect(repo.lfs.lsFiles({ ref: 'HEAD' })).rejects.toThrow(
+      expect.objectContaining({
+        kind: 'ParseError',
+        message: expect.stringContaining('line feed'),
+      }),
+    );
+    expect(a.exec.spawn).toHaveBeenCalledTimes(3);
   });
 
   it('runs Git once and reports other failures as they are', async () => {
