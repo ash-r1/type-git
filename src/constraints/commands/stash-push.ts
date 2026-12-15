@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, present } from './helpers.js';
+import { active, pathspecFileNulRequiresFile, present } from './helpers.js';
 
 export const stashPushConstraints = [
   {
@@ -20,4 +20,5 @@ export const stashPushConstraints = [
     reason: 'Pathspec files cannot be combined with command-line pathspecs.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/stash.c',
   },
+  pathspecFileNulRequiresFile('stashPush', 'builtin/stash.c'),
 ] as const satisfies readonly Constraint[];
