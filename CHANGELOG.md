@@ -1,5 +1,51 @@
 # type-git
 
+## 0.8.17
+
+### Patch Changes
+
+- [#434](https://github.com/ash-r1/type-git/pull/434) [`c51f762`](https://github.com/ash-r1/type-git/commit/c51f762faa2e9ed598dc298254d0628c3eac9a9a) Thanks [@ash-r1](https://github.com/ash-r1)! - An argument that contains a NUL character now throws `GitArgumentError` before any process starts, for the convenience methods and `raw()`. A process argument cannot hold NUL, so Node, Bun and Deno refused to start Git and the call used to throw a `GitError` with kind `SpawnFailed`, the kind that also reports a missing Git binary; a custom adapter that passed the word on would have cut it at the NUL. No audit events are emitted for such a call, and the refusal comes before an already-aborted signal is reported. This covers config keys whose subsection holds NUL (`repo.config.getRaw('a.b\0c.d')`), which the key check lets through because Git's subsection rules refuse only a newline, as well as config values, paths and revisions. The strict `command()` already refused NUL in its own arguments; the runner check now also covers the words it adds itself, such as the repository path. Audit events now receive a copy of `argv`, so an `onAudit` callback that edits the start event no longer changes the arguments that are spawned (or remove the overrides of an untrusted repository).
+
+- [#435](https://github.com/ash-r1/type-git/pull/435) [`78aac80`](https://github.com/ash-r1/type-git/commit/78aac801504bc22813a0e520e5674589b2a4fb53) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.branch.list()` now honors `verbose` and `abbrev`, which it used to accept and ignore: its fixed `--format` replaces the columns that `-v` and `--abbrev` control in `git branch`. With `verbose: true` each `BranchInfo` carries `subject`, the subject of the tip commit that `git branch -v` shows, with its whitespace kept (the upstream is already returned as `upstream` and `gone`). `abbrev` now sets the length of `BranchInfo.commit`, with or without `verbose`, the way `git branch -v --abbrev=<n>` does: `0` returns the full object name, a value below 4 (negative included) means 4, a value longer than the object name returns all of it, and the name is longer when a shorter prefix would be ambiguous. An `abbrev` that is not a 32-bit integer throws `GitArgumentError`; Git would refuse a fraction and wrap a larger value.
+
+- [#450](https://github.com/ash-r1/type-git/pull/450) [`92c7a63`](https://github.com/ash-r1/type-git/commit/92c7a63854dae6876aa2a09986b4a467b73d27e3) Thanks [@ash-r1](https://github.com/ash-r1)! - strict: check diff-tree, diff-index and diff-files before a later `-h`, and accept their `--end-of-options`
+
+  - These commands run `setup_revisions` (with `diff_setup_done`) before they look at a leftover
+    `-h`, so the diff and revision option conflicts are now checked even when `-h` is present
+    (`git diff-index --name-only --name-status -h`, `git diff-tree --graph --reverse HEAD -h`). A
+    scope can list the option groups whose rules Git checks before help (`beforeHelpGroups`).
+  - diff-index and diff-files now refuse the revision words diff-tree already refused: an empty
+    revision or pathspec, a lone `^`, a malformed `^`-prefixed revision, a word read before
+    `--ignore-missing`, and a detached `--` as the value of `-O`, `--default`, `-S`, `-G` or `-I`. These checks run
+    before a later `-h` too.
+  - `--end-of-options` is now accepted by diff-tree, diff-index and diff-files. As in
+    `setup_revisions`, no option may follow it, the first `--` after it is still the separator,
+    and a raw `--` operand before it is refused because Git would take it as the separator. Other
+    words that start with `-` are left to Git, since they can name refs (`refs/heads/-x`).
+  - blame keeps refusing `--end-of-options`, now with a reason: Git's blame stops its option pass
+    there but passes the next word to `setup_revisions`, which reads it as an option
+    (`git blame --end-of-options --output=<file> <path>` writes the file), and a later `--help-all`
+    is not a help request there. It is refused where it is reached; help given before it still
+    exits. Use `["--"]` instead.
+
+- [#459](https://github.com/ash-r1/type-git/pull/459) [`11b6a4c`](https://github.com/ash-r1/type-git/commit/11b6a4c7498364c1cd01883a7969be5ed74fd0bd) Thanks [@ash-r1](https://github.com/ash-r1)! - strict: refuse diff-index and diff-files revision counts that Git refuses in any repository
+
+  - diff-index needs exactly one tree-ish after `setup_revisions`. It now refuses a command with
+    no word before `--` and no ref-listing option, `--stdin` or `--default` (`git diff-index
+--cached`, `git diff-index -- f`). It also refuses two revisions before `--`
+    (`git diff-index HEAD HEAD~1 -- f`) and `--merge`, which always adds two or more.
+  - diff-files takes no revision. It now refuses a word before `--` (`git diff-files HEAD -- f`),
+    `--merge`, and `--default` when nothing else marks revision input as seen (no word, no
+    `--stdin`, and no `--all`, `--branches`, `--tags`, `--remotes`, `--glob` or `--bisect`).
+  - With `--walk-reflogs` (`-g`), a revision goes to the reflog walk instead, so those counts are
+    left to Git. `<rev>^@` adds no revision for a root commit, and `--ignore-missing` drops a missing
+    revision, so words like these are not counted. Words without `--` can be paths, so they are
+    left to Git.
+  - New rule predicate `countWithoutSuffix`: true when an array holds at least `atLeast` words
+    that do not end with `suffix`.
+
+- [#440](https://github.com/ash-r1/type-git/pull/440) [`eb3a2c1`](https://github.com/ash-r1/type-git/commit/eb3a2c199133da5d5e50d28de12506941d49063b) Thanks [@ash-r1](https://github.com/ash-r1)! - Classify more ssh server refusals that retrying cannot fix. The refusals of older GitLab releases, whose gitlab-shell printed them after a `GitLab: ` prefix (`GitLab: The project you were looking for could not be found.`, `GitLab: You are not allowed to push code to this project.` and the rest), now get the same category as the current wording. Azure DevOps' `TF401019: The Git repository with name or identifier … does not exist or you do not have permissions …` is now `unknown`, like the other hosts' missing-repository messages. Both were classified as `network` before, so `isRetryable()` returned `true`.
+
 ## 0.8.16
 
 ### Patch Changes

@@ -154,6 +154,73 @@ describe('DenoExecAdapter', () => {
       assertEquals(result.aborted, true);
     });
 
+    it({
+      name: 'resolves an abort although a descendant holds unread standard input',
+      // The descendant keeps the blocked write pending until it exits; wait for that below.
+      sanitizeOps: false,
+      sanitizeResources: false,
+      fn: async () => {
+        const controller = new AbortController();
+        const started = Date.now();
+        setTimeout(() => controller.abort(), 100);
+        const result = await adapter.spawn({
+          argv: ['sh', '-c', 'exec 3<&0; sleep 1 <&3 & wait'],
+          stdin: 'x'.repeat(4 << 20),
+          signal: controller.signal,
+        });
+        assertEquals(result.aborted, true);
+        assert(Date.now() - started < 800, 'the call waited for the descendant');
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+      },
+    });
+
+    it({
+      name: 'resolves an abort that comes while only standard input is still being written',
+      sanitizeOps: false,
+      sanitizeResources: false,
+      fn: async () => {
+        // The shell exits at once; the descendant holds only standard input, unread.
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 200);
+        const started = Date.now();
+        const result = await adapter.spawn({
+          argv: ['sh', '-c', 'exec 3<&0; sleep 1 <&3 >/dev/null 2>&1 & exit 0'],
+          stdin: 'x'.repeat(4 << 20),
+          signal: controller.signal,
+        });
+        assertEquals(result.aborted, true);
+        assert(Date.now() - started < 800, 'the call waited for the descendant');
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+      },
+    });
+
+    it({
+      name: 'does not report output that arrives after an aborted call has settled',
+      sanitizeOps: false,
+      sanitizeResources: false,
+      fn: async () => {
+        for (const binary of [false, true]) {
+          const chunks: string[] = [];
+          const controller = new AbortController();
+          setTimeout(() => controller.abort(), 100);
+          const options = {
+            argv: ['sh', '-c', '(sleep 0.5; echo late >&2; echo late) & wait'],
+            signal: controller.signal,
+          };
+          const handlers = {
+            onStdout: (text: string) => chunks.push(text),
+            onStderr: (text: string) => chunks.push(text),
+          };
+          const result = binary
+            ? await adapter.spawnBytes(options, handlers)
+            : await adapter.spawn(options, handlers);
+          assertEquals(result.aborted, true);
+          await new Promise((resolve) => setTimeout(resolve, 800));
+          assertEquals(chunks, []);
+        }
+      },
+    });
+
     it('handles already aborted signal', async () => {
       const controller = new AbortController();
       controller.abort();
