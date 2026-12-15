@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, git } from './helpers.js';
+import { active, git, pathspecFileNulRequiresFile } from './helpers.js';
 
 export const restoreConstraints = [
   {
@@ -70,4 +70,5 @@ export const restoreConstraints = [
     reason: 'Git rejects --ignore-unmerged with --merge, which a conflict style implies.',
     source: git('builtin/checkout.c'),
   },
+  pathspecFileNulRequiresFile('restore', 'builtin/checkout.c'),
 ] as const satisfies readonly Constraint[];
