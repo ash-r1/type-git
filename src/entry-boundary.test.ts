@@ -3,7 +3,7 @@
  *
  * The main and runtime entry points must not reach the command grammar catalogue, its
  * types, or the strict command runner, through value or type imports. Otherwise bundles and
- * type checks of applications that never call `....command()` pay for them again.
+ * type checks of applications that never call `command()` pay for them again.
  */
 
 import { readFileSync } from 'node:fs';

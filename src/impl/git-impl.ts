@@ -34,7 +34,7 @@ import { globalLfsInstall, globalLfsUninstall, lfsVersionInContext } from '../fu
 import { lsRemoteUrl } from '../functions/git/ls-remote.js';
 import { openAnyRepo, openBareRepo, openRepo } from '../functions/git/open.js';
 import { rawInContext } from '../functions/git/raw.js';
-import { version } from '../functions/git/version.js';
+import { rememberClassVersion, version } from '../functions/git/version.js';
 import { registerCommandHost } from '../internal/command-host.js';
 import { bindRepo } from '../internal/repo-state.js';
 import { compareVersions, parseVersion } from '../internal/version.js';
@@ -191,6 +191,8 @@ export class GitImpl implements Git {
   public async version(opts?: ExecOpts): Promise<string> {
     if (this.cachedVersion === null) {
       this.cachedVersion = await version(this.context, opts);
+      // Later commands of this client (an untrusted open checks the version) reuse it.
+      rememberClassVersion(this.context, this.cachedVersion);
     }
     return this.cachedVersion;
   }
