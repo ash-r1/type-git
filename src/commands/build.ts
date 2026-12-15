@@ -781,6 +781,11 @@ function buildArguments(
     if (typeof flag !== 'string') {
       throw new GitArgumentError(`${command}: option names must be strings`);
     }
+    // setup_revisions takes every word after the first non-revision word as a path, so an
+    // option word there dies; rules read the operands that came before the last option word.
+    if (!ended) {
+      state.operandsBeforeLastOption = [...operandsBeforeSeparator];
+    }
     const activeOptions =
       evaluationMode === 'shape' && spec.parserExit?.argumentOptions
         ? spec.parserExit.argumentOptions

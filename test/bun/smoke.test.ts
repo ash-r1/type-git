@@ -143,6 +143,62 @@ describe('BunExecAdapter', () => {
       expect(result.aborted).toBe(true);
     });
 
+    test('kills with killSignal on abort', async () => {
+      const controller = new AbortController();
+      const resultPromise = adapter.spawn({
+        argv: ['sleep', '10'],
+        signal: controller.signal,
+        killSignal: 'SIGKILL',
+      });
+      setTimeout(() => controller.abort(), 100);
+      const result = await resultPromise;
+      expect(result.aborted).toBe(true);
+      expect(result.signal).toBe('SIGKILL');
+    });
+
+    test('resolves an abort although a descendant keeps the output open', async () => {
+      const controller = new AbortController();
+      const started = Date.now();
+      setTimeout(() => controller.abort(), 100);
+      const result = await adapter.spawn({
+        argv: ['sh', '-c', 'sleep 3 & wait'],
+        signal: controller.signal,
+      });
+      expect(result.aborted).toBe(true);
+      expect(Date.now() - started).toBeLessThan(2000);
+    });
+
+    test('does not report output that arrives after an aborted call has settled', async () => {
+      for (const binary of [false, true]) {
+        const chunks: string[] = [];
+        const controller = new AbortController();
+        setTimeout(() => controller.abort(), 100);
+        const options = {
+          argv: ['sh', '-c', '(sleep 0.5; echo late >&2; echo late) & wait'],
+          signal: controller.signal,
+        };
+        const handlers = {
+          onStdout: (text: string) => chunks.push(text),
+          onStderr: (text: string) => chunks.push(text),
+        };
+        const result = binary
+          ? await adapter.spawnBytes(options, handlers)
+          : await adapter.spawn(options, handlers);
+        expect(result.aborted).toBe(true);
+        await new Promise((resolve) => setTimeout(resolve, 800));
+        expect(chunks).toEqual([]);
+      }
+    });
+
+    test('accepts a boolean windowsHide and refuses other values', async () => {
+      const hidden = new BunExecAdapter({ windowsHide: true });
+      const result = await hidden.spawn({ argv: ['git', '--version'] });
+      expect(result.exitCode).toBe(0);
+      expect(() => new BunExecAdapter({ windowsHide: 'yes' as unknown as boolean })).toThrow(
+        TypeError,
+      );
+    });
+
     test('handles already aborted signal', async () => {
       const controller = new AbortController();
       controller.abort();
@@ -496,3 +552,27 @@ test('shared workflow contracts through the Bun TypeGit entrypoint', async () =>
     });
   } finally { await rm(directory, { recursive: true, force: true }); }
 }, 60000);
+
+describe('credential provider (Bun)', () => {
+  test('answers git credential fill through the bundled helper', async () => {
+    const requests: string[] = [];
+    const git = await createGit({
+      adapters: createBunAdapters(),
+      useLegacyVersion: USE_LEGACY_VERSION,
+      env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' },
+      credential: {
+        provider: (request) => {
+          requests.push(`${request.protocol}://${request.host}`);
+          return { username: 'alice', password: 's3cret' };
+        },
+      },
+    });
+    const result = await git.raw(['credential', 'fill'], {
+      stdin: 'protocol=https\nhost=example.com\n\n',
+    });
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain('username=alice\n');
+    expect(result.stdout).toContain('password=s3cret\n');
+    expect(requests).toEqual(['https://example.com']);
+  });
+});
