@@ -43,7 +43,9 @@ export type Predicate =
   | { key: string; test: 'contains'; value: string }
   | { key: string; test: 'optionValuesNonempty'; value: string }
   | { key: string; test: 'includes' | 'equalsKey'; valueKey: string }
-  | { key: string; test: 'lengthEquals'; value: number };
+  | { key: string; test: 'lengthEquals'; value: number }
+  /** An array holds at least `atLeast` words that do not end with `suffix`. */
+  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number };
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -104,6 +106,12 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       );
     case 'lengthEquals':
       return Array.isArray(value) && value.length === predicate.value;
+    case 'countWithoutSuffix':
+      return (
+        Array.isArray(value) &&
+        value.filter((item) => typeof item !== 'string' || !item.endsWith(predicate.suffix))
+          .length >= predicate.atLeast
+      );
     case 'equalsKey':
       return value === options[predicate.valueKey];
     case 'includes':

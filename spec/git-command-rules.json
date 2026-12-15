@@ -12675,6 +12675,96 @@
       "origin": "type-git",
       "source": "Git 2.55.0 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
       "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "diff-files.no-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "countWithoutSuffix",
+          "suffix": "^@",
+          "atLeast": 1
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage); revision.c:setup_revisions",
+      "reason": "Every word before \"--\" is a revision, and diff-files exits with its usage (129) when setup_revisions leaves any revision. A word that does not end in \"^@\" adds at least one revision or dies. \"<rev>^@\" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. Paths go after \"--\" or without it. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git."
+    },
+    {
+      "id": "diff-files.default-revision",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "default",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage); revision.c:setup_revisions/--default",
+      "reason": "setup_revisions adds the --default revision when no revision was given and no revision input was seen, so diff-files ends with a revision (129) or dies on an unknown default (128). A revision word (even one that adds nothing, like a root commit's \"<rev>^@\" or a missing revision under --ignore-missing), --stdin, and --all, --branches, --tags, --remotes, --glob or --bisect mark revision input as seen even when they add nothing, so those are left to Git. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git."
+    },
+    {
+      "id": "diff-files.merge",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "merge",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:prepare_show_merge",
+      "reason": "--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-files never gets no revision (129 or 128)."
     }
   ],
   "diff-index": [
@@ -12991,6 +13081,108 @@
       "origin": "type-git",
       "source": "Git 2.55.0 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
       "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "diff-index.tree-required",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "lengthEquals",
+          "value": 0
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "sole-full-help",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage); revision.c:setup_revisions/handle_revision_pseudo_opt",
+      "reason": "diff-index needs exactly one tree-ish from setup_revisions and otherwise exits with its usage on stderr (129). Without a word before \"--\", only --stdin and the ref-listing options (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --bisect, --default) can add one; whether those refs exist is decided at runtime. --merge always adds two or more revisions, so it is refused separately."
+    },
+    {
+      "id": "diff-index.single-tree",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "countWithoutSuffix",
+          "suffix": "^@",
+          "atLeast": 2
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "walk-reflogs",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage); revision.c:setup_revisions",
+      "reason": "Every word before \"--\" is a revision, and diff-index exits with its usage (129) unless setup_revisions leaves exactly one. A word that does not end in \"^@\" adds at least one revision or dies, so two such words are always refused. \"<rev>^@\" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git."
+    },
+    {
+      "id": "diff-index.merge",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "merge",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:prepare_show_merge",
+      "reason": "--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-index never gets exactly one tree-ish (129 or 128)."
     }
   ],
   "diff-tree": [
