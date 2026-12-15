@@ -805,11 +805,32 @@ describe('lfs migrate values', () => {
     await expect(
       repo.lfs.migrateImport({ noRewrite: true, includeRef: '"', files: ['a.bin'] }),
     ).rejects.toThrow(GitArgumentError);
-    await repo.lfs.migrateImport({ noRewrite: true, includeRef: '--all', files: ['a.bin'] });
+    // The dash policy holds with noRewrite too, where git-lfs never reads the references.
+    await expect(
+      repo.lfs.migrateImport({ noRewrite: true, includeRef: '--all', files: ['a.bin'] }),
+    ).rejects.toThrow(GitArgumentError);
     await repo.lfs.migrateInfo({ includeRef: ['"main","v1"'], excludeRef: 'refs/tags/v0' });
     expect(argvOf(adapters)).toEqual([
-      ['lfs', 'migrate', 'import', '--include-ref=--all', '--no-rewrite', '--', 'a.bin'],
       ['lfs', 'migrate', 'info', '--include-ref="main","v1"', '--exclude-ref=refs/tags/v0'],
+    ]);
+  });
+
+  it('refuses filter patterns that wildmatch panics on', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const pattern of ['[[:bogus:]]', '[[:a', '[a-', 'x/[^[:nope:]]']) {
+      await expect(repo.lfs.migrateInfo({ include: pattern })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateImport({ exclude: ['*.bin', pattern] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      await expect(repo.lfs.migrateExport({ include: pattern })).rejects.toThrow(GitArgumentError);
+    }
+    // --no-rewrite returns before git-lfs builds the filter; Go lowers U+0130 to a plain i.
+    await repo.lfs.migrateImport({ noRewrite: true, include: '[[:bogus:]]', files: ['a.bin'] });
+    await repo.lfs.migrateInfo({ include: ['[[:ALPHA:]]', '[[:d\u0130git:]]', '\\[[:x:]]'] });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'import', '--include=[[:bogus:]]', '--no-rewrite', '--', 'a.bin'],
+      ['lfs', 'migrate', 'info', '--include=[[:ALPHA:]],[[:d\u0130git:]],\\[[:x:]]'],
     ]);
   });
 

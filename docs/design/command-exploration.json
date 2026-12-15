@@ -134932,7 +134932,7 @@
     },
     {
       "command": "lfs migrate export",
-      "rules": 10,
+      "rules": 12,
       "domains": {
         "everything": [
           "undefined",
@@ -134944,7 +134944,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "exclude-ref": [
           "undefined",
@@ -134966,7 +134967,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "include-ref": [
           "undefined",
@@ -135024,8 +135026,8 @@
           "true"
         ]
       },
-      "total": "291600000",
-      "accepted": "117369000",
+      "total": "419904000",
+      "accepted": "140842800",
       "nodes": 44,
       "isolatedRuleWitnesses": {
         "lfsMigrateExport.everything-includeRef": "{\"everything\":true,\"include\":\"value\",\"include-ref\":[\"value\"],\"operands\":[]}",
@@ -135035,6 +135037,8 @@
         "lfsMigrateExport.ref": null,
         "lfsMigrateExport.includeRef-csv": null,
         "lfsMigrateExport.excludeRef-csv": null,
+        "lfsMigrateExport.include-patterns": null,
+        "lfsMigrateExport.exclude-patterns": null,
         "cli.lfs.migrate.export.ref-word": null,
         "cli.lfs.migrate.export.include-ref-word": null,
         "cli.lfs.migrate.export.exclude-ref-word": null
@@ -135042,7 +135046,7 @@
     },
     {
       "command": "lfs migrate import",
-      "rules": 14,
+      "rules": 16,
       "domains": {
         "above": [
           "undefined",
@@ -135061,7 +135065,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "exclude-ref": [
           "undefined",
@@ -135088,7 +135093,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "include-ref": [
           "undefined",
@@ -135151,8 +135157,8 @@
           "true"
         ]
       },
-      "total": "13122000000",
-      "accepted": "4758426000",
+      "total": "18895680000",
+      "accepted": "6817705200",
       "nodes": 256,
       "isolatedRuleWitnesses": {
         "lfsMigrateImport.above-filters": "{\"above\":\"1kb\",\"include\":\"\",\"operands\":[]}",
@@ -135166,6 +135172,8 @@
         "lfsMigrateImport.ref": null,
         "lfsMigrateImport.includeRef-csv": null,
         "lfsMigrateImport.excludeRef-csv": null,
+        "lfsMigrateImport.include-patterns": null,
+        "lfsMigrateImport.exclude-patterns": null,
         "cli.lfs.migrate.import.ref-word": null,
         "cli.lfs.migrate.import.include-ref-word": null,
         "cli.lfs.migrate.import.exclude-ref-word": null
@@ -135173,7 +135181,7 @@
     },
     {
       "command": "lfs migrate info",
-      "rules": 14,
+      "rules": 16,
       "domains": {
         "above": [
           "undefined",
@@ -135192,7 +135200,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "exclude-ref": [
           "undefined",
@@ -135219,7 +135228,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "include-ref": [
           "undefined",
@@ -135283,8 +135293,8 @@
           "true"
         ]
       },
-      "total": "13996800000",
-      "accepted": "1011564288",
+      "total": "20155392000",
+      "accepted": "1452245760",
       "nodes": 240,
       "isolatedRuleWitnesses": {
         "lfsMigrateInfo.everything-includeRef": "{\"everything\":true,\"include-ref\":[\"value\"],\"operands\":[]}",
@@ -135297,6 +135307,8 @@
         "lfsMigrateInfo.ref": null,
         "lfsMigrateInfo.includeRef-csv": null,
         "lfsMigrateInfo.excludeRef-csv": null,
+        "lfsMigrateInfo.include-patterns": null,
+        "lfsMigrateInfo.exclude-patterns": null,
         "cli.lfs.migrate.info.pointers": "{\"operands\":[],\"pointers\":\"\"}",
         "cli.lfs.migrate.info.ref-word": null,
         "cli.lfs.migrate.info.include-ref-word": null,

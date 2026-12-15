@@ -1,4 +1,4 @@
-import { lfsBytes, lfsByteUnit, pflagCsv } from './scalars.js';
+import { lfsBytes, lfsByteUnit, lfsWildmatchPatterns, pflagCsv } from './scalars.js';
 import { STRING_CALLBACKS } from './string-callbacks.generated.js';
 
 export type StringCallbackProfile = { source: string } & (
@@ -37,6 +37,7 @@ export type StringCallbackProfile = { source: string } & (
   | { kind: 'lfs-byte-unit' }
   | { kind: 'pflag-csv' }
   | { kind: 'lfs-migrate-ref-list-word' }
+  | { kind: 'lfs-wildmatch-patterns' }
 );
 export type StringCallbackParser = keyof typeof STRING_CALLBACKS;
 /** Recognize only profiles declared by the source-audited callback registry. */
@@ -177,6 +178,9 @@ export function parseStringCallback(
   }
   if (profile.kind === 'lfs-byte-unit') {
     return { valid: lfsByteUnit(value) !== undefined, value };
+  }
+  if (profile.kind === 'lfs-wildmatch-patterns') {
+    return { valid: lfsWildmatchPatterns(value), value };
   }
   if (profile.kind === 'pflag-csv') {
     return { valid: pflagCsv(value) !== undefined, value };

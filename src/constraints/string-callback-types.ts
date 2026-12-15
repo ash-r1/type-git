@@ -424,6 +424,75 @@ type GoDottedI<S extends string> = S extends `${infer A}\u0130${infer B}`
   : S;
 /** Lowercased after Go's strings.TrimSpace, as humanize.ParseByteUnit reads a unit. */
 export type ByteUnit<U extends string> = Lowercase<GoDottedI<TrimGo<U>>>;
+type WildmatchClass =
+  | 'alnum'
+  | 'alpha'
+  | 'blank'
+  | 'cntrl'
+  | 'digit'
+  | 'graph'
+  | 'lower'
+  | 'print'
+  | 'punct'
+  | 'space'
+  | 'upper'
+  | 'xdigit';
+/** wildmatch v2.0.1 slashEscape: a backslash before anything but \[]*?# becomes a slash. */
+type SlashEscape<S extends string> = S extends `${infer A}\\${infer R}`
+  ? R extends `${infer C}${infer Rest}`
+    ? C extends '\\' | '[' | ']' | '*' | '?' | '#'
+      ? `${A}\\${C}${SlashEscape<Rest>}`
+      : `${A}/${SlashEscape<R>}`
+    : `${A}/`
+  : S;
+/** wildmatch v2.0.1 parseComponent: whether one path component parses without a panic. */
+type WildmatchComponent<S extends string> = S extends ''
+  ? true
+  : S extends `\\${infer R}`
+    ? R extends `${infer _C}${infer Rest}`
+      ? WildmatchComponent<Rest>
+      : false
+    : S extends `[${infer R}`
+      ? WildmatchGroup<R>
+      : S extends `${infer _C}${infer Rest}`
+        ? WildmatchComponent<Rest>
+        : true;
+/** The rest of a character group after its opening bracket. */
+type WildmatchGroup<S extends string> = S extends ''
+  ? true
+  : S extends `[:${infer X}`
+    ? X extends `]${string}`
+      ? WildmatchGroup<X>
+      : X extends `${infer Name}:]${infer Rest}`
+        ? Lowercase<GoDottedI<Name>> extends WildmatchClass
+          ? WildmatchGroup<Rest>
+          : false
+        : false
+    : S extends `${'-' | '\\'}${infer R}`
+      ? R extends `${infer _C}${infer Rest}`
+        ? WildmatchGroup<Rest>
+        : false
+      : S extends `]${infer Rest}`
+        ? WildmatchComponent<Rest>
+        : S extends `${infer _C}${infer Rest}`
+          ? WildmatchGroup<Rest>
+          : true;
+type WildmatchParts<S extends string> = S extends `${infer A}/${infer B}`
+  ? (A extends '**' ? true : WildmatchComponent<A>) extends true
+    ? WildmatchParts<B>
+    : false
+  : S extends '**'
+    ? true
+    : WildmatchComponent<S>;
+/** tools.CleanPaths: trimmed, without one trailing slash or backslash. */
+type CleanPattern<S extends string> =
+  TrimGo<S> extends `${infer P}/` ? P : TrimGo<S> extends `${infer P}\\` ? P : TrimGo<S>;
+/** git-lfs --include and --exclude: every comma-separated pattern parses in wildmatch. */
+type WildmatchPatterns<V extends string> = V extends `${infer A},${infer B}`
+  ? WildmatchParts<SlashEscape<CleanPattern<A>>> extends true
+    ? WildmatchPatterns<B>
+    : false
+  : WildmatchParts<SlashEscape<CleanPattern<V>>>;
 /** A field of a pflag CSV value outside quotes: it must not hold a double quote. */
 type CsvUnquoted<S extends string, Word extends boolean> = S extends `${infer F},${infer Rest}`
   ? F extends `${string}"${string}`
@@ -569,83 +638,87 @@ type Parsed<V, P extends StringCallbackParser> = V extends string
         ? Dynamic<V> extends true
           ? true
           : LfsBytes<V>
-        : Profile<P> extends { kind: 'pflag-csv' | 'lfs-migrate-ref-list-word' }
+        : Profile<P> extends { kind: 'lfs-wildmatch-patterns' }
           ? Dynamic<V> extends true
             ? true
-            : PflagCsv<V, Profile<P> extends { kind: 'pflag-csv' } ? false : true>
-          : Profile<P> extends { kind: 'lfs-byte-unit' }
+            : WildmatchPatterns<V>
+          : Profile<P> extends { kind: 'pflag-csv' | 'lfs-migrate-ref-list-word' }
             ? Dynamic<V> extends true
               ? true
-              : ByteUnit<V> extends keyof ByteUnitLimits
+              : PflagCsv<V, Profile<P> extends { kind: 'pflag-csv' } ? false : true>
+            : Profile<P> extends { kind: 'lfs-byte-unit' }
+              ? Dynamic<V> extends true
                 ? true
-                : false
-            : Profile<P> extends { kind: 'token-list' }
-              ? Projected<V, P> extends { valid: infer Valid }
-                ? Valid
-                : false
-              : Profile<P> extends {
-                    kind: 'choice';
-                    exact: readonly (infer E)[];
-                    prefixes: readonly (infer Prefix extends string)[];
-                  }
-                ? V extends
-                    | E
-                    | `${Prefix}${string}`
-                    | (Profile<P> extends { allowEmpty: true } ? '' : never)
+                : ByteUnit<V> extends keyof ByteUnitLimits
                   ? true
-                  : Dynamic<V>
+                  : false
+              : Profile<P> extends { kind: 'token-list' }
+                ? Projected<V, P> extends { valid: infer Valid }
+                  ? Valid
+                  : false
                 : Profile<P> extends {
-                      kind: 'text';
-                      blank: infer Blank extends string;
-                      forbiddenFirst: infer First extends string;
-                      forbidden: infer Forbidden extends string;
+                      kind: 'choice';
+                      exact: readonly (infer E)[];
+                      prefixes: readonly (infer Prefix extends string)[];
                     }
-                  ? TextValue<V, Blank, First, Forbidden>
+                  ? V extends
+                      | E
+                      | `${Prefix}${string}`
+                      | (Profile<P> extends { allowEmpty: true } ? '' : never)
+                    ? true
+                    : Dynamic<V>
                   : Profile<P> extends {
-                        kind: 'first-separator';
-                        separator: infer Sep extends string;
-                        allowUnseparated: infer Optional extends boolean;
+                        kind: 'text';
+                        blank: infer Blank extends string;
+                        forbiddenFirst: infer First extends string;
+                        forbidden: infer Forbidden extends string;
                       }
-                    ? Pair<V, Sep, Optional>
+                    ? TextValue<V, Blank, First, Forbidden>
                     : Profile<P> extends {
-                          kind: 'alpha-prefix';
+                          kind: 'first-separator';
                           separator: infer Sep extends string;
-                          allowed: readonly (infer Allowed extends string)[];
+                          allowUnseparated: infer Optional extends boolean;
                         }
-                      ? AlphaPrefix<V, Sep, Allowed>
+                      ? Pair<V, Sep, Optional>
                       : Profile<P> extends {
-                            kind: 'rename-score';
-                            parts: infer Parts extends 1 | 2;
+                            kind: 'alpha-prefix';
+                            separator: infer Sep extends string;
+                            allowed: readonly (infer Allowed extends string)[];
                           }
-                        ? ScoreText<V, Parts>
+                        ? AlphaPrefix<V, Sep, Allowed>
                         : Profile<P> extends {
-                              kind: 'character-set';
-                              characters: infer Characters extends string;
+                              kind: 'rename-score';
+                              parts: infer Parts extends 1 | 2;
                             }
-                          ? CharacterSetText<V, Characters>
-                          : Profile<P> extends { kind: 'resetting-token-list' }
-                            ? Dynamic<V> extends true
-                              ? true
-                              : ResetTokenList<V, Profile<P>>
-                            : Profile<P> extends {
-                                  kind: 'trailing-token-list';
-                                  separator: infer Separator extends string;
-                                  exact: readonly (infer Exact extends string)[];
-                                }
+                          ? ScoreText<V, Parts>
+                          : Profile<P> extends {
+                                kind: 'character-set';
+                                characters: infer Characters extends string;
+                              }
+                            ? CharacterSetText<V, Characters>
+                            : Profile<P> extends { kind: 'resetting-token-list' }
                               ? Dynamic<V> extends true
                                 ? true
-                                : TrailingTokenList<V, Separator, Exact>
+                                : ResetTokenList<V, Profile<P>>
                               : Profile<P> extends {
-                                    kind: 'dirstat-params';
+                                    kind: 'trailing-token-list';
                                     separator: infer Separator extends string;
                                     exact: readonly (infer Exact extends string)[];
                                   }
                                 ? Dynamic<V> extends true
                                   ? true
-                                  : V extends ''
+                                  : TrailingTokenList<V, Separator, Exact>
+                                : Profile<P> extends {
+                                      kind: 'dirstat-params';
+                                      separator: infer Separator extends string;
+                                      exact: readonly (infer Exact extends string)[];
+                                    }
+                                  ? Dynamic<V> extends true
                                     ? true
-                                    : DirstatTokens<V, Separator, Exact>
-                                : false
+                                    : V extends ''
+                                      ? true
+                                      : DirstatTokens<V, Separator, Exact>
+                                  : false
   : V extends true
     ? Profile<P> extends { kind: 'rename-score' | 'dirstat-params' }
       ? true

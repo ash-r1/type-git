@@ -215,6 +215,11 @@ export const STRING_CALLBACKS = {
     source:
       'spf13/pflag v1.0.9 string_slice.go:readAsCSV, as git-lfs 3.8.0 reads --include-ref and --exclude-ref; the empty value is no field, any other value is the first record that Go\'s encoding/csv reads with its defaults, which fails on a double quote inside an unquoted field, on a quoted field that is not closed before a comma or the end of its line, and on a value made only of line ends ("invalid argument ... for "--include-ref" flag").',
   },
+  'lfs-wildmatch-patterns': {
+    kind: 'lfs-wildmatch-patterns',
+    source:
+      'git-lfs 3.8.0 tools.CleanPaths and filepathfilter.NewPattern over github.com/git-lfs/wildmatch v2.0.1 NewWildmatch (slashEscape, parseTokensSimple, parseComponent); each comma-separated pattern, trimmed and without one trailing slash or backslash, must not hold an unknown or unclosed character class or a range or escape at the end of a path component, which panic (exit 2).',
+  },
   'lfs-migrate-ref-list-word': {
     kind: 'lfs-migrate-ref-list-word',
     source:

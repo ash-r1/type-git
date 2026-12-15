@@ -101,6 +101,8 @@ const RULES = [
   // includeExcludeRefs tests strings.HasPrefix("^", name) with its arguments swapped, so an
   // empty ref operand (the only one with that prefix besides ^) is sliced past its end.
   [/^panic: runtime error: slice bounds out of range \[1:0\]$/, 'empty-ref'],
+  // wildmatch v2.0.1 panics while git-lfs builds the --include/--exclude filter.
+  [/^panic: (wildmatch: unknown class: |unclosed character class$|runtime error: index out of range )/, 'patterns'],
   // An --exclude-ref field reaches git rev-list --stdin after ^, and no field is resolved first.
   [/fatal: bad revision '\^-/, 'dash-ref'],
   [/fatal: bad revision /, 'ref'],
@@ -199,7 +201,8 @@ const placeSeparator = (tokens) => {
 
 /**
  * type-git refuses an --include-ref or --exclude-ref field that starts with a dash or holds a
- * line end, which git rev-list --stdin may accept as an option or as more lines.
+ * line end, which git rev-list --stdin may accept as an option or as more lines, also with
+ * --no-rewrite, which never reads them.
  */
 const policy = (tokens) =>
   tokens.some(
@@ -208,8 +211,7 @@ const policy = (tokens) =>
       ['--include-ref', '--exclude-ref'].includes(token[0]) &&
       (/[\r\n]/.test(token[1]) ||
         token[1].split(',').some((field) => field.replace(/^"/, '').startsWith('-'))),
-  ) &&
-  !tokens.some((token) => Array.isArray(token) && token[0] === '--no-rewrite' && token[1] !== false);
+  );
 
 try {
   await writeFile(join(base, 'oracle-stdin'), '');
@@ -281,7 +283,7 @@ try {
     }
     return { result, diagnostic, site };
   };
-  const record = async (command, rawTokens) => {
+  const record = async (command, rawTokens, pinned = false) => {
     const tokens = placeSeparator(rawTokens);
     const argv = [...command.split(' '), ...serialize(tokens)];
     const key = JSON.stringify([command, tokens]);
@@ -301,6 +303,7 @@ try {
       ...(site ? { site, delegated: DELEGATED.has(site) } : {}),
       // A help exit runs nothing, so the policy does not apply to it.
       ...(policy(tokens) && !help ? { policy: true } : {}),
+      ...(pinned ? { pinned: true } : {}),
     });
   };
   for (const [command, { words, operands }] of Object.entries(COMMANDS)) {
@@ -370,6 +373,24 @@ try {
         '"main\n--all"',
       ].map((value) => [['--include-ref', value]]),
       ...['"', '--all', 'v1,-x'].map((value) => [['--exclude-ref', value]]),
+      // wildmatch v2.0.1 parses each pattern of --include and --exclude.
+      ...[
+        '[[:bogus:]]',
+        '[[:alpha:]]',
+        '[[:ALNUM:]]',
+        '[[:d\u0130git:]]',
+        '[[:a',
+        '[[:]',
+        '[a-',
+        '[a-]',
+        'x/[[:x:]]/y',
+        '[[:x:]]\\',
+        '\\[[:x:]]',
+        '[^[:nope:]]',
+        '*.bin,[[:x:]]',
+        ' [[:x:]] ',
+      ].map((value) => [['--include', value]]),
+      ...['[[:bogus:]]', '[a-'].map((value) => [['--exclude', value]]),
     ],
     'lfs migrate import': [
       ...['1,000kb', 'x1', '1kib'].map((value) => [['--above', value]]),
@@ -385,6 +406,9 @@ try {
       // --no-rewrite never reads the references, but pflag still parses the flag.
       [['--no-rewrite'], ['--include-ref', '--all'], operand('a.bin')],
       [['--no-rewrite'], ['--include-ref', '"'], operand('a.bin')],
+      [['--include', '[[:bogus:]]']],
+      [['--exclude', '[a-']],
+      [['--no-rewrite'], ['--include', '[[:bogus:]]'], operand('a.bin')],
     ],
     'lfs migrate export': [
       [['-I', '*.bin'], operand('^')],
@@ -395,10 +419,15 @@ try {
       [['-I', '*.bin'], ['--include-ref', '"main"']],
       [['-I', '*.bin'], ['--include-ref', 'a"b']],
       [['-I', '*.bin'], ['--exclude-ref', '--all']],
+      [['-I', '[[:bogus:]]']],
+      [['-I', '*.bin,[a-']],
+      [['-I', '*.bin'], ['-X', '[[:x:]]']],
+      [['-I', '[[:alpha:]]']],
     ],
   };
   for (const [command, rows] of Object.entries(VALUES)) {
-    for (const tokens of rows) await record(command, tokens);
+    // Each value row is kept in the literal checks, so every value rule has both outcomes there.
+    for (const tokens of rows) await record(command, tokens, true);
   }
   if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${[...new Set(unexpected)].join('\n')}`);
   const fixture = `${JSON.stringify(
@@ -422,6 +451,10 @@ try {
         : []),
       `${row.command}:${row.valid}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
     ];
+    if (row.pinned) {
+      typeRows.push(row);
+      continue;
+    }
     const family = families.find((name) => (taken.get(name) ?? 0) < (name === families[0] ? 2 : 1));
     if (family !== undefined) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
@@ -438,14 +471,19 @@ try {
     [new URL('test/fixtures/lfs-migrate-closure-corpus.json', root), fixture],
     [new URL('test/types/lfs-migrate-closure-corpus.ts', root), types],
   ];
-  for (const [url, text] of outputs) {
-    if (check) {
-      if ((await readFile(url, 'utf8')) !== text) throw new Error(`${url.pathname} is stale`);
-    } else {
-      await writeFile(url, text);
+  if (process.env.ORACLE_SINGLES) {
+    // Without the ordered pairs the corpus is incomplete, so the checked-in outputs stay as they are.
+    console.log(`ORACLE_SINGLES: ${cases.length} outcomes observed; outputs not written or checked.`);
+  } else {
+    for (const [url, text] of outputs) {
+      if (check) {
+        if ((await readFile(url, 'utf8')) !== text) throw new Error(`${url.pathname} is stale`);
+      } else {
+        await writeFile(url, text);
+      }
     }
+    console.log(`Generated/checked ${cases.length} independent lfs migrate closure outcomes.`);
   }
-  console.log(`Generated/checked ${cases.length} independent lfs migrate closure outcomes.`);
 } finally {
   await rm(base, { recursive: true, force: true });
 }

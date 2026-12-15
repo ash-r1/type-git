@@ -149,4 +149,28 @@ export const lfsMigrateExportConstraints = [
       'resolving it, where a leading dash is read as an option and a line end starts another line.',
     source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
   },
+  {
+    id: 'lfsMigrateExport.include-patterns',
+    kind: 'eachScalar',
+    key: 'include',
+    single: true,
+    parser: 'lfs-wildmatch-patterns',
+    origin: 'git',
+    reason:
+      'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an ' +
+      'unknown or unclosed character class or on a range or escape that ends a path component.',
+    source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+  },
+  {
+    id: 'lfsMigrateExport.exclude-patterns',
+    kind: 'eachScalar',
+    key: 'exclude',
+    single: true,
+    parser: 'lfs-wildmatch-patterns',
+    origin: 'git',
+    reason:
+      'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an ' +
+      'unknown or unclosed character class or on a range or escape that ends a path component.',
+    source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+  },
 ] as const satisfies readonly Constraint[];

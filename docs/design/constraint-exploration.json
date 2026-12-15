@@ -3564,7 +3564,9 @@
       "lfsMigrateInfo.includeRef-csv": null,
       "lfsMigrateInfo.includeRef-word": null,
       "lfsMigrateInfo.excludeRef-csv": null,
-      "lfsMigrateInfo.excludeRef-word": null
+      "lfsMigrateInfo.excludeRef-word": null,
+      "lfsMigrateInfo.include-patterns": null,
+      "lfsMigrateInfo.exclude-patterns": null
     }
   },
   {
@@ -3714,7 +3716,9 @@
       "lfsMigrateImport.includeRef-csv": null,
       "lfsMigrateImport.includeRef-word": null,
       "lfsMigrateImport.excludeRef-csv": null,
-      "lfsMigrateImport.excludeRef-word": null
+      "lfsMigrateImport.excludeRef-word": null,
+      "lfsMigrateImport.include-patterns": null,
+      "lfsMigrateImport.exclude-patterns": null
     }
   },
   {
@@ -3841,7 +3845,9 @@
       "lfsMigrateExport.includeRef-csv": null,
       "lfsMigrateExport.includeRef-word": null,
       "lfsMigrateExport.excludeRef-csv": null,
-      "lfsMigrateExport.excludeRef-word": null
+      "lfsMigrateExport.excludeRef-word": null,
+      "lfsMigrateExport.include-patterns": null,
+      "lfsMigrateExport.exclude-patterns": null
     }
   },
   {

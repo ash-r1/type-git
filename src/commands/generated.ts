@@ -95413,6 +95413,28 @@ const commandSpec407 = {
       source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
     },
     {
+      id: 'lfsMigrateExport.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'lfsMigrateExport.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
       id: 'cli.lfs.migrate.export.ref-word',
       kind: 'eachScalar',
       key: 'operands',
@@ -95648,6 +95670,30 @@ const commandSpec408 = {
       source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
     },
     {
+      id: 'lfsMigrateImport.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      guard: sharedPredicates205 as typeof sharedPredicates205,
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'lfsMigrateImport.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      guard: sharedPredicates205 as typeof sharedPredicates205,
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
       id: 'cli.lfs.migrate.import.ref-word',
       kind: 'eachScalar',
       key: 'operands',
@@ -95663,7 +95709,6 @@ const commandSpec408 = {
       kind: 'eachScalar',
       key: 'include-ref',
       parser: 'lfs-migrate-ref-list-word',
-      guard: sharedPredicates205 as typeof sharedPredicates205,
       origin: 'type-git',
       reason:
         'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.',
@@ -95674,7 +95719,6 @@ const commandSpec408 = {
       kind: 'eachScalar',
       key: 'exclude-ref',
       parser: 'lfs-migrate-ref-list-word',
-      guard: sharedPredicates205 as typeof sharedPredicates205,
       origin: 'type-git',
       reason:
         'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.',
@@ -95827,6 +95871,28 @@ const commandSpec409 = {
       reason:
         'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a stray double quote, an unclosed quoted field and a value made only of line ends.',
       source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+    },
+    {
+      id: 'lfsMigrateInfo.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'lfsMigrateInfo.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
     },
     {
       id: 'cli.lfs.migrate.info.pointers',

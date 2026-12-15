@@ -83295,7 +83295,8 @@
       "status": 2,
       "diagnostic": "Expected one or more files with --no-rewrite",
       "site": "no-rewrite-files",
-      "delegated": false
+      "delegated": false,
+      "policy": true
     },
     {
       "command": "lfs migrate import",
@@ -84091,7 +84092,8 @@
       "status": 2,
       "diagnostic": "Expected one or more files with --no-rewrite",
       "site": "no-rewrite-files",
-      "delegated": false
+      "delegated": false,
+      "policy": true
     },
     {
       "command": "lfs migrate import",
@@ -93137,7 +93139,8 @@
       "status": 2,
       "diagnostic": "Expected one or more files with --no-rewrite",
       "site": "no-rewrite-files",
-      "delegated": false
+      "delegated": false,
+      "policy": true
     },
     {
       "command": "lfs migrate import",
@@ -93161,7 +93164,8 @@
       "status": 2,
       "diagnostic": "Expected one or more files with --no-rewrite",
       "site": "no-rewrite-files",
-      "delegated": false
+      "delegated": false,
+      "policy": true
     },
     {
       "command": "lfs migrate import",
@@ -108235,7 +108239,8 @@
       "status": 2,
       "diagnostic": "File main did not match any Git LFS filters in '.gitattributes'",
       "site": "attributes",
-      "delegated": true
+      "delegated": true,
+      "policy": true
     },
     {
       "command": "lfs migrate import",
@@ -109155,7 +109160,8 @@
       "status": 2,
       "diagnostic": "File main did not match any Git LFS filters in '.gitattributes'",
       "site": "attributes",
-      "delegated": true
+      "delegated": true,
+      "policy": true
     },
     {
       "command": "lfs migrate import",
@@ -119821,7 +119827,8 @@
       "status": 2,
       "diagnostic": "File main did not match any Git LFS filters in '.gitattributes'",
       "site": "attributes",
-      "delegated": true
+      "delegated": true,
+      "policy": true
     },
     {
       "command": "lfs migrate import",
@@ -119849,7 +119856,8 @@
       "status": 2,
       "diagnostic": "File main did not match any Git LFS filters in '.gitattributes'",
       "site": "attributes",
-      "delegated": true
+      "delegated": true,
+      "policy": true
     },
     {
       "command": "lfs migrate import",
@@ -159493,7 +159501,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159511,7 +159520,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159529,7 +159539,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159549,7 +159560,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: strconv.ParseFloat: parsing \".\": invalid syntax",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159569,7 +159581,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: strconv.ParseFloat: parsing \"1.2.3\": invalid syntax",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159589,7 +159602,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: unknown unit: \"e5\"",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159607,7 +159621,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159625,7 +159640,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159643,7 +159659,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159663,7 +159680,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: unknown unit: \"kb\\ufeff\"",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159683,7 +159701,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: strconv.ParseFloat: parsing \"\\xd9\": invalid syntax",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159703,7 +159722,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: strconv.ParseFloat: parsing \"1\\xd9\": invalid syntax",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159723,7 +159743,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: number of bytes too large",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159741,7 +159762,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159759,7 +159781,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159779,7 +159802,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: number of bytes too large",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159797,7 +159821,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159817,7 +159842,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: number of bytes too large",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159835,7 +159861,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159853,7 +159880,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159871,7 +159899,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159889,7 +159918,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159907,7 +159937,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159927,7 +159958,8 @@
       "status": 2,
       "diagnostic": "cannot parse --unit=<unit>: unknown unit: \"k\"",
       "site": "unit",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159946,7 +159978,8 @@
       "status": 2,
       "diagnostic": "Git can't resolve ref: \"\"",
       "site": "caret-ref",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159965,7 +159998,8 @@
       "status": 2,
       "diagnostic": "Git can't resolve ref: \"^^\"",
       "site": "caret-ref",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159982,7 +160016,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -159999,7 +160034,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160019,7 +160055,8 @@
       "status": 127,
       "diagnostic": "Error: invalid argument \"a\\\"b\" for \"--include-ref\" flag: parse error on line 1, column 2: bare \" in non-quoted-field",
       "site": "parser",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160037,7 +160074,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160055,7 +160093,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160075,7 +160114,8 @@
       "status": 2,
       "diagnostic": "Error in `git rev-list --reverse --topo-order --do-walk --stdin --`: exit status 128 fatal: bad revision 'ma\"in'",
       "site": "ref",
-      "delegated": true
+      "delegated": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160095,7 +160135,8 @@
       "status": 127,
       "diagnostic": "Error: invalid argument \"\\\"main\" for \"--include-ref\" flag: parse error on line 1, column 6: extraneous or missing \" in quoted-field",
       "site": "parser",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160115,7 +160156,8 @@
       "status": 127,
       "diagnostic": "Error: invalid argument \"\\\"main\\\"x\" for \"--include-ref\" flag: parse error on line 1, column 6: extraneous or missing \" in quoted-field",
       "site": "parser",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160135,7 +160177,8 @@
       "status": 127,
       "diagnostic": "Error: invalid argument \" \\\"main\\\"\" for \"--include-ref\" flag: parse error on line 1, column 2: bare \" in non-quoted-field",
       "site": "parser",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160153,7 +160196,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160171,7 +160215,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160192,7 +160237,8 @@
       "diagnostic": "Error in `git rev-list --reverse --topo-order --do-walk --stdin --`: exit status 128 fatal: invalid option '-x' in --stdin mode",
       "site": "dash-ref",
       "delegated": false,
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160213,7 +160259,8 @@
       "diagnostic": "Error in `git rev-list --reverse --topo-order --do-walk --stdin --`: exit status 128 fatal: invalid option '-x' in --stdin mode",
       "site": "dash-ref",
       "delegated": false,
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160232,7 +160279,8 @@
       "valid": true,
       "status": 0,
       "diagnostic": "",
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160251,7 +160299,8 @@
       "valid": true,
       "status": 0,
       "diagnostic": "",
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160272,7 +160321,8 @@
       "diagnostic": "Error: invalid argument \"\\n\" for \"--include-ref\" flag: EOF",
       "site": "parser",
       "delegated": false,
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160293,7 +160343,8 @@
       "diagnostic": "Error: invalid argument \"\\r\" for \"--include-ref\" flag: EOF",
       "site": "parser",
       "delegated": false,
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160312,7 +160363,8 @@
       "valid": true,
       "status": 0,
       "diagnostic": "",
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160331,7 +160383,8 @@
       "valid": true,
       "status": 0,
       "diagnostic": "",
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160350,7 +160403,8 @@
       "valid": true,
       "status": 0,
       "diagnostic": "",
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160370,7 +160424,8 @@
       "status": 127,
       "diagnostic": "Error: invalid argument \"\\\"\" for \"--exclude-ref\" flag: parse error on line 1, column 2: extraneous or missing \" in quoted-field",
       "site": "parser",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160391,7 +160446,8 @@
       "diagnostic": "Error in `git rev-list --reverse --topo-order --do-walk --stdin --`: exit status 128 fatal: bad revision '^--all'",
       "site": "dash-ref",
       "delegated": false,
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -160412,7 +160468,332 @@
       "diagnostic": "Error in `git rev-list --reverse --topo-order --do-walk --stdin --`: exit status 128 fatal: bad revision '^-x'",
       "site": "dash-ref",
       "delegated": false,
-      "policy": true
+      "policy": true,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[[:alpha:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[[:alpha:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[[:ALNUM:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[[:ALNUM:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[[:a"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[[:a"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[[:]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[[:]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[a-]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[a-]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "x/[[:x:]]/y"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=x/[[:x:]]/y"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[[:x:]]\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[[:x:]]\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          "*.bin,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include=*.bin,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--include",
+          " [[:x:]] "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--include= [[:x:]] "
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--exclude=[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate info",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "info",
+        "--exclude=[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160430,7 +160811,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160450,7 +160832,8 @@
       "status": 2,
       "diagnostic": "Cannot parse --above=<n>: unknown unit: \"x1\"",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160468,7 +160851,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160487,7 +160871,8 @@
       "status": 2,
       "diagnostic": "Git can't resolve ref: \"\"",
       "site": "caret-ref",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160504,7 +160889,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160530,7 +160916,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160562,7 +160949,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160582,7 +160970,8 @@
       "status": 127,
       "diagnostic": "Error: invalid argument \"a\\\"b\" for \"--include-ref\" flag: parse error on line 1, column 2: bare \" in non-quoted-field",
       "site": "parser",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160601,7 +160990,8 @@
       "valid": true,
       "status": 0,
       "diagnostic": "",
-      "policy": true
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160627,7 +161017,9 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "policy": true,
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -160655,7 +161047,77 @@
       "status": 127,
       "diagnostic": "Error: invalid argument \"\\\"\" for \"--include-ref\" flag: parse error on line 1, column 2: extraneous or missing \" in quoted-field",
       "site": "parser",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate import",
+      "tokens": [
+        [
+          "--include",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "import",
+        "--include=[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate import",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "import",
+        "--exclude=[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate import",
+      "tokens": [
+        [
+          "--no-rewrite"
+        ],
+        [
+          "--include",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "a.bin"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "import",
+        "--no-rewrite",
+        "--include=[[:bogus:]]",
+        "a.bin"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate export",
@@ -160680,7 +161142,8 @@
       "status": 2,
       "diagnostic": "Git can't resolve ref: \"\"",
       "site": "caret-ref",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate export",
@@ -160701,7 +161164,8 @@
       "status": 2,
       "diagnostic": "One or more files must be specified with --include",
       "site": "export-include",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate export",
@@ -160722,7 +161186,8 @@
       "status": 2,
       "diagnostic": "One or more files must be specified with --include",
       "site": "export-include",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate export",
@@ -160741,7 +161206,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate export",
@@ -160765,7 +161231,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate export",
@@ -160791,7 +161258,8 @@
       "status": 127,
       "diagnostic": "Error: invalid argument \"a\\\"b\" for \"--include-ref\" flag: parse error on line 1, column 2: bare \" in non-quoted-field",
       "site": "parser",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate export",
@@ -160818,7 +161286,100 @@
       "diagnostic": "Error in `git rev-list --reverse --topo-order --do-walk --stdin --`: exit status 128 fatal: bad revision '^--all'",
       "site": "dash-ref",
       "delegated": false,
-      "policy": true
+      "policy": true,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate export",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "export",
+        "-I",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate export",
+      "tokens": [
+        [
+          "-I",
+          "*.bin,[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "export",
+        "-I",
+        "*.bin,[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate export",
+      "tokens": [
+        [
+          "-I",
+          "*.bin"
+        ],
+        [
+          "-X",
+          "[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "export",
+        "-I",
+        "*.bin",
+        "-X",
+        "[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false,
+      "pinned": true
+    },
+    {
+      "command": "lfs migrate export",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "migrate",
+        "export",
+        "-I",
+        "[[:alpha:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "pinned": true
     }
   ]
 }

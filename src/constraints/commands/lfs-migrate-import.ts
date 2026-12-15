@@ -227,7 +227,8 @@ export const lfsMigrateImportConstraints = [
     key: 'includeRef',
     single: true,
     parser: 'lfs-migrate-ref-list-word',
-    guard: [{ key: 'noRewrite', test: 'inactive' }],
+    // Applied with --no-rewrite too, which never reads it: a guard per rule would make the
+    // option type too complex for TypeScript.
     origin: 'type-git',
     reason:
       'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without ' +
@@ -254,11 +255,40 @@ export const lfsMigrateImportConstraints = [
     key: 'excludeRef',
     single: true,
     parser: 'lfs-migrate-ref-list-word',
-    guard: [{ key: 'noRewrite', test: 'inactive' }],
+    // Applied with --no-rewrite too, which never reads it: a guard per rule would make the
+    // option type too complex for TypeScript.
     origin: 'type-git',
     reason:
       'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without ' +
       'resolving it, where a leading dash is read as an option and a line end starts another line.',
     source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+  },
+  {
+    id: 'lfsMigrateImport.include-patterns',
+    kind: 'eachScalar',
+    key: 'include',
+    single: true,
+    parser: 'lfs-wildmatch-patterns',
+    // --no-rewrite returns before git-lfs builds the path filter.
+    guard: [{ key: 'noRewrite', test: 'inactive' }],
+    origin: 'git',
+    reason:
+      'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an ' +
+      'unknown or unclosed character class or on a range or escape that ends a path component.',
+    source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+  },
+  {
+    id: 'lfsMigrateImport.exclude-patterns',
+    kind: 'eachScalar',
+    key: 'exclude',
+    single: true,
+    parser: 'lfs-wildmatch-patterns',
+    // --no-rewrite returns before git-lfs builds the path filter.
+    guard: [{ key: 'noRewrite', test: 'inactive' }],
+    origin: 'git',
+    reason:
+      'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an ' +
+      'unknown or unclosed character class or on a range or escape that ends a path component.',
+    source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
   },
 ] as const satisfies readonly Constraint[];

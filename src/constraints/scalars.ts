@@ -137,3 +137,113 @@ export function pflagCsv(value: string): string[] | undefined {
     fields.push(field);
   }
 }
+
+/** The character classes wildmatch v2.0.1 knows, after strings.ToLower. */
+const WILDMATCH_CLASSES = new Set([
+  'alnum',
+  'alpha',
+  'blank',
+  'cntrl',
+  'digit',
+  'graph',
+  'lower',
+  'print',
+  'punct',
+  'space',
+  'upper',
+  'xdigit',
+]);
+const WILDMATCH_ESCAPES = '\\[]*?#';
+
+/** Whether wildmatch v2.0.1 parseComponent reads one path component without a panic. */
+function wildmatchComponent(component: string): boolean {
+  let s = component;
+  while (s !== '') {
+    const first = s[0];
+    if (first === '\\') {
+      if (s.length < 2) {
+        return false;
+      }
+      s = s.slice(2);
+    } else if (first === '[') {
+      let i = 1;
+      while (i < s.length) {
+        if (s[i] === '^' || s[i] === '!') {
+          i += 1;
+        } else if (s.startsWith('[:', i)) {
+          const close = s.indexOf(':]', i) - i;
+          if (close < 0) {
+            return false;
+          }
+          if (close === 1) {
+            i += 2;
+            continue;
+          }
+          // Go's simple case mapping lowers U+0130 to a plain i.
+          const name = s
+            .slice(i + 2, i + close)
+            .replaceAll('İ', 'i')
+            .toLowerCase();
+          if (!WILDMATCH_CLASSES.has(name)) {
+            return false;
+          }
+          i += close + 2;
+        } else if (s[i] === '-' || s[i] === '\\') {
+          // A range reads the byte after the dash, and an escape the byte after it.
+          if (i + 1 >= s.length) {
+            return false;
+          }
+          i += 2;
+        } else if (s[i] === ']') {
+          break;
+        } else {
+          i += 1;
+        }
+      }
+      s = i + 1 < s.length ? s.slice(i + 1) : '';
+    } else if (first === '?' || first === '*') {
+      s = s.slice(1);
+    } else {
+      const special = s.search(/[[*?\\]/);
+      s = special < 0 ? '' : s.slice(special);
+    }
+  }
+  return true;
+}
+
+/**
+ * Git LFS v3.8.0 --include and --exclude: tools.CleanPaths splits the value at commas, trims each
+ * pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands each
+ * pattern to wildmatch v2.0.1 NewWildmatch. That turns a backslash before anything but \[]*?# into
+ * a slash, splits the pattern at slashes and panics on an unknown character class ([:name:]), an
+ * unclosed one ([: without :]) or a range or escape that ends the component. Returns whether
+ * every pattern parses. Case folding (core.ignorecase) lowers the pattern first, which changes
+ * none of these.
+ */
+export function lfsWildmatchPatterns(value: string): boolean {
+  if (goTrimSpace(value) === '') {
+    return true;
+  }
+  return value.split(',').every((raw) => {
+    let pattern = goTrimSpace(raw);
+    if (pattern.endsWith('/') || pattern.endsWith('\\')) {
+      pattern = pattern.slice(0, -1);
+    }
+    let escaped = '';
+    for (let i = 0; i < pattern.length; ) {
+      if (pattern[i] === '\\') {
+        if (i + 1 < pattern.length && WILDMATCH_ESCAPES.includes(pattern[i + 1]!)) {
+          escaped += pattern.slice(i, i + 2);
+          i += 2;
+        } else {
+          escaped += '/';
+          i += 1;
+        }
+      } else {
+        escaped += pattern[i];
+        i += 1;
+      }
+    }
+    return escaped.split('/').every((part) => part === '**' || wildmatchComponent(part));
+  });
+}

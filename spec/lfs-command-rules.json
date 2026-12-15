@@ -800,12 +800,6 @@
       "kind": "eachScalar",
       "key": "include-ref",
       "parser": "lfs-migrate-ref-list-word",
-      "guard": [
-        {
-          "key": "no-rewrite",
-          "test": "inactive"
-        }
-      ],
       "origin": "type-git",
       "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
@@ -815,12 +809,6 @@
       "kind": "eachScalar",
       "key": "exclude-ref",
       "parser": "lfs-migrate-ref-list-word",
-      "guard": [
-        {
-          "key": "no-rewrite",
-          "test": "inactive"
-        }
-      ],
       "origin": "type-git",
       "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
