@@ -36,6 +36,7 @@ import { openAnyRepo, openBareRepo, openRepo } from '../functions/git/open.js';
 import { rawInContext } from '../functions/git/raw.js';
 import { rememberClassVersion, version } from '../functions/git/version.js';
 import { registerCommandHost } from '../internal/command-host.js';
+import { snapshotCredential } from '../internal/credential-plan.js';
 import { bindRepo } from '../internal/repo-state.js';
 import { compareVersions, parseVersion } from '../internal/version.js';
 import { CliRunner, type CliRunnerOptions } from '../runner/cli-runner.js';
@@ -86,7 +87,13 @@ export class GitImpl implements Git {
       ...runnerOptions
     } = options;
     this.runner = new CliRunner(adapters, options);
-    this.context = { ...runnerOptions, runtime: adapters };
+    // Like the runner, the context keeps the credential configuration as it was at creation.
+    const { credential } = runnerOptions;
+    this.context = {
+      ...runnerOptions,
+      ...(credential !== undefined ? { credential: snapshotCredential(credential) } : {}),
+      runtime: adapters,
+    };
     registerCommandHost(this, () => ({
       runner: this.runner,
       context: { type: 'global' },

@@ -4,9 +4,15 @@ import type { Git } from '../../core/git.js';
 import { type CreateGitOptions, createGit, createGitSync } from '../../impl/git-impl.js';
 import { GitClient } from '../../internal/client.js';
 import type { CliRunnerOptions } from '../../runner/cli-runner.js';
+import { currentBunRuntime, SocketCredentialBridge } from '../credential-bridge.js';
 import { BunExecAdapter, type BunExecAdapterOptions } from './exec.js';
 import { BunFsAdapter } from './fs.js';
 
+export {
+  type CredentialHelperRuntime,
+  currentBunRuntime,
+  SocketCredentialBridge,
+} from '../credential-bridge.js';
 export { BunExecAdapter, type BunExecAdapterOptions } from './exec.js';
 export { BunFsAdapter } from './fs.js';
 
@@ -20,6 +26,7 @@ export function createBunAdapters(options?: BunAdaptersOptions): RuntimeAdapters
   return {
     exec: new BunExecAdapter(options),
     fs: new BunFsAdapter(),
+    credential: new SocketCredentialBridge(currentBunRuntime()),
   };
 }
 
