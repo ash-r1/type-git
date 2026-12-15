@@ -1,6 +1,10 @@
 import type { ArchiveOutputLiteral } from './archive-types.js';
 import type { BlameLineRangeLiteral } from './blame-line-range.js';
-import type { CommitAuthorLiteral, ExpiryDateLiteral } from './commit-ident-types.js';
+import type {
+  CommitAuthorLiteral,
+  ExpiryDateLiteral,
+  IdentLineLiteral,
+} from './commit-ident-types.js';
 import type { ConfigParameterLiteral } from './config-parameter-types.js';
 import type { ConfigParameterParser } from './config-parameters.js';
 import type { DepthInitialLiteral } from './depth-types.js';
@@ -163,6 +167,28 @@ type KnownOptionWord<V> = V extends readonly [infer H, ...infer R]
       : KnownOptionWord<R>
   : false;
 type OptionWordMatch<V, Included extends boolean> = KnownOptionWord<V> extends Included ? V : never;
+// Only known literal words that do not end with the suffix count; broad words are checked at
+// runtime.
+type KnownCountWithoutSuffix<
+  V,
+  Suffix extends string,
+  N extends number,
+  Seen extends readonly unknown[] = [],
+> = Seen['length'] extends N
+  ? true
+  : V extends readonly [infer H, ...infer R]
+    ? IsUnknownScalar<H> extends true
+      ? KnownCountWithoutSuffix<R, Suffix, N, Seen>
+      : H extends `${string}${Suffix}`
+        ? KnownCountWithoutSuffix<R, Suffix, N, Seen>
+        : KnownCountWithoutSuffix<R, Suffix, N, [...Seen, H]>
+    : false;
+type SuffixCountMatch<
+  V,
+  Suffix extends string,
+  N extends number,
+  Included extends boolean,
+> = KnownCountWithoutSuffix<V, Suffix, N> extends Included ? V : never;
 type LengthMatch<V, N extends number, Included extends boolean> = V extends readonly unknown[]
   ? number extends V['length']
     ? V
@@ -248,29 +274,41 @@ type Satisfy<T, P extends Predicate> = P['key'] extends keyof T
               ? { [K in P['key']]-?: RepeatMatch<T[K], true> }
               : P['test'] extends 'includesOptionWord'
                 ? { [K in P['key']]-?: OptionWordMatch<T[K], true> }
-                : P extends { test: 'includes'; valueKey: infer V extends string }
-                  ? Membership<T, P['key'], V, true>
-                  : P extends { test: 'equals'; value: infer V }
-                    ? { [K in P['key']]-?: Extract<V, T[K]> }
-                    : P extends { test: 'startsWith'; value: infer V extends string }
-                      ? {
-                          [K in P['key']]-?:
-                            | Extract<`${V}${string}`, T[K]>
-                            | Extract<T[K], `${V}${string}`>;
-                        }
-                      : P extends { test: 'notEquals'; value: infer V }
-                        ? { [K in P['key']]?: Exclude<T[K], V> }
-                        : P['test'] extends 'positive'
-                          ? { [K in P['key']]-?: PositiveNumberMatch<T[K], true> }
-                          : P['test'] extends 'gitEnabled'
-                            ? { [K in P['key']]-?: MaybeGitEnabled<T[K]> }
-                            : P['test'] extends 'inactive'
-                              ? Inactive<T, P['key']>
-                              : P['test'] extends 'nonempty'
-                                ? { [K in P['key']]-?: Nonempty<T[K]> }
-                                : P['test'] extends 'present'
-                                  ? { [K in P['key']]-?: Exclude<T[K], undefined> }
-                                  : Active<T, P['key']>
+                : P extends {
+                      test: 'countWithoutSuffix';
+                      suffix: infer X extends string;
+                      atLeast: infer N extends number;
+                    }
+                  ? { [K in P['key']]-?: SuffixCountMatch<T[K], X, N, true> }
+                  : P extends { test: 'includes'; valueKey: infer V extends string }
+                    ? Membership<T, P['key'], V, true>
+                    : P extends { test: 'equals'; value: infer V }
+                      ? { [K in P['key']]-?: Extract<V, T[K]> }
+                      : P extends { test: 'startsWith'; value: infer V extends string }
+                        ? {
+                            [K in P['key']]-?:
+                              | Extract<`${V}${string}`, T[K]>
+                              | Extract<T[K], `${V}${string}`>;
+                          }
+                        : P extends { test: 'contains'; value: infer V extends string }
+                          ? {
+                              [K in P['key']]-?:
+                                | Extract<`${string}${V}${string}`, T[K]>
+                                | Extract<T[K], `${string}${V}${string}`>;
+                            }
+                          : P extends { test: 'notEquals'; value: infer V }
+                            ? { [K in P['key']]?: Exclude<T[K], V> }
+                            : P['test'] extends 'positive'
+                              ? { [K in P['key']]-?: PositiveNumberMatch<T[K], true> }
+                              : P['test'] extends 'gitEnabled'
+                                ? { [K in P['key']]-?: MaybeGitEnabled<T[K]> }
+                                : P['test'] extends 'inactive'
+                                  ? Inactive<T, P['key']>
+                                  : P['test'] extends 'nonempty'
+                                    ? { [K in P['key']]-?: Nonempty<T[K]> }
+                                    : P['test'] extends 'present'
+                                      ? { [K in P['key']]-?: Exclude<T[K], undefined> }
+                                      : Active<T, P['key']>
   : never;
 type Reject<T, P extends Predicate> = P['key'] extends keyof T
   ? P extends { test: 'timestampNotDefault' }
@@ -287,34 +325,42 @@ type Reject<T, P extends Predicate> = P['key'] extends keyof T
               ? { [K in P['key']]?: RepeatMatch<T[K], false> }
               : P['test'] extends 'includesOptionWord'
                 ? { [K in P['key']]?: OptionWordMatch<T[K], false> }
-                : P extends { test: 'includes'; valueKey: infer V extends string }
-                  ? Membership<T, P['key'], V, false>
-                  : P extends { test: 'equals'; value: infer V }
-                    ? { [K in P['key']]?: Exclude<T[K], V> }
-                    : P extends { test: 'startsWith'; value: infer V extends string }
-                      ? { [K in P['key']]?: Exclude<T[K], `${V}${string}`> }
-                      : P extends { test: 'notEquals'; value: infer V }
-                        ? { [K in P['key']]-?: Extract<V, T[K]> }
-                        : P['test'] extends 'gitEnabled'
-                          ? { [K in P['key']]?: MaybeGitDisabled<T[K]> }
-                          : P['test'] extends 'inactive'
-                            ? Active<T, P['key']>
-                            : P['test'] extends 'present'
-                              ? { [K in P['key']]?: never }
-                              : P['test'] extends 'nonzero'
-                                ? { [K in P['key']]?: Extract<0 | false | undefined, T[K]> }
-                                : P['test'] extends 'nonempty'
-                                  ? {
-                                      [K in P['key']]?: Extract<
-                                        '' | [] | readonly [] | undefined,
-                                        T[K]
-                                      >;
-                                    }
-                                  : P['test'] extends 'positive'
-                                    ? { [K in P['key']]?: PositiveNumberMatch<T[K], false> }
-                                    : P['test'] extends 'bytesPositive'
-                                      ? unknown // Unit-bearing strings still require their scalar grammar.
-                                      : Inactive<T, P['key']>
+                : P extends {
+                      test: 'countWithoutSuffix';
+                      suffix: infer X extends string;
+                      atLeast: infer N extends number;
+                    }
+                  ? { [K in P['key']]?: SuffixCountMatch<T[K], X, N, false> }
+                  : P extends { test: 'includes'; valueKey: infer V extends string }
+                    ? Membership<T, P['key'], V, false>
+                    : P extends { test: 'equals'; value: infer V }
+                      ? { [K in P['key']]?: Exclude<T[K], V> }
+                      : P extends { test: 'startsWith'; value: infer V extends string }
+                        ? { [K in P['key']]?: Exclude<T[K], `${V}${string}`> }
+                        : P extends { test: 'contains'; value: infer V extends string }
+                          ? { [K in P['key']]?: Exclude<T[K], `${string}${V}${string}`> }
+                          : P extends { test: 'notEquals'; value: infer V }
+                            ? { [K in P['key']]-?: Extract<V, T[K]> }
+                            : P['test'] extends 'gitEnabled'
+                              ? { [K in P['key']]?: MaybeGitDisabled<T[K]> }
+                              : P['test'] extends 'inactive'
+                                ? Active<T, P['key']>
+                                : P['test'] extends 'present'
+                                  ? { [K in P['key']]?: never }
+                                  : P['test'] extends 'nonzero'
+                                    ? { [K in P['key']]?: Extract<0 | false | undefined, T[K]> }
+                                    : P['test'] extends 'nonempty'
+                                      ? {
+                                          [K in P['key']]?: Extract<
+                                            '' | [] | readonly [] | undefined,
+                                            T[K]
+                                          >;
+                                        }
+                                      : P['test'] extends 'positive'
+                                        ? { [K in P['key']]?: PositiveNumberMatch<T[K], false> }
+                                        : P['test'] extends 'bytesPositive'
+                                          ? unknown // Unit-bearing strings still require their scalar grammar.
+                                          : Inactive<T, P['key']>
   : unknown;
 type Every<T, P extends readonly Predicate[]> = P extends readonly [
   infer H extends Predicate,
@@ -624,40 +670,46 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
                                                   : V extends `refs/${string}`
                                                     ? V
                                                     : never
-                                                : P extends 'commit-author'
-                                                  ? CommitAuthorLiteral<V> extends true
+                                                : P extends 'ident-line'
+                                                  ? IdentLineLiteral<V> extends true
                                                     ? V
                                                     : never
-                                                  : P extends 'object-filter' | 'object-filter-auto'
-                                                    ? V extends undefined
+                                                  : P extends 'commit-author'
+                                                    ? CommitAuthorLiteral<V> extends true
                                                       ? V
-                                                      : V extends string
-                                                        ? ObjectFilterLiteral<
-                                                            V,
-                                                            P extends 'object-filter-auto'
-                                                              ? true
-                                                              : false,
-                                                            Negative
-                                                          > extends true
-                                                          ? V
-                                                          : never
-                                                        : never
-                                                    : P extends StringCallbackParser
-                                                      ? StringCallbackLiteral<V, P> extends true
+                                                      : never
+                                                    : P extends
+                                                          | 'object-filter'
+                                                          | 'object-filter-auto'
+                                                      ? V extends undefined
                                                         ? V
-                                                        : never
-                                                      : P extends PushRefspecParser
-                                                        ? PushRefspecLiteral<V, P> extends true
-                                                          ? V
-                                                          : never
-                                                        : P extends ConfigParameterParser
-                                                          ? ConfigParameterLiteral<
+                                                        : V extends string
+                                                          ? ObjectFilterLiteral<
                                                               V,
-                                                              P
+                                                              P extends 'object-filter-auto'
+                                                                ? true
+                                                                : false,
+                                                              Negative
                                                             > extends true
                                                             ? V
                                                             : never
-                                                          : V;
+                                                          : never
+                                                      : P extends StringCallbackParser
+                                                        ? StringCallbackLiteral<V, P> extends true
+                                                          ? V
+                                                          : never
+                                                        : P extends PushRefspecParser
+                                                          ? PushRefspecLiteral<V, P> extends true
+                                                            ? V
+                                                            : never
+                                                          : P extends ConfigParameterParser
+                                                            ? ConfigParameterLiteral<
+                                                                V,
+                                                                P
+                                                              > extends true
+                                                              ? V
+                                                              : never
+                                                            : V;
 type ScalarList<V, P> = V extends undefined
   ? V
   : V extends readonly unknown[]

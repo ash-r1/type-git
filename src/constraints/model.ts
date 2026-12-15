@@ -39,9 +39,13 @@ export type Predicate =
     }
   | { key: string; test: 'equals' | 'notEquals'; value: string | number | boolean }
   | { key: string; test: 'startsWith'; value: string }
+  /** A string holds the value anywhere (a line feed inside a reference, for example). */
+  | { key: string; test: 'contains'; value: string }
   | { key: string; test: 'optionValuesNonempty'; value: string }
   | { key: string; test: 'includes' | 'equalsKey'; valueKey: string }
-  | { key: string; test: 'lengthEquals'; value: number };
+  | { key: string; test: 'lengthEquals'; value: number }
+  /** An array holds at least `atLeast` words that do not end with `suffix`. */
+  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number };
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -49,6 +53,8 @@ export type Constraint = Evidence & {
   nativeEmptyPickaxe?: boolean;
   /** The selected executable owns this version-dependent deprecation prerequisite. */
   nativeWhatchangedOptIn?: boolean;
+  /** Git checks this before it reaches a help word, so a help request does not skip it. */
+  beforeHelp?: boolean;
   /** The selected executable owns pack-redundant deprecation policy. */
   nativePackRedundantOptIn?: boolean;
 } & (
@@ -100,6 +106,12 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       );
     case 'lengthEquals':
       return Array.isArray(value) && value.length === predicate.value;
+    case 'countWithoutSuffix':
+      return (
+        Array.isArray(value) &&
+        value.filter((item) => typeof item !== 'string' || !item.endsWith(predicate.suffix))
+          .length >= predicate.atLeast
+      );
     case 'equalsKey':
       return value === options[predicate.valueKey];
     case 'includes':
@@ -144,6 +156,8 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return value !== predicate.value;
     case 'startsWith':
       return typeof value === 'string' && value.startsWith(predicate.value);
+    case 'contains':
+      return typeof value === 'string' && value.includes(predicate.value);
   }
 }
 

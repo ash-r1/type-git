@@ -385,6 +385,21 @@ function applyEnvOverride(env: Record<string, string>, override: Record<string, 
   }
 }
 
+/**
+ * Refuse an argv word that holds NUL. A process argument is a C string, so the word cannot reach
+ * Git intact: Node, Bun and Deno refuse to spawn it, and an adapter that passed it on would cut
+ * the word at the NUL. Refusing it here reports a caller error instead of a failed spawn.
+ */
+function validateArgv(argv: readonly string[]): void {
+  for (const word of argv) {
+    if (word.includes('\0')) {
+      throw new GitArgumentError(
+        `an argument must not contain a NUL character (got ${JSON.stringify(word)})`,
+      );
+    }
+  }
+}
+
 /** Validate per-call stdin and env before any process starts. */
 export function validateIO(opts: CommandRunOptions | undefined): void {
   validateEnv(opts?.env);
@@ -1013,6 +1028,7 @@ export class CliRunner {
     const argv = executable
       ? [this.companionBinaries[executable], ...args]
       : this.buildArgv(context, args);
+    validateArgv(argv);
     const { signal, onProgress, onLfsProgress, env: envOverride } = opts ?? {};
 
     if (signal?.aborted) {
@@ -1067,7 +1083,8 @@ export class CliRunner {
       audit.onAudit({
         type: 'start',
         timestamp: startTimestamp,
-        argv,
+        // A copy: a callback that edits the event must not change the validated argv that is spawned.
+        argv: [...argv],
         // A copy: a callback that edits the event must not redirect later commands.
         context: { ...target },
       });
@@ -1156,7 +1173,7 @@ export class CliRunner {
         audit.onAudit({
           type: 'end',
           timestamp: endTimestamp,
-          argv,
+          argv: [...argv],
           context: { ...target },
           stdout: '',
           stderr: error instanceof Error ? error.message : String(error),
@@ -1188,7 +1205,7 @@ export class CliRunner {
       audit.onAudit({
         type: 'end',
         timestamp: endTimestamp,
-        argv,
+        argv: [...argv],
         context: { ...target },
         stdout: typeof result.stdout === 'string' ? result.stdout : '',
         ...(typeof result.stdout === 'string'
