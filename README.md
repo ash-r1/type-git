@@ -48,29 +48,29 @@ This library wraps Git CLI with a focus on:
 ### `type-git/strict` on older Git
 
 `strict(...).command()` checks argv against the option grammar of the pinned Git 2.55.0. Several
-Git releases changed how they parse their options. For some of those changes, the runner probes
-the installed Git first and follows its behaviour. Examples are an empty `--file=`, the
-`ls-tree` mode conflicts, the `stash` help pass, object-filter spellings, and the C `long` width.
-Everywhere else, an older Git can differ from the grammar in two ways:
+Git releases changed how they parse their options. For many of those changes, the runner probes
+the installed Git first and follows its behaviour. Examples include:
+
+- an empty `--file=`
+- the `ls-tree` mode conflicts
+- empty pickaxe patterns
+- integer callbacks that older Git reads with `atoi`/`strtol`: `apply -p`/`-C` and `diff -U`
+- object-filter spellings
+- the C `long` width
+
+Where no probe exists, an older Git can differ from the grammar in two ways:
 
 - **Older Git refuses an argv that 2.55 accepts**, for example an option that did not exist yet.
   strict passes the argv on, and the result carries Git's own nonzero exit and message.
 - **Older Git accepts an argv that 2.55 refuses.** strict refuses it with `GitArgumentError`
   before Git starts. Use `raw()` when you need the older behaviour. The following cases were
-  observed against Git 2.26 to 2.55:
+  observed by running Git 2.26 to 2.55. The list is not exhaustive.
 
 | Argv | Git releases that accept it |
 |------|-----------------------------|
 | `config --no-get <key>` | before 2.46 |
-| `diff -S '' -S <text>` (an empty pickaxe replaced later) | before 2.49 |
-| `apply -C -1` (and other out-of-range context counts) | before 2.50 |
-| `commit -F <file> --no-file -m <message>` | before 2.52 |
-| `apply -p -1` (and other out-of-range strip counts) | before 2.54 |
-| `diff -U-1` (and other out-of-range context lengths) | before 2.55 |
 | `format-patch --rfc -k` | 2.43 to 2.45 |
 | `rebase --update-refs --whitespace=fix` | 2.38 and 2.39 |
-
-These lists are not exhaustive.
 
 ## Installation
 
