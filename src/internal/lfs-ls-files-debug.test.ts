@@ -126,9 +126,15 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
       'HEAD',
     ]);
     expect(argvOf(a, 1).slice(-3)).toEqual(['/repo/sub', 'rev-parse', '--show-toplevel']);
-    expect(argvOf(a, 2).slice(-7)).toEqual(
-      ['/repo', 'ls-tree', '-r', '-z', '--name-only', 'HEAD', '--'],
-    );
+    expect(argvOf(a, 2).slice(-7)).toEqual([
+      '/repo',
+      'ls-tree',
+      '-r',
+      '-z',
+      '--name-only',
+      'HEAD',
+      '--',
+    ]);
     expect(argvOf(a, 3).slice(-7)).toEqual([
       '/repo',
       'lfs',

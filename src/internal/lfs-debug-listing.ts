@@ -29,8 +29,8 @@ export async function lfsLsFilesDebug(
   scope: LfsListingScope,
   signal: AbortSignal | undefined,
 ): Promise<string> {
-  const run = (target: ExecutionContext, argv: string[]) =>
-    runner.runOrThrow(target, argv, signal ? { signal } : {});
+  const run = (where: ExecutionContext, argv: string[]) =>
+    runner.runOrThrow(where, argv, signal ? { signal } : {});
   let target = context;
   if (context.type === 'worktree') {
     const top = (await run(context, ['rev-parse', '--show-toplevel'])).stdout.replace(/\r?\n$/, '');
