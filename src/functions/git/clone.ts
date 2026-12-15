@@ -5,6 +5,7 @@ import { checkedOperand } from '../../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import { type ExecOpts, GitError } from '../../core/types.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
+import { serverOptionArgs } from '../../internal/transport.js';
 
 /**
  * Build clone command arguments from options using a data-driven approach
@@ -54,6 +55,9 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
     ['origin', '--origin'],
     ['separateGitDir', '--separate-git-dir'],
     ['filter', '--filter'],
+    ['revision', '--revision'],
+    ['refFormat', '--ref-format'],
+    ['bundleUri', '--bundle-uri'],
   ];
 
   for (const [key, flag] of stringFlags) {
@@ -88,6 +92,8 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
       args.push('--shallow-exclude', exclude);
     }
   }
+
+  args.push(...serverOptionArgs(opts.serverOption));
 
   // Special: config is key-value pairs, limited to data-only keys
   if (opts.config) {

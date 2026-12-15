@@ -240,128 +240,545 @@ export const case177: CloneOpts = {"alsoFilterSubmodules":true,"filter":"","recu
 export const case178: CloneOpts = {"alsoFilterSubmodules":true,"filter":"","recurseSubmodules":true,"reference":"reference"};
 // @ts-expect-error clone.recursive-references
 export const case179: CloneOpts = {"alsoFilterSubmodules":true,"filter":"","recurseSubmodules":true,"reference":"reference","referenceIfAble":"reference"};
-// Component: bare, mirror, separateGitDir
+// Component: bare, branch, mirror, revision, separateGitDir
 export const case180: CloneOpts = {};
 export const case181: CloneOpts = {"separateGitDir":"separate"};
-export const case182: CloneOpts = {"mirror":false};
-export const case183: CloneOpts = {"mirror":false,"separateGitDir":"separate"};
-export const case184: CloneOpts = {"mirror":true};
+export const case182: CloneOpts = {"revision":"main"};
+export const case183: CloneOpts = {"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-empty
+export const case184: CloneOpts = {"revision":""};
+// @ts-expect-error clone.revision-empty
+export const case185: CloneOpts = {"revision":"","separateGitDir":"separate"};
+export const case186: CloneOpts = {"mirror":false};
+export const case187: CloneOpts = {"mirror":false,"separateGitDir":"separate"};
+export const case188: CloneOpts = {"mirror":false,"revision":"main"};
+export const case189: CloneOpts = {"mirror":false,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-empty
+export const case190: CloneOpts = {"mirror":false,"revision":""};
+// @ts-expect-error clone.revision-empty
+export const case191: CloneOpts = {"mirror":false,"revision":"","separateGitDir":"separate"};
+export const case192: CloneOpts = {"mirror":true};
 // @ts-expect-error clone.mirror-separateGitDir
-export const case185: CloneOpts = {"mirror":true,"separateGitDir":"separate"};
-export const case186: CloneOpts = {"bare":false};
-export const case187: CloneOpts = {"bare":false,"separateGitDir":"separate"};
-export const case188: CloneOpts = {"bare":false,"mirror":false};
-export const case189: CloneOpts = {"bare":false,"mirror":false,"separateGitDir":"separate"};
-export const case190: CloneOpts = {"bare":false,"mirror":true};
+export const case193: CloneOpts = {"mirror":true,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-mirror
+export const case194: CloneOpts = {"mirror":true,"revision":"main"};
+// @ts-expect-error clone.mirror-separateGitDir, clone.revision-mirror
+export const case195: CloneOpts = {"mirror":true,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-mirror, clone.revision-empty
+export const case196: CloneOpts = {"mirror":true,"revision":""};
+// @ts-expect-error clone.mirror-separateGitDir, clone.revision-mirror, clone.revision-empty
+export const case197: CloneOpts = {"mirror":true,"revision":"","separateGitDir":"separate"};
+export const case198: CloneOpts = {"branch":"main"};
+export const case199: CloneOpts = {"branch":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch
+export const case200: CloneOpts = {"branch":"main","revision":"main"};
+// @ts-expect-error clone.revision-branch
+export const case201: CloneOpts = {"branch":"main","revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case202: CloneOpts = {"branch":"main","revision":""};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case203: CloneOpts = {"branch":"main","revision":"","separateGitDir":"separate"};
+export const case204: CloneOpts = {"branch":"main","mirror":false};
+export const case205: CloneOpts = {"branch":"main","mirror":false,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch
+export const case206: CloneOpts = {"branch":"main","mirror":false,"revision":"main"};
+// @ts-expect-error clone.revision-branch
+export const case207: CloneOpts = {"branch":"main","mirror":false,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case208: CloneOpts = {"branch":"main","mirror":false,"revision":""};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case209: CloneOpts = {"branch":"main","mirror":false,"revision":"","separateGitDir":"separate"};
+export const case210: CloneOpts = {"branch":"main","mirror":true};
 // @ts-expect-error clone.mirror-separateGitDir
-export const case191: CloneOpts = {"bare":false,"mirror":true,"separateGitDir":"separate"};
-export const case192: CloneOpts = {"bare":true};
+export const case211: CloneOpts = {"branch":"main","mirror":true,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-mirror
+export const case212: CloneOpts = {"branch":"main","mirror":true,"revision":"main"};
+// @ts-expect-error clone.mirror-separateGitDir, clone.revision-branch, clone.revision-mirror
+export const case213: CloneOpts = {"branch":"main","mirror":true,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-mirror, clone.revision-empty
+export const case214: CloneOpts = {"branch":"main","mirror":true,"revision":""};
+// @ts-expect-error clone.mirror-separateGitDir, clone.revision-branch, clone.revision-mirror, clone.revision-empty
+export const case215: CloneOpts = {"branch":"main","mirror":true,"revision":"","separateGitDir":"separate"};
+export const case216: CloneOpts = {"bare":false};
+export const case217: CloneOpts = {"bare":false,"separateGitDir":"separate"};
+export const case218: CloneOpts = {"bare":false,"revision":"main"};
+export const case219: CloneOpts = {"bare":false,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-empty
+export const case220: CloneOpts = {"bare":false,"revision":""};
+// @ts-expect-error clone.revision-empty
+export const case221: CloneOpts = {"bare":false,"revision":"","separateGitDir":"separate"};
+export const case222: CloneOpts = {"bare":false,"mirror":false};
+export const case223: CloneOpts = {"bare":false,"mirror":false,"separateGitDir":"separate"};
+export const case224: CloneOpts = {"bare":false,"mirror":false,"revision":"main"};
+export const case225: CloneOpts = {"bare":false,"mirror":false,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-empty
+export const case226: CloneOpts = {"bare":false,"mirror":false,"revision":""};
+// @ts-expect-error clone.revision-empty
+export const case227: CloneOpts = {"bare":false,"mirror":false,"revision":"","separateGitDir":"separate"};
+export const case228: CloneOpts = {"bare":false,"mirror":true};
+// @ts-expect-error clone.mirror-separateGitDir
+export const case229: CloneOpts = {"bare":false,"mirror":true,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-mirror
+export const case230: CloneOpts = {"bare":false,"mirror":true,"revision":"main"};
+// @ts-expect-error clone.mirror-separateGitDir, clone.revision-mirror
+export const case231: CloneOpts = {"bare":false,"mirror":true,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-mirror, clone.revision-empty
+export const case232: CloneOpts = {"bare":false,"mirror":true,"revision":""};
+// @ts-expect-error clone.mirror-separateGitDir, clone.revision-mirror, clone.revision-empty
+export const case233: CloneOpts = {"bare":false,"mirror":true,"revision":"","separateGitDir":"separate"};
+export const case234: CloneOpts = {"bare":false,"branch":"main"};
+export const case235: CloneOpts = {"bare":false,"branch":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch
+export const case236: CloneOpts = {"bare":false,"branch":"main","revision":"main"};
+// @ts-expect-error clone.revision-branch
+export const case237: CloneOpts = {"bare":false,"branch":"main","revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case238: CloneOpts = {"bare":false,"branch":"main","revision":""};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case239: CloneOpts = {"bare":false,"branch":"main","revision":"","separateGitDir":"separate"};
+export const case240: CloneOpts = {"bare":false,"branch":"main","mirror":false};
+export const case241: CloneOpts = {"bare":false,"branch":"main","mirror":false,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch
+export const case242: CloneOpts = {"bare":false,"branch":"main","mirror":false,"revision":"main"};
+// @ts-expect-error clone.revision-branch
+export const case243: CloneOpts = {"bare":false,"branch":"main","mirror":false,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case244: CloneOpts = {"bare":false,"branch":"main","mirror":false,"revision":""};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case245: CloneOpts = {"bare":false,"branch":"main","mirror":false,"revision":"","separateGitDir":"separate"};
+export const case246: CloneOpts = {"bare":false,"branch":"main","mirror":true};
+// @ts-expect-error clone.mirror-separateGitDir
+export const case247: CloneOpts = {"bare":false,"branch":"main","mirror":true,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-mirror
+export const case248: CloneOpts = {"bare":false,"branch":"main","mirror":true,"revision":"main"};
+// @ts-expect-error clone.mirror-separateGitDir, clone.revision-branch, clone.revision-mirror
+export const case249: CloneOpts = {"bare":false,"branch":"main","mirror":true,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-mirror, clone.revision-empty
+export const case250: CloneOpts = {"bare":false,"branch":"main","mirror":true,"revision":""};
+// @ts-expect-error clone.mirror-separateGitDir, clone.revision-branch, clone.revision-mirror, clone.revision-empty
+export const case251: CloneOpts = {"bare":false,"branch":"main","mirror":true,"revision":"","separateGitDir":"separate"};
+export const case252: CloneOpts = {"bare":true};
 // @ts-expect-error clone.bare-separateGitDir
-export const case193: CloneOpts = {"bare":true,"separateGitDir":"separate"};
-export const case194: CloneOpts = {"bare":true,"mirror":false};
+export const case253: CloneOpts = {"bare":true,"separateGitDir":"separate"};
+export const case254: CloneOpts = {"bare":true,"revision":"main"};
 // @ts-expect-error clone.bare-separateGitDir
-export const case195: CloneOpts = {"bare":true,"mirror":false,"separateGitDir":"separate"};
-export const case196: CloneOpts = {"bare":true,"mirror":true};
+export const case255: CloneOpts = {"bare":true,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-empty
+export const case256: CloneOpts = {"bare":true,"revision":""};
+// @ts-expect-error clone.bare-separateGitDir, clone.revision-empty
+export const case257: CloneOpts = {"bare":true,"revision":"","separateGitDir":"separate"};
+export const case258: CloneOpts = {"bare":true,"mirror":false};
+// @ts-expect-error clone.bare-separateGitDir
+export const case259: CloneOpts = {"bare":true,"mirror":false,"separateGitDir":"separate"};
+export const case260: CloneOpts = {"bare":true,"mirror":false,"revision":"main"};
+// @ts-expect-error clone.bare-separateGitDir
+export const case261: CloneOpts = {"bare":true,"mirror":false,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-empty
+export const case262: CloneOpts = {"bare":true,"mirror":false,"revision":""};
+// @ts-expect-error clone.bare-separateGitDir, clone.revision-empty
+export const case263: CloneOpts = {"bare":true,"mirror":false,"revision":"","separateGitDir":"separate"};
+export const case264: CloneOpts = {"bare":true,"mirror":true};
 // @ts-expect-error clone.bare-separateGitDir, clone.mirror-separateGitDir
-export const case197: CloneOpts = {"bare":true,"mirror":true,"separateGitDir":"separate"};
-// Component: branch
-export const case198: CloneOpts = {};
-export const case199: CloneOpts = {"branch":"main"};
+export const case265: CloneOpts = {"bare":true,"mirror":true,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-mirror
+export const case266: CloneOpts = {"bare":true,"mirror":true,"revision":"main"};
+// @ts-expect-error clone.bare-separateGitDir, clone.mirror-separateGitDir, clone.revision-mirror
+export const case267: CloneOpts = {"bare":true,"mirror":true,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-mirror, clone.revision-empty
+export const case268: CloneOpts = {"bare":true,"mirror":true,"revision":""};
+// @ts-expect-error clone.bare-separateGitDir, clone.mirror-separateGitDir, clone.revision-mirror, clone.revision-empty
+export const case269: CloneOpts = {"bare":true,"mirror":true,"revision":"","separateGitDir":"separate"};
+export const case270: CloneOpts = {"bare":true,"branch":"main"};
+// @ts-expect-error clone.bare-separateGitDir
+export const case271: CloneOpts = {"bare":true,"branch":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch
+export const case272: CloneOpts = {"bare":true,"branch":"main","revision":"main"};
+// @ts-expect-error clone.bare-separateGitDir, clone.revision-branch
+export const case273: CloneOpts = {"bare":true,"branch":"main","revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case274: CloneOpts = {"bare":true,"branch":"main","revision":""};
+// @ts-expect-error clone.bare-separateGitDir, clone.revision-branch, clone.revision-empty
+export const case275: CloneOpts = {"bare":true,"branch":"main","revision":"","separateGitDir":"separate"};
+export const case276: CloneOpts = {"bare":true,"branch":"main","mirror":false};
+// @ts-expect-error clone.bare-separateGitDir
+export const case277: CloneOpts = {"bare":true,"branch":"main","mirror":false,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch
+export const case278: CloneOpts = {"bare":true,"branch":"main","mirror":false,"revision":"main"};
+// @ts-expect-error clone.bare-separateGitDir, clone.revision-branch
+export const case279: CloneOpts = {"bare":true,"branch":"main","mirror":false,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-empty
+export const case280: CloneOpts = {"bare":true,"branch":"main","mirror":false,"revision":""};
+// @ts-expect-error clone.bare-separateGitDir, clone.revision-branch, clone.revision-empty
+export const case281: CloneOpts = {"bare":true,"branch":"main","mirror":false,"revision":"","separateGitDir":"separate"};
+export const case282: CloneOpts = {"bare":true,"branch":"main","mirror":true};
+// @ts-expect-error clone.bare-separateGitDir, clone.mirror-separateGitDir
+export const case283: CloneOpts = {"bare":true,"branch":"main","mirror":true,"separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-mirror
+export const case284: CloneOpts = {"bare":true,"branch":"main","mirror":true,"revision":"main"};
+// @ts-expect-error clone.bare-separateGitDir, clone.mirror-separateGitDir, clone.revision-branch, clone.revision-mirror
+export const case285: CloneOpts = {"bare":true,"branch":"main","mirror":true,"revision":"main","separateGitDir":"separate"};
+// @ts-expect-error clone.revision-branch, clone.revision-mirror, clone.revision-empty
+export const case286: CloneOpts = {"bare":true,"branch":"main","mirror":true,"revision":""};
+// @ts-expect-error clone.bare-separateGitDir, clone.mirror-separateGitDir, clone.revision-branch, clone.revision-mirror, clone.revision-empty
+export const case287: CloneOpts = {"bare":true,"branch":"main","mirror":true,"revision":"","separateGitDir":"separate"};
+// Component: bundleUri, depth, shallowExclude, shallowSince
+export const case288: CloneOpts = {};
+export const case289: CloneOpts = {"shallowSince":"2020-01-01"};
+export const case290: CloneOpts = {"shallowExclude":"main"};
+export const case291: CloneOpts = {"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case292: CloneOpts = {"shallowExclude":["main"]};
+export const case293: CloneOpts = {"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case294: CloneOpts = {"depth":-1};
+export const case295: CloneOpts = {"depth":-1,"shallowSince":"2020-01-01"};
+export const case296: CloneOpts = {"depth":-1,"shallowExclude":"main"};
+export const case297: CloneOpts = {"depth":-1,"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case298: CloneOpts = {"depth":-1,"shallowExclude":["main"]};
+export const case299: CloneOpts = {"depth":-1,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case300: CloneOpts = {"depth":0};
+export const case301: CloneOpts = {"depth":0,"shallowSince":"2020-01-01"};
+export const case302: CloneOpts = {"depth":0,"shallowExclude":"main"};
+export const case303: CloneOpts = {"depth":0,"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case304: CloneOpts = {"depth":0,"shallowExclude":["main"]};
+export const case305: CloneOpts = {"depth":0,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case306: CloneOpts = {"depth":1};
+export const case307: CloneOpts = {"depth":1,"shallowSince":"2020-01-01"};
+export const case308: CloneOpts = {"depth":1,"shallowExclude":"main"};
+export const case309: CloneOpts = {"depth":1,"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case310: CloneOpts = {"depth":1,"shallowExclude":["main"]};
+export const case311: CloneOpts = {"depth":1,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case312: CloneOpts = {"depth":2};
+export const case313: CloneOpts = {"depth":2,"shallowSince":"2020-01-01"};
+export const case314: CloneOpts = {"depth":2,"shallowExclude":"main"};
+export const case315: CloneOpts = {"depth":2,"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case316: CloneOpts = {"depth":2,"shallowExclude":["main"]};
+export const case317: CloneOpts = {"depth":2,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case318: CloneOpts = {"depth":1.5};
+export const case319: CloneOpts = {"depth":1.5,"shallowSince":"2020-01-01"};
+export const case320: CloneOpts = {"depth":1.5,"shallowExclude":"main"};
+export const case321: CloneOpts = {"depth":1.5,"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case322: CloneOpts = {"depth":1.5,"shallowExclude":["main"]};
+export const case323: CloneOpts = {"depth":1.5,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case324: CloneOpts = {"depth":2147483648};
+export const case325: CloneOpts = {"depth":2147483648,"shallowSince":"2020-01-01"};
+export const case326: CloneOpts = {"depth":2147483648,"shallowExclude":"main"};
+export const case327: CloneOpts = {"depth":2147483648,"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case328: CloneOpts = {"depth":2147483648,"shallowExclude":["main"]};
+export const case329: CloneOpts = {"depth":2147483648,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case330: CloneOpts = {"depth":4294967297};
+export const case331: CloneOpts = {"depth":4294967297,"shallowSince":"2020-01-01"};
+export const case332: CloneOpts = {"depth":4294967297,"shallowExclude":"main"};
+export const case333: CloneOpts = {"depth":4294967297,"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case334: CloneOpts = {"depth":4294967297,"shallowExclude":["main"]};
+export const case335: CloneOpts = {"depth":4294967297,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case336: CloneOpts = {"depth":-4294967295};
+export const case337: CloneOpts = {"depth":-4294967295,"shallowSince":"2020-01-01"};
+export const case338: CloneOpts = {"depth":-4294967295,"shallowExclude":"main"};
+export const case339: CloneOpts = {"depth":-4294967295,"shallowExclude":"main","shallowSince":"2020-01-01"};
+export const case340: CloneOpts = {"depth":-4294967295,"shallowExclude":["main"]};
+export const case341: CloneOpts = {"depth":-4294967295,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+export const case342: CloneOpts = {"bundleUri":"file:///nonexistent.bundle"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case343: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case344: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case345: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case346: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case347: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case348: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-1};
+// @ts-expect-error clone.bundleUri-shallow
+export const case349: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-1,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case350: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-1,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case351: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-1,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case352: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-1,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case353: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-1,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case354: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":0};
+// @ts-expect-error clone.bundleUri-shallow
+export const case355: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":0,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case356: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":0,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case357: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":0,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case358: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":0,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case359: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":0,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case360: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1};
+// @ts-expect-error clone.bundleUri-shallow
+export const case361: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case362: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case363: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case364: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case365: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case366: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2};
+// @ts-expect-error clone.bundleUri-shallow
+export const case367: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case368: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case369: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case370: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case371: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case372: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1.5};
+// @ts-expect-error clone.bundleUri-shallow
+export const case373: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1.5,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case374: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1.5,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case375: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1.5,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case376: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1.5,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case377: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":1.5,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case378: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2147483648};
+// @ts-expect-error clone.bundleUri-shallow
+export const case379: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2147483648,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case380: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2147483648,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case381: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2147483648,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case382: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2147483648,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case383: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":2147483648,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case384: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":4294967297};
+// @ts-expect-error clone.bundleUri-shallow
+export const case385: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":4294967297,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case386: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":4294967297,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case387: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":4294967297,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case388: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":4294967297,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case389: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":4294967297,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case390: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-4294967295};
+// @ts-expect-error clone.bundleUri-shallow
+export const case391: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-4294967295,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case392: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-4294967295,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case393: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-4294967295,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow
+export const case394: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-4294967295,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow
+export const case395: CloneOpts = {"bundleUri":"file:///nonexistent.bundle","depth":-4294967295,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-empty
+export const case396: CloneOpts = {"bundleUri":""};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case397: CloneOpts = {"bundleUri":"","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case398: CloneOpts = {"bundleUri":"","shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case399: CloneOpts = {"bundleUri":"","shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case400: CloneOpts = {"bundleUri":"","shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case401: CloneOpts = {"bundleUri":"","shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case402: CloneOpts = {"bundleUri":"","depth":-1};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case403: CloneOpts = {"bundleUri":"","depth":-1,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case404: CloneOpts = {"bundleUri":"","depth":-1,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case405: CloneOpts = {"bundleUri":"","depth":-1,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case406: CloneOpts = {"bundleUri":"","depth":-1,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case407: CloneOpts = {"bundleUri":"","depth":-1,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case408: CloneOpts = {"bundleUri":"","depth":0};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case409: CloneOpts = {"bundleUri":"","depth":0,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case410: CloneOpts = {"bundleUri":"","depth":0,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case411: CloneOpts = {"bundleUri":"","depth":0,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case412: CloneOpts = {"bundleUri":"","depth":0,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case413: CloneOpts = {"bundleUri":"","depth":0,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case414: CloneOpts = {"bundleUri":"","depth":1};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case415: CloneOpts = {"bundleUri":"","depth":1,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case416: CloneOpts = {"bundleUri":"","depth":1,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case417: CloneOpts = {"bundleUri":"","depth":1,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case418: CloneOpts = {"bundleUri":"","depth":1,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case419: CloneOpts = {"bundleUri":"","depth":1,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case420: CloneOpts = {"bundleUri":"","depth":2};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case421: CloneOpts = {"bundleUri":"","depth":2,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case422: CloneOpts = {"bundleUri":"","depth":2,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case423: CloneOpts = {"bundleUri":"","depth":2,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case424: CloneOpts = {"bundleUri":"","depth":2,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case425: CloneOpts = {"bundleUri":"","depth":2,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case426: CloneOpts = {"bundleUri":"","depth":1.5};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case427: CloneOpts = {"bundleUri":"","depth":1.5,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case428: CloneOpts = {"bundleUri":"","depth":1.5,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case429: CloneOpts = {"bundleUri":"","depth":1.5,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case430: CloneOpts = {"bundleUri":"","depth":1.5,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case431: CloneOpts = {"bundleUri":"","depth":1.5,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case432: CloneOpts = {"bundleUri":"","depth":2147483648};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case433: CloneOpts = {"bundleUri":"","depth":2147483648,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case434: CloneOpts = {"bundleUri":"","depth":2147483648,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case435: CloneOpts = {"bundleUri":"","depth":2147483648,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case436: CloneOpts = {"bundleUri":"","depth":2147483648,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case437: CloneOpts = {"bundleUri":"","depth":2147483648,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case438: CloneOpts = {"bundleUri":"","depth":4294967297};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case439: CloneOpts = {"bundleUri":"","depth":4294967297,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case440: CloneOpts = {"bundleUri":"","depth":4294967297,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case441: CloneOpts = {"bundleUri":"","depth":4294967297,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case442: CloneOpts = {"bundleUri":"","depth":4294967297,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case443: CloneOpts = {"bundleUri":"","depth":4294967297,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case444: CloneOpts = {"bundleUri":"","depth":-4294967295};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case445: CloneOpts = {"bundleUri":"","depth":-4294967295,"shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case446: CloneOpts = {"bundleUri":"","depth":-4294967295,"shallowExclude":"main"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case447: CloneOpts = {"bundleUri":"","depth":-4294967295,"shallowExclude":"main","shallowSince":"2020-01-01"};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case448: CloneOpts = {"bundleUri":"","depth":-4294967295,"shallowExclude":["main"]};
+// @ts-expect-error clone.bundleUri-shallow, clone.bundleUri-empty
+export const case449: CloneOpts = {"bundleUri":"","depth":-4294967295,"shallowExclude":["main"],"shallowSince":"2020-01-01"};
 // Component: cleanupOnAbort
-export const case200: CloneOpts = {};
-export const case201: CloneOpts = {"cleanupOnAbort":false};
-export const case202: CloneOpts = {"cleanupOnAbort":true};
+export const case450: CloneOpts = {};
+export const case451: CloneOpts = {"cleanupOnAbort":false};
+export const case452: CloneOpts = {"cleanupOnAbort":true};
 // Component: config
-export const case203: CloneOpts = {};
-export const case204: CloneOpts = {"config":{"core.filemode":"false"}};
-// Component: depth
-export const case205: CloneOpts = {};
-export const case206: CloneOpts = {"depth":-1};
-export const case207: CloneOpts = {"depth":0};
-export const case208: CloneOpts = {"depth":1};
-export const case209: CloneOpts = {"depth":2};
-export const case210: CloneOpts = {"depth":1.5};
-export const case211: CloneOpts = {"depth":2147483648};
-export const case212: CloneOpts = {"depth":4294967297};
-export const case213: CloneOpts = {"depth":-4294967295};
+export const case453: CloneOpts = {};
+export const case454: CloneOpts = {"config":{"core.filemode":"false"}};
 // Component: dissociate
-export const case214: CloneOpts = {};
-export const case215: CloneOpts = {"dissociate":false};
-export const case216: CloneOpts = {"dissociate":true};
+export const case455: CloneOpts = {};
+export const case456: CloneOpts = {"dissociate":false};
+export const case457: CloneOpts = {"dissociate":true};
 // Component: ipv4
-export const case217: CloneOpts = {};
-export const case218: CloneOpts = {"ipv4":false};
-export const case219: CloneOpts = {"ipv4":true};
+export const case458: CloneOpts = {};
+export const case459: CloneOpts = {"ipv4":false};
+export const case460: CloneOpts = {"ipv4":true};
 // Component: ipv6
-export const case220: CloneOpts = {};
-export const case221: CloneOpts = {"ipv6":false};
-export const case222: CloneOpts = {"ipv6":true};
+export const case461: CloneOpts = {};
+export const case462: CloneOpts = {"ipv6":false};
+export const case463: CloneOpts = {"ipv6":true};
 // Component: jobs
-export const case223: CloneOpts = {};
-export const case224: CloneOpts = {"jobs":-1};
-export const case225: CloneOpts = {"jobs":0};
-export const case226: CloneOpts = {"jobs":1};
-export const case227: CloneOpts = {"jobs":2};
-export const case228: CloneOpts = {"jobs":1.5};
+export const case464: CloneOpts = {};
+export const case465: CloneOpts = {"jobs":-1};
+export const case466: CloneOpts = {"jobs":0};
+export const case467: CloneOpts = {"jobs":1};
+export const case468: CloneOpts = {"jobs":2};
+export const case469: CloneOpts = {"jobs":1.5};
 // Component: local
-export const case229: CloneOpts = {};
-export const case230: CloneOpts = {"local":false};
-export const case231: CloneOpts = {"local":true};
+export const case470: CloneOpts = {};
+export const case471: CloneOpts = {"local":false};
+export const case472: CloneOpts = {"local":true};
 // Component: noCheckout
-export const case232: CloneOpts = {};
-export const case233: CloneOpts = {"noCheckout":false};
-export const case234: CloneOpts = {"noCheckout":true};
+export const case473: CloneOpts = {};
+export const case474: CloneOpts = {"noCheckout":false};
+export const case475: CloneOpts = {"noCheckout":true};
 // Component: noHardlinks
-export const case235: CloneOpts = {};
-export const case236: CloneOpts = {"noHardlinks":false};
-export const case237: CloneOpts = {"noHardlinks":true};
+export const case476: CloneOpts = {};
+export const case477: CloneOpts = {"noHardlinks":false};
+export const case478: CloneOpts = {"noHardlinks":true};
 // Component: noTags
-export const case238: CloneOpts = {};
-export const case239: CloneOpts = {"noTags":false};
-export const case240: CloneOpts = {"noTags":true};
+export const case479: CloneOpts = {};
+export const case480: CloneOpts = {"noTags":false};
+export const case481: CloneOpts = {"noTags":true};
 // Component: origin
-export const case241: CloneOpts = {};
-export const case242: CloneOpts = {"origin":"origin"};
-export const case243: CloneOpts = {"origin":"up stream"};
+export const case482: CloneOpts = {};
+export const case483: CloneOpts = {"origin":"origin"};
+export const case484: CloneOpts = {"origin":"up stream"};
 // Component: quiet
-export const case244: CloneOpts = {};
-export const case245: CloneOpts = {"quiet":false};
-export const case246: CloneOpts = {"quiet":true};
+export const case485: CloneOpts = {};
+export const case486: CloneOpts = {"quiet":false};
+export const case487: CloneOpts = {"quiet":true};
+// Component: refFormat
+export const case488: CloneOpts = {};
+export const case489: CloneOpts = {"refFormat":"files"};
+export const case490: CloneOpts = {"refFormat":"reftable"};
+// @ts-expect-error clone.refFormat
+export const case491: CloneOpts = {"refFormat":"bogus"};
 // Component: rejectShallow
-export const case247: CloneOpts = {};
-export const case248: CloneOpts = {"rejectShallow":false};
-export const case249: CloneOpts = {"rejectShallow":true};
+export const case492: CloneOpts = {};
+export const case493: CloneOpts = {"rejectShallow":false};
+export const case494: CloneOpts = {"rejectShallow":true};
 // Component: remoteSubmodules
-export const case250: CloneOpts = {};
-export const case251: CloneOpts = {"remoteSubmodules":false};
-export const case252: CloneOpts = {"remoteSubmodules":true};
-// Component: shallowExclude
-export const case253: CloneOpts = {};
-export const case254: CloneOpts = {"shallowExclude":"main"};
-export const case255: CloneOpts = {"shallowExclude":["main"]};
-// Component: shallowSince
-export const case256: CloneOpts = {};
-export const case257: CloneOpts = {"shallowSince":"2020-01-01"};
+export const case495: CloneOpts = {};
+export const case496: CloneOpts = {"remoteSubmodules":false};
+export const case497: CloneOpts = {"remoteSubmodules":true};
+// Component: serverOption
+export const case498: CloneOpts = {};
+export const case499: CloneOpts = {"serverOption":"a=1"};
+export const case500: CloneOpts = {"serverOption":["a\nb"]};
 // Component: shallowSubmodules
-export const case258: CloneOpts = {};
-export const case259: CloneOpts = {"shallowSubmodules":false};
-export const case260: CloneOpts = {"shallowSubmodules":true};
+export const case501: CloneOpts = {};
+export const case502: CloneOpts = {"shallowSubmodules":false};
+export const case503: CloneOpts = {"shallowSubmodules":true};
 // Component: shared
-export const case261: CloneOpts = {};
-export const case262: CloneOpts = {"shared":false};
-export const case263: CloneOpts = {"shared":true};
+export const case504: CloneOpts = {};
+export const case505: CloneOpts = {"shared":false};
+export const case506: CloneOpts = {"shared":true};
 // Component: singleBranch
-export const case264: CloneOpts = {};
-export const case265: CloneOpts = {"singleBranch":false};
-export const case266: CloneOpts = {"singleBranch":true};
+export const case507: CloneOpts = {};
+export const case508: CloneOpts = {"singleBranch":false};
+export const case509: CloneOpts = {"singleBranch":true};
 // Component: sparse
-export const case267: CloneOpts = {};
-export const case268: CloneOpts = {"sparse":false};
-export const case269: CloneOpts = {"sparse":true};
+export const case510: CloneOpts = {};
+export const case511: CloneOpts = {"sparse":false};
+export const case512: CloneOpts = {"sparse":true};
 // Component: template
-export const case270: CloneOpts = {};
-export const case271: CloneOpts = {"template":"template"};
+export const case513: CloneOpts = {};
+export const case514: CloneOpts = {"template":"template"};
 // Component: verbose
-export const case272: CloneOpts = {};
-export const case273: CloneOpts = {"verbose":false};
-export const case274: CloneOpts = {"verbose":true};
+export const case515: CloneOpts = {};
+export const case516: CloneOpts = {"verbose":false};
+export const case517: CloneOpts = {"verbose":true};

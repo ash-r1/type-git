@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, contract, git } from './helpers.js';
+import { active, contract, git, present } from './helpers.js';
 
 export const cloneConstraints = [
   {
@@ -83,5 +83,64 @@ export const cloneConstraints = [
     reason:
       'Numeric options use safe integers to avoid fractional truncation or loss of precision.',
     source: contract,
+  },
+  {
+    id: 'clone.server-option-newline',
+    kind: 'scalar',
+    key: 'serverOption',
+    parser: 'push-option-text',
+    origin: 'type-git',
+    reason: 'A line feed would split the protocol v2 server-option line into extra lines.',
+    source: contract,
+  },
+  {
+    id: 'clone.revision-branch',
+    kind: 'exclusive',
+    keys: ['revision', 'branch'],
+    origin: 'git',
+    reason: 'Git rejects these simultaneous modes or operands.',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
+  },
+  {
+    id: 'clone.revision-mirror',
+    kind: 'exclusive',
+    keys: ['revision', 'mirror'],
+    origin: 'git',
+    reason: 'Git rejects these simultaneous modes or operands.',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
+  },
+  {
+    id: 'clone.revision-empty',
+    kind: 'forbid',
+    when: [{ key: 'revision', test: 'equals', value: '' }],
+    origin: 'type-git',
+    reason: 'Git does not reject an empty revision, so it is refused as a likely mistake.',
+    source: contract,
+  },
+  {
+    id: 'clone.bundleUri-shallow',
+    kind: 'conflicts',
+    when: present('bundleUri'),
+    others: [active('depth'), active('shallowSince'), active('shallowExclude')],
+    origin: 'git',
+    reason: 'Git rejects --bundle-uri together with --depth, --shallow-since or --shallow-exclude.',
+    source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
+  },
+  {
+    id: 'clone.bundleUri-empty',
+    kind: 'forbid',
+    when: [{ key: 'bundleUri', test: 'equals', value: '' }],
+    origin: 'type-git',
+    reason: 'Git ignores an empty bundle URI, so it is refused as a likely mistake.',
+    source: contract,
+  },
+  {
+    id: 'clone.refFormat',
+    kind: 'value',
+    key: 'refFormat',
+    allowed: ['files', 'reftable'],
+    origin: 'git',
+    reason: 'Git knows only the files and reftable ref storage formats.',
+    source: 'https://github.com/git/git/blob/v2.55.0/refs.c',
   },
 ] as const satisfies readonly Constraint[];
