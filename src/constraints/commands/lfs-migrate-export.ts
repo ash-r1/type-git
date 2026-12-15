@@ -73,4 +73,80 @@ export const lfsMigrateExportConstraints = [
     reason: 'These options do not exist for migrate export.',
     source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
   },
+  {
+    id: 'lfsMigrateExport.ref',
+    kind: 'eachScalar',
+    key: 'refs',
+    single: true,
+    parser: 'lfs-migrate-ref',
+    origin: 'git',
+    reason:
+      'includeExcludeRefs panics on an empty reference name and resolves ^ as the empty name, ' +
+      'which never resolves; a name made only of carets never resolves either.',
+    source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+  },
+  {
+    id: 'lfsMigrateExport.ref-word',
+    kind: 'eachScalar',
+    key: 'refs',
+    single: true,
+    parser: 'lfs-migrate-ref-word',
+    origin: 'type-git',
+    reason:
+      'git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read ' +
+      'a leading dash as an option.',
+    source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+  },
+  {
+    id: 'lfsMigrateExport.includeRef-csv',
+    kind: 'eachScalar',
+    key: 'includeRef',
+    single: true,
+    parser: 'pflag-csv',
+    // pflag reads the value while it parses the flags, before cobra looks at --help.
+    beforeHelp: true,
+    origin: 'git',
+    reason:
+      'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a ' +
+      'stray double quote, an unclosed quoted field and a value made only of line ends.',
+    source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+  },
+  {
+    id: 'lfsMigrateExport.includeRef-word',
+    kind: 'eachScalar',
+    key: 'includeRef',
+    single: true,
+    parser: 'lfs-migrate-ref-list-word',
+    origin: 'type-git',
+    reason:
+      'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without ' +
+      'resolving it, where a leading dash is read as an option and a line end starts another line.',
+    source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+  },
+  {
+    id: 'lfsMigrateExport.excludeRef-csv',
+    kind: 'eachScalar',
+    key: 'excludeRef',
+    single: true,
+    parser: 'pflag-csv',
+    // pflag reads the value while it parses the flags, before cobra looks at --help.
+    beforeHelp: true,
+    origin: 'git',
+    reason:
+      'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a ' +
+      'stray double quote, an unclosed quoted field and a value made only of line ends.',
+    source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+  },
+  {
+    id: 'lfsMigrateExport.excludeRef-word',
+    kind: 'eachScalar',
+    key: 'excludeRef',
+    single: true,
+    parser: 'lfs-migrate-ref-list-word',
+    origin: 'type-git',
+    reason:
+      'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without ' +
+      'resolving it, where a leading dash is read as an option and a line end starts another line.',
+    source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+  },
 ] as const satisfies readonly Constraint[];

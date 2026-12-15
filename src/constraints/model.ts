@@ -8,7 +8,7 @@ import {
   parseGitScalar,
 } from './git-scalars.js';
 import { TIMESTAMP_DEFAULT } from './git-timestamp.js';
-import { lfsBytes } from './scalars.js';
+import { goTrimSpace, lfsBytes } from './scalars.js';
 /** Declarative constraints: no Git processes, TypeScript compiler, or repository state. */
 export type Evidence = {
   /** Git restrictions and wrapper exceptions must remain distinguishable. */
@@ -84,7 +84,13 @@ export type Constraint = Evidence & {
         withKey?: string;
       }
     | { kind: 'scalar'; key: string; parser: GitScalarParser }
-    | { kind: 'eachScalar'; key: string; parser: GitScalarParser }
+    | {
+        kind: 'eachScalar';
+        key: string;
+        parser: GitScalarParser;
+        /** A light option that also takes one item outside a list checks it as that item. */
+        single?: true;
+      }
     | { kind: 'range'; key: string; min: number; max?: number; when?: Predicate }
     | { kind: 'eachInteger'; key: string; min: number }
     | { kind: 'integer'; key: string; min: number; allowBoolean?: boolean }
@@ -127,8 +133,9 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
     case 'nonzero':
       return value !== undefined && value !== false && value !== 0 && value !== 0n;
     case 'nonblank':
+      // git-lfs tools.CleanPaths drops a pattern list that Go's strings.TrimSpace empties.
       return (
-        (typeof value === 'string' ? value : Array.isArray(value) ? value.join(',') : '').trim()
+        goTrimSpace(typeof value === 'string' ? value : Array.isArray(value) ? value.join(',') : '')
           .length > 0
       );
     case 'nonempty':
@@ -312,7 +319,8 @@ function violates(
       );
     }
     case 'eachScalar': {
-      const items = options[rule.key];
+      const stored = options[rule.key];
+      const items = rule.single === true && typeof stored === 'string' ? [stored] : stored;
       return (
         items !== undefined &&
         (!Array.isArray(items) ||

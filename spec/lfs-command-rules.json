@@ -750,6 +750,109 @@
       "origin": "git",
       "reason": "Pointer reporting accepts follow, no-follow, or ignore.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_info.go"
+    },
+    {
+      "id": "cli.lfs.migrate.info.ref-word",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-migrate-ref-word",
+      "origin": "type-git",
+      "reason": "git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.info.include-ref-word",
+      "kind": "eachScalar",
+      "key": "include-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.info.exclude-ref-word",
+      "kind": "eachScalar",
+      "key": "exclude-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    }
+  ],
+  "lfs migrate import": [
+    {
+      "id": "cli.lfs.migrate.import.ref-word",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-migrate-ref-word",
+      "guard": [
+        {
+          "key": "no-rewrite",
+          "test": "inactive"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.import.include-ref-word",
+      "kind": "eachScalar",
+      "key": "include-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "guard": [
+        {
+          "key": "no-rewrite",
+          "test": "inactive"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.import.exclude-ref-word",
+      "kind": "eachScalar",
+      "key": "exclude-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "guard": [
+        {
+          "key": "no-rewrite",
+          "test": "inactive"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    }
+  ],
+  "lfs migrate export": [
+    {
+      "id": "cli.lfs.migrate.export.ref-word",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-migrate-ref-word",
+      "origin": "type-git",
+      "reason": "git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.export.include-ref-word",
+      "kind": "eachScalar",
+      "key": "include-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.export.exclude-ref-word",
+      "kind": "eachScalar",
+      "key": "exclude-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
     }
   ]
 }

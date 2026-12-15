@@ -2145,7 +2145,12 @@ export type LfsMigrateInfoOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2168,7 +2173,12 @@ export type LfsMigrateImportOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2201,7 +2211,12 @@ export type LfsMigrateExportOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;

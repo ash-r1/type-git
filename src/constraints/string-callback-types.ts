@@ -367,80 +367,296 @@ type AlphaPrefix<
           ? true
           : false
     : true;
+type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
+/** Go's unicode.IsSpace, which strings.TrimSpace removes from a git-lfs byte unit. */
+type GoSpace =
+  | '\t'
+  | '\n'
+  | '\v'
+  | '\f'
+  | '\r'
+  | ' '
+  | '\u0085'
+  | '\u00a0'
+  | '\u1680'
+  | '\u2000'
+  | '\u2001'
+  | '\u2002'
+  | '\u2003'
+  | '\u2004'
+  | '\u2005'
+  | '\u2006'
+  | '\u2007'
+  | '\u2008'
+  | '\u2009'
+  | '\u200a'
+  | '\u2028'
+  | '\u2029'
+  | '\u202f'
+  | '\u205f'
+  | '\u3000';
+export type TrimGo<S extends string> = S extends `${GoSpace}${infer R}`
+  ? TrimGo<R>
+  : S extends `${infer R}${GoSpace}`
+    ? TrimGo<R>
+    : S;
+/**
+ * For each git-lfs byte unit, the least integer N whose float64 value times the unit reaches 2^64
+ * (so ParseBytes refuses it), and N - 1.
+ */
+type ByteUnitLimits = {
+  '': ['18446744073709550592', '18446744073709550591'];
+  b: ['18446744073709550592', '18446744073709550591'];
+  kb: ['18446744073709550', '18446744073709549'];
+  mb: ['18446744073710', '18446744073709'];
+  gb: ['18446744074', '18446744073'];
+  tb: ['18446745', '18446744'];
+  pb: ['18447', '18446'];
+  kib: ['18014398509481983', '18014398509481982'];
+  mib: ['17592186044416', '17592186044415'];
+  gib: ['17179869184', '17179869183'];
+  tib: ['16777216', '16777215'];
+  pib: ['16384', '16383'];
+};
+/** Go's simple case mapping lowers U+0130 to a plain i; Lowercase<> uses the full mapping. */
+type GoDottedI<S extends string> = S extends `${infer A}\u0130${infer B}`
+  ? `${A}i${GoDottedI<B>}`
+  : S;
+/** Lowercased after Go's strings.TrimSpace, as humanize.ParseByteUnit reads a unit. */
+export type ByteUnit<U extends string> = Lowercase<GoDottedI<TrimGo<U>>>;
+/** A field of a pflag CSV value outside quotes: it must not hold a double quote. */
+type CsvUnquoted<S extends string, Word extends boolean> = S extends `${infer F},${infer Rest}`
+  ? F extends `${string}"${string}`
+    ? false
+    : Word extends true
+      ? F extends `-${string}`
+        ? false
+        : CsvFields<Rest, Word>
+      : CsvFields<Rest, Word>
+  : S extends `${string}"${string}`
+    ? false
+    : Word extends true
+      ? S extends `-${string}`
+        ? false
+        : true
+      : true;
+/** The rest of a quoted field: doubled quotes, then a quote before a comma or the end. */
+type CsvQuoted<S extends string, Word extends boolean> = S extends `${string}"${infer B}`
+  ? B extends `"${infer C}`
+    ? CsvQuoted<C, Word>
+    : B extends ''
+      ? true
+      : B extends `,${infer Rest}`
+        ? CsvFields<Rest, Word>
+        : false
+  : false;
+/**
+ * Go's encoding/csv over one line without line ends; Word also refuses a field that starts with
+ * a dash (pflag-csv and lfs-migrate-ref-list-word).
+ */
+type CsvFields<S extends string, Word extends boolean> = S extends `"${infer R}`
+  ? Word extends true
+    ? R extends `-${string}`
+      ? false
+      : CsvQuoted<R, Word>
+    : CsvQuoted<R, Word>
+  : CsvUnquoted<S, Word>;
+/** pflag-csv defers line ends to the runtime; the ref list policy refuses them. */
+type PflagCsv<V extends string, Word extends boolean> = V extends `${string}${'\r' | '\n'}${string}`
+  ? Word extends true
+    ? false
+    : true
+  : V extends ''
+    ? true
+    : CsvFields<V, Word>;
+type NumberRun<S extends string, Run extends string = ''> = S extends `${infer C}${infer R}`
+  ? C extends Digit | '.' | ','
+    ? NumberRun<R, `${Run}${C}`>
+    : [Run, S]
+  : [Run, ''];
+type WithoutCommas<S extends string> = S extends `${infer A},${infer B}`
+  ? WithoutCommas<`${A}${B}`>
+  : S;
+type Digits<S extends string> = S extends `${Digit}${infer R}`
+  ? R extends ''
+    ? true
+    : Digits<R>
+  : false;
+type WithoutLeadingZeros<S extends string> = S extends `0${infer R}` ? WithoutLeadingZeros<R> : S;
+type Length<S extends string, N extends readonly unknown[] = []> = S extends `${string}${infer R}`
+  ? Length<R, readonly [...N, 0]>
+  : N['length'];
+type DigitsBelow = {
+  '0': never;
+  '1': '0';
+  '2': '0' | '1';
+  '3': '0' | '1' | '2';
+  '4': '0' | '1' | '2' | '3';
+  '5': '0' | '1' | '2' | '3' | '4';
+  '6': '0' | '1' | '2' | '3' | '4' | '5';
+  '7': '0' | '1' | '2' | '3' | '4' | '5' | '6';
+  '8': '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7';
+  '9': '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8';
+};
+type SameLengthBelow<A extends string, B extends string> = A extends `${infer X}${infer ARest}`
+  ? B extends `${infer Y extends keyof DigitsBelow}${infer BRest}`
+    ? X extends Y
+      ? SameLengthBelow<ARest, BRest>
+      : X extends DigitsBelow[Y]
+        ? true
+        : false
+    : false
+  : false;
+/** Whether the decimal digits A (without leading zeros) name a smaller number than B. */
+type Below<A extends string, B extends string> = Length<A> extends Length<B>
+  ? SameLengthBelow<A, B>
+  : Shorter<A, B>;
+type Shorter<A extends string, B extends string> = A extends `${string}${infer ARest}`
+  ? B extends `${string}${infer BRest}`
+    ? Shorter<ARest, BRest>
+    : false
+  : true;
+/**
+ * git-lfs humanize.ParseBytes over a literal: strconv.ParseFloat over the leading digits, dots
+ * and commas, a known unit and a product below 2^64. A non-ASCII digit lands in the unit and
+ * fails. With a fraction and the integer part just below the limit, the runtime check decides.
+ */
+type LfsBytes<S extends string> =
+  NumberRun<S> extends [infer Run extends string, infer Rest extends string]
+    ? ByteUnit<Rest> extends infer U extends keyof ByteUnitLimits
+      ? WithoutCommas<Run> extends infer D extends string
+        ? D extends ''
+          ? true
+          : D extends `${infer I}.${infer F}`
+            ? (I extends '' ? true : Digits<I>) extends true
+              ? (F extends '' ? (I extends '' ? false : true) : Digits<F>) extends true
+                ? F extends ''
+                  ? Below<WithoutLeadingZeros<I>, ByteUnitLimits[U][0]>
+                  : Below<WithoutLeadingZeros<I>, ByteUnitLimits[U][1]> extends true
+                    ? true
+                    : WithoutLeadingZeros<I> extends ByteUnitLimits[U][1]
+                      ? true
+                      : false
+                : false
+              : false
+            : Digits<D> extends true
+              ? Below<WithoutLeadingZeros<D>, ByteUnitLimits[U][0]>
+              : false
+        : false
+      : false
+    : false;
+/** A literal byte size that ParseBytes reads as at least one byte; undecided values count too. */
+export type LfsBytesPositive<S extends string> =
+  LfsBytes<S> extends true
+    ? NumberRun<S> extends [infer Run extends string, string]
+      ? WithoutCommas<Run> extends `${infer I}.${infer F}`
+        ? WithoutLeadingZeros<I> extends ''
+          ? F extends `${string}${Exclude<Digit, '0'>}${string}`
+            ? 'unknown'
+            : false
+          : true
+        : WithoutLeadingZeros<WithoutCommas<Run>> extends ''
+          ? false
+          : true
+      : false
+    : false;
 type Parsed<V, P extends StringCallbackParser> = V extends string
   ? V extends object
     ? true
     : Profile<P> extends { kind: 'byte-character' }
       ? ByteCharacter<V>
-      : Profile<P> extends { kind: 'token-list' }
-        ? Projected<V, P> extends { valid: infer Valid }
-          ? Valid
-          : false
-        : Profile<P> extends {
-              kind: 'choice';
-              exact: readonly (infer E)[];
-              prefixes: readonly (infer Prefix extends string)[];
-            }
-          ? V extends
-              | E
-              | `${Prefix}${string}`
-              | (Profile<P> extends { allowEmpty: true } ? '' : never)
+      : Profile<P> extends { kind: 'lfs-bytes' }
+        ? Dynamic<V> extends true
+          ? true
+          : LfsBytes<V>
+        : Profile<P> extends { kind: 'pflag-csv' | 'lfs-migrate-ref-list-word' }
+          ? Dynamic<V> extends true
             ? true
-            : Dynamic<V>
-          : Profile<P> extends {
-                kind: 'text';
-                blank: infer Blank extends string;
-                forbiddenFirst: infer First extends string;
-                forbidden: infer Forbidden extends string;
-              }
-            ? TextValue<V, Blank, First, Forbidden>
-            : Profile<P> extends {
-                  kind: 'first-separator';
-                  separator: infer Sep extends string;
-                  allowUnseparated: infer Optional extends boolean;
-                }
-              ? Pair<V, Sep, Optional>
+            : PflagCsv<V, Profile<P> extends { kind: 'pflag-csv' } ? false : true>
+          : Profile<P> extends { kind: 'lfs-byte-unit' }
+            ? Dynamic<V> extends true
+              ? true
+              : ByteUnit<V> extends keyof ByteUnitLimits
+                ? true
+                : false
+            : Profile<P> extends { kind: 'token-list' }
+              ? Projected<V, P> extends { valid: infer Valid }
+                ? Valid
+                : false
               : Profile<P> extends {
-                    kind: 'alpha-prefix';
-                    separator: infer Sep extends string;
-                    allowed: readonly (infer Allowed extends string)[];
+                    kind: 'choice';
+                    exact: readonly (infer E)[];
+                    prefixes: readonly (infer Prefix extends string)[];
                   }
-                ? AlphaPrefix<V, Sep, Allowed>
-                : Profile<P> extends { kind: 'rename-score'; parts: infer Parts extends 1 | 2 }
-                  ? ScoreText<V, Parts>
+                ? V extends
+                    | E
+                    | `${Prefix}${string}`
+                    | (Profile<P> extends { allowEmpty: true } ? '' : never)
+                  ? true
+                  : Dynamic<V>
+                : Profile<P> extends {
+                      kind: 'text';
+                      blank: infer Blank extends string;
+                      forbiddenFirst: infer First extends string;
+                      forbidden: infer Forbidden extends string;
+                    }
+                  ? TextValue<V, Blank, First, Forbidden>
                   : Profile<P> extends {
-                        kind: 'character-set';
-                        characters: infer Characters extends string;
+                        kind: 'first-separator';
+                        separator: infer Sep extends string;
+                        allowUnseparated: infer Optional extends boolean;
                       }
-                    ? CharacterSetText<V, Characters>
-                    : Profile<P> extends { kind: 'resetting-token-list' }
-                      ? Dynamic<V> extends true
-                        ? true
-                        : ResetTokenList<V, Profile<P>>
+                    ? Pair<V, Sep, Optional>
+                    : Profile<P> extends {
+                          kind: 'alpha-prefix';
+                          separator: infer Sep extends string;
+                          allowed: readonly (infer Allowed extends string)[];
+                        }
+                      ? AlphaPrefix<V, Sep, Allowed>
                       : Profile<P> extends {
-                            kind: 'trailing-token-list';
-                            separator: infer Separator extends string;
-                            exact: readonly (infer Exact extends string)[];
+                            kind: 'rename-score';
+                            parts: infer Parts extends 1 | 2;
                           }
-                        ? Dynamic<V> extends true
-                          ? true
-                          : TrailingTokenList<V, Separator, Exact>
+                        ? ScoreText<V, Parts>
                         : Profile<P> extends {
-                              kind: 'dirstat-params';
-                              separator: infer Separator extends string;
-                              exact: readonly (infer Exact extends string)[];
+                              kind: 'character-set';
+                              characters: infer Characters extends string;
                             }
-                          ? Dynamic<V> extends true
-                            ? true
-                            : V extends ''
+                          ? CharacterSetText<V, Characters>
+                          : Profile<P> extends { kind: 'resetting-token-list' }
+                            ? Dynamic<V> extends true
                               ? true
-                              : DirstatTokens<V, Separator, Exact>
-                          : false
+                              : ResetTokenList<V, Profile<P>>
+                            : Profile<P> extends {
+                                  kind: 'trailing-token-list';
+                                  separator: infer Separator extends string;
+                                  exact: readonly (infer Exact extends string)[];
+                                }
+                              ? Dynamic<V> extends true
+                                ? true
+                                : TrailingTokenList<V, Separator, Exact>
+                              : Profile<P> extends {
+                                    kind: 'dirstat-params';
+                                    separator: infer Separator extends string;
+                                    exact: readonly (infer Exact extends string)[];
+                                  }
+                                ? Dynamic<V> extends true
+                                  ? true
+                                  : V extends ''
+                                    ? true
+                                    : DirstatTokens<V, Separator, Exact>
+                                : false
   : V extends true
     ? Profile<P> extends { kind: 'rename-score' | 'dirstat-params' }
       ? true
       : false
-    : false;
+    : V extends number
+      ? Profile<P> extends { kind: 'lfs-bytes' }
+        ? number extends V
+          ? true
+          : LfsBytes<`${V}`>
+        : false
+      : false;
 export type StringCallbackLiteral<V, P extends StringCallbackParser> = false extends Parsed<V, P>
   ? false
   : true;

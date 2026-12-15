@@ -234,6 +234,36 @@
       "forbiddenFirst": "",
       "forbidden": "",
       "source": "Git 2.55.0 archive.c:add_file_cb; --add-file stats its file while options are parsed, and the empty name never names a regular file (\"File not found: \"). Whether another file exists and is regular is decided at runtime."
+    },
+    "lfs-bytes": {
+      "kind": "lfs-bytes",
+      "source": "git-lfs 3.8.0 tools/humanize/humanize.go:ParseBytes; the leading run of digits, dots and commas is read by strconv.ParseFloat after the commas are dropped (an empty run is 0), the rest is a unit for ParseByteUnit, and a product of 2^64 or more is refused."
+    },
+    "lfs-byte-unit": {
+      "kind": "lfs-byte-unit",
+      "source": "git-lfs 3.8.0 tools/humanize/humanize.go:ParseByteUnit; after strings.TrimSpace and strings.ToLower the unit is empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib."
+    },
+    "lfs-migrate-ref": {
+      "kind": "text",
+      "blank": "^",
+      "forbiddenFirst": "",
+      "forbidden": "",
+      "source": "git-lfs 3.8.0 commands/command_migrate.go:includeExcludeRefs; strings.HasPrefix(\"^\", name) has its arguments swapped, so an empty name panics with a slice out of range and ^ is resolved as the empty name, which git rev-parse never resolves; a name made only of carets never resolves either. Other names are resolved at runtime."
+    },
+    "pflag-csv": {
+      "kind": "pflag-csv",
+      "source": "spf13/pflag v1.0.9 string_slice.go:readAsCSV, as git-lfs 3.8.0 reads --include-ref and --exclude-ref; the empty value is no field, any other value is the first record that Go's encoding/csv reads with its defaults, which fails on a double quote inside an unquoted field, on a quoted field that is not closed before a comma or the end of its line, and on a value made only of line ends (\"invalid argument ... for \"--include-ref\" flag\")."
+    },
+    "lfs-migrate-ref-list-word": {
+      "kind": "lfs-migrate-ref-list-word",
+      "source": "type-git policy over git-lfs 3.8.0 commands/command_migrate.go:includeExcludeRefs and git/githistory/rewriter.go; each --include-ref and --exclude-ref field reaches git rev-list --stdin as a line (an excluded one after ^) without being resolved, so a leading dash is read as an option and a line end splits the field into more lines. type-git refuses both, and a value pflag cannot read."
+    },
+    "lfs-migrate-ref-word": {
+      "kind": "text",
+      "blank": "",
+      "forbiddenFirst": "-",
+      "forbidden": "",
+      "source": "type-git policy over git-lfs 3.8.0 commands/command_migrate.go:includeExcludeRefs and git/git.go:ResolveRef; the name is passed to git rev-parse and git rev-list --stdin as a word, where a leading dash is read as an option, so type-git refuses it."
     }
   }
 }

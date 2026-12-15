@@ -43,7 +43,7 @@ import type {
 import type { RevisionBaseLiteral } from './revision-base.js';
 import type { SparseConeDirectoryLiteral } from './sparse-checkout-types.js';
 import type { StringCallbackParser } from './string-callback.js';
-import type { StringCallbackLiteral } from './string-callback-types.js';
+import type { LfsBytesPositive, StringCallbackLiteral, TrimGo } from './string-callback-types.js';
 
 type MaybeGitDisabled<V> = V extends unknown
   ? GitEnabledLiteral<V> extends true
@@ -259,6 +259,36 @@ type TimestampMatch<V, Included extends boolean> = V extends unknown
           ? never
           : V
   : never;
+/** Keep the byte sizes that humanize.ParseBytes may read as at least one byte (or not, if Positive is false). */
+type BytesPositiveMatch<V, Positive extends boolean> = V extends unknown
+  ? V extends string | number
+    ? string extends V
+      ? V
+      : number extends V
+        ? V
+        : LfsBytesPositive<`${V}`> extends 'unknown'
+          ? V
+          : LfsBytesPositive<`${V}`> extends Positive
+            ? V
+            : never
+    : Positive extends true
+      ? never
+      : V
+  : never;
+/** Keep the values that hold something besides Go white space (or only that, if Nonblank is false). */
+type NonblankMatch<V, Nonblank extends boolean> = V extends unknown
+  ? V extends string
+    ? string extends V
+      ? V
+      : (TrimGo<V> extends '' ? false : true) extends Nonblank
+        ? V
+        : never
+    : V extends readonly unknown[]
+      ? V
+      : Nonblank extends true
+        ? never
+        : V
+  : never;
 type Satisfy<T, P extends Predicate> = P['key'] extends keyof T
   ? P extends { test: 'timestampNotDefault' }
     ? { [K in P['key']]-?: TimestampMatch<T[K], true> }
@@ -300,15 +330,19 @@ type Satisfy<T, P extends Predicate> = P['key'] extends keyof T
                             ? { [K in P['key']]?: Exclude<T[K], V> }
                             : P['test'] extends 'positive'
                               ? { [K in P['key']]-?: PositiveNumberMatch<T[K], true> }
-                              : P['test'] extends 'gitEnabled'
-                                ? { [K in P['key']]-?: MaybeGitEnabled<T[K]> }
-                                : P['test'] extends 'inactive'
-                                  ? Inactive<T, P['key']>
-                                  : P['test'] extends 'nonempty'
-                                    ? { [K in P['key']]-?: Nonempty<T[K]> }
-                                    : P['test'] extends 'present'
-                                      ? { [K in P['key']]-?: Exclude<T[K], undefined> }
-                                      : Active<T, P['key']>
+                              : P['test'] extends 'bytesPositive'
+                                ? { [K in P['key']]-?: BytesPositiveMatch<T[K], true> }
+                                : P['test'] extends 'nonblank'
+                                  ? { [K in P['key']]-?: NonblankMatch<T[K], true> }
+                                  : P['test'] extends 'gitEnabled'
+                                    ? { [K in P['key']]-?: MaybeGitEnabled<T[K]> }
+                                    : P['test'] extends 'inactive'
+                                      ? Inactive<T, P['key']>
+                                      : P['test'] extends 'nonempty'
+                                        ? { [K in P['key']]-?: Nonempty<T[K]> }
+                                        : P['test'] extends 'present'
+                                          ? { [K in P['key']]-?: Exclude<T[K], undefined> }
+                                          : Active<T, P['key']>
   : never;
 type Reject<T, P extends Predicate> = P['key'] extends keyof T
   ? P extends { test: 'timestampNotDefault' }
@@ -359,8 +393,10 @@ type Reject<T, P extends Predicate> = P['key'] extends keyof T
                                       : P['test'] extends 'positive'
                                         ? { [K in P['key']]?: PositiveNumberMatch<T[K], false> }
                                         : P['test'] extends 'bytesPositive'
-                                          ? unknown // Unit-bearing strings still require their scalar grammar.
-                                          : Inactive<T, P['key']>
+                                          ? { [K in P['key']]?: BytesPositiveMatch<T[K], false> }
+                                          : P['test'] extends 'nonblank'
+                                            ? { [K in P['key']]?: NonblankMatch<T[K], false> }
+                                            : Inactive<T, P['key']>
   : unknown;
 type Every<T, P extends readonly Predicate[]> = P extends readonly [
   infer H extends Predicate,
@@ -710,17 +746,21 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
                                                               ? V
                                                               : never
                                                             : V;
-type ScalarList<V, P> = V extends undefined
+type ScalarList<V, P, Single extends boolean = false> = V extends undefined
   ? V
   : V extends readonly unknown[]
     ? { [I in keyof V]: ScalarValue<Exclude<V[I], undefined>, P> }
-    : never;
+    : Single extends true
+      ? V extends string
+        ? ScalarValue<V, P>
+        : never
+      : never;
 type ApplyBody<T, R extends Constraint> = R extends {
   kind: 'eachScalar';
   key: infer K extends keyof T;
   parser: infer P;
 }
-  ? { [F in K]?: ScalarList<T[F], P> }
+  ? { [F in K]?: ScalarList<T[F], P, R extends { single: true } ? true : false> }
   : R extends {
         kind: 'scalar';
         key: infer K extends keyof T;
