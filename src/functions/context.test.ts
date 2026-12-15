@@ -64,8 +64,9 @@ describe('context-level functions', () => {
   });
 
   it('checks the Git version only when asked', async () => {
-    expect(await tg.checkVersion(ctx)).toMatch(/^\d+\.\d+/);
+    // The legacy job runs Git 2.25, below the default minimum, so check against older versions.
     expect(await tg.checkVersion(ctx, { legacy: true })).toMatch(/^\d+\.\d+/);
+    expect(await tg.checkVersion(ctx, { minimum: '2.20' })).toMatch(/^\d+\.\d+/);
     await expect(tg.checkVersion(ctx, { minimum: '99.0' })).rejects.toMatchObject({
       kind: 'UnsupportedGitVersion',
     });
