@@ -40,7 +40,9 @@ The built-in adapters are `NodeExecAdapter` (`type-git/node`), `BunExecAdapter`
   `string | Uint8Array`; earlier releases only sent strings.
 - `cwd`: see [Working directory](#working-directory).
 - `signal`: see [Cancellation](#cancellation).
-- `killSignal`: currently never set by the runner, and ignored by the built-in adapters.
+- `killSignal`: the signal to stop the child with when `signal` fires. The runner never sets it,
+  so the built-in adapters use their default, `SIGTERM`; they send `killSignal` when an adapter
+  caller sets it.
 
 ## Working directory
 
@@ -58,7 +60,40 @@ Git commands select the repository with an explicit flag. Companion programs (`s
 | Companion program, bare repository | `<program> …` | `<gitDir>` |
 
 When a credential helper is configured, Git argv starts with
-`git -c credential.helper=<helper>` before the context flag.
+`git -c credential.helper=<helper>` before the context flag. With `provider`, `password` or
+`token` (unless `configuredHelpers: 'keep'`) it starts with `-c credential.helper=` (empty, which
+clears the helpers from the configuration files), and a configuration with `url` uses
+`credential.<url>.helper` and `credential.<url>.username`.
+
+### Credential bridge
+
+`RuntimeAdapters.credential` (optional) lets type-git answer Git's credential requests from
+JavaScript for `credential.provider`, `password` and `token`. Without it, those fields throw
+`GitError` kind `CapabilityMissing`; `helper` and `helperPath` work with any adapter. The
+Node.js, Bun and Deno adapters use `SocketCredentialBridge`:
+
+- `helperCommand(slot)` returns a `credential.helper` value
+  `!cd / && [VAR='value' …] '<runtime>' <eval args> '<program>' '<slot>'`. Git runs it with `sh`
+  (also on Windows, through Git for Windows) and appends `get`, `store` or `erase`.
+- `listen(answer)` opens one endpoint per command: a Unix domain socket in a new `0700`
+  temporary directory, or a loopback TCP port on Windows. Its address and a random token are
+  returned as environment variables (`TYPE_GIT_CREDENTIAL_ADDRESS`, `TYPE_GIT_CREDENTIAL_TOKEN`)
+  that the runner adds to the command's environment. A connection with another token is closed
+  without an answer. The endpoint closes when the command ends.
+- `CredentialHelperRuntime` names the program that runs the helper. The defaults are
+  `process.execPath` with `-e` (Node.js; `ELECTRON_RUN_AS_NODE=1` under Electron), with `-e` and
+  `BUN_BE_BUN=1` (Bun), and with `eval --no-config` (Deno). Node.js also clears `NODE_OPTIONS`
+  for the helper, so a preloaded module cannot write into the answer. Variables in its `env` are
+  set for the helper process only, not for Git. `unavailable` (set for a Node.js single
+  executable application and a `deno compile` executable) makes `helperCommand` throw
+  `CapabilityMissing`. Before Deno 2.3 (no `Deno.build.standalone`), a compiled executable is
+  recognized by a main module under `<temporary directory>/deno-compile-<executable name>`, or
+  by any remote (`https:`) main module, since a compiled remote entry point keeps its URL and no
+  executable name tells it apart; `deno run https://…` on those versions passes its own
+  `SocketCredentialBridge` with a Deno runtime.
+- A connection must send its request within 30 seconds and in at most 64 KiB.
+- Under Deno, listening needs `--allow-net`; without it the command fails with `SpawnFailed`
+  before Git starts.
 
 `undefined` means "do not set one"; the child then inherits the host process's current
 directory. The runner passes repository paths unchanged, as the table shows. Git commands get the
@@ -171,8 +206,25 @@ command's output. Empty input is never written, so it is never reported.
 - If the call's `AbortSignal` is already aborted, the runner returns
   `{ exitCode: -1, aborted: true }` without calling the adapter.
 - Otherwise the adapter should stop the child when the signal fires and resolve with
-  `aborted: true`. The built-in adapters send `SIGTERM` and remove their abort listener when
-  the process closes.
+  `aborted: true`. The built-in adapters send `killSignal` (`SIGTERM` when unset) and remove
+  their abort listener when the process closes. They do not escalate to `SIGKILL`: a child
+  that ignores `SIGTERM` keeps running, and the call resolves when it exits. A `killSignal`
+  other than `SIGTERM` or `SIGKILL` throws `TypeError`. `SpawnHandle.kill()` and disposing a
+  handle do not use `killSignal`.
+- The signal reaches the spawned process only, not its descendants. An aborted `git fetch`
+  over HTTP, for example, leaves `git-remote-http` and `fetch-pack` running until the server
+  answers or closes the connection, and they keep the output pipes open. So that the call does
+  not wait for them, the built-in adapters stop waiting for output 100 ms after the aborted
+  process has exited (or, when the abort comes later, 100 ms after the abort):
+  - Node closes the pipes and resolves with the output read so far, in `spawn`, `spawnBytes`
+    and `spawnStreaming` (whose `stdout`/`stderr` iterations then end).
+  - Bun and Deno resolve `spawn`/`spawnBytes` with empty `stdout` and `stderr`, and only when
+    the abort came before the process exited. Their readers keep running until the descendants
+    close the pipes, but stream handlers are no longer called once the output has been given
+    up. Their `spawnStreaming` still waits for the pipes to close.
+  - Deno, in all three methods, also stops waiting for a write to standard input that a
+    descendant holds open without reading it: 100 ms after the abort, or after the output wait
+    when the abort came earlier, the call resolves without the write's outcome.
 
 ## Without `spawnBytes`
 
@@ -202,9 +254,9 @@ The runner and repository methods call these `FsAdapter` methods:
 
 `tail` and `tailStreaming` are part of the interface but are not called by the runner.
 
-## Node-specific options
+## Node and Bun options
 
-`NodeExecAdapter` accepts a small, vetted set of `child_process.spawn` options:
+`NodeExecAdapter` and `BunExecAdapter` accept a small, vetted set of spawn options:
 
 ```ts
 import { TypeGit, createNodeAdapters, NodeExecAdapter } from 'type-git/node';
@@ -214,8 +266,12 @@ const git = await TypeGit.create({ windowsHide: true });
 const adapters = createNodeAdapters({ windowsHide: true });
 // or
 const exec = new NodeExecAdapter({ windowsHide: true });
+
+// Bun: the same option on TypeGit.create(), createBunAdapters() and BunExecAdapter
+import { TypeGit as BunTypeGit } from 'type-git/bun';
+const bunGit = await BunTypeGit.create({ windowsHide: true });
 ```
 
 `windowsHide` hides the console window Windows would otherwise open for each Git process. It
-defaults to Node's default (`false`). Options such as `shell` are intentionally not exposed,
-because they would let Git arguments be reinterpreted.
+defaults to the runtime's default (`false`). The Deno adapter has no such option. Options such as
+`shell` are intentionally not exposed, because they would let Git arguments be reinterpreted.

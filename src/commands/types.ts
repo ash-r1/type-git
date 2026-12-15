@@ -201,6 +201,7 @@ type Empty<C extends GitCommandName> = {
     | 'operand0'
     | 'operand1'
     | 'operandLast'
+    | 'operandsBeforeLastOption'
     | 'inRepository']?: undefined;
 } & {
   operands: readonly [];
@@ -1302,7 +1303,11 @@ type State<
                   Rest,
                   ApplyToken<
                     C,
-                    '$remaining' extends ReadStateKeys<C> ? Put<S, '$remaining', Rest> : S,
+                    MarkOption<
+                      C,
+                      '$remaining' extends ReadStateKeys<C> ? Put<S, '$remaining', Rest> : S,
+                      H
+                    >,
                     H,
                     Rest,
                     First,
@@ -1312,6 +1317,27 @@ type State<
                   O
                 >
             : S;
+/**
+ * Record the operands before an option word that precedes "--": setup_revisions takes every
+ * word after the first non-revision word as a path and dies on a later option word.
+ */
+type MarkOption<
+  C extends GitCommandName,
+  S,
+  H,
+> = 'operandsBeforeLastOption' extends ReadStateKeys<C>
+  ? H extends readonly ['--']
+    ? S
+    : H extends readonly [string, ...unknown[]]
+      ? S extends { ended: true }
+        ? S
+        : Put<
+            S,
+            'operandsBeforeLastOption',
+            S extends { operandsBeforeSeparator: infer P } ? P : readonly []
+          >
+      : S
+  : S;
 /** A bad reached callback stays invalid even when another input-union arm exits. */
 type InvalidPass = { invalidParserPass: true };
 type RemainingOptions<C extends GitCommandName> =
