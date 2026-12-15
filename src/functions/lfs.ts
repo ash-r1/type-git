@@ -1,3 +1,4 @@
+import type { GitContext } from '../core/context.js';
 import { checkedOperand, checkedOperands, checkedRevision } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type {
@@ -22,6 +23,7 @@ import type {
   LfsUnlockOpts,
   RepoLfsInstallOpts,
   RepoLfsUninstallOpts,
+  WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts, LfsMode } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
@@ -32,21 +34,24 @@ import {
   parseLfsTrackListJson,
   parseLfsVersion,
 } from '../internal/lfs-output.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { isGitContext, repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
+import { lfsVersionInContext } from './git/lfs.js';
 
 /**
  * Configure LFS mode for this repository
  */
-export function setLfsMode(repo: WorktreeRepoHandle, mode: LfsMode): void {
+export function setLfsMode(repo: WorktreeRepo, mode: LfsMode): void {
   const state = repoStateOf(repo);
   state.lfsMode = mode;
 }
 
-export async function lfsPull(
-  repo: WorktreeRepoHandle,
-  opts?: LfsPullOpts & ExecOpts,
-): Promise<void> {
+/**
+ * Pull LFS objects
+ *
+ * Wraps: `git lfs pull`
+ */
+export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('lfsPull', opts);
@@ -75,10 +80,12 @@ export async function lfsPull(
   });
 }
 
-export async function lfsPush(
-  repo: WorktreeRepoHandle,
-  opts?: LfsPushOpts & ExecOpts,
-): Promise<void> {
+/**
+ * Push LFS objects
+ *
+ * Wraps: `git lfs push`
+ */
+export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('lfsPush', opts);
@@ -125,8 +132,13 @@ export async function lfsPush(
   });
 }
 
+/**
+ * Get LFS status
+ *
+ * Wraps: `git lfs status`
+ */
 export async function lfsStatus(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsStatusOpts & ExecOpts,
 ): Promise<LfsStatus> {
   const { runner, context } = repoStateOf(repo);
@@ -137,11 +149,10 @@ export async function lfsStatus(
 
 /**
  * Prune old and unreferenced LFS objects from local storage
+ *
+ * Wraps: `git lfs prune`
  */
-export async function lfsPrune(
-  repo: WorktreeRepoHandle,
-  opts?: LfsPruneOpts & ExecOpts,
-): Promise<void> {
+export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   if (state.lfsMode === 'disabled') {
@@ -184,10 +195,12 @@ export async function lfsPrune(
   });
 }
 
-export async function lfsFetch(
-  repo: WorktreeRepoHandle,
-  opts?: LfsFetchOpts & ExecOpts,
-): Promise<void> {
+/**
+ * Fetch LFS objects from remote
+ *
+ * Wraps: `git lfs fetch`
+ */
+export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('lfsFetch', opts);
@@ -245,8 +258,29 @@ export async function lfsFetch(
   });
 }
 
+/**
+ * Install Git LFS hooks for this repository
+ *
+ * Wraps: `git lfs install --local`
+ *
+ * Installs LFS hooks to the repository's .git/config file.
+ * This ensures LFS configuration is scoped to this repository only.
+ *
+ * @remarks
+ * Internally always adds `--local` flag (or `--worktree` if specified).
+ * For global or system-wide installation, use `globalLfsInstall(ctx)` from `type-git/lfs` instead.
+ *
+ * @example
+ * ```typescript
+ * // Install LFS locally for this repository
+ * await lfs.lfsInstall(repo);
+ *
+ * // Install for worktree only (Git 2.20.0+)
+ * await lfs.lfsInstall(repo, { worktree: true });
+ * ```
+ */
 export async function lfsInstall(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: RepoLfsInstallOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
@@ -272,8 +306,25 @@ export async function lfsInstall(
   });
 }
 
+/**
+ * Uninstall Git LFS hooks from this repository
+ *
+ * Wraps: `git lfs uninstall --local`
+ *
+ * Removes LFS hooks from the repository's .git/config file.
+ *
+ * @remarks
+ * Internally always adds `--local` flag (or `--worktree` if specified).
+ * For global or system-wide uninstallation, use `globalLfsUninstall(ctx)` from `type-git/lfs` instead.
+ *
+ * @example
+ * ```typescript
+ * // Uninstall LFS from this repository
+ * await lfs.lfsUninstall(repo);
+ * ```
+ */
 export async function lfsUninstall(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: RepoLfsUninstallOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
@@ -291,8 +342,13 @@ export async function lfsUninstall(
   });
 }
 
+/**
+ * List LFS files in the repository
+ *
+ * Wraps: `git lfs ls-files`
+ */
 export async function lfsLsFiles(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsLsFilesOpts & ExecOpts,
 ): Promise<LfsFileEntry[]> {
   const state = repoStateOf(repo);
@@ -347,8 +403,13 @@ export async function lfsLsFiles(
   return parseLfsFilesJson(result.stdout);
 }
 
+/**
+ * Track files with LFS
+ *
+ * Wraps: `git lfs track <pattern>...`
+ */
 export async function lfsTrack(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns: string | string[],
   opts?: LfsTrackOpts & ExecOpts,
 ): Promise<void> {
@@ -383,10 +444,12 @@ export async function lfsTrack(
   });
 }
 
-export async function lfsTrackList(
-  repo: WorktreeRepoHandle,
-  opts?: ExecOpts,
-): Promise<LfsTrackEntry[]> {
+/**
+ * List tracked patterns
+ *
+ * Wraps: `git lfs track` (without arguments)
+ */
+export async function lfsTrackList(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsTrackEntry[]> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   if (state.lfsMode === 'disabled') {
@@ -408,8 +471,13 @@ export async function lfsTrackList(
   return parseLfsTrackList(result.stdout);
 }
 
+/**
+ * Untrack files from LFS
+ *
+ * Wraps: `git lfs untrack <pattern>...`
+ */
 export async function lfsUntrack(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns: string | string[],
   opts?: ExecOpts,
 ): Promise<void> {
@@ -424,8 +492,13 @@ export async function lfsUntrack(
   });
 }
 
+/**
+ * Lock a file
+ *
+ * Wraps: `git lfs lock <path>`
+ */
 export async function lfsLock(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   opts?: LfsLockOpts & ExecOpts,
 ): Promise<LfsLockEntry> {
@@ -463,8 +536,13 @@ export async function lfsLock(
   };
 }
 
+/**
+ * Unlock a file
+ *
+ * Wraps: `git lfs unlock <path>`
+ */
 export async function lfsUnlock(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   pathOrId: string,
   opts?: LfsUnlockOpts & ExecOpts,
 ): Promise<void> {
@@ -495,8 +573,13 @@ export async function lfsUnlock(
   });
 }
 
+/**
+ * List locked files
+ *
+ * Wraps: `git lfs locks`
+ */
 export async function lfsLocks(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsLocksOpts & ExecOpts,
 ): Promise<LfsLockEntry[]> {
   const state = repoStateOf(repo);
@@ -568,20 +651,25 @@ export async function lfsLocks(
       ];
 }
 
+/**
+ * Checkout LFS files (replace pointer files with actual content)
+ *
+ * Wraps: `git lfs checkout`
+ */
 export function lfsCheckout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns: string | [string],
   opts: LfsCheckoutOpts & { to: string } & ExecOpts,
 ): Promise<void>;
 
 export function lfsCheckout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns?: string | string[],
   opts?: LfsCheckoutOpts & { to?: '' } & ExecOpts,
 ): Promise<void>;
 
 export async function lfsCheckout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns?: string | string[],
   opts?: LfsCheckoutOpts & ExecOpts,
 ): Promise<void> {
@@ -616,8 +704,13 @@ export async function lfsCheckout(
   });
 }
 
+/**
+ * Show information about LFS files that would be migrated
+ *
+ * Wraps: `git lfs migrate info`
+ */
 export async function lfsMigrateInfo(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsMigrateInfoOpts & ExecOpts,
 ): Promise<string> {
   const state = repoStateOf(repo);
@@ -643,8 +736,13 @@ export async function lfsMigrateInfo(
   return result.stdout;
 }
 
+/**
+ * Import files into LFS
+ *
+ * Wraps: `git lfs migrate import`
+ */
 export async function lfsMigrateImport(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsMigrateImportOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo);
@@ -683,8 +781,13 @@ export async function lfsMigrateImport(
   });
 }
 
+/**
+ * Export files from LFS
+ *
+ * Wraps: `git lfs migrate export`
+ */
 export async function lfsMigrateExport(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts: LfsMigrateExportOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo);
@@ -749,7 +852,12 @@ function appendMigrateArgs(
   }
 }
 
-export async function lfsEnv(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<LfsEnvInfo> {
+/**
+ * Get LFS environment information
+ *
+ * Wraps: `git lfs env`
+ */
+export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEnvInfo> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.runOrThrow(context, ['lfs', 'env'], {
     signal: opts?.signal,
@@ -824,8 +932,22 @@ export async function lfsEnv(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise
   return info;
 }
 
-export async function lfsVersion(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<string> {
-  const { runner, context } = repoStateOf(repo);
+/**
+ * Get Git LFS version
+ *
+ * Wraps: `git lfs version`
+ *
+ * @returns The version number (e.g. "3.4.0" for "git-lfs/3.4.0 (GitHub; linux amd64; go 1.21.1)"),
+ *   with a repository or a context alike
+ */
+export async function lfsVersion(
+  target: WorktreeRepo | GitContext,
+  opts?: ExecOpts,
+): Promise<string> {
+  if (isGitContext(target)) {
+    return await lfsVersionInContext(target, opts);
+  }
+  const { runner, context } = repoStateOf(target);
   const result = await runner.runOrThrow(context, ['lfs', 'version'], {
     signal: opts?.signal,
   });

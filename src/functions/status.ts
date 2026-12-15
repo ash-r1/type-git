@@ -1,14 +1,23 @@
 import { validateOptions } from '../core/option-rules.js';
-import type { StatusOpts, StatusPorcelain } from '../core/repo.js';
+import type { StatusOpts, StatusPorcelain, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines, parsePorcelainV2, parseRecords } from '../parsers/index.js';
 
 /**
  * Get repository status
+ *
+ * Wraps: `git status`
+ *
+ * @example
+ * ```typescript
+ * const status = await git.status(repo);
+ * console.log(status.entries); // Changed files
+ * console.log(status.branch);  // Current branch
+ * ```
  */
 export async function status(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: StatusOpts & ExecOpts,
 ): Promise<StatusPorcelain> {
   const { runner, context } = repoStateOf(repo);

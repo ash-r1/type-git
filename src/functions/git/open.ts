@@ -1,4 +1,5 @@
 import type { FsAdapter, RuntimeAdapters } from '../../core/adapters.js';
+import type { GitContext } from '../../core/context.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
 import {
   type ExecutionContext,
@@ -13,9 +14,7 @@ import {
   unsafeRepoConfigKeys,
   untrustedRepoConfigOverrides,
 } from '../../core/untrusted-repo.js';
-import { BareRepoImpl } from '../../impl/bare-repo-impl.js';
-import { WorktreeRepoImpl } from '../../impl/worktree-repo-impl.js';
-import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
+import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 import { compareVersions } from '../../internal/version.js';
 import { type CliRunner, type CliRunnerOptions, isRootedPath } from '../../runner/cli-runner.js';
 import { version } from './version.js';
@@ -319,14 +318,27 @@ function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
 
 /**
  * Open an existing worktree repository
- * Throws GitError if the repository is bare.
+ *
+ * This is the most common use case. Throws GitError if the repository is bare.
+ *
+ * @param path - Path to the repository working directory
+ * @param opts - Environment isolation and credential options
+ * @returns WorktreeRepo
+ * @throws GitError with kind 'NotWorktreeRepo' if the repository is bare
+ * @throws GitError with kind 'NonZeroExit' and message `Not a git repository: <path> (...)` if
+ *   `path` is not a repository, including when it does not exist, or (with `probeBare: false`)
+ *   if Git refuses to use it from inside
+ * @throws GitError with kind 'NonZeroExit' and message `Not an openable repository: <path> (...)`
+ *   if `path` is a non-bare Git directory (such as `<worktree>/.git`) that the `git -C <path>`
+ *   probe refuses, for example for dubious ownership
+ * @throws GitArgumentError if `opts.probeBare` is not a boolean
  */
-export async function open(
-  git: GitHandle,
+export async function openRepo(
+  ctx: GitContext,
   path: string,
   opts?: GitOpenOptions,
 ): Promise<WorktreeRepo> {
-  const repo = await openRaw(git, path, opts);
+  const repo = await openAnyRepo(ctx, path, opts);
 
   if (!('workdir' in repo)) {
     throw new GitError(
@@ -343,14 +355,22 @@ export async function open(
 
 /**
  * Open an existing bare repository
+ *
  * Throws GitError if the repository is not bare.
+ *
+ * @param path - Path to the bare repository (git-dir)
+ * @param opts - Environment isolation and credential options
+ * @returns BareRepo
+ * @throws GitError with kind 'NotBareRepo' if the repository is not bare
+ * @throws GitError with kind 'NonZeroExit' (`Not a git repository: <path> (...)` or
+ *   `Not an openable repository: <path> (...)`) on the same conditions as {@link openRepo}
  */
-export async function openBare(
-  git: GitHandle,
+export async function openBareRepo(
+  ctx: GitContext,
   path: string,
   opts?: GitOpenOptions,
 ): Promise<BareRepo> {
-  const repo = await openRaw(git, path, opts);
+  const repo = await openAnyRepo(ctx, path, opts);
 
   if ('workdir' in repo) {
     throw new GitError(
@@ -367,21 +387,37 @@ export async function openBare(
 
 /**
  * Open an existing repository without type guarantee
+ *
  * Returns either WorktreeRepo or BareRepo depending on the repository type.
+ * Use this when you don't know the repository type at compile time.
+ * Narrow the result with its `kind` field (`repo.kind === 'worktree'`).
+ *
+ * @param path - Path to the repository (workdir or git-dir)
+ * @param opts - Environment isolation and credential options
+ * @returns WorktreeRepo or BareRepo depending on repository type
+ *
+ * @example
+ * ```typescript
+ * const repo = await git.openAnyRepo(ctx, '/path/to/repo');
+ * if (repo.kind === 'worktree') {
+ *   const status = await git.status(repo);
+ * } else {
+ *   await git.fetch(repo, { remote: 'origin' });
+ * }
+ * ```
  */
-export async function openRaw(
-  git: GitHandle,
+export async function openAnyRepo(
+  ctx: GitContext,
   path: string,
   opts?: GitOpenOptions,
 ): Promise<WorktreeRepo | BareRepo> {
-  const state = gitStateOf(git);
-  const { runner } = state;
+  const runner = contextRunner(ctx);
   // A non-boolean value must not silently keep the permissive `--git-dir` fallback.
   if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
     throw new GitArgumentError('open: probeBare must be a boolean');
   }
   if (opts?.untrusted === true) {
-    const gitVersion = await version(git);
+    const gitVersion = await version(ctx);
     if (compareVersions(gitVersion, UNTRUSTED_REPO_MIN_GIT_VERSION) < 0) {
       throw new GitError(
         'UnsupportedGitVersion',
@@ -405,7 +441,7 @@ export async function openRaw(
   try {
     result = await repoRunner.run({ type: 'worktree', workdir: path }, worktreeArgv);
   } catch (error) {
-    throw (await unopenablePath(error, path, state.adapters.fs)) ?? error;
+    throw (await unopenablePath(error, path, ctx.runtime.fs)) ?? error;
   }
 
   if (result.exitCode !== 0) {
@@ -426,12 +462,12 @@ export async function openRaw(
       if (opts?.untrusted === true) {
         await assertDataOnlyRepoConfig(
           repoRunner,
-          state.adapters.fs,
+          ctx.runtime.fs,
           { type: 'bare', gitDir: path },
           path,
         );
       }
-      return new BareRepoImpl(repoRunner, path, opts);
+      return createBareRepo(repoRunner, path);
     }
 
     if (untrusted) {
@@ -453,20 +489,20 @@ export async function openRaw(
   if (untrusted) {
     await assertDataOnlyRepoConfig(
       repoRunner,
-      state.adapters.fs,
+      ctx.runtime.fs,
       isBare ? { type: 'bare', gitDir: path } : { type: 'worktree', workdir: path },
       path,
     );
     if (!isBare) {
-      await assertDataOnlySubmoduleConfigs(repoRunner, state.adapters.fs, path, path);
+      await assertDataOnlySubmoduleConfigs(repoRunner, ctx.runtime.fs, path, path);
     }
   }
 
   if (isBare) {
     // For bare repositories, use the path directly as gitDir
     // (git-dir is typically '.' when queried from within a bare repo)
-    return new BareRepoImpl(repoRunner, path, opts);
+    return createBareRepo(repoRunner, path);
   }
 
-  return new WorktreeRepoImpl(repoRunner, path, opts);
+  return createWorktreeRepo(repoRunner, path, opts?.lfs);
 }

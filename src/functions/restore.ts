@@ -1,23 +1,34 @@
 import { checkedOptionValue } from '../core/operands.js';
 import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
-import type { RestoreOpts } from '../core/repo.js';
+import type { RestoreOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Restore working tree files
+ *
+ * Wraps: `git restore`
+ *
+ * @example
+ * ```typescript
+ * await git.restore(repo, ['file.txt'], { staged: true });
+ * await git.restore(repo, ['.'], { source: 'HEAD' });
+ * ```
+ */
 export function restore(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: [],
   opts: RestoreOpts & { pathspecFromFile: string } & ExecOpts,
 ): Promise<void>;
 
 export function restore(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string | string[],
   opts?: RestoreOpts & { pathspecFromFile?: never } & ExecOpts,
 ): Promise<void>;
 
 export async function restore(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string | string[],
   opts?: RestoreOpts & ExecOpts,
 ): Promise<void> {

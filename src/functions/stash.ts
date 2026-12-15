@@ -1,7 +1,7 @@
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
-import type { StashApplyOpts, StashEntry, StashPushOpts } from '../core/repo.js';
+import type { StashApplyOpts, StashEntry, StashPushOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 
 /**
@@ -20,7 +20,12 @@ function stashEntry(index: number, command: string): string {
   return `stash@{${index}}`;
 }
 
-export async function stashList(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<StashEntry[]> {
+/**
+ * List stash entries
+ *
+ * Wraps: `git stash list`
+ */
+export async function stashList(repo: WorktreeRepo, opts?: ExecOpts): Promise<StashEntry[]> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.runOrThrow(
     context,
@@ -49,8 +54,13 @@ export async function stashList(repo: WorktreeRepoHandle, opts?: ExecOpts): Prom
   return entries;
 }
 
+/**
+ * Push changes to stash
+ *
+ * Wraps: `git stash push`
+ */
 export async function stashPush(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: StashPushOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
@@ -98,8 +108,13 @@ export async function stashPush(
   });
 }
 
+/**
+ * Pop stash entry
+ *
+ * Wraps: `git stash pop`
+ */
 export async function stashPop(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: StashApplyOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
@@ -118,8 +133,13 @@ export async function stashPop(
   });
 }
 
+/**
+ * Apply stash entry (without removing from stash)
+ *
+ * Wraps: `git stash apply`
+ */
 export async function stashApply(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: StashApplyOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
@@ -138,8 +158,13 @@ export async function stashApply(
   });
 }
 
+/**
+ * Drop a stash entry
+ *
+ * Wraps: `git stash drop`
+ */
 export async function stashDrop(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   index?: number,
   opts?: ExecOpts,
 ): Promise<void> {
@@ -155,7 +180,12 @@ export async function stashDrop(
   });
 }
 
-export async function stashClear(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<void> {
+/**
+ * Clear all stash entries
+ *
+ * Wraps: `git stash clear`
+ */
+export async function stashClear(repo: WorktreeRepo, opts?: ExecOpts): Promise<void> {
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(context, ['stash', 'clear'], {
     signal: opts?.signal,

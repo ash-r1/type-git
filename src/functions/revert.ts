@@ -1,11 +1,22 @@
 import { checkedOperands, checkedOptionValue } from '../core/operands.js';
 import { validateInput } from '../core/option-rules.js';
-import type { RevertOpts } from '../core/repo.js';
+import type { RevertOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Revert existing commits
+ *
+ * Wraps: `git revert`
+ *
+ * @example
+ * ```typescript
+ * await git.revert(repo, 'abc123');
+ * await git.revert(repo, ['abc123', 'def456'], { noCommit: true });
+ * ```
+ */
 export async function revert(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   commits: string | string[],
   opts?: RevertOpts & ExecOpts,
 ): Promise<void> {

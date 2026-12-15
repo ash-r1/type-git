@@ -7,13 +7,18 @@ import {
   checkedTagName,
 } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { TagCreateOpts, TagInfo, TagListOpts } from '../core/repo.js';
+import type { TagCreateOpts, TagInfo, TagListOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
+/**
+ * List tags
+ *
+ * Wraps: `git tag --list`
+ */
 export async function tagList(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: TagListOpts & ExecOpts,
 ): Promise<string[]> {
   const { runner, context } = repoStateOf(repo);
@@ -67,8 +72,13 @@ export async function tagList(
   return parseLines(result.stdout);
 }
 
+/**
+ * Create a tag
+ *
+ * Wraps: `git tag <name>`
+ */
 export async function tagCreate(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   name: string,
   opts?: TagCreateOpts & ExecOpts,
 ): Promise<void> {
@@ -133,11 +143,12 @@ export async function tagCreate(
   });
 }
 
-export async function tagDelete(
-  repo: WorktreeRepoHandle,
-  name: string,
-  opts?: ExecOpts,
-): Promise<void> {
+/**
+ * Delete a tag
+ *
+ * Wraps: `git tag -d <name>`
+ */
+export async function tagDelete(repo: WorktreeRepo, name: string, opts?: ExecOpts): Promise<void> {
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
@@ -148,11 +159,12 @@ export async function tagDelete(
   );
 }
 
-export async function tagShow(
-  repo: WorktreeRepoHandle,
-  name: string,
-  opts?: ExecOpts,
-): Promise<TagInfo> {
+/**
+ * Get tag info
+ *
+ * Wraps: `git tag -v <name>` / `git show <tag>`
+ */
+export async function tagShow(repo: WorktreeRepo, name: string, opts?: ExecOpts): Promise<TagInfo> {
   const { runner, context } = repoStateOf(repo);
   // Try to get tag info using cat-file
   const typeResult = await runner.runOrThrow(
