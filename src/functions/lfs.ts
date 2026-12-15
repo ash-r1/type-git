@@ -529,7 +529,8 @@ export async function lfsLocks(
     return [];
   }
 
-  validateOptions('lfsLocks', opts);
+  // The rules see the --json this method always sends.
+  validateOptions('lfsLocks', { ...opts, json: true });
   const args = ['lfs', 'locks', '--json'];
   if (opts?.verify) {
     args.push('--verify');

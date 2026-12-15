@@ -790,13 +790,20 @@ describe('lfs lock commands', () => {
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
 
-  it('refuses a negative locks limit unless the search is local', async () => {
-    const adapters = createMockAdapters([{ stdout: '[]' }]);
+  it('refuses a negative locks limit unless the search is local or cached', async () => {
+    const adapters = createMockAdapters([{ stdout: '[]' }, { stdout: '[]' }]);
     const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
     await expect(repo.lfs.locks({ limit: -1 })).rejects.toThrow(GitArgumentError);
-    await expect(repo.lfs.locks({ cached: true, limit: -1 })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.locks({ cached: true, verify: true, limit: -1 })).rejects.toThrow(
+      GitArgumentError,
+    );
     await repo.lfs.locks({ local: true, limit: -1 });
-    expect(argvOf(adapters)).toEqual([['lfs', 'locks', '--json', '--local', '--limit', '-1']]);
+    // The --json this method sends makes git-lfs answer a cached search with an empty list.
+    await repo.lfs.locks({ cached: true, limit: -1 });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'locks', '--json', '--local', '--limit', '-1'],
+      ['lfs', 'locks', '--json', '--cached', '--limit', '-1'],
+    ]);
   });
 
   it('reads the lock from the array git-lfs 3 prints and from a legacy object', async () => {

@@ -2429,13 +2429,13 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without --json, git-lfs prints the locks it found and exits 2 when the lock server cannot be reached or refuses the search, or when --cached finds no cached result for the current reference; with --json it prints them and exits 0 whatever the search returned. A negative --limit is refused by argv alone and modeled: without --local or --cached the server search panics with \"makeslice: cap out of range\" (exit 2, lfsLocks.limit-nonnegative), --verify panics the same way even with --cached (lfsLocks.verify-limit-nonnegative), and a plain --cached search exits 2 here with \"can't search cached locks when filter or limit is set\" (lfsLocks.cached-limit-nonnegative) unless --json, which prints the locks it found and exits 0 without checking the error.",
+            "summary": "Without --json, git-lfs prints the locks it found and exits 2 when the lock server cannot be reached or refuses the search, or when --cached finds no cached result for the current reference (--cached never falls back to the server, and --cached --verify reads only the verifiable cache); with --json it prints them and exits 0 whatever the search returned. A negative --limit is refused by argv alone and modeled: without --local or --cached the server search panics with \"makeslice: cap out of range\" (exit 2, lfsLocks.limit-nonnegative), --verify panics the same way even with --cached (lfsLocks.verify-limit-nonnegative), and a plain --cached search exits 2 here with \"can't search cached locks when filter or limit is set\" (lfsLocks.cached-limit-nonnegative) unless --json, which prints an empty list and exits 0 without checking the error (SearchLocks returns no locks with that error, whatever the cache holds).",
             "reason": "The remotes, the lock server and the lock cache decide these failures."
           },
           {
             "id": "parser",
             "kind": "parser",
-            "summary": "cobra and pflag parse every flag of lfs locks before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "summary": "cobra and pflag parse every flag of lfs locks before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
             "disposition": "modeled",
             "evidence": [
               "test/fixtures/lfs-lock-closure-corpus.json",
@@ -2446,7 +2446,7 @@
           {
             "id": "values",
             "kind": "values",
-            "summary": "-r and --remote take a remote name; an empty value keeps the default lock remote. -j and --json are boolean switches that the typed API spells bare or with an attached true or false. -p/--path and -i/--id take one string each (empty means no filter). -l/--limit takes a decimal integer that strconv reads; a negative one is accepted only with --local, or with --cached and --json and without --verify (see search). --local, --cached and --verify are boolean switches.",
+            "summary": "-r and --remote take a remote name; an empty value keeps the default lock remote. -j and --json are boolean switches that the typed API spells bare or with an attached true or false. -p/--path and -i/--id take one string each (empty means no filter). -l/--limit takes an integer that strconv.ParseInt reads with base 0 (so 0x10, 0o20, 0b10 and 1_6 are accepted natively; the typed API sends a number in decimal); a negative one is accepted only with --local, or with --cached and --json and without --verify (see search). --local, --cached and --verify are boolean switches.",
             "disposition": "modeled",
             "evidence": [
               "test/fixtures/lfs-lock-closure-corpus.json",
@@ -14657,13 +14657,13 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Each operand is made relative to the top of the working tree; git-lfs reports a path outside the working tree (\"unable to canonicalize path\"), a directory (\"cannot lock directory\", which the empty string names) or a lock the server refuses or cannot be reached for (\"Locking <path> failed\"), goes on with the next operand and exits 2 at the end if any failed. Without operands it locks nothing and exits 0.",
+            "summary": "Each operand is made relative to the top of the working tree; git-lfs reports a path outside the working tree (\"unable to canonicalize path\"), a directory (\"cannot lock directory\", which the empty string names) or a lock the server refuses or cannot be reached for (\"Locking <path> failed\"), goes on with the next operand and exits 2 at the end if any failed. A lock the server has created still counts as failed when git-lfs then cannot add it to the lock cache or make the file writable, and git-lfs does not remove it from the server. Without operands it locks nothing and exits 0.",
             "reason": "The working tree, the remote configuration and the lock server decide these failures."
           },
           {
             "id": "parser",
             "kind": "parser",
-            "summary": "cobra and pflag parse every flag of lfs lock before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "summary": "cobra and pflag parse every flag of lfs lock before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
             "disposition": "modeled",
             "evidence": [
               "test/fixtures/lfs-lock-closure-corpus.json",
@@ -15532,13 +15532,13 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Each path operand is made relative to the top of the working tree (\"Unable to determine path\" for a path outside it or a directory, which the empty string names, unless --force, which sends the operand as given); without --force a file with uncommitted changes is refused (\"Cannot unlock file with uncommitted changes\"); then git-lfs looks up the lock ID of the path on the server (\"unable to get lock ID\" when the search fails or finds no lock) and asks the server to remove it. git-lfs goes on with the next operand and exits 2 at the end if any failed. With --id it looks up the path of the lock for the same modification check and asks the server to remove that ID (\"Unable to unlock\" when that fails).",
+            "summary": "Each path operand is made relative to the top of the working tree (\"Unable to determine path\" for a path outside it or a directory, which the empty string names, unless --force, which sends the operand as given); without --force a file with uncommitted changes is refused (\"Cannot unlock file with uncommitted changes\"); then git-lfs looks up the lock ID of the path on the server (\"unable to get lock ID\" when the search fails or finds no lock) and asks the server to remove it. git-lfs goes on with the next operand and exits 2 at the end if any failed. With --id it looks up the path of the lock and runs the same modification check, but ignores its result (unlockAbortIfFileModifiedById returns an error that unlockCommand drops), so a file with uncommitted changes does not stop the server from removing that ID (\"Unable to unlock\" when that fails).",
             "reason": "The working tree, the remote configuration and the lock server decide these failures."
           },
           {
             "id": "parser",
             "kind": "parser",
-            "summary": "cobra and pflag parse every flag of lfs unlock before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "summary": "cobra and pflag parse every flag of lfs unlock before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
             "disposition": "modeled",
             "evidence": [
               "test/fixtures/lfs-lock-closure-corpus.json",

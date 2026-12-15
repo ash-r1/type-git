@@ -314,14 +314,35 @@ try {
   const typeRows = [];
   const taken = new Map();
   for (const row of cases.filter((candidate) => !candidate.delegated || candidate.masked)) {
+    // Every accepted combination of switches with a negative limit keeps one row, so the
+    // --local and --cached --json searches are witnessed at the type level too.
+    const negative =
+      row.valid &&
+      !row.masked &&
+      row.tokens.some(
+      (token) => Array.isArray(token) && ['--limit', '-l'].includes(token[0]) && token[1] < 0,
+    );
     const families = [
+      ...(negative
+        ? [
+            `${row.command}:negative-limit:${JSON.stringify(
+              row.tokens
+                .filter((token) => Array.isArray(token) && !['--limit', '-l'].includes(token[0]))
+                .map((token) => token.join('='))
+                .sort(),
+            )}`,
+          ]
+        : []),
       `${row.command}:${row.site ?? row.exit ?? 'ok'}:${row.tokens.length}`,
       ...(row.site && row.site !== 'parser'
         ? [`${row.command}:${row.site}:${JSON.stringify(row.tokens.filter(Array.isArray))}`]
         : []),
       `${row.command}:${row.valid}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
     ];
-    const family = families.find((name) => (taken.get(name) ?? 0) < (name === families[0] ? 2 : 1));
+    const family = families.find(
+      (name) =>
+        (taken.get(name) ?? 0) < (name === families[0] && !name.includes(':negative-limit:') ? 2 : 1),
+    );
     if (family !== undefined) {
       taken.set(family, (taken.get(family) ?? 0) + 1);
       typeRows.push(row);
