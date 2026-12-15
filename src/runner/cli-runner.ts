@@ -1161,13 +1161,14 @@ export class CliRunner {
     const credentialController = new AbortController();
     let credentialSession: CredentialBridgeSession | undefined;
     // Cleanup failures (such as a temporary directory that cannot be removed) must not replace
-    // Git's result or the original error.
+    // Git's result or the original error: they are reported on the audit end event instead.
+    let cleanupError: { error: unknown } | undefined;
     const closeCredentialSession = async (): Promise<void> => {
       credentialController.abort();
       try {
         await credentialSession?.close();
-      } catch {
-        // Nothing to report to: the command's own outcome stands.
+      } catch (error) {
+        cleanupError = { error };
       }
     };
 
@@ -1271,6 +1272,7 @@ export class CliRunner {
           exitCode: -1,
           aborted: signal?.aborted ?? false,
           duration: endTimestamp - startTimestamp,
+          ...(cleanupError ? { cleanupError: cleanupError.error } : {}),
         });
       }
       if (error instanceof GitError) {
@@ -1314,6 +1316,7 @@ export class CliRunner {
         ...(result.signal ? { signal: result.signal } : {}),
         aborted: result.aborted,
         duration: endTimestamp - startTimestamp,
+        ...(cleanupError ? { cleanupError: cleanupError.error } : {}),
       });
     }
 

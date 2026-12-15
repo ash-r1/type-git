@@ -763,6 +763,11 @@ export type AuditEventEnd = {
   aborted: boolean;
   /** Duration in milliseconds */
   duration: number;
+  /**
+   * Set when cleaning up after the command failed, such as removing the temporary directory of
+   * type-git's credential endpoint. It does not change the command's result or error.
+   */
+  cleanupError?: unknown;
 };
 
 /**

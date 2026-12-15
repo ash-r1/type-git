@@ -628,6 +628,46 @@ describe('open() credential options against real Git', () => {
       expect(await endpoints()).toBe(before);
     });
 
+    it('reports a cleanup failure on the audit end event, keeping the result', async () => {
+      const inner = new SocketCredentialBridge(currentNodeRuntime());
+      const cleanup = new Error('cannot remove endpoint');
+      const ends: unknown[] = [];
+      const failingClose = await createGit({
+        adapters: {
+          exec: recording,
+          fs: new NodeFsAdapter(),
+          credential: {
+            helperCommand: (slot) => inner.helperCommand(slot),
+            listen: async (answer) => {
+              const session = await inner.listen(answer);
+              return {
+                env: session.env,
+                close: async () => {
+                  await session.close();
+                  throw cleanup;
+                },
+              };
+            },
+          },
+        },
+        useLegacyVersion: USE_LEGACY_VERSION,
+        credential: { username: USER, password: PASSWORD },
+        audit: {
+          onAudit: (event) => {
+            if (event.type === 'end') {
+              ends.push(event.cleanupError);
+            }
+          },
+        },
+      });
+      const filled = await failingClose.raw(['credential', 'fill'], {
+        stdin: 'protocol=https\nhost=example.com\n\n',
+      });
+      expect(filled.exitCode).toBe(0);
+      expect(filled.stdout).toContain(`password=${PASSWORD}`);
+      expect(ends.at(-1)).toBe(cleanup);
+    });
+
     it('answers only for the URL that url names', async () => {
       const hosts: string[] = [];
       const scoped = await bridgedGit({

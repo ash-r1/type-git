@@ -17,5 +17,6 @@ Credential configuration is supported in full, on `createGit` (every command, in
 - A `credential` (or `credentialHelper`) given to `open()` replaces the `createGit` configuration as a whole, so a secret meant for one remote is not sent to another repository's remotes. Without one, the repository keeps the `createGit` configuration.
 - Values that are not strings, hold NUL (or, for user names, secrets and `url`, line breaks), an empty `password` or `token`, a `url` with `=`, or a provider without a runtime that supports it are refused before any process starts (`GitArgumentError`, or `GitError` kind `CapabilityMissing` for an adapter without `credential`).
 - `fatal: could not read Password for '…': terminal prompts disabled` is now categorized as an authentication error, like the user name variant.
+- If removing a command's credential endpoint fails, the command's result or error stands and the audit `end` event carries the failure as `cleanupError`.
 
 `CredentialHelperConfig` (the runner's type) is now an alias of `CredentialConfig`.
