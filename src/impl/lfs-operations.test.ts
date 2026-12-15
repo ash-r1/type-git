@@ -879,6 +879,98 @@ describe('lfs lock commands', () => {
   });
 });
 
+describe('lfs migrate values', () => {
+  const argvOf = (adapters: RuntimeAdapters) =>
+    vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
+
+  it('refuses byte sizes and units that git-lfs cannot parse and keeps the ones it reads', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.migrateInfo({ above: 'x' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.migrateInfo({ above: '16384pib' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.migrateInfo({ unit: 'k' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.migrateImport({ above: '1e5' })).rejects.toThrow(GitArgumentError);
+    await repo.lfs.migrateInfo({ above: '1,000 KiB', unit: ' mb ' });
+    await repo.lfs.migrateInfo({ above: 1024 });
+    // --no-rewrite returns before git-lfs reads --above.
+    await repo.lfs.migrateImport({ noRewrite: true, above: 'x', files: ['a.bin'] });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'info', '--above=1,000 KiB', '--unit= mb '],
+      ['lfs', 'migrate', 'info', '--above=1024'],
+      ['lfs', 'migrate', 'import', '--above=x', '--no-rewrite', '--', 'a.bin'],
+    ]);
+  });
+
+  it('refuses empty, caret-only and dash-leading references', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const refs of ['', '^', '^^', '--all', ['main', '-x']]) {
+      await expect(repo.lfs.migrateInfo({ refs })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateImport({ refs })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateExport({ include: '*.bin', refs })).rejects.toThrow(
+        GitArgumentError,
+      );
+    }
+    await repo.lfs.migrateInfo({ refs: ['main', '^v1'] });
+    // One reference may be given outside a list.
+    await repo.lfs.migrateExport({ include: '*.bin', refs: 'main' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'info', '--', 'main', '^v1'],
+      ['lfs', 'migrate', 'export', '--include=*.bin', '--', 'main'],
+    ]);
+  });
+
+  it('refuses reference lists that pflag cannot read and dash-led or multi-line fields', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const includeRef of ['"', 'a"b', '"main', '--all', 'main,-x', '"-x"', 'main\n--all']) {
+      await expect(repo.lfs.migrateInfo({ includeRef })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateInfo({ excludeRef: [includeRef] })).rejects.toThrow(
+        GitArgumentError,
+      );
+    }
+    // --no-rewrite never reads the references, but pflag still parses the flag.
+    await expect(
+      repo.lfs.migrateImport({ noRewrite: true, includeRef: '"', files: ['a.bin'] }),
+    ).rejects.toThrow(GitArgumentError);
+    // The dash policy holds with noRewrite too, where git-lfs never reads the references.
+    await expect(
+      repo.lfs.migrateImport({ noRewrite: true, includeRef: '--all', files: ['a.bin'] }),
+    ).rejects.toThrow(GitArgumentError);
+    await repo.lfs.migrateInfo({ includeRef: ['"main","v1"'], excludeRef: 'refs/tags/v0' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'info', '--include-ref="main","v1"', '--exclude-ref=refs/tags/v0'],
+    ]);
+  });
+
+  it('refuses filter patterns that wildmatch panics on', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const pattern of ['[[:bogus:]]', '[[:a', '[a-', 'x/[^[:nope:]]']) {
+      await expect(repo.lfs.migrateInfo({ include: pattern })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateImport({ exclude: ['*.bin', pattern] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      await expect(repo.lfs.migrateExport({ include: pattern })).rejects.toThrow(GitArgumentError);
+    }
+    // --no-rewrite returns before git-lfs builds the filter; Go lowers U+0130 to a plain i.
+    await repo.lfs.migrateImport({ noRewrite: true, include: '[[:bogus:]]', files: ['a.bin'] });
+    await repo.lfs.migrateInfo({ include: ['[[:ALPHA:]]', '[[:d\u0130git:]]', '\\[[:x:]]'] });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'import', '--include=[[:bogus:]]', '--no-rewrite', '--', 'a.bin'],
+      ['lfs', 'migrate', 'info', '--include=[[:ALPHA:]],[[:d\u0130git:]],\\[[:x:]]'],
+    ]);
+  });
+
+  it('refuses an export whose include list holds only white space', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.migrateExport({ include: ' \u0085' })).rejects.toThrow(GitArgumentError);
+    await repo.lfs.migrateExport({ include: ',' });
+    expect(argvOf(adapters)).toEqual([['lfs', 'migrate', 'export', '--include=,']]);
+  });
+});
+
 describe('lfs.prune', () => {
   it('refuses a whenUnverified value git-lfs does not know before spawning', async () => {
     const adapters = createMockAdapters();

@@ -553,6 +553,11 @@ export type AddOpts = CheckedOptions<
     chmod?: '+x' | '-x';
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'add'
 >;
@@ -645,6 +650,18 @@ export type BranchDeleteOpts = {
 };
 
 /**
+ * Options for git branch -m / -M
+ */
+export type BranchRenameOpts = {
+  /**
+   * Rename even if `newName` already exists, replacing that branch (`-M`). The replaced branch
+   * and its reflog are deleted, so commits only it reached become unreachable. Git still refuses
+   * to replace a branch checked out in any worktree.
+   */
+  force?: boolean;
+};
+
+/**
  * Options for git checkout (branch switching mode)
  *
  * Used for: `git checkout <branch>`
@@ -706,6 +723,11 @@ export type CheckoutPathOpts = CheckedOptions<
     theirs?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'checkoutPath'
 >;
@@ -776,6 +798,11 @@ export type CommitOpts = CheckedOptions<
     untrackedFiles?: 'no' | 'normal' | 'all';
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
     /** Allow commit with empty message */
     allowEmptyMessage?: boolean;
   },
@@ -1083,6 +1110,11 @@ export type ResetOpts = CheckedOptions<
     intentToAdd?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'reset'
 >;
@@ -1090,27 +1122,35 @@ export type ResetOpts = CheckedOptions<
 /**
  * Options for git rm
  */
-export type RmOpts = {
-  // Existing options
-  /** Force removal */
-  force?: boolean;
-  /** Remove from index only (keep in working tree) */
-  cached?: boolean;
-  /** Allow recursive removal */
-  recursive?: boolean;
-  /** Dry run */
-  dryRun?: boolean;
+export type RmOpts = CheckedOptions<
+  {
+    // Existing options
+    /** Force removal */
+    force?: boolean;
+    /** Remove from index only (keep in working tree) */
+    cached?: boolean;
+    /** Allow recursive removal */
+    recursive?: boolean;
+    /** Dry run */
+    dryRun?: boolean;
 
-  // New options
-  /** Suppress output */
-  quiet?: boolean;
-  /** Exit with zero status even if no files matched */
-  ignoreUnmatch?: boolean;
-  /** Allow removing files outside of sparse-checkout cone */
-  sparse?: boolean;
-  /** Read pathspecs from file instead of command line */
-  pathspecFromFile?: string;
-};
+    // New options
+    /** Suppress output */
+    quiet?: boolean;
+    /** Exit with zero status even if no files matched */
+    ignoreUnmatch?: boolean;
+    /** Allow removing files outside of sparse-checkout cone */
+    sparse?: boolean;
+    /** Read pathspecs from file instead of command line */
+    pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
+  },
+  'rm'
+>;
 
 /**
  * Stash entry
@@ -1146,6 +1186,11 @@ export type StashPushOpts = CheckedOptions<
     all?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'stashPush'
 >;
@@ -1489,6 +1534,11 @@ export type RestoreOpts = CheckedOptions<
     ignoreSkipWorktreeBits?: boolean;
     /** Read pathspecs from file */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'restore'
 >;
@@ -2162,7 +2212,12 @@ export type LfsMigrateInfoOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2185,7 +2240,12 @@ export type LfsMigrateImportOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2218,7 +2278,12 @@ export type LfsMigrateExportOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2855,9 +2920,9 @@ export interface BranchOperations {
   /**
    * Rename a branch
    *
-   * Wraps: `git branch -m <old> <new>`
+   * Wraps: `git branch -m <old> <new>` (`-M` with `force`)
    */
-  rename(oldName: string, newName: string, opts?: ExecOpts): Promise<void>;
+  rename(oldName: string, newName: string, opts?: BranchRenameOpts & ExecOpts): Promise<void>;
 }
 
 /**

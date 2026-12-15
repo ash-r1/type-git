@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, contract, git } from './helpers.js';
+import { active, contract, git, pathspecFileNulRequiresFile } from './helpers.js';
 
 export const addConstraints = [
   {
@@ -47,4 +47,5 @@ export const addConstraints = [
     reason: 'Interactive patch selection requires a terminal protocol absent from this API.',
     source: contract,
   },
+  pathspecFileNulRequiresFile('add', 'builtin/add.c'),
 ] as const satisfies readonly Constraint[];

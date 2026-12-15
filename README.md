@@ -441,7 +441,7 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (158 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (161 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `ls-remote`,
   `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`,
   `describe`, `blame`, `grep`, `gc`, `archive`, `apply`, `am`, `format-patch`, `remote` with its 11
@@ -468,8 +468,8 @@ coverage.
   `submodule absorbgitdirs`), and, checked against git-lfs 3.8.0, `lfs track`, `lfs untrack`,
   `lfs status`, `lfs ls-files`, `lfs install`, `lfs install hooks`, `lfs uninstall`,
   `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs prune`, `lfs lock`,
-  `lfs locks` and `lfs unlock`.
-- **Typed but not yet audited:** the other 270 scopes, including plumbing and the rest of Git LFS. Their
+  `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate import` and `lfs migrate export`.
+- **Typed but not yet audited:** the other 267 scopes, including plumbing and the rest of Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 

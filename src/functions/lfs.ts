@@ -705,7 +705,7 @@ export async function lfsMigrateInfo(
   if (opts?.fixup) {
     args.push('--fixup');
   }
-  if (opts?.refs) {
+  if (opts?.refs !== undefined) {
     args.push('--', ...(Array.isArray(opts.refs) ? opts.refs : [opts.refs]));
   }
   const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
@@ -743,7 +743,7 @@ export async function lfsMigrateImport(
     args.push(`--message=${opts.message}`);
   }
   const operands = opts?.noRewrite ? opts.files : opts?.refs;
-  if (operands) {
+  if (operands !== undefined) {
     args.push('--', ...(Array.isArray(operands) ? operands : [operands]));
   }
   await runner.runOrThrow(context, args, {
@@ -773,7 +773,7 @@ export async function lfsMigrateExport(
   if (opts.objectMap !== undefined) {
     args.push(`--object-map=${opts.objectMap}`);
   }
-  if (opts.refs) {
+  if (opts.refs !== undefined) {
     args.push('--', ...(Array.isArray(opts.refs) ? opts.refs : [opts.refs]));
   }
   await runner.runOrThrow(context, args, {
