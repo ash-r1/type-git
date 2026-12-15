@@ -31,7 +31,7 @@ for (const [name, profile] of Object.entries(registry.profiles)) {
     if (!Array.isArray(profile.separators) || !profile.separators.length || profile.separators.some(value => typeof value !== 'string' || value.length !== 1)) throw new Error(`${name}: invalid token separators`);
     if (!Array.isArray(profile.exact) || !profile.exact.length || profile.exact.some(value => typeof value !== 'string' || !value || profile.separators.some(separator => value.includes(separator)))) throw new Error(`${name}: invalid token vocabulary`);
     if (!profile.projection || typeof profile.projection.initial !== 'string' || Object.entries(profile.projection.values).some(([key, value]) => !profile.exact.includes(key) || typeof value !== 'string')) throw new Error(`${name}: invalid token projection`);
-  } else if (['lfs-bytes', 'lfs-byte-unit', 'pflag-csv', 'lfs-migrate-ref-list-word', 'lfs-wildmatch-patterns'].includes(profile.kind)) {
+  } else if (['lfs-bytes', 'lfs-byte-unit', 'pflag-csv', 'lfs-migrate-ref-list-word', 'lfs-wildmatch-patterns', 'lfs-checkout-pattern'].includes(profile.kind)) {
     if (Object.keys(profile).some((key) => !['kind', 'source'].includes(key))) throw new Error(`${name}: ${profile.kind} takes no parameters`);
   } else throw new Error(`${name}: unknown string grammar`);
 }

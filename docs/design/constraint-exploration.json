@@ -4,7 +4,7 @@
     "scope": "operands",
     "total": "18",
     "accepted": "15",
-    "nodes": 6
+    "nodes": 10
   },
   {
     "command": "commitPaths",

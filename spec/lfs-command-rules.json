@@ -375,6 +375,39 @@
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/fs/fs.go"
     }
   ],
+  "lfs checkout": [
+    {
+      "id": "cli.lfs.checkout.patterns",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-checkout-pattern",
+      "guard": [
+        {
+          "key": "to",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "git-lfs hands each operand to wildmatch as a path pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component; such an operand fails in every directory.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go"
+    },
+    {
+      "id": "cli.lfs.checkout.patterns-empty-destination",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-checkout-pattern",
+      "guard": [
+        {
+          "key": "to",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "git-lfs hands each operand to wildmatch as a path pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component; such an operand fails in every directory.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go"
+    }
+  ],
   "lfs pre-push": [
     {
       "id": "cli.lfs.pre-push.operands-0",
