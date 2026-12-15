@@ -890,6 +890,11 @@ export type MergeOpts = CheckedOptions<
     // Existing options
     /** Merge message */
     message?: string;
+    /**
+     * Read the merge message from this file (`--file`). Git resolves a relative path from the
+     * working tree root and appends it to `message` when both are given.
+     */
+    file?: string;
     /** Fast-forward behavior */
     ff?: 'only' | 'no' | boolean;
     /** Squash merge */
@@ -1191,6 +1196,19 @@ export type StashApplyOpts = {
 };
 
 /**
+ * Conflict-marker labels for `stash.apply` (`--label-ours`, `--label-theirs`, `--label-base`,
+ * Git 2.55+). A label with a line feed is refused because it would break the conflict marker.
+ */
+export type StashApplyLabelOpts = {
+  /** Label of the working-tree side (Git's default is `Updated upstream`) */
+  labelOurs?: string;
+  /** Label of the stashed side (Git's default is `Stashed changes`) */
+  labelTheirs?: string;
+  /** Label of the base in diff3/zdiff3 conflict style (Git's default is `Stash base`) */
+  labelBase?: string;
+};
+
+/**
  * Options for git switch
  */
 export type SwitchOpts = CheckedOptions<
@@ -1330,6 +1348,11 @@ export type CherryPickOpts = CheckedOptions<
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;
+    /**
+     * Forget the in-progress sequence but keep `HEAD` and the index where they are (`--quit`).
+     * A no-op when nothing is in progress.
+     */
+    quit?: boolean;
     /** @deprecated Use raw() for this operation or output format. */
     noVerify?: boolean;
 
@@ -1352,6 +1375,11 @@ export type CherryPickOpts = CheckedOptions<
     allowEmptyMessage?: boolean;
     /** How to handle originally empty commits */
     empty?: 'drop' | 'keep' | 'stop';
+    /**
+     * Keep commits that become empty (`--keep-redundant-commits`, Git's deprecated spelling of
+     * `--empty=keep`, which also implies `allowEmpty`). Prefer `empty: 'keep'`.
+     */
+    keepRedundantCommits?: boolean;
   },
   'cherryPick'
 >;
@@ -1425,6 +1453,11 @@ export type RebaseOpts = CheckedOptions<
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;
+    /**
+     * End the rebase but keep `HEAD` where it is (`--quit`), unlike `abort`. Git fails when no
+     * rebase is in progress.
+     */
+    quit?: boolean;
     /** Bypass pre-rebase hook */
     noVerify?: boolean;
 
@@ -1477,6 +1510,11 @@ export type RebaseOpts = CheckedOptions<
     rescheduleFailedExec?: boolean;
     /** Reapply cherry-picks */
     reapplyCherryPicks?: boolean;
+    /**
+     * Add these trailers to every rebased commit (`--trailer=<token>[:<value>]`, repeatable,
+     * Git 2.54+). Needs the merge backend, so it cannot be combined with `apply` or `whitespace`.
+     */
+    trailer?: string | string[];
   },
   'rebase'
 >;
@@ -1543,6 +1581,11 @@ export type RevertOpts = CheckedOptions<
     continue?: boolean;
     /** Skip current commit */
     skip?: boolean;
+    /**
+     * Forget the in-progress sequence but keep `HEAD` and the index where they are (`--quit`).
+     * A no-op when nothing is in progress.
+     */
+    quit?: boolean;
     /** @deprecated Use raw() for this operation or output format. */
     noVerify?: boolean;
 

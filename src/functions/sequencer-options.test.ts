@@ -1,0 +1,192 @@
+/**
+ * Sequencer and history-rewriting options against real Git: `quit` for cherry-pick, revert and
+ * rebase, cherry-pick `keepRedundantCommits`, rebase `trailer`, merge `file` and the stash apply
+ * conflict labels.
+ */
+
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { Git } from '../core/git.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError, GitError } from '../core/types.js';
+import { createGit } from '../impl/git-impl.js';
+
+const [major = 0, minor = 0] = (
+  /(\d+)\.(\d+)/.exec(execFileSync('git', ['--version'], { encoding: 'utf8' })) ?? []
+)
+  .slice(1)
+  .map(Number);
+const atLeast = (wantMajor: number, wantMinor: number): boolean =>
+  major > wantMajor || (major === wantMajor && minor >= wantMinor);
+
+describe('sequencer options', () => {
+  let tempDir: string;
+  let git: Git;
+  let counter = 0;
+
+  /** A repository whose `main` and `topic` both change `file.txt`, so picks conflict. */
+  async function conflicting(): Promise<WorktreeRepo> {
+    counter += 1;
+    const repo = await git.init(join(tempDir, `repo-${counter}`), { initialBranch: 'main' });
+    const file = join(repo.workdir, 'file.txt');
+    await writeFile(file, 'base\n');
+    await repo.raw(['add', 'file.txt']);
+    await repo.raw(['commit', '-m', 'base']);
+    await repo.raw(['branch', 'topic']);
+    await writeFile(file, 'main\n');
+    await repo.raw(['commit', '-am', 'main change']);
+    await repo.raw(['switch', '-q', 'topic']);
+    await writeFile(file, 'topic\n');
+    await repo.raw(['commit', '-am', 'topic change']);
+    await repo.raw(['commit', '--allow-empty', '-m', 'topic empty follow-up']);
+    return repo;
+  }
+
+  async function head(repo: WorktreeRepo): Promise<string> {
+    return (await repo.raw(['rev-parse', 'HEAD'])).stdout.trim();
+  }
+
+  beforeAll(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'type-git-sequencer-'));
+    const env = {
+      GIT_CONFIG_GLOBAL: join(tempDir, 'global-config'),
+      GIT_CONFIG_NOSYSTEM: '1',
+    };
+    await writeFile(
+      env.GIT_CONFIG_GLOBAL,
+      '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
+    );
+    git = await createGit({
+      adapters: createNodeAdapters(),
+      env,
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+    });
+  });
+
+  afterAll(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  it('cherry-pick quit forgets the sequence and keeps HEAD', async () => {
+    const repo = await conflicting();
+    await repo.raw(['switch', '-q', 'main']);
+    const before = await head(repo);
+    await expect(repo.cherryPick(['topic~1', 'topic'])).rejects.toThrow(GitError);
+    expect(existsSync(join(repo.workdir, '.git', 'sequencer'))).toBe(true);
+    await repo.cherryPick([], { quit: true });
+    expect(existsSync(join(repo.workdir, '.git', 'sequencer'))).toBe(false);
+    expect(await head(repo)).toBe(before);
+    // Nothing in progress: Git treats --quit as a no-op.
+    await repo.cherryPick([], { quit: true });
+  });
+
+  it('refuses quit together with other modes or pick options', async () => {
+    const repo = await conflicting();
+    await expect(repo.cherryPick([], { quit: true, abort: true } as never)).rejects.toThrow(
+      GitArgumentError,
+    );
+    await expect(repo.cherryPick([], { quit: true, noCommit: true } as never)).rejects.toThrow(
+      GitArgumentError,
+    );
+    await expect(
+      repo.cherryPick([], { quit: true, keepRedundantCommits: true } as never),
+    ).rejects.toThrow(GitArgumentError);
+    await expect(repo.revert([], { quit: true, mainline: 1 } as never)).rejects.toThrow(
+      GitArgumentError,
+    );
+    await expect(repo.rebase({ quit: true, upstream: 'main' } as never)).rejects.toThrow(
+      GitArgumentError,
+    );
+  });
+
+  it('cherry-pick keepRedundantCommits keeps a commit that becomes empty', async () => {
+    const repo = await conflicting();
+    await repo.raw(['switch', '-q', 'main']);
+    const before = await head(repo);
+    await repo.cherryPick('HEAD', { keepRedundantCommits: true });
+    expect((await repo.raw(['rev-parse', 'HEAD~1'])).stdout.trim()).toBe(before);
+    expect((await repo.raw(['diff', '--quiet', 'HEAD~1', 'HEAD'])).exitCode).toBe(0);
+  });
+
+  it('revert quit forgets the sequence and keeps HEAD', async () => {
+    const repo = await conflicting();
+    await writeFile(join(repo.workdir, 'file.txt'), 'later\n');
+    await repo.raw(['commit', '-am', 'later']);
+    const before = await head(repo);
+    await expect(repo.revert(['HEAD~2', 'HEAD~1'])).rejects.toThrow(GitError);
+    await repo.revert([], { quit: true });
+    expect(existsSync(join(repo.workdir, '.git', 'sequencer'))).toBe(false);
+    expect(await head(repo)).toBe(before);
+  });
+
+  it('rebase quit ends the rebase where HEAD is', async () => {
+    const repo = await conflicting();
+    await expect(repo.rebase({ upstream: 'main' })).rejects.toThrow(GitError);
+    const during = await head(repo);
+    await repo.rebase({ quit: true });
+    expect(existsSync(join(repo.workdir, '.git', 'rebase-merge'))).toBe(false);
+    expect(await head(repo)).toBe(during);
+    // Unlike cherry-pick and revert, rebase fails when nothing is in progress.
+    await expect(repo.rebase({ quit: true })).rejects.toThrow(GitError);
+  });
+
+  it.skipIf(!atLeast(2, 54))('rebase trailer adds trailers to every commit', async () => {
+    const repo = await conflicting();
+    await repo.rebase({
+      upstream: 'HEAD~2',
+      forceRebase: true,
+      trailer: ['Reviewed-by: A U Thor <a@example.com>', 'Acked-by: B'],
+    });
+    const body = (await repo.raw(['log', '-2', '--format=%(trailers:only)%x00'])).stdout;
+    expect(body.split('\0').filter((t) => t.includes('Reviewed-by: A U Thor'))).toHaveLength(2);
+    expect(body).toContain('Acked-by: B');
+  });
+
+  it('refuses rebase trailer with the apply backend', async () => {
+    const repo = await conflicting();
+    await expect(
+      repo.rebase({ upstream: 'HEAD~1', apply: true, trailer: 'X: y' } as never),
+    ).rejects.toThrow(/trailer|apply/);
+  });
+
+  it('merge file reads the message from a file', async () => {
+    const repo = await conflicting();
+    await repo.raw(['switch', '-q', '-c', 'side', 'main~1']);
+    await writeFile(join(repo.workdir, 'other.txt'), 'other\n');
+    await repo.raw(['add', 'other.txt']);
+    await repo.raw(['commit', '-m', 'other']);
+    await writeFile(join(tempDir, `merge-msg-${counter}.txt`), 'Merge from a file\n\nbody\n');
+    await repo.merge('main', { ff: 'no', file: join(tempDir, `merge-msg-${counter}.txt`) });
+    expect((await repo.raw(['log', '-1', '--format=%B'])).stdout.trim()).toBe(
+      'Merge from a file\n\nbody',
+    );
+    await expect(repo.merge('main', { file: '' })).rejects.toThrow(/file/);
+    await expect(repo.merge('main', { abort: true, file: 'x' } as never)).rejects.toThrow(
+      GitArgumentError,
+    );
+  });
+
+  it.skipIf(!atLeast(2, 55))('stash apply writes the given conflict labels', async () => {
+    const repo = await conflicting();
+    await writeFile(join(repo.workdir, 'file.txt'), 'stashed\n');
+    await repo.raw(['stash', 'push', '-q']);
+    await writeFile(join(repo.workdir, 'file.txt'), 'upstream\n');
+    await repo.raw(['commit', '-qam', 'upstream']);
+    await expect(
+      repo.stash.apply({ labelOurs: 'mine', labelTheirs: 'saved', labelBase: 'origin' }),
+    ).rejects.toThrow(GitError);
+    const text = await readFile(join(repo.workdir, 'file.txt'), 'utf8');
+    expect(text).toContain('<<<<<<< mine');
+    expect(text).toContain('>>>>>>> saved');
+  });
+
+  it('refuses stash labels with a line feed', async () => {
+    const repo = await conflicting();
+    await expect(repo.stash.apply({ labelOurs: 'a\nb' })).rejects.toThrow(/line feed/);
+  });
+});
