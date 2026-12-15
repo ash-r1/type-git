@@ -40,7 +40,7 @@ const CASES: readonly Case[] = [
   [['--no-walk', '--graph', 'ROOT^@'], false],
   [['--no-walk', '--graph', '@'], false],
   [['--no-walk', '--graph', 'f'], false],
-  [['--no-walk', '--graph', '-1', '--no-walk', 'HEAD'], false],
+  [['--no-walk', '--graph', '--max-count=1', '--no-walk', 'HEAD'], false],
   [['--no-walk', '--graph', '--do-walk', '--no-walk', 'HEAD'], false],
   // An uninteresting revision clears no_walk; a word that may be one is left to Git.
   [['--no-walk', '--graph', '^HEAD'], true],
@@ -128,6 +128,7 @@ describe('--no-walk with --graph and revision words', () => {
         }
       } else {
         expect(build, label).toThrow(GitArgumentError);
+        expect(build, label).toThrow(/no-walk-graph/);
         expect(result.status, label).not.toBe(0);
         expect(result.stderr, label).toMatch(CONFLICT);
       }
