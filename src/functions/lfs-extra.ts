@@ -1,4 +1,4 @@
-import { checkedOperand, checkedOperands, checkedRevision } from '../core/operands.js';
+import { checkedLfsObjectIds, checkedOperand, checkedRevision } from '../core/operands.js';
 import type {
   LfsPreDownloadOpts,
   LfsPreDownloadResult,
@@ -123,7 +123,7 @@ export async function lfsPreUpload(
   // Get OIDs to upload
   let oids: string[];
   if (opts?.oids && opts.oids.length > 0) {
-    oids = checkedOperands('lfs.preUpload', 'oids', opts.oids);
+    oids = checkedLfsObjectIds('lfs.preUpload', 'oids', opts.oids);
   } else {
     // Get all LFS objects that need to be pushed
     const lsFilesResult = await runner.run(context, ['lfs', 'ls-files', '--all', '--long'], {
