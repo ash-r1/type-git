@@ -3356,12 +3356,13 @@
       ]
     },
     "total": "472392",
-    "accepted": "317844",
-    "nodes": 33,
+    "accepted": "282528",
+    "nodes": 56,
     "isolatedRuleWitnesses": {
       "lfsFetch.all-include": "{\"all\":true,\"include\":\"\"}",
       "lfsFetch.all-exclude": "{\"all\":true,\"exclude\":\"\"}",
-      "lfsFetch.all-recent": "{\"all\":true,\"recent\":true}"
+      "lfsFetch.all-recent": "{\"all\":true,\"recent\":true}",
+      "lfsFetch.json-prune": "{\"json\":true,\"prune\":true}"
     }
   },
   {

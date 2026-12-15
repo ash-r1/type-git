@@ -26,4 +26,12 @@ export const lfsFetchConstraints = [
     reason: 'Git rejects these simultaneous modes or operands.',
     source: lfs('fetch'),
   },
+  {
+    id: 'lfsFetch.json-prune',
+    kind: 'exclusive',
+    keys: ['json', 'prune'],
+    origin: 'git',
+    reason: 'git lfs fetch refuses --json with --prune.',
+    source: lfs('fetch'),
+  },
 ] as const satisfies readonly Constraint[];
