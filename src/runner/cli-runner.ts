@@ -1332,7 +1332,9 @@ export class CliRunner {
     }
 
     // A provider that threw (or answered with an invalid credential) explains a failed command
-    // better than Git's authentication error does.
+    // better than Git's authentication error does. When a later helper answered and the command
+    // succeeded, the success stands (as documented on CredentialConfig.provider): the work Git
+    // did is not reported as failed.
     if (credentialState.failed && result.exitCode !== 0 && !result.aborted) {
       throw credentialState.error;
     }
