@@ -106,14 +106,12 @@ describe('outputUntilAbortedExit', () => {
   it('leaves no timer behind when the output ends first', async () => {
     vi.useFakeTimers();
     try {
-      const result = outputUntilAbortedExit(
-        Promise.resolve('out'),
-        Promise.resolve(0),
-        Promise.resolve(),
-        'x',
-      );
+      const [exited, exit] = deferred();
+      const result = outputUntilAbortedExit(Promise.resolve('out'), exited, Promise.resolve(), 'x');
       await expect(result).resolves.toBe('out');
-      await vi.runAllTimersAsync();
+      // The exit is seen only after the call has returned.
+      exit();
+      await vi.advanceTimersByTimeAsync(0);
       expect(vi.getTimerCount()).toBe(0);
     } finally {
       vi.useRealTimers();

@@ -154,19 +154,26 @@ describe('DenoExecAdapter', () => {
       assertEquals(result.aborted, true);
     });
 
-    it('resolves an abort that comes after the process exited with a descendant running', async () => {
-      const controller = new AbortController();
-      const started = Date.now();
-      const timer = setTimeout(() => controller.abort(), 300);
-      const result = await adapter.spawn({
-        argv: ['sh', '-c', 'echo done; sleep 1 &'],
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
-      assertEquals(result.aborted, true);
-      // The output is given up with the wait.
-      assertEquals(result.stdout, '');
-      assert(Date.now() - started < 900, 'the call waited for the descendant');
+    it({
+      name: 'resolves an abort that comes after the process exited with a descendant running',
+      // The descendant keeps the output read pending until it exits; wait for that below.
+      sanitizeOps: false,
+      sanitizeResources: false,
+      fn: async () => {
+        const controller = new AbortController();
+        const started = Date.now();
+        const timer = setTimeout(() => controller.abort(), 300);
+        const result = await adapter.spawn({
+          argv: ['sh', '-c', 'echo done; sleep 1 &'],
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        assertEquals(result.aborted, true);
+        // The output is given up with the wait.
+        assertEquals(result.stdout, '');
+        assert(Date.now() - started < 900, 'the call waited for the descendant');
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+      },
     });
 
     it({
