@@ -10,6 +10,7 @@ import type {
   BranchDeleteOpts,
   BranchInfo,
   BranchOpts,
+  BranchRenameOpts,
   WorktreeRepo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
@@ -259,14 +260,14 @@ export async function branchRename(
   repo: WorktreeRepo,
   oldName: string,
   newName: string,
-  opts?: ExecOpts,
+  opts?: BranchRenameOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
   await runner.runOrThrow(
     context,
     [
       'branch',
-      '-m',
+      opts?.force ? '-M' : '-m',
       checkedOperand('branch.rename', 'oldName', oldName),
       checkedNewBranchName(
         'branch.rename',

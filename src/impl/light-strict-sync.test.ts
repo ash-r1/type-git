@@ -24,6 +24,7 @@ import {
   BRANCH,
   BRANCH_CREATE,
   BRANCH_DELETE,
+  BRANCH_RENAME,
   CLONE,
   COMMIT,
   DIFF,
@@ -126,6 +127,12 @@ const CASES: Case[] = [
     command: 'branch',
     samples: BRANCH_DELETE,
     call: ({ repo }, o) => repo.branch.delete('topic', o),
+  },
+  {
+    method: 'branch.rename',
+    command: 'branch',
+    samples: BRANCH_RENAME,
+    call: ({ repo }, o) => repo.branch.rename('topic', 'renamed', o),
   },
   {
     method: 'clone',

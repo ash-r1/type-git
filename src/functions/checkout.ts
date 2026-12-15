@@ -97,6 +97,9 @@ export async function checkout(
 
     if (pathOpts?.pathspecFromFile !== undefined) {
       args.push(`--pathspec-from-file=${pathOpts.pathspecFromFile}`);
+      if (pathOpts.pathspecFileNul) {
+        args.push('--pathspec-file-nul');
+      }
     }
 
     // Add source tree-ish if specified

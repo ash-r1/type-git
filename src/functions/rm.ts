@@ -1,4 +1,4 @@
-import { validatePathInput } from '../core/option-rules.js';
+import { validateOptions, validatePathInput } from '../core/option-rules.js';
 import type { RmOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
@@ -32,6 +32,7 @@ export async function rm(
   opts?: RmOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
+  validateOptions('rm', opts);
   validatePathInput('rm', paths, opts);
   const args = ['rm'];
 
@@ -67,6 +68,9 @@ export async function rm(
 
   if (opts?.pathspecFromFile !== undefined) {
     args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts.pathspecFileNul) {
+      args.push('--pathspec-file-nul');
+    }
   }
 
   const pathList = Array.isArray(paths) ? paths : [paths];

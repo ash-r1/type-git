@@ -128,6 +128,9 @@ export async function commit(
 
   if (opts?.pathspecFromFile !== undefined) {
     args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts.pathspecFileNul) {
+      args.push('--pathspec-file-nul');
+    }
   }
 
   if (opts?.allowEmptyMessage) {

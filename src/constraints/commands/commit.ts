@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, contract, git } from './helpers.js';
+import { active, contract, git, pathspecFileNulRequiresFile } from './helpers.js';
 
 export const commitConstraints = [
   {
@@ -69,4 +69,5 @@ export const commitConstraints = [
     reason: 'Include mode needs a pathspec file because repo.commit emits no paths.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/commit.c',
   },
+  pathspecFileNulRequiresFile('commit', 'builtin/commit.c'),
 ] as const satisfies readonly Constraint[];
