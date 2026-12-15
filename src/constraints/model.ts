@@ -33,13 +33,19 @@ export type Predicate =
         | 'bytesPositive'
         | 'timestampNotDefault'
         /** An array names some value more than once. */
-        | 'repeated';
+        | 'repeated'
+        /** An array holds a word that starts with '-', other than a lone '-'. */
+        | 'includesOptionWord';
     }
   | { key: string; test: 'equals' | 'notEquals'; value: string | number | boolean }
   | { key: string; test: 'startsWith'; value: string }
+  /** A string holds the value anywhere (a line feed inside a reference, for example). */
+  | { key: string; test: 'contains'; value: string }
   | { key: string; test: 'optionValuesNonempty'; value: string }
   | { key: string; test: 'includes' | 'equalsKey'; valueKey: string }
-  | { key: string; test: 'lengthEquals'; value: number };
+  | { key: string; test: 'lengthEquals'; value: number }
+  /** An array holds at least `atLeast` words that do not end with `suffix`. */
+  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number };
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -47,6 +53,8 @@ export type Constraint = Evidence & {
   nativeEmptyPickaxe?: boolean;
   /** The selected executable owns this version-dependent deprecation prerequisite. */
   nativeWhatchangedOptIn?: boolean;
+  /** Git checks this before it reaches a help word, so a help request does not skip it. */
+  beforeHelp?: boolean;
   /** The selected executable owns pack-redundant deprecation policy. */
   nativePackRedundantOptIn?: boolean;
 } & (
@@ -98,6 +106,12 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       );
     case 'lengthEquals':
       return Array.isArray(value) && value.length === predicate.value;
+    case 'countWithoutSuffix':
+      return (
+        Array.isArray(value) &&
+        value.filter((item) => typeof item !== 'string' || !item.endsWith(predicate.suffix))
+          .length >= predicate.atLeast
+      );
     case 'equalsKey':
       return value === options[predicate.valueKey];
     case 'includes':
@@ -131,12 +145,19 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return value !== undefined;
     case 'repeated':
       return Array.isArray(value) && new Set(value).size !== value.length;
+    case 'includesOptionWord':
+      return (
+        Array.isArray(value) &&
+        value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
+      );
     case 'equals':
       return value === predicate.value;
     case 'notEquals':
       return value !== predicate.value;
     case 'startsWith':
       return typeof value === 'string' && value.startsWith(predicate.value);
+    case 'contains':
+      return typeof value === 'string' && value.includes(predicate.value);
   }
 }
 

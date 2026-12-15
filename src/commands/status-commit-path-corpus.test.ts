@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/status-commit-path-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/status-commit-path-corpus.json')>(
+  'status-commit-path-corpus.json',
+);
 
 const EMPTY_PATHSPEC_DIAGNOSTIC = /empty string is not a valid pathspec/;
 const NO_PATHS_DIAGNOSTIC = /No paths/;

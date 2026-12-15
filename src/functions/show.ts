@@ -1,0 +1,64 @@
+import { checkedOperand } from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
+import type { ShowOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+
+export async function show(
+  repo: WorktreeRepoHandle,
+  object: string,
+  opts?: ShowOpts & ExecOpts,
+): Promise<string> {
+  const { runner, context } = repoStateOf(repo);
+  validateOptions('show', opts);
+  const args = ['show'];
+
+  if (opts?.stat) {
+    args.push('--stat');
+  }
+
+  if (opts?.nameOnly) {
+    args.push('--name-only');
+  }
+
+  if (opts?.nameStatus) {
+    args.push('--name-status');
+  }
+
+  if (opts?.format !== undefined) {
+    args.push(`--format=${opts.format}`);
+  }
+
+  // New options
+  if (opts?.quiet) {
+    args.push('--quiet');
+  }
+
+  if (opts?.source) {
+    args.push('--source');
+  }
+
+  if (opts?.useMailmap) {
+    args.push('--use-mailmap');
+  }
+
+  if (opts?.decorateRefs !== undefined) {
+    args.push('--decorate-refs', opts.decorateRefs);
+  }
+
+  if (opts?.decorateRefsExclude !== undefined) {
+    args.push('--decorate-refs-exclude', opts.decorateRefsExclude);
+  }
+
+  if (opts?.decorate) {
+    args.push(`--decorate=${opts.decorate}`);
+  }
+
+  args.push(checkedOperand('show', 'object', object));
+
+  const result = await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+
+  return result.stdout;
+}

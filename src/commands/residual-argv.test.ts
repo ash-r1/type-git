@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/residual-argv-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { refusesLiteralOperand } from '../../test/support/literal-operand.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import { initialParserPass } from './initial-parser-pass.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/residual-argv-corpus.json')>(
+  'residual-argv-corpus.json',
+);
 
 describe('residual argv after the initial parser', () => {
   it('matches independent native results without changing the emitted argv', () => {

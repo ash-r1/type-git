@@ -171,6 +171,11 @@ describe('convenience APIs reject option-like operands', () => {
       ['lfs.preUpload oids', (r: WorktreeRepo) => r.lfsExtra.preUpload({ oids: ['--dry-run'] })],
       ['lfs.preDownload remote', (r: WorktreeRepo) => r.lfsExtra.preDownload({ remote: '--all' })],
       ['lfs.preDownload ref', (r: WorktreeRepo) => r.lfsExtra.preDownload({ ref: '--all' })],
+      ['lfs.lsFiles ref', (r: WorktreeRepo) => r.lfs.lsFiles({ ref: '--branches' })],
+      [
+        'lfs.lsFiles ref with a line feed',
+        (r: WorktreeRepo) => r.lfs.lsFiles({ ref: 'HEAD\n--branches', deleted: true }),
+      ],
     ])('%s rejects an option-like operand', async (_name, call) => {
       await expectRejected(() => call(repo));
     });
