@@ -475,6 +475,365 @@
         }
       }
     },
+    "commands/command_migrate.go": {
+      "sha256": "64f29006352d8c0447ba42424900b7ea2ebb203b7e0f1d9ca05e242265a0529c",
+      "functions": {
+        "currentRefToMigrate": {
+          "sites": [],
+          "references": []
+        },
+        "ensureWorkingCopyClean": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "Could not determine if working copy is dirty",
+              "line": 340
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not read answer",
+              "line": 361
+            },
+            {
+              "call": "Exit",
+              "text": "working copy must not be dirty",
+              "line": 385
+            }
+          ],
+          "references": []
+        },
+        "fetchRemoteRefs": {
+          "sites": [],
+          "references": []
+        },
+        "formatRefName": {
+          "sites": [],
+          "references": []
+        },
+        "getHistoryRewriter": {
+          "sites": [],
+          "references": [
+            "buildFilepathFilterWithPatternType",
+            "getIncludeExcludeArgs"
+          ]
+        },
+        "getObjectDatabase": {
+          "sites": [],
+          "references": []
+        },
+        "getRemoteRefs": {
+          "sites": [],
+          "references": [
+            "fetchRemoteRefs"
+          ]
+        },
+        "includeExcludeRefs": {
+          "sites": [],
+          "references": [
+            "currentRefToMigrate",
+            "formatRefName",
+            "getRemoteRefs",
+            "isSpecialGitRef"
+          ]
+        },
+        "isSpecialGitRef": {
+          "sites": [],
+          "references": []
+        },
+        "migrate": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 75
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #2",
+              "line": 80
+            }
+          ],
+          "references": [
+            "rewriteOptions",
+            "setupRepository"
+          ]
+        },
+        "rewriteOptions": {
+          "sites": [],
+          "references": [
+            "includeExcludeRefs"
+          ]
+        }
+      }
+    },
+    "commands/command_migrate_export.go": {
+      "sha256": "b65dd5a287fdf6ddd8d844aed7b9e49eada6944cb781c53cbf19468818bb018e",
+      "functions": {
+        "migrateExportCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 30
+            },
+            {
+              "call": "ExitWithError",
+              "text": "One or more files must be specified with --include",
+              "line": 38
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #2",
+              "line": 110
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Invalid remote %s provided",
+              "line": 119
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #3",
+              "line": 149
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #4",
+              "line": 156
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #5",
+              "line": 162
+            }
+          ],
+          "references": [
+            "ensureWorkingCopyClean",
+            "getAPIClient",
+            "getHistoryRewriter",
+            "getObjectDatabase",
+            "getTransferManifestOperationRemote",
+            "gitIndexer.Close",
+            "newDownloadQueue",
+            "performForceCheckout",
+            "prune",
+            "rewriteOptions",
+            "setupRepository",
+            "singleCheckout.Close",
+            "trackedFromAttrs",
+            "trackedFromExportFilter",
+            "trackedToBlob"
+          ]
+        },
+        "performForceCheckout": {
+          "sites": [],
+          "references": []
+        },
+        "trackedFromExportFilter": {
+          "sites": [],
+          "references": [
+            "escapeAttrPattern"
+          ]
+        }
+      }
+    },
+    "commands/command_migrate_import.go": {
+      "sha256": "e4e46646d0ed7cba61070610fa7b10dbbe58d6b2f3abead2c394044fb404f07f",
+      "functions": {
+        "checkoutNonBare": {
+          "sites": [],
+          "references": []
+        },
+        "findEntry": {
+          "sites": [],
+          "references": []
+        },
+        "generateMigrateCommitMessage": {
+          "sites": [],
+          "references": []
+        },
+        "migrateImportCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 36
+            },
+            {
+              "call": "ExitWithError",
+              "text": "--no-rewrite and --fixup cannot be combined",
+              "line": 47
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Expected one or more files with --no-rewrite",
+              "line": 51
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to find current reference",
+              "line": 56
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to load commit",
+              "line": 62
+            },
+            {
+              "call": "ExitWithError",
+              "text": "No Git LFS filters found in '.gitattributes'",
+              "line": 69
+            },
+            {
+              "call": "ExitWithError",
+              "text": "File %s did not match any Git LFS filters in '.gitattributes'",
+              "line": 76
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not rewrite %q",
+              "line": 83
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to write commit",
+              "line": 110
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to update ref",
+              "line": 114
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not checkout",
+              "line": 118
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot use --fixup with --include, --exclude",
+              "line": 127
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot parse --above=<n>",
+              "line": 140
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot use --above with --include, --exclude, --fixup",
+              "line": 145
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not checkout #2",
+              "line": 266
+            }
+          ],
+          "references": [
+            "checkoutNonBare",
+            "clean",
+            "ensureWorkingCopyClean",
+            "escapeGlobCharacters",
+            "generateMigrateCommitMessage",
+            "getHistoryRewriter",
+            "getIncludeExcludeArgs",
+            "getObjectDatabase",
+            "gitIndexer.Close",
+            "installHooks",
+            "migrate",
+            "rewriteTree",
+            "singleCheckout.Close",
+            "trackedFromAttrs",
+            "trackedFromFilter",
+            "trackedToBlob"
+          ]
+        },
+        "rewriteTree": {
+          "sites": [],
+          "references": [
+            "clean",
+            "findEntry"
+          ]
+        },
+        "trackedFromAttrs": {
+          "sites": [],
+          "references": []
+        },
+        "trackedFromFilter": {
+          "sites": [],
+          "references": [
+            "escapeAttrPattern"
+          ]
+        },
+        "trackedToBlob": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "commands/command_migrate_info.go": {
+      "sha256": "818b80cfb1755860d89473aff1665bc77dcc7067bebab299584513eb6a8d990d",
+      "functions": {
+        "MapToEntries": {
+          "sites": [],
+          "references": []
+        },
+        "findEntryByExtension": {
+          "sites": [],
+          "references": []
+        },
+        "migrateInfoCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 67
+            },
+            {
+              "call": "ExitWithError",
+              "text": "cannot parse --above=<n>",
+              "line": 77
+            },
+            {
+              "call": "ExitWithError",
+              "text": "cannot parse --unit=<unit>",
+              "line": 83
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unsupported --pointers option value",
+              "line": 99
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot use --fixup with --include, --exclude",
+              "line": 106
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot use --fixup with --pointers=%s",
+              "line": 109
+            }
+          ],
+          "references": [
+            "MapToEntries",
+            "findEntryByExtension",
+            "getHistoryRewriter",
+            "getIncludeExcludeArgs",
+            "getObjectDatabase",
+            "gitIndexer.Close",
+            "migrate",
+            "removeEmptyEntries",
+            "singleCheckout.Close"
+          ]
+        },
+        "removeEmptyEntries": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "commands/command_prune.go": {
       "sha256": "edc9632c74fbac6d1089f1a5d58cfe43818a9b938eb34b6519ff0644544b4f16",
       "functions": {

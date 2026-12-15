@@ -1,33 +1,47 @@
 import { checkedOperand } from '../core/operands.js';
+import type { WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
 /**
- * Read or modify symbolic refs
+ * Read a symbolic ref
+ *
+ * Wraps: `git symbolic-ref --quiet <name>`
+ *
+ * Returns the full name of the ref that `name` points to, or `undefined` when `name` is not a
+ * symbolic ref (for example a detached `HEAD`) or does not exist (Git exits with 1). A symbolic
+ * ref whose target does not exist returns that target. Other failures, such as an invalid ref
+ * name or a symbolic ref loop (Git exits with 128), still throw `GitError`.
+ *
+ * @example
+ * ```typescript
+ * // Read what HEAD points to ('refs/heads/main'), or undefined when HEAD is detached
+ * const branch = await plumbing.symbolicRef(repo, 'HEAD');
+ * ```
  */
 export function symbolicRef(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   name: string,
   newRef?: undefined,
   opts?: ExecOpts,
 ): Promise<string | undefined>;
 
 export function symbolicRef(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   name: string,
   newRef: string,
   opts?: ExecOpts,
 ): Promise<undefined>;
 
 export function symbolicRef(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   name: string,
   newRef?: string,
   opts?: ExecOpts,
 ): Promise<string | undefined>;
 
 export async function symbolicRef(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   name: string,
   newRef?: string,
   opts?: ExecOpts,

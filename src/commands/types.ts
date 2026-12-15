@@ -38,6 +38,8 @@ import type {
   ConstraintRequirement,
   RevisionListStatus,
 } from '../constraints/types.js';
+import type { GitContext } from '../core/context.js';
+import type { Repo } from '../core/repo.js';
 import type { GitOutputMode, RawExecOpts, RawResult } from '../core/types.js';
 import type { ArgumentsHaveLiteralNul } from './argument-string-types.js';
 import type { COMMAND_SPECS } from './generated.js';
@@ -3071,6 +3073,68 @@ export interface GitCommandClient {
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
   command<C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+    command: C,
+    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    opts: GitCommandExecOpts<GitOutputMode> | undefined,
+  ): Promise<RawResult<string | Uint8Array>>;
+}
+
+/** Where a grammar-checked command runs: in a repository, or with no repository selected. */
+export type GitCommandTarget = Repo | GitContext;
+
+/** Signature of `command()` from `type-git/strict`. */
+export interface GitCommandFunction {
+  <C extends UsageCommand, const A extends readonly unknown[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
+  ): Promise<RawResult<Uint8Array>>;
+  <C extends UsageCommand, const A extends readonly unknown[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
+  <C extends UsageCommand, const A extends readonly unknown[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    opts: GitCommandExecOpts<GitOutputMode> | undefined,
+  ): Promise<RawResult<string | Uint8Array>>;
+
+  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
+  ): Promise<RawResult<Uint8Array>>;
+  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
+  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    opts: GitCommandExecOpts<GitOutputMode> | undefined,
+  ): Promise<RawResult<string | Uint8Array>>;
+  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
+  ): Promise<RawResult<Uint8Array>>;
+  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
+  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+    target: GitCommandTarget,
     command: C,
     args: A & NoInfer<CheckedCommandArguments<C, A>>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,

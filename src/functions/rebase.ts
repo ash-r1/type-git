@@ -1,8 +1,8 @@
 import { checkedOptionValue, checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { RebaseOpts } from '../core/repo.js';
+import type { RebaseOpts, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
-import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { lfsModeEnv, repoStateOf } from '../internal/repo-state.js';
 
 /**
  * Apply options (--apply, --whitespace) select the apply backend, which cmd_rebase refuses
@@ -28,10 +28,18 @@ function checkRebaseBackend(opts: RebaseOpts | undefined): void {
   }
 }
 
-export async function rebase(
-  repo: WorktreeRepoHandle,
-  opts?: RebaseOpts & ExecOpts,
-): Promise<void> {
+/**
+ * Reapply commits on top of another base
+ *
+ * Wraps: `git rebase`
+ *
+ * @example
+ * ```typescript
+ * await git.rebase(repo, { onto: 'main' });
+ * await git.rebase(repo, { abort: true });
+ * ```
+ */
+export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('rebase', opts);

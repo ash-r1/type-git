@@ -1,5 +1,5 @@
 /**
- * type-git/strict - grammar-checked `command()` for type-git clients and repositories.
+ * type-git/strict - grammar-checked `command()` for repositories, contexts and the classes.
  *
  * The main `type-git` entry point ships `raw()`, the high-level API, parsers, and the runtime
  * checks against argument injection. This entry point adds `command()`, which checks typed
@@ -8,20 +8,29 @@
  *
  * @example
  * ```typescript
- * import { TypeGit } from 'type-git/node';
- * import { strict } from 'type-git/strict';
+ * import * as git from 'type-git';
+ * import { createContext } from 'type-git/node';
+ * import { command } from 'type-git/strict';
  *
- * const repo = strict(await (await TypeGit.create()).open('/path/to/repo'));
- * await repo.command('log', [['--oneline'], ['-n', '5']]);
- * await repo.status(); // every other method is still available
+ * const repo = await git.openRepo(createContext(), '/path/to/repo');
+ * await command(repo, 'log', [['--oneline'], ['-n', '5']]);
  * ```
+ *
+ * `strict()` still adds the same check as a `command()` method to a client or repository of
+ * the classes.
  */
 
-import type { GitCommandClient, GitCommandName } from '../commands/types.js';
+import type {
+  GitCommandClient,
+  GitCommandFunction,
+  GitCommandName,
+  GitCommandTarget,
+} from '../commands/types.js';
 import type { Git } from '../core/git.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, type GitOutputMode, type RawResult } from '../core/types.js';
 import { commandHostOf } from '../internal/command-host.js';
+import { contextRunner, isGitContext, repoStateOf } from '../internal/repo-state.js';
 import type { CommandRunOptions } from '../runner/cli-runner.js';
 import { strictCommandRunner } from './command-runner.js';
 
@@ -30,7 +39,9 @@ export type {
   GitCommandArgument,
   GitCommandClient,
   GitCommandExecOpts,
+  GitCommandFunction,
   GitCommandName,
+  GitCommandTarget,
 } from '../commands/types.js';
 
 /** A Git client, worktree repository, or bare repository extended with `command()`. */
@@ -82,3 +93,31 @@ export function strict<T extends Git | WorktreeRepo | BareRepo>(target: T): Stri
     },
   }) as Strict<T>;
 }
+
+async function runCommand(
+  target: GitCommandTarget,
+  name: GitCommandName,
+  args: readonly unknown[],
+  opts?: CommandRunOptions & { stdout?: GitOutputMode; throwOnNonZero?: boolean },
+): Promise<RawResult<string | Uint8Array>> {
+  if (isGitContext(target)) {
+    return await strictCommandRunner(contextRunner(target)).runCommand(
+      { type: 'global' },
+      name,
+      args,
+      undefined,
+      opts,
+    );
+  }
+  const { runner, context } = repoStateOf(target);
+  return await strictCommandRunner(runner).runCommand(context, name, args, true, opts);
+}
+
+/**
+ * Run a Git command whose argv is checked against Git's option grammar.
+ *
+ * `target` is a repository from `openRepo`, `clone`, `init`, ... (the command runs in it), or a
+ * context (the command runs with no repository selected, as for `clone` or `ls-remote <url>`).
+ * Throws `GitArgumentError` for any other value.
+ */
+export const command: GitCommandFunction = runCommand as GitCommandFunction;
