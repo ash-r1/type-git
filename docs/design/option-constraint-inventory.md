@@ -207,6 +207,7 @@ Clone: 26 independent components, 275 exhaustively enumerated representative ass
 | lfsFetch | lfsFetch.all-include | git | `{"kind":"exclusive","keys":["all","include"]}` | [Git rejects these simultaneous modes or operands.](https://github.com/git-lfs/git-lfs/blob/v3.6.1/docs/man/git-lfs-fetch.adoc) |
 | lfsFetch | lfsFetch.all-exclude | git | `{"kind":"exclusive","keys":["all","exclude"]}` | [Git rejects these simultaneous modes or operands.](https://github.com/git-lfs/git-lfs/blob/v3.6.1/docs/man/git-lfs-fetch.adoc) |
 | lfsFetch | lfsFetch.all-recent | git | `{"kind":"exclusive","keys":["all","recent"]}` | [Git rejects these simultaneous modes or operands.](https://github.com/git-lfs/git-lfs/blob/v3.6.1/docs/man/git-lfs-fetch.adoc) |
+| lfsFetch | lfsFetch.json-prune | git | `{"kind":"exclusive","keys":["json","prune"]}` | [git lfs fetch refuses --json with --prune.](https://github.com/git-lfs/git-lfs/blob/v3.6.1/docs/man/git-lfs-fetch.adoc) |
 | lfsStatus | lfsStatus.unsupported | type-git | `{"kind":"unsupported","keys":["porcelain"]}` | [LFS status metadata is parsed from JSON.](./option-constraints.md) |
 | lfsStatus | lfsStatus.json | type-git | `{"kind":"value","key":"json","allowed":[true]}` | [Structured LFS metadata is parsed from JSON.](./option-constraints.md) |
 | lfsLsFiles | lfsLsFiles.unsupported | type-git | `{"kind":"unsupported","keys":["debug","nameOnly"]}` | [LFS file metadata requires JSON records with object IDs and sizes.](./option-constraints.md) |
