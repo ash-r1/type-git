@@ -94798,6 +94798,28 @@ const commandSpec391 = {
       source:
         'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go',
     },
+    {
+      id: 'cli.lfs.fetch.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'cli.lfs.fetch.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
   ],
 } as const satisfies CommandSpec;
 const commandSpec392 = {
@@ -95304,6 +95326,28 @@ const commandSpec404 = {
       reason:
         'type-git restriction: git-lfs joins the references with line feeds for git rev-list --stdin, so a line feed inside a reference starts another line, which rev-list reads as a revision or a pseudo-option such as --branches. Such references are refused.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/rev_list_scanner.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
     },
   ],
 } as const satisfies CommandSpec;
@@ -96273,7 +96317,30 @@ const commandSpec416 = {
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_pull.go',
   separator: true,
-  rules: [],
+  rules: [
+    {
+      id: 'cli.lfs.pull.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'cli.lfs.pull.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+  ],
 } as const satisfies CommandSpec;
 const commandSpec417 = {
   argv: ['lfs', 'push'],

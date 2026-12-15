@@ -102,10 +102,37 @@ const RULES = [
   [/^Could not checkout \(are you not in the middle of a merge\?\)/, 'conflict'],
   [/^Cannot specify both --verify-remote and --no-verify-remote$/, 'verify'],
   [/^Invalid value for --when-unverified: /, 'when-unverified'],
+  // wildmatch v2.0.1 panics while git-lfs builds the --include/--exclude filter.
+  [/^panic: (wildmatch: unknown class: |unclosed character class$|wildmatch: unclosed escape$|runtime error: index out of range )/, 'patterns'],
 ];
 const DELEGATED = new Set(['remote', 'reference', 'scan', 'dash-reference', 'object-path', 'conflict']);
 const HELP = [['-h'], ['--help'], ['--help', false]];
 const FILTERS = [['-I', 'x'], ['--include', 'x'], ['--include', ''], ['-X', 'y'], ['--exclude', 'y'], ['--exclude', '']];
+/**
+ * Pattern lists that wildmatch v2.0.1 parses or panics on, each run with -I and -X and with no
+ * operand or the origin remote: an unknown, unclosed or upper-case class, a range or escape that
+ * ends a component, a backslash that becomes a slash, and a bad pattern after a good one.
+ */
+const PATTERNS = [
+  '[[:bogus:]]',
+  '[[:alpha',
+  'x[a-',
+  'x[a-\\\\\\',
+  'x[a\\',
+  'a/[a-/b',
+  '[a-,b',
+  'ok,[[:x:]]',
+  'x/[^[:nope:]]',
+  '[[:ALPHA:]]',
+  '[[:d\u0130git:]]',
+  '\\[[:x:]]',
+  'a\\',
+  'a[',
+  ' , ',
+];
+const patternRows = PATTERNS.flatMap((pattern) =>
+  [['-I', pattern], ['--exclude', pattern]].flatMap((word) => [[word], [word, operand('origin')]]),
+);
 /** The SHA-256 of empty content, which git-lfs maps to the null device. */
 const EMPTY_OID = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 const COMMANDS = {
@@ -154,10 +181,14 @@ const COMMANDS = {
     extra: [
       [['--json'], ['--prune'], ['--prune', false]],
       [['--prune'], ['--json'], ['--json', false]],
+      ...patternRows,
+      // --all refuses any filter before git-lfs builds it.
+      [['--all'], ['-I', '[[:bogus:]]']],
     ],
   },
   'lfs pull': {
     words: [...HELP, ['--'], ...FILTERS],
+    extra: patternRows,
     operands: [
       [],
       [operand('origin')],

@@ -83,6 +83,8 @@ const RULES = [
   [/^Could not scan for Git LFS tree: /, 'object-resolution'],
   [/^Only one of the --local, --system, --worktree, and --file options can be specified\.$/, 'destination'],
   [/^You cannot use --force and --manual options together$/, 'force-manual'],
+  // wildmatch v2.0.1 panics while git-lfs builds the --include/--exclude filter.
+  [/^panic: (wildmatch: unknown class: |unclosed character class$|wildmatch: unclosed escape$|runtime error: index out of range )/, 'patterns'],
 ];
 const DELEGATED = new Set(['object-resolution']);
 const HELP = [['-h'], ['--help'], ['--help', false]];
@@ -134,6 +136,26 @@ const COMMANDS = {
       [operand('HEAD\n--branches')],
       [operand('HEAD'), operand('HEAD\n--not')],
     ],
+    // Pattern lists that wildmatch v2.0.1 parses or panics on (see lfs-transfer-closure-corpus.mjs),
+    // each with -I and --exclude and with no operand or one reference.
+    extra: [
+      '[[:bogus:]]',
+      '[[:alpha',
+      'x[a-',
+  'x[a-\\\\\\',
+      'a/[a-/b',
+      '[a-,b',
+      'ok,[[:x:]]',
+      'x/[^[:nope:]]',
+      '[[:ALPHA:]]',
+      '[[:d\u0130git:]]',
+      '\\[[:x:]]',
+      'x[a\\',
+      'a[',
+      ' , ',
+    ].flatMap((pattern) =>
+      [['-I', pattern], ['--exclude', pattern]].flatMap((word) => [[word], [word, operand('HEAD')]]),
+    ),
   },
   'lfs install': {
     words: [

@@ -954,4 +954,37 @@ describe('lfs.fetch', () => {
     await repo.lfs.fetch({ json: true });
     expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
   });
+
+  it('refuses filter patterns that wildmatch panics on in fetch, pull and ls-files', async () => {
+    const adapters = createMockAdapters([
+      { stdout: '' },
+      { stdout: '' },
+      { stdout: '{"files":[]}' },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const pattern of ['[[:bogus:]]', '[[:a', 'x[a-', '[a-,b', 'x/[^[:nope:]]']) {
+      await expect(repo.lfs.fetch({ include: pattern })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.fetch({ exclude: ['*.bin', pattern] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      await expect(repo.lfs.pull({ include: [pattern] })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.pull({ exclude: ['*.bin', pattern] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      await expect(repo.lfs.lsFiles({ include: pattern })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.lsFiles({ exclude: [pattern] })).rejects.toThrow(GitArgumentError);
+    }
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    // CleanPaths drops a trailing backslash; Go lowers U+0130 to a plain i.
+    await repo.lfs.fetch({ include: ['[[:ALPHA:]]', '[[:d\u0130git:]]', 'x[a\\', 'a['] });
+    await repo.lfs.pull({ exclude: ['\\[[:x:]]'] });
+    await repo.lfs.lsFiles({ include: 'x[a\\' });
+    expect(
+      vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3)),
+    ).toEqual([
+      ['lfs', 'fetch', '--include', '[[:ALPHA:]],[[:d\u0130git:]],x[a\\,a['],
+      ['lfs', 'pull', '--exclude', '\\[[:x:]]'],
+      ['lfs', 'ls-files', '--json', '--include', 'x[a\\'],
+    ]);
+  });
 });
