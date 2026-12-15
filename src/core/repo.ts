@@ -2113,8 +2113,10 @@ export type LfsLocksOpts = CheckedOptions<
     verify?: boolean;
     /**
      * Limit number of results. A negative limit is refused unless `local` is set: git-lfs panics
-     * on it for a server or verifiable search, and a cached search refuses it (the light API sends
-     * `--json`, which would hide that refusal behind an empty result).
+     * on it for a server or verifiable search, and a cached search refuses it. This method always
+     * sends `--json`, under which git-lfs hides that cached-search refusal and returns no locks;
+     * the option check follows the `json` option as given, so only `cached` with `json: true`
+     * (and without `verify`) lets a negative limit through, to that empty result.
      */
     limit?: number;
     /** Output in JSON format */

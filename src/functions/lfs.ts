@@ -24,7 +24,7 @@ import type {
   RepoLfsUninstallOpts,
 } from '../core/repo.js';
 import type { ExecOpts, LfsMode } from '../core/types.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import {
   parseLfsFilesJson,
   parseLfsStatusJson,
@@ -447,18 +447,34 @@ export async function lfsLock(
     signal: opts?.signal,
   });
 
-  const data = JSON.parse(result.stdout) as {
+  type LockJson = {
     id: string;
     path: string;
-    owner: { name: string };
+    owner?: { name: string } | null;
     // biome-ignore lint/style/useNamingConvention: locked_at is from git-lfs JSON output
     locked_at: string;
   };
+  // git-lfs 3 prints an array with one entry per path it locked; older releases printed the
+  // lock itself.
+  const parsed = JSON.parse(result.stdout) as LockJson | LockJson[];
+  const data = Array.isArray(parsed) ? parsed[0] : parsed;
+  if (data === undefined) {
+    throw new GitError(
+      'ParseError',
+      `lfs.lock: git-lfs reported no lock for ${JSON.stringify(path)}`,
+      {
+        argv: args,
+        stdout: result.stdout,
+        stderr: result.stderr,
+        exitCode: result.exitCode,
+      },
+    );
+  }
 
   return {
     id: data.id,
     path: data.path,
-    owner: { name: data.owner.name },
+    owner: { name: data.owner?.name ?? '' },
     lockedAt: new Date(data.locked_at),
   };
 }

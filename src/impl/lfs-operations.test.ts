@@ -754,13 +754,15 @@ describe('lfs.trackList', () => {
 describe('lfs lock commands', () => {
   const argvOf = (adapters: RuntimeAdapters) =>
     vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
-  const lockJson = JSON.stringify({
+  const lock = {
     id: '7',
     path: 'a.bin',
     owner: { name: 'A' },
     // biome-ignore lint/style/useNamingConvention: Git LFS JSON field
     locked_at: '2026-01-01T00:00:00Z',
-  });
+  };
+  // git-lfs 3 prints an array with one entry per locked path.
+  const lockJson = JSON.stringify([lock]);
 
   it('sends the unlock ID attached to --id so later flags are not taken as its value', async () => {
     const adapters = createMockAdapters();
@@ -795,6 +797,19 @@ describe('lfs lock commands', () => {
     await expect(repo.lfs.locks({ cached: true, limit: -1 })).rejects.toThrow(GitArgumentError);
     await repo.lfs.locks({ local: true, limit: -1 });
     expect(argvOf(adapters)).toEqual([['lfs', 'locks', '--json', '--local', '--limit', '-1']]);
+  });
+
+  it('reads the lock from the array git-lfs 3 prints and from a legacy object', async () => {
+    const adapters = createMockAdapters([
+      { stdout: lockJson },
+      { stdout: JSON.stringify({ ...lock, owner: null }) },
+      { stdout: '[]' },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const expected = { id: '7', path: 'a.bin', lockedAt: new Date('2026-01-01T00:00:00Z') };
+    expect(await repo.lfs.lock('a.bin')).toEqual({ ...expected, owner: { name: 'A' } });
+    expect(await repo.lfs.lock('a.bin')).toEqual({ ...expected, owner: { name: '' } });
+    await expect(repo.lfs.lock('a.bin')).rejects.toThrow(GitError);
   });
 
   it('attaches lock and locks values to their flags', async () => {

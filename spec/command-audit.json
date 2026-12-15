@@ -2478,8 +2478,8 @@
             "kind": "platform",
             "disposition": "delegated",
             "basis": "platform",
-            "summary": "Paths are made relative to the top of the working tree with the separators of the host, so what names a file outside the working tree or a directory depends on the operating system; no flag or combination differs by platform.",
-            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+            "summary": "Paths are made relative to the top of the working tree with the separators of the host, so what names a file outside the working tree or a directory depends on the operating system. A server or --verify search allocates its result slice with --limit as its capacity before it asks the server, so a positive limit too large to allocate exits 2: on 64-bit hosts about 4.4e12 and above panic with \"makeslice: cap out of range\", and smaller values can stop with \"runtime: out of memory\" depending on the memory available. type-git accepts every safe integer here because the threshold depends on the host.",
+            "reason": "The operating system and the memory of the host decide these differences; the argv does not."
           }
         ]
       },
