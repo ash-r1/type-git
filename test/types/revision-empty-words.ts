@@ -65,9 +65,12 @@ git.command('log', [{ operand: ':/fix..x' }, ['--']]);
 git.command('log', [{ operand: 'HEAD..^{tree}' }, ['--']]);
 // An earlier --ignore-missing skips it.
 git.command('log', [['--ignore-missing'], { operand: '^..' }]);
-// "..." and "...." with empty sides mean HEAD; "...." splits at the first "..".
+// "..." has two empty sides, which mean HEAD.
 git.command('log', [{ operand: '...' }, ['--']]);
+// @ts-expect-error "...." splits into "" and ".", and a side that starts with "." never resolves.
 git.command('log', [{ operand: '....' }, ['--']]);
+// @ts-expect-error The same holds for the left side.
+git.command('log', [{ operand: '.x..HEAD' }, ['--']]);
 // @ts-expect-error A side that starts with "^" never resolves, also next to "!".
 git.command('log', [{ operand: 'HEAD..^!' }, ['--']]);
 // diff-tree reads -h only after setup_revisions, so the revision words are checked first.

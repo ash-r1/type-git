@@ -10,9 +10,10 @@
  * or HEAD, so they are left to Git.
  *
  * A range ("A..B" or "A...B", split at the first "..") fails the same way when one side is such a
- * name; an empty side means HEAD (revision.c:handle_dotdot). Git then tries the whole word as one
- * object name, and a name with ".." can only resolve where ":" (a path or message search) or "{"
- * (a "@{...}" or "^{...}" suffix) can hold it, so a word with either is left to Git.
+ * name or starts with "." (no ref name component starts with "."); an empty side means HEAD
+ * (revision.c:handle_dotdot). Git then tries the whole word as one object name, and a name with
+ * ".." can only resolve where ":" (a path or message search) or "{" (a "@{...}" or "^{...}"
+ * suffix) can hold it, so a word with either is left to Git.
  */
 
 /** No ref name may contain "^", "~" or ":", and an empty one does not exist. */
@@ -35,7 +36,12 @@ function unresolvableRange(word: string): boolean | undefined {
     // ".." and "..." are HEAD..HEAD (or a path "..", which Git tries first).
     return false;
   }
-  return unresolvableName(left) || unresolvableName(right);
+  return unresolvableSide(left) || unresolvableSide(right);
+}
+
+/** A range side can also not start with ".": no ref name component or object name does. */
+function unresolvableSide(side: string): boolean {
+  return unresolvableName(side) || side.startsWith('.');
 }
 
 export function validRevisionBase(value: unknown, separated: boolean): boolean {
@@ -59,6 +65,7 @@ type Base<V extends string> = V extends `^${infer R}` ? R : V;
 type UnresolvableName<N extends string> = N extends ':' | `^${string}` | `~${string}`
   ? true
   : false;
+type UnresolvableSide<N extends string> = N extends `.${string}` ? true : UnresolvableName<N>;
 type RangeSides<V extends string> = V extends `${infer L}..${infer R}`
   ? [L, R extends `.${infer S}` ? S : R]
   : never;
@@ -70,9 +77,9 @@ type UnresolvableRange<V extends string> = V extends `${string}${':' | '{'}${str
     : RangeSides<V> extends ['', '']
       ? false
       : RangeSides<V> extends [infer L extends string, infer R extends string]
-        ? UnresolvableName<L> extends true
+        ? UnresolvableSide<L> extends true
           ? true
-          : UnresolvableName<R>
+          : UnresolvableSide<R>
         : undefined;
 type ValidWord<V extends string> =
   UnresolvableRange<V> extends undefined

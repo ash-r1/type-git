@@ -63,7 +63,8 @@ const CASES: readonly (readonly string[])[] = [
   ['f', '~1'],
   ['HEAD', 'f', '^'],
   ['--ignore-missing', '^', 'HEAD'],
-  // Ranges: an empty side means HEAD; a side that is ":" or starts with "^" or "~" never resolves.
+  // Ranges: an empty side means HEAD; a side that is ":" or starts with "^", "~" or "." never
+  // resolves.
   ['^..'],
   ['^..', '--'],
   ['^..HEAD'],
@@ -81,6 +82,11 @@ const CASES: readonly (readonly string[])[] = [
   ['..HEAD', '--'],
   ['..', '--'],
   ['...', '--'],
+  ['....', '--'],
+  ['.....', '--'],
+  ['HEAD....', '--'],
+  ['....HEAD', '--'],
+  ['.x..HEAD', '--'],
   ['--ignore-missing', '^..'],
   ['--ignore-missing', 'HEAD..^', '--'],
   ['HEAD', '--', '^..'],
