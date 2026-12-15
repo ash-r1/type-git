@@ -30,6 +30,9 @@ const env = {
   GIT_AUTHOR_EMAIL: 'a@example.com',
   GIT_COMMITTER_NAME: 'A',
   GIT_COMMITTER_EMAIL: 'a@example.com',
+  // Fixed dates keep the template commit id, which some diagnostics name, reproducible.
+  GIT_AUTHOR_DATE: '2005-04-07T22:13:13Z',
+  GIT_COMMITTER_DATE: '2005-04-07T22:13:13Z',
   LC_ALL: 'C',
   GIT_PAGER: 'cat',
 };

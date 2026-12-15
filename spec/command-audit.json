@@ -2356,7 +2356,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Outside a repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs exits 128 once cobra has parsed the flags and handled help; in a bare repository lfs checkout prints \"This operation must be run in a work tree.\" and exits 0 before any rule below; it exits 2 when it cannot tell whether the repository is bare.",
+            "summary": "Outside a repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs exits 128 once cobra has parsed the flags and handled help; only after these repository checks pass does a bare repository make lfs checkout print \"This operation must be run in a work tree.\" and exit 0, before any rule below (so a bare repository with a nonempty lfs.repositoryformatversion other than 0 still exits 128); it exits 2 when it cannot tell whether the repository is bare.",
             "reason": "The repository the command runs in decides these refusals; the argv does not."
           },
           {
@@ -10471,7 +10471,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without a remote operand git-lfs uses the remote of the current branch or origin; lfs.fetchinclude and lfs.fetchexclude filter the paths; without the LFS filters installed the objects are downloaded but not checked out.",
+            "summary": "Without a remote operand git-lfs uses, in order, branch.<current>.remote, remote.lfsdefault, the only configured remote when there is exactly one, and otherwise origin (so a branch without a tracking remote and remote.lfsdefault=backup uses backup); lfs.fetchinclude and lfs.fetchexclude filter the paths; without the LFS filters installed the objects are downloaded but not checked out.",
             "reason": "The repository, its remotes and the local object store decide these outcomes."
           },
           {
@@ -10716,7 +10716,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "Before uploading for refs, git-lfs verifies the remote locks when lfs.<url>.locksverify is unset or true: it stops on an authentication error, on files locked by others (\"Cannot update locked files.\"), or when it cannot create the lock client.",
+            "summary": "Before uploading for refs, git-lfs queries the remote locks unless lfs.<url>.locksverify is false (or the transfer is standalone). Verification is enabled when locksverify is true, or when it is unset and the endpoint is a host known to support locking; then an authentication error or any other lock query error stops the push, and files locked by others stop it with \"Cannot update locked files.\". When locksverify is unset for any other remote, an authentication error is only a warning, another lock query error only prints advice to disable verification, and files locked by others are listed but the push goes on. In both states a server that answers that locking is not implemented turns verification off for that endpoint, and a lock cache that cannot be set up stops the push with \"Unable to create lock system\".",
             "reason": "The lfs.<url>.locksverify setting and the remote lock API decide these failures."
           },
           {
@@ -11084,7 +11084,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "The first operand of lfs fetch names the remote before any other check: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". A configured remote or a local directory may start with a dash and git-lfs accepts it; type-git refuses such an operand anyway, even after -- (see operands).",
+            "summary": "After git-lfs has set up the repository (so outside a repository an unconfigured remote name exits 128 with \"Not in a Git repository.\", not with \"Invalid remote name\") and before it reads standard input or resolves references, the first operand of lfs fetch names the remote: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". A configured remote or a local directory may start with a dash and git-lfs accepts it; type-git refuses such an operand anyway, even after -- (see operands).",
             "reason": "The configured remotes and the file system decide whether a remote operand is valid."
           },
           {
@@ -11122,7 +11122,7 @@
             ],
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "Each reference operand after the remote, and each nonempty line of standard input with --stdin, is resolved with git rev-parse <ref> --symbolic-full-name <ref>; an unresolvable one (the empty string included) exits 2, and so does an unborn or unresolvable HEAD without references and without --all.",
+            "summary": "Each reference operand after the remote, and each nonempty line of standard input with --stdin, is resolved with git rev-parse <ref> --symbolic-full-name <ref>; an unresolvable one (the empty string included) exits 2, and so does an unborn or unresolvable HEAD without --stdin, without references and without --all (with --stdin and empty input git-lfs never resolves HEAD).",
             "reason": "Object resolution decides these refusals."
           },
           {
@@ -11188,7 +11188,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, when verification against the remote fails, or when a file cannot be deleted.",
+            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, or when a file cannot be deleted. When verification against the remote finds reachable objects missing there, lfs fetch --prune exits 2 before deleting anything (it always halts; --when-unverified belongs to lfs prune only).",
             "reason": "The repository, the local object store and the remote decide these failures; no flag or operand reaches them."
           },
           {
@@ -11229,7 +11229,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without a remote operand git-lfs uses the remote of the current branch or origin; lfs.fetchinclude and lfs.fetchexclude filter the paths unless --all is given; lfs.fetchrecentalways turns on --recent; --prune uses the lfs.prune* settings.",
+            "summary": "Without a remote operand git-lfs uses, in order, branch.<current>.remote, remote.lfsdefault, the only configured remote when there is exactly one, and otherwise origin (so a branch without a tracking remote and remote.lfsdefault=backup uses backup); lfs.fetchinclude and lfs.fetchexclude filter the paths unless --all is given; lfs.fetchrecentalways turns on --recent; --prune uses the lfs.prune* settings.",
             "reason": "The repository, its remotes and the local object store decide these outcomes."
           },
           {
@@ -15653,7 +15653,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, when verification against the remote fails, or when a file cannot be deleted.",
+            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, or when a file cannot be deleted. When verification against the remote finds reachable objects missing there, --when-unverified=halt (the default) exits 2 before deleting anything, while --when-unverified=continue keeps those objects and goes on to delete the verified ones (lfs fetch --prune always halts).",
             "reason": "The repository, the local object store and the remote decide these failures; no flag or operand reaches them."
           },
           {
