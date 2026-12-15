@@ -134433,7 +134433,7 @@
     },
     {
       "command": "lfs locks",
-      "rules": 3,
+      "rules": 5,
       "domains": {
         "cached": [
           "undefined",
@@ -134507,10 +134507,12 @@
         ]
       },
       "total": "5467500",
-      "accepted": "2624400",
-      "nodes": 59,
+      "accepted": "2055600",
+      "nodes": 108,
       "isolatedRuleWitnesses": {
-        "lfsLocks.verify-limit": "{\"limit\":-2,\"operands\":[],\"verify\":true}",
+        "lfsLocks.limit-nonnegative": "{\"limit\":-2,\"operands\":[]}",
+        "lfsLocks.verify-limit-nonnegative": "{\"cached\":true,\"json\":true,\"limit\":-2,\"operands\":[],\"verify\":true}",
+        "lfsLocks.cached-limit-nonnegative": "{\"cached\":true,\"limit\":-2,\"operands\":[]}",
         "lfsLocks.cached": "{\"cached\":true,\"operands\":[],\"path\":\"value\"}",
         "lfsLocks.verify": "{\"operands\":[],\"path\":\"value\",\"verify\":true}"
       }

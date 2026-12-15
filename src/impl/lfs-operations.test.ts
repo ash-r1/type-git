@@ -750,3 +750,61 @@ describe('lfs.trackList', () => {
     ]);
   });
 });
+
+describe('lfs lock commands', () => {
+  const argvOf = (adapters: RuntimeAdapters) =>
+    vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
+  const lockJson = JSON.stringify({
+    id: '7',
+    path: 'a.bin',
+    owner: { name: 'A' },
+    // biome-ignore lint/style/useNamingConvention: Git LFS JSON field
+    locked_at: '2026-01-01T00:00:00Z',
+  });
+
+  it('sends the unlock ID attached to --id so later flags are not taken as its value', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.unlock('7', { id: '7', force: true, remote: 'origin' });
+    await repo.lfs.unlock('', { id: '-7' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'unlock', '--force', '--remote=origin', '--id=7'],
+      ['lfs', 'unlock', '--id=-7'],
+    ]);
+  });
+
+  it('unlocks a path as an operand after the flags', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.unlock('a.bin', { force: true, remote: 'origin' });
+    expect(argvOf(adapters)).toEqual([['lfs', 'unlock', '--force', '--remote=origin', 'a.bin']]);
+  });
+
+  it('refuses an unlock whose path differs from its ID', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.unlock('a.bin', { id: '7' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.unlock('-a', {})).rejects.toThrow(GitArgumentError);
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
+
+  it('refuses a negative locks limit unless the search is local', async () => {
+    const adapters = createMockAdapters([{ stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.locks({ limit: -1 })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.locks({ cached: true, limit: -1 })).rejects.toThrow(GitArgumentError);
+    await repo.lfs.locks({ local: true, limit: -1 });
+    expect(argvOf(adapters)).toEqual([['lfs', 'locks', '--json', '--local', '--limit', '-1']]);
+  });
+
+  it('attaches lock and locks values to their flags', async () => {
+    const adapters = createMockAdapters([{ stdout: lockJson }, { stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.lock('a.bin', { remote: '-r' });
+    await repo.lfs.locks({ remote: 'origin', path: '-p', id: '-i' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'lock', '--json', '--remote=-r', 'a.bin'],
+      ['lfs', 'locks', '--json', '--remote=origin', '--path=-p', '--id=-i'],
+    ]);
+  });
+});

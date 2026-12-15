@@ -438,7 +438,7 @@ export async function lfsLock(
   const args = ['lfs', 'lock', '--json'];
 
   if (opts?.remote) {
-    args.push('--remote', opts.remote);
+    args.push(`--remote=${opts.remote}`);
   }
 
   args.push(checkedOperand('lfs.lock', 'path', path));
@@ -476,19 +476,27 @@ export async function lfsUnlock(
 
   const args = ['lfs', 'unlock'];
 
-  if (opts?.id) {
-    args.push('--id');
-  }
-
   if (opts?.force) {
     args.push('--force');
   }
 
   if (opts?.remote) {
-    args.push('--remote', opts.remote);
+    args.push(`--remote=${opts.remote}`);
   }
 
-  args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
+  if (opts?.id) {
+    // --id takes the lock ID as its own value, and git-lfs refuses an ID together with paths,
+    // so the ID travels attached to the flag and no path operand follows.
+    if (pathOrId !== '' && pathOrId !== opts.id) {
+      throw new GitArgumentError(
+        `lfs.unlock: pathOrId ${JSON.stringify(pathOrId)} differs from id ` +
+          `${JSON.stringify(opts.id)}; git-lfs unlocks either one ID or a set of paths.`,
+      );
+    }
+    args.push(`--id=${opts.id}`);
+  } else {
+    args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
+  }
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -512,15 +520,15 @@ export async function lfsLocks(
   }
 
   if (opts?.remote) {
-    args.push('--remote', opts.remote);
+    args.push(`--remote=${opts.remote}`);
   }
 
   if (opts?.path) {
-    args.push('--path', opts.path);
+    args.push(`--path=${opts.path}`);
   }
 
   if (opts?.id) {
-    args.push('--id', opts.id);
+    args.push(`--id=${opts.id}`);
   }
 
   if (opts?.local) {
