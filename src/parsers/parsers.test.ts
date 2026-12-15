@@ -284,6 +284,14 @@ describe('detectErrorCategory', () => {
           'terminal prompts disabled\n',
       ),
     ).toBe('auth');
+    // A submodule clone reports more after the prompt failure.
+    expect(
+      detectErrorCategory(
+        "Cloning into '/w/sub'...\nfatal: could not read Username for 'https://h': " +
+          "terminal prompts disabled\nfatal: clone of 'https://h/sub.git' into submodule path " +
+          "'/w/sub' failed\nFailed to clone 'sub'. Retry scheduled\n",
+      ),
+    ).toBe('auth');
     // credential.useHttpPath puts the path, apostrophes included, in the prompt.
     expect(
       detectErrorCategory(

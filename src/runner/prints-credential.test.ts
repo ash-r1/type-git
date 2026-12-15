@@ -12,6 +12,7 @@ describe('printsCredential', () => {
       '--work-tree',
       '--namespace',
       '--super-prefix',
+      '--shallow-file',
       '--attr-source',
     ]) {
       expect(printsCredential([option, 'value', 'credential', 'fill'])).toBe(true);

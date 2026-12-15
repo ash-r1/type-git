@@ -258,6 +258,7 @@ export function printsCredential(args: readonly string[]): boolean {
     '--work-tree',
     '--namespace',
     '--super-prefix',
+    '--shallow-file',
     '--attr-source',
   ]);
   for (let index = 0; index < args.length; index++) {

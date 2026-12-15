@@ -914,12 +914,14 @@ const ERROR_PATTERNS: Array<{
 }> = [
   // Auth errors
   { pattern: /fatal:\s*Authentication failed/i, category: 'auth' },
-  // Git's own prompt failure (`die`, so the last line): `fatal: could not read Username for
-  // '<url>': <reason>`. The URL may hold an apostrophe (with credential.useHttpPath); the reason
-  // (an OS error or "terminal prompts disabled") holds none, so those words inside a quoted path,
-  // even one that spans lines, do not match: its closing quote ends up in the reason.
+  // Git's own prompt failure, on a line of its own: `fatal: could not read Username for
+  // '<url>': <reason>`. It need not be the last line (a submodule clone adds lines after it). The
+  // URL may hold an apostrophe (with credential.useHttpPath); the reason (an OS error or
+  // "terminal prompts disabled") holds none, so those words inside a quoted path that goes on
+  // after them on the same line do not match. A quoted path whose line break comes right after
+  // such a fake reason cannot be told apart.
   {
-    pattern: /(?:^|\n)fatal: could not read (?:Username|Password) for '[^\n]*': [^'\n]*\n*$/,
+    pattern: /^fatal: could not read (?:Username|Password) for '.*': [^'\n]*$/m,
     category: 'auth',
   },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
