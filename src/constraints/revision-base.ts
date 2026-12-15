@@ -18,7 +18,7 @@
  * Before the lookup, handle_revision_arg reads the first "^-" as "<rev>^-<n>": anything after it
  * must be a positive int for strtol_i (leading blanks, an optional "+"), so "HEAD^-0" or
  * "HEAD^-1x" never resolves. Only a word with ":" or "{" can resolve before that check, as a
- * range or as the base of "^@" or "^!", so such a word is left to Git.
+ * range or as the base of "^@", so such a word is left to Git; for "^!" Git checks the base.
  */
 
 /** No ref name may contain "^", "~" or ":", and an empty one does not exist. */
@@ -51,11 +51,17 @@ function unresolvableSide(side: string): boolean {
 
 /** A "^-" with a parent number that strtol_i rejects or that is below 1. */
 function malformedExcludeParent(word: string): boolean {
+  if (/[:{]/.test(word)) {
+    if (word.includes('..') || word.endsWith('^@')) {
+      return false;
+    }
+    // When the base of "^!" resolves, Git checks that base for "^-" instead.
+    if (word.endsWith('^!')) {
+      word = word.slice(0, -2);
+    }
+  }
   const at = word.indexOf('^-');
   if (at === -1 || at + 2 === word.length) {
-    return false;
-  }
-  if (/[:{]/.test(word) && (word.includes('..') || word.endsWith('^@') || word.endsWith('^!'))) {
     return false;
   }
   const number = /^[\t\n\v\f\r ]*(\+?)(\d+)$/.exec(word.slice(at + 2));
@@ -155,9 +161,11 @@ type PositiveDigits<D extends string> =
     : false;
 /** Literal form of malformedExcludeParent. */
 type MalformedExcludeParent<V extends string> = V extends `${string}${':' | '{'}${string}`
-  ? V extends `${string}..${string}` | `${string}^@` | `${string}^!`
+  ? V extends `${string}..${string}` | `${string}^@`
     ? false
-    : ExcludeParentTail<V>
+    : V extends `${infer B}^!`
+      ? ExcludeParentTail<B>
+      : ExcludeParentTail<V>
   : ExcludeParentTail<V>;
 type ExcludeParentTail<V extends string> = V extends `${string}^-${infer T}`
   ? T extends ''

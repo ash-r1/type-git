@@ -104,8 +104,16 @@ git.command('log', [{ operand: 'HEAD^-2147483648' }, ['--']]);
 git.command('log', [{ operand: 'HEAD^-1..HEAD' }, ['--']]);
 // @ts-expect-error The same after a leading "^", even without "--".
 git.command('show', [{ operand: '^HEAD^-00' }]);
-// A word with ":" or "{" can resolve as the base of "^!" first, so it stays with Git.
+// A word with ":" or "{" can resolve as a range or as the base of "^@" first, so it stays with Git.
+git.command('log', [{ operand: ':/msg^-0^@' }, ['--']]);
+git.command('log', [{ operand: 'HEAD^{/msg^-0}..HEAD' }, ['--']]);
+// The base of "^!" may resolve too, and Git then checks that base.
+git.command('log', [{ operand: ':/msg^-^!' }, ['--']]);
+// @ts-expect-error A malformed parent number in that base is still refused.
 git.command('log', [{ operand: ':/msg^-0^!' }, ['--']]);
+git.command('log', [{ operand: 'HEAD^-2147483647' }, ['--']]);
+// @ts-expect-error A 10-digit number past INT_MAX.
+git.command('log', [{ operand: 'HEAD^-4294967297' }, ['--']]);
 // @ts-expect-error Without "^!", "^@" or "..", the "^-" check still comes first.
 git.command('log', [{ operand: ':/msg^-0' }, ['--']]);
 // @ts-expect-error The same for a numeric count.

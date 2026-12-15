@@ -27,14 +27,24 @@ describe('someFails predicate', () => {
     for (const word of ['HEAD^-2147483648', 'HEAD^-99999999999', 'HEAD^-1..HEAD', '^-0']) {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
-    for (const word of ['HEAD^-', 'HEAD^-1', 'HEAD^-+1', 'HEAD^- \t2', 'HEAD^-0002147483647']) {
+    for (const word of [
+      'HEAD^-',
+      'HEAD^-1',
+      'HEAD^-+1',
+      'HEAD^- \t2',
+      'HEAD^-\n\v\f\r3',
+      'HEAD^-0002147483647',
+    ]) {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
     // A word with ":" or "{" can resolve as a range or as the base of "^@" or "^!" first.
-    for (const word of [':/a^-0..HEAD', ':/a^-0^@', 'HEAD@{1}^-0^!']) {
+    for (const word of [':/a^-0..HEAD', ':/a^-0^@', 'HEAD@{1}^-^!']) {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
-    expect(matches(some, { words: [':/a^-0'] })).toBe(true);
+    // Git checks the base of "^!" for "^-" when that base resolves.
+    for (const word of [':/a^-0', 'HEAD@{1}^-0^!', 'HEAD^-4294967297']) {
+      expect(matches(some, { words: [word] }), word).toBe(true);
+    }
     expect(matches(first, { words: ['HEAD^-0'] })).toBe(false);
     expect(matches(first, { words: ['^HEAD^-0'] })).toBe(true);
   });
