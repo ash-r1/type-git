@@ -211,8 +211,8 @@ type TailObjectIdMatch<V, Included extends boolean> = (
 ) extends Included
   ? V
   : never;
-// Only known literal words that do not end with the suffix count; broad words are checked at
-// runtime.
+// Only known literal words that do not end with the suffix (or are the suffix alone) count; broad
+// words are checked at runtime.
 type KnownCountWithoutSuffix<
   V,
   Suffix extends string,
@@ -223,9 +223,11 @@ type KnownCountWithoutSuffix<
   : V extends readonly [infer H, ...infer R]
     ? IsUnknownScalar<H> extends true
       ? KnownCountWithoutSuffix<R, Suffix, N, Seen>
-      : H extends `${string}${Suffix}`
-        ? KnownCountWithoutSuffix<R, Suffix, N, Seen>
-        : KnownCountWithoutSuffix<R, Suffix, N, [...Seen, H]>
+      : H extends Suffix
+        ? KnownCountWithoutSuffix<R, Suffix, N, [...Seen, H]>
+        : H extends `${string}${Suffix}`
+          ? KnownCountWithoutSuffix<R, Suffix, N, Seen>
+          : KnownCountWithoutSuffix<R, Suffix, N, [...Seen, H]>
     : false;
 type SuffixCountMatch<
   V,
