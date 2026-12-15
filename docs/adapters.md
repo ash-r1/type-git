@@ -82,7 +82,9 @@ Node.js, Bun and Deno adapters use `SocketCredentialBridge`:
   for the helper, so a preloaded module cannot write into the answer. Variables in its `env` are
   set for the helper process only, not for Git. `unavailable` (set for a Node.js single
   executable application and a `deno compile` executable) makes `helperCommand` throw
-  `CapabilityMissing`.
+  `CapabilityMissing`. Before Deno 2.3 (no `Deno.build.standalone`), a compiled executable is
+  recognized by a main module under `<temporary directory>/deno-compile-<executable name>`, or
+  by a remote main module run by an executable not named `deno`.
 - A connection must send its request within 30 seconds and in at most 64 KiB.
 - Under Deno, listening needs `--allow-net`; without it the command fails with `SpawnFailed`
   before Git starts.

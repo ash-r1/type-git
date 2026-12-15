@@ -129,10 +129,13 @@ function nodeSeaModule(): { isSea?: () => boolean } | undefined {
 
 /**
  * Whether this Deno process is a `deno compile` executable. `Deno.build.standalone` exists
- * from Deno 2.3; before it, the main module of a compiled executable lives in the virtual
- * directory `<temporary directory>/deno-compile-<executable file name>`, so only a main module
- * under that exact directory counts (a `deno run` script in a folder of that name elsewhere
- * does not).
+ * from Deno 2.3. Before it:
+ * - a compiled local entry point lives in the virtual directory
+ *   `<temporary directory>/deno-compile-<executable file name>`, so only a main module under
+ *   that exact directory counts (a `deno run` script in a folder of that name elsewhere does
+ *   not);
+ * - a compiled remote entry point keeps its `https:` URL, so a remote main module counts when
+ *   the executable is not named `deno` (as `deno run https://…` is).
  */
 export function isDenoStandalone(
   deno: DenoGlobal | undefined,
@@ -143,21 +146,21 @@ export function isDenoStandalone(
     return deno.build.standalone === true;
   }
   const main = deno?.mainModule;
-  if (typeof main !== 'string' || !main.startsWith('file:')) {
+  if (typeof main !== 'string') {
     return false;
   }
-  let mainPath: string;
-  let root: string;
+  const fold = (path: string): string => (process.platform === 'win32' ? path.toLowerCase() : path);
   try {
-    mainPath = fileURLToPath(main);
     const name = basename(executablePath ?? process.execPath);
-    root = join(temporaryDirectory ?? tmpdir(), `deno-compile-${name}`);
+    if (!main.startsWith('file:')) {
+      return !/^deno(?:\.exe)?$/i.test(name);
+    }
+    const root = join(temporaryDirectory ?? tmpdir(), `deno-compile-${name}`);
+    return fold(fileURLToPath(main)).startsWith(fold(root) + sep);
   } catch {
     // Without read or env permission the helper cannot start either; executable() reports it.
     return false;
   }
-  const fold = (path: string): string => (process.platform === 'win32' ? path.toLowerCase() : path);
-  return fold(mainPath).startsWith(fold(root) + sep);
 }
 
 export type DenoGlobal = { build?: { standalone?: boolean }; mainModule?: string };
