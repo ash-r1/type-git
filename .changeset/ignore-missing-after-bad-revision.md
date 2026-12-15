@@ -6,6 +6,8 @@
 
 The same holds for a bare `^`, and for a bare `..` when the arguments hold no `--` (Git then reads `..` as a path, even after `--ignore-missing`).
 
+A word whose first `^-` is followed by anything other than a positive parent number, such as `HEAD^-0` or `HEAD^-1x`, also never resolves. It is now refused wherever such words are refused (before an option word, with `--`, and after a leading `^`), in `diff-files` and `diff-index` too. Git refuses it even after `--ignore-missing`; type-git still leaves that case to Git.
+
 Git reads these words in order. With `--` it refuses such a word with "bad revision" as soon as it reaches it. Without `--` it reads the word and everything after it as paths, so a later option is refused as an option after a non-option argument.
 
 The following are still accepted:

@@ -89,6 +89,25 @@ git.command('log', [{ operand: 'HEAD' }, { operand: '..' }, ['--stat']]);
 git.command('log', [['--ignore-missing'], { operand: '..' }, ['--stat']]);
 // With "--" it means HEAD..HEAD.
 git.command('log', [{ operand: 'HEAD' }, { operand: '..' }, ['--stat'], ['--']]);
+// @ts-expect-error "<rev>^-<n>" needs a positive parent number, so "HEAD^-0" never resolves.
+git.command('log', [{ operand: 'HEAD' }, { operand: 'HEAD^-0' }, ['--stat']]);
+// A positive parent number may resolve.
+git.command('log', [{ operand: 'HEAD' }, { operand: 'HEAD^-1' }, ['--stat']]);
+git.command('log', [{ operand: 'HEAD' }, { operand: 'HEAD^-' }, ['--stat']]);
+git.command('log', [{ operand: 'HEAD^-+01' }, ['--']]);
+git.command('log', [{ operand: 'HEAD^- 2147483647' }, ['--']]);
+// @ts-expect-error With "--", a malformed parent number is a bad revision.
+git.command('log', [{ operand: 'HEAD^-1x' }, ['--']]);
+// @ts-expect-error The same for a number past INT_MAX.
+git.command('log', [{ operand: 'HEAD^-2147483648' }, ['--']]);
+// @ts-expect-error The same for a range, which Git then tries as one word.
+git.command('log', [{ operand: 'HEAD^-1..HEAD' }, ['--']]);
+// @ts-expect-error The same after a leading "^", even without "--".
+git.command('show', [{ operand: '^HEAD^-00' }]);
+// A word with ":" or "{" can resolve as the base of "^!" first, so it stays with Git.
+git.command('log', [{ operand: ':/msg^-0^!' }, ['--']]);
+// @ts-expect-error Without "^!", "^@" or "..", the "^-" check still comes first.
+git.command('log', [{ operand: ':/msg^-0' }, ['--']]);
 // @ts-expect-error The same for a numeric count.
 git.command('log', [{ operand: 'HEAD' }, { operand: '~1' }, ['-5']]);
 // @ts-expect-error diff-tree reads -h only after setup_revisions, so -h is refused there too.

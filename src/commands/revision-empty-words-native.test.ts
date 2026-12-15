@@ -15,7 +15,8 @@ const REFUSALS = [
   /^fatal: bad revision '[^':{]*\.\.[^':{]*'/,
   /^fatal: empty string is not a valid pathspec\./,
   /^fatal: option '-[^']*' must come before non-option arguments$/,
-  /^fatal: ambiguous argument '(?::|~2|[^']*\.\.[^']*)': unknown revision or path not in the working tree\./,
+  /^fatal: bad revision '[^']*\^-[^']*'/,
+  /^fatal: ambiguous argument '(?::|~2|[^']*\.\.[^']*|[^']*\^-[^']*)': unknown revision or path not in the working tree\./,
   // On Windows a run of dots names the current directory, so Git also finds it as a path there.
   /^fatal: ambiguous argument '\.{3,}': both revision and filename/,
   /^error: switch `O' requires a value/,
@@ -36,6 +37,9 @@ const LEFT_TO_GIT: readonly (readonly string[])[] = [
   ['HEAD..HEAD..HEAD', '--'],
   // "^!" negates a ref named "!", which a repository may have; this one does not.
   ['^!'],
+  // --ignore-missing does not skip a "^-" parent number that strtol_i rejects.
+  ['--ignore-missing', 'HEAD^-0', '--'],
+  ['--ignore-missing', 'HEAD', 'HEAD^-0', '--stat'],
 ];
 /** shortlog reads these options first, so the word is only a path that this repository lacks. */
 const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
@@ -45,6 +49,8 @@ const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
   ['HEAD...^', '-5'],
   ['HEAD', '..', '--stat'],
   ['..', '-5'],
+  ['HEAD', 'HEAD^-0', '--stat'],
+  ['HEAD', 'HEAD^-0', '-5'],
   // shortlog reads these options itself, so this is the bare "^" after a resolved word, as above.
   ['HEAD', '^', '--oneline'],
   ['HEAD', '^', '-5'],
@@ -174,6 +180,20 @@ const CASES: readonly (readonly string[])[] = [
   ['--ignore-missing', 'HEAD', '..', '--all'],
   ['HEAD', '..', '--stat', '--'],
   ['HEAD', '...', '--stat'],
+  // "<rev>^-<n>" needs a positive int <n> (strtol_i); anything else never resolves.
+  ['HEAD', 'HEAD^-0', '--stat'],
+  ['HEAD', 'HEAD^-0', '-5'],
+  ['HEAD', 'HEAD^-1', '--stat'],
+  ['HEAD^-0', '--'],
+  ['^HEAD^-0'],
+  ['HEAD^-00', '--'],
+  ['HEAD^-1x', '--'],
+  ['HEAD^-+1', '--'],
+  ['HEAD^- 1', '--'],
+  ['HEAD^-01', '--'],
+  ['HEAD^-', '--'],
+  ['HEAD^-1..HEAD', '--'],
+  ['HEAD^-2147483648', '--'],
   ['--ignore-missing', 'HEAD..~1', '--stat'],
   ['--stat', '~1'],
   ['--stat', 'HEAD', '~1'],
@@ -357,6 +377,15 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     ['--ignore-missing', '~1', '-h'],
     ['HEAD', '..', '-h'],
     ['HEAD', '^', '-h'],
+    ['HEAD', 'HEAD^-0', '-h'],
+    // --end-of-options after such a word is refused like any other option.
+    ['HEAD', '..', '--end-of-options'],
+    ['HEAD', '^', '--end-of-options'],
+    ['HEAD', ':', '--end-of-options'],
+    ['HEAD', 'HEAD^-0', '--end-of-options'],
+    ['--ignore-missing', 'HEAD', '..', '--end-of-options'],
+    ['HEAD', '..', '--end-of-options', '--'],
+    ['HEAD', '--end-of-options'],
   ];
   it('diff-tree refuses a missing tree, and the revision errors that precede a later -h', () => {
     for (const words of DIFF_TREE_CASES) {
