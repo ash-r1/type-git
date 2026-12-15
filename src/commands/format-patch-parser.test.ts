@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/format-patch-parser-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import { initialParserPass } from './initial-parser-pass.js';
 import type { GitCommandName } from './types.js';
+
+const corpus = readJsonFixture<
+  typeof import('../../test/fixtures/format-patch-parser-corpus.json')
+>('format-patch-parser-corpus.json');
 
 describe('format-patch parser phases', () => {
   it('matches independent native results without changing the emitted argv', () => {

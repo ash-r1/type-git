@@ -299,103 +299,105 @@ export const witness147: LfsFetchOpts = {"all":true,"include":""};
 export const witness148: LfsFetchOpts = {"all":true,"exclude":""};
 // @ts-expect-error lfsFetch.all-recent
 export const witness149: LfsFetchOpts = {"all":true,"recent":true};
+// @ts-expect-error lfsFetch.json-prune
+export const witness150: LfsFetchOpts = {"json":true,"prune":true};
 import type { LfsLsFilesOpts } from '../../src/core/repo.js';
-export const witness150: LfsLsFilesOpts = {};
+export const witness151: LfsLsFilesOpts = {};
 // @ts-expect-error lfsLsFiles.unsupported
-export const witness151: LfsLsFilesOpts = {"nameOnly":false};
+export const witness152: LfsLsFilesOpts = {"nameOnly":false};
 // @ts-expect-error lfsLsFiles.json
-export const witness152: LfsLsFilesOpts = {"json":false};
+export const witness153: LfsLsFilesOpts = {"json":false};
 import type { LfsLocksOpts } from '../../src/core/repo.js';
-export const witness153: LfsLocksOpts = {};
+export const witness154: LfsLocksOpts = {};
 // @ts-expect-error lfsLocks.cached
-export const witness154: LfsLocksOpts = {"cached":true,"path":"value"};
+export const witness155: LfsLocksOpts = {"cached":true,"path":"value"};
 // @ts-expect-error lfsLocks.verify
-export const witness155: LfsLocksOpts = {"path":"value","verify":true};
+export const witness156: LfsLocksOpts = {"path":"value","verify":true};
 import type { LfsCheckoutOpts } from '../../src/core/repo.js';
-export const witness156: LfsCheckoutOpts = {};
+export const witness157: LfsCheckoutOpts = {};
 // @ts-expect-error lfsCheckout.stage
-export const witness157: LfsCheckoutOpts = {"ours":true,"theirs":true,"to":"value"};
+export const witness158: LfsCheckoutOpts = {"ours":true,"theirs":true,"to":"value"};
 // @ts-expect-error lfsCheckout.destination-stage
-export const witness158: LfsCheckoutOpts = {"to":"value"};
+export const witness159: LfsCheckoutOpts = {"to":"value"};
 // @ts-expect-error lfsCheckout.base-destination
-export const witness159: LfsCheckoutOpts = {"base":true};
+export const witness160: LfsCheckoutOpts = {"base":true};
 // @ts-expect-error lfsCheckout.ours-destination
-export const witness160: LfsCheckoutOpts = {"ours":true};
+export const witness161: LfsCheckoutOpts = {"ours":true};
 // @ts-expect-error lfsCheckout.theirs-destination
-export const witness161: LfsCheckoutOpts = {"theirs":true};
+export const witness162: LfsCheckoutOpts = {"theirs":true};
 // @ts-expect-error lfsCheckout.unknown-options
-export const witness162: LfsCheckoutOpts = {"include":""};
+export const witness163: LfsCheckoutOpts = {"include":""};
 import type { LfsMigrateInfoOpts } from '../../src/core/repo.js';
-export const witness163: LfsMigrateInfoOpts = {};
+export const witness164: LfsMigrateInfoOpts = {};
 // @ts-expect-error lfsMigrateInfo.everything-includeRef
-export const witness164: LfsMigrateInfoOpts = {"everything":true,"includeRef":"value"};
+export const witness165: LfsMigrateInfoOpts = {"everything":true,"includeRef":"value"};
 // @ts-expect-error lfsMigrateInfo.everything-excludeRef
-export const witness165: LfsMigrateInfoOpts = {"everything":true,"excludeRef":"value"};
+export const witness166: LfsMigrateInfoOpts = {"everything":true,"excludeRef":"value"};
 // @ts-expect-error lfsMigrateInfo.everything-refs
-export const witness166: LfsMigrateInfoOpts = {"everything":true,"refs":"value"};
+export const witness167: LfsMigrateInfoOpts = {"everything":true,"refs":"value"};
 // @ts-expect-error lfsMigrateInfo.fixup-patterns
-export const witness167: LfsMigrateInfoOpts = {"fixup":true,"include":""};
+export const witness168: LfsMigrateInfoOpts = {"fixup":true,"include":""};
 // @ts-expect-error lfsMigrateInfo.fixup-pointers
-export const witness168: LfsMigrateInfoOpts = {"fixup":true,"pointers":"follow"};
+export const witness169: LfsMigrateInfoOpts = {"fixup":true,"pointers":"follow"};
 import type { LfsMigrateImportOpts } from '../../src/core/repo.js';
-export const witness169: LfsMigrateImportOpts = {};
+export const witness170: LfsMigrateImportOpts = {};
 // @ts-expect-error lfsMigrateImport.everything-includeRef
-export const witness170: LfsMigrateImportOpts = {"everything":true,"includeRef":"value"};
+export const witness171: LfsMigrateImportOpts = {"everything":true,"includeRef":"value"};
 // @ts-expect-error lfsMigrateImport.everything-excludeRef
-export const witness171: LfsMigrateImportOpts = {"everything":true,"excludeRef":"value"};
+export const witness172: LfsMigrateImportOpts = {"everything":true,"excludeRef":"value"};
 // @ts-expect-error lfsMigrateImport.everything-refs
-export const witness172: LfsMigrateImportOpts = {"everything":true,"refs":"value"};
+export const witness173: LfsMigrateImportOpts = {"everything":true,"refs":"value"};
 // @ts-expect-error lfsMigrateImport.unknown-options
-export const witness173: LfsMigrateImportOpts = {"unit":""};
+export const witness174: LfsMigrateImportOpts = {"unit":""};
 // @ts-expect-error lfsMigrateImport.no-rewrite-fixup
-export const witness174: LfsMigrateImportOpts = {"files":[""],"fixup":true,"noRewrite":true};
+export const witness175: LfsMigrateImportOpts = {"files":[""],"fixup":true,"noRewrite":true};
 // @ts-expect-error lfsMigrateImport.files
-export const witness175: LfsMigrateImportOpts = {"noRewrite":true};
+export const witness176: LfsMigrateImportOpts = {"noRewrite":true};
 // @ts-expect-error lfsMigrateImport.file-mode
-export const witness176: LfsMigrateImportOpts = {"files":[""]};
+export const witness177: LfsMigrateImportOpts = {"files":[""]};
 // @ts-expect-error lfsMigrateImport.refs-mode
-export const witness177: LfsMigrateImportOpts = {"files":[""],"noRewrite":true,"refs":"value"};
+export const witness178: LfsMigrateImportOpts = {"files":[""],"noRewrite":true,"refs":"value"};
 // @ts-expect-error lfsMigrateImport.fixup-patterns
-export const witness178: LfsMigrateImportOpts = {"fixup":true,"include":""};
+export const witness179: LfsMigrateImportOpts = {"fixup":true,"include":""};
 import type { LfsMigrateExportOpts } from '../../src/core/repo.js';
-export const witness179: LfsMigrateExportOpts = {"include":"value"};
+export const witness180: LfsMigrateExportOpts = {"include":"value"};
 // @ts-expect-error lfsMigrateExport.everything-includeRef
-export const witness180: LfsMigrateExportOpts = {"everything":true,"include":"value","includeRef":"value"};
+export const witness181: LfsMigrateExportOpts = {"everything":true,"include":"value","includeRef":"value"};
 // @ts-expect-error lfsMigrateExport.everything-excludeRef
-export const witness181: LfsMigrateExportOpts = {"everything":true,"excludeRef":"value","include":"value"};
+export const witness182: LfsMigrateExportOpts = {"everything":true,"excludeRef":"value","include":"value"};
 // @ts-expect-error lfsMigrateExport.everything-refs
-export const witness182: LfsMigrateExportOpts = {"everything":true,"include":"value","refs":"value"};
+export const witness183: LfsMigrateExportOpts = {"everything":true,"include":"value","refs":"value"};
 // @ts-expect-error lfsMigrateExport.include
-export const witness183: LfsMigrateExportOpts = {};
+export const witness184: LfsMigrateExportOpts = {};
 // @ts-expect-error lfsMigrateExport.unknown-options
-export const witness184: LfsMigrateExportOpts = {"include":"value","unit":""};
+export const witness185: LfsMigrateExportOpts = {"include":"value","unit":""};
 import type { WorktreeAddOpts } from '../../src/core/repo.js';
-export const witness185: WorktreeAddOpts = {};
+export const witness186: WorktreeAddOpts = {};
 // @ts-expect-error worktreeAdd.branch-detach
-export const witness186: WorktreeAddOpts = {"branch":"","detach":true};
+export const witness187: WorktreeAddOpts = {"branch":"","detach":true};
 // @ts-expect-error worktreeAdd.detach-track
-export const witness187: WorktreeAddOpts = {"detach":true,"track":true};
+export const witness188: WorktreeAddOpts = {"detach":true,"track":true};
 // @ts-expect-error worktreeAdd.orphan-detach
-export const witness188: WorktreeAddOpts = {"detach":true,"orphan":true};
+export const witness189: WorktreeAddOpts = {"detach":true,"orphan":true};
 // @ts-expect-error worktreeAdd.orphan-track
-export const witness189: WorktreeAddOpts = {"orphan":true,"track":true};
+export const witness190: WorktreeAddOpts = {"orphan":true,"track":true};
 // @ts-expect-error worktreeAdd.orphan-commitish
-export const witness190: WorktreeAddOpts = {"commitish":"","orphan":true};
+export const witness191: WorktreeAddOpts = {"commitish":"","orphan":true};
 // @ts-expect-error worktreeAdd.orphan-no-checkout
-export const witness191: WorktreeAddOpts = {"checkout":false,"orphan":true};
+export const witness192: WorktreeAddOpts = {"checkout":false,"orphan":true};
 import type { RemoteAddOpts } from '../../src/core/repo.js';
-export const witness192: RemoteAddOpts = {};
+export const witness193: RemoteAddOpts = {};
 // @ts-expect-error remoteAdd.push-mirror-track
-export const witness193: RemoteAddOpts = {"mirror":"push","track":""};
+export const witness194: RemoteAddOpts = {"mirror":"push","track":""};
 import type { RemoteSetHeadOpts } from '../../src/core/repo.js';
-export const witness194: RemoteSetHeadOpts = {};
+export const witness195: RemoteSetHeadOpts = {};
 // @ts-expect-error remoteSetHead.auto-delete
-export const witness195: RemoteSetHeadOpts = {"auto":true,"delete":true};
+export const witness196: RemoteSetHeadOpts = {"auto":true,"delete":true};
 import type { ConfigGetOpts } from '../../src/core/repo.js';
-export const witness196: ConfigGetOpts = {};
+export const witness197: ConfigGetOpts = {};
 // @ts-expect-error configGet.all-default
-export const witness197: ConfigGetOpts = {"all":true,"default":""};
+export const witness198: ConfigGetOpts = {"all":true,"default":""};
 import type { ConfigListOpts } from '../../src/core/repo.js';
-export const witness198: ConfigListOpts = {};
+export const witness199: ConfigListOpts = {};
 // @ts-expect-error configList.unsupported
-export const witness199: ConfigListOpts = {"nameOnly":false};
+export const witness200: ConfigListOpts = {"nameOnly":false};

@@ -190,6 +190,8 @@ export type CommandSpec = {
     remainingOperands?: 'all' | 'drop-leading-dashdash';
     /** Native operand phase recognizes its own -- boundary at selected positions. */
     remainingSeparator?: Evidence & { maxIndex?: number };
+    /** Rule ids checked after the option pass, before the revision parser can exit. */
+    firstPassRules?: readonly string[];
     /** Partition retained words before revision parsing; nonmatching words are separate operands. */
     remainingPartition?: Evidence & {
       optionPrefix: string;

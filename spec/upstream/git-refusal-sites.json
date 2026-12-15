@@ -2,6 +2,1450 @@
   "baseline": "2.55.0",
   "extractor": "scripts/refusal-sites.mjs",
   "files": {
+    "apply.c": {
+      "sha256": "7c154909bb277318711ff8e67cc73f2e7c875e48b1de7ce2effa2597020c4057",
+      "functions": {
+        "add_conflicted_stages_file": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unable to add cache entry for %s",
+              "line": 4663
+            }
+          ],
+          "references": []
+        },
+        "add_index_file": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "corrupt patch for submodule %s",
+              "line": 4467
+            },
+            {
+              "call": "error_errno",
+              "text": "unable to stat newly created file '%s'",
+              "line": 4473
+            },
+            {
+              "call": "error",
+              "text": "unable to create backing store for newly created file %s",
+              "line": 4482
+            },
+            {
+              "call": "error",
+              "text": "unable to add cache entry for %s",
+              "line": 4488
+            }
+          ],
+          "references": []
+        },
+        "add_name_limit": {
+          "sites": [],
+          "references": []
+        },
+        "add_to_fn_table": {
+          "sites": [],
+          "references": []
+        },
+        "adjust_incomplete": {
+          "sites": [],
+          "references": [
+            "linelen"
+          ]
+        },
+        "apply_all_patches": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "can't open patch '%s': %s",
+              "line": 5119
+            },
+            {
+              "call": "error",
+              "text": "%d line adds whitespace errors.%d lines add whitespace errors.",
+              "line": 5152
+            },
+            {
+              "call": "error",
+              "text": "Unable to write new index file",
+              "line": 5176
+            }
+          ],
+          "references": [
+            "apply_patch",
+            "set_default_whitespace_mode"
+          ]
+        },
+        "apply_binary": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "cannot apply binary patch to '%s' without full index line",
+              "line": 3292
+            },
+            {
+              "call": "error",
+              "text": "the patch applies to '%s' (%s), which does not match the current contents.",
+              "line": 3303
+            },
+            {
+              "call": "error",
+              "text": "the patch applies to an empty '%s' but it is not empty",
+              "line": 3311
+            },
+            {
+              "call": "error",
+              "text": "the necessary postimage %s for '%s' cannot be read",
+              "line": 3330
+            },
+            {
+              "call": "error",
+              "text": "binary patch does not apply to '%s'",
+              "line": 3342
+            },
+            {
+              "call": "error",
+              "text": "binary patch to '%s' creates incorrect result (expecting %s, got %s)",
+              "line": 3349
+            }
+          ],
+          "references": [
+            "apply_binary_fragment",
+            "image_clear"
+          ]
+        },
+        "apply_binary_fragment": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "missing binary patch data for '%s'",
+              "line": 3239
+            },
+            {
+              "call": "error",
+              "text": "cannot reverse-apply a binary patch without the reverse hunk to '%s'",
+              "line": 3247
+            }
+          ],
+          "references": [
+            "image_clear"
+          ]
+        },
+        "apply_data": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "removal patch leaves file contents",
+              "line": 3827
+            }
+          ],
+          "references": [
+            "add_to_fn_table",
+            "apply_fragments",
+            "image_clear",
+            "load_preimage",
+            "try_threeway"
+          ]
+        },
+        "apply_fragments": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "patch failed: %s:%ld",
+              "line": 3370
+            }
+          ],
+          "references": [
+            "apply_binary",
+            "apply_one_fragment"
+          ]
+        },
+        "apply_one_fragment": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid start of line: '%c'",
+              "line": 3082
+            },
+            {
+              "call": "error",
+              "text": "while searching for:\n%.*s",
+              "line": 3217
+            }
+          ],
+          "references": [
+            "find_pos",
+            "image_add_line",
+            "image_clear",
+            "image_remove_first_line",
+            "image_remove_last_line",
+            "linelen",
+            "record_ws_error",
+            "update_image"
+          ]
+        },
+        "apply_option_parse_directory": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unable to normalize directory: '%s'",
+              "line": 5086
+            }
+          ],
+          "references": []
+        },
+        "apply_option_parse_exclude": {
+          "sites": [],
+          "references": [
+            "add_name_limit"
+          ]
+        },
+        "apply_option_parse_include": {
+          "sites": [],
+          "references": [
+            "add_name_limit"
+          ]
+        },
+        "apply_option_parse_p": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "option -p expects a non-negative integer, got '%s'",
+              "line": 5043
+            }
+          ],
+          "references": []
+        },
+        "apply_option_parse_space_change": {
+          "sites": [],
+          "references": []
+        },
+        "apply_option_parse_whitespace": {
+          "sites": [],
+          "references": [
+            "parse_whitespace_option"
+          ]
+        },
+        "apply_parse_options": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "--ours, --theirs, and --union require --3way",
+              "line": 5288
+            }
+          ],
+          "references": [
+            "apply_option_parse_directory",
+            "apply_option_parse_exclude",
+            "apply_option_parse_include",
+            "apply_option_parse_p",
+            "apply_option_parse_space_change",
+            "apply_option_parse_whitespace"
+          ]
+        },
+        "apply_patch": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "No valid patches in input (allow with \"--allow-empty\")",
+              "line": 4936
+            },
+            {
+              "call": "error",
+              "text": "unable to read index file",
+              "line": 4957
+            }
+          ],
+          "references": [
+            "build_fake_ancestor",
+            "check_patch_list",
+            "free_patch",
+            "free_patch_list",
+            "numstat_patch_list",
+            "parse_chunk",
+            "patch_stats",
+            "read_apply_cache",
+            "read_patch_file",
+            "reverse_patches",
+            "say_patch_name",
+            "stat_patch_list",
+            "summary_patch_list",
+            "use_patch",
+            "write_out_results"
+          ]
+        },
+        "build_fake_ancestor": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "sha1 information is lacking or useless for submodule %s",
+              "line": 4266
+            },
+            {
+              "call": "error",
+              "text": "mode change for %s, which is not in current HEAD",
+              "line": 4273
+            },
+            {
+              "call": "error",
+              "text": "sha1 information is lacking or useless (%s).",
+              "line": 4276
+            },
+            {
+              "call": "error",
+              "text": "make_cache_entry failed for path '%s'",
+              "line": 4281
+            },
+            {
+              "call": "error",
+              "text": "could not add %s to temporary index",
+              "line": 4285
+            },
+            {
+              "call": "error",
+              "text": "could not write temporary index to %s",
+              "line": 4295
+            }
+          ],
+          "references": [
+            "get_current_oid",
+            "preimage_oid_in_gitlink_patch"
+          ]
+        },
+        "check_apply_state": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "options '%s' and '%s' cannot be used together [--reject, --3way]",
+              "line": 158
+            },
+            {
+              "call": "error",
+              "text": "'%s' outside a repository [--3way]",
+              "line": 161
+            },
+            {
+              "call": "error",
+              "text": "'%s' outside a repository [--index]",
+              "line": 172
+            },
+            {
+              "call": "error",
+              "text": "'%s' outside a repository [--cached]",
+              "line": 175
+            }
+          ],
+          "references": [
+            "mute_routine"
+          ]
+        },
+        "check_header_line": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "inconsistent header lines %d and %d",
+              "line": 1335
+            }
+          ],
+          "references": []
+        },
+        "check_old_for_crlf": {
+          "sites": [],
+          "references": []
+        },
+        "check_patch": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: already exists in index",
+              "line": 4106
+            },
+            {
+              "call": "error",
+              "text": "%s: does not match index",
+              "line": 4108
+            },
+            {
+              "call": "error",
+              "text": "%s: already exists in working directory",
+              "line": 4110
+            },
+            {
+              "call": "error",
+              "text": "new mode (%o) of %s does not match old mode (%o)",
+              "line": 4130
+            },
+            {
+              "call": "error",
+              "text": "new mode (%o) of %s does not match old mode (%o) of %s",
+              "line": 4135
+            },
+            {
+              "call": "error",
+              "text": "affected file '%s' is beyond a symbolic link",
+              "line": 4155
+            },
+            {
+              "call": "error",
+              "text": "%s: patch does not apply",
+              "line": 4159
+            }
+          ],
+          "references": [
+            "apply_data",
+            "check_preimage",
+            "check_to_create",
+            "check_unsafe_path",
+            "in_fn_table",
+            "path_is_beyond_symlink",
+            "to_be_deleted",
+            "was_deleted"
+          ]
+        },
+        "check_patch_list": {
+          "sites": [],
+          "references": [
+            "check_patch",
+            "prepare_fn_table",
+            "prepare_symlink_changes",
+            "say_patch_name"
+          ]
+        },
+        "check_preimage": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "path %s has been renamed/deleted",
+              "line": 3860
+            },
+            {
+              "call": "error_errno",
+              "text": "%s",
+              "line": 3866
+            },
+            {
+              "call": "error",
+              "text": "%s: does not exist in index",
+              "line": 3875
+            },
+            {
+              "call": "error",
+              "text": "%s: does not match index",
+              "line": 3883
+            },
+            {
+              "call": "error_errno",
+              "text": "%s",
+              "line": 3889
+            },
+            {
+              "call": "error",
+              "text": "%s: wrong type",
+              "line": 3909
+            }
+          ],
+          "references": [
+            "checkout_target",
+            "previous_patch",
+            "verify_index_match"
+          ]
+        },
+        "check_to_create": {
+          "sites": [
+            {
+              "call": "error_errno",
+              "text": "%s",
+              "line": 3970
+            }
+          ],
+          "references": []
+        },
+        "check_unsafe_path": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid path '%s'",
+              "line": 4048
+            },
+            {
+              "call": "error",
+              "text": "invalid path '%s'",
+              "line": 4050
+            }
+          ],
+          "references": []
+        },
+        "check_whitespace": {
+          "sites": [],
+          "references": [
+            "record_ws_error"
+          ]
+        },
+        "checkout_target": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "cannot checkout %s",
+              "line": 3494
+            }
+          ],
+          "references": []
+        },
+        "clear_apply_state": {
+          "sites": [],
+          "references": []
+        },
+        "create_file": {
+          "sites": [],
+          "references": [
+            "add_conflicted_stages_file",
+            "add_index_file",
+            "create_one_file"
+          ]
+        },
+        "create_one_file": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "affected file '%s' is beyond a symbolic link",
+              "line": 4586
+            },
+            {
+              "call": "error_errno",
+              "text": "unable to write file '%s' mode %o",
+              "line": 4633
+            }
+          ],
+          "references": [
+            "path_is_beyond_symlink",
+            "try_create_file"
+          ]
+        },
+        "date_len": {
+          "sites": [],
+          "references": []
+        },
+        "diff_timestamp_len": {
+          "sites": [],
+          "references": [
+            "date_len",
+            "fractional_time_len",
+            "sane_tz_len",
+            "short_time_len",
+            "trailing_spaces_len",
+            "tz_with_colon_len"
+          ]
+        },
+        "find_header": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "patch fragment without header at %s:%d: %.*s",
+              "line": 1621
+            }
+          ],
+          "references": [
+            "linelen",
+            "parse_fragment_header",
+            "parse_git_diff_header",
+            "parse_traditional_patch"
+          ]
+        },
+        "find_name": {
+          "sites": [],
+          "references": [
+            "find_name_common",
+            "find_name_gnu"
+          ]
+        },
+        "find_name_common": {
+          "sites": [],
+          "references": [
+            "name_terminate",
+            "squash_slash"
+          ]
+        },
+        "find_name_gnu": {
+          "sites": [],
+          "references": [
+            "squash_slash"
+          ]
+        },
+        "find_name_traditional": {
+          "sites": [],
+          "references": [
+            "date_len",
+            "diff_timestamp_len",
+            "find_name_common",
+            "find_name_gnu"
+          ]
+        },
+        "find_pos": {
+          "sites": [],
+          "references": [
+            "match_fragment"
+          ]
+        },
+        "fractional_time_len": {
+          "sites": [],
+          "references": [
+            "short_time_len"
+          ]
+        },
+        "free_fragment_list": {
+          "sites": [],
+          "references": [
+            "free_patch"
+          ]
+        },
+        "free_patch": {
+          "sites": [],
+          "references": [
+            "release_patch"
+          ]
+        },
+        "free_patch_list": {
+          "sites": [],
+          "references": [
+            "free_patch"
+          ]
+        },
+        "fuzzy_matchlines": {
+          "sites": [],
+          "references": []
+        },
+        "get_current_oid": {
+          "sites": [],
+          "references": [
+            "read_apply_cache"
+          ]
+        },
+        "git_apply_config": {
+          "sites": [],
+          "references": []
+        },
+        "git_header_name": {
+          "sites": [],
+          "references": [
+            "skip_tree_prefix"
+          ]
+        },
+        "gitdiff_copydst": {
+          "sites": [],
+          "references": [
+            "find_name"
+          ]
+        },
+        "gitdiff_copysrc": {
+          "sites": [],
+          "references": [
+            "find_name"
+          ]
+        },
+        "gitdiff_delete": {
+          "sites": [],
+          "references": [
+            "gitdiff_oldmode"
+          ]
+        },
+        "gitdiff_dissimilarity": {
+          "sites": [],
+          "references": []
+        },
+        "gitdiff_hdrend": {
+          "sites": [],
+          "references": []
+        },
+        "gitdiff_index": {
+          "sites": [],
+          "references": [
+            "gitdiff_oldmode"
+          ]
+        },
+        "gitdiff_newfile": {
+          "sites": [],
+          "references": [
+            "gitdiff_newmode"
+          ]
+        },
+        "gitdiff_newmode": {
+          "sites": [],
+          "references": [
+            "parse_mode_line"
+          ]
+        },
+        "gitdiff_newname": {
+          "sites": [],
+          "references": [
+            "gitdiff_verify_name"
+          ]
+        },
+        "gitdiff_oldmode": {
+          "sites": [],
+          "references": [
+            "parse_mode_line"
+          ]
+        },
+        "gitdiff_oldname": {
+          "sites": [],
+          "references": [
+            "gitdiff_verify_name"
+          ]
+        },
+        "gitdiff_renamedst": {
+          "sites": [],
+          "references": [
+            "find_name"
+          ]
+        },
+        "gitdiff_renamesrc": {
+          "sites": [],
+          "references": [
+            "find_name"
+          ]
+        },
+        "gitdiff_similarity": {
+          "sites": [],
+          "references": []
+        },
+        "gitdiff_unrecognized": {
+          "sites": [],
+          "references": []
+        },
+        "gitdiff_verify_name": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "git apply: bad git-diff - expected /dev/null, got %s at %s:%d",
+              "line": 944
+            },
+            {
+              "call": "error",
+              "text": "git apply: bad git-diff - expected /dev/null, got %s on line %d",
+              "line": 946
+            },
+            {
+              "call": "error",
+              "text": "git apply: bad git-diff - inconsistent new filename at %s:%d",
+              "line": 953
+            },
+            {
+              "call": "error",
+              "text": "git apply: bad git-diff - inconsistent old filename at %s:%d",
+              "line": 953
+            },
+            {
+              "call": "error",
+              "text": "git apply: bad git-diff - inconsistent new filename on line %d",
+              "line": 957
+            },
+            {
+              "call": "error",
+              "text": "git apply: bad git-diff - inconsistent old filename on line %d",
+              "line": 957
+            },
+            {
+              "call": "error",
+              "text": "git apply: bad git-diff - expected /dev/null at %s:%d",
+              "line": 966
+            },
+            {
+              "call": "error",
+              "text": "git apply: bad git-diff - expected /dev/null on line %d",
+              "line": 968
+            }
+          ],
+          "references": [
+            "find_name",
+            "is_dev_null"
+          ]
+        },
+        "guess_p_value": {
+          "sites": [],
+          "references": [
+            "find_name_traditional",
+            "is_dev_null"
+          ]
+        },
+        "has_epoch_timestamp": {
+          "sites": [],
+          "references": []
+        },
+        "hash_line": {
+          "sites": [],
+          "references": []
+        },
+        "image_add_line": {
+          "sites": [],
+          "references": [
+            "hash_line"
+          ]
+        },
+        "image_clear": {
+          "sites": [],
+          "references": [
+            "image_init"
+          ]
+        },
+        "image_init": {
+          "sites": [],
+          "references": []
+        },
+        "image_prepare": {
+          "sites": [],
+          "references": [
+            "image_add_line",
+            "image_clear"
+          ]
+        },
+        "image_remove_first_line": {
+          "sites": [],
+          "references": []
+        },
+        "image_remove_last_line": {
+          "sites": [],
+          "references": []
+        },
+        "in_fn_table": {
+          "sites": [],
+          "references": []
+        },
+        "inflate_it": {
+          "sites": [],
+          "references": []
+        },
+        "init_apply_state": {
+          "sites": [],
+          "references": [
+            "git_apply_config",
+            "parse_ignorewhitespace_option",
+            "parse_whitespace_option"
+          ]
+        },
+        "is_dev_null": {
+          "sites": [],
+          "references": []
+        },
+        "line_by_line_fuzzy_match": {
+          "sites": [],
+          "references": [
+            "fuzzy_matchlines",
+            "update_pre_post_images"
+          ]
+        },
+        "linelen": {
+          "sites": [],
+          "references": []
+        },
+        "load_current": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "%s: does not exist in index",
+              "line": 3695
+            },
+            {
+              "call": "error_errno",
+              "text": "%s",
+              "line": 3699
+            },
+            {
+              "call": "error",
+              "text": "%s: does not match index",
+              "line": 3704
+            }
+          ],
+          "references": [
+            "checkout_target",
+            "image_prepare",
+            "load_patch_target",
+            "verify_index_match"
+          ]
+        },
+        "load_patch_target": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "failed to read %s",
+              "line": 3546
+            },
+            {
+              "call": "error",
+              "text": "reading from '%s' beyond a symbolic link",
+              "line": 3554
+            },
+            {
+              "call": "error",
+              "text": "failed to read %s",
+              "line": 3557
+            }
+          ],
+          "references": [
+            "read_file_or_gitlink",
+            "read_old_data"
+          ]
+        },
+        "load_preimage": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "path %s has been renamed/deleted",
+              "line": 3583
+            },
+            {
+              "call": "error",
+              "text": "failed to read %s",
+              "line": 3603
+            }
+          ],
+          "references": [
+            "free_fragment_list",
+            "image_prepare",
+            "load_patch_target",
+            "previous_patch"
+          ]
+        },
+        "match_fragment": {
+          "sites": [],
+          "references": [
+            "line_by_line_fuzzy_match",
+            "update_pre_post_images"
+          ]
+        },
+        "metadata_changes": {
+          "sites": [],
+          "references": []
+        },
+        "mute_routine": {
+          "sites": [],
+          "references": []
+        },
+        "name_terminate": {
+          "sites": [],
+          "references": []
+        },
+        "numstat_patch_list": {
+          "sites": [],
+          "references": []
+        },
+        "parse_binary": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unrecognized binary patch at %s:%d",
+              "line": 2158
+            }
+          ],
+          "references": [
+            "parse_binary_hunk"
+          ]
+        },
+        "parse_binary_hunk": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "corrupt binary patch at %s:%d: %.*s",
+              "line": 2121
+            }
+          ],
+          "references": [
+            "free_patch",
+            "inflate_it",
+            "linelen"
+          ]
+        },
+        "parse_chunk": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "patch with only garbage at %s:%d",
+              "line": 2321
+            }
+          ],
+          "references": [
+            "find_header",
+            "linelen",
+            "metadata_changes",
+            "parse_binary",
+            "parse_single_patch",
+            "prefix_patch",
+            "use_patch"
+          ]
+        },
+        "parse_fragment": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "new file depends on old contents",
+              "line": 1894
+            },
+            {
+              "call": "error",
+              "text": "deleted file still has contents",
+              "line": 1896
+            }
+          ],
+          "references": [
+            "adjust_incomplete",
+            "check_old_for_crlf",
+            "check_whitespace",
+            "linelen",
+            "parse_fragment_header",
+            "recount_diff"
+          ]
+        },
+        "parse_fragment_header": {
+          "sites": [],
+          "references": [
+            "parse_range"
+          ]
+        },
+        "parse_git_diff_header": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "git diff header lacks filename information when removing %d leading pathname component at %s:%dgit diff header lacks filename information when removing %d leading pathname components at %s:%d",
+              "line": 1429
+            },
+            {
+              "call": "error",
+              "text": "git diff header lacks filename information when removing %d leading pathname component (line %d)git diff header lacks filename information when removing %d leading pathname components (line %d)",
+              "line": 1436
+            },
+            {
+              "call": "error",
+              "text": "git diff header lacks filename information at %s:%d",
+              "line": 1450
+            },
+            {
+              "call": "error",
+              "text": "git diff header lacks filename information (line %d)",
+              "line": 1453
+            }
+          ],
+          "references": [
+            "check_header_line",
+            "git_header_name",
+            "gitdiff_copydst",
+            "gitdiff_copysrc",
+            "gitdiff_delete",
+            "gitdiff_dissimilarity",
+            "gitdiff_hdrend",
+            "gitdiff_index",
+            "gitdiff_newfile",
+            "gitdiff_newmode",
+            "gitdiff_newname",
+            "gitdiff_oldmode",
+            "gitdiff_oldname",
+            "gitdiff_renamedst",
+            "gitdiff_renamesrc",
+            "gitdiff_similarity",
+            "gitdiff_unrecognized",
+            "linelen"
+          ]
+        },
+        "parse_ignorewhitespace_option": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unrecognized whitespace ignore option '%s'",
+              "line": 105
+            }
+          ],
+          "references": []
+        },
+        "parse_mode_line": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid mode at %s:%d: %s",
+              "line": 1003
+            },
+            {
+              "call": "error",
+              "text": "invalid mode on line %d: %s",
+              "line": 1005
+            }
+          ],
+          "references": []
+        },
+        "parse_num": {
+          "sites": [],
+          "references": []
+        },
+        "parse_range": {
+          "sites": [],
+          "references": [
+            "parse_num"
+          ]
+        },
+        "parse_single_patch": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "corrupt patch at %s:%d",
+              "line": 1930
+            },
+            {
+              "call": "error",
+              "text": "new file %s depends on old contents",
+              "line": 1968
+            },
+            {
+              "call": "error",
+              "text": "deleted file %s still has contents",
+              "line": 1970
+            }
+          ],
+          "references": [
+            "parse_fragment"
+          ]
+        },
+        "parse_traditional_patch": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unable to find filename in patch at %s:%d",
+              "line": 904
+            }
+          ],
+          "references": [
+            "find_name_traditional",
+            "guess_p_value",
+            "has_epoch_timestamp",
+            "is_dev_null"
+          ]
+        },
+        "parse_whitespace_option": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unrecognized whitespace option '%s'",
+              "line": 89
+            }
+          ],
+          "references": []
+        },
+        "patch_stats": {
+          "sites": [],
+          "references": []
+        },
+        "path_is_beyond_symlink": {
+          "sites": [],
+          "references": [
+            "path_is_beyond_symlink_1"
+          ]
+        },
+        "path_is_beyond_symlink_1": {
+          "sites": [],
+          "references": []
+        },
+        "prefix_one": {
+          "sites": [],
+          "references": []
+        },
+        "prefix_patch": {
+          "sites": [],
+          "references": [
+            "prefix_one"
+          ]
+        },
+        "preimage_oid_in_gitlink_patch": {
+          "sites": [],
+          "references": []
+        },
+        "prepare_fn_table": {
+          "sites": [],
+          "references": []
+        },
+        "prepare_symlink_changes": {
+          "sites": [],
+          "references": []
+        },
+        "previous_patch": {
+          "sites": [],
+          "references": [
+            "in_fn_table",
+            "to_be_deleted",
+            "was_deleted"
+          ]
+        },
+        "read_apply_cache": {
+          "sites": [],
+          "references": []
+        },
+        "read_blob_object": {
+          "sites": [],
+          "references": []
+        },
+        "read_file_or_gitlink": {
+          "sites": [],
+          "references": [
+            "read_blob_object"
+          ]
+        },
+        "read_old_data": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unable to read symlink %s",
+              "line": 2409
+            },
+            {
+              "call": "error",
+              "text": "unable to open or read %s",
+              "line": 2413
+            }
+          ],
+          "references": []
+        },
+        "read_patch_file": {
+          "sites": [
+            {
+              "call": "error_errno",
+              "text": "failed to read patch",
+              "line": 405
+            },
+            {
+              "call": "error",
+              "text": "patch too large",
+              "line": 407
+            }
+          ],
+          "references": []
+        },
+        "record_ws_error": {
+          "sites": [],
+          "references": []
+        },
+        "recount_diff": {
+          "sites": [],
+          "references": [
+            "linelen"
+          ]
+        },
+        "release_patch": {
+          "sites": [],
+          "references": [
+            "free_fragment_list"
+          ]
+        },
+        "remove_file": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "unable to remove %s from index",
+              "line": 4433
+            }
+          ],
+          "references": []
+        },
+        "resolve_to": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to read blob object %s",
+              "line": 3622
+            }
+          ],
+          "references": [
+            "image_clear"
+          ]
+        },
+        "reverse_patches": {
+          "sites": [],
+          "references": []
+        },
+        "sane_tz_len": {
+          "sites": [],
+          "references": []
+        },
+        "say_patch_name": {
+          "sites": [],
+          "references": []
+        },
+        "set_default_whitespace_mode": {
+          "sites": [],
+          "references": []
+        },
+        "short_time_len": {
+          "sites": [],
+          "references": []
+        },
+        "show_file_mode_name": {
+          "sites": [],
+          "references": []
+        },
+        "show_mode_change": {
+          "sites": [],
+          "references": []
+        },
+        "show_rename_copy": {
+          "sites": [],
+          "references": [
+            "show_mode_change"
+          ]
+        },
+        "show_stats": {
+          "sites": [],
+          "references": []
+        },
+        "skip_tree_prefix": {
+          "sites": [],
+          "references": []
+        },
+        "squash_slash": {
+          "sites": [],
+          "references": []
+        },
+        "stat_patch_list": {
+          "sites": [],
+          "references": [
+            "show_stats"
+          ]
+        },
+        "summary_patch_list": {
+          "sites": [],
+          "references": [
+            "show_file_mode_name",
+            "show_mode_change",
+            "show_rename_copy"
+          ]
+        },
+        "three_way_merge": {
+          "sites": [],
+          "references": [
+            "image_clear",
+            "resolve_to"
+          ]
+        },
+        "to_be_deleted": {
+          "sites": [],
+          "references": []
+        },
+        "trailing_spaces_len": {
+          "sites": [],
+          "references": []
+        },
+        "try_create_file": {
+          "sites": [
+            {
+              "call": "error_errno",
+              "text": "failed to write to '%s'",
+              "line": 4531
+            },
+            {
+              "call": "error_errno",
+              "text": "closing file '%s'",
+              "line": 4535
+            }
+          ],
+          "references": []
+        },
+        "try_threeway": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "repository lacks the necessary blob to perform 3-way merge.",
+              "line": 3741
+            },
+            {
+              "call": "error",
+              "text": "cannot read the current contents of '%s'",
+              "line": 3761
+            },
+            {
+              "call": "error",
+              "text": "cannot read the current contents of '%s'",
+              "line": 3765
+            }
+          ],
+          "references": [
+            "apply_fragments",
+            "image_clear",
+            "image_prepare",
+            "load_current",
+            "load_preimage",
+            "read_blob_object",
+            "three_way_merge"
+          ]
+        },
+        "tz_with_colon_len": {
+          "sites": [],
+          "references": []
+        },
+        "update_image": {
+          "sites": [],
+          "references": []
+        },
+        "update_pre_post_images": {
+          "sites": [],
+          "references": [
+            "image_clear",
+            "image_prepare"
+          ]
+        },
+        "use_patch": {
+          "sites": [],
+          "references": []
+        },
+        "verify_index_match": {
+          "sites": [],
+          "references": []
+        },
+        "was_deleted": {
+          "sites": [],
+          "references": []
+        },
+        "write_out_one_reject": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "internal error",
+              "line": 4741
+            },
+            {
+              "call": "error_errno",
+              "text": "cannot open %s",
+              "line": 4757
+            },
+            {
+              "call": "error_errno",
+              "text": "cannot unlink '%s'",
+              "line": 4761
+            },
+            {
+              "call": "error_errno",
+              "text": "cannot open %s",
+              "line": 4766
+            },
+            {
+              "call": "error_errno",
+              "text": "cannot open %s",
+              "line": 4772
+            }
+          ],
+          "references": [
+            "say_patch_name"
+          ]
+        },
+        "write_out_one_result": {
+          "sites": [],
+          "references": [
+            "create_file",
+            "remove_file"
+          ]
+        },
+        "write_out_results": {
+          "sites": [],
+          "references": [
+            "write_out_one_reject",
+            "write_out_one_result"
+          ]
+        }
+      }
+    },
     "archive.c": {
       "sha256": "cd2553416ae3ecda537f20511dcf722fa3ad7cdf05fd62a9d7435d6f15f99280",
       "functions": {
@@ -374,6 +1818,785 @@
         },
         "renormalize_tracked_files": {
           "sites": [],
+          "references": []
+        }
+      }
+    },
+    "builtin/am.c": {
+      "sha256": "aa5ac1ce0266784cc16ac91d9e967f2953ed85aef175f135c7c40c2a8bd4b6e9",
+      "functions": {
+        "am_abort": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "failed to clean index",
+              "line": 2209
+            }
+          ],
+          "references": [
+            "am_destroy",
+            "am_rerere_clear",
+            "clean_index",
+            "safe_to_abort"
+          ]
+        },
+        "am_append_signoff": {
+          "sites": [],
+          "references": []
+        },
+        "am_destroy": {
+          "sites": [],
+          "references": []
+        },
+        "am_in_progress": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        },
+        "am_load": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not parse author script",
+              "line": 407
+            },
+            {
+              "call": "die",
+              "text": "could not parse %s",
+              "line": 414
+            },
+            {
+              "call": "die",
+              "text": "could not parse %s",
+              "line": 459
+            },
+            {
+              "call": "die",
+              "text": "could not parse %s",
+              "line": 464
+            }
+          ],
+          "references": [
+            "am_path",
+            "read_am_author_script",
+            "read_commit_msg",
+            "read_state_file"
+          ]
+        },
+        "am_next": {
+          "sites": [],
+          "references": [
+            "am_path",
+            "write_state_count",
+            "write_state_text"
+          ]
+        },
+        "am_option_parse_empty": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid value for '%s': '%s' [--empty, *]",
+              "line": 217
+            }
+          ],
+          "references": []
+        },
+        "am_option_parse_quoted_cr": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "bad action '%s' for '%s' [*, --quoted-cr]",
+              "line": 199
+            }
+          ],
+          "references": []
+        },
+        "am_path": {
+          "sites": [],
+          "references": []
+        },
+        "am_rerere_clear": {
+          "sites": [],
+          "references": []
+        },
+        "am_resolve": {
+          "sites": [],
+          "references": [
+            "am_load",
+            "am_next",
+            "am_path",
+            "am_run",
+            "die_user_resolve",
+            "do_commit",
+            "do_interactive",
+            "linelen",
+            "say",
+            "validate_resume_state",
+            "write_index_patch"
+          ]
+        },
+        "am_run": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to write index file",
+              "line": 1821
+            },
+            {
+              "call": "die",
+              "text": "Dirty index: cannot apply patches (dirty: %s)",
+              "line": 1825
+            },
+            {
+              "call": "exit",
+              "text": "exit 1",
+              "line": 1883
+            }
+          ],
+          "references": [
+            "am_append_signoff",
+            "am_destroy",
+            "am_load",
+            "am_next",
+            "am_path",
+            "copy_notes_for_rebase",
+            "die_user_resolve",
+            "do_commit",
+            "do_interactive",
+            "fall_back_threeway",
+            "linelen",
+            "msgnum",
+            "parse_mail",
+            "parse_mail_rebase",
+            "run_apply",
+            "run_applypatch_msg_hook",
+            "run_post_rewrite_hook",
+            "say",
+            "validate_resume_state",
+            "write_author_script",
+            "write_commit_msg",
+            "write_state_bool"
+          ]
+        },
+        "am_setup": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 1005
+            },
+            {
+              "call": "die_errno",
+              "text": "failed to create directory '%s'",
+              "line": 1009
+            },
+            {
+              "call": "die",
+              "text": "Failed to split patches.",
+              "line": 1015
+            }
+          ],
+          "references": [
+            "am_destroy",
+            "detect_patch_format",
+            "split_mail",
+            "write_state_bool",
+            "write_state_count",
+            "write_state_text"
+          ]
+        },
+        "am_skip": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "failed to clean index",
+              "line": 2132
+            }
+          ],
+          "references": [
+            "am_load",
+            "am_next",
+            "am_path",
+            "am_rerere_clear",
+            "am_run",
+            "clean_index"
+          ]
+        },
+        "am_state_init": {
+          "sites": [],
+          "references": []
+        },
+        "am_state_release": {
+          "sites": [],
+          "references": []
+        },
+        "build_fake_ancestor": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        },
+        "clean_index": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Could not parse object '%s'.",
+              "line": 2078
+            },
+            {
+              "call": "error",
+              "text": "Could not parse object '%s'.",
+              "line": 2082
+            },
+            {
+              "call": "error",
+              "text": "Could not parse object '%s'.",
+              "line": 2096
+            }
+          ],
+          "references": [
+            "fast_forward_to",
+            "merge_tree"
+          ]
+        },
+        "cmd_am": {
+          "sites": [
+            {
+              "call": "show_usage_with_options_if_asked",
+              "text": null,
+              "line": 2448
+            },
+            {
+              "call": "die",
+              "text": "failed to read the index",
+              "line": 2468
+            },
+            {
+              "call": "die",
+              "text": "previous rebase directory %s still exists but mbox given.",
+              "line": 2483
+            },
+            {
+              "call": "die",
+              "text": "Stray %s directory found.\nUse \"git am --abort\" to remove it.",
+              "line": 2507
+            },
+            {
+              "call": "die",
+              "text": "Resolve operation not in progress, we are not resuming.",
+              "line": 2513
+            },
+            {
+              "call": "die",
+              "text": "interactive mode requires patches on the command line",
+              "line": 2523
+            }
+          ],
+          "references": [
+            "am_abort",
+            "am_append_signoff",
+            "am_destroy",
+            "am_in_progress",
+            "am_load",
+            "am_option_parse_empty",
+            "am_option_parse_quoted_cr",
+            "am_rerere_clear",
+            "am_resolve",
+            "am_run",
+            "am_setup",
+            "am_skip",
+            "am_state_init",
+            "am_state_release",
+            "parse_opt_patchformat",
+            "parse_opt_show_current_patch",
+            "show_patch"
+          ]
+        },
+        "copy_notes_for_rebase": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "<invalid_line>",
+              "line": 550
+            },
+            {
+              "call": "error",
+              "text": "<invalid_line>",
+              "line": 555
+            },
+            {
+              "call": "error",
+              "text": "<invalid_line>",
+              "line": 560
+            },
+            {
+              "call": "error",
+              "text": "<invalid_line>",
+              "line": 565
+            },
+            {
+              "call": "error",
+              "text": "Failed to copy notes from '%s' to '%s'",
+              "line": 570
+            }
+          ],
+          "references": [
+            "am_path"
+          ]
+        },
+        "detect_patch_format": {
+          "sites": [],
+          "references": [
+            "is_mail"
+          ]
+        },
+        "die_user_resolve": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "<NULL>",
+              "line": 1183
+            }
+          ],
+          "references": [
+            "am_path"
+          ]
+        },
+        "do_commit": {
+          "sites": [
+            {
+              "call": "exit",
+              "text": "exit 1",
+              "line": 1675
+            },
+            {
+              "call": "die",
+              "text": "git write-tree failed to write a tree",
+              "line": 1680
+            },
+            {
+              "call": "die",
+              "text": "failed to write commit object",
+              "line": 1707
+            }
+          ],
+          "references": [
+            "am_path",
+            "linelen",
+            "say"
+          ]
+        },
+        "do_interactive": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to read from stdin; aborting",
+              "line": 1776
+            }
+          ],
+          "references": [
+            "am_path"
+          ]
+        },
+        "fall_back_threeway": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "could not build fake ancestor",
+              "line": 1593
+            },
+            {
+              "call": "error",
+              "text": "Repository lacks necessary blobs to fall back on 3-way merge.",
+              "line": 1599
+            },
+            {
+              "call": "error",
+              "text": "Did you hand edit your patch?\nIt does not apply to blobs recorded in its index.",
+              "line": 1621
+            },
+            {
+              "call": "error",
+              "text": "could not write tree",
+              "line": 1625
+            },
+            {
+              "call": "error",
+              "text": "Failed to merge in the changes.",
+              "line": 1654
+            }
+          ],
+          "references": [
+            "build_fake_ancestor",
+            "linelen",
+            "run_apply",
+            "say"
+          ]
+        },
+        "fast_forward_to": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to write new index file",
+              "line": 2028
+            }
+          ],
+          "references": []
+        },
+        "get_commit_info": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "missing author line in commit %s",
+              "line": 1364
+            },
+            {
+              "call": "die",
+              "text": "invalid ident line: %.*s",
+              "line": 1367
+            },
+            {
+              "call": "die",
+              "text": "unable to parse commit %s",
+              "line": 1389
+            }
+          ],
+          "references": []
+        },
+        "get_mail_commit_oid": {
+          "sites": [],
+          "references": []
+        },
+        "hg_patch_to_mail": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid timestamp",
+              "line": 899
+            },
+            {
+              "call": "error",
+              "text": "invalid Date line",
+              "line": 904
+            },
+            {
+              "call": "error",
+              "text": "invalid timezone offset",
+              "line": 911
+            },
+            {
+              "call": "error",
+              "text": "invalid Date line",
+              "line": 916
+            }
+          ],
+          "references": []
+        },
+        "is_mail": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "fseek failed",
+              "line": 596
+            },
+            {
+              "call": "die",
+              "text": "invalid pattern: %s",
+              "line": 599
+            }
+          ],
+          "references": []
+        },
+        "linelen": {
+          "sites": [],
+          "references": []
+        },
+        "merge_tree": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to write new index file",
+              "line": 2062
+            }
+          ],
+          "references": []
+        },
+        "msgnum": {
+          "sites": [],
+          "references": []
+        },
+        "parse_mail": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not parse patch",
+              "line": 1269
+            }
+          ],
+          "references": [
+            "am_path"
+          ]
+        },
+        "parse_mail_rebase": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not parse %s",
+              "line": 1470
+            }
+          ],
+          "references": [
+            "get_commit_info",
+            "get_mail_commit_oid",
+            "write_commit_patch",
+            "write_state_text"
+          ]
+        },
+        "parse_opt_patchformat": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid value for '%s': '%s' [--patch-format, *]",
+              "line": 2285
+            }
+          ],
+          "references": []
+        },
+        "parse_opt_show_current_patch": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid value for '%s': '%s' [--show-current-patch, *]",
+              "line": 2307
+            }
+          ],
+          "references": []
+        },
+        "read_am_author_script": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        },
+        "read_commit_msg": {
+          "sites": [],
+          "references": [
+            "read_state_file"
+          ]
+        },
+        "read_state_file": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "could not read '%s'",
+              "line": 304
+            }
+          ],
+          "references": [
+            "am_path"
+          ]
+        },
+        "run_apply": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unknown option passed through to git apply",
+              "line": 1519
+            }
+          ],
+          "references": [
+            "am_path"
+          ]
+        },
+        "run_applypatch_msg_hook": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "'%s' was deleted by the applypatch-msg hook",
+              "line": 502
+            }
+          ],
+          "references": [
+            "am_path",
+            "read_commit_msg"
+          ]
+        },
+        "run_post_rewrite_hook": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        },
+        "safe_to_abort": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not parse %s",
+              "line": 2165
+            }
+          ],
+          "references": [
+            "am_path",
+            "read_state_file"
+          ]
+        },
+        "say": {
+          "sites": [],
+          "references": []
+        },
+        "show_patch": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "failed to read '%s'",
+              "line": 2252
+            }
+          ],
+          "references": [
+            "am_path",
+            "msgnum"
+          ]
+        },
+        "split_mail": {
+          "sites": [],
+          "references": [
+            "hg_patch_to_mail",
+            "split_mail_conv",
+            "split_mail_mbox",
+            "split_mail_stgit_series",
+            "stgit_patch_to_mail"
+          ]
+        },
+        "split_mail_conv": {
+          "sites": [
+            {
+              "call": "error_errno",
+              "text": "could not open '%s' for reading",
+              "line": 764
+            },
+            {
+              "call": "error_errno",
+              "text": "could not open '%s' for writing",
+              "line": 773
+            },
+            {
+              "call": "error",
+              "text": "could not parse patch '%s'",
+              "line": 784
+            }
+          ],
+          "references": []
+        },
+        "split_mail_mbox": {
+          "sites": [],
+          "references": []
+        },
+        "split_mail_stgit_series": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Only one StGIT patch series can be applied at once",
+              "line": 849
+            },
+            {
+              "call": "error_errno",
+              "text": "could not open '%s' for reading",
+              "line": 857
+            }
+          ],
+          "references": [
+            "split_mail_conv",
+            "stgit_patch_to_mail"
+          ]
+        },
+        "stgit_patch_to_mail": {
+          "sites": [],
+          "references": [
+            "str_isspace"
+          ]
+        },
+        "str_isspace": {
+          "sites": [],
+          "references": []
+        },
+        "validate_resume_state": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "cannot resume: %s does not exist.",
+              "line": 1742
+            },
+            {
+              "call": "die",
+              "text": "cannot resume: %s does not exist.",
+              "line": 1746
+            }
+          ],
+          "references": [
+            "am_path"
+          ]
+        },
+        "write_author_script": {
+          "sites": [],
+          "references": [
+            "write_state_text"
+          ]
+        },
+        "write_commit_msg": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        },
+        "write_commit_patch": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        },
+        "write_index_patch": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        },
+        "write_state_bool": {
+          "sites": [],
+          "references": [
+            "write_state_text"
+          ]
+        },
+        "write_state_count": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        },
+        "write_state_text": {
+          "sites": [],
+          "references": [
+            "am_path"
+          ]
+        }
+      }
+    },
+    "builtin/apply.c": {
+      "sha256": "c5dbe361bf84c0b9d60a0d640cadc01f0cc2fd1af435ad98b556e183fc910728",
+      "functions": {
+        "cmd_apply": {
+          "sites": [
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 23
+            },
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 44
+            }
+          ],
           "references": []
         }
       }
@@ -5903,15 +8126,157 @@
     "builtin/log.c": {
       "sha256": "fcd109d84314e40de11a186ebae6d58c5955e26bcc61425433bd4c45be35df80",
       "functions": {
+        "add_header": {
+          "sites": [],
+          "references": []
+        },
+        "attach_callback": {
+          "sites": [],
+          "references": []
+        },
         "auto_decoration_style": {
           "sites": [],
           "references": [
             "session_is_interactive"
           ]
         },
+        "base_callback": {
+          "sites": [],
+          "references": []
+        },
+        "clean_message_id": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "insane in-reply-to: %s",
+              "line": 1504
+            }
+          ],
+          "references": []
+        },
         "clear_decorations_callback": {
           "sites": [],
           "references": []
+        },
+        "cmd_format_patch": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "invalid ident line: %s",
+              "line": 2196
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [-n, -k]",
+              "line": 2211
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--subject-prefix/--rfc, -k]",
+              "line": 2213
+            },
+            {
+              "call": "die",
+              "text": "unrecognized argument: %s",
+              "line": 2218
+            },
+            {
+              "call": "die",
+              "text": "--name-only does not make sense",
+              "line": 2221
+            },
+            {
+              "call": "die",
+              "text": "--name-status does not make sense",
+              "line": 2223
+            },
+            {
+              "call": "die",
+              "text": "--check does not make sense",
+              "line": 2225
+            },
+            {
+              "call": "die",
+              "text": "--remerge-diff does not make sense",
+              "line": 2227
+            },
+            {
+              "call": "die_for_incompatible_opt3",
+              "text": "--stdout / --output / --output-directory",
+              "line": 2249
+            },
+            {
+              "call": "die",
+              "text": "could not create leading directories of '%s'",
+              "line": 2278
+            },
+            {
+              "call": "die_errno",
+              "text": "could not create directory '%s'",
+              "line": 2283
+            },
+            {
+              "call": "die",
+              "text": "revision walk setup failed",
+              "line": 2339
+            },
+            {
+              "call": "die",
+              "text": "--interdiff requires --cover-letter or single patch",
+              "line": 2381
+            },
+            {
+              "call": "die",
+              "text": "the option '%s' requires '%s' [--creation-factor, --range-diff]",
+              "line": 2392
+            },
+            {
+              "call": "die",
+              "text": "--range-diff requires --cover-letter or single patch",
+              "line": 2396
+            },
+            {
+              "call": "die_errno",
+              "text": "unable to read signature file '%s'",
+              "line": 2428
+            },
+            {
+              "call": "die",
+              "text": "failed to create output files",
+              "line": 2519
+            }
+          ],
+          "references": [
+            "attach_callback",
+            "base_callback",
+            "clean_message_id",
+            "diff_title",
+            "format_config_init",
+            "format_config_release",
+            "from_callback",
+            "gen_message_id",
+            "get_base_commit",
+            "get_notes_args",
+            "get_patch_ids",
+            "git_format_config",
+            "header_callback",
+            "infer_range_diff_ranges",
+            "inline_callback",
+            "keep_callback",
+            "make_cover_letter",
+            "no_numbered_callback",
+            "numbered_callback",
+            "open_next_file",
+            "output_directory_callback",
+            "parse_cover_from_description",
+            "prepare_bases",
+            "print_bases",
+            "print_signature",
+            "rfc_callback",
+            "set_outdir",
+            "subject_prefix_callback",
+            "thread_callback"
+          ]
         },
         "cmd_log": {
           "sites": [],
@@ -6009,11 +8374,170 @@
             "parse_decoration_style"
           ]
         },
+        "diff_title": {
+          "sites": [],
+          "references": []
+        },
+        "find_branch_name": {
+          "sites": [],
+          "references": []
+        },
+        "format_config_init": {
+          "sites": [],
+          "references": [
+            "log_config_init"
+          ]
+        },
+        "format_config_release": {
+          "sites": [],
+          "references": [
+            "log_config_release"
+          ]
+        },
+        "from_callback": {
+          "sites": [],
+          "references": []
+        },
+        "gen_message_id": {
+          "sites": [],
+          "references": []
+        },
+        "generate_commit_list_cover": {
+          "sites": [],
+          "references": []
+        },
+        "generate_shortlog_cover_letter": {
+          "sites": [],
+          "references": []
+        },
+        "get_base_commit": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unknown commit %s",
+              "line": 1737
+            },
+            {
+              "call": "die",
+              "text": "failed to resolve '%s' as a valid ref",
+              "line": 1748
+            },
+            {
+              "call": "die",
+              "text": "could not find exact merge base",
+              "line": 1760
+            },
+            {
+              "call": "die",
+              "text": "failed to get upstream, if you want to record base commit automatically,\nplease use git branch --set-upstream-to to track a remote branch.\nOr you could specify base commit by --base=<base-commit-id> manually",
+              "line": 1770
+            },
+            {
+              "call": "die",
+              "text": "failed to find exact merge base",
+              "line": 1795
+            },
+            {
+              "call": "exit",
+              "text": "exit 128",
+              "line": 1814
+            },
+            {
+              "call": "die",
+              "text": "base commit should be the ancestor of revision list",
+              "line": 1817
+            },
+            {
+              "call": "die",
+              "text": "base commit shouldn't be in revision list",
+              "line": 1827
+            }
+          ],
+          "references": []
+        },
+        "get_notes_args": {
+          "sites": [],
+          "references": [
+            "get_notes_refs"
+          ]
+        },
+        "get_notes_refs": {
+          "sites": [],
+          "references": []
+        },
+        "get_patch_ids": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "need exactly one range",
+              "line": 1178
+            },
+            {
+              "call": "die",
+              "text": "not a range",
+              "line": 1188
+            },
+            {
+              "call": "die",
+              "text": "revision walk setup failed",
+              "line": 1200
+            }
+          ],
+          "references": []
+        },
+        "git_format_config": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "format.headers without value",
+              "line": 985
+            },
+            {
+              "call": "die_message",
+              "text": "bad boolean config value '%s' for '%s'",
+              "line": 1112
+            },
+            {
+              "call": "exit",
+              "text": "exit status",
+              "line": 1120
+            }
+          ],
+          "references": [
+            "add_header",
+            "git_log_config",
+            "parse_cover_from_description"
+          ]
+        },
         "git_log_config": {
           "sites": [],
           "references": [
             "parse_decoration_style"
           ]
+        },
+        "header_callback": {
+          "sites": [],
+          "references": [
+            "add_header"
+          ]
+        },
+        "infer_range_diff_ranges": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "failed to infer range-diff origin of current series",
+              "line": 1947
+            }
+          ],
+          "references": []
+        },
+        "inline_callback": {
+          "sites": [],
+          "references": []
+        },
+        "keep_callback": {
+          "sites": [],
+          "references": []
         },
         "log_config_init": {
           "sites": [],
@@ -6033,17 +8557,131 @@
           "sites": [],
           "references": []
         },
+        "make_cover_letter": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "cover letter needs email format",
+              "line": 1409
+            },
+            {
+              "call": "die",
+              "text": "failed to create cover-letter file",
+              "line": 1415
+            },
+            {
+              "call": "die",
+              "text": "'%s' is not a valid format string",
+              "line": 1453
+            }
+          ],
+          "references": [
+            "find_branch_name",
+            "generate_commit_list_cover",
+            "generate_shortlog_cover_letter",
+            "open_next_file",
+            "prepare_cover_text",
+            "show_diffstat"
+          ]
+        },
+        "no_numbered_callback": {
+          "sites": [],
+          "references": [
+            "numbered_callback"
+          ]
+        },
+        "numbered_callback": {
+          "sites": [],
+          "references": []
+        },
+        "open_next_file": {
+          "sites": [
+            {
+              "call": "error_errno",
+              "text": "cannot open patch file %s",
+              "line": 1161
+            }
+          ],
+          "references": []
+        },
+        "output_directory_callback": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "two output directories?",
+              "line": 1599
+            }
+          ],
+          "references": []
+        },
+        "parse_cover_from_description": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "%s: invalid cover from description mode",
+              "line": 955
+            }
+          ],
+          "references": []
+        },
         "parse_decoration_style": {
           "sites": [],
           "references": [
             "auto_decoration_style"
           ]
         },
+        "prepare_bases": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "revision walk setup failed",
+              "line": 1873
+            },
+            {
+              "call": "die",
+              "text": "cannot get patch id",
+              "line": 1884
+            }
+          ],
+          "references": []
+        },
+        "prepare_cover_text": {
+          "sites": [],
+          "references": [
+            "read_desc_file"
+          ]
+        },
+        "print_bases": {
+          "sites": [],
+          "references": []
+        },
+        "print_signature": {
+          "sites": [],
+          "references": []
+        },
+        "read_desc_file": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "unable to read branch description file '%s'",
+              "line": 1284
+            }
+          ],
+          "references": []
+        },
+        "rfc_callback": {
+          "sites": [],
+          "references": []
+        },
         "session_is_interactive": {
           "sites": [],
           "references": []
         },
         "set_default_decoration_filter": {
+          "sites": [],
+          "references": []
+        },
+        "set_outdir": {
           "sites": [],
           "references": []
         },
@@ -6060,6 +8698,10 @@
               "line": 606
             }
           ],
+          "references": []
+        },
+        "show_diffstat": {
+          "sites": [],
           "references": []
         },
         "show_setup_revisions_tweak": {
@@ -6083,6 +8725,14 @@
           "references": []
         },
         "show_tree_object": {
+          "sites": [],
+          "references": []
+        },
+        "subject_prefix_callback": {
+          "sites": [],
+          "references": []
+        },
+        "thread_callback": {
           "sites": [],
           "references": []
         }

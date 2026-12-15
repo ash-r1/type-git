@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/commit-ident-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { validateInput } from '../core/option-rules.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/commit-ident-corpus.json')>(
+  'commit-ident-corpus.json',
+);
 
 type Row = (typeof corpus.cases)[number];
 

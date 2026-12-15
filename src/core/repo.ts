@@ -566,6 +566,8 @@ export type BranchInfo = {
   commit: string;
   upstream?: string;
   gone?: boolean;
+  /** Subject of the tip commit; present only when `branch.list` is called with `verbose`. */
+  subject?: string;
 };
 
 /**
@@ -577,7 +579,7 @@ export type BranchOpts = {
   all?: boolean;
   /** List remote branches only */
   remotes?: boolean;
-  /** Show verbose info */
+  /** Also return the subject of each branch's tip commit (`BranchInfo.subject`), as `-v` shows */
   verbose?: boolean;
 
   // New options
@@ -587,7 +589,11 @@ export type BranchOpts = {
   contains?: string;
   /** Only list branches that don't contain the specified commit */
   noContains?: string;
-  /** Abbreviate object names to specified length */
+  /**
+   * Minimum length of `BranchInfo.commit`, as `--abbrev` sets it for `-v` (with or without
+   * `verbose`): 0 returns the full object name, a value below 4 means 4, and the name is longer
+   * when a shorter prefix would be ambiguous. Must be a 32-bit integer.
+   */
   abbrev?: number;
   /** Only list branches whose tips are reachable from the specified commit */
   merged?: string;
@@ -1878,7 +1884,12 @@ export type LfsPruneOpts = {
   dryRun?: boolean;
   /** Verify remote copies before pruning */
   verifyRemote?: boolean;
-  /** Verify unreferenced copies */
+  /** With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`) */
+  verifyUnreachable?: boolean;
+  /**
+   * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
+   * option now sends `--verify-unreachable`.
+   */
   verifyUnreferenced?: boolean;
 
   // New options
@@ -1886,8 +1897,12 @@ export type LfsPruneOpts = {
   recent?: boolean;
   /** Show verbose output */
   verbose?: boolean;
-  /** When unverified behavior: panic or ignore */
-  whenUnverified?: 'panic' | 'ignore';
+  /**
+   * What to do when objects are not found on the remote during verification
+   * (`--when-unverified`): `halt` stops, `continue` goes on without pruning them. The
+   * deprecated `panic` and `ignore`, which Git LFS refuses, now send `halt` and `continue`.
+   */
+  whenUnverified?: 'halt' | 'continue' | 'panic' | 'ignore';
 };
 
 /**

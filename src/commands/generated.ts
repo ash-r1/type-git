@@ -1206,17 +1206,24 @@ const sharedPredicates115 = [
 ] as const;
 const sharedPredicates116 = [
   {
+    key: 'revision-prescan-word',
+    test: 'equals',
+    value: true,
+  },
+] as const;
+const sharedPredicates117 = [
+  {
     key: 'min-age',
     test: 'timestampNotDefault',
   },
 ] as const;
-const sharedPredicates117 = [
+const sharedPredicates118 = [
   {
     key: 'max-age',
     test: 'timestampNotDefault',
   },
 ] as const;
-const sharedPredicates118 = [
+const sharedPredicates119 = [
   {
     key: 'help',
     test: 'inactive',
@@ -1226,7 +1233,7 @@ const sharedPredicates118 = [
     test: 'positive',
   },
 ] as const;
-const sharedPredicates119 = [
+const sharedPredicates120 = [
   {
     key: 'help',
     test: 'inactive',
@@ -1237,7 +1244,7 @@ const sharedPredicates119 = [
     value: 0,
   },
 ] as const;
-const sharedPredicates120 = [
+const sharedPredicates121 = [
   {
     key: 'help',
     test: 'inactive',
@@ -1251,7 +1258,7 @@ const sharedPredicates120 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates121 = [
+const sharedPredicates122 = [
   {
     key: 'help',
     test: 'inactive',
@@ -1265,27 +1272,37 @@ const sharedPredicates121 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates122 = [
+const sharedPredicates123 = [
   {
-    key: 'revision-prescan-word',
-    test: 'equals',
-    value: true,
+    key: 'end-of-options',
+    test: 'active',
+  },
+  {
+    key: 'operandsBeforeSeparator',
+    test: 'includes',
+    valueKey: 'separator-operand',
   },
 ] as const;
-const sharedPredicates123 = [
+const sharedPredicates124 = [
+  {
+    key: 'merge',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates125 = [
   {
     key: 'follow',
     test: 'active',
   },
 ] as const;
-const sharedPredicates124 = [
+const sharedPredicates126 = [
   {
     key: 'backend',
     test: 'equals',
     value: 'apply',
   },
 ] as const;
-const sharedPredicates125 = [
+const sharedPredicates127 = [
   {
     key: 'quit',
     test: 'inactive',
@@ -1303,7 +1320,7 @@ const sharedPredicates125 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates126 = [
+const sharedPredicates128 = [
   {
     key: 'operands',
     test: 'nonempty',
@@ -1353,7 +1370,7 @@ const sharedPredicates126 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates127 = [
+const sharedPredicates129 = [
   {
     key: 'no-commit',
     test: 'active',
@@ -1399,7 +1416,7 @@ const sharedPredicates127 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates128 = [
+const sharedPredicates130 = [
   {
     key: 'no-commit',
     test: 'active',
@@ -1429,7 +1446,7 @@ const sharedPredicates128 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates129 = [
+const sharedPredicates131 = [
   {
     key: 'start-after',
     test: 'present',
@@ -1440,7 +1457,7 @@ const sharedPredicates129 = [
     value: true,
   },
 ] as const;
-const sharedPredicates130 = [
+const sharedPredicates132 = [
   {
     key: 'start-after',
     test: 'present',
@@ -1451,33 +1468,33 @@ const sharedPredicates130 = [
     value: false,
   },
 ] as const;
-const sharedPredicates131 = [
+const sharedPredicates133 = [
   {
     key: 'm',
     test: 'equals',
     value: '',
   },
 ] as const;
-const sharedPredicates132 = [
+const sharedPredicates134 = [
   {
     key: 'task',
     test: 'includes',
     valueKey: '$value',
   },
 ] as const;
-const sharedPredicates133 = [
+const sharedPredicates135 = [
   {
     key: 'incremental',
     test: 'active',
   },
 ] as const;
-const sharedPredicates134 = [
+const sharedPredicates136 = [
   {
     key: 'u',
     test: 'active',
   },
 ] as const;
-const sharedPredicates135 = [
+const sharedPredicates137 = [
   {
     key: 'm',
     test: 'active',
@@ -1491,7 +1508,7 @@ const sharedPredicates135 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates136 = [
+const sharedPredicates138 = [
   {
     key: 'stdin',
     test: 'inactive',
@@ -1501,13 +1518,13 @@ const sharedPredicates136 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates137 = [
+const sharedPredicates139 = [
   {
     key: 'batch-enabled',
     test: 'active',
   },
 ] as const;
-const sharedPredicates138 = [
+const sharedPredicates140 = [
   {
     key: 'a',
     test: 'active',
@@ -1521,19 +1538,19 @@ const sharedPredicates138 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates139 = [
+const sharedPredicates141 = [
   {
     key: 'format',
     test: 'present',
   },
 ] as const;
-const sharedPredicates140 = [
+const sharedPredicates142 = [
   {
     key: 'allow-unknown-hook-name',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates141 = [
+const sharedPredicates143 = [
   {
     key: 'sole-help',
     test: 'inactive',
@@ -1543,28 +1560,28 @@ const sharedPredicates141 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates142 = [
+const sharedPredicates144 = [
   {
     key: '$value',
     test: 'equals',
     value: '-z',
   },
 ] as const;
-const sharedPredicates143 = [
+const sharedPredicates145 = [
   {
     key: '$value',
     test: 'equals',
     value: '--exclude-promisor-objects',
   },
 ] as const;
-const sharedPredicates144 = [
+const sharedPredicates146 = [
   {
     key: '$value',
     test: 'startsWith',
     value: '--missing=',
   },
 ] as const;
-const sharedPredicates145 = [
+const sharedPredicates147 = [
   {
     key: 'operandsBeforeSeparator',
     test: 'includes',
@@ -1575,7 +1592,7 @@ const sharedPredicates145 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates146 = [
+const sharedPredicates148 = [
   {
     key: 'test-bitmap',
     test: 'inactive',
@@ -1585,7 +1602,7 @@ const sharedPredicates146 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates147 = [
+const sharedPredicates149 = [
   {
     key: 'test-bitmap',
     test: 'inactive',
@@ -1599,7 +1616,7 @@ const sharedPredicates147 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates148 = [
+const sharedPredicates150 = [
   {
     key: 'left-right',
     test: 'active',
@@ -1609,7 +1626,7 @@ const sharedPredicates148 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates149 = [
+const sharedPredicates151 = [
   {
     key: 'test-bitmap',
     test: 'inactive',
@@ -1623,31 +1640,31 @@ const sharedPredicates149 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates150 = [
+const sharedPredicates152 = [
   {
     key: 'name-only',
     test: 'active',
   },
 ] as const;
-const sharedPredicates151 = [
+const sharedPredicates153 = [
   {
     key: 'name-status',
     test: 'active',
   },
 ] as const;
-const sharedPredicates152 = [
+const sharedPredicates154 = [
   {
     key: 'S',
     test: 'active',
   },
 ] as const;
-const sharedPredicates153 = [
+const sharedPredicates155 = [
   {
     key: 'G',
     test: 'active',
   },
 ] as const;
-const sharedPredicates154 = [
+const sharedPredicates156 = [
   {
     key: 'incremental',
     test: 'active',
@@ -1657,45 +1674,45 @@ const sharedPredicates154 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates155 = [
+const sharedPredicates157 = [
   {
     key: 'contents',
     test: 'present',
   },
 ] as const;
-const sharedPredicates156 = [
+const sharedPredicates158 = [
   {
     key: 'max-count',
     test: 'notEquals',
     value: 0,
   },
 ] as const;
-const sharedPredicates157 = [
+const sharedPredicates159 = [
   {
     key: 'cached',
     test: 'active',
   },
 ] as const;
-const sharedPredicates158 = [
+const sharedPredicates160 = [
   {
     key: 'output-directory',
     test: 'present',
   },
 ] as const;
-const sharedPredicates159 = [
+const sharedPredicates161 = [
   {
     key: 'i-still-use-this',
     test: 'active',
   },
 ] as const;
-const sharedPredicates160 = [
+const sharedPredicates162 = [
   {
     key: 'operandsBeforeSeparator',
     test: 'someFails',
     parser: 'revision-base-separated',
   },
 ] as const;
-const sharedPredicates161 = [
+const sharedPredicates163 = [
   {
     key: 'merge-base',
     test: 'active',
@@ -1705,7 +1722,7 @@ const sharedPredicates161 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates162 = [
+const sharedPredicates164 = [
   {
     key: 'operandsBeforeSeparator',
     test: 'nonempty',
@@ -1715,7 +1732,7 @@ const sharedPredicates162 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates163 = [
+const sharedPredicates165 = [
   {
     key: 'verify',
     test: 'active',
@@ -1729,26 +1746,26 @@ const sharedPredicates163 = [
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates164 = [
+const sharedPredicates166 = [
   {
     key: 'exclude-hidden',
     test: 'active',
   },
 ] as const;
-const sharedPredicates165 = [
+const sharedPredicates167 = [
   {
     key: 'hasSeparator',
     test: 'active',
   },
 ] as const;
-const sharedPredicates166 = [
+const sharedPredicates168 = [
   {
     key: 'summary-limit',
     test: 'notEquals',
     value: 0,
   },
 ] as const;
-const sharedPredicates167 = [
+const sharedPredicates169 = [
   {
     key: 'init',
     test: 'active',
@@ -1758,7 +1775,7 @@ const sharedPredicates167 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates168 = [
+const sharedPredicates170 = [
   {
     key: 'branch',
     test: 'present',
@@ -1768,60 +1785,47 @@ const sharedPredicates168 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates169 = [
+const sharedPredicates171 = [
   {
     key: 'default',
     test: 'active',
   },
 ] as const;
-const sharedPredicates170 = [
+const sharedPredicates172 = [
   {
     key: 'argumentTokens',
     test: 'lengthEquals',
     value: 1,
   },
 ] as const;
-const sharedPredicates171 = [
+const sharedPredicates173 = [
   {
     key: 'tool-help',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates172 = [
+const sharedPredicates174 = [
   {
     key: 'operand0',
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates173 = [
+const sharedPredicates175 = [
   {
     key: 'all',
     test: 'active',
-  },
-] as const;
-const sharedPredicates174 = [
-  {
-    key: 'action',
-    test: 'equals',
-    value: 'get',
-  },
-] as const;
-const sharedPredicates175 = [
-  {
-    key: 'comment',
-    test: 'present',
   },
 ] as const;
 const sharedPredicates176 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'get-all',
+    value: 'get',
   },
 ] as const;
 const sharedPredicates177 = [
   {
-    key: 'default',
+    key: 'comment',
     test: 'present',
   },
 ] as const;
@@ -1829,124 +1833,115 @@ const sharedPredicates178 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'get-regexp',
+    value: 'get-all',
   },
 ] as const;
 const sharedPredicates179 = [
+  {
+    key: 'default',
+    test: 'present',
+  },
+] as const;
+const sharedPredicates180 = [
+  {
+    key: 'action',
+    test: 'equals',
+    value: 'get-regexp',
+  },
+] as const;
+const sharedPredicates181 = [
   {
     key: 'action',
     test: 'equals',
     value: 'get-urlmatch',
   },
 ] as const;
-const sharedPredicates180 = [
+const sharedPredicates182 = [
   {
     key: 'show-origin',
     test: 'active',
   },
 ] as const;
-const sharedPredicates181 = [
+const sharedPredicates183 = [
   {
     key: 'fixed-value',
     test: 'active',
-  },
-] as const;
-const sharedPredicates182 = [
-  {
-    key: 'action',
-    test: 'equals',
-    value: 'replace-all',
-  },
-] as const;
-const sharedPredicates183 = [
-  {
-    key: 'action',
-    test: 'equals',
-    value: 'add',
   },
 ] as const;
 const sharedPredicates184 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'unset',
+    value: 'replace-all',
   },
 ] as const;
 const sharedPredicates185 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'unset-all',
+    value: 'add',
   },
 ] as const;
 const sharedPredicates186 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'rename-section',
+    value: 'unset',
   },
 ] as const;
 const sharedPredicates187 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'remove-section',
+    value: 'unset-all',
   },
 ] as const;
 const sharedPredicates188 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'list',
+    value: 'rename-section',
   },
 ] as const;
 const sharedPredicates189 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'edit',
+    value: 'remove-section',
   },
 ] as const;
 const sharedPredicates190 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'get-color',
+    value: 'list',
   },
 ] as const;
 const sharedPredicates191 = [
   {
-    key: 'type',
-    test: 'present',
+    key: 'action',
+    test: 'equals',
+    value: 'edit',
   },
 ] as const;
 const sharedPredicates192 = [
   {
     key: 'action',
     test: 'equals',
-    value: 'get-colorbool',
+    value: 'get-color',
   },
 ] as const;
 const sharedPredicates193 = [
   {
-    key: 'action',
-    test: 'inactive',
-  },
-  {
-    key: 'operands',
-    test: 'lengthEquals',
-    value: 1,
+    key: 'type',
+    test: 'present',
   },
 ] as const;
 const sharedPredicates194 = [
   {
     key: 'action',
-    test: 'inactive',
-  },
-  {
-    key: 'operands',
-    test: 'lengthEquals',
-    value: 2,
+    test: 'equals',
+    value: 'get-colorbool',
   },
 ] as const;
 const sharedPredicates195 = [
@@ -1957,35 +1952,63 @@ const sharedPredicates195 = [
   {
     key: 'operands',
     test: 'lengthEquals',
-    value: 3,
+    value: 1,
   },
 ] as const;
 const sharedPredicates196 = [
+  {
+    key: 'action',
+    test: 'inactive',
+  },
+  {
+    key: 'operands',
+    test: 'lengthEquals',
+    value: 2,
+  },
+] as const;
+const sharedPredicates197 = [
+  {
+    key: 'action',
+    test: 'inactive',
+  },
+  {
+    key: 'operands',
+    test: 'lengthEquals',
+    value: 3,
+  },
+] as const;
+const sharedPredicates198 = [
   {
     key: 'version',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates197 = [
+const sharedPredicates199 = [
   {
     key: 'git-completion-helper',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates198 = [
+const sharedPredicates200 = [
   {
     key: 'operand0',
     test: 'equals',
     value: '0',
   },
 ] as const;
-const sharedPredicates199 = [
+const sharedPredicates201 = [
   {
     key: 'to',
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates200 = [
+const sharedPredicates202 = [
+  {
+    key: 'operands',
+    test: 'includesOptionWord',
+  },
+] as const;
+const sharedPredicates203 = [
   {
     key: 'file',
     test: 'nonempty',
@@ -1995,7 +2018,7 @@ const sharedPredicates200 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates201 = [
+const sharedPredicates204 = [
   {
     key: 'file',
     test: 'nonempty',
@@ -2005,7 +2028,7 @@ const sharedPredicates201 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates202 = [
+const sharedPredicates205 = [
   {
     key: 'file',
     test: 'nonempty',
@@ -2015,7 +2038,7 @@ const sharedPredicates202 = [
     test: 'active',
   },
 ] as const;
-const sharedPredicates203 = [
+const sharedPredicates206 = [
   {
     key: 'everything',
     test: 'active',
@@ -2025,7 +2048,7 @@ const sharedPredicates203 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates204 = [
+const sharedPredicates207 = [
   {
     key: 'everything',
     test: 'active',
@@ -2035,7 +2058,7 @@ const sharedPredicates204 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates205 = [
+const sharedPredicates208 = [
   {
     key: 'everything',
     test: 'active',
@@ -2045,7 +2068,7 @@ const sharedPredicates205 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates206 = [
+const sharedPredicates209 = [
   {
     key: 'include',
     test: 'present',
@@ -2055,7 +2078,7 @@ const sharedPredicates206 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates207 = [
+const sharedPredicates210 = [
   {
     key: 'id',
     test: 'nonempty',
@@ -2671,11 +2694,147 @@ const sharedEffects29 = [
 ] as const;
 const sharedEffects30 = [
   {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates103 as typeof sharedPredicates103,
+    },
+  },
+  {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates104 as typeof sharedPredicates104,
+    },
+  },
+] as const;
+const sharedEffects31 = [
+  {
+    key: 'revision-prescan-word',
+    set: true,
+  },
+  {
+    key: 'revision-prescan-word',
+    set: false,
+    when: {
+      all: sharedPredicates105 as typeof sharedPredicates105,
+    },
+  },
+  {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates116 as typeof sharedPredicates116,
+    },
+  },
+] as const;
+const sharedEffects32 = [
+  {
+    key: 'revision-prescan-word',
+    set: true,
+  },
+  {
+    key: 'revision-prescan-word',
+    set: false,
+    when: {
+      all: sharedPredicates109 as typeof sharedPredicates109,
+    },
+  },
+  {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates116 as typeof sharedPredicates116,
+    },
+  },
+] as const;
+const sharedEffects33 = [
+  {
+    key: 'revision-prescan-word',
+    set: true,
+  },
+  {
+    key: 'revision-prescan-word',
+    set: false,
+    when: {
+      all: sharedPredicates110 as typeof sharedPredicates110,
+    },
+  },
+  {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates116 as typeof sharedPredicates116,
+    },
+  },
+] as const;
+const sharedEffects34 = [
+  {
+    key: 'revision-prescan-word',
+    set: true,
+  },
+  {
+    key: 'revision-prescan-word',
+    set: false,
+    when: {
+      all: sharedPredicates111 as typeof sharedPredicates111,
+    },
+  },
+  {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates116 as typeof sharedPredicates116,
+    },
+  },
+] as const;
+const sharedEffects35 = [
+  {
+    key: 'revision-prescan-word',
+    set: true,
+  },
+  {
+    key: 'revision-prescan-word',
+    set: false,
+    when: {
+      all: sharedPredicates113 as typeof sharedPredicates113,
+    },
+  },
+  {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates116 as typeof sharedPredicates116,
+    },
+  },
+] as const;
+const sharedEffects36 = [
+  {
+    key: 'no-walk',
+    set: false,
+  },
+  {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates114 as typeof sharedPredicates114,
+    },
+  },
+  {
+    key: 'revision-prescan-stopped',
+    set: true,
+    when: {
+      all: sharedPredicates115 as typeof sharedPredicates115,
+    },
+  },
+] as const;
+const sharedEffects37 = [
+  {
     key: 'diff-files-stage',
     set: true,
   },
 ] as const;
-const sharedEffects31 = [
+const sharedEffects38 = [
   {
     key: 'option-after-unresolvable-revision',
     set: true,
@@ -2696,19 +2855,19 @@ const sharedEffects31 = [
     set: false,
   },
 ] as const;
-const sharedEffects32 = [
+const sharedEffects39 = [
   {
     key: 'apply-option',
     set: true,
   },
 ] as const;
-const sharedEffects33 = [
+const sharedEffects40 = [
   {
     key: 'backend',
     set: 'merge',
   },
 ] as const;
-const sharedEffects34 = [
+const sharedEffects41 = [
   {
     key: 'no-output',
     set: false,
@@ -2718,7 +2877,7 @@ const sharedEffects34 = [
     set: true,
   },
 ] as const;
-const sharedEffects35 = [
+const sharedEffects42 = [
   {
     key: 'name-only',
     set: false,
@@ -2736,13 +2895,13 @@ const sharedEffects35 = [
     set: true,
   },
 ] as const;
-const sharedEffects36 = [
+const sharedEffects43 = [
   {
     key: 'revision-argument',
     set: true,
   },
 ] as const;
-const sharedEffects37 = [
+const sharedEffects44 = [
   {
     key: 'limited',
     set: true,
@@ -2752,7 +2911,7 @@ const sharedEffects37 = [
     set: true,
   },
 ] as const;
-const sharedEffects38 = [
+const sharedEffects45 = [
   {
     key: 'combined-all-paths',
     set: false,
@@ -2762,7 +2921,7 @@ const sharedEffects38 = [
     set: true,
   },
 ] as const;
-const sharedEffects39 = [
+const sharedEffects46 = [
   {
     key: 'limited',
     set: true,
@@ -2784,7 +2943,7 @@ const sharedEffects39 = [
     set: true,
   },
 ] as const;
-const sharedEffects40 = [
+const sharedEffects47 = [
   {
     key: 'max-count-mode',
     set: 'newest',
@@ -2798,7 +2957,7 @@ const sharedEffects40 = [
     set: true,
   },
 ] as const;
-const sharedEffects41 = [
+const sharedEffects48 = [
   {
     key: 'max-count-mode',
     set: 'oldest',
@@ -2812,7 +2971,7 @@ const sharedEffects41 = [
     set: true,
   },
 ] as const;
-const sharedEffects42 = [
+const sharedEffects49 = [
   {
     key: 'rewrite-parents',
     set: true,
@@ -2822,7 +2981,7 @@ const sharedEffects42 = [
     set: true,
   },
 ] as const;
-const sharedEffects43 = [
+const sharedEffects50 = [
   {
     key: 'limited',
     set: true,
@@ -2836,7 +2995,7 @@ const sharedEffects43 = [
     set: true,
   },
 ] as const;
-const sharedEffects44 = [
+const sharedEffects51 = [
   {
     key: 'no-walk',
     set: false,
@@ -2846,43 +3005,43 @@ const sharedEffects44 = [
     set: true,
   },
 ] as const;
-const sharedEffects45 = [
+const sharedEffects52 = [
   {
     key: 'preapply-exit',
     set: true,
   },
 ] as const;
-const sharedEffects46 = [
+const sharedEffects53 = [
   {
     key: 'unsafe-apply-negation',
     set: true,
   },
 ] as const;
-const sharedEffects47 = [
+const sharedEffects54 = [
   {
     key: 'sort-base',
     set: false,
   },
 ] as const;
-const sharedEffects48 = [
+const sharedEffects55 = [
   {
     key: 'batch-enabled',
     set: true,
   },
 ] as const;
-const sharedEffects49 = [
+const sharedEffects56 = [
   {
     key: 'verbose-header',
     set: true,
   },
 ] as const;
-const sharedEffects50 = [
+const sharedEffects57 = [
   {
     key: 'notes-given',
     set: true,
   },
 ] as const;
-const sharedEffects51 = [
+const sharedEffects58 = [
   {
     key: 'notes-enabled',
     set: true,
@@ -2892,13 +3051,13 @@ const sharedEffects51 = [
     set: true,
   },
 ] as const;
-const sharedEffects52 = [
+const sharedEffects59 = [
   {
     key: 'help',
     set: true,
   },
 ] as const;
-const sharedEffects53 = [
+const sharedEffects60 = [
   {
     key: 'combined-all-paths',
     set: false,
@@ -2908,46 +3067,46 @@ const sharedEffects53 = [
     set: true,
   },
 ] as const;
-const sharedEffects54 = [
+const sharedEffects61 = [
   {
     key: 'explicit-diff-merges',
     set: true,
   },
 ] as const;
-const sharedEffects55 = [
+const sharedEffects62 = [
   {
     key: 'children',
     set: true,
   },
 ] as const;
-const sharedEffects56 = [
+const sharedEffects63 = [
   {
     key: 'porcelain',
     set: true,
   },
 ] as const;
-const sharedEffects57 = [
+const sharedEffects64 = [
   {
     key: 'porcelain',
     set: false,
   },
 ] as const;
-const sharedEffects58 = [
+const sharedEffects65 = [
   {
     key: 'option-after-unresolvable-revision',
     set: true,
     when: {
-      all: sharedPredicates160 as typeof sharedPredicates160,
+      all: sharedPredicates162 as typeof sharedPredicates162,
     },
   },
 ] as const;
-const sharedEffects59 = [
+const sharedEffects66 = [
   {
     key: 'exclude-hidden',
     set: false,
   },
 ] as const;
-const sharedEffects60 = [
+const sharedEffects67 = [
   {
     key: 'ordinary-options',
     set: true,
@@ -7410,94 +7569,116 @@ const sharedOption823 = {
   set: false,
 } as const;
 const sharedOption824 = {
+  parser: sharedScalarParser0 as typeof sharedScalarParser0,
+  key: 'l',
+  value: 'integer',
+  effects: sharedEffects30 as typeof sharedEffects30,
+} as const;
+const sharedOption825 = {
+  key: 'max-count',
+  value: 'integer',
+  parser: sharedScalarParser6 as typeof sharedScalarParser6,
+  effects: sharedEffects36 as typeof sharedEffects36,
+} as const;
+const sharedOption826 = {
+  key: 'end-of-options',
+  value: 'flag',
+  consumesRest: true,
+} as const;
+const sharedOption827 = {
   key: 'merge-base',
   value: 'flag',
 } as const;
-const sharedOption825 = {
+const sharedOption828 = {
   key: 'no-output',
   value: 'flag',
   set: true,
-  effects: sharedEffects31 as typeof sharedEffects31,
+  effects: sharedEffects38 as typeof sharedEffects38,
 } as const;
-const sharedOption826 = {
+const sharedOption829 = {
   key: 'no-output',
   value: 'flag',
   set: false,
-  effects: sharedEffects31 as typeof sharedEffects31,
+  effects: sharedEffects38 as typeof sharedEffects38,
 } as const;
-const sharedOption827 = {
+const sharedOption830 = {
   key: 'compact-summary',
   value: 'flag',
   set: false,
   effects: sharedEffects19 as typeof sharedEffects19,
 } as const;
-const sharedOption828 = {
+const sharedOption831 = {
+  key: 'help',
+  value: 'flag',
+  effects: sharedEffects19 as typeof sharedEffects19,
+} as const;
+const sharedOption832 = {
   key: 'no-index',
   value: 'flag',
 } as const;
-const sharedOption829 = {
-  key: 'rewrite',
-  value: 'flag',
-} as const;
-const sharedOption830 = {
-  key: 'updateref',
-  value: 'flag',
-} as const;
-const sharedOption831 = {
-  key: 'rewrite',
-  value: 'flag',
-  set: false,
-} as const;
-const sharedOption832 = {
-  key: 'updateref',
-  value: 'flag',
-  set: false,
-} as const;
 const sharedOption833 = {
+  key: 'rewrite',
+  value: 'flag',
+} as const;
+const sharedOption834 = {
+  key: 'updateref',
+  value: 'flag',
+} as const;
+const sharedOption835 = {
+  key: 'rewrite',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption836 = {
+  key: 'updateref',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption837 = {
   key: 'single-worktree',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption834 = {
+const sharedOption838 = {
   key: 'L',
   value: 'string',
 } as const;
-const sharedOption835 = {
+const sharedOption839 = {
   key: 'untracked-mode',
   value: 'flag',
   set: 'include',
 } as const;
-const sharedOption836 = {
+const sharedOption840 = {
   key: 'stat',
   value: 'flag',
 } as const;
-const sharedOption837 = {
+const sharedOption841 = {
   key: 'summary',
   value: 'flag',
 } as const;
-const sharedOption838 = {
+const sharedOption842 = {
   key: 'compact-summary',
   value: 'flag',
 } as const;
-const sharedOption839 = {
+const sharedOption843 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'log',
   value: 'optional-integer',
   set: 20,
 } as const;
-const sharedOption840 = {
+const sharedOption844 = {
   key: 'squash',
   value: 'flag',
 } as const;
-const sharedOption841 = {
+const sharedOption845 = {
   key: 'rerere-autoupdate',
   value: 'flag',
 } as const;
-const sharedOption842 = {
+const sharedOption846 = {
   key: 'verify-signatures',
   value: 'flag',
 } as const;
-const sharedOption843 = {
+const sharedOption847 = {
   key: 'strategy',
   value: 'string',
   repeat: true,
@@ -7516,12 +7697,12 @@ const sharedOption843 = {
     },
   ],
 } as const;
-const sharedOption844 = {
+const sharedOption848 = {
   key: 'strategy-option',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption845 = {
+const sharedOption849 = {
   key: 'file',
   value: 'string',
   checks: [
@@ -7536,100 +7717,100 @@ const sharedOption845 = {
     },
   ],
 } as const;
-const sharedOption846 = {
+const sharedOption850 = {
   key: 'into-name',
   value: 'string',
 } as const;
-const sharedOption847 = {
+const sharedOption851 = {
   key: 'allow-unrelated-histories',
   value: 'flag',
 } as const;
-const sharedOption848 = {
+const sharedOption852 = {
   key: 'autostash',
   value: 'flag',
 } as const;
-const sharedOption849 = {
+const sharedOption853 = {
   key: 'stat',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption850 = {
+const sharedOption854 = {
   key: 'summary',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption851 = {
+const sharedOption855 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'log',
   value: 'flag',
   set: 0,
 } as const;
-const sharedOption852 = {
+const sharedOption856 = {
   key: 'squash',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption853 = {
+const sharedOption857 = {
   key: 'commit',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption854 = {
+const sharedOption858 = {
   key: 'rerere-autoupdate',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption855 = {
+const sharedOption859 = {
   key: 'verify-signatures',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption856 = {
+const sharedOption860 = {
   key: 'strategy-option',
   value: 'flag',
   repeat: true,
   clear: true,
 } as const;
-const sharedOption857 = {
+const sharedOption861 = {
   key: 'into-name',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption858 = {
+const sharedOption862 = {
   key: 'allow-unrelated-histories',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption859 = {
+const sharedOption863 = {
   key: 'autostash',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption860 = {
+const sharedOption864 = {
   key: 'onto',
   value: 'string',
 } as const;
-const sharedOption861 = {
+const sharedOption865 = {
   key: 'no-stat',
   value: 'flag',
 } as const;
-const sharedOption862 = {
+const sharedOption866 = {
   key: 'committer-date-is-author-date',
   value: 'flag',
 } as const;
-const sharedOption863 = {
+const sharedOption867 = {
   key: 'ignore-date',
   value: 'flag',
 } as const;
-const sharedOption864 = {
+const sharedOption868 = {
   key: 'ignore-whitespace',
   value: 'flag',
 } as const;
-const sharedOption865 = {
+const sharedOption869 = {
   key: 'force-rebase',
   value: 'flag',
 } as const;
-const sharedOption866 = {
+const sharedOption870 = {
   key: 'backend',
   value: 'flag',
   set: 'merge',
@@ -7640,15 +7821,15 @@ const sharedOption866 = {
       origin: 'git',
       source: 'Git 2.55.0 builtin/rebase.c:parse_opt_am/parse_opt_merge/parse_opt_interactive',
       reason: 'Explicit backend callbacks cannot change an already selected backend.',
-      when: sharedPredicates124 as typeof sharedPredicates124,
+      when: sharedPredicates126 as typeof sharedPredicates126,
     },
   ],
 } as const;
-const sharedOption867 = {
+const sharedOption871 = {
   key: 'preserve-merges',
   value: 'flag',
 } as const;
-const sharedOption868 = {
+const sharedOption872 = {
   key: 'keep-empty',
   value: 'flag',
   set: true,
@@ -7659,484 +7840,484 @@ const sharedOption868 = {
       origin: 'git',
       source: 'Git 2.55.0 builtin/rebase.c:parse_opt_keep_empty',
       reason: 'Both keep-empty and its negation immediately imply the merge backend.',
-      when: sharedPredicates124 as typeof sharedPredicates124,
+      when: sharedPredicates126 as typeof sharedPredicates126,
     },
   ],
-  effects: sharedEffects33 as typeof sharedEffects33,
+  effects: sharedEffects40 as typeof sharedEffects40,
 } as const;
-const sharedOption869 = {
+const sharedOption873 = {
   key: 'exec',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption870 = {
+const sharedOption874 = {
   key: 'rebase-merges',
   value: 'optional-string',
   allowed: ['', 'rebase-cousins', 'no-rebase-cousins'],
 } as const;
-const sharedOption871 = {
+const sharedOption875 = {
   key: 'no-stat',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption872 = {
+const sharedOption876 = {
   key: 'committer-date-is-author-date',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption873 = {
+const sharedOption877 = {
   key: 'ignore-date',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption874 = {
+const sharedOption878 = {
   key: 'ignore-whitespace',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption875 = {
+const sharedOption879 = {
   key: 'no-ff',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption876 = {
+const sharedOption880 = {
   key: 'root',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption877 = {
+const sharedOption881 = {
   key: 'patch',
   value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
-const sharedOption878 = {
+const sharedOption882 = {
   key: 'no-output',
   value: 'flag',
   set: true,
-  effects: sharedEffects35 as typeof sharedEffects35,
+  effects: sharedEffects42 as typeof sharedEffects42,
 } as const;
-const sharedOption879 = {
+const sharedOption883 = {
   key: 'u',
   value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
-const sharedOption880 = {
+const sharedOption884 = {
   key: 'unified',
   value: 'optional-integer',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  effects: sharedEffects41 as typeof sharedEffects41,
   parser: sharedScalarParser2 as typeof sharedScalarParser2,
 } as const;
-const sharedOption881 = {
+const sharedOption885 = {
   key: 'unified',
   value: 'optional-integer',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  effects: sharedEffects41 as typeof sharedEffects41,
   parser: sharedScalarParser2 as typeof sharedScalarParser2,
   emptyValueFlag: '--unified',
 } as const;
-const sharedOption882 = {
+const sharedOption886 = {
   key: 'function-context',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption883 = {
-  key: 'raw',
-  value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
-} as const;
-const sharedOption884 = {
-  key: 'patch-with-raw',
-  value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
-} as const;
-const sharedOption885 = {
-  key: 'patch-with-stat',
-  value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
-} as const;
-const sharedOption886 = {
-  key: 'numstat',
-  value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption887 = {
-  key: 'shortstat',
+  key: 'raw',
   value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
 const sharedOption888 = {
-  key: 'dirstat',
-  value: 'optional-string',
-  effects: sharedEffects34 as typeof sharedEffects34,
-  parser: 'diff-dirstat',
+  key: 'patch-with-raw',
+  value: 'flag',
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
 const sharedOption889 = {
-  key: 'cumulative',
+  key: 'patch-with-stat',
   value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
-  parser: 'diff-dirstat',
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
 const sharedOption890 = {
-  key: 'dirstat-by-file',
-  value: 'optional-string',
-  effects: sharedEffects34 as typeof sharedEffects34,
-  parser: 'diff-dirstat',
+  key: 'numstat',
+  value: 'flag',
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
 const sharedOption891 = {
-  key: 'check',
+  key: 'shortstat',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
 const sharedOption892 = {
-  key: 'summary',
-  value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  key: 'dirstat',
+  value: 'optional-string',
+  effects: sharedEffects41 as typeof sharedEffects41,
+  parser: 'diff-dirstat',
 } as const;
 const sharedOption893 = {
-  key: 'name-only',
+  key: 'cumulative',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects41 as typeof sharedEffects41,
+  parser: 'diff-dirstat',
 } as const;
 const sharedOption894 = {
-  key: 'name-status',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'dirstat-by-file',
+  value: 'optional-string',
+  effects: sharedEffects41 as typeof sharedEffects41,
+  parser: 'diff-dirstat',
 } as const;
 const sharedOption895 = {
-  key: 'stat',
-  value: 'optional-string',
-  effects: sharedEffects34 as typeof sharedEffects34,
-  parser: 'diff-stat',
+  key: 'check',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption896 = {
-  key: 'stat-width',
-  value: 'integer',
-  effects: sharedEffects34 as typeof sharedEffects34,
-  parser: sharedScalarParser3 as typeof sharedScalarParser3,
+  key: 'summary',
+  value: 'flag',
+  effects: sharedEffects41 as typeof sharedEffects41,
 } as const;
 const sharedOption897 = {
-  key: 'stat-name-width',
-  value: 'integer',
-  effects: sharedEffects34 as typeof sharedEffects34,
-  parser: sharedScalarParser3 as typeof sharedScalarParser3,
+  key: 'name-only',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption898 = {
-  key: 'stat-graph-width',
-  value: 'integer',
-  effects: sharedEffects34 as typeof sharedEffects34,
-  parser: sharedScalarParser3 as typeof sharedScalarParser3,
+  key: 'name-status',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption899 = {
-  key: 'stat-count',
-  value: 'integer',
-  effects: sharedEffects34 as typeof sharedEffects34,
-  parser: sharedScalarParser3 as typeof sharedScalarParser3,
+  key: 'stat',
+  value: 'optional-string',
+  effects: sharedEffects41 as typeof sharedEffects41,
+  parser: 'diff-stat',
 } as const;
 const sharedOption900 = {
-  key: 'compact-summary',
-  value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  key: 'stat-width',
+  value: 'integer',
+  effects: sharedEffects41 as typeof sharedEffects41,
+  parser: sharedScalarParser3 as typeof sharedScalarParser3,
 } as const;
 const sharedOption901 = {
-  key: 'binary',
-  value: 'flag',
-  effects: sharedEffects34 as typeof sharedEffects34,
+  key: 'stat-name-width',
+  value: 'integer',
+  effects: sharedEffects41 as typeof sharedEffects41,
+  parser: sharedScalarParser3 as typeof sharedScalarParser3,
 } as const;
 const sharedOption902 = {
-  key: 'full-index',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'stat-graph-width',
+  value: 'integer',
+  effects: sharedEffects41 as typeof sharedEffects41,
+  parser: sharedScalarParser3 as typeof sharedScalarParser3,
 } as const;
 const sharedOption903 = {
+  key: 'stat-count',
+  value: 'integer',
+  effects: sharedEffects41 as typeof sharedEffects41,
+  parser: sharedScalarParser3 as typeof sharedScalarParser3,
+} as const;
+const sharedOption904 = {
+  key: 'compact-summary',
+  value: 'flag',
+  effects: sharedEffects41 as typeof sharedEffects41,
+} as const;
+const sharedOption905 = {
+  key: 'binary',
+  value: 'flag',
+  effects: sharedEffects41 as typeof sharedEffects41,
+} as const;
+const sharedOption906 = {
+  key: 'full-index',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption907 = {
   key: 'color',
   value: 'optional-string',
   set: 'always',
   allowed: ['always', 'auto', 'never'],
   caseInsensitive: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption904 = {
+const sharedOption908 = {
   parser: 'diff-ws-error-highlight',
   key: 'ws-error-highlight',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption905 = {
-  key: 'z',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption906 = {
-  key: 'abbrev',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption907 = {
-  key: 'src-prefix',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption908 = {
-  key: 'dst-prefix',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption909 = {
-  key: 'line-prefix',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'z',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption910 = {
-  key: 'no-prefix',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'abbrev',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption911 = {
-  key: 'default-prefix',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'src-prefix',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption912 = {
+  key: 'dst-prefix',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption913 = {
+  key: 'line-prefix',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption914 = {
+  key: 'no-prefix',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption915 = {
+  key: 'default-prefix',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption916 = {
   parser: sharedScalarParser4 as typeof sharedScalarParser4,
   key: 'inter-hunk-context',
   value: 'integer',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption913 = {
+const sharedOption917 = {
   key: 'output-indicator-new',
   value: 'string',
   parser: 'diff-output-indicator',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption914 = {
+const sharedOption918 = {
   key: 'output-indicator-old',
   value: 'string',
   parser: 'diff-output-indicator',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption915 = {
+const sharedOption919 = {
   key: 'output-indicator-context',
   value: 'string',
   parser: 'diff-output-indicator',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption916 = {
+const sharedOption920 = {
   parser: 'diff-break-score',
   key: 'break-rewrites',
   value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption917 = {
+const sharedOption921 = {
   parser: 'diff-break-score',
   key: 'break-rewrites',
   value: 'optional-string',
   emptyValueFlag: '--break-rewrites',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption918 = {
+const sharedOption922 = {
   parser: 'diff-rename-score',
   key: 'find-renames',
   value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption919 = {
+const sharedOption923 = {
   parser: 'diff-rename-score',
   key: 'find-renames',
   value: 'optional-string',
   emptyValueFlag: '--find-renames',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption920 = {
+const sharedOption924 = {
   key: 'irreversible-delete',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption921 = {
+const sharedOption925 = {
   parser: 'diff-rename-score',
   key: 'find-copies',
   value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption922 = {
+const sharedOption926 = {
   parser: 'diff-rename-score',
   key: 'find-copies',
   value: 'optional-string',
   emptyValueFlag: '--find-copies',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption923 = {
-  key: 'find-copies-harder',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption924 = {
-  key: 'no-renames',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption925 = {
-  key: 'rename-empty',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption926 = {
-  key: 'follow',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption927 = {
+  key: 'find-copies-harder',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption928 = {
+  key: 'no-renames',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption929 = {
+  key: 'rename-empty',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption930 = {
+  key: 'follow',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption931 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'l',
   value: 'integer',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption928 = {
-  key: 'minimal',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption929 = {
-  key: 'ignore-all-space',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption930 = {
-  key: 'ignore-space-change',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption931 = {
-  key: 'ignore-space-at-eol',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption932 = {
-  key: 'ignore-cr-at-eol',
+  key: 'minimal',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption933 = {
-  key: 'ignore-blank-lines',
+  key: 'ignore-all-space',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption934 = {
-  key: 'ignore-matching-lines',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'ignore-space-change',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption935 = {
-  key: 'indent-heuristic',
+  key: 'ignore-space-at-eol',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption936 = {
-  key: 'patience',
+  key: 'ignore-cr-at-eol',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption937 = {
-  key: 'histogram',
+  key: 'ignore-blank-lines',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption938 = {
+  key: 'ignore-matching-lines',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption939 = {
+  key: 'indent-heuristic',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption940 = {
+  key: 'patience',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption941 = {
+  key: 'histogram',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption942 = {
   key: 'diff-algorithm',
   value: 'string',
   allowed: ['myers', 'default', 'minimal', 'patience', 'histogram'],
   caseInsensitive: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption939 = {
+const sharedOption943 = {
   key: 'anchored',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption940 = {
+const sharedOption944 = {
   key: 'word-diff',
   value: 'optional-string',
   allowed: ['plain', 'color', 'porcelain', 'none'],
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption941 = {
+const sharedOption945 = {
   key: 'word-diff-regex',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption942 = {
+const sharedOption946 = {
   key: 'color-words',
   value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption943 = {
+const sharedOption947 = {
   parser: 'diff-color-moved',
   key: 'color-moved',
   value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption944 = {
+const sharedOption948 = {
   parser: 'diff-color-moved-ws',
   key: 'color-moved-ws',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption945 = {
-  key: 'relative',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption946 = {
-  key: 'text',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption947 = {
-  key: 'R',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption948 = {
-  key: 'exit-code',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption949 = {
-  key: 'quiet',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'relative',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption950 = {
-  key: 'ext-diff',
+  key: 'text',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption951 = {
-  key: 'textconv',
+  key: 'R',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption952 = {
+  key: 'exit-code',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption953 = {
+  key: 'quiet',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption954 = {
+  key: 'ext-diff',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption955 = {
+  key: 'textconv',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption956 = {
   key: 'ignore-submodules',
   value: 'optional-string',
   allowed: ['all', 'dirty', 'untracked', 'none'],
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption953 = {
+const sharedOption957 = {
   key: 'submodule',
   value: 'optional-string',
   allowed: ['short', 'log', 'diff'],
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption954 = {
+const sharedOption958 = {
   key: 'ita-invisible-in-index',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption955 = {
+const sharedOption959 = {
   key: 'ita-visible-in-index',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption956 = {
+const sharedOption960 = {
   key: 'G',
   value: 'string',
   checks: [
@@ -8151,245 +8332,245 @@ const sharedOption956 = {
     },
   ],
   nativeEmptyPickaxe: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption957 = {
+const sharedOption961 = {
   key: 'pickaxe-all',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption958 = {
+const sharedOption962 = {
   key: 'pickaxe-regex',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption959 = {
+const sharedOption963 = {
   key: 'O',
   value: 'string',
   emptyIsUnset: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption960 = {
+const sharedOption964 = {
   key: 'rotate-to',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption961 = {
+const sharedOption965 = {
   key: 'skip-to',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption962 = {
+const sharedOption966 = {
   key: 'find-object',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption963 = {
+const sharedOption967 = {
   parser: 'diff-filter-letters',
   key: 'diff-filter',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption964 = {
+const sharedOption968 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'max-depth',
   value: 'integer',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption965 = {
+const sharedOption969 = {
   key: 'output',
   value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption966 = {
+const sharedOption970 = {
   key: 'no-output',
   value: 'flag',
   set: false,
-  effects: sharedEffects35 as typeof sharedEffects35,
+  effects: sharedEffects42 as typeof sharedEffects42,
 } as const;
-const sharedOption967 = {
+const sharedOption971 = {
   key: 'function-context',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption968 = {
+const sharedOption972 = {
   key: 'compact-summary',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption969 = {
+const sharedOption973 = {
   key: 'full-index',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption970 = {
+const sharedOption974 = {
   key: 'color',
   value: 'flag',
   set: 'never',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption971 = {
+const sharedOption975 = {
   key: 'no-abbrev',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption972 = {
+const sharedOption976 = {
   key: 'find-copies-harder',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption973 = {
+const sharedOption977 = {
   key: 'rename-empty',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption974 = {
+const sharedOption978 = {
   key: 'follow',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption975 = {
+const sharedOption979 = {
   key: 'indent-heuristic',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption976 = {
+const sharedOption980 = {
   parser: 'diff-color-moved',
   key: 'color-moved',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption977 = {
+const sharedOption981 = {
   key: 'color-moved-ws',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption978 = {
+const sharedOption982 = {
   key: 'relative',
   value: 'flag',
   clear: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption979 = {
+const sharedOption983 = {
   key: 'text',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption980 = {
+const sharedOption984 = {
   key: 'exit-code',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption981 = {
+const sharedOption985 = {
   key: 'quiet',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption982 = {
+const sharedOption986 = {
   key: 'ext-diff',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption983 = {
+const sharedOption987 = {
   key: 'textconv',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption984 = {
-  key: 'abbrev-commit',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption985 = {
-  key: 'max-age',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption986 = {
-  key: 'all',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption987 = {
-  key: 'all-match',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption988 = {
-  key: 'alternate-refs',
+  key: 'abbrev-commit',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption989 = {
-  key: 'always',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'max-age',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption990 = {
-  key: 'ancestry-path',
-  value: 'optional-string',
-  effects: sharedEffects37 as typeof sharedEffects37,
+  key: 'all',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption991 = {
+  key: 'all-match',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption992 = {
+  key: 'alternate-refs',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption993 = {
+  key: 'always',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption994 = {
+  key: 'ancestry-path',
+  value: 'optional-string',
+  effects: sharedEffects44 as typeof sharedEffects44,
+} as const;
+const sharedOption995 = {
   key: 'author',
   value: 'string',
   repeat: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption992 = {
-  key: 'author-date-order',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption993 = {
-  key: 'basic-regexp',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption994 = {
-  key: 'min-age',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption995 = {
-  key: 'bisect',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption996 = {
-  key: 'boundary',
+  key: 'author-date-order',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption997 = {
-  key: 'branches',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'basic-regexp',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption998 = {
+  key: 'min-age',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption999 = {
+  key: 'bisect',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1000 = {
+  key: 'boundary',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1001 = {
+  key: 'branches',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1002 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'dense-combined',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects45 as typeof sharedEffects45,
 } as const;
-const sharedOption999 = {
+const sharedOption1003 = {
   key: 'cherry',
   value: 'flag',
-  effects: sharedEffects39 as typeof sharedEffects39,
+  effects: sharedEffects46 as typeof sharedEffects46,
   checks: [
     {
       id: 'revision.cherry-prior-conflict',
@@ -8401,10 +8582,10 @@ const sharedOption999 = {
     },
   ],
 } as const;
-const sharedOption1000 = {
+const sharedOption1004 = {
   key: 'cherry-mark',
   value: 'flag',
-  effects: sharedEffects37 as typeof sharedEffects37,
+  effects: sharedEffects44 as typeof sharedEffects44,
   checks: [
     {
       id: 'revision.cherry-mark-prior-conflict',
@@ -8416,10 +8597,10 @@ const sharedOption1000 = {
     },
   ],
 } as const;
-const sharedOption1001 = {
+const sharedOption1005 = {
   key: 'cherry-pick',
   value: 'flag',
-  effects: sharedEffects37 as typeof sharedEffects37,
+  effects: sharedEffects44 as typeof sharedEffects44,
   checks: [
     {
       id: 'revision.cherry-pick-prior-conflict',
@@ -8431,56 +8612,56 @@ const sharedOption1001 = {
     },
   ],
 } as const;
-const sharedOption1002 = {
+const sharedOption1006 = {
   key: 'children',
   value: 'flag',
-  effects: sharedEffects37 as typeof sharedEffects37,
+  effects: sharedEffects44 as typeof sharedEffects44,
 } as const;
-const sharedOption1003 = {
+const sharedOption1007 = {
   key: 'combined-all-paths',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1004 = {
+const sharedOption1008 = {
   key: 'committer',
   value: 'string',
   repeat: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1005 = {
+const sharedOption1009 = {
   key: 'count',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1006 = {
+const sharedOption1010 = {
   key: 'date',
   value: 'string',
   parser: 'revision-date-format',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1007 = {
+const sharedOption1011 = {
   key: 'date-order',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1008 = {
+const sharedOption1012 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'first-parent',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects45 as typeof sharedEffects45,
 } as const;
-const sharedOption1009 = {
+const sharedOption1013 = {
   key: 'default',
   value: 'string',
   separateValue: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1010 = {
+const sharedOption1014 = {
   key: 'dense',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1011 = {
+const sharedOption1015 = {
   key: 'diff-merges',
   value: 'string',
   allowed: [
@@ -8498,41 +8679,41 @@ const sharedOption1011 = {
     'm',
     'on',
   ],
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects45 as typeof sharedEffects45,
 } as const;
-const sharedOption1012 = {
+const sharedOption1016 = {
   key: 'no-walk',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1013 = {
-  key: 'encode-email-headers',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1014 = {
-  key: 'encoding',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1015 = {
-  key: 'exclude',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1016 = {
-  key: 'exclude-first-parent-only',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1017 = {
+  key: 'encode-email-headers',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1018 = {
+  key: 'encoding',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1019 = {
+  key: 'exclude',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1020 = {
+  key: 'exclude-first-parent-only',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1021 = {
   key: 'exclude-hidden',
   value: 'string',
   allowed: ['fetch', 'receive', 'uploadpack'],
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1018 = {
+const sharedOption1022 = {
   key: 'expand-tabs',
   value: 'optional-integer',
   set: 8,
@@ -8548,90 +8729,90 @@ const sharedOption1018 = {
       min: 0,
     },
   ],
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1019 = {
-  key: 'extended-regexp',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1020 = {
-  key: 'first-parent',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1021 = {
-  key: 'fixed-strings',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1022 = {
-  key: 'format',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1023 = {
-  key: 'full-diff',
+  key: 'extended-regexp',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1024 = {
-  key: 'full-history',
+  key: 'first-parent',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1025 = {
-  key: 'glob',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'fixed-strings',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1026 = {
-  key: 'graph',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'format',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1027 = {
+  key: 'full-diff',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1028 = {
+  key: 'full-history',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1029 = {
+  key: 'glob',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1030 = {
+  key: 'graph',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1031 = {
   key: 'graph-lane-limit',
   value: 'integer',
   parser: sharedScalarParser6 as typeof sharedScalarParser6,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1028 = {
+const sharedOption1032 = {
   key: 'grep',
   value: 'string',
   repeat: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1029 = {
+const sharedOption1033 = {
   key: 'grep-reflog',
   value: 'string',
   repeat: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1030 = {
-  key: 'ignore-missing',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1031 = {
-  key: 'in-commit-order',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1032 = {
-  key: 'indexed-objects',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1033 = {
-  key: 'invert-grep',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1034 = {
+  key: 'ignore-missing',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1035 = {
+  key: 'in-commit-order',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1036 = {
+  key: 'indexed-objects',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1037 = {
+  key: 'invert-grep',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1038 = {
   key: 'left-only',
   value: 'flag',
-  effects: sharedEffects37 as typeof sharedEffects37,
+  effects: sharedEffects44 as typeof sharedEffects44,
   checks: [
     {
       id: 'revision.left-only-prior-conflict',
@@ -8643,27 +8824,27 @@ const sharedOption1034 = {
     },
   ],
 } as const;
-const sharedOption1035 = {
+const sharedOption1039 = {
   key: 'left-right',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1036 = {
+const sharedOption1040 = {
   key: 'log-size',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1037 = {
+const sharedOption1041 = {
   key: 'max-age',
   value: 'integer',
   parser: sharedScalarParser7 as typeof sharedScalarParser7,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1038 = {
+const sharedOption1042 = {
   key: 'max-count',
   value: 'integer',
   parser: sharedScalarParser6 as typeof sharedScalarParser6,
-  effects: sharedEffects40 as typeof sharedEffects40,
+  effects: sharedEffects47 as typeof sharedEffects47,
   checks: [
     {
       id: 'revision.count-after-oldest',
@@ -8675,11 +8856,11 @@ const sharedOption1038 = {
     },
   ],
 } as const;
-const sharedOption1039 = {
+const sharedOption1043 = {
   key: 'max-count',
   value: 'integer',
   parser: sharedScalarParser6 as typeof sharedScalarParser6,
-  effects: sharedEffects41 as typeof sharedEffects41,
+  effects: sharedEffects48 as typeof sharedEffects48,
   checks: [
     {
       id: 'revision.oldest-after-count',
@@ -8700,203 +8881,203 @@ const sharedOption1039 = {
     },
   ],
 } as const;
-const sharedOption1040 = {
+const sharedOption1044 = {
   key: 'max-parents',
   value: 'integer',
   parser: sharedScalarParser6 as typeof sharedScalarParser6,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1041 = {
+const sharedOption1045 = {
   key: 'maximal-only',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1042 = {
+const sharedOption1046 = {
   key: 'merge',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1043 = {
+const sharedOption1047 = {
   key: 'merges',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1044 = {
+const sharedOption1048 = {
   key: 'min-age',
   value: 'integer',
   parser: sharedScalarParser7 as typeof sharedScalarParser7,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1045 = {
+const sharedOption1049 = {
   key: 'min-parents',
   value: 'integer',
   parser: sharedScalarParser6 as typeof sharedScalarParser6,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1046 = {
+const sharedOption1050 = {
   key: 'abbrev-commit',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1047 = {
+const sharedOption1051 = {
   key: 'no-commit-id',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1048 = {
+const sharedOption1052 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'none',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects45 as typeof sharedEffects45,
 } as const;
-const sharedOption1049 = {
+const sharedOption1053 = {
   key: 'encode-email-headers',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1050 = {
+const sharedOption1054 = {
   key: 'expand-tabs',
   value: 'flag',
   set: 0,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1051 = {
+const sharedOption1055 = {
   key: 'graph',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1052 = {
-  key: 'no-kept-objects',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1053 = {
-  key: 'no-max-parents',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1054 = {
-  key: 'no-merges',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1055 = {
-  key: 'no-min-parents',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1056 = {
-  key: 'no-notes',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'no-kept-objects',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1057 = {
+  key: 'no-max-parents',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1058 = {
+  key: 'no-merges',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1059 = {
+  key: 'no-min-parents',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1060 = {
+  key: 'no-notes',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1061 = {
   key: 'show-signature',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1058 = {
+const sharedOption1062 = {
   key: 'standard-notes',
   value: 'flag',
   set: false,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1059 = {
+const sharedOption1063 = {
   key: 'no-walk',
   value: 'optional-string',
   allowed: ['sorted', 'unsorted'],
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1060 = {
-  key: 'not',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1061 = {
-  key: 'notes',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1062 = {
-  key: 'objects',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1063 = {
-  key: 'objects-edge',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1064 = {
-  key: 'objects-edge-aggressive',
+  key: 'not',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1065 = {
-  key: 'oneline',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'notes',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1066 = {
-  key: 'parents',
+  key: 'objects',
   value: 'flag',
-  effects: sharedEffects42 as typeof sharedEffects42,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1067 = {
-  key: 'perl-regexp',
+  key: 'objects-edge',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1068 = {
-  key: 'pretty',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'objects-edge-aggressive',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1069 = {
-  key: 'reflog',
+  key: 'oneline',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1070 = {
-  key: 'regexp-ignore-case',
+  key: 'parents',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects49 as typeof sharedEffects49,
 } as const;
 const sharedOption1071 = {
-  key: 'relative-date',
+  key: 'perl-regexp',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1072 = {
+  key: 'pretty',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1073 = {
+  key: 'reflog',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1074 = {
+  key: 'regexp-ignore-case',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1075 = {
+  key: 'relative-date',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1076 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'remerge',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects45 as typeof sharedEffects45,
 } as const;
-const sharedOption1073 = {
+const sharedOption1077 = {
   key: 'remotes',
   value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1074 = {
+const sharedOption1078 = {
   key: 'remove-empty',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1075 = {
+const sharedOption1079 = {
   key: 'reverse',
   value: 'flag',
   toggle: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1076 = {
+const sharedOption1080 = {
   key: 'right-only',
   value: 'flag',
-  effects: sharedEffects37 as typeof sharedEffects37,
+  effects: sharedEffects44 as typeof sharedEffects44,
   checks: [
     {
       id: 'revision.right-only-prior-conflict',
@@ -8908,73 +9089,73 @@ const sharedOption1076 = {
     },
   ],
 } as const;
-const sharedOption1077 = {
-  key: 'root',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1078 = {
-  key: 'show-linear-break',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1079 = {
-  key: 'show-notes',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1080 = {
-  key: 'show-notes-by-default',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
 const sharedOption1081 = {
-  key: 'show-pulls',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1082 = {
-  key: 'show-signature',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1083 = {
-  key: 'simplify-by-decoration',
+  key: 'root',
   value: 'flag',
   effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
+const sharedOption1082 = {
+  key: 'show-linear-break',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1083 = {
+  key: 'show-notes',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
 const sharedOption1084 = {
-  key: 'simplify-merges',
+  key: 'show-notes-by-default',
   value: 'flag',
   effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1085 = {
-  key: 'since-as-filter',
-  value: 'string',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'show-pulls',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1086 = {
-  key: 'single-worktree',
+  key: 'show-signature',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1087 = {
+  key: 'simplify-by-decoration',
+  value: 'flag',
+  effects: sharedEffects50 as typeof sharedEffects50,
+} as const;
+const sharedOption1088 = {
+  key: 'simplify-merges',
+  value: 'flag',
+  effects: sharedEffects50 as typeof sharedEffects50,
+} as const;
+const sharedOption1089 = {
+  key: 'since-as-filter',
+  value: 'string',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1090 = {
+  key: 'single-worktree',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1091 = {
   key: 'skip',
   value: 'flag',
   modeGroup: '&cmd',
   modeValue: "'s'",
 } as const;
-const sharedOption1088 = {
+const sharedOption1092 = {
   key: 'sparse',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1089 = {
+const sharedOption1093 = {
   key: 'standard-notes',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1090 = {
+const sharedOption1094 = {
   key: 'stdin',
   value: 'flag',
   checks: [
@@ -8987,113 +9168,113 @@ const sharedOption1090 = {
       when: sharedPredicates69 as typeof sharedPredicates69,
     },
   ],
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1091 = {
-  key: 'tags',
-  value: 'optional-string',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1092 = {
-  key: 'topo-order',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1093 = {
-  key: 'unpacked',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
-} as const;
-const sharedOption1094 = {
-  key: 'verify-objects',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1095 = {
-  key: 'walk-reflogs',
-  value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  key: 'tags',
+  value: 'optional-string',
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
 const sharedOption1096 = {
+  key: 'topo-order',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1097 = {
+  key: 'unpacked',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1098 = {
+  key: 'verify-objects',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1099 = {
+  key: 'walk-reflogs',
+  value: 'flag',
+  effects: sharedEffects43 as typeof sharedEffects43,
+} as const;
+const sharedOption1100 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'combined',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects45 as typeof sharedEffects45,
 } as const;
-const sharedOption1097 = {
+const sharedOption1101 = {
   key: 'mainline',
   value: 'integer',
   parser: sharedScalarParser9 as typeof sharedScalarParser9,
 } as const;
-const sharedOption1098 = {
+const sharedOption1102 = {
   key: 'no-commit',
   value: 'flag',
 } as const;
-const sharedOption1099 = {
+const sharedOption1103 = {
   key: 't',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1100 = {
+const sharedOption1104 = {
   key: 'v',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1101 = {
+const sharedOption1105 = {
   key: 'filter',
   value: 'string',
   parser: 'object-filter',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1102 = {
+const sharedOption1106 = {
   key: 'filter',
   value: 'flag',
   clear: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1103 = {
+const sharedOption1107 = {
   key: 'quit',
   value: 'flag',
   modeGroup: '&cmd',
   modeValue: "'q'",
 } as const;
-const sharedOption1104 = {
+const sharedOption1108 = {
   key: 'continue',
   value: 'flag',
   modeGroup: '&cmd',
   modeValue: "'c'",
 } as const;
-const sharedOption1105 = {
+const sharedOption1109 = {
   key: 'abort',
   value: 'flag',
   modeGroup: '&cmd',
   modeValue: "'a'",
 } as const;
-const sharedOption1106 = {
+const sharedOption1110 = {
   key: 'ff',
   value: 'flag',
 } as const;
-const sharedOption1107 = {
+const sharedOption1111 = {
   key: 'empty',
   value: 'string',
   allowed: ['stop', 'drop', 'keep'],
 } as const;
-const sharedOption1108 = {
+const sharedOption1112 = {
   key: 'no-commit',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1109 = {
+const sharedOption1113 = {
   key: 'mainline',
   value: 'flag',
   set: 0,
 } as const;
-const sharedOption1110 = {
+const sharedOption1114 = {
   key: 'ff',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1111 = {
+const sharedOption1115 = {
   key: 'S',
   value: 'string',
   checks: [
@@ -9108,9 +9289,9 @@ const sharedOption1111 = {
     },
   ],
   nativeEmptyPickaxe: true,
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1112 = {
+const sharedOption1116 = {
   key: 'skip',
   value: 'integer',
   parser: sharedScalarParser6 as typeof sharedScalarParser6,
@@ -9124,901 +9305,897 @@ const sharedOption1112 = {
       when: sharedPredicates66 as typeof sharedPredicates66,
     },
   ],
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1113 = {
+const sharedOption1117 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'on',
-  effects: sharedEffects38 as typeof sharedEffects38,
+  effects: sharedEffects45 as typeof sharedEffects45,
 } as const;
-const sharedOption1114 = {
+const sharedOption1118 = {
   key: 'max-count',
   value: 'integer',
   parser: sharedScalarParser6 as typeof sharedScalarParser6,
-  effects: sharedEffects44 as typeof sharedEffects44,
+  effects: sharedEffects51 as typeof sharedEffects51,
 } as const;
-const sharedOption1115 = {
+const sharedOption1119 = {
   key: 'r',
   value: 'flag',
-  effects: sharedEffects36 as typeof sharedEffects36,
+  effects: sharedEffects43 as typeof sharedEffects43,
 } as const;
-const sharedOption1116 = {
+const sharedOption1120 = {
   key: 'p',
   value: 'string',
 } as const;
-const sharedOption1117 = {
+const sharedOption1121 = {
   key: 'm',
   value: 'string',
 } as const;
-const sharedOption1118 = {
+const sharedOption1122 = {
   key: 'include',
   value: 'string',
 } as const;
-const sharedOption1119 = {
+const sharedOption1123 = {
   key: 'binary',
   value: 'flag',
 } as const;
-const sharedOption1120 = {
+const sharedOption1124 = {
   key: 'numstat',
   value: 'flag',
 } as const;
-const sharedOption1121 = {
+const sharedOption1125 = {
   key: '3way',
   value: 'flag',
 } as const;
-const sharedOption1122 = {
+const sharedOption1126 = {
   key: 'reverse',
   value: 'flag',
 } as const;
-const sharedOption1123 = {
+const sharedOption1127 = {
   key: 'reject',
   value: 'flag',
 } as const;
-const sharedOption1124 = {
-  key: 'directory',
-  value: 'string',
-} as const;
-const sharedOption1125 = {
+const sharedOption1128 = {
   key: 'no-add',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1126 = {
+const sharedOption1129 = {
   key: 'binary',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1127 = {
+const sharedOption1130 = {
   key: '3way',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1128 = {
+const sharedOption1131 = {
   key: 'ignore-space-change',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1129 = {
+const sharedOption1132 = {
   key: 'reject',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1130 = {
+const sharedOption1133 = {
   key: 'utf8',
   value: 'flag',
 } as const;
-const sharedOption1131 = {
+const sharedOption1134 = {
   key: 'keep-non-patch',
   value: 'flag',
 } as const;
-const sharedOption1132 = {
+const sharedOption1135 = {
   key: 'message-id',
   value: 'flag',
 } as const;
-const sharedOption1133 = {
+const sharedOption1136 = {
   key: 'keep-cr',
   value: 'flag',
 } as const;
-const sharedOption1134 = {
+const sharedOption1137 = {
   key: 'scissors',
   value: 'flag',
 } as const;
-const sharedOption1135 = {
+const sharedOption1138 = {
   key: 'quoted-cr',
   value: 'string',
   allowed: ['nowarn', 'warn', 'strip'],
 } as const;
-const sharedOption1136 = {
+const sharedOption1139 = {
   key: 'C',
   value: 'string',
 } as const;
-const sharedOption1137 = {
+const sharedOption1140 = {
   key: 'resolved',
   value: 'flag',
   modeGroup: '&resume_mode',
   modeValue: 'RESUME_RESOLVED',
 } as const;
-const sharedOption1138 = {
+const sharedOption1141 = {
   key: 'message-id',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1139 = {
+const sharedOption1142 = {
   key: 'scissors',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1140 = {
+const sharedOption1143 = {
   key: 'f',
   value: 'flag',
 } as const;
-const sharedOption1141 = {
+const sharedOption1144 = {
   key: 'deleted',
   value: 'flag',
 } as const;
-const sharedOption1142 = {
+const sharedOption1145 = {
   key: 'modified',
   value: 'flag',
 } as const;
-const sharedOption1143 = {
+const sharedOption1146 = {
   key: 'others',
   value: 'flag',
 } as const;
-const sharedOption1144 = {
+const sharedOption1147 = {
   key: 'ignored',
   value: 'flag',
 } as const;
-const sharedOption1145 = {
+const sharedOption1148 = {
   key: 'stage',
   value: 'flag',
 } as const;
-const sharedOption1146 = {
+const sharedOption1149 = {
   key: 'killed',
   value: 'flag',
 } as const;
-const sharedOption1147 = {
-  key: 'unmerged',
-  value: 'flag',
-} as const;
-const sharedOption1148 = {
-  key: 'exclude-from',
-  value: 'string',
-} as const;
-const sharedOption1149 = {
-  key: 'exclude-standard',
-  value: 'flag',
-} as const;
 const sharedOption1150 = {
-  key: 'full-name',
+  key: 'unmerged',
   value: 'flag',
 } as const;
 const sharedOption1151 = {
+  key: 'exclude-from',
+  value: 'string',
+} as const;
+const sharedOption1152 = {
+  key: 'exclude-standard',
+  value: 'flag',
+} as const;
+const sharedOption1153 = {
+  key: 'full-name',
+  value: 'flag',
+} as const;
+const sharedOption1154 = {
   key: 'debug',
   value: 'flag',
 } as const;
-const sharedOption1152 = {
+const sharedOption1155 = {
   key: 'unmerged',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1153 = {
-  key: 'debug',
-  value: 'flag',
-  set: false,
-} as const;
-const sharedOption1154 = {
-  key: 'branches',
-  value: 'flag',
-} as const;
-const sharedOption1155 = {
-  key: 'heads',
-  value: 'flag',
-} as const;
 const sharedOption1156 = {
-  key: 'branches',
+  key: 'debug',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1157 = {
+  key: 'branches',
+  value: 'flag',
+} as const;
+const sharedOption1158 = {
+  key: 'heads',
+  value: 'flag',
+} as const;
+const sharedOption1159 = {
+  key: 'branches',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1160 = {
   key: 'heads',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1158 = {
+const sharedOption1161 = {
   key: 'long',
   value: 'flag',
   modeGroup: '&cmdmode',
   modeValue: 'MODE_LONG',
   nativeLsTreeMode: true,
 } as const;
-const sharedOption1159 = {
+const sharedOption1162 = {
   key: 'full-tree',
   value: 'flag',
 } as const;
-const sharedOption1160 = {
+const sharedOption1163 = {
   key: 'full-name',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1161 = {
+const sharedOption1164 = {
   key: 'full-tree',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1162 = {
+const sharedOption1165 = {
   key: 'shell',
   value: 'flag',
 } as const;
-const sharedOption1163 = {
+const sharedOption1166 = {
   key: 'perl',
   value: 'flag',
 } as const;
-const sharedOption1164 = {
+const sharedOption1167 = {
   key: 'python',
   value: 'flag',
 } as const;
-const sharedOption1165 = {
+const sharedOption1168 = {
   key: 'tcl',
   value: 'flag',
 } as const;
-const sharedOption1166 = {
+const sharedOption1169 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'count',
   value: 'integer',
 } as const;
-const sharedOption1167 = {
+const sharedOption1170 = {
   key: 'start-after',
   value: 'string',
 } as const;
-const sharedOption1168 = {
+const sharedOption1171 = {
   key: 'exclude',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1169 = {
+const sharedOption1172 = {
   key: 'include-root-refs',
   value: 'flag',
 } as const;
-const sharedOption1170 = {
+const sharedOption1173 = {
   key: 'shell',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1171 = {
+const sharedOption1174 = {
   key: 'perl',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1172 = {
+const sharedOption1175 = {
   key: 'python',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1173 = {
+const sharedOption1176 = {
   key: 'tcl',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1174 = {
+const sharedOption1177 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'count',
   value: 'flag',
   set: 0,
 } as const;
-const sharedOption1175 = {
+const sharedOption1178 = {
   key: 'start-after',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1176 = {
+const sharedOption1179 = {
   key: 'exclude',
   value: 'flag',
   repeat: true,
   clear: true,
 } as const;
-const sharedOption1177 = {
+const sharedOption1180 = {
   key: 'sort',
   value: 'flag',
   repeat: true,
   clear: true,
-  effects: sharedEffects47 as typeof sharedEffects47,
+  effects: sharedEffects54 as typeof sharedEffects54,
 } as const;
-const sharedOption1178 = {
+const sharedOption1181 = {
   key: 'include-root-refs',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1179 = {
-  key: 'verify',
-  value: 'flag',
-} as const;
-const sharedOption1180 = {
-  key: 'h',
-  value: 'flag',
-} as const;
-const sharedOption1181 = {
-  key: 'dereference',
-  value: 'flag',
-} as const;
 const sharedOption1182 = {
   key: 'verify',
   value: 'flag',
-  set: false,
 } as const;
 const sharedOption1183 = {
-  key: 'raw',
+  key: 'h',
   value: 'flag',
 } as const;
 const sharedOption1184 = {
-  key: 'raw',
+  key: 'dereference',
+  value: 'flag',
+} as const;
+const sharedOption1185 = {
+  key: 'verify',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1185 = {
-  key: 'human-readable',
-  value: 'flag',
-} as const;
 const sharedOption1186 = {
-  key: 'non-matching',
+  key: 'raw',
   value: 'flag',
 } as const;
 const sharedOption1187 = {
-  key: 'no-index',
+  key: 'raw',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1188 = {
+  key: 'human-readable',
+  value: 'flag',
+} as const;
+const sharedOption1189 = {
+  key: 'non-matching',
+  value: 'flag',
+} as const;
+const sharedOption1190 = {
+  key: 'no-index',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1191 = {
   key: 'prefix',
   value: 'string',
 } as const;
-const sharedOption1189 = {
+const sharedOption1192 = {
   key: 'prefix',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1190 = {
+const sharedOption1193 = {
   key: 'strict',
   value: 'flag',
 } as const;
-const sharedOption1191 = {
+const sharedOption1194 = {
   key: 'strict',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1192 = {
+const sharedOption1195 = {
   key: 'stat-only',
   value: 'flag',
 } as const;
-const sharedOption1193 = {
+const sharedOption1196 = {
   key: 'strip-comments',
   value: 'flag',
   modeGroup: '&mode',
   modeValue: 'STRIP_COMMENTS',
 } as const;
-const sharedOption1194 = {
+const sharedOption1197 = {
   key: 'comment-lines',
   value: 'flag',
   modeGroup: '&mode',
   modeValue: 'COMMENT_LINES',
 } as const;
-const sharedOption1195 = {
+const sharedOption1198 = {
   key: 'always',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1196 = {
+const sharedOption1199 = {
   key: 'normalize',
   value: 'flag',
 } as const;
-const sharedOption1197 = {
+const sharedOption1200 = {
   key: 'cruft',
   value: 'flag',
 } as const;
-const sharedOption1198 = {
+const sharedOption1201 = {
   parser: sharedScalarParser10 as typeof sharedScalarParser10,
   key: 'max-cruft-size',
   value: 'integer',
 } as const;
-const sharedOption1199 = {
+const sharedOption1202 = {
   key: 'aggressive',
   value: 'flag',
 } as const;
-const sharedOption1200 = {
+const sharedOption1203 = {
   key: 'expire-to',
   value: 'string',
 } as const;
-const sharedOption1201 = {
+const sharedOption1204 = {
   key: 'cruft',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1202 = {
+const sharedOption1205 = {
   key: 'aggressive',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1203 = {
+const sharedOption1206 = {
   key: 'expire-to',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1204 = {
-  key: 'config-file',
-  value: 'string',
-} as const;
-const sharedOption1205 = {
-  key: 'config-file',
-  value: 'flag',
-  clear: true,
-} as const;
-const sharedOption1206 = {
-  key: 'object-dir',
-  value: 'string',
-} as const;
 const sharedOption1207 = {
-  key: 'shallow',
-  value: 'flag',
+  key: 'config-file',
+  value: 'string',
 } as const;
 const sharedOption1208 = {
-  key: 'object-dir',
+  key: 'config-file',
   value: 'flag',
   clear: true,
 } as const;
 const sharedOption1209 = {
+  key: 'object-dir',
+  value: 'string',
+} as const;
+const sharedOption1210 = {
+  key: 'shallow',
+  value: 'flag',
+} as const;
+const sharedOption1211 = {
+  key: 'object-dir',
+  value: 'flag',
+  clear: true,
+} as const;
+const sharedOption1212 = {
   key: 'shallow',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1210 = {
+const sharedOption1213 = {
   key: 'stdin-packs',
   value: 'flag',
 } as const;
-const sharedOption1211 = {
+const sharedOption1214 = {
   key: 'stdin-packs',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1212 = {
-  key: 'bitmap',
-  value: 'flag',
-} as const;
-const sharedOption1213 = {
-  key: 'base',
-  value: 'string',
-} as const;
-const sharedOption1214 = {
-  key: 'incremental',
-  value: 'flag',
-} as const;
 const sharedOption1215 = {
-  key: 'write-chain-file',
+  key: 'bitmap',
   value: 'flag',
 } as const;
 const sharedOption1216 = {
-  key: 'bitmap',
-  value: 'flag',
-  set: false,
+  key: 'base',
+  value: 'string',
 } as const;
 const sharedOption1217 = {
-  key: 'base',
-  value: 'flag',
-  clear: true,
-} as const;
-const sharedOption1218 = {
   key: 'incremental',
   value: 'flag',
-  set: false,
+} as const;
+const sharedOption1218 = {
+  key: 'write-chain-file',
+  value: 'flag',
 } as const;
 const sharedOption1219 = {
-  key: 'write-chain-file',
+  key: 'bitmap',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1220 = {
-  key: 'no-reflog',
+  key: 'base',
   value: 'flag',
+  clear: true,
 } as const;
 const sharedOption1221 = {
-  key: 'no-reflog',
+  key: 'incremental',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1222 = {
+  key: 'write-chain-file',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1223 = {
+  key: 'no-reflog',
+  value: 'flag',
+} as const;
+const sharedOption1224 = {
+  key: 'no-reflog',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1225 = {
   key: 'include',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1223 = {
+const sharedOption1226 = {
   key: 'include',
   value: 'flag',
   repeat: true,
   clear: true,
 } as const;
-const sharedOption1224 = {
-  key: 'unreachable',
-  value: 'flag',
-} as const;
-const sharedOption1225 = {
-  key: 'dangling',
-  value: 'flag',
-} as const;
-const sharedOption1226 = {
-  key: 'cache',
-  value: 'flag',
-} as const;
 const sharedOption1227 = {
-  key: 'reflogs',
+  key: 'unreachable',
   value: 'flag',
 } as const;
 const sharedOption1228 = {
-  key: 'full',
+  key: 'dangling',
   value: 'flag',
 } as const;
 const sharedOption1229 = {
-  key: 'connectivity-only',
+  key: 'cache',
   value: 'flag',
 } as const;
 const sharedOption1230 = {
-  key: 'lost-found',
+  key: 'reflogs',
   value: 'flag',
 } as const;
 const sharedOption1231 = {
-  key: 'name-objects',
+  key: 'full',
   value: 'flag',
 } as const;
 const sharedOption1232 = {
-  key: 'references',
+  key: 'connectivity-only',
   value: 'flag',
 } as const;
 const sharedOption1233 = {
-  key: 'unreachable',
+  key: 'lost-found',
   value: 'flag',
-  set: false,
 } as const;
 const sharedOption1234 = {
-  key: 'dangling',
+  key: 'name-objects',
   value: 'flag',
-  set: false,
 } as const;
 const sharedOption1235 = {
-  key: 'cache',
+  key: 'references',
   value: 'flag',
-  set: false,
 } as const;
 const sharedOption1236 = {
-  key: 'reflogs',
+  key: 'unreachable',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1237 = {
-  key: 'full',
+  key: 'dangling',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1238 = {
-  key: 'connectivity-only',
+  key: 'cache',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1239 = {
-  key: 'lost-found',
+  key: 'reflogs',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1240 = {
-  key: 'name-objects',
+  key: 'full',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1241 = {
-  key: 'references',
+  key: 'connectivity-only',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1242 = {
-  key: 'exclude-promisor-objects',
+  key: 'lost-found',
   value: 'flag',
+  set: false,
 } as const;
 const sharedOption1243 = {
-  key: 'exclude-promisor-objects',
+  key: 'name-objects',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1244 = {
+  key: 'references',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1245 = {
+  key: 'exclude-promisor-objects',
+  value: 'flag',
+} as const;
+const sharedOption1246 = {
+  key: 'exclude-promisor-objects',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1247 = {
   key: 'batch-updates',
   value: 'flag',
 } as const;
-const sharedOption1245 = {
+const sharedOption1248 = {
   key: 'no-deref',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1246 = {
+const sharedOption1249 = {
   key: 'no-create',
   value: 'flag',
 } as const;
-const sharedOption1247 = {
+const sharedOption1250 = {
   key: 'no-create',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1248 = {
+const sharedOption1251 = {
   key: 'super-prefix',
   value: 'string',
 } as const;
-const sharedOption1249 = {
+const sharedOption1252 = {
   key: 'm',
   value: 'flag',
 } as const;
-const sharedOption1250 = {
+const sharedOption1253 = {
   key: 'u',
   value: 'flag',
 } as const;
-const sharedOption1251 = {
+const sharedOption1254 = {
   key: 'i',
   value: 'flag',
 } as const;
-const sharedOption1252 = {
+const sharedOption1255 = {
   key: 'super-prefix',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1253 = {
+const sharedOption1256 = {
   key: 'no-sparse-checkout',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1254 = {
+const sharedOption1257 = {
   key: 'stdout',
   value: 'flag',
 } as const;
-const sharedOption1255 = {
+const sharedOption1258 = {
   key: 'ours',
   value: 'flag',
 } as const;
-const sharedOption1256 = {
+const sharedOption1259 = {
   key: 'theirs',
   value: 'flag',
 } as const;
-const sharedOption1257 = {
+const sharedOption1260 = {
   key: 'stdout',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1258 = {
+const sharedOption1261 = {
   parser: 'object-filter',
   key: 'filter',
   value: 'string',
 } as const;
-const sharedOption1259 = {
+const sharedOption1262 = {
   parser: 'object-filter',
   key: 'filter',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1260 = {
+const sharedOption1263 = {
   key: 'a',
   value: 'flag',
 } as const;
-const sharedOption1261 = {
+const sharedOption1264 = {
   key: 'A',
   value: 'flag',
 } as const;
-const sharedOption1262 = {
+const sharedOption1265 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'name-hash-version',
   value: 'integer',
 } as const;
-const sharedOption1263 = {
+const sharedOption1266 = {
   key: 'path-walk',
   value: 'flag',
 } as const;
-const sharedOption1264 = {
+const sharedOption1267 = {
   key: 'write-bitmap-index',
   value: 'flag',
 } as const;
-const sharedOption1265 = {
+const sharedOption1268 = {
   key: 'delta-islands',
   value: 'flag',
 } as const;
-const sharedOption1266 = {
+const sharedOption1269 = {
   key: 'keep-unreachable',
   value: 'flag',
 } as const;
-const sharedOption1267 = {
+const sharedOption1270 = {
   key: 'threads',
   value: 'string',
 } as const;
-const sharedOption1268 = {
+const sharedOption1271 = {
   key: 'keep-pack',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1269 = {
+const sharedOption1272 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'geometric',
   value: 'integer',
 } as const;
-const sharedOption1270 = {
+const sharedOption1273 = {
   key: 'path-walk',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1271 = {
+const sharedOption1274 = {
   key: 'write-bitmap-index',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1272 = {
+const sharedOption1275 = {
   key: 'delta-islands',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1273 = {
+const sharedOption1276 = {
   key: 'keep-unreachable',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1274 = {
+const sharedOption1277 = {
   key: 'keep-pack',
   value: 'flag',
   repeat: true,
   clear: true,
 } as const;
-const sharedOption1275 = {
+const sharedOption1278 = {
   key: 'list',
   value: 'flag',
   modeGroup: '&cmdmode',
   modeValue: 'MODE_LIST',
 } as const;
-const sharedOption1276 = {
+const sharedOption1279 = {
   key: 'delete',
   value: 'flag',
   modeGroup: '&cmdmode',
   modeValue: 'MODE_DELETE',
 } as const;
-const sharedOption1277 = {
+const sharedOption1280 = {
   key: 'edit',
   value: 'flag',
   modeGroup: '&cmdmode',
   modeValue: 'MODE_EDIT',
 } as const;
-const sharedOption1278 = {
+const sharedOption1281 = {
   key: 'graft',
   value: 'flag',
   modeGroup: '&cmdmode',
   modeValue: 'MODE_GRAFT',
 } as const;
-const sharedOption1279 = {
+const sharedOption1282 = {
   key: 'config',
   value: 'string',
 } as const;
-const sharedOption1280 = {
-  key: 'output-directory',
-  value: 'string',
-} as const;
-const sharedOption1281 = {
-  key: 'suffix',
-  value: 'string',
-} as const;
-const sharedOption1282 = {
-  key: 'output-directory',
-  value: 'flag',
-  clear: true,
-} as const;
 const sharedOption1283 = {
-  key: 'suffix',
-  value: 'flag',
-  clear: true,
+  key: 'output-directory',
+  value: 'string',
 } as const;
 const sharedOption1284 = {
-  key: 'build-options',
-  value: 'flag',
+  key: 'suffix',
+  value: 'string',
 } as const;
 const sharedOption1285 = {
-  key: 'build-options',
+  key: 'output-directory',
   value: 'flag',
-  set: false,
+  clear: true,
 } as const;
 const sharedOption1286 = {
-  key: 'documentation-help',
+  key: 'suffix',
   value: 'flag',
-  firstOnly: true,
+  clear: true,
 } as const;
 const sharedOption1287 = {
-  key: 'b',
+  key: 'build-options',
   value: 'flag',
 } as const;
 const sharedOption1288 = {
-  key: 'no-divider',
+  key: 'build-options',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1289 = {
-  key: 'component',
-  value: 'string',
+  key: 'documentation-help',
+  value: 'flag',
+  firstOnly: true,
 } as const;
 const sharedOption1290 = {
-  key: 'allow-unknown-hook-name',
+  key: 'b',
   value: 'flag',
 } as const;
 const sharedOption1291 = {
-  key: 'allow-unknown-hook-name',
+  key: 'no-divider',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1292 = {
+  key: 'component',
+  value: 'string',
+} as const;
+const sharedOption1293 = {
+  key: 'allow-unknown-hook-name',
+  value: 'flag',
+} as const;
+const sharedOption1294 = {
+  key: 'allow-unknown-hook-name',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1295 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'timeout',
   value: 'flag',
   set: 0,
 } as const;
-const sharedOption1293 = {
+const sharedOption1296 = {
   key: 'revision-diff',
   value: 'flag',
 } as const;
-const sharedOption1294 = {
+const sharedOption1297 = {
   key: 'use-bitmap-index',
   value: 'flag',
 } as const;
-const sharedOption1295 = {
-  key: 'all-progress',
-  value: 'flag',
-} as const;
-const sharedOption1296 = {
-  key: 'all-progress-implied',
-  value: 'flag',
-} as const;
-const sharedOption1297 = {
-  key: 'all-progress',
-  value: 'flag',
-  set: false,
-} as const;
 const sharedOption1298 = {
-  key: 'all-progress-implied',
+  key: 'all-progress',
   value: 'flag',
-  set: false,
 } as const;
 const sharedOption1299 = {
+  key: 'all-progress-implied',
+  value: 'flag',
+} as const;
+const sharedOption1300 = {
+  key: 'all-progress',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1301 = {
+  key: 'all-progress-implied',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1302 = {
   key: 'update-refs',
   value: 'string',
   allowed: ['branches', 'head'],
 } as const;
-const sharedOption1300 = {
+const sharedOption1303 = {
   key: 'format',
   value: 'string',
   allowed: ['nul', 'lines', 'table'],
 } as const;
-const sharedOption1301 = {
+const sharedOption1304 = {
   key: 'format',
   value: 'flag',
   set: 'nul',
 } as const;
-const sharedOption1302 = {
+const sharedOption1305 = {
   key: 'diff-filter',
   value: 'string',
   repeat: true,
   skipEmpty: true,
 } as const;
-const sharedOption1303 = {
+const sharedOption1306 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'dense-combined',
-  effects: sharedEffects53 as typeof sharedEffects53,
+  effects: sharedEffects60 as typeof sharedEffects60,
 } as const;
-const sharedOption1304 = {
+const sharedOption1307 = {
   key: 'combined-all-paths',
   value: 'flag',
-  effects: sharedEffects54 as typeof sharedEffects54,
+  effects: sharedEffects61 as typeof sharedEffects61,
 } as const;
-const sharedOption1305 = {
+const sharedOption1308 = {
   key: 'diff-merges',
   value: 'flag',
   set: 'first-parent',
-  effects: sharedEffects53 as typeof sharedEffects53,
+  effects: sharedEffects60 as typeof sharedEffects60,
 } as const;
-const sharedOption1306 = {
+const sharedOption1309 = {
   key: 'diff-merges',
   value: 'string',
   allowed: [
@@ -10036,67 +10213,67 @@ const sharedOption1306 = {
     'm',
     'on',
   ],
-  effects: sharedEffects53 as typeof sharedEffects53,
-} as const;
-const sharedOption1307 = {
-  key: 'diff-merges',
-  value: 'flag',
-  set: 'none',
-  effects: sharedEffects53 as typeof sharedEffects53,
-} as const;
-const sharedOption1308 = {
-  key: 'diff-merges',
-  value: 'flag',
-  set: 'remerge',
-  effects: sharedEffects53 as typeof sharedEffects53,
-} as const;
-const sharedOption1309 = {
-  key: 'diff-merges',
-  value: 'flag',
-  set: 'combined',
-  effects: sharedEffects53 as typeof sharedEffects53,
+  effects: sharedEffects60 as typeof sharedEffects60,
 } as const;
 const sharedOption1310 = {
   key: 'diff-merges',
   value: 'flag',
-  set: 'on',
-  effects: sharedEffects53 as typeof sharedEffects53,
+  set: 'none',
+  effects: sharedEffects60 as typeof sharedEffects60,
 } as const;
 const sharedOption1311 = {
+  key: 'diff-merges',
+  value: 'flag',
+  set: 'remerge',
+  effects: sharedEffects60 as typeof sharedEffects60,
+} as const;
+const sharedOption1312 = {
+  key: 'diff-merges',
+  value: 'flag',
+  set: 'combined',
+  effects: sharedEffects60 as typeof sharedEffects60,
+} as const;
+const sharedOption1313 = {
+  key: 'diff-merges',
+  value: 'flag',
+  set: 'on',
+  effects: sharedEffects60 as typeof sharedEffects60,
+} as const;
+const sharedOption1314 = {
   key: 'max-depth',
   value: 'flag',
   set: -1,
 } as const;
-const sharedOption1312 = {
+const sharedOption1315 = {
   key: 'show-trees',
   value: 'flag',
 } as const;
-const sharedOption1313 = {
+const sharedOption1316 = {
   key: 'max-depth',
   value: 'flag',
   set: 0,
 } as const;
-const sharedOption1314 = {
+const sharedOption1317 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'creation-factor',
   value: 'integer',
 } as const;
-const sharedOption1315 = {
+const sharedOption1318 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'creation-factor',
   value: 'flag',
   set: 0,
 } as const;
-const sharedOption1316 = {
+const sharedOption1319 = {
   key: 'no-dual-color',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1317 = {
+const sharedOption1320 = {
   key: 's',
   value: 'flag',
 } as const;
-const sharedOption1318 = {
+const sharedOption1321 = {
   key: 'color',
   value: 'optional-string',
   set: 'always',
@@ -10107,216 +10284,216 @@ const sharedOption1318 = {
       'Git 2.25.1 and 2.55.0 builtin/blame.c:cmd_blame color-lines/color-by-age table and parse_options_step before parse_revision_opt; parse-options.c:parse_long_opt',
   },
 } as const;
-const sharedOption1319 = {
+const sharedOption1322 = {
   key: 'M',
   value: 'optional-string',
 } as const;
-const sharedOption1320 = {
+const sharedOption1323 = {
   key: 'C',
   value: 'optional-string',
 } as const;
-const sharedOption1321 = {
+const sharedOption1324 = {
   key: 'revs-file',
   value: 'string',
 } as const;
-const sharedOption1322 = {
+const sharedOption1325 = {
   key: 'blame-reverse',
   value: 'flag',
-  effects: sharedEffects55 as typeof sharedEffects55,
+  effects: sharedEffects62 as typeof sharedEffects62,
 } as const;
-const sharedOption1323 = {
+const sharedOption1326 = {
   key: 'c',
   value: 'flag',
 } as const;
-const sharedOption1324 = {
+const sharedOption1327 = {
   key: 'show-number',
   value: 'flag',
 } as const;
-const sharedOption1325 = {
+const sharedOption1328 = {
   key: 'show-stats',
   value: 'flag',
 } as const;
-const sharedOption1326 = {
+const sharedOption1329 = {
   key: 'score-debug',
   value: 'flag',
 } as const;
-const sharedOption1327 = {
+const sharedOption1330 = {
   key: 'show-name',
   value: 'flag',
 } as const;
-const sharedOption1328 = {
+const sharedOption1331 = {
   key: 'line-porcelain',
   value: 'flag',
-  effects: sharedEffects56 as typeof sharedEffects56,
+  effects: sharedEffects63 as typeof sharedEffects63,
 } as const;
-const sharedOption1329 = {
+const sharedOption1332 = {
   key: 'show-email',
   value: 'flag',
 } as const;
-const sharedOption1330 = {
+const sharedOption1333 = {
   key: 'ignore-rev',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1331 = {
+const sharedOption1334 = {
   key: 'ignore-revs-file',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1332 = {
+const sharedOption1335 = {
   key: 'color-lines',
   value: 'flag',
 } as const;
-const sharedOption1333 = {
+const sharedOption1336 = {
   key: 'color-by-age',
   value: 'flag',
 } as const;
-const sharedOption1334 = {
+const sharedOption1337 = {
   key: 'contents',
   value: 'string',
 } as const;
-const sharedOption1335 = {
-  key: 'show-stats',
-  value: 'flag',
-  set: false,
-} as const;
-const sharedOption1336 = {
-  key: 'score-debug',
-  value: 'flag',
-  set: false,
-} as const;
-const sharedOption1337 = {
-  key: 'show-name',
-  value: 'flag',
-  set: false,
-} as const;
 const sharedOption1338 = {
-  key: 'show-number',
+  key: 'show-stats',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1339 = {
-  key: 'line-porcelain',
+  key: 'score-debug',
   value: 'flag',
   set: false,
-  effects: sharedEffects57 as typeof sharedEffects57,
 } as const;
 const sharedOption1340 = {
-  key: 'show-email',
+  key: 'show-name',
   value: 'flag',
   set: false,
 } as const;
 const sharedOption1341 = {
+  key: 'show-number',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1342 = {
+  key: 'line-porcelain',
+  value: 'flag',
+  set: false,
+  effects: sharedEffects64 as typeof sharedEffects64,
+} as const;
+const sharedOption1343 = {
+  key: 'show-email',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1344 = {
   key: 'ignore-rev',
   value: 'flag',
   repeat: true,
   clear: true,
 } as const;
-const sharedOption1342 = {
+const sharedOption1345 = {
   key: 'ignore-revs-file',
   value: 'flag',
   repeat: true,
   clear: true,
 } as const;
-const sharedOption1343 = {
+const sharedOption1346 = {
   key: 'color-lines',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1344 = {
+const sharedOption1347 = {
   key: 'color-by-age',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1345 = {
+const sharedOption1348 = {
   key: 'minimal',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1346 = {
+const sharedOption1349 = {
   key: 'contents',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1347 = {
+const sharedOption1350 = {
   key: 'invert-match',
   value: 'flag',
 } as const;
-const sharedOption1348 = {
+const sharedOption1351 = {
   key: 'word-regexp',
   value: 'flag',
 } as const;
-const sharedOption1349 = {
+const sharedOption1352 = {
   key: 'line-number',
   value: 'flag',
 } as const;
-const sharedOption1350 = {
+const sharedOption1353 = {
   key: 'files-with-matches',
   value: 'flag',
 } as const;
-const sharedOption1351 = {
+const sharedOption1354 = {
   key: 'files-without-match',
   value: 'flag',
 } as const;
-const sharedOption1352 = {
+const sharedOption1355 = {
   key: 'only-matching',
   value: 'flag',
 } as const;
-const sharedOption1353 = {
+const sharedOption1356 = {
   parser: sharedScalarParser13 as typeof sharedScalarParser13,
   key: 'context',
   value: 'integer',
 } as const;
-const sharedOption1354 = {
+const sharedOption1357 = {
   parser: sharedScalarParser4 as typeof sharedScalarParser4,
   key: 'before-context',
   value: 'integer',
 } as const;
-const sharedOption1355 = {
+const sharedOption1358 = {
   parser: sharedScalarParser4 as typeof sharedScalarParser4,
   key: 'after-context',
   value: 'integer',
 } as const;
-const sharedOption1356 = {
+const sharedOption1359 = {
   key: 'threads',
   value: 'integer',
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
 } as const;
-const sharedOption1357 = {
+const sharedOption1360 = {
   key: 'show-function',
   value: 'flag',
 } as const;
-const sharedOption1358 = {
+const sharedOption1361 = {
   key: 'max-count',
   value: 'integer',
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
 } as const;
-const sharedOption1359 = {
+const sharedOption1362 = {
   key: 'no-binary',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1360 = {
+const sharedOption1363 = {
   key: 'numbered',
   value: 'flag',
 } as const;
-const sharedOption1361 = {
+const sharedOption1364 = {
   key: 'reroll-count',
   value: 'string',
 } as const;
-const sharedOption1362 = {
+const sharedOption1365 = {
   key: 'numbered',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1363 = {
+const sharedOption1366 = {
   key: 'output-directory',
   value: 'string',
   checks: [
     {
       id: 'cli.format-patch.single-directory',
       kind: 'forbid',
-      when: sharedPredicates158 as typeof sharedPredicates158,
+      when: sharedPredicates160 as typeof sharedPredicates160,
       origin: 'git',
       source: 'Git 2.55.0 builtin/log.c:output_directory_callback',
       reason:
@@ -10324,270 +10501,270 @@ const sharedOption1363 = {
     },
   ],
 } as const;
-const sharedOption1364 = {
+const sharedOption1367 = {
   key: 'keep-subject',
   value: 'flag',
 } as const;
-const sharedOption1365 = {
+const sharedOption1368 = {
   key: 'output',
   value: 'string',
   emptyIsUnset: true,
 } as const;
-const sharedOption1366 = {
+const sharedOption1369 = {
   key: 'remote',
   value: 'string',
 } as const;
-const sharedOption1367 = {
+const sharedOption1370 = {
   key: 'extra-files',
   value: 'flag',
   repeat: true,
   clear: true,
 } as const;
-const sharedOption1368 = {
+const sharedOption1371 = {
   key: 'remote',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1369 = {
+const sharedOption1372 = {
   key: 'committer',
   value: 'flag',
 } as const;
-const sharedOption1370 = {
+const sharedOption1373 = {
   key: 'email',
   value: 'flag',
 } as const;
-const sharedOption1371 = {
+const sharedOption1374 = {
   key: 'remotes',
   value: 'flag',
 } as const;
-const sharedOption1372 = {
+const sharedOption1375 = {
   key: 'reflog',
   value: 'optional-string',
   parser: 'show-branch-reflog',
 } as const;
-const sharedOption1373 = {
+const sharedOption1376 = {
   key: 'no-name',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1374 = {
+const sharedOption1377 = {
   key: 'rebase',
   value: 'optional-string',
   parser: 'pull-rebase',
 } as const;
-const sharedOption1375 = {
+const sharedOption1378 = {
   key: 'strategy-option',
   value: 'string',
 } as const;
-const sharedOption1376 = {
+const sharedOption1379 = {
   key: 'shallow-exclude',
   value: 'string',
 } as const;
-const sharedOption1377 = {
+const sharedOption1380 = {
   key: 'server-option',
   value: 'string',
 } as const;
-const sharedOption1378 = {
+const sharedOption1381 = {
   key: 'negotiation-restrict',
   value: 'string',
 } as const;
-const sharedOption1379 = {
+const sharedOption1382 = {
   key: 'rebase',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1380 = {
+const sharedOption1383 = {
   key: 'negotiation-restrict',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1381 = {
+const sharedOption1384 = {
   key: 'recursive',
   value: 'flag',
 } as const;
-const sharedOption1382 = {
+const sharedOption1385 = {
   key: 'recursive',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1383 = {
+const sharedOption1386 = {
   key: 'files',
   value: 'flag',
 } as const;
-const sharedOption1384 = {
+const sharedOption1387 = {
   key: 'for-status',
   value: 'flag',
 } as const;
-const sharedOption1385 = {
+const sharedOption1388 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'summary-limit',
   value: 'integer',
 } as const;
-const sharedOption1386 = {
+const sharedOption1389 = {
   key: 'name',
   value: 'string',
 } as const;
-const sharedOption1387 = {
+const sharedOption1390 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'depth',
   value: 'integer',
 } as const;
-const sharedOption1388 = {
+const sharedOption1391 = {
   key: 'require-init',
   value: 'flag',
 } as const;
-const sharedOption1389 = {
+const sharedOption1392 = {
   key: 'name',
   value: 'flag',
   clear: true,
 } as const;
-const sharedOption1390 = {
+const sharedOption1393 = {
   parser: sharedScalarParser0 as typeof sharedScalarParser0,
   key: 'depth',
   value: 'flag',
   set: 0,
 } as const;
-const sharedOption1391 = {
+const sharedOption1394 = {
   key: 'require-init',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1392 = {
-  key: 'remote',
-  value: 'flag',
-} as const;
-const sharedOption1393 = {
-  key: 'no-fetch',
-  value: 'flag',
-} as const;
-const sharedOption1394 = {
-  key: 'rebase',
-  value: 'flag',
-} as const;
 const sharedOption1395 = {
-  key: 'recommend-shallow',
+  key: 'remote',
   value: 'flag',
 } as const;
 const sharedOption1396 = {
   key: 'no-fetch',
   value: 'flag',
-  set: false,
 } as const;
 const sharedOption1397 = {
+  key: 'rebase',
+  value: 'flag',
+} as const;
+const sharedOption1398 = {
+  key: 'recommend-shallow',
+  value: 'flag',
+} as const;
+const sharedOption1399 = {
+  key: 'no-fetch',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1400 = {
   key: 'recommend-shallow',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1398 = {
+const sharedOption1401 = {
   key: 'default',
   value: 'flag',
 } as const;
-const sharedOption1399 = {
+const sharedOption1402 = {
   key: 'track',
   value: 'optional-string',
   allowed: ['direct', 'inherit'],
 } as const;
-const sharedOption1400 = {
+const sharedOption1403 = {
   key: 'reference',
   value: 'string',
 } as const;
-const sharedOption1401 = {
+const sharedOption1404 = {
   key: 'quiet',
   value: 'flag',
   before: 1,
 } as const;
-const sharedOption1402 = {
-  key: 'cone',
-  value: 'flag',
-} as const;
-const sharedOption1403 = {
-  key: 'sparse-index',
-  value: 'flag',
-} as const;
-const sharedOption1404 = {
-  key: 'cone',
-  value: 'flag',
-  set: false,
-} as const;
 const sharedOption1405 = {
-  key: 'sparse-index',
+  key: 'cone',
   value: 'flag',
-  set: false,
 } as const;
 const sharedOption1406 = {
-  key: 'skip-checks',
+  key: 'sparse-index',
   value: 'flag',
 } as const;
 const sharedOption1407 = {
+  key: 'cone',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1408 = {
+  key: 'sparse-index',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1409 = {
+  key: 'skip-checks',
+  value: 'flag',
+} as const;
+const sharedOption1410 = {
   key: 'term-good',
   value: 'string',
 } as const;
-const sharedOption1408 = {
+const sharedOption1411 = {
   key: 'term-bad',
   value: 'string',
 } as const;
-const sharedOption1409 = {
+const sharedOption1412 = {
   key: 'again',
   value: 'flag',
   consumesRest: true,
 } as const;
-const sharedOption1410 = {
+const sharedOption1413 = {
   key: 'no-data',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1411 = {
+const sharedOption1414 = {
   key: 'include-tag',
   value: 'flag',
 } as const;
-const sharedOption1412 = {
+const sharedOption1415 = {
   key: 'check-self-contained-and-connected',
   value: 'flag',
 } as const;
-const sharedOption1413 = {
+const sharedOption1416 = {
   key: 'strict',
   value: 'optional-string',
 } as const;
-const sharedOption1414 = {
+const sharedOption1417 = {
   key: 'pack_header',
   value: 'string',
 } as const;
-const sharedOption1415 = {
+const sharedOption1418 = {
   key: 'max-input-size',
   value: 'string',
 } as const;
-const sharedOption1416 = {
+const sharedOption1419 = {
   key: 'recover',
   value: 'flag',
 } as const;
-const sharedOption1417 = {
-  key: 'stateless-rpc',
-  value: 'flag',
-} as const;
-const sharedOption1418 = {
-  key: 'http-backend-info-refs',
-  value: 'flag',
-} as const;
-const sharedOption1419 = {
-  key: 'stateless-rpc',
-  value: 'flag',
-  set: false,
-} as const;
 const sharedOption1420 = {
-  key: 'http-backend-info-refs',
+  key: 'stateless-rpc',
   value: 'flag',
-  set: false,
 } as const;
 const sharedOption1421 = {
-  key: 'helper-status',
+  key: 'http-backend-info-refs',
   value: 'flag',
 } as const;
 const sharedOption1422 = {
+  key: 'stateless-rpc',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1423 = {
+  key: 'http-backend-info-refs',
+  value: 'flag',
+  set: false,
+} as const;
+const sharedOption1424 = {
+  key: 'helper-status',
+  value: 'flag',
+} as const;
+const sharedOption1425 = {
   key: 'help',
   value: 'flag',
   firstOnly: true,
 } as const;
-const sharedOption1423 = {
+const sharedOption1426 = {
   key: 'help',
   value: 'flag',
   firstOnly: true,
@@ -10605,25 +10782,25 @@ const sharedOption1423 = {
     },
   ],
 } as const;
-const sharedOption1424 = {
+const sharedOption1427 = {
   key: 'no-renormalize',
   value: 'flag',
 } as const;
-const sharedOption1425 = {
+const sharedOption1428 = {
   key: 'subtree',
   value: 'optional-string',
 } as const;
-const sharedOption1426 = {
+const sharedOption1429 = {
   key: 'rename-threshold',
   value: 'string',
 } as const;
-const sharedOption1427 = {
+const sharedOption1430 = {
   key: 'diff-algorithm',
   value: 'string',
   allowed: ['myers', 'minimal', 'patience', 'histogram', 'default'],
   caseInsensitive: true,
 } as const;
-const sharedOption1428 = {
+const sharedOption1431 = {
   key: 'help',
   value: 'flag',
   firstOnly: true,
@@ -10641,7 +10818,7 @@ const sharedOption1428 = {
     },
   ],
 } as const;
-const sharedOption1429 = {
+const sharedOption1432 = {
   key: 'help',
   value: 'flag',
   firstOnly: true,
@@ -10659,7 +10836,7 @@ const sharedOption1429 = {
     },
   ],
 } as const;
-const sharedOption1430 = {
+const sharedOption1433 = {
   key: 'help',
   value: 'flag',
   firstOnly: true,
@@ -10677,839 +10854,839 @@ const sharedOption1430 = {
     },
   ],
 } as const;
-const sharedOption1431 = {
+const sharedOption1434 = {
   key: 'no-patch',
   value: 'flag',
 } as const;
-const sharedOption1432 = {
-  key: 'gui',
-  value: 'flag',
-} as const;
-const sharedOption1433 = {
-  key: 'dir-diff',
-  value: 'flag',
-} as const;
-const sharedOption1434 = {
-  key: 'no-prompt',
-  value: 'flag',
-} as const;
 const sharedOption1435 = {
-  key: 'prompt',
+  key: 'gui',
   value: 'flag',
 } as const;
 const sharedOption1436 = {
+  key: 'dir-diff',
+  value: 'flag',
+} as const;
+const sharedOption1437 = {
+  key: 'no-prompt',
+  value: 'flag',
+} as const;
+const sharedOption1438 = {
+  key: 'prompt',
+  value: 'flag',
+} as const;
+const sharedOption1439 = {
   key: 'tool',
   value: 'string',
 } as const;
-const sharedOption1437 = {
+const sharedOption1440 = {
   key: 'extcmd',
   value: 'string',
 } as const;
-const sharedOption1438 = {
+const sharedOption1441 = {
   key: 'gui',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1439 = {
+const sharedOption1442 = {
   key: 'prompt',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1440 = {
+const sharedOption1443 = {
   key: 'all',
   value: 'flag',
   modeGroup: '&cmd_mode',
   modeValue: 'HELP_ACTION_ALL',
 } as const;
-const sharedOption1441 = {
+const sharedOption1444 = {
   key: 'format',
   value: 'flag',
   set: 'man',
 } as const;
-const sharedOption1442 = {
+const sharedOption1445 = {
   key: 'format',
   value: 'flag',
   set: 'web',
 } as const;
-const sharedOption1443 = {
+const sharedOption1446 = {
   key: 'format',
   value: 'flag',
   set: 'info',
 } as const;
-const sharedOption1444 = {
+const sharedOption1447 = {
   key: 'guides',
   value: 'flag',
   modeGroup: '&cmd_mode',
   modeValue: 'HELP_ACTION_GUIDES',
 } as const;
-const sharedOption1445 = {
+const sharedOption1448 = {
   key: 'config',
   value: 'flag',
   modeGroup: '&cmd_mode',
   modeValue: 'HELP_ACTION_CONFIG',
 } as const;
-const sharedOption1446 = {
+const sharedOption1449 = {
   key: 'export-all',
   value: 'flag',
 } as const;
-const sharedOption1447 = {
+const sharedOption1450 = {
   key: 'strict-paths',
   value: 'flag',
 } as const;
-const sharedOption1448 = {
+const sharedOption1451 = {
   key: 'port',
   value: 'string',
 } as const;
-const sharedOption1449 = {
+const sharedOption1452 = {
   key: 'base-path',
   value: 'string',
 } as const;
-const sharedOption1450 = {
-  key: 'ipc-threads',
-  value: 'integer',
-  parser: sharedScalarParser0 as typeof sharedScalarParser0,
-} as const;
-const sharedOption1451 = {
-  key: 'ipc-threads',
-  value: 'flag',
-  set: 0,
-} as const;
-const sharedOption1452 = {
-  key: 'start-timeout',
-  value: 'integer',
-  parser: sharedScalarParser0 as typeof sharedScalarParser0,
-} as const;
 const sharedOption1453 = {
-  key: 'start-timeout',
-  value: 'flag',
-  set: 0,
+  key: 'ipc-threads',
+  value: 'integer',
+  parser: sharedScalarParser0 as typeof sharedScalarParser0,
 } as const;
 const sharedOption1454 = {
+  key: 'ipc-threads',
+  value: 'flag',
+  set: 0,
+} as const;
+const sharedOption1455 = {
+  key: 'start-timeout',
+  value: 'integer',
+  parser: sharedScalarParser0 as typeof sharedScalarParser0,
+} as const;
+const sharedOption1456 = {
+  key: 'start-timeout',
+  value: 'flag',
+  set: 0,
+} as const;
+const sharedOption1457 = {
   key: 'folder',
   value: 'string',
 } as const;
-const sharedOption1455 = {
+const sharedOption1458 = {
   key: 'action',
   value: 'flag',
   set: 'list',
   modeGroup: 'actions',
   modeValue: 'list',
 } as const;
-const sharedOption1456 = {
+const sharedOption1459 = {
   key: 'action',
   value: 'flag',
   set: 'edit',
   modeGroup: 'actions',
   modeValue: 'edit',
 } as const;
-const sharedOption1457 = {
+const sharedOption1460 = {
   key: 'maintenance',
   value: 'flag',
 } as const;
-const sharedOption1458 = {
+const sharedOption1461 = {
   key: 'maintenance',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1459 = {
+const sharedOption1462 = {
   key: 'C',
   value: 'string',
   separateValue: true,
   before: 1,
   repeat: true,
 } as const;
-const sharedOption1460 = {
+const sharedOption1463 = {
   key: 'c',
   value: 'string',
   separateValue: true,
   before: 1,
   repeat: true,
 } as const;
-const sharedOption1461 = {
+const sharedOption1464 = {
   key: 'fastcgi',
   value: 'flag',
 } as const;
-const sharedOption1462 = {
+const sharedOption1465 = {
   key: 'nproc',
   value: 'integer',
 } as const;
-const sharedOption1463 = {
+const sharedOption1466 = {
   key: 'action',
   set: 'start',
   value: 'flag',
 } as const;
-const sharedOption1464 = {
+const sharedOption1467 = {
   key: 'action',
   set: 'stop',
   value: 'flag',
 } as const;
-const sharedOption1465 = {
+const sharedOption1468 = {
   key: 'action',
   set: 'restart',
   value: 'flag',
 } as const;
-const sharedOption1466 = {
+const sharedOption1469 = {
   key: 'httpd',
   value: 'string',
 } as const;
-const sharedOption1467 = {
+const sharedOption1470 = {
   key: 'browser',
   value: 'string',
 } as const;
-const sharedOption1468 = {
+const sharedOption1471 = {
   key: 'module-path',
   value: 'string',
 } as const;
-const sharedOption1469 = {
+const sharedOption1472 = {
   key: 'd',
   value: 'string',
 } as const;
-const sharedOption1470 = {
+const sharedOption1473 = {
   key: 'o',
   value: 'string',
 } as const;
-const sharedOption1471 = {
+const sharedOption1474 = {
   key: 'r',
   value: 'string',
 } as const;
-const sharedOption1472 = {
+const sharedOption1475 = {
   key: 'z',
   value: 'string',
 } as const;
-const sharedOption1473 = {
+const sharedOption1476 = {
   key: 's',
   value: 'string',
 } as const;
-const sharedOption1474 = {
+const sharedOption1477 = {
   key: 'M',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1475 = {
+const sharedOption1478 = {
   key: 'P',
   value: 'string',
 } as const;
-const sharedOption1476 = {
+const sharedOption1479 = {
   key: 'A',
   value: 'string',
 } as const;
-const sharedOption1477 = {
+const sharedOption1480 = {
   key: 'S',
   value: 'string',
 } as const;
-const sharedOption1478 = {
+const sharedOption1481 = {
   key: 'version',
   value: 'flag',
 } as const;
-const sharedOption1479 = {
+const sharedOption1482 = {
   key: 'h',
   value: 'flag',
   before: 1,
 } as const;
-const sharedOption1480 = {
+const sharedOption1483 = {
   key: 'version',
   value: 'flag',
   before: 1,
 } as const;
-const sharedOption1481 = {
+const sharedOption1484 = {
   key: 'base-path',
   value: 'string',
   before: 1,
 } as const;
-const sharedOption1482 = {
+const sharedOption1485 = {
   key: 'strict-paths',
   value: 'flag',
   before: 1,
 } as const;
-const sharedOption1483 = {
+const sharedOption1486 = {
   key: 'export-all',
   value: 'flag',
   before: 1,
 } as const;
-const sharedOption1484 = {
+const sharedOption1487 = {
   key: 'sender',
   value: 'string',
-  effects: sharedEffects60 as typeof sharedEffects60,
-} as const;
-const sharedOption1485 = {
-  key: 'chain-reply-to',
-  value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
-  set: false,
-} as const;
-const sharedOption1486 = {
-  key: 'use-imap-only',
-  value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
-  set: false,
-} as const;
-const sharedOption1487 = {
-  key: 'annotate',
-  value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
-  set: false,
+  effects: sharedEffects67 as typeof sharedEffects67,
 } as const;
 const sharedOption1488 = {
-  key: 'suppress-from',
+  key: 'chain-reply-to',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
   set: false,
 } as const;
 const sharedOption1489 = {
-  key: 'signed-off-cc',
+  key: 'use-imap-only',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
+  set: false,
 } as const;
 const sharedOption1490 = {
-  key: 'signed-off-cc',
+  key: 'annotate',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
   set: false,
 } as const;
 const sharedOption1491 = {
-  key: 'cc-cover',
+  key: 'suppress-from',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
   set: false,
 } as const;
 const sharedOption1492 = {
-  key: 'to-cover',
+  key: 'signed-off-cc',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
-  set: false,
+  effects: sharedEffects67 as typeof sharedEffects67,
 } as const;
 const sharedOption1493 = {
-  key: 'thread',
+  key: 'signed-off-cc',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
   set: false,
 } as const;
 const sharedOption1494 = {
-  key: 'validate',
+  key: 'cc-cover',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
   set: false,
 } as const;
 const sharedOption1495 = {
-  key: 'mailmap',
+  key: 'to-cover',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
+  set: false,
 } as const;
 const sharedOption1496 = {
-  key: 'mailmap',
+  key: 'thread',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
   set: false,
 } as const;
 const sharedOption1497 = {
-  key: 'format-patch',
+  key: 'validate',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
   set: false,
 } as const;
 const sharedOption1498 = {
-  key: 'xmailer',
+  key: 'mailmap',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
-  set: false,
+  effects: sharedEffects67 as typeof sharedEffects67,
 } as const;
 const sharedOption1499 = {
-  key: 'v',
-  value: 'string',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  key: 'mailmap',
+  value: 'flag',
+  effects: sharedEffects67 as typeof sharedEffects67,
+  set: false,
 } as const;
 const sharedOption1500 = {
-  key: 'outlook-id-fix',
+  key: 'format-patch',
   value: 'flag',
-  effects: sharedEffects60 as typeof sharedEffects60,
+  effects: sharedEffects67 as typeof sharedEffects67,
   set: false,
 } as const;
 const sharedOption1501 = {
+  key: 'xmailer',
+  value: 'flag',
+  effects: sharedEffects67 as typeof sharedEffects67,
+  set: false,
+} as const;
+const sharedOption1502 = {
+  key: 'v',
+  value: 'string',
+  effects: sharedEffects67 as typeof sharedEffects67,
+} as const;
+const sharedOption1503 = {
+  key: 'outlook-id-fix',
+  value: 'flag',
+  effects: sharedEffects67 as typeof sharedEffects67,
+  set: false,
+} as const;
+const sharedOption1504 = {
   key: 'trace',
   value: 'flag',
 } as const;
-const sharedOption1502 = {
+const sharedOption1505 = {
   key: 'nocommit',
   value: 'flag',
 } as const;
-const sharedOption1503 = {
+const sharedOption1506 = {
   key: 'commitmsg',
   value: 'flag',
 } as const;
-const sharedOption1504 = {
+const sharedOption1507 = {
   key: 'line',
   value: 'integer',
 } as const;
-const sharedOption1505 = {
+const sharedOption1508 = {
   key: 'detectRenames',
   value: 'flag',
 } as const;
-const sharedOption1506 = {
+const sharedOption1509 = {
   key: 'preserveUser',
   value: 'flag',
 } as const;
-const sharedOption1507 = {
+const sharedOption1510 = {
   key: 'exportLabels',
   value: 'flag',
 } as const;
-const sharedOption1508 = {
+const sharedOption1511 = {
   key: 'dry_run',
   value: 'flag',
 } as const;
-const sharedOption1509 = {
+const sharedOption1512 = {
   key: 'prepare_p4_only',
   value: 'flag',
 } as const;
-const sharedOption1510 = {
+const sharedOption1513 = {
   key: 'conflict_behavior',
   value: 'string',
   allowed: ['ask', 'skip', 'quit'],
 } as const;
-const sharedOption1511 = {
+const sharedOption1514 = {
   key: 'shelve',
   value: 'flag',
 } as const;
-const sharedOption1512 = {
+const sharedOption1515 = {
   key: 'update_shelve',
   value: 'integer',
   parser: 'python-int',
   repeat: true,
 } as const;
-const sharedOption1513 = {
+const sharedOption1516 = {
   key: 'commit',
   value: 'string',
 } as const;
-const sharedOption1514 = {
+const sharedOption1517 = {
   key: 'disable_rebase',
   value: 'flag',
 } as const;
-const sharedOption1515 = {
+const sharedOption1518 = {
   key: 'disable_p4sync',
   value: 'flag',
 } as const;
-const sharedOption1516 = {
+const sharedOption1519 = {
   key: 'no_verify',
   value: 'flag',
 } as const;
-const sharedOption1517 = {
+const sharedOption1520 = {
   key: 'gitdir',
   value: 'string',
 } as const;
-const sharedOption1518 = {
+const sharedOption1521 = {
   key: 'detectBranches',
   value: 'flag',
 } as const;
-const sharedOption1519 = {
+const sharedOption1522 = {
   key: 'changesFile',
   value: 'string',
 } as const;
-const sharedOption1520 = {
+const sharedOption1523 = {
   key: 'silent',
   value: 'flag',
 } as const;
-const sharedOption1521 = {
+const sharedOption1524 = {
   key: 'detectLabels',
   value: 'flag',
 } as const;
-const sharedOption1522 = {
+const sharedOption1525 = {
   key: 'importLabels',
   value: 'flag',
 } as const;
-const sharedOption1523 = {
+const sharedOption1526 = {
   key: 'importIntoRemotes',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1524 = {
+const sharedOption1527 = {
   key: 'maxChanges',
   value: 'string',
 } as const;
-const sharedOption1525 = {
+const sharedOption1528 = {
   key: 'changes_block_size',
   value: 'integer',
   parser: 'python-int',
 } as const;
-const sharedOption1526 = {
+const sharedOption1529 = {
   key: 'keepRepoPath',
   value: 'flag',
 } as const;
-const sharedOption1527 = {
+const sharedOption1530 = {
   key: 'useClientSpec',
   value: 'flag',
 } as const;
-const sharedOption1528 = {
+const sharedOption1531 = {
   key: 'cloneExclude',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1529 = {
+const sharedOption1532 = {
   key: 'fetch-all',
   value: 'flag',
 } as const;
-const sharedOption1530 = {
+const sharedOption1533 = {
   key: 'parent',
   value: 'flag',
 } as const;
-const sharedOption1531 = {
+const sharedOption1534 = {
   key: 'follow-parent',
   value: 'flag',
 } as const;
-const sharedOption1532 = {
+const sharedOption1535 = {
   key: 'follow-parent',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1533 = {
+const sharedOption1536 = {
   key: 'authors-file',
   value: 'string',
 } as const;
-const sharedOption1534 = {
+const sharedOption1537 = {
   key: 'authors-prog',
   value: 'string',
 } as const;
-const sharedOption1535 = {
+const sharedOption1538 = {
   key: 'repack',
   value: 'optional-integer',
   set: 0,
   parser: 'perl-int-gnu',
 } as const;
-const sharedOption1536 = {
+const sharedOption1539 = {
   key: 'log-window-size',
   value: 'integer',
   parser: 'perl-int-gnu',
 } as const;
-const sharedOption1537 = {
+const sharedOption1540 = {
   key: 'repack-flags',
   value: 'string',
 } as const;
-const sharedOption1538 = {
+const sharedOption1541 = {
   key: 'use-log-author',
   value: 'flag',
 } as const;
-const sharedOption1539 = {
+const sharedOption1542 = {
   key: 'add-author-from',
   value: 'flag',
 } as const;
-const sharedOption1540 = {
+const sharedOption1543 = {
   key: 'localtime',
   value: 'flag',
 } as const;
-const sharedOption1541 = {
+const sharedOption1544 = {
   key: 'username',
   value: 'string',
 } as const;
-const sharedOption1542 = {
+const sharedOption1545 = {
   key: 'config-dir',
   value: 'string',
 } as const;
-const sharedOption1543 = {
+const sharedOption1546 = {
   key: 'no-auth-cache',
   value: 'flag',
 } as const;
-const sharedOption1544 = {
+const sharedOption1547 = {
   key: 'ignore-paths',
   value: 'string',
 } as const;
-const sharedOption1545 = {
+const sharedOption1548 = {
   key: 'include-paths',
   value: 'string',
 } as const;
-const sharedOption1546 = {
+const sharedOption1549 = {
   key: 'ignore-refs',
   value: 'string',
 } as const;
-const sharedOption1547 = {
+const sharedOption1550 = {
   key: 'version',
   value: 'flag',
-  effects: sharedEffects52 as typeof sharedEffects52,
+  effects: sharedEffects59 as typeof sharedEffects59,
 } as const;
-const sharedOption1548 = {
+const sharedOption1551 = {
   key: 'minimize-connections',
   value: 'flag',
 } as const;
-const sharedOption1549 = {
+const sharedOption1552 = {
   key: 'id',
   value: 'string',
 } as const;
-const sharedOption1550 = {
+const sharedOption1553 = {
   key: 'svn-remote',
   value: 'string',
 } as const;
-const sharedOption1551 = {
+const sharedOption1554 = {
   key: 'shared',
   value: 'optional-string',
   set: '',
 } as const;
-const sharedOption1552 = {
+const sharedOption1555 = {
   key: 'trunk',
   value: 'string',
 } as const;
-const sharedOption1553 = {
+const sharedOption1556 = {
   key: 'tags',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1554 = {
+const sharedOption1557 = {
   key: 'branches',
   value: 'string',
   repeat: true,
 } as const;
-const sharedOption1555 = {
+const sharedOption1558 = {
   key: 'stdlayout',
   value: 'flag',
 } as const;
-const sharedOption1556 = {
+const sharedOption1559 = {
   key: 'minimize-url',
   value: 'flag',
 } as const;
-const sharedOption1557 = {
+const sharedOption1560 = {
   key: 'minimize-url',
   value: 'flag',
   set: false,
 } as const;
-const sharedOption1558 = {
+const sharedOption1561 = {
   key: 'no-metadata',
   value: 'flag',
 } as const;
-const sharedOption1559 = {
+const sharedOption1562 = {
   key: 'use-svm-props',
   value: 'flag',
 } as const;
-const sharedOption1560 = {
+const sharedOption1563 = {
   key: 'use-svnsync-props',
   value: 'flag',
 } as const;
-const sharedOption1561 = {
+const sharedOption1564 = {
   key: 'rewrite-root',
   value: 'string',
 } as const;
-const sharedOption1562 = {
+const sharedOption1565 = {
   key: 'rewrite-uuid',
   value: 'string',
 } as const;
-const sharedOption1563 = {
+const sharedOption1566 = {
   key: 'commit-url',
   value: 'string',
 } as const;
-const sharedOption1564 = {
-  key: 'revision',
-  value: 'integer',
-  parser: 'perl-int-gnu',
-} as const;
-const sharedOption1565 = {
-  key: 'revision',
-  value: 'integer',
-  parser: 'perl-int',
-} as const;
-const sharedOption1566 = {
-  key: 'rmdir',
-  value: 'flag',
-} as const;
 const sharedOption1567 = {
-  key: 'l',
+  key: 'revision',
   value: 'integer',
   parser: 'perl-int-gnu',
 } as const;
 const sharedOption1568 = {
-  key: 'l',
+  key: 'revision',
   value: 'integer',
   parser: 'perl-int',
 } as const;
 const sharedOption1569 = {
+  key: 'rmdir',
+  value: 'flag',
+} as const;
+const sharedOption1570 = {
+  key: 'l',
+  value: 'integer',
+  parser: 'perl-int-gnu',
+} as const;
+const sharedOption1571 = {
+  key: 'l',
+  value: 'integer',
+  parser: 'perl-int',
+} as const;
+const sharedOption1572 = {
   key: 'copy-similarity',
   value: 'integer',
   parser: 'perl-int-gnu',
 } as const;
-const sharedOption1570 = {
+const sharedOption1573 = {
   key: 'copy-similarity',
   value: 'integer',
   parser: 'perl-int',
 } as const;
-const sharedOption1571 = {
+const sharedOption1574 = {
   key: 'destination',
   value: 'string',
 } as const;
-const sharedOption1572 = {
+const sharedOption1575 = {
   key: 'parents',
   value: 'flag',
 } as const;
-const sharedOption1573 = {
+const sharedOption1576 = {
   key: 'tag',
   value: 'flag',
 } as const;
-const sharedOption1574 = {
+const sharedOption1577 = {
   key: 'B',
   value: 'flag',
 } as const;
-const sharedOption1575 = {
+const sharedOption1578 = {
   key: 'rebase-merges',
   value: 'flag',
 } as const;
-const sharedOption1576 = {
+const sharedOption1579 = {
   key: 'help',
   value: 'boolean',
 } as const;
-const sharedOption1577 = {
+const sharedOption1580 = {
   key: 'version',
   value: 'boolean',
 } as const;
-const sharedOption1578 = {
+const sharedOption1581 = {
   key: 'jobs',
   value: 'integer',
 } as const;
-const sharedOption1579 = {
+const sharedOption1582 = {
   key: 'local',
   value: 'boolean',
 } as const;
-const sharedOption1580 = {
+const sharedOption1583 = {
   key: 'no-checkout',
   value: 'boolean',
 } as const;
-const sharedOption1581 = {
+const sharedOption1584 = {
   key: 'quiet',
   value: 'boolean',
 } as const;
-const sharedOption1582 = {
+const sharedOption1585 = {
   key: 'shared',
   value: 'boolean',
 } as const;
-const sharedOption1583 = {
+const sharedOption1586 = {
   key: 'skip-repo',
   value: 'boolean',
 } as const;
-const sharedOption1584 = {
+const sharedOption1587 = {
   key: 'verbose',
   value: 'boolean',
 } as const;
-const sharedOption1585 = {
+const sharedOption1588 = {
   key: 'test',
   value: 'boolean',
 } as const;
-const sharedOption1586 = {
+const sharedOption1589 = {
   key: 'all',
   value: 'boolean',
 } as const;
-const sharedOption1587 = {
+const sharedOption1590 = {
   key: 'dry-run',
   value: 'boolean',
 } as const;
-const sharedOption1588 = {
+const sharedOption1591 = {
   key: 'json',
   value: 'boolean',
 } as const;
-const sharedOption1589 = {
+const sharedOption1592 = {
   key: 'prune',
   value: 'boolean',
 } as const;
-const sharedOption1590 = {
+const sharedOption1593 = {
   key: 'recent',
   value: 'boolean',
 } as const;
-const sharedOption1591 = {
+const sharedOption1594 = {
   key: 'stdin',
   value: 'boolean',
 } as const;
-const sharedOption1592 = {
+const sharedOption1595 = {
   key: 'skip',
   value: 'boolean',
 } as const;
-const sharedOption1593 = {
+const sharedOption1596 = {
   key: 'force',
   value: 'boolean',
 } as const;
-const sharedOption1594 = {
+const sharedOption1597 = {
   key: 'manual',
   value: 'boolean',
 } as const;
-const sharedOption1595 = {
+const sharedOption1598 = {
   key: 'skip-smudge',
   value: 'boolean',
 } as const;
-const sharedOption1596 = {
+const sharedOption1599 = {
   key: 'system',
   value: 'boolean',
 } as const;
-const sharedOption1597 = {
+const sharedOption1600 = {
   key: 'worktree',
   value: 'boolean',
 } as const;
-const sharedOption1598 = {
+const sharedOption1601 = {
   key: 'limit',
   value: 'integer',
 } as const;
-const sharedOption1599 = {
+const sharedOption1602 = {
   key: 'debug',
   value: 'boolean',
 } as const;
-const sharedOption1600 = {
+const sharedOption1603 = {
   key: 'long',
   value: 'boolean',
 } as const;
-const sharedOption1601 = {
+const sharedOption1604 = {
   key: 'name-only',
   value: 'boolean',
 } as const;
-const sharedOption1602 = {
+const sharedOption1605 = {
   key: 'size',
   value: 'boolean',
 } as const;
-const sharedOption1603 = {
+const sharedOption1606 = {
   key: 'everything',
   value: 'boolean',
 } as const;
-const sharedOption1604 = {
+const sharedOption1607 = {
   key: 'exclude-ref',
   value: 'string',
   repeat: true,
   skipEmpty: true,
 } as const;
-const sharedOption1605 = {
+const sharedOption1608 = {
   key: 'include-ref',
   value: 'string',
   repeat: true,
   skipEmpty: true,
 } as const;
-const sharedOption1606 = {
+const sharedOption1609 = {
   key: 'skip-fetch',
   value: 'boolean',
 } as const;
-const sharedOption1607 = {
+const sharedOption1610 = {
   key: 'yes',
   value: 'boolean',
 } as const;
-const sharedOption1608 = {
+const sharedOption1611 = {
   key: 'object-map',
   value: 'string',
 } as const;
-const sharedOption1609 = {
+const sharedOption1612 = {
   key: 'above',
   value: 'string',
 } as const;
-const sharedOption1610 = {
+const sharedOption1613 = {
   key: 'fixup',
   value: 'boolean',
 } as const;
-const sharedOption1611 = {
+const sharedOption1614 = {
   key: 'pointer',
   value: 'string',
 } as const;
-const sharedOption1612 = {
+const sharedOption1615 = {
   key: 'verify-remote',
   value: 'boolean',
 } as const;
-const sharedOption1613 = {
+const sharedOption1616 = {
   key: 'object-id',
   value: 'boolean',
 } as const;
-const sharedOption1614 = {
+const sharedOption1617 = {
   key: 'porcelain',
   value: 'boolean',
 } as const;
-const sharedOption1615 = {
+const sharedOption1618 = {
   key: 'lockable',
   value: 'boolean',
 } as const;
-const sharedOption1616 = {
+const sharedOption1619 = {
   key: 'comics',
   value: 'boolean',
 } as const;
@@ -12014,250 +12191,250 @@ const remainingOptions2 = {
 } as const;
 type RemainingOptions2Type = typeof remainingOptions2;
 const remainingOptions3 = {
-  '--patch': sharedOption877 as typeof sharedOption877,
-  '-p': sharedOption877 as typeof sharedOption877,
-  '--no-patch': sharedOption878 as typeof sharedOption878,
-  '-s': sharedOption878 as typeof sharedOption878,
-  '-u': sharedOption879 as typeof sharedOption879,
-  '--unified': sharedOption880 as typeof sharedOption880,
-  '-U': sharedOption881 as typeof sharedOption881,
-  '--function-context': sharedOption882 as typeof sharedOption882,
-  '-W': sharedOption882 as typeof sharedOption882,
-  '--raw': sharedOption883 as typeof sharedOption883,
-  '--patch-with-raw': sharedOption884 as typeof sharedOption884,
-  '--patch-with-stat': sharedOption885 as typeof sharedOption885,
-  '--numstat': sharedOption886 as typeof sharedOption886,
-  '--shortstat': sharedOption887 as typeof sharedOption887,
-  '--dirstat': sharedOption888 as typeof sharedOption888,
-  '-X': sharedOption888 as typeof sharedOption888,
-  '--cumulative': sharedOption889 as typeof sharedOption889,
-  '--dirstat-by-file': sharedOption890 as typeof sharedOption890,
-  '--check': sharedOption891 as typeof sharedOption891,
-  '--summary': sharedOption892 as typeof sharedOption892,
-  '--name-only': sharedOption893 as typeof sharedOption893,
-  '--name-status': sharedOption894 as typeof sharedOption894,
-  '--stat': sharedOption895 as typeof sharedOption895,
-  '--stat-width': sharedOption896 as typeof sharedOption896,
-  '--stat-name-width': sharedOption897 as typeof sharedOption897,
-  '--stat-graph-width': sharedOption898 as typeof sharedOption898,
-  '--stat-count': sharedOption899 as typeof sharedOption899,
-  '--compact-summary': sharedOption900 as typeof sharedOption900,
-  '--binary': sharedOption901 as typeof sharedOption901,
-  '--full-index': sharedOption902 as typeof sharedOption902,
-  '--color': sharedOption903 as typeof sharedOption903,
-  '--ws-error-highlight': sharedOption904 as typeof sharedOption904,
-  '-z': sharedOption905 as typeof sharedOption905,
-  '--abbrev': sharedOption906 as typeof sharedOption906,
-  '--src-prefix': sharedOption907 as typeof sharedOption907,
-  '--dst-prefix': sharedOption908 as typeof sharedOption908,
-  '--line-prefix': sharedOption909 as typeof sharedOption909,
-  '--no-prefix': sharedOption910 as typeof sharedOption910,
-  '--default-prefix': sharedOption911 as typeof sharedOption911,
-  '--inter-hunk-context': sharedOption912 as typeof sharedOption912,
-  '--output-indicator-new': sharedOption913 as typeof sharedOption913,
-  '--output-indicator-old': sharedOption914 as typeof sharedOption914,
-  '--output-indicator-context': sharedOption915 as typeof sharedOption915,
-  '--break-rewrites': sharedOption916 as typeof sharedOption916,
-  '-B': sharedOption917 as typeof sharedOption917,
-  '--find-renames': sharedOption918 as typeof sharedOption918,
-  '-M': sharedOption919 as typeof sharedOption919,
-  '--irreversible-delete': sharedOption920 as typeof sharedOption920,
-  '-D': sharedOption920 as typeof sharedOption920,
-  '--find-copies': sharedOption921 as typeof sharedOption921,
-  '-C': sharedOption922 as typeof sharedOption922,
-  '--find-copies-harder': sharedOption923 as typeof sharedOption923,
-  '--no-renames': sharedOption924 as typeof sharedOption924,
-  '--rename-empty': sharedOption925 as typeof sharedOption925,
-  '--follow': sharedOption926 as typeof sharedOption926,
-  '-l': sharedOption927 as typeof sharedOption927,
-  '--minimal': sharedOption928 as typeof sharedOption928,
-  '--ignore-all-space': sharedOption929 as typeof sharedOption929,
-  '-w': sharedOption929 as typeof sharedOption929,
-  '--ignore-space-change': sharedOption930 as typeof sharedOption930,
-  '-b': sharedOption930 as typeof sharedOption930,
-  '--ignore-space-at-eol': sharedOption931 as typeof sharedOption931,
-  '--ignore-cr-at-eol': sharedOption932 as typeof sharedOption932,
-  '--ignore-blank-lines': sharedOption933 as typeof sharedOption933,
-  '--ignore-matching-lines': sharedOption934 as typeof sharedOption934,
-  '-I': sharedOption934 as typeof sharedOption934,
-  '--indent-heuristic': sharedOption935 as typeof sharedOption935,
-  '--patience': sharedOption936 as typeof sharedOption936,
-  '--histogram': sharedOption937 as typeof sharedOption937,
-  '--diff-algorithm': sharedOption938 as typeof sharedOption938,
-  '--anchored': sharedOption939 as typeof sharedOption939,
-  '--word-diff': sharedOption940 as typeof sharedOption940,
-  '--word-diff-regex': sharedOption941 as typeof sharedOption941,
-  '--color-words': sharedOption942 as typeof sharedOption942,
-  '--color-moved': sharedOption943 as typeof sharedOption943,
-  '--color-moved-ws': sharedOption944 as typeof sharedOption944,
-  '--relative': sharedOption945 as typeof sharedOption945,
-  '--text': sharedOption946 as typeof sharedOption946,
-  '-a': sharedOption946 as typeof sharedOption946,
-  '-R': sharedOption947 as typeof sharedOption947,
-  '--exit-code': sharedOption948 as typeof sharedOption948,
-  '--quiet': sharedOption949 as typeof sharedOption949,
-  '--ext-diff': sharedOption950 as typeof sharedOption950,
-  '--textconv': sharedOption951 as typeof sharedOption951,
-  '--ignore-submodules': sharedOption952 as typeof sharedOption952,
-  '--submodule': sharedOption953 as typeof sharedOption953,
-  '--ita-invisible-in-index': sharedOption954 as typeof sharedOption954,
-  '--ita-visible-in-index': sharedOption955 as typeof sharedOption955,
-  '-S': sharedOption1111 as typeof sharedOption1111,
-  '-G': sharedOption956 as typeof sharedOption956,
-  '--pickaxe-all': sharedOption957 as typeof sharedOption957,
-  '--pickaxe-regex': sharedOption958 as typeof sharedOption958,
-  '-O': sharedOption959 as typeof sharedOption959,
-  '--rotate-to': sharedOption960 as typeof sharedOption960,
-  '--skip-to': sharedOption961 as typeof sharedOption961,
-  '--find-object': sharedOption962 as typeof sharedOption962,
-  '--diff-filter': sharedOption963 as typeof sharedOption963,
-  '--max-depth': sharedOption964 as typeof sharedOption964,
-  '--output': sharedOption965 as typeof sharedOption965,
-  '--no-no-patch': sharedOption966 as typeof sharedOption966,
-  '--no-function-context': sharedOption967 as typeof sharedOption967,
-  '--no-compact-summary': sharedOption968 as typeof sharedOption968,
-  '--no-full-index': sharedOption969 as typeof sharedOption969,
-  '--no-color': sharedOption970 as typeof sharedOption970,
-  '--no-abbrev': sharedOption971 as typeof sharedOption971,
-  '--no-find-copies-harder': sharedOption972 as typeof sharedOption972,
-  '--no-rename-empty': sharedOption973 as typeof sharedOption973,
-  '--no-follow': sharedOption974 as typeof sharedOption974,
-  '--no-indent-heuristic': sharedOption975 as typeof sharedOption975,
-  '--no-color-moved': sharedOption976 as typeof sharedOption976,
-  '--no-color-moved-ws': sharedOption977 as typeof sharedOption977,
-  '--no-relative': sharedOption978 as typeof sharedOption978,
-  '--no-text': sharedOption979 as typeof sharedOption979,
-  '--no-exit-code': sharedOption980 as typeof sharedOption980,
-  '--no-quiet': sharedOption981 as typeof sharedOption981,
-  '--no-ext-diff': sharedOption982 as typeof sharedOption982,
-  '--no-textconv': sharedOption983 as typeof sharedOption983,
-  '--abbrev-commit': sharedOption984 as typeof sharedOption984,
-  '--after': sharedOption985 as typeof sharedOption985,
-  '--all': sharedOption986 as typeof sharedOption986,
-  '--all-match': sharedOption987 as typeof sharedOption987,
-  '--alternate-refs': sharedOption988 as typeof sharedOption988,
-  '--always': sharedOption989 as typeof sharedOption989,
-  '--ancestry-path': sharedOption990 as typeof sharedOption990,
-  '--author': sharedOption991 as typeof sharedOption991,
-  '--author-date-order': sharedOption992 as typeof sharedOption992,
-  '--basic-regexp': sharedOption993 as typeof sharedOption993,
-  '--before': sharedOption994 as typeof sharedOption994,
-  '--bisect': sharedOption995 as typeof sharedOption995,
-  '--boundary': sharedOption996 as typeof sharedOption996,
-  '--branches': sharedOption997 as typeof sharedOption997,
-  '--cc': sharedOption998 as typeof sharedOption998,
-  '--cherry': sharedOption999 as typeof sharedOption999,
-  '--cherry-mark': sharedOption1000 as typeof sharedOption1000,
-  '--cherry-pick': sharedOption1001 as typeof sharedOption1001,
-  '--children': sharedOption1002 as typeof sharedOption1002,
-  '--combined-all-paths': sharedOption1003 as typeof sharedOption1003,
-  '--committer': sharedOption1004 as typeof sharedOption1004,
-  '--count': sharedOption1005 as typeof sharedOption1005,
-  '--date': sharedOption1006 as typeof sharedOption1006,
-  '--date-order': sharedOption1007 as typeof sharedOption1007,
-  '--dd': sharedOption1008 as typeof sharedOption1008,
-  '--default': sharedOption1009 as typeof sharedOption1009,
-  '--dense': sharedOption1010 as typeof sharedOption1010,
-  '--diff-merges': sharedOption1011 as typeof sharedOption1011,
-  '--do-walk': sharedOption1012 as typeof sharedOption1012,
-  '--encode-email-headers': sharedOption1013 as typeof sharedOption1013,
-  '--encoding': sharedOption1014 as typeof sharedOption1014,
-  '--exclude': sharedOption1015 as typeof sharedOption1015,
-  '--exclude-first-parent-only': sharedOption1016 as typeof sharedOption1016,
-  '--exclude-hidden': sharedOption1017 as typeof sharedOption1017,
-  '--expand-tabs': sharedOption1018 as typeof sharedOption1018,
-  '--extended-regexp': sharedOption1019 as typeof sharedOption1019,
-  '--first-parent': sharedOption1020 as typeof sharedOption1020,
-  '--fixed-strings': sharedOption1021 as typeof sharedOption1021,
-  '--format': sharedOption1022 as typeof sharedOption1022,
-  '--full-diff': sharedOption1023 as typeof sharedOption1023,
-  '--full-history': sharedOption1024 as typeof sharedOption1024,
-  '--glob': sharedOption1025 as typeof sharedOption1025,
-  '--graph': sharedOption1026 as typeof sharedOption1026,
-  '--graph-lane-limit': sharedOption1027 as typeof sharedOption1027,
-  '--grep': sharedOption1028 as typeof sharedOption1028,
-  '--grep-reflog': sharedOption1029 as typeof sharedOption1029,
-  '--ignore-missing': sharedOption1030 as typeof sharedOption1030,
-  '--in-commit-order': sharedOption1031 as typeof sharedOption1031,
-  '--indexed-objects': sharedOption1032 as typeof sharedOption1032,
-  '--invert-grep': sharedOption1033 as typeof sharedOption1033,
-  '--left-only': sharedOption1034 as typeof sharedOption1034,
-  '--left-right': sharedOption1035 as typeof sharedOption1035,
-  '--log-size': sharedOption1036 as typeof sharedOption1036,
-  '--max-age': sharedOption1037 as typeof sharedOption1037,
-  '--max-count': sharedOption1038 as typeof sharedOption1038,
-  '--max-count-oldest': sharedOption1039 as typeof sharedOption1039,
-  '--max-parents': sharedOption1040 as typeof sharedOption1040,
-  '--maximal-only': sharedOption1041 as typeof sharedOption1041,
-  '--merge': sharedOption1042 as typeof sharedOption1042,
-  '--merges': sharedOption1043 as typeof sharedOption1043,
-  '--min-age': sharedOption1044 as typeof sharedOption1044,
-  '--min-parents': sharedOption1045 as typeof sharedOption1045,
-  '--no-abbrev-commit': sharedOption1046 as typeof sharedOption1046,
-  '--no-commit-id': sharedOption1047 as typeof sharedOption1047,
-  '--no-diff-merges': sharedOption1048 as typeof sharedOption1048,
-  '--no-encode-email-headers': sharedOption1049 as typeof sharedOption1049,
-  '--no-expand-tabs': sharedOption1050 as typeof sharedOption1050,
-  '--no-graph': sharedOption1051 as typeof sharedOption1051,
-  '--no-kept-objects': sharedOption1052 as typeof sharedOption1052,
-  '--no-max-parents': sharedOption1053 as typeof sharedOption1053,
-  '--no-merges': sharedOption1054 as typeof sharedOption1054,
-  '--no-min-parents': sharedOption1055 as typeof sharedOption1055,
-  '--no-notes': sharedOption1056 as typeof sharedOption1056,
-  '--no-show-signature': sharedOption1057 as typeof sharedOption1057,
-  '--no-standard-notes': sharedOption1058 as typeof sharedOption1058,
-  '--no-walk': sharedOption1059 as typeof sharedOption1059,
-  '--not': sharedOption1060 as typeof sharedOption1060,
-  '--notes': sharedOption1061 as typeof sharedOption1061,
-  '--objects': sharedOption1062 as typeof sharedOption1062,
-  '--objects-edge': sharedOption1063 as typeof sharedOption1063,
-  '--objects-edge-aggressive': sharedOption1064 as typeof sharedOption1064,
-  '--oneline': sharedOption1065 as typeof sharedOption1065,
-  '--parents': sharedOption1066 as typeof sharedOption1066,
-  '--perl-regexp': sharedOption1067 as typeof sharedOption1067,
-  '--pretty': sharedOption1068 as typeof sharedOption1068,
-  '--reflog': sharedOption1069 as typeof sharedOption1069,
-  '--regexp-ignore-case': sharedOption1070 as typeof sharedOption1070,
-  '--relative-date': sharedOption1071 as typeof sharedOption1071,
-  '--remerge-diff': sharedOption1072 as typeof sharedOption1072,
-  '--remotes': sharedOption1073 as typeof sharedOption1073,
-  '--remove-empty': sharedOption1074 as typeof sharedOption1074,
-  '--reverse': sharedOption1075 as typeof sharedOption1075,
-  '--right-only': sharedOption1076 as typeof sharedOption1076,
-  '--root': sharedOption1077 as typeof sharedOption1077,
-  '--show-linear-break': sharedOption1078 as typeof sharedOption1078,
-  '--show-notes': sharedOption1079 as typeof sharedOption1079,
-  '--show-notes-by-default': sharedOption1080 as typeof sharedOption1080,
-  '--show-pulls': sharedOption1081 as typeof sharedOption1081,
-  '--show-signature': sharedOption1082 as typeof sharedOption1082,
-  '--simplify-by-decoration': sharedOption1083 as typeof sharedOption1083,
-  '--simplify-merges': sharedOption1084 as typeof sharedOption1084,
-  '--since': sharedOption985 as typeof sharedOption985,
-  '--since-as-filter': sharedOption1085 as typeof sharedOption1085,
-  '--single-worktree': sharedOption1086 as typeof sharedOption1086,
-  '--skip': sharedOption1112 as typeof sharedOption1112,
-  '--sparse': sharedOption1088 as typeof sharedOption1088,
-  '--standard-notes': sharedOption1089 as typeof sharedOption1089,
-  '--stdin': sharedOption1090 as typeof sharedOption1090,
-  '--tags': sharedOption1091 as typeof sharedOption1091,
-  '--topo-order': sharedOption1092 as typeof sharedOption1092,
-  '--unpacked': sharedOption1093 as typeof sharedOption1093,
-  '--until': sharedOption994 as typeof sharedOption994,
-  '--verify-objects': sharedOption1094 as typeof sharedOption1094,
-  '--walk-reflogs': sharedOption1095 as typeof sharedOption1095,
-  '-E': sharedOption1019 as typeof sharedOption1019,
-  '-F': sharedOption1021 as typeof sharedOption1021,
-  '-P': sharedOption1067 as typeof sharedOption1067,
-  '-c': sharedOption1096 as typeof sharedOption1096,
-  '-g': sharedOption1095 as typeof sharedOption1095,
-  '-i': sharedOption1070 as typeof sharedOption1070,
-  '-m': sharedOption1113 as typeof sharedOption1113,
-  '-n': sharedOption1114 as typeof sharedOption1114,
-  '-r': sharedOption1115 as typeof sharedOption1115,
-  '-t': sharedOption1099 as typeof sharedOption1099,
-  '-v': sharedOption1100 as typeof sharedOption1100,
-  '--filter': sharedOption1101 as typeof sharedOption1101,
-  '--no-filter': sharedOption1102 as typeof sharedOption1102,
+  '--patch': sharedOption881 as typeof sharedOption881,
+  '-p': sharedOption881 as typeof sharedOption881,
+  '--no-patch': sharedOption882 as typeof sharedOption882,
+  '-s': sharedOption882 as typeof sharedOption882,
+  '-u': sharedOption883 as typeof sharedOption883,
+  '--unified': sharedOption884 as typeof sharedOption884,
+  '-U': sharedOption885 as typeof sharedOption885,
+  '--function-context': sharedOption886 as typeof sharedOption886,
+  '-W': sharedOption886 as typeof sharedOption886,
+  '--raw': sharedOption887 as typeof sharedOption887,
+  '--patch-with-raw': sharedOption888 as typeof sharedOption888,
+  '--patch-with-stat': sharedOption889 as typeof sharedOption889,
+  '--numstat': sharedOption890 as typeof sharedOption890,
+  '--shortstat': sharedOption891 as typeof sharedOption891,
+  '--dirstat': sharedOption892 as typeof sharedOption892,
+  '-X': sharedOption892 as typeof sharedOption892,
+  '--cumulative': sharedOption893 as typeof sharedOption893,
+  '--dirstat-by-file': sharedOption894 as typeof sharedOption894,
+  '--check': sharedOption895 as typeof sharedOption895,
+  '--summary': sharedOption896 as typeof sharedOption896,
+  '--name-only': sharedOption897 as typeof sharedOption897,
+  '--name-status': sharedOption898 as typeof sharedOption898,
+  '--stat': sharedOption899 as typeof sharedOption899,
+  '--stat-width': sharedOption900 as typeof sharedOption900,
+  '--stat-name-width': sharedOption901 as typeof sharedOption901,
+  '--stat-graph-width': sharedOption902 as typeof sharedOption902,
+  '--stat-count': sharedOption903 as typeof sharedOption903,
+  '--compact-summary': sharedOption904 as typeof sharedOption904,
+  '--binary': sharedOption905 as typeof sharedOption905,
+  '--full-index': sharedOption906 as typeof sharedOption906,
+  '--color': sharedOption907 as typeof sharedOption907,
+  '--ws-error-highlight': sharedOption908 as typeof sharedOption908,
+  '-z': sharedOption909 as typeof sharedOption909,
+  '--abbrev': sharedOption910 as typeof sharedOption910,
+  '--src-prefix': sharedOption911 as typeof sharedOption911,
+  '--dst-prefix': sharedOption912 as typeof sharedOption912,
+  '--line-prefix': sharedOption913 as typeof sharedOption913,
+  '--no-prefix': sharedOption914 as typeof sharedOption914,
+  '--default-prefix': sharedOption915 as typeof sharedOption915,
+  '--inter-hunk-context': sharedOption916 as typeof sharedOption916,
+  '--output-indicator-new': sharedOption917 as typeof sharedOption917,
+  '--output-indicator-old': sharedOption918 as typeof sharedOption918,
+  '--output-indicator-context': sharedOption919 as typeof sharedOption919,
+  '--break-rewrites': sharedOption920 as typeof sharedOption920,
+  '-B': sharedOption921 as typeof sharedOption921,
+  '--find-renames': sharedOption922 as typeof sharedOption922,
+  '-M': sharedOption923 as typeof sharedOption923,
+  '--irreversible-delete': sharedOption924 as typeof sharedOption924,
+  '-D': sharedOption924 as typeof sharedOption924,
+  '--find-copies': sharedOption925 as typeof sharedOption925,
+  '-C': sharedOption926 as typeof sharedOption926,
+  '--find-copies-harder': sharedOption927 as typeof sharedOption927,
+  '--no-renames': sharedOption928 as typeof sharedOption928,
+  '--rename-empty': sharedOption929 as typeof sharedOption929,
+  '--follow': sharedOption930 as typeof sharedOption930,
+  '-l': sharedOption931 as typeof sharedOption931,
+  '--minimal': sharedOption932 as typeof sharedOption932,
+  '--ignore-all-space': sharedOption933 as typeof sharedOption933,
+  '-w': sharedOption933 as typeof sharedOption933,
+  '--ignore-space-change': sharedOption934 as typeof sharedOption934,
+  '-b': sharedOption934 as typeof sharedOption934,
+  '--ignore-space-at-eol': sharedOption935 as typeof sharedOption935,
+  '--ignore-cr-at-eol': sharedOption936 as typeof sharedOption936,
+  '--ignore-blank-lines': sharedOption937 as typeof sharedOption937,
+  '--ignore-matching-lines': sharedOption938 as typeof sharedOption938,
+  '-I': sharedOption938 as typeof sharedOption938,
+  '--indent-heuristic': sharedOption939 as typeof sharedOption939,
+  '--patience': sharedOption940 as typeof sharedOption940,
+  '--histogram': sharedOption941 as typeof sharedOption941,
+  '--diff-algorithm': sharedOption942 as typeof sharedOption942,
+  '--anchored': sharedOption943 as typeof sharedOption943,
+  '--word-diff': sharedOption944 as typeof sharedOption944,
+  '--word-diff-regex': sharedOption945 as typeof sharedOption945,
+  '--color-words': sharedOption946 as typeof sharedOption946,
+  '--color-moved': sharedOption947 as typeof sharedOption947,
+  '--color-moved-ws': sharedOption948 as typeof sharedOption948,
+  '--relative': sharedOption949 as typeof sharedOption949,
+  '--text': sharedOption950 as typeof sharedOption950,
+  '-a': sharedOption950 as typeof sharedOption950,
+  '-R': sharedOption951 as typeof sharedOption951,
+  '--exit-code': sharedOption952 as typeof sharedOption952,
+  '--quiet': sharedOption953 as typeof sharedOption953,
+  '--ext-diff': sharedOption954 as typeof sharedOption954,
+  '--textconv': sharedOption955 as typeof sharedOption955,
+  '--ignore-submodules': sharedOption956 as typeof sharedOption956,
+  '--submodule': sharedOption957 as typeof sharedOption957,
+  '--ita-invisible-in-index': sharedOption958 as typeof sharedOption958,
+  '--ita-visible-in-index': sharedOption959 as typeof sharedOption959,
+  '-S': sharedOption1115 as typeof sharedOption1115,
+  '-G': sharedOption960 as typeof sharedOption960,
+  '--pickaxe-all': sharedOption961 as typeof sharedOption961,
+  '--pickaxe-regex': sharedOption962 as typeof sharedOption962,
+  '-O': sharedOption963 as typeof sharedOption963,
+  '--rotate-to': sharedOption964 as typeof sharedOption964,
+  '--skip-to': sharedOption965 as typeof sharedOption965,
+  '--find-object': sharedOption966 as typeof sharedOption966,
+  '--diff-filter': sharedOption967 as typeof sharedOption967,
+  '--max-depth': sharedOption968 as typeof sharedOption968,
+  '--output': sharedOption969 as typeof sharedOption969,
+  '--no-no-patch': sharedOption970 as typeof sharedOption970,
+  '--no-function-context': sharedOption971 as typeof sharedOption971,
+  '--no-compact-summary': sharedOption972 as typeof sharedOption972,
+  '--no-full-index': sharedOption973 as typeof sharedOption973,
+  '--no-color': sharedOption974 as typeof sharedOption974,
+  '--no-abbrev': sharedOption975 as typeof sharedOption975,
+  '--no-find-copies-harder': sharedOption976 as typeof sharedOption976,
+  '--no-rename-empty': sharedOption977 as typeof sharedOption977,
+  '--no-follow': sharedOption978 as typeof sharedOption978,
+  '--no-indent-heuristic': sharedOption979 as typeof sharedOption979,
+  '--no-color-moved': sharedOption980 as typeof sharedOption980,
+  '--no-color-moved-ws': sharedOption981 as typeof sharedOption981,
+  '--no-relative': sharedOption982 as typeof sharedOption982,
+  '--no-text': sharedOption983 as typeof sharedOption983,
+  '--no-exit-code': sharedOption984 as typeof sharedOption984,
+  '--no-quiet': sharedOption985 as typeof sharedOption985,
+  '--no-ext-diff': sharedOption986 as typeof sharedOption986,
+  '--no-textconv': sharedOption987 as typeof sharedOption987,
+  '--abbrev-commit': sharedOption988 as typeof sharedOption988,
+  '--after': sharedOption989 as typeof sharedOption989,
+  '--all': sharedOption990 as typeof sharedOption990,
+  '--all-match': sharedOption991 as typeof sharedOption991,
+  '--alternate-refs': sharedOption992 as typeof sharedOption992,
+  '--always': sharedOption993 as typeof sharedOption993,
+  '--ancestry-path': sharedOption994 as typeof sharedOption994,
+  '--author': sharedOption995 as typeof sharedOption995,
+  '--author-date-order': sharedOption996 as typeof sharedOption996,
+  '--basic-regexp': sharedOption997 as typeof sharedOption997,
+  '--before': sharedOption998 as typeof sharedOption998,
+  '--bisect': sharedOption999 as typeof sharedOption999,
+  '--boundary': sharedOption1000 as typeof sharedOption1000,
+  '--branches': sharedOption1001 as typeof sharedOption1001,
+  '--cc': sharedOption1002 as typeof sharedOption1002,
+  '--cherry': sharedOption1003 as typeof sharedOption1003,
+  '--cherry-mark': sharedOption1004 as typeof sharedOption1004,
+  '--cherry-pick': sharedOption1005 as typeof sharedOption1005,
+  '--children': sharedOption1006 as typeof sharedOption1006,
+  '--combined-all-paths': sharedOption1007 as typeof sharedOption1007,
+  '--committer': sharedOption1008 as typeof sharedOption1008,
+  '--count': sharedOption1009 as typeof sharedOption1009,
+  '--date': sharedOption1010 as typeof sharedOption1010,
+  '--date-order': sharedOption1011 as typeof sharedOption1011,
+  '--dd': sharedOption1012 as typeof sharedOption1012,
+  '--default': sharedOption1013 as typeof sharedOption1013,
+  '--dense': sharedOption1014 as typeof sharedOption1014,
+  '--diff-merges': sharedOption1015 as typeof sharedOption1015,
+  '--do-walk': sharedOption1016 as typeof sharedOption1016,
+  '--encode-email-headers': sharedOption1017 as typeof sharedOption1017,
+  '--encoding': sharedOption1018 as typeof sharedOption1018,
+  '--exclude': sharedOption1019 as typeof sharedOption1019,
+  '--exclude-first-parent-only': sharedOption1020 as typeof sharedOption1020,
+  '--exclude-hidden': sharedOption1021 as typeof sharedOption1021,
+  '--expand-tabs': sharedOption1022 as typeof sharedOption1022,
+  '--extended-regexp': sharedOption1023 as typeof sharedOption1023,
+  '--first-parent': sharedOption1024 as typeof sharedOption1024,
+  '--fixed-strings': sharedOption1025 as typeof sharedOption1025,
+  '--format': sharedOption1026 as typeof sharedOption1026,
+  '--full-diff': sharedOption1027 as typeof sharedOption1027,
+  '--full-history': sharedOption1028 as typeof sharedOption1028,
+  '--glob': sharedOption1029 as typeof sharedOption1029,
+  '--graph': sharedOption1030 as typeof sharedOption1030,
+  '--graph-lane-limit': sharedOption1031 as typeof sharedOption1031,
+  '--grep': sharedOption1032 as typeof sharedOption1032,
+  '--grep-reflog': sharedOption1033 as typeof sharedOption1033,
+  '--ignore-missing': sharedOption1034 as typeof sharedOption1034,
+  '--in-commit-order': sharedOption1035 as typeof sharedOption1035,
+  '--indexed-objects': sharedOption1036 as typeof sharedOption1036,
+  '--invert-grep': sharedOption1037 as typeof sharedOption1037,
+  '--left-only': sharedOption1038 as typeof sharedOption1038,
+  '--left-right': sharedOption1039 as typeof sharedOption1039,
+  '--log-size': sharedOption1040 as typeof sharedOption1040,
+  '--max-age': sharedOption1041 as typeof sharedOption1041,
+  '--max-count': sharedOption1042 as typeof sharedOption1042,
+  '--max-count-oldest': sharedOption1043 as typeof sharedOption1043,
+  '--max-parents': sharedOption1044 as typeof sharedOption1044,
+  '--maximal-only': sharedOption1045 as typeof sharedOption1045,
+  '--merge': sharedOption1046 as typeof sharedOption1046,
+  '--merges': sharedOption1047 as typeof sharedOption1047,
+  '--min-age': sharedOption1048 as typeof sharedOption1048,
+  '--min-parents': sharedOption1049 as typeof sharedOption1049,
+  '--no-abbrev-commit': sharedOption1050 as typeof sharedOption1050,
+  '--no-commit-id': sharedOption1051 as typeof sharedOption1051,
+  '--no-diff-merges': sharedOption1052 as typeof sharedOption1052,
+  '--no-encode-email-headers': sharedOption1053 as typeof sharedOption1053,
+  '--no-expand-tabs': sharedOption1054 as typeof sharedOption1054,
+  '--no-graph': sharedOption1055 as typeof sharedOption1055,
+  '--no-kept-objects': sharedOption1056 as typeof sharedOption1056,
+  '--no-max-parents': sharedOption1057 as typeof sharedOption1057,
+  '--no-merges': sharedOption1058 as typeof sharedOption1058,
+  '--no-min-parents': sharedOption1059 as typeof sharedOption1059,
+  '--no-notes': sharedOption1060 as typeof sharedOption1060,
+  '--no-show-signature': sharedOption1061 as typeof sharedOption1061,
+  '--no-standard-notes': sharedOption1062 as typeof sharedOption1062,
+  '--no-walk': sharedOption1063 as typeof sharedOption1063,
+  '--not': sharedOption1064 as typeof sharedOption1064,
+  '--notes': sharedOption1065 as typeof sharedOption1065,
+  '--objects': sharedOption1066 as typeof sharedOption1066,
+  '--objects-edge': sharedOption1067 as typeof sharedOption1067,
+  '--objects-edge-aggressive': sharedOption1068 as typeof sharedOption1068,
+  '--oneline': sharedOption1069 as typeof sharedOption1069,
+  '--parents': sharedOption1070 as typeof sharedOption1070,
+  '--perl-regexp': sharedOption1071 as typeof sharedOption1071,
+  '--pretty': sharedOption1072 as typeof sharedOption1072,
+  '--reflog': sharedOption1073 as typeof sharedOption1073,
+  '--regexp-ignore-case': sharedOption1074 as typeof sharedOption1074,
+  '--relative-date': sharedOption1075 as typeof sharedOption1075,
+  '--remerge-diff': sharedOption1076 as typeof sharedOption1076,
+  '--remotes': sharedOption1077 as typeof sharedOption1077,
+  '--remove-empty': sharedOption1078 as typeof sharedOption1078,
+  '--reverse': sharedOption1079 as typeof sharedOption1079,
+  '--right-only': sharedOption1080 as typeof sharedOption1080,
+  '--root': sharedOption1081 as typeof sharedOption1081,
+  '--show-linear-break': sharedOption1082 as typeof sharedOption1082,
+  '--show-notes': sharedOption1083 as typeof sharedOption1083,
+  '--show-notes-by-default': sharedOption1084 as typeof sharedOption1084,
+  '--show-pulls': sharedOption1085 as typeof sharedOption1085,
+  '--show-signature': sharedOption1086 as typeof sharedOption1086,
+  '--simplify-by-decoration': sharedOption1087 as typeof sharedOption1087,
+  '--simplify-merges': sharedOption1088 as typeof sharedOption1088,
+  '--since': sharedOption989 as typeof sharedOption989,
+  '--since-as-filter': sharedOption1089 as typeof sharedOption1089,
+  '--single-worktree': sharedOption1090 as typeof sharedOption1090,
+  '--skip': sharedOption1116 as typeof sharedOption1116,
+  '--sparse': sharedOption1092 as typeof sharedOption1092,
+  '--standard-notes': sharedOption1093 as typeof sharedOption1093,
+  '--stdin': sharedOption1094 as typeof sharedOption1094,
+  '--tags': sharedOption1095 as typeof sharedOption1095,
+  '--topo-order': sharedOption1096 as typeof sharedOption1096,
+  '--unpacked': sharedOption1097 as typeof sharedOption1097,
+  '--until': sharedOption998 as typeof sharedOption998,
+  '--verify-objects': sharedOption1098 as typeof sharedOption1098,
+  '--walk-reflogs': sharedOption1099 as typeof sharedOption1099,
+  '-E': sharedOption1023 as typeof sharedOption1023,
+  '-F': sharedOption1025 as typeof sharedOption1025,
+  '-P': sharedOption1071 as typeof sharedOption1071,
+  '-c': sharedOption1100 as typeof sharedOption1100,
+  '-g': sharedOption1099 as typeof sharedOption1099,
+  '-i': sharedOption1074 as typeof sharedOption1074,
+  '-m': sharedOption1117 as typeof sharedOption1117,
+  '-n': sharedOption1118 as typeof sharedOption1118,
+  '-r': sharedOption1119 as typeof sharedOption1119,
+  '-t': sharedOption1103 as typeof sharedOption1103,
+  '-v': sharedOption1104 as typeof sharedOption1104,
+  '--filter': sharedOption1105 as typeof sharedOption1105,
+  '--no-filter': sharedOption1106 as typeof sharedOption1106,
   '--end-of-options': sharedOption47 as typeof sharedOption47,
 } as const;
 type RemainingOptions3Type = typeof remainingOptions3;
@@ -12358,7 +12535,7 @@ const remainingOptions4 = {
   '--rotate-to': sharedOption450 as typeof sharedOption450,
   '--skip-to': sharedOption451 as typeof sharedOption451,
   '--find-object': sharedOption452 as typeof sharedOption452,
-  '--diff-filter': sharedOption1302 as typeof sharedOption1302,
+  '--diff-filter': sharedOption1305 as typeof sharedOption1305,
   '--max-depth': sharedOption454 as typeof sharedOption454,
   '--output': sharedOption455 as typeof sharedOption455,
   '--no-no-patch': sharedOption822 as typeof sharedOption822,
@@ -12393,20 +12570,20 @@ const remainingOptions4 = {
   '--bisect': sharedOption489 as typeof sharedOption489,
   '--boundary': sharedOption490 as typeof sharedOption490,
   '--branches': sharedOption491 as typeof sharedOption491,
-  '--cc': sharedOption1303 as typeof sharedOption1303,
+  '--cc': sharedOption1306 as typeof sharedOption1306,
   '--cherry': sharedOption493 as typeof sharedOption493,
   '--cherry-mark': sharedOption494 as typeof sharedOption494,
   '--cherry-pick': sharedOption495 as typeof sharedOption495,
   '--children': sharedOption496 as typeof sharedOption496,
-  '--combined-all-paths': sharedOption1304 as typeof sharedOption1304,
+  '--combined-all-paths': sharedOption1307 as typeof sharedOption1307,
   '--committer': sharedOption498 as typeof sharedOption498,
   '--count': sharedOption499 as typeof sharedOption499,
   '--date': sharedOption500 as typeof sharedOption500,
   '--date-order': sharedOption501 as typeof sharedOption501,
-  '--dd': sharedOption1305 as typeof sharedOption1305,
+  '--dd': sharedOption1308 as typeof sharedOption1308,
   '--default': sharedOption503 as typeof sharedOption503,
   '--dense': sharedOption504 as typeof sharedOption504,
-  '--diff-merges': sharedOption1306 as typeof sharedOption1306,
+  '--diff-merges': sharedOption1309 as typeof sharedOption1309,
   '--do-walk': sharedOption506 as typeof sharedOption506,
   '--encode-email-headers': sharedOption507 as typeof sharedOption507,
   '--encoding': sharedOption508 as typeof sharedOption508,
@@ -12443,7 +12620,7 @@ const remainingOptions4 = {
   '--min-parents': sharedOption536 as typeof sharedOption536,
   '--no-abbrev-commit': sharedOption537 as typeof sharedOption537,
   '--no-commit-id': sharedOption538 as typeof sharedOption538,
-  '--no-diff-merges': sharedOption1307 as typeof sharedOption1307,
+  '--no-diff-merges': sharedOption1310 as typeof sharedOption1310,
   '--no-encode-email-headers': sharedOption540 as typeof sharedOption540,
   '--no-expand-tabs': sharedOption541 as typeof sharedOption541,
   '--no-graph': sharedOption542 as typeof sharedOption542,
@@ -12467,7 +12644,7 @@ const remainingOptions4 = {
   '--reflog': sharedOption560 as typeof sharedOption560,
   '--regexp-ignore-case': sharedOption561 as typeof sharedOption561,
   '--relative-date': sharedOption562 as typeof sharedOption562,
-  '--remerge-diff': sharedOption1308 as typeof sharedOption1308,
+  '--remerge-diff': sharedOption1311 as typeof sharedOption1311,
   '--remotes': sharedOption564 as typeof sharedOption564,
   '--remove-empty': sharedOption565 as typeof sharedOption565,
   '--reverse': sharedOption566 as typeof sharedOption566,
@@ -12496,10 +12673,10 @@ const remainingOptions4 = {
   '-E': sharedOption512 as typeof sharedOption512,
   '-F': sharedOption514 as typeof sharedOption514,
   '-P': sharedOption558 as typeof sharedOption558,
-  '-c': sharedOption1309 as typeof sharedOption1309,
+  '-c': sharedOption1312 as typeof sharedOption1312,
   '-g': sharedOption585 as typeof sharedOption585,
   '-i': sharedOption561 as typeof sharedOption561,
-  '-m': sharedOption1310 as typeof sharedOption1310,
+  '-m': sharedOption1313 as typeof sharedOption1313,
   '-n': sharedOption588 as typeof sharedOption588,
   '-r': sharedOption50 as typeof sharedOption50,
   '-t': sharedOption589 as typeof sharedOption589,
@@ -12512,8 +12689,8 @@ type RemainingOptions4Type = typeof remainingOptions4;
 const remainingOptions5 = {
   '--patch': sharedOption593 as typeof sharedOption593,
   '-p': sharedOption593 as typeof sharedOption593,
-  '--no-patch': sharedOption825 as typeof sharedOption825,
-  '-s': sharedOption825 as typeof sharedOption825,
+  '--no-patch': sharedOption828 as typeof sharedOption828,
+  '-s': sharedOption828 as typeof sharedOption828,
   '-u': sharedOption595 as typeof sharedOption595,
   '--unified': sharedOption596 as typeof sharedOption596,
   '-U': sharedOption597 as typeof sharedOption597,
@@ -12609,9 +12786,9 @@ const remainingOptions5 = {
   '--diff-filter': sharedOption680 as typeof sharedOption680,
   '--max-depth': sharedOption681 as typeof sharedOption681,
   '--output': sharedOption682 as typeof sharedOption682,
-  '--no-no-patch': sharedOption826 as typeof sharedOption826,
+  '--no-no-patch': sharedOption829 as typeof sharedOption829,
   '--no-function-context': sharedOption684 as typeof sharedOption684,
-  '--no-compact-summary': sharedOption827 as typeof sharedOption827,
+  '--no-compact-summary': sharedOption830 as typeof sharedOption830,
   '--no-full-index': sharedOption686 as typeof sharedOption686,
   '--no-color': sharedOption687 as typeof sharedOption687,
   '--no-abbrev': sharedOption688 as typeof sharedOption688,
@@ -40753,7 +40930,7 @@ const commandSpec68 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side or a side that starts with "."; a range word with ":" or "{" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'log.separated-revision-base',
@@ -40765,7 +40942,7 @@ const commandSpec68 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^", "~" or "." (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it.',
     },
     {
       id: 'log.option-after-unresolvable-revision',
@@ -40775,7 +40952,7 @@ const commandSpec68 = {
       source:
         'Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with "--"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with "-"); object-name.c:get_oid_with_context',
       reason:
-        'A word that never resolves (":", or a name that starts with "^" or "~"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file). An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected.',
+        'A word that never resolves (":", a name that starts with "^" or "~", or a range ("A..B", "A...B") with such a side or a side that starts with "."), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with "^" dies as a bad revision even without "--". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected.',
     },
     {
       id: 'log.empty-revision-before-ignore-missing',
@@ -41832,7 +42009,7 @@ const commandSpec69 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side or a side that starts with "."; a range word with ":" or "{" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'show.separated-revision-base',
@@ -41844,7 +42021,7 @@ const commandSpec69 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^", "~" or "." (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it.',
     },
     {
       id: 'show.option-after-unresolvable-revision',
@@ -41854,7 +42031,7 @@ const commandSpec69 = {
       source:
         'Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with "--"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with "-"); object-name.c:get_oid_with_context',
       reason:
-        'A word that never resolves (":", or a name that starts with "^" or "~"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file). An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected.',
+        'A word that never resolves (":", a name that starts with "^" or "~", or a range ("A..B", "A...B") with such a side or a side that starts with "."), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with "^" dies as a bad revision even without "--". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected.',
     },
     {
       id: 'show.empty-revision-before-ignore-missing',
@@ -43387,6 +43564,11 @@ const commandSpec70 = {
 } as const satisfies CommandSpec;
 const commandSpec71 = {
   argv: ['diff-files'],
+  initial: {
+    'empty-operand': '',
+    'bare-caret-operand': '^',
+    'separator-operand': '--',
+  },
   options: {
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption371 as typeof sharedOption371,
@@ -43443,7 +43625,7 @@ const commandSpec71 = {
     '--no-renames': sharedOption132 as typeof sharedOption132,
     '--rename-empty': sharedOption415 as typeof sharedOption415,
     '--follow': sharedOption416 as typeof sharedOption416,
-    '-l': sharedOption417 as typeof sharedOption417,
+    '-l': sharedOption824 as typeof sharedOption824,
     '--minimal': sharedOption418 as typeof sharedOption418,
     '--ignore-all-space': sharedOption419 as typeof sharedOption419,
     '-w': sharedOption419 as typeof sharedOption419,
@@ -43453,7 +43635,22 @@ const commandSpec71 = {
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--ignore-blank-lines': sharedOption423 as typeof sharedOption423,
     '--ignore-matching-lines': sharedOption424 as typeof sharedOption424,
-    '-I': sharedOption424 as typeof sharedOption424,
+    '-I': {
+      key: 'ignore-matching-lines',
+      value: 'string',
+      effects: sharedEffects31 as typeof sharedEffects31,
+      checks: [
+        {
+          id: 'diff-files.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+    },
     '--indent-heuristic': sharedOption425 as typeof sharedOption425,
     '--patience': sharedOption426 as typeof sharedOption426,
     '--histogram': sharedOption427 as typeof sharedOption427,
@@ -43476,11 +43673,77 @@ const commandSpec71 = {
     '--submodule': sharedOption442 as typeof sharedOption442,
     '--ita-invisible-in-index': sharedOption443 as typeof sharedOption443,
     '--ita-visible-in-index': sharedOption444 as typeof sharedOption444,
-    '-S': sharedOption445 as typeof sharedOption445,
-    '-G': sharedOption446 as typeof sharedOption446,
+    '-S': {
+      key: 'S',
+      value: 'string',
+      checks: [
+        {
+          id: 'revision.pickaxe-nonempty-S',
+          kind: 'required',
+          origin: 'git',
+          source: 'Git 2.55.0 diff.c:diff_opt_pickaxe_string/diff_opt_pickaxe_regex',
+          reason: 'Pickaxe patterns cannot be empty.',
+          required: sharedPredicates25 as typeof sharedPredicates25,
+          nativeEmptyPickaxe: true,
+        },
+        {
+          id: 'diff-files.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+      nativeEmptyPickaxe: true,
+      effects: sharedEffects32 as typeof sharedEffects32,
+    },
+    '-G': {
+      key: 'G',
+      value: 'string',
+      checks: [
+        {
+          id: 'revision.pickaxe-nonempty-G',
+          kind: 'required',
+          origin: 'git',
+          source: 'Git 2.55.0 diff.c:diff_opt_pickaxe_string/diff_opt_pickaxe_regex',
+          reason: 'Pickaxe patterns cannot be empty.',
+          required: sharedPredicates25 as typeof sharedPredicates25,
+          nativeEmptyPickaxe: true,
+        },
+        {
+          id: 'diff-files.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+      nativeEmptyPickaxe: true,
+      effects: sharedEffects33 as typeof sharedEffects33,
+    },
     '--pickaxe-all': sharedOption447 as typeof sharedOption447,
     '--pickaxe-regex': sharedOption448 as typeof sharedOption448,
-    '-O': sharedOption449 as typeof sharedOption449,
+    '-O': {
+      key: 'O',
+      value: 'string',
+      emptyIsUnset: true,
+      effects: sharedEffects34 as typeof sharedEffects34,
+      checks: [
+        {
+          id: 'diff-files.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+    },
     '--rotate-to': sharedOption450 as typeof sharedOption450,
     '--skip-to': sharedOption451 as typeof sharedOption451,
     '--find-object': sharedOption452 as typeof sharedOption452,
@@ -43532,7 +43795,23 @@ const commandSpec71 = {
     '--date': sharedOption500 as typeof sharedOption500,
     '--date-order': sharedOption501 as typeof sharedOption501,
     '--dd': sharedOption502 as typeof sharedOption502,
-    '--default': sharedOption503 as typeof sharedOption503,
+    '--default': {
+      key: 'default',
+      value: 'string',
+      separateValue: true,
+      effects: sharedEffects35 as typeof sharedEffects35,
+      checks: [
+        {
+          id: 'diff-files.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+    },
     '--dense': sharedOption504 as typeof sharedOption504,
     '--diff-merges': sharedOption505 as typeof sharedOption505,
     '--do-walk': sharedOption506 as typeof sharedOption506,
@@ -43553,7 +43832,7 @@ const commandSpec71 = {
     '--graph-lane-limit': sharedOption519 as typeof sharedOption519,
     '--grep': sharedOption520 as typeof sharedOption520,
     '--grep-reflog': sharedOption521 as typeof sharedOption521,
-    '--ignore-missing': sharedOption22 as typeof sharedOption22,
+    '--ignore-missing': sharedOption522 as typeof sharedOption522,
     '--in-commit-order': sharedOption523 as typeof sharedOption523,
     '--indexed-objects': sharedOption524 as typeof sharedOption524,
     '--invert-grep': sharedOption525 as typeof sharedOption525,
@@ -43628,7 +43907,7 @@ const commandSpec71 = {
     '-g': sharedOption585 as typeof sharedOption585,
     '-i': sharedOption561 as typeof sharedOption561,
     '-m': sharedOption587 as typeof sharedOption587,
-    '-n': sharedOption588 as typeof sharedOption588,
+    '-n': sharedOption825 as typeof sharedOption825,
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
     '-v': sharedOption590 as typeof sharedOption590,
@@ -43638,19 +43917,19 @@ const commandSpec71 = {
       key: 'max-count',
       value: 'flag',
       set: 1,
-      effects: sharedEffects30 as typeof sharedEffects30,
+      effects: sharedEffects37 as typeof sharedEffects37,
     },
     '--ours': {
       key: 'max-count',
       value: 'flag',
       set: 2,
-      effects: sharedEffects30 as typeof sharedEffects30,
+      effects: sharedEffects37 as typeof sharedEffects37,
     },
     '--theirs': {
       key: 'max-count',
       value: 'flag',
       set: 3,
-      effects: sharedEffects30 as typeof sharedEffects30,
+      effects: sharedEffects37 as typeof sharedEffects37,
     },
     '-q': {
       key: 'silent-removed',
@@ -43674,6 +43953,7 @@ const commandSpec71 = {
         },
       ],
     },
+    '--end-of-options': sharedOption826 as typeof sharedOption826,
   },
   numericOption: {
     key: 'max-count',
@@ -43690,6 +43970,7 @@ const commandSpec71 = {
       reason:
         'Name-only, name-status, whitespace checks and suppressed output occupy incompatible bits.',
       keys: ['name-only', 'name-status', 'check', 'no-output'],
+      beforeHelp: true,
     },
     {
       id: 'diff.pickaxe-kinds',
@@ -43698,6 +43979,7 @@ const commandSpec71 = {
       source: 'Git 2.55.0 diff.c:diff_setup_done',
       reason: 'Pickaxe string, regex and object searches are incompatible.',
       keys: ['S', 'G', 'find-object'],
+      beforeHelp: true,
     },
     {
       id: 'diff.pickaxe-regex',
@@ -43710,6 +43992,7 @@ const commandSpec71 = {
         test: 'present',
       },
       others: sharedPredicates71 as typeof sharedPredicates71,
+      beforeHelp: true,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -43722,6 +44005,7 @@ const commandSpec71 = {
         test: 'present',
       },
       others: sharedPredicates72 as typeof sharedPredicates72,
+      beforeHelp: true,
     },
     {
       id: 'revision.graph-walk-order',
@@ -43730,6 +44014,7 @@ const commandSpec71 = {
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Graph, reverse traversal and reflog traversal are pairwise incompatible.',
       keys: ['graph', 'reverse', 'walk-reflogs'],
+      beforeHelp: true,
     },
     {
       id: 'revision.boundary-maximal',
@@ -43738,6 +44023,7 @@ const commandSpec71 = {
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Boundary and maximal-only output are incompatible.',
       keys: ['boundary', 'maximal-only'],
+      beforeHelp: true,
     },
     {
       id: 'revision.no-walk-graph',
@@ -43749,6 +44035,7 @@ const commandSpec71 = {
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
       reason:
         'setup_revisions dies when --no-walk is still in effect together with --graph; a later count option re-enables walking. An uninteresting revision (^A, A..B, or one after --not) also clears no_walk while pending objects are added, so revision operands and pending-object options are delegated; a bare --not adds nothing and keeps the rule.',
+      beforeHelp: true,
     },
     {
       id: 'revision.graph-lanes',
@@ -43761,6 +44048,7 @@ const commandSpec71 = {
         test: 'positive',
       },
       required: sharedPredicates75 as typeof sharedPredicates75,
+      beforeHelp: true,
     },
     {
       id: 'revision.grep-reflog',
@@ -43773,6 +44061,7 @@ const commandSpec71 = {
         test: 'nonempty',
       },
       required: sharedPredicates76 as typeof sharedPredicates76,
+      beforeHelp: true,
     },
     {
       id: 'revision.linear-graph',
@@ -43785,6 +44074,7 @@ const commandSpec71 = {
         test: 'active',
       },
       others: sharedPredicates77 as typeof sharedPredicates77,
+      beforeHelp: true,
     },
     {
       id: 'revision.children-parents',
@@ -43797,6 +44087,7 @@ const commandSpec71 = {
         test: 'active',
       },
       others: sharedPredicates78 as typeof sharedPredicates78,
+      beforeHelp: true,
     },
     {
       id: 'revision.limited-reflog',
@@ -43809,6 +44100,7 @@ const commandSpec71 = {
         test: 'active',
       },
       others: sharedPredicates79 as typeof sharedPredicates79,
+      beforeHelp: true,
     },
     {
       id: 'revision.combined-paths',
@@ -43822,6 +44114,7 @@ const commandSpec71 = {
         test: 'active',
       },
       choices: sharedPredicates80 as typeof sharedPredicates80,
+      beforeHelp: true,
     },
     {
       id: 'revision.object-filter',
@@ -43834,6 +44127,7 @@ const commandSpec71 = {
         test: 'present',
       },
       choices: sharedPredicates81 as typeof sharedPredicates81,
+      beforeHelp: true,
     },
     {
       id: 'cli.diff-files.revision-count',
@@ -43853,7 +44147,7 @@ const commandSpec71 = {
     {
       id: 'cli.diff-files.min-age',
       kind: 'forbid',
-      when: sharedPredicates116 as typeof sharedPredicates116,
+      when: sharedPredicates117 as typeof sharedPredicates117,
       origin: 'git',
       reason:
         'diff-files requires final numeric age filters to remain the timestamp default sentinel. Date aliases overwrite numeric state; arbitrary approxidate text remains native-owned.',
@@ -43862,7 +44156,7 @@ const commandSpec71 = {
     {
       id: 'cli.diff-files.max-age',
       kind: 'forbid',
-      when: sharedPredicates117 as typeof sharedPredicates117,
+      when: sharedPredicates118 as typeof sharedPredicates118,
       origin: 'git',
       reason:
         'diff-files requires final numeric age filters to remain the timestamp default sentinel. Date aliases overwrite numeric state; arbitrary approxidate text remains native-owned.',
@@ -43870,16 +44164,6 @@ const commandSpec71 = {
     },
     {
       id: 'diff-files.max-depth',
-      kind: 'forbid',
-      when: sharedPredicates118 as typeof sharedPredicates118,
-      origin: 'git',
-      source:
-        'Git 2.55.0 diff.c:diff_opt_max_depth (max_depth_valid = max_depth >= 0); diff-lib.c:run_diff_files',
-      reason:
-        'diff-files dies for worktree diffs ("max-depth is not supported for worktree diffs") when the final --max-depth is non-negative, after option parsing; a negative final value disables the limit. A residual -h exits with usage first.',
-    },
-    {
-      id: 'diff-files.max-depth-zero',
       kind: 'forbid',
       when: sharedPredicates119 as typeof sharedPredicates119,
       origin: 'git',
@@ -43889,9 +44173,19 @@ const commandSpec71 = {
         'diff-files dies for worktree diffs ("max-depth is not supported for worktree diffs") when the final --max-depth is non-negative, after option parsing; a negative final value disables the limit. A residual -h exits with usage first.',
     },
     {
-      id: 'diff-files.object-pickaxe-regex',
+      id: 'diff-files.max-depth-zero',
       kind: 'forbid',
       when: sharedPredicates120 as typeof sharedPredicates120,
+      origin: 'git',
+      source:
+        'Git 2.55.0 diff.c:diff_opt_max_depth (max_depth_valid = max_depth >= 0); diff-lib.c:run_diff_files',
+      reason:
+        'diff-files dies for worktree diffs ("max-depth is not supported for worktree diffs") when the final --max-depth is non-negative, after option parsing; a negative final value disables the limit. A residual -h exits with usage first.',
+    },
+    {
+      id: 'diff-files.object-pickaxe-regex',
+      kind: 'forbid',
+      when: sharedPredicates121 as typeof sharedPredicates121,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -43901,12 +44195,243 @@ const commandSpec71 = {
     {
       id: 'diff-files.object-pickaxe-ignore-case',
       kind: 'forbid',
-      when: sharedPredicates121 as typeof sharedPredicates121,
+      when: sharedPredicates122 as typeof sharedPredicates122,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
       reason:
         '--find-object with -i/--regexp-ignore-case sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when diffcore runs, even when nothing differs; a native crash is never acceptance. A residual -h exits with usage first.',
+    },
+    {
+      id: 'diff-files.empty-revision',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates92 as typeof sharedPredicates92,
+      guard: sharedPredicates93 as typeof sharedPredicates93,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
+      reason:
+        'setup_revisions reads every word before the first "--" in argv order, and an empty word is never a revision or a path ("ambiguous argument \'\'", or "bad revision \'\'" before "--"). Only an --ignore-missing that precedes the word skips it.',
+    },
+    {
+      id: 'diff-files.bare-caret-revision',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates94 as typeof sharedPredicates94,
+      guard: sharedPredicates93 as typeof sharedPredicates93,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+      reason:
+        'The first word before "--" is always read as a revision, and a lone "^" negates an empty one, which never resolves ("bad revision \'^\'"). Only an --ignore-missing that precedes it skips it. A later word is checked only with "--": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository.',
+    },
+    {
+      id: 'diff-files.separated-bare-caret-revision',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates95 as typeof sharedPredicates95,
+      guard: sharedPredicates93 as typeof sharedPredicates93,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+      reason:
+        'With a "--" every word before it is a revision, and a lone "^" never resolves ("bad revision \'^\'"). Only an --ignore-missing that precedes it skips it.',
+    },
+    {
+      id: 'diff-files.separated-bare-caret-before-ignore-missing',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates96 as typeof sharedPredicates96,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+      reason:
+        'A lone "^" read before the first --ignore-missing is refused at that point when a "--" makes it a revision; the later option does not reach back to it.',
+    },
+    {
+      id: 'diff-files.first-bare-caret-before-ignore-missing',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates97 as typeof sharedPredicates97,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+      reason:
+        'A lone "^" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it.',
+    },
+    {
+      id: 'diff-files.revision-base',
+      kind: 'scalar',
+      beforeHelp: true,
+      key: 'operand0',
+      parser: 'revision-base',
+      guard: sharedPredicates98 as typeof sharedPredicates98,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
+      reason:
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+    },
+    {
+      id: 'diff-files.separated-revision-base',
+      kind: 'eachScalar',
+      beforeHelp: true,
+      key: 'operandsBeforeSeparator',
+      parser: 'revision-base-separated',
+      guard: sharedPredicates99 as typeof sharedPredicates99,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
+      reason:
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
+    },
+    {
+      id: 'diff-files.empty-revision-before-ignore-missing',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates101 as typeof sharedPredicates101,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
+      reason:
+        'An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it.',
+    },
+    {
+      id: 'diff-files.empty-pathspec',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates102 as typeof sharedPredicates102,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)',
+      reason:
+        'Every word after "--" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing.',
+    },
+    {
+      id: 'diff-files.end-of-options-separator-word',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates123 as typeof sharedPredicates123,
+      origin: 'type-git',
+      source: 'Git 2.55.0 revision.c:setup_revisions (first "--" search, seen_end_of_options)',
+      reason:
+        'After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw "--" word as the path separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
+    },
+    {
+      id: 'diff-files.no-revision',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'hasSeparator',
+          test: 'active',
+        },
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'countWithoutSuffix',
+          suffix: '^@',
+          atLeast: 1,
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+        {
+          key: 'walk-reflogs',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage); revision.c:setup_revisions',
+      reason:
+        'Every word before "--" is a revision, and diff-files exits with its usage (129) when setup_revisions leaves any revision. A word that does not end in "^@", or is "^@" alone (^HEAD), adds at least one revision or dies. "<rev>^@" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. Paths go after "--" or without it. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git.',
+    },
+    {
+      id: 'diff-files.option-after-operand',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operandsBeforeLastOption',
+          test: 'countWithoutSuffix',
+          suffix: '^@',
+          atLeast: 1,
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+        {
+          key: 'walk-reflogs',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions (verify_filename on every word after the first non-revision word); builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage)',
+      reason:
+        'Without "--", a word before an option word is either a revision, which diff-files refuses with its usage (129), or a path; setup_revisions then takes every later word as a path and dies on an option word ("must come before non-option arguments", 128). Put options before the paths or the paths after "--". "<rev>^@" adds nothing for a root commit, --ignore-missing drops a word that does not resolve, and --walk-reflogs (-g) sends a revision to the reflog walk, so those are left to Git. These exemptions apply wherever the option is given, although Git applies them only to later words. A help word anywhere is also left to Git: after revisions it prints the usage, which type-git treats as help, and after a path Git dies (128).',
+    },
+    {
+      id: 'diff-files.default-revision',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'default',
+          test: 'active',
+        },
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'lengthEquals',
+          value: 0,
+        },
+        {
+          key: 'stdin',
+          test: 'inactive',
+        },
+        {
+          key: 'all',
+          test: 'inactive',
+        },
+        {
+          key: 'branches',
+          test: 'inactive',
+        },
+        {
+          key: 'tags',
+          test: 'inactive',
+        },
+        {
+          key: 'remotes',
+          test: 'inactive',
+        },
+        {
+          key: 'glob',
+          test: 'inactive',
+        },
+        {
+          key: 'bisect',
+          test: 'inactive',
+        },
+        {
+          key: 'walk-reflogs',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage); revision.c:setup_revisions/--default',
+      reason:
+        'setup_revisions adds the --default revision when no revision was given and no revision input was seen, so diff-files ends with a revision (129) or dies on an unknown default (128). A revision word (even one that adds nothing, like a root commit\'s "<rev>^@" or a missing revision under --ignore-missing), --stdin, and --all, --branches, --tags, --remotes, --glob or --bisect mark revision input as seen even when they add nothing, so those are left to Git. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git.',
+    },
+    {
+      id: 'diff-files.merge',
+      kind: 'forbid',
+      when: sharedPredicates124 as typeof sharedPredicates124,
+      origin: 'git',
+      source: 'Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:prepare_show_merge',
+      reason:
+        '--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-files never gets no revision (129 or 128).',
     },
   ],
   source: 'builtin/diff-files.c; revision.c; diff.c; diff-merges.c',
@@ -43914,6 +44439,11 @@ const commandSpec71 = {
 } as const satisfies CommandSpec;
 const commandSpec72 = {
   argv: ['diff-index'],
+  initial: {
+    'empty-operand': '',
+    'bare-caret-operand': '^',
+    'separator-operand': '--',
+  },
   options: {
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption371 as typeof sharedOption371,
@@ -43970,7 +44500,7 @@ const commandSpec72 = {
     '--no-renames': sharedOption132 as typeof sharedOption132,
     '--rename-empty': sharedOption415 as typeof sharedOption415,
     '--follow': sharedOption416 as typeof sharedOption416,
-    '-l': sharedOption417 as typeof sharedOption417,
+    '-l': sharedOption824 as typeof sharedOption824,
     '--minimal': sharedOption418 as typeof sharedOption418,
     '--ignore-all-space': sharedOption419 as typeof sharedOption419,
     '-w': sharedOption419 as typeof sharedOption419,
@@ -43980,7 +44510,22 @@ const commandSpec72 = {
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--ignore-blank-lines': sharedOption423 as typeof sharedOption423,
     '--ignore-matching-lines': sharedOption424 as typeof sharedOption424,
-    '-I': sharedOption424 as typeof sharedOption424,
+    '-I': {
+      key: 'ignore-matching-lines',
+      value: 'string',
+      effects: sharedEffects31 as typeof sharedEffects31,
+      checks: [
+        {
+          id: 'diff-index.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+    },
     '--indent-heuristic': sharedOption425 as typeof sharedOption425,
     '--patience': sharedOption426 as typeof sharedOption426,
     '--histogram': sharedOption427 as typeof sharedOption427,
@@ -44003,11 +44548,77 @@ const commandSpec72 = {
     '--submodule': sharedOption442 as typeof sharedOption442,
     '--ita-invisible-in-index': sharedOption443 as typeof sharedOption443,
     '--ita-visible-in-index': sharedOption444 as typeof sharedOption444,
-    '-S': sharedOption445 as typeof sharedOption445,
-    '-G': sharedOption446 as typeof sharedOption446,
+    '-S': {
+      key: 'S',
+      value: 'string',
+      checks: [
+        {
+          id: 'revision.pickaxe-nonempty-S',
+          kind: 'required',
+          origin: 'git',
+          source: 'Git 2.55.0 diff.c:diff_opt_pickaxe_string/diff_opt_pickaxe_regex',
+          reason: 'Pickaxe patterns cannot be empty.',
+          required: sharedPredicates25 as typeof sharedPredicates25,
+          nativeEmptyPickaxe: true,
+        },
+        {
+          id: 'diff-index.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+      nativeEmptyPickaxe: true,
+      effects: sharedEffects32 as typeof sharedEffects32,
+    },
+    '-G': {
+      key: 'G',
+      value: 'string',
+      checks: [
+        {
+          id: 'revision.pickaxe-nonempty-G',
+          kind: 'required',
+          origin: 'git',
+          source: 'Git 2.55.0 diff.c:diff_opt_pickaxe_string/diff_opt_pickaxe_regex',
+          reason: 'Pickaxe patterns cannot be empty.',
+          required: sharedPredicates25 as typeof sharedPredicates25,
+          nativeEmptyPickaxe: true,
+        },
+        {
+          id: 'diff-index.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+      nativeEmptyPickaxe: true,
+      effects: sharedEffects33 as typeof sharedEffects33,
+    },
     '--pickaxe-all': sharedOption447 as typeof sharedOption447,
     '--pickaxe-regex': sharedOption448 as typeof sharedOption448,
-    '-O': sharedOption449 as typeof sharedOption449,
+    '-O': {
+      key: 'O',
+      value: 'string',
+      emptyIsUnset: true,
+      effects: sharedEffects34 as typeof sharedEffects34,
+      checks: [
+        {
+          id: 'diff-index.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+    },
     '--rotate-to': sharedOption450 as typeof sharedOption450,
     '--skip-to': sharedOption451 as typeof sharedOption451,
     '--find-object': sharedOption452 as typeof sharedOption452,
@@ -44059,7 +44670,23 @@ const commandSpec72 = {
     '--date': sharedOption500 as typeof sharedOption500,
     '--date-order': sharedOption501 as typeof sharedOption501,
     '--dd': sharedOption502 as typeof sharedOption502,
-    '--default': sharedOption503 as typeof sharedOption503,
+    '--default': {
+      key: 'default',
+      value: 'string',
+      separateValue: true,
+      effects: sharedEffects35 as typeof sharedEffects35,
+      checks: [
+        {
+          id: 'diff-index.detached-dashdash',
+          kind: 'forbid',
+          when: sharedPredicates107 as typeof sharedPredicates107,
+          origin: 'git',
+          source: 'Git 2.55.0 revision.c:setup_revisions',
+          reason:
+            'setup_revisions takes a detached "--" value as the path separator, so the option loses its value ("switch `O\' requires a value", "bad --default argument").',
+        },
+      ],
+    },
     '--dense': sharedOption504 as typeof sharedOption504,
     '--diff-merges': sharedOption505 as typeof sharedOption505,
     '--do-walk': sharedOption506 as typeof sharedOption506,
@@ -44080,7 +44707,7 @@ const commandSpec72 = {
     '--graph-lane-limit': sharedOption519 as typeof sharedOption519,
     '--grep': sharedOption520 as typeof sharedOption520,
     '--grep-reflog': sharedOption521 as typeof sharedOption521,
-    '--ignore-missing': sharedOption22 as typeof sharedOption22,
+    '--ignore-missing': sharedOption522 as typeof sharedOption522,
     '--in-commit-order': sharedOption523 as typeof sharedOption523,
     '--indexed-objects': sharedOption524 as typeof sharedOption524,
     '--invert-grep': sharedOption525 as typeof sharedOption525,
@@ -44158,13 +44785,13 @@ const commandSpec72 = {
       key: 'match-missing',
       value: 'flag',
     },
-    '-n': sharedOption588 as typeof sharedOption588,
+    '-n': sharedOption825 as typeof sharedOption825,
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
     '-v': sharedOption590 as typeof sharedOption590,
     '--filter': sharedOption591 as typeof sharedOption591,
     '--no-filter': sharedOption592 as typeof sharedOption592,
-    '--merge-base': sharedOption824 as typeof sharedOption824,
+    '--merge-base': sharedOption827 as typeof sharedOption827,
     '--cached': sharedOption49 as typeof sharedOption49,
     '--help-all': {
       key: 'sole-full-help',
@@ -44184,6 +44811,7 @@ const commandSpec72 = {
         },
       ],
     },
+    '--end-of-options': sharedOption826 as typeof sharedOption826,
   },
   rules: [
     {
@@ -44194,6 +44822,7 @@ const commandSpec72 = {
       reason:
         'Name-only, name-status, whitespace checks and suppressed output occupy incompatible bits.',
       keys: ['name-only', 'name-status', 'check', 'no-output'],
+      beforeHelp: true,
     },
     {
       id: 'diff.pickaxe-kinds',
@@ -44202,6 +44831,7 @@ const commandSpec72 = {
       source: 'Git 2.55.0 diff.c:diff_setup_done',
       reason: 'Pickaxe string, regex and object searches are incompatible.',
       keys: ['S', 'G', 'find-object'],
+      beforeHelp: true,
     },
     {
       id: 'diff.pickaxe-regex',
@@ -44214,6 +44844,7 @@ const commandSpec72 = {
         test: 'present',
       },
       others: sharedPredicates71 as typeof sharedPredicates71,
+      beforeHelp: true,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -44226,6 +44857,7 @@ const commandSpec72 = {
         test: 'present',
       },
       others: sharedPredicates72 as typeof sharedPredicates72,
+      beforeHelp: true,
     },
     {
       id: 'revision.graph-walk-order',
@@ -44234,6 +44866,7 @@ const commandSpec72 = {
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Graph, reverse traversal and reflog traversal are pairwise incompatible.',
       keys: ['graph', 'reverse', 'walk-reflogs'],
+      beforeHelp: true,
     },
     {
       id: 'revision.boundary-maximal',
@@ -44242,6 +44875,7 @@ const commandSpec72 = {
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Boundary and maximal-only output are incompatible.',
       keys: ['boundary', 'maximal-only'],
+      beforeHelp: true,
     },
     {
       id: 'revision.no-walk-graph',
@@ -44253,6 +44887,7 @@ const commandSpec72 = {
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
       reason:
         'setup_revisions dies when --no-walk is still in effect together with --graph; a later count option re-enables walking. An uninteresting revision (^A, A..B, or one after --not) also clears no_walk while pending objects are added, so revision operands and pending-object options are delegated; a bare --not adds nothing and keeps the rule.',
+      beforeHelp: true,
     },
     {
       id: 'revision.graph-lanes',
@@ -44265,6 +44900,7 @@ const commandSpec72 = {
         test: 'positive',
       },
       required: sharedPredicates75 as typeof sharedPredicates75,
+      beforeHelp: true,
     },
     {
       id: 'revision.grep-reflog',
@@ -44277,6 +44913,7 @@ const commandSpec72 = {
         test: 'nonempty',
       },
       required: sharedPredicates76 as typeof sharedPredicates76,
+      beforeHelp: true,
     },
     {
       id: 'revision.linear-graph',
@@ -44289,6 +44926,7 @@ const commandSpec72 = {
         test: 'active',
       },
       others: sharedPredicates77 as typeof sharedPredicates77,
+      beforeHelp: true,
     },
     {
       id: 'revision.children-parents',
@@ -44301,6 +44939,7 @@ const commandSpec72 = {
         test: 'active',
       },
       others: sharedPredicates78 as typeof sharedPredicates78,
+      beforeHelp: true,
     },
     {
       id: 'revision.limited-reflog',
@@ -44313,6 +44952,7 @@ const commandSpec72 = {
         test: 'active',
       },
       others: sharedPredicates79 as typeof sharedPredicates79,
+      beforeHelp: true,
     },
     {
       id: 'revision.combined-paths',
@@ -44326,6 +44966,7 @@ const commandSpec72 = {
         test: 'active',
       },
       choices: sharedPredicates80 as typeof sharedPredicates80,
+      beforeHelp: true,
     },
     {
       id: 'revision.object-filter',
@@ -44338,6 +44979,7 @@ const commandSpec72 = {
         test: 'present',
       },
       choices: sharedPredicates81 as typeof sharedPredicates81,
+      beforeHelp: true,
     },
     {
       id: 'cli.diff-index.revision-count',
@@ -44352,7 +44994,7 @@ const commandSpec72 = {
     {
       id: 'cli.diff-index.min-age',
       kind: 'forbid',
-      when: sharedPredicates116 as typeof sharedPredicates116,
+      when: sharedPredicates117 as typeof sharedPredicates117,
       origin: 'git',
       reason:
         'diff-index rejects a final numeric revision age filter other than the timestamp default sentinel. Later numeric values overwrite date aliases and earlier age values. Arbitrary approxidate text remains native-owned.',
@@ -44361,7 +45003,7 @@ const commandSpec72 = {
     {
       id: 'cli.diff-index.max-age',
       kind: 'forbid',
-      when: sharedPredicates117 as typeof sharedPredicates117,
+      when: sharedPredicates118 as typeof sharedPredicates118,
       origin: 'git',
       reason:
         'diff-index rejects a final numeric revision age filter other than the timestamp default sentinel. Later numeric values overwrite date aliases and earlier age values. Arbitrary approxidate text remains native-owned.',
@@ -44369,16 +45011,6 @@ const commandSpec72 = {
     },
     {
       id: 'diff-index.max-depth',
-      kind: 'forbid',
-      when: sharedPredicates118 as typeof sharedPredicates118,
-      origin: 'git',
-      source:
-        'Git 2.55.0 diff.c:diff_opt_max_depth (max_depth_valid = max_depth >= 0); diff-lib.c:run_diff_index',
-      reason:
-        'diff-index dies for index diffs, with or without --cached ("max-depth is not supported for index diffs") when the final --max-depth is non-negative, after option parsing; a negative final value disables the limit. A residual -h exits with usage first.',
-    },
-    {
-      id: 'diff-index.max-depth-zero',
       kind: 'forbid',
       when: sharedPredicates119 as typeof sharedPredicates119,
       origin: 'git',
@@ -44388,9 +45020,19 @@ const commandSpec72 = {
         'diff-index dies for index diffs, with or without --cached ("max-depth is not supported for index diffs") when the final --max-depth is non-negative, after option parsing; a negative final value disables the limit. A residual -h exits with usage first.',
     },
     {
-      id: 'diff-index.object-pickaxe-regex',
+      id: 'diff-index.max-depth-zero',
       kind: 'forbid',
       when: sharedPredicates120 as typeof sharedPredicates120,
+      origin: 'git',
+      source:
+        'Git 2.55.0 diff.c:diff_opt_max_depth (max_depth_valid = max_depth >= 0); diff-lib.c:run_diff_index',
+      reason:
+        'diff-index dies for index diffs, with or without --cached ("max-depth is not supported for index diffs") when the final --max-depth is non-negative, after option parsing; a negative final value disables the limit. A residual -h exits with usage first.',
+    },
+    {
+      id: 'diff-index.object-pickaxe-regex',
+      kind: 'forbid',
+      when: sharedPredicates121 as typeof sharedPredicates121,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
@@ -44400,12 +45042,255 @@ const commandSpec72 = {
     {
       id: 'diff-index.object-pickaxe-ignore-case',
       kind: 'forbid',
-      when: sharedPredicates121 as typeof sharedPredicates121,
+      when: sharedPredicates122 as typeof sharedPredicates122,
       origin: 'git',
       source:
         'Git 2.55.0 diffcore-pickaxe.c:diffcore_pickaxe (BUG "should have needle under -G or -S"); diff.c:diff_opt_find_object, diff_setup_done',
       reason:
         '--find-object with -i/--regexp-ignore-case sets a needle-requiring pickaxe bit without -S/-G, so Git aborts with BUG() when diffcore runs, even when nothing differs; a native crash is never acceptance. A residual -h exits with usage first.',
+    },
+    {
+      id: 'diff-index.empty-revision',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates92 as typeof sharedPredicates92,
+      guard: sharedPredicates93 as typeof sharedPredicates93,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
+      reason:
+        'setup_revisions reads every word before the first "--" in argv order, and an empty word is never a revision or a path ("ambiguous argument \'\'", or "bad revision \'\'" before "--"). Only an --ignore-missing that precedes the word skips it.',
+    },
+    {
+      id: 'diff-index.bare-caret-revision',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates94 as typeof sharedPredicates94,
+      guard: sharedPredicates93 as typeof sharedPredicates93,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+      reason:
+        'The first word before "--" is always read as a revision, and a lone "^" negates an empty one, which never resolves ("bad revision \'^\'"). Only an --ignore-missing that precedes it skips it. A later word is checked only with "--": without it Git reads every word after the first one that is not a revision as a path, and that depends on the repository.',
+    },
+    {
+      id: 'diff-index.separated-bare-caret-revision',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates95 as typeof sharedPredicates95,
+      guard: sharedPredicates93 as typeof sharedPredicates93,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+      reason:
+        'With a "--" every word before it is a revision, and a lone "^" never resolves ("bad revision \'^\'"). Only an --ignore-missing that precedes it skips it.',
+    },
+    {
+      id: 'diff-index.separated-bare-caret-before-ignore-missing',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates96 as typeof sharedPredicates96,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+      reason:
+        'A lone "^" read before the first --ignore-missing is refused at that point when a "--" makes it a revision; the later option does not reach back to it.',
+    },
+    {
+      id: 'diff-index.first-bare-caret-before-ignore-missing',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates97 as typeof sharedPredicates97,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg (a failed word that starts with "^" dies; any other failed word without "--" switches the rest to paths)',
+      reason:
+        'A lone "^" as the first revision word, read before the first --ignore-missing, is refused at that point; the later option does not reach back to it.',
+    },
+    {
+      id: 'diff-index.revision-base',
+      kind: 'scalar',
+      beforeHelp: true,
+      key: 'operand0',
+      parser: 'revision-base',
+      guard: sharedPredicates98 as typeof sharedPredicates98,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
+      reason:
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+    },
+    {
+      id: 'diff-index.separated-revision-base',
+      kind: 'eachScalar',
+      beforeHelp: true,
+      key: 'operandsBeforeSeparator',
+      parser: 'revision-base-separated',
+      guard: sharedPredicates99 as typeof sharedPredicates99,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
+      reason:
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there.',
+    },
+    {
+      id: 'diff-index.empty-revision-before-ignore-missing',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates101 as typeof sharedPredicates101,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions/handle_revision_arg_1 (revs->ignore_missing); setup.c:verify_filename',
+      reason:
+        'An empty word read before the first --ignore-missing is refused at that point; the later option does not reach back to it.',
+    },
+    {
+      id: 'diff-index.empty-pathspec',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates102 as typeof sharedPredicates102,
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)',
+      reason:
+        'Every word after "--" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing.',
+    },
+    {
+      id: 'diff-index.end-of-options-separator-word',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates123 as typeof sharedPredicates123,
+      origin: 'type-git',
+      source: 'Git 2.55.0 revision.c:setup_revisions (first "--" search, seen_end_of_options)',
+      reason:
+        'After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw "--" word as the path separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
+    },
+    {
+      id: 'diff-index.tree-required',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'lengthEquals',
+          value: 0,
+        },
+        {
+          key: 'stdin',
+          test: 'inactive',
+        },
+        {
+          key: 'sole-full-help',
+          test: 'inactive',
+        },
+        {
+          key: 'all',
+          test: 'inactive',
+        },
+        {
+          key: 'reflog',
+          test: 'inactive',
+        },
+        {
+          key: 'alternate-refs',
+          test: 'inactive',
+        },
+        {
+          key: 'indexed-objects',
+          test: 'inactive',
+        },
+        {
+          key: 'bisect',
+          test: 'inactive',
+        },
+        {
+          key: 'branches',
+          test: 'inactive',
+        },
+        {
+          key: 'tags',
+          test: 'inactive',
+        },
+        {
+          key: 'remotes',
+          test: 'inactive',
+        },
+        {
+          key: 'glob',
+          test: 'inactive',
+        },
+        {
+          key: 'default',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage); revision.c:setup_revisions/handle_revision_pseudo_opt',
+      reason:
+        'diff-index needs exactly one tree-ish from setup_revisions and otherwise exits with its usage on stderr (129). Without a word before "--", only --stdin and the ref-listing options (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --bisect, --default) can add one; whether those refs exist is decided at runtime. --merge always adds two or more revisions, so it is refused separately.',
+    },
+    {
+      id: 'diff-index.single-tree',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'hasSeparator',
+          test: 'active',
+        },
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'countWithoutSuffix',
+          suffix: '^@',
+          atLeast: 2,
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+        {
+          key: 'walk-reflogs',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage); revision.c:setup_revisions',
+      reason:
+        'Every word before "--" is a revision, and diff-index exits with its usage (129) unless setup_revisions leaves exactly one. A word that does not end in "^@", or is "^@" alone (^HEAD), adds at least one revision or dies, so two such words are always refused. "<rev>^@" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git.',
+    },
+    {
+      id: 'diff-index.option-after-operands',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operandsBeforeLastOption',
+          test: 'countWithoutSuffix',
+          suffix: '^@',
+          atLeast: 2,
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+        {
+          key: 'walk-reflogs',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions (verify_filename on every word after the first non-revision word); builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage)',
+      reason:
+        'Without "--", two words before an option word are either two revisions, which diff-index refuses with its usage (129), or include a path; setup_revisions then takes every later word as a path and dies on an option word ("must come before non-option arguments", 128). Put options before the tree-ish and paths, or the paths after "--". "<rev>^@" adds nothing for a root commit, --ignore-missing drops a word that does not resolve, and --walk-reflogs (-g) sends a revision to the reflog walk, so those are left to Git. These exemptions apply wherever the option is given, although Git applies them only to later words. A help word anywhere is also left to Git: after revisions it prints the usage, which type-git treats as help, and after a path Git dies (128).',
+    },
+    {
+      id: 'diff-index.merge',
+      kind: 'forbid',
+      when: sharedPredicates124 as typeof sharedPredicates124,
+      origin: 'git',
+      source: 'Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:prepare_show_merge',
+      reason:
+        '--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-index never gets exactly one tree-ish (129 or 128).',
     },
   ],
   source: 'builtin/diff-index.c; revision.c; diff.c; diff-merges.c',
@@ -44416,12 +45301,13 @@ const commandSpec73 = {
   initial: {
     'empty-operand': '',
     'bare-caret-operand': '^',
+    'separator-operand': '--',
   },
   options: {
     '--patch': sharedOption593 as typeof sharedOption593,
     '-p': sharedOption593 as typeof sharedOption593,
-    '--no-patch': sharedOption825 as typeof sharedOption825,
-    '-s': sharedOption825 as typeof sharedOption825,
+    '--no-patch': sharedOption828 as typeof sharedOption828,
+    '-s': sharedOption828 as typeof sharedOption828,
     '-u': sharedOption595 as typeof sharedOption595,
     '--unified': sharedOption596 as typeof sharedOption596,
     '-U': sharedOption597 as typeof sharedOption597,
@@ -44536,7 +45422,7 @@ const commandSpec73 = {
           key: 'revision-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates122 as typeof sharedPredicates122,
+            all: sharedPredicates116 as typeof sharedPredicates116,
           },
         },
       ],
@@ -44621,7 +45507,7 @@ const commandSpec73 = {
           key: 'revision-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates122 as typeof sharedPredicates122,
+            all: sharedPredicates116 as typeof sharedPredicates116,
           },
         },
       ],
@@ -44673,7 +45559,7 @@ const commandSpec73 = {
           key: 'revision-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates122 as typeof sharedPredicates122,
+            all: sharedPredicates116 as typeof sharedPredicates116,
           },
         },
       ],
@@ -44707,7 +45593,7 @@ const commandSpec73 = {
           key: 'revision-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates122 as typeof sharedPredicates122,
+            all: sharedPredicates116 as typeof sharedPredicates116,
           },
         },
       ],
@@ -44729,9 +45615,9 @@ const commandSpec73 = {
     '--diff-filter': sharedOption680 as typeof sharedOption680,
     '--max-depth': sharedOption681 as typeof sharedOption681,
     '--output': sharedOption682 as typeof sharedOption682,
-    '--no-no-patch': sharedOption826 as typeof sharedOption826,
+    '--no-no-patch': sharedOption829 as typeof sharedOption829,
     '--no-function-context': sharedOption684 as typeof sharedOption684,
-    '--no-compact-summary': sharedOption827 as typeof sharedOption827,
+    '--no-compact-summary': sharedOption830 as typeof sharedOption830,
     '--no-full-index': sharedOption686 as typeof sharedOption686,
     '--no-color': sharedOption687 as typeof sharedOption687,
     '--no-abbrev': sharedOption688 as typeof sharedOption688,
@@ -44747,8 +45633,8 @@ const commandSpec73 = {
     '--no-quiet': sharedOption698 as typeof sharedOption698,
     '--no-ext-diff': sharedOption699 as typeof sharedOption699,
     '--no-textconv': sharedOption700 as typeof sharedOption700,
-    '--help': sharedOption5 as typeof sharedOption5,
-    '-h': sharedOption5 as typeof sharedOption5,
+    '--help': sharedOption831 as typeof sharedOption831,
+    '-h': sharedOption831 as typeof sharedOption831,
     '--abbrev-commit': sharedOption701 as typeof sharedOption701,
     '--after': sharedOption702 as typeof sharedOption702,
     '--all': sharedOption703 as typeof sharedOption703,
@@ -44801,7 +45687,7 @@ const commandSpec73 = {
           key: 'revision-prescan-stopped',
           set: true,
           when: {
-            all: sharedPredicates122 as typeof sharedPredicates122,
+            all: sharedPredicates116 as typeof sharedPredicates116,
           },
         },
       ],
@@ -44977,6 +45863,12 @@ const commandSpec73 = {
       ],
       effects: sharedEffects19 as typeof sharedEffects19,
     },
+    '--end-of-options': {
+      key: 'end-of-options',
+      value: 'flag',
+      consumesRest: true,
+      effects: sharedEffects19 as typeof sharedEffects19,
+    },
   },
   numericOption: {
     key: 'max-count',
@@ -44993,6 +45885,7 @@ const commandSpec73 = {
       reason:
         'Name-only, name-status, whitespace checks and suppressed output occupy incompatible bits.',
       keys: ['name-only', 'name-status', 'check', 'no-output'],
+      beforeHelp: true,
     },
     {
       id: 'diff.pickaxe-kinds',
@@ -45001,6 +45894,7 @@ const commandSpec73 = {
       source: 'Git 2.55.0 diff.c:diff_setup_done',
       reason: 'Pickaxe string, regex and object searches are incompatible.',
       keys: ['S', 'G', 'find-object'],
+      beforeHelp: true,
     },
     {
       id: 'diff.pickaxe-regex',
@@ -45013,6 +45907,7 @@ const commandSpec73 = {
         test: 'present',
       },
       others: sharedPredicates71 as typeof sharedPredicates71,
+      beforeHelp: true,
     },
     {
       id: 'diff.object-pickaxe-all',
@@ -45025,6 +45920,7 @@ const commandSpec73 = {
         test: 'present',
       },
       others: sharedPredicates72 as typeof sharedPredicates72,
+      beforeHelp: true,
     },
     {
       id: 'revision.graph-walk-order',
@@ -45033,6 +45929,7 @@ const commandSpec73 = {
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Graph, reverse traversal and reflog traversal are pairwise incompatible.',
       keys: ['graph', 'reverse', 'walk-reflogs'],
+      beforeHelp: true,
     },
     {
       id: 'revision.boundary-maximal',
@@ -45041,6 +45938,7 @@ const commandSpec73 = {
       source: 'Git 2.55.0 revision.c:handle_revision_opt/setup_revisions',
       reason: 'Boundary and maximal-only output are incompatible.',
       keys: ['boundary', 'maximal-only'],
+      beforeHelp: true,
     },
     {
       id: 'revision.no-walk-graph',
@@ -45052,6 +45950,7 @@ const commandSpec73 = {
         'Git 2.55.0 revision.c:setup_revisions; handle_revision_opt (-n, --max-count, --max-count-oldest and -<n> clear no_walk)',
       reason:
         'setup_revisions dies when --no-walk is still in effect together with --graph; a later count option re-enables walking. An uninteresting revision (^A, A..B, or one after --not) also clears no_walk while pending objects are added, so revision operands and pending-object options are delegated; a bare --not adds nothing and keeps the rule.',
+      beforeHelp: true,
     },
     {
       id: 'revision.graph-lanes',
@@ -45064,6 +45963,7 @@ const commandSpec73 = {
         test: 'positive',
       },
       required: sharedPredicates75 as typeof sharedPredicates75,
+      beforeHelp: true,
     },
     {
       id: 'revision.grep-reflog',
@@ -45076,6 +45976,7 @@ const commandSpec73 = {
         test: 'nonempty',
       },
       required: sharedPredicates76 as typeof sharedPredicates76,
+      beforeHelp: true,
     },
     {
       id: 'revision.linear-graph',
@@ -45088,6 +45989,7 @@ const commandSpec73 = {
         test: 'active',
       },
       others: sharedPredicates77 as typeof sharedPredicates77,
+      beforeHelp: true,
     },
     {
       id: 'revision.children-parents',
@@ -45100,6 +46002,7 @@ const commandSpec73 = {
         test: 'active',
       },
       others: sharedPredicates78 as typeof sharedPredicates78,
+      beforeHelp: true,
     },
     {
       id: 'revision.limited-reflog',
@@ -45112,6 +46015,7 @@ const commandSpec73 = {
         test: 'active',
       },
       others: sharedPredicates79 as typeof sharedPredicates79,
+      beforeHelp: true,
     },
     {
       id: 'revision.combined-paths',
@@ -45125,6 +46029,7 @@ const commandSpec73 = {
         test: 'active',
       },
       choices: sharedPredicates80 as typeof sharedPredicates80,
+      beforeHelp: true,
     },
     {
       id: 'revision.object-filter',
@@ -45137,6 +46042,7 @@ const commandSpec73 = {
         test: 'present',
       },
       choices: sharedPredicates81 as typeof sharedPredicates81,
+      beforeHelp: true,
     },
     {
       id: 'revision.tree-stdin-base',
@@ -45149,6 +46055,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.empty-revision',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates92 as typeof sharedPredicates92,
       guard: sharedPredicates93 as typeof sharedPredicates93,
       origin: 'git',
@@ -45160,6 +46067,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.bare-caret-revision',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates94 as typeof sharedPredicates94,
       guard: sharedPredicates93 as typeof sharedPredicates93,
       origin: 'git',
@@ -45171,6 +46079,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.separated-bare-caret-revision',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates95 as typeof sharedPredicates95,
       guard: sharedPredicates93 as typeof sharedPredicates93,
       origin: 'git',
@@ -45182,6 +46091,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.separated-bare-caret-before-ignore-missing',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates96 as typeof sharedPredicates96,
       origin: 'git',
       source:
@@ -45192,6 +46102,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.first-bare-caret-before-ignore-missing',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates97 as typeof sharedPredicates97,
       origin: 'git',
       source:
@@ -45202,6 +46113,7 @@ const commandSpec73 = {
     {
       id: 'diff-tree.revision-base',
       kind: 'scalar',
+      beforeHelp: true,
       key: 'operand0',
       parser: 'revision-base',
       guard: sharedPredicates98 as typeof sharedPredicates98,
@@ -45209,11 +46121,12 @@ const commandSpec73 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side or a side that starts with "."; a range word with ":" or "{" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'diff-tree.separated-revision-base',
       kind: 'eachScalar',
+      beforeHelp: true,
       key: 'operandsBeforeSeparator',
       parser: 'revision-base-separated',
       guard: sharedPredicates99 as typeof sharedPredicates99,
@@ -45221,21 +46134,23 @@ const commandSpec73 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^", "~" or "." (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it.',
     },
     {
       id: 'diff-tree.option-after-unresolvable-revision',
       kind: 'forbid',
       when: sharedPredicates100 as typeof sharedPredicates100,
+      beforeHelp: true,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with "--"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with "-"); object-name.c:get_oid_with_context',
       reason:
-        'A word that never resolves (":", or a name that starts with "^" or "~"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file). An --ignore-missing before the word skips it. diff-tree hands every option to setup_revisions.',
+        'A word that never resolves (":", a name that starts with "^" or "~", or a range ("A..B", "A...B") with such a side or a side that starts with "."), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with "^" dies as a bad revision even without "--". An --ignore-missing before the word skips it. diff-tree hands every option to setup_revisions.',
     },
     {
       id: 'diff-tree.empty-revision-before-ignore-missing',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates101 as typeof sharedPredicates101,
       origin: 'git',
       source:
@@ -45246,12 +46161,91 @@ const commandSpec73 = {
     {
       id: 'diff-tree.empty-pathspec',
       kind: 'forbid',
+      beforeHelp: true,
       when: sharedPredicates102 as typeof sharedPredicates102,
       origin: 'git',
       source:
         'Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)',
       reason:
         'Every word after "--" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing.',
+    },
+    {
+      id: 'diff-tree.tree-required',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'lengthEquals',
+          value: 0,
+        },
+        {
+          key: 'stdin',
+          test: 'inactive',
+        },
+        {
+          key: 'sole-full-help',
+          test: 'inactive',
+        },
+        {
+          key: 'all',
+          test: 'inactive',
+        },
+        {
+          key: 'reflog',
+          test: 'inactive',
+        },
+        {
+          key: 'alternate-refs',
+          test: 'inactive',
+        },
+        {
+          key: 'indexed-objects',
+          test: 'inactive',
+        },
+        {
+          key: 'bisect',
+          test: 'inactive',
+        },
+        {
+          key: 'merge',
+          test: 'inactive',
+        },
+        {
+          key: 'branches',
+          test: 'inactive',
+        },
+        {
+          key: 'tags',
+          test: 'inactive',
+        },
+        {
+          key: 'remotes',
+          test: 'inactive',
+        },
+        {
+          key: 'glob',
+          test: 'inactive',
+        },
+        {
+          key: 'default',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (no tree and no --stdin: usage); revision.c:setup_revisions/handle_revision_pseudo_opt',
+      reason:
+        'Without --stdin, diff-tree needs at least one tree from setup_revisions and otherwise exits with its usage on stderr (129). Only words before "--" and the ref-listing options (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --bisect, --merge, --default) can add one; whether those refs exist is decided at runtime. A -h is read after setup_revisions and is left to Git as a help request.',
+    },
+    {
+      id: 'diff-tree.end-of-options-separator-word',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: sharedPredicates123 as typeof sharedPredicates123,
+      origin: 'type-git',
+      source: 'Git 2.55.0 revision.c:setup_revisions (first "--" search, seen_end_of_options)',
+      reason:
+        'After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw "--" word as the path separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
     },
   ],
   source: 'builtin/diff-tree.c; revision.c; diff.c; diff-merges.c',
@@ -45260,7 +46254,7 @@ const commandSpec73 = {
 const commandSpec74 = {
   argv: ['diff', '--no-index'],
   options: {
-    '--no-index': sharedOption828 as typeof sharedOption828,
+    '--no-index': sharedOption832 as typeof sharedOption832,
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption371 as typeof sharedOption371,
     '--no-patch': sharedOption821 as typeof sharedOption821,
@@ -45469,7 +46463,7 @@ const commandSpec74 = {
     {
       id: 'diff.no-index-follow',
       kind: 'forbid',
-      when: sharedPredicates123 as typeof sharedPredicates123,
+      when: sharedPredicates125 as typeof sharedPredicates125,
       origin: 'git',
       source:
         'Git 2.55.0 diff-no-index.c:diff_no_index; diff.c:diff_setup_done/diff_check_follow_pathspec',
@@ -45654,12 +46648,12 @@ const commandSpec78 = {
   options: {
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
-    '--rewrite': sharedOption829 as typeof sharedOption829,
-    '--updateref': sharedOption830 as typeof sharedOption830,
+    '--rewrite': sharedOption833 as typeof sharedOption833,
+    '--updateref': sharedOption834 as typeof sharedOption834,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '--no-dry-run': sharedOption28 as typeof sharedOption28,
-    '--no-rewrite': sharedOption831 as typeof sharedOption831,
-    '--no-updateref': sharedOption832 as typeof sharedOption832,
+    '--no-rewrite': sharedOption835 as typeof sharedOption835,
+    '--no-updateref': sharedOption836 as typeof sharedOption836,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -45862,7 +46856,7 @@ const commandSpec79 = {
     '--all': sharedOption18 as typeof sharedOption18,
     '--single-worktree': sharedOption577 as typeof sharedOption577,
     '--no-all': sharedOption19 as typeof sharedOption19,
-    '--no-single-worktree': sharedOption833 as typeof sharedOption833,
+    '--no-single-worktree': sharedOption837 as typeof sharedOption837,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -46014,8 +47008,8 @@ const commandSpec80 = {
   options: {
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
-    '--rewrite': sharedOption829 as typeof sharedOption829,
-    '--updateref': sharedOption830 as typeof sharedOption830,
+    '--rewrite': sharedOption833 as typeof sharedOption833,
+    '--updateref': sharedOption834 as typeof sharedOption834,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '--expire': {
       key: 'expire',
@@ -46034,8 +47028,8 @@ const commandSpec80 = {
     '--all': sharedOption18 as typeof sharedOption18,
     '--single-worktree': sharedOption577 as typeof sharedOption577,
     '--no-dry-run': sharedOption28 as typeof sharedOption28,
-    '--no-rewrite': sharedOption831 as typeof sharedOption831,
-    '--no-updateref': sharedOption832 as typeof sharedOption832,
+    '--no-rewrite': sharedOption835 as typeof sharedOption835,
+    '--no-updateref': sharedOption836 as typeof sharedOption836,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
     '--no-stale-fix': {
       key: 'stale-fix',
@@ -46043,7 +47037,7 @@ const commandSpec80 = {
       set: false,
     },
     '--no-all': sharedOption19 as typeof sharedOption19,
-    '--no-single-worktree': sharedOption833 as typeof sharedOption833,
+    '--no-single-worktree': sharedOption837 as typeof sharedOption837,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -46399,7 +47393,7 @@ const commandSpec81 = {
     '--decorate-refs': sharedOption367 as typeof sharedOption367,
     '--decorate-refs-exclude': sharedOption368 as typeof sharedOption368,
     '--decorate': sharedOption369 as typeof sharedOption369,
-    '-L': sharedOption834 as typeof sharedOption834,
+    '-L': sharedOption838 as typeof sharedOption838,
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption371 as typeof sharedOption371,
     '--no-patch': sharedOption821 as typeof sharedOption821,
@@ -47265,8 +48259,8 @@ const commandSpec82 = {
     'expanded-stash-reference': 'refs/stash@{}',
   },
   options: {
-    '--include-untracked': sharedOption835 as typeof sharedOption835,
-    '-u': sharedOption835 as typeof sharedOption835,
+    '--include-untracked': sharedOption839 as typeof sharedOption839,
+    '-u': sharedOption839 as typeof sharedOption839,
     '--only-untracked': {
       key: 'untracked-mode',
       value: 'flag',
@@ -48231,11 +49225,11 @@ const commandSpec83 = {
   },
   options: {
     '-n': sharedOption89 as typeof sharedOption89,
-    '--stat': sharedOption836 as typeof sharedOption836,
-    '--summary': sharedOption837 as typeof sharedOption837,
-    '--compact-summary': sharedOption838 as typeof sharedOption838,
-    '--log': sharedOption839 as typeof sharedOption839,
-    '--squash': sharedOption840 as typeof sharedOption840,
+    '--stat': sharedOption840 as typeof sharedOption840,
+    '--summary': sharedOption841 as typeof sharedOption841,
+    '--compact-summary': sharedOption842 as typeof sharedOption842,
+    '--log': sharedOption843 as typeof sharedOption843,
+    '--squash': sharedOption844 as typeof sharedOption844,
     '--commit': sharedOption359 as typeof sharedOption359,
     '--edit': sharedOption13 as typeof sharedOption13,
     '-e': sharedOption13 as typeof sharedOption13,
@@ -48250,17 +49244,17 @@ const commandSpec83 = {
       value: 'flag',
       set: 'only',
     },
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
-    '--verify-signatures': sharedOption842 as typeof sharedOption842,
-    '--strategy': sharedOption843 as typeof sharedOption843,
-    '-s': sharedOption843 as typeof sharedOption843,
-    '--strategy-option': sharedOption844 as typeof sharedOption844,
-    '-X': sharedOption844 as typeof sharedOption844,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
+    '--verify-signatures': sharedOption846 as typeof sharedOption846,
+    '--strategy': sharedOption847 as typeof sharedOption847,
+    '-s': sharedOption847 as typeof sharedOption847,
+    '--strategy-option': sharedOption848 as typeof sharedOption848,
+    '-X': sharedOption848 as typeof sharedOption848,
     '--message': sharedOption94 as typeof sharedOption94,
     '-m': sharedOption94 as typeof sharedOption94,
-    '--file': sharedOption845 as typeof sharedOption845,
-    '-F': sharedOption845 as typeof sharedOption845,
-    '--into-name': sharedOption846 as typeof sharedOption846,
+    '--file': sharedOption849 as typeof sharedOption849,
+    '-F': sharedOption849 as typeof sharedOption849,
+    '--into-name': sharedOption850 as typeof sharedOption850,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
     '--quiet': sharedOption60 as typeof sharedOption60,
@@ -48274,20 +49268,20 @@ const commandSpec83 = {
       key: 'continue',
       value: 'flag',
     },
-    '--allow-unrelated-histories': sharedOption847 as typeof sharedOption847,
+    '--allow-unrelated-histories': sharedOption851 as typeof sharedOption851,
     '--progress': sharedOption79 as typeof sharedOption79,
     '--gpg-sign': sharedOption101 as typeof sharedOption101,
     '-S': sharedOption102 as typeof sharedOption102,
-    '--autostash': sharedOption848 as typeof sharedOption848,
+    '--autostash': sharedOption852 as typeof sharedOption852,
     '--overwrite-ignore': sharedOption277 as typeof sharedOption277,
     '--signoff': sharedOption98 as typeof sharedOption98,
     '--no-verify': sharedOption105 as typeof sharedOption105,
-    '--no-stat': sharedOption849 as typeof sharedOption849,
-    '--no-summary': sharedOption850 as typeof sharedOption850,
+    '--no-stat': sharedOption853 as typeof sharedOption853,
+    '--no-summary': sharedOption854 as typeof sharedOption854,
     '--no-compact-summary': sharedOption823 as typeof sharedOption823,
-    '--no-log': sharedOption851 as typeof sharedOption851,
-    '--no-squash': sharedOption852 as typeof sharedOption852,
-    '--no-commit': sharedOption853 as typeof sharedOption853,
+    '--no-log': sharedOption855 as typeof sharedOption855,
+    '--no-squash': sharedOption856 as typeof sharedOption856,
+    '--no-commit': sharedOption857 as typeof sharedOption857,
     '--no-edit': sharedOption33 as typeof sharedOption33,
     '--no-cleanup': sharedOption120 as typeof sharedOption120,
     '--no-ff': {
@@ -48295,16 +49289,16 @@ const commandSpec83 = {
       value: 'flag',
       set: 'no',
     },
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
-    '--no-verify-signatures': sharedOption855 as typeof sharedOption855,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
+    '--no-verify-signatures': sharedOption859 as typeof sharedOption859,
     '--no-strategy': {
       key: 'strategy',
       value: 'flag',
       ignore: true,
     },
-    '--no-strategy-option': sharedOption856 as typeof sharedOption856,
+    '--no-strategy-option': sharedOption860 as typeof sharedOption860,
     '--no-message': sharedOption117 as typeof sharedOption117,
-    '--no-into-name': sharedOption857 as typeof sharedOption857,
+    '--no-into-name': sharedOption861 as typeof sharedOption861,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
     '--no-quiet': sharedOption67 as typeof sharedOption67,
     '--no-abort': {
@@ -48322,10 +49316,10 @@ const commandSpec83 = {
       value: 'flag',
       set: false,
     },
-    '--no-allow-unrelated-histories': sharedOption858 as typeof sharedOption858,
+    '--no-allow-unrelated-histories': sharedOption862 as typeof sharedOption862,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--no-gpg-sign': sharedOption121 as typeof sharedOption121,
-    '--no-autostash': sharedOption859 as typeof sharedOption859,
+    '--no-autostash': sharedOption863 as typeof sharedOption863,
     '--no-overwrite-ignore': sharedOption287 as typeof sharedOption287,
     '--no-signoff': sharedOption119 as typeof sharedOption119,
     '--verify': sharedOption122 as typeof sharedOption122,
@@ -49409,7 +50403,7 @@ const commandSpec84 = {
     'empty-operand': '',
   },
   options: {
-    '--onto': sharedOption860 as typeof sharedOption860,
+    '--onto': sharedOption864 as typeof sharedOption864,
     '--keep-base': {
       key: 'keep-base',
       value: 'flag',
@@ -49419,31 +50413,31 @@ const commandSpec84 = {
     '-q': sharedOption60 as typeof sharedOption60,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--no-stat': sharedOption861 as typeof sharedOption861,
-    '-n': sharedOption861 as typeof sharedOption861,
+    '--no-stat': sharedOption865 as typeof sharedOption865,
+    '-n': sharedOption865 as typeof sharedOption865,
     '--trailer': sharedOption97 as typeof sharedOption97,
     '--signoff': sharedOption98 as typeof sharedOption98,
-    '--committer-date-is-author-date': sharedOption862 as typeof sharedOption862,
+    '--committer-date-is-author-date': sharedOption866 as typeof sharedOption866,
     '--reset-author-date': {
       key: 'reset-author-date',
       value: 'flag',
     },
-    '--ignore-date': sharedOption863 as typeof sharedOption863,
+    '--ignore-date': sharedOption867 as typeof sharedOption867,
     '-C': {
       key: 'apply-context',
       value: 'string',
       repeat: true,
-      effects: sharedEffects32 as typeof sharedEffects32,
+      effects: sharedEffects39 as typeof sharedEffects39,
     },
-    '--ignore-whitespace': sharedOption864 as typeof sharedOption864,
+    '--ignore-whitespace': sharedOption868 as typeof sharedOption868,
     '--whitespace': {
       key: 'whitespace',
       value: 'string',
       repeat: true,
-      effects: sharedEffects32 as typeof sharedEffects32,
+      effects: sharedEffects39 as typeof sharedEffects39,
     },
-    '--force-rebase': sharedOption865 as typeof sharedOption865,
-    '-f': sharedOption865 as typeof sharedOption865,
+    '--force-rebase': sharedOption869 as typeof sharedOption869,
+    '-f': sharedOption869 as typeof sharedOption869,
     '--no-ff': {
       key: 'no-ff',
       value: 'flag',
@@ -49505,21 +50499,21 @@ const commandSpec84 = {
         },
       ],
     },
-    '--merge': sharedOption866 as typeof sharedOption866,
-    '-m': sharedOption866 as typeof sharedOption866,
-    '--interactive': sharedOption866 as typeof sharedOption866,
-    '-i': sharedOption866 as typeof sharedOption866,
-    '--preserve-merges': sharedOption867 as typeof sharedOption867,
-    '-p': sharedOption867 as typeof sharedOption867,
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
+    '--merge': sharedOption870 as typeof sharedOption870,
+    '-m': sharedOption870 as typeof sharedOption870,
+    '--interactive': sharedOption870 as typeof sharedOption870,
+    '-i': sharedOption870 as typeof sharedOption870,
+    '--preserve-merges': sharedOption871 as typeof sharedOption871,
+    '-p': sharedOption871 as typeof sharedOption871,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
     '--empty': {
       key: 'empty',
       value: 'string',
       allowed: ['drop', 'keep', 'stop', 'ask'],
       caseInsensitive: true,
     },
-    '--keep-empty': sharedOption868 as typeof sharedOption868,
-    '-k': sharedOption868 as typeof sharedOption868,
+    '--keep-empty': sharedOption872 as typeof sharedOption872,
+    '-k': sharedOption872 as typeof sharedOption872,
     '--autosquash': {
       key: 'autosquash',
       value: 'flag',
@@ -49530,20 +50524,20 @@ const commandSpec84 = {
     },
     '--gpg-sign': sharedOption101 as typeof sharedOption101,
     '-S': sharedOption102 as typeof sharedOption102,
-    '--autostash': sharedOption848 as typeof sharedOption848,
-    '--exec': sharedOption869 as typeof sharedOption869,
-    '-x': sharedOption869 as typeof sharedOption869,
+    '--autostash': sharedOption852 as typeof sharedOption852,
+    '--exec': sharedOption873 as typeof sharedOption873,
+    '-x': sharedOption873 as typeof sharedOption873,
     '--allow-empty-message': sharedOption115 as typeof sharedOption115,
-    '--rebase-merges': sharedOption870 as typeof sharedOption870,
-    '-r': sharedOption870 as typeof sharedOption870,
+    '--rebase-merges': sharedOption874 as typeof sharedOption874,
+    '-r': sharedOption874 as typeof sharedOption874,
     '--fork-point': {
       key: 'fork-point',
       value: 'flag',
     },
     '--strategy': sharedOption358 as typeof sharedOption358,
     '-s': sharedOption358 as typeof sharedOption358,
-    '--strategy-option': sharedOption844 as typeof sharedOption844,
-    '-X': sharedOption844 as typeof sharedOption844,
+    '--strategy-option': sharedOption848 as typeof sharedOption848,
+    '-X': sharedOption848 as typeof sharedOption848,
     '--root': sharedOption568 as typeof sharedOption568,
     '--reschedule-failed-exec': {
       key: 'reschedule-failed-exec',
@@ -49567,38 +50561,38 @@ const commandSpec84 = {
     '--no-no-verify': sharedOption122 as typeof sharedOption122,
     '--no-quiet': sharedOption67 as typeof sharedOption67,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
-    '--stat': sharedOption871 as typeof sharedOption871,
-    '--no-no-stat': sharedOption871 as typeof sharedOption871,
+    '--stat': sharedOption875 as typeof sharedOption875,
+    '--no-no-stat': sharedOption875 as typeof sharedOption875,
     '--no-trailer': sharedOption118 as typeof sharedOption118,
     '--no-signoff': sharedOption119 as typeof sharedOption119,
-    '--no-committer-date-is-author-date': sharedOption872 as typeof sharedOption872,
+    '--no-committer-date-is-author-date': sharedOption876 as typeof sharedOption876,
     '--no-reset-author-date': {
       key: 'reset-author-date',
       value: 'flag',
       set: false,
     },
-    '--no-ignore-date': sharedOption873 as typeof sharedOption873,
-    '--no-ignore-whitespace': sharedOption874 as typeof sharedOption874,
+    '--no-ignore-date': sharedOption877 as typeof sharedOption877,
+    '--no-ignore-whitespace': sharedOption878 as typeof sharedOption878,
     '--no-whitespace': {
       key: 'am-options',
       value: 'flag',
       set: '--no-whitespace',
       repeat: true,
-      effects: sharedEffects32 as typeof sharedEffects32,
+      effects: sharedEffects39 as typeof sharedEffects39,
     },
     '--no-force-rebase': {
       key: 'force-rebase',
       value: 'flag',
       set: false,
     },
-    '--ff': sharedOption875 as typeof sharedOption875,
-    '--no-no-ff': sharedOption875 as typeof sharedOption875,
+    '--ff': sharedOption879 as typeof sharedOption879,
+    '--no-no-ff': sharedOption879 as typeof sharedOption879,
     '--no-preserve-merges': {
       key: 'preserve-merges',
       value: 'flag',
       set: false,
     },
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--no-keep-empty': {
       key: 'keep-empty',
       value: 'flag',
@@ -49610,10 +50604,10 @@ const commandSpec84 = {
           origin: 'git',
           source: 'Git 2.55.0 builtin/rebase.c:parse_opt_keep_empty',
           reason: 'Both keep-empty and its negation immediately imply the merge backend.',
-          when: sharedPredicates124 as typeof sharedPredicates124,
+          when: sharedPredicates126 as typeof sharedPredicates126,
         },
       ],
-      effects: sharedEffects33 as typeof sharedEffects33,
+      effects: sharedEffects40 as typeof sharedEffects40,
     },
     '--no-autosquash': {
       key: 'autosquash',
@@ -49626,7 +50620,7 @@ const commandSpec84 = {
       set: false,
     },
     '--no-gpg-sign': sharedOption121 as typeof sharedOption121,
-    '--no-autostash': sharedOption859 as typeof sharedOption859,
+    '--no-autostash': sharedOption863 as typeof sharedOption863,
     '--no-exec': {
       key: 'exec',
       value: 'flag',
@@ -49645,8 +50639,8 @@ const commandSpec84 = {
       set: false,
     },
     '--no-strategy': sharedOption361 as typeof sharedOption361,
-    '--no-strategy-option': sharedOption856 as typeof sharedOption856,
-    '--no-root': sharedOption876 as typeof sharedOption876,
+    '--no-strategy-option': sharedOption860 as typeof sharedOption860,
+    '--no-root': sharedOption880 as typeof sharedOption880,
     '--no-reschedule-failed-exec': {
       key: 'reschedule-failed-exec',
       value: 'flag',
@@ -51600,285 +52594,285 @@ const commandSpec85 = {
     'empty-operand': '',
   },
   options: {
-    '--patch': sharedOption877 as typeof sharedOption877,
-    '-p': sharedOption877 as typeof sharedOption877,
-    '--no-patch': sharedOption878 as typeof sharedOption878,
+    '--patch': sharedOption881 as typeof sharedOption881,
+    '-p': sharedOption881 as typeof sharedOption881,
+    '--no-patch': sharedOption882 as typeof sharedOption882,
     '-s': sharedOption98 as typeof sharedOption98,
-    '-u': sharedOption879 as typeof sharedOption879,
-    '--unified': sharedOption880 as typeof sharedOption880,
-    '-U': sharedOption881 as typeof sharedOption881,
-    '--function-context': sharedOption882 as typeof sharedOption882,
-    '-W': sharedOption882 as typeof sharedOption882,
-    '--raw': sharedOption883 as typeof sharedOption883,
-    '--patch-with-raw': sharedOption884 as typeof sharedOption884,
-    '--patch-with-stat': sharedOption885 as typeof sharedOption885,
-    '--numstat': sharedOption886 as typeof sharedOption886,
-    '--shortstat': sharedOption887 as typeof sharedOption887,
-    '--dirstat': sharedOption888 as typeof sharedOption888,
-    '-X': sharedOption844 as typeof sharedOption844,
-    '--cumulative': sharedOption889 as typeof sharedOption889,
-    '--dirstat-by-file': sharedOption890 as typeof sharedOption890,
-    '--check': sharedOption891 as typeof sharedOption891,
-    '--summary': sharedOption892 as typeof sharedOption892,
-    '--name-only': sharedOption893 as typeof sharedOption893,
-    '--name-status': sharedOption894 as typeof sharedOption894,
-    '--stat': sharedOption895 as typeof sharedOption895,
-    '--stat-width': sharedOption896 as typeof sharedOption896,
-    '--stat-name-width': sharedOption897 as typeof sharedOption897,
-    '--stat-graph-width': sharedOption898 as typeof sharedOption898,
-    '--stat-count': sharedOption899 as typeof sharedOption899,
-    '--compact-summary': sharedOption900 as typeof sharedOption900,
-    '--binary': sharedOption901 as typeof sharedOption901,
-    '--full-index': sharedOption902 as typeof sharedOption902,
-    '--color': sharedOption903 as typeof sharedOption903,
-    '--ws-error-highlight': sharedOption904 as typeof sharedOption904,
-    '-z': sharedOption905 as typeof sharedOption905,
-    '--abbrev': sharedOption906 as typeof sharedOption906,
-    '--src-prefix': sharedOption907 as typeof sharedOption907,
-    '--dst-prefix': sharedOption908 as typeof sharedOption908,
-    '--line-prefix': sharedOption909 as typeof sharedOption909,
-    '--no-prefix': sharedOption910 as typeof sharedOption910,
-    '--default-prefix': sharedOption911 as typeof sharedOption911,
-    '--inter-hunk-context': sharedOption912 as typeof sharedOption912,
-    '--output-indicator-new': sharedOption913 as typeof sharedOption913,
-    '--output-indicator-old': sharedOption914 as typeof sharedOption914,
-    '--output-indicator-context': sharedOption915 as typeof sharedOption915,
-    '--break-rewrites': sharedOption916 as typeof sharedOption916,
-    '-B': sharedOption917 as typeof sharedOption917,
-    '--find-renames': sharedOption918 as typeof sharedOption918,
-    '-M': sharedOption919 as typeof sharedOption919,
-    '--irreversible-delete': sharedOption920 as typeof sharedOption920,
-    '-D': sharedOption920 as typeof sharedOption920,
-    '--find-copies': sharedOption921 as typeof sharedOption921,
-    '-C': sharedOption922 as typeof sharedOption922,
-    '--find-copies-harder': sharedOption923 as typeof sharedOption923,
-    '--no-renames': sharedOption924 as typeof sharedOption924,
-    '--rename-empty': sharedOption925 as typeof sharedOption925,
-    '--follow': sharedOption926 as typeof sharedOption926,
-    '-l': sharedOption927 as typeof sharedOption927,
-    '--minimal': sharedOption928 as typeof sharedOption928,
-    '--ignore-all-space': sharedOption929 as typeof sharedOption929,
-    '-w': sharedOption929 as typeof sharedOption929,
-    '--ignore-space-change': sharedOption930 as typeof sharedOption930,
-    '-b': sharedOption930 as typeof sharedOption930,
-    '--ignore-space-at-eol': sharedOption931 as typeof sharedOption931,
-    '--ignore-cr-at-eol': sharedOption932 as typeof sharedOption932,
-    '--ignore-blank-lines': sharedOption933 as typeof sharedOption933,
-    '--ignore-matching-lines': sharedOption934 as typeof sharedOption934,
-    '-I': sharedOption934 as typeof sharedOption934,
-    '--indent-heuristic': sharedOption935 as typeof sharedOption935,
-    '--patience': sharedOption936 as typeof sharedOption936,
-    '--histogram': sharedOption937 as typeof sharedOption937,
-    '--diff-algorithm': sharedOption938 as typeof sharedOption938,
-    '--anchored': sharedOption939 as typeof sharedOption939,
-    '--word-diff': sharedOption940 as typeof sharedOption940,
-    '--word-diff-regex': sharedOption941 as typeof sharedOption941,
-    '--color-words': sharedOption942 as typeof sharedOption942,
-    '--color-moved': sharedOption943 as typeof sharedOption943,
-    '--color-moved-ws': sharedOption944 as typeof sharedOption944,
-    '--relative': sharedOption945 as typeof sharedOption945,
-    '--text': sharedOption946 as typeof sharedOption946,
-    '-a': sharedOption946 as typeof sharedOption946,
-    '-R': sharedOption947 as typeof sharedOption947,
-    '--exit-code': sharedOption948 as typeof sharedOption948,
-    '--quiet': sharedOption949 as typeof sharedOption949,
-    '--ext-diff': sharedOption950 as typeof sharedOption950,
-    '--textconv': sharedOption951 as typeof sharedOption951,
-    '--ignore-submodules': sharedOption952 as typeof sharedOption952,
-    '--submodule': sharedOption953 as typeof sharedOption953,
-    '--ita-invisible-in-index': sharedOption954 as typeof sharedOption954,
-    '--ita-visible-in-index': sharedOption955 as typeof sharedOption955,
+    '-u': sharedOption883 as typeof sharedOption883,
+    '--unified': sharedOption884 as typeof sharedOption884,
+    '-U': sharedOption885 as typeof sharedOption885,
+    '--function-context': sharedOption886 as typeof sharedOption886,
+    '-W': sharedOption886 as typeof sharedOption886,
+    '--raw': sharedOption887 as typeof sharedOption887,
+    '--patch-with-raw': sharedOption888 as typeof sharedOption888,
+    '--patch-with-stat': sharedOption889 as typeof sharedOption889,
+    '--numstat': sharedOption890 as typeof sharedOption890,
+    '--shortstat': sharedOption891 as typeof sharedOption891,
+    '--dirstat': sharedOption892 as typeof sharedOption892,
+    '-X': sharedOption848 as typeof sharedOption848,
+    '--cumulative': sharedOption893 as typeof sharedOption893,
+    '--dirstat-by-file': sharedOption894 as typeof sharedOption894,
+    '--check': sharedOption895 as typeof sharedOption895,
+    '--summary': sharedOption896 as typeof sharedOption896,
+    '--name-only': sharedOption897 as typeof sharedOption897,
+    '--name-status': sharedOption898 as typeof sharedOption898,
+    '--stat': sharedOption899 as typeof sharedOption899,
+    '--stat-width': sharedOption900 as typeof sharedOption900,
+    '--stat-name-width': sharedOption901 as typeof sharedOption901,
+    '--stat-graph-width': sharedOption902 as typeof sharedOption902,
+    '--stat-count': sharedOption903 as typeof sharedOption903,
+    '--compact-summary': sharedOption904 as typeof sharedOption904,
+    '--binary': sharedOption905 as typeof sharedOption905,
+    '--full-index': sharedOption906 as typeof sharedOption906,
+    '--color': sharedOption907 as typeof sharedOption907,
+    '--ws-error-highlight': sharedOption908 as typeof sharedOption908,
+    '-z': sharedOption909 as typeof sharedOption909,
+    '--abbrev': sharedOption910 as typeof sharedOption910,
+    '--src-prefix': sharedOption911 as typeof sharedOption911,
+    '--dst-prefix': sharedOption912 as typeof sharedOption912,
+    '--line-prefix': sharedOption913 as typeof sharedOption913,
+    '--no-prefix': sharedOption914 as typeof sharedOption914,
+    '--default-prefix': sharedOption915 as typeof sharedOption915,
+    '--inter-hunk-context': sharedOption916 as typeof sharedOption916,
+    '--output-indicator-new': sharedOption917 as typeof sharedOption917,
+    '--output-indicator-old': sharedOption918 as typeof sharedOption918,
+    '--output-indicator-context': sharedOption919 as typeof sharedOption919,
+    '--break-rewrites': sharedOption920 as typeof sharedOption920,
+    '-B': sharedOption921 as typeof sharedOption921,
+    '--find-renames': sharedOption922 as typeof sharedOption922,
+    '-M': sharedOption923 as typeof sharedOption923,
+    '--irreversible-delete': sharedOption924 as typeof sharedOption924,
+    '-D': sharedOption924 as typeof sharedOption924,
+    '--find-copies': sharedOption925 as typeof sharedOption925,
+    '-C': sharedOption926 as typeof sharedOption926,
+    '--find-copies-harder': sharedOption927 as typeof sharedOption927,
+    '--no-renames': sharedOption928 as typeof sharedOption928,
+    '--rename-empty': sharedOption929 as typeof sharedOption929,
+    '--follow': sharedOption930 as typeof sharedOption930,
+    '-l': sharedOption931 as typeof sharedOption931,
+    '--minimal': sharedOption932 as typeof sharedOption932,
+    '--ignore-all-space': sharedOption933 as typeof sharedOption933,
+    '-w': sharedOption933 as typeof sharedOption933,
+    '--ignore-space-change': sharedOption934 as typeof sharedOption934,
+    '-b': sharedOption934 as typeof sharedOption934,
+    '--ignore-space-at-eol': sharedOption935 as typeof sharedOption935,
+    '--ignore-cr-at-eol': sharedOption936 as typeof sharedOption936,
+    '--ignore-blank-lines': sharedOption937 as typeof sharedOption937,
+    '--ignore-matching-lines': sharedOption938 as typeof sharedOption938,
+    '-I': sharedOption938 as typeof sharedOption938,
+    '--indent-heuristic': sharedOption939 as typeof sharedOption939,
+    '--patience': sharedOption940 as typeof sharedOption940,
+    '--histogram': sharedOption941 as typeof sharedOption941,
+    '--diff-algorithm': sharedOption942 as typeof sharedOption942,
+    '--anchored': sharedOption943 as typeof sharedOption943,
+    '--word-diff': sharedOption944 as typeof sharedOption944,
+    '--word-diff-regex': sharedOption945 as typeof sharedOption945,
+    '--color-words': sharedOption946 as typeof sharedOption946,
+    '--color-moved': sharedOption947 as typeof sharedOption947,
+    '--color-moved-ws': sharedOption948 as typeof sharedOption948,
+    '--relative': sharedOption949 as typeof sharedOption949,
+    '--text': sharedOption950 as typeof sharedOption950,
+    '-a': sharedOption950 as typeof sharedOption950,
+    '-R': sharedOption951 as typeof sharedOption951,
+    '--exit-code': sharedOption952 as typeof sharedOption952,
+    '--quiet': sharedOption953 as typeof sharedOption953,
+    '--ext-diff': sharedOption954 as typeof sharedOption954,
+    '--textconv': sharedOption955 as typeof sharedOption955,
+    '--ignore-submodules': sharedOption956 as typeof sharedOption956,
+    '--submodule': sharedOption957 as typeof sharedOption957,
+    '--ita-invisible-in-index': sharedOption958 as typeof sharedOption958,
+    '--ita-visible-in-index': sharedOption959 as typeof sharedOption959,
     '-S': sharedOption102 as typeof sharedOption102,
-    '-G': sharedOption956 as typeof sharedOption956,
-    '--pickaxe-all': sharedOption957 as typeof sharedOption957,
-    '--pickaxe-regex': sharedOption958 as typeof sharedOption958,
-    '-O': sharedOption959 as typeof sharedOption959,
-    '--rotate-to': sharedOption960 as typeof sharedOption960,
-    '--skip-to': sharedOption961 as typeof sharedOption961,
-    '--find-object': sharedOption962 as typeof sharedOption962,
-    '--diff-filter': sharedOption963 as typeof sharedOption963,
-    '--max-depth': sharedOption964 as typeof sharedOption964,
-    '--output': sharedOption965 as typeof sharedOption965,
-    '--no-no-patch': sharedOption966 as typeof sharedOption966,
-    '--no-function-context': sharedOption967 as typeof sharedOption967,
-    '--no-compact-summary': sharedOption968 as typeof sharedOption968,
-    '--no-full-index': sharedOption969 as typeof sharedOption969,
-    '--no-color': sharedOption970 as typeof sharedOption970,
-    '--no-abbrev': sharedOption971 as typeof sharedOption971,
-    '--no-find-copies-harder': sharedOption972 as typeof sharedOption972,
-    '--no-rename-empty': sharedOption973 as typeof sharedOption973,
-    '--no-follow': sharedOption974 as typeof sharedOption974,
-    '--no-indent-heuristic': sharedOption975 as typeof sharedOption975,
-    '--no-color-moved': sharedOption976 as typeof sharedOption976,
-    '--no-color-moved-ws': sharedOption977 as typeof sharedOption977,
-    '--no-relative': sharedOption978 as typeof sharedOption978,
-    '--no-text': sharedOption979 as typeof sharedOption979,
-    '--no-exit-code': sharedOption980 as typeof sharedOption980,
-    '--no-quiet': sharedOption981 as typeof sharedOption981,
-    '--no-ext-diff': sharedOption982 as typeof sharedOption982,
-    '--no-textconv': sharedOption983 as typeof sharedOption983,
+    '-G': sharedOption960 as typeof sharedOption960,
+    '--pickaxe-all': sharedOption961 as typeof sharedOption961,
+    '--pickaxe-regex': sharedOption962 as typeof sharedOption962,
+    '-O': sharedOption963 as typeof sharedOption963,
+    '--rotate-to': sharedOption964 as typeof sharedOption964,
+    '--skip-to': sharedOption965 as typeof sharedOption965,
+    '--find-object': sharedOption966 as typeof sharedOption966,
+    '--diff-filter': sharedOption967 as typeof sharedOption967,
+    '--max-depth': sharedOption968 as typeof sharedOption968,
+    '--output': sharedOption969 as typeof sharedOption969,
+    '--no-no-patch': sharedOption970 as typeof sharedOption970,
+    '--no-function-context': sharedOption971 as typeof sharedOption971,
+    '--no-compact-summary': sharedOption972 as typeof sharedOption972,
+    '--no-full-index': sharedOption973 as typeof sharedOption973,
+    '--no-color': sharedOption974 as typeof sharedOption974,
+    '--no-abbrev': sharedOption975 as typeof sharedOption975,
+    '--no-find-copies-harder': sharedOption976 as typeof sharedOption976,
+    '--no-rename-empty': sharedOption977 as typeof sharedOption977,
+    '--no-follow': sharedOption978 as typeof sharedOption978,
+    '--no-indent-heuristic': sharedOption979 as typeof sharedOption979,
+    '--no-color-moved': sharedOption980 as typeof sharedOption980,
+    '--no-color-moved-ws': sharedOption981 as typeof sharedOption981,
+    '--no-relative': sharedOption982 as typeof sharedOption982,
+    '--no-text': sharedOption983 as typeof sharedOption983,
+    '--no-exit-code': sharedOption984 as typeof sharedOption984,
+    '--no-quiet': sharedOption985 as typeof sharedOption985,
+    '--no-ext-diff': sharedOption986 as typeof sharedOption986,
+    '--no-textconv': sharedOption987 as typeof sharedOption987,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--abbrev-commit': sharedOption984 as typeof sharedOption984,
-    '--after': sharedOption985 as typeof sharedOption985,
-    '--all': sharedOption986 as typeof sharedOption986,
-    '--all-match': sharedOption987 as typeof sharedOption987,
-    '--alternate-refs': sharedOption988 as typeof sharedOption988,
-    '--always': sharedOption989 as typeof sharedOption989,
-    '--ancestry-path': sharedOption990 as typeof sharedOption990,
-    '--author': sharedOption991 as typeof sharedOption991,
-    '--author-date-order': sharedOption992 as typeof sharedOption992,
-    '--basic-regexp': sharedOption993 as typeof sharedOption993,
-    '--before': sharedOption994 as typeof sharedOption994,
-    '--bisect': sharedOption995 as typeof sharedOption995,
-    '--boundary': sharedOption996 as typeof sharedOption996,
-    '--branches': sharedOption997 as typeof sharedOption997,
-    '--cc': sharedOption998 as typeof sharedOption998,
-    '--cherry': sharedOption999 as typeof sharedOption999,
-    '--cherry-mark': sharedOption1000 as typeof sharedOption1000,
-    '--cherry-pick': sharedOption1001 as typeof sharedOption1001,
-    '--children': sharedOption1002 as typeof sharedOption1002,
-    '--combined-all-paths': sharedOption1003 as typeof sharedOption1003,
-    '--committer': sharedOption1004 as typeof sharedOption1004,
-    '--count': sharedOption1005 as typeof sharedOption1005,
-    '--date': sharedOption1006 as typeof sharedOption1006,
-    '--date-order': sharedOption1007 as typeof sharedOption1007,
-    '--dd': sharedOption1008 as typeof sharedOption1008,
-    '--default': sharedOption1009 as typeof sharedOption1009,
-    '--dense': sharedOption1010 as typeof sharedOption1010,
-    '--diff-merges': sharedOption1011 as typeof sharedOption1011,
-    '--do-walk': sharedOption1012 as typeof sharedOption1012,
-    '--encode-email-headers': sharedOption1013 as typeof sharedOption1013,
-    '--encoding': sharedOption1014 as typeof sharedOption1014,
-    '--exclude': sharedOption1015 as typeof sharedOption1015,
-    '--exclude-first-parent-only': sharedOption1016 as typeof sharedOption1016,
-    '--exclude-hidden': sharedOption1017 as typeof sharedOption1017,
-    '--expand-tabs': sharedOption1018 as typeof sharedOption1018,
-    '--extended-regexp': sharedOption1019 as typeof sharedOption1019,
-    '--first-parent': sharedOption1020 as typeof sharedOption1020,
-    '--fixed-strings': sharedOption1021 as typeof sharedOption1021,
-    '--format': sharedOption1022 as typeof sharedOption1022,
-    '--full-diff': sharedOption1023 as typeof sharedOption1023,
-    '--full-history': sharedOption1024 as typeof sharedOption1024,
-    '--glob': sharedOption1025 as typeof sharedOption1025,
-    '--graph': sharedOption1026 as typeof sharedOption1026,
-    '--graph-lane-limit': sharedOption1027 as typeof sharedOption1027,
-    '--grep': sharedOption1028 as typeof sharedOption1028,
-    '--grep-reflog': sharedOption1029 as typeof sharedOption1029,
-    '--ignore-missing': sharedOption1030 as typeof sharedOption1030,
-    '--in-commit-order': sharedOption1031 as typeof sharedOption1031,
-    '--indexed-objects': sharedOption1032 as typeof sharedOption1032,
-    '--invert-grep': sharedOption1033 as typeof sharedOption1033,
-    '--left-only': sharedOption1034 as typeof sharedOption1034,
-    '--left-right': sharedOption1035 as typeof sharedOption1035,
-    '--log-size': sharedOption1036 as typeof sharedOption1036,
-    '--max-age': sharedOption1037 as typeof sharedOption1037,
-    '--max-count': sharedOption1038 as typeof sharedOption1038,
-    '--max-count-oldest': sharedOption1039 as typeof sharedOption1039,
-    '--max-parents': sharedOption1040 as typeof sharedOption1040,
-    '--maximal-only': sharedOption1041 as typeof sharedOption1041,
-    '--merge': sharedOption1042 as typeof sharedOption1042,
-    '--merges': sharedOption1043 as typeof sharedOption1043,
-    '--min-age': sharedOption1044 as typeof sharedOption1044,
-    '--min-parents': sharedOption1045 as typeof sharedOption1045,
-    '--no-abbrev-commit': sharedOption1046 as typeof sharedOption1046,
-    '--no-commit-id': sharedOption1047 as typeof sharedOption1047,
-    '--no-diff-merges': sharedOption1048 as typeof sharedOption1048,
-    '--no-encode-email-headers': sharedOption1049 as typeof sharedOption1049,
-    '--no-expand-tabs': sharedOption1050 as typeof sharedOption1050,
-    '--no-graph': sharedOption1051 as typeof sharedOption1051,
-    '--no-kept-objects': sharedOption1052 as typeof sharedOption1052,
-    '--no-max-parents': sharedOption1053 as typeof sharedOption1053,
-    '--no-merges': sharedOption1054 as typeof sharedOption1054,
-    '--no-min-parents': sharedOption1055 as typeof sharedOption1055,
-    '--no-notes': sharedOption1056 as typeof sharedOption1056,
-    '--no-show-signature': sharedOption1057 as typeof sharedOption1057,
-    '--no-standard-notes': sharedOption1058 as typeof sharedOption1058,
-    '--no-walk': sharedOption1059 as typeof sharedOption1059,
-    '--not': sharedOption1060 as typeof sharedOption1060,
-    '--notes': sharedOption1061 as typeof sharedOption1061,
-    '--objects': sharedOption1062 as typeof sharedOption1062,
-    '--objects-edge': sharedOption1063 as typeof sharedOption1063,
-    '--objects-edge-aggressive': sharedOption1064 as typeof sharedOption1064,
-    '--oneline': sharedOption1065 as typeof sharedOption1065,
-    '--parents': sharedOption1066 as typeof sharedOption1066,
-    '--perl-regexp': sharedOption1067 as typeof sharedOption1067,
-    '--pretty': sharedOption1068 as typeof sharedOption1068,
-    '--reflog': sharedOption1069 as typeof sharedOption1069,
-    '--regexp-ignore-case': sharedOption1070 as typeof sharedOption1070,
-    '--relative-date': sharedOption1071 as typeof sharedOption1071,
-    '--remerge-diff': sharedOption1072 as typeof sharedOption1072,
-    '--remotes': sharedOption1073 as typeof sharedOption1073,
-    '--remove-empty': sharedOption1074 as typeof sharedOption1074,
-    '--reverse': sharedOption1075 as typeof sharedOption1075,
-    '--right-only': sharedOption1076 as typeof sharedOption1076,
-    '--root': sharedOption1077 as typeof sharedOption1077,
-    '--show-linear-break': sharedOption1078 as typeof sharedOption1078,
-    '--show-notes': sharedOption1079 as typeof sharedOption1079,
-    '--show-notes-by-default': sharedOption1080 as typeof sharedOption1080,
-    '--show-pulls': sharedOption1081 as typeof sharedOption1081,
-    '--show-signature': sharedOption1082 as typeof sharedOption1082,
-    '--simplify-by-decoration': sharedOption1083 as typeof sharedOption1083,
-    '--simplify-merges': sharedOption1084 as typeof sharedOption1084,
-    '--since': sharedOption985 as typeof sharedOption985,
-    '--since-as-filter': sharedOption1085 as typeof sharedOption1085,
-    '--single-worktree': sharedOption1086 as typeof sharedOption1086,
-    '--skip': sharedOption1087 as typeof sharedOption1087,
-    '--sparse': sharedOption1088 as typeof sharedOption1088,
-    '--standard-notes': sharedOption1089 as typeof sharedOption1089,
-    '--stdin': sharedOption1090 as typeof sharedOption1090,
-    '--tags': sharedOption1091 as typeof sharedOption1091,
-    '--topo-order': sharedOption1092 as typeof sharedOption1092,
-    '--unpacked': sharedOption1093 as typeof sharedOption1093,
-    '--until': sharedOption994 as typeof sharedOption994,
-    '--verify-objects': sharedOption1094 as typeof sharedOption1094,
-    '--walk-reflogs': sharedOption1095 as typeof sharedOption1095,
-    '-E': sharedOption1019 as typeof sharedOption1019,
-    '-F': sharedOption1021 as typeof sharedOption1021,
-    '-P': sharedOption1067 as typeof sharedOption1067,
-    '-c': sharedOption1096 as typeof sharedOption1096,
-    '-g': sharedOption1095 as typeof sharedOption1095,
-    '-i': sharedOption1070 as typeof sharedOption1070,
-    '-m': sharedOption1097 as typeof sharedOption1097,
-    '-n': sharedOption1098 as typeof sharedOption1098,
+    '--abbrev-commit': sharedOption988 as typeof sharedOption988,
+    '--after': sharedOption989 as typeof sharedOption989,
+    '--all': sharedOption990 as typeof sharedOption990,
+    '--all-match': sharedOption991 as typeof sharedOption991,
+    '--alternate-refs': sharedOption992 as typeof sharedOption992,
+    '--always': sharedOption993 as typeof sharedOption993,
+    '--ancestry-path': sharedOption994 as typeof sharedOption994,
+    '--author': sharedOption995 as typeof sharedOption995,
+    '--author-date-order': sharedOption996 as typeof sharedOption996,
+    '--basic-regexp': sharedOption997 as typeof sharedOption997,
+    '--before': sharedOption998 as typeof sharedOption998,
+    '--bisect': sharedOption999 as typeof sharedOption999,
+    '--boundary': sharedOption1000 as typeof sharedOption1000,
+    '--branches': sharedOption1001 as typeof sharedOption1001,
+    '--cc': sharedOption1002 as typeof sharedOption1002,
+    '--cherry': sharedOption1003 as typeof sharedOption1003,
+    '--cherry-mark': sharedOption1004 as typeof sharedOption1004,
+    '--cherry-pick': sharedOption1005 as typeof sharedOption1005,
+    '--children': sharedOption1006 as typeof sharedOption1006,
+    '--combined-all-paths': sharedOption1007 as typeof sharedOption1007,
+    '--committer': sharedOption1008 as typeof sharedOption1008,
+    '--count': sharedOption1009 as typeof sharedOption1009,
+    '--date': sharedOption1010 as typeof sharedOption1010,
+    '--date-order': sharedOption1011 as typeof sharedOption1011,
+    '--dd': sharedOption1012 as typeof sharedOption1012,
+    '--default': sharedOption1013 as typeof sharedOption1013,
+    '--dense': sharedOption1014 as typeof sharedOption1014,
+    '--diff-merges': sharedOption1015 as typeof sharedOption1015,
+    '--do-walk': sharedOption1016 as typeof sharedOption1016,
+    '--encode-email-headers': sharedOption1017 as typeof sharedOption1017,
+    '--encoding': sharedOption1018 as typeof sharedOption1018,
+    '--exclude': sharedOption1019 as typeof sharedOption1019,
+    '--exclude-first-parent-only': sharedOption1020 as typeof sharedOption1020,
+    '--exclude-hidden': sharedOption1021 as typeof sharedOption1021,
+    '--expand-tabs': sharedOption1022 as typeof sharedOption1022,
+    '--extended-regexp': sharedOption1023 as typeof sharedOption1023,
+    '--first-parent': sharedOption1024 as typeof sharedOption1024,
+    '--fixed-strings': sharedOption1025 as typeof sharedOption1025,
+    '--format': sharedOption1026 as typeof sharedOption1026,
+    '--full-diff': sharedOption1027 as typeof sharedOption1027,
+    '--full-history': sharedOption1028 as typeof sharedOption1028,
+    '--glob': sharedOption1029 as typeof sharedOption1029,
+    '--graph': sharedOption1030 as typeof sharedOption1030,
+    '--graph-lane-limit': sharedOption1031 as typeof sharedOption1031,
+    '--grep': sharedOption1032 as typeof sharedOption1032,
+    '--grep-reflog': sharedOption1033 as typeof sharedOption1033,
+    '--ignore-missing': sharedOption1034 as typeof sharedOption1034,
+    '--in-commit-order': sharedOption1035 as typeof sharedOption1035,
+    '--indexed-objects': sharedOption1036 as typeof sharedOption1036,
+    '--invert-grep': sharedOption1037 as typeof sharedOption1037,
+    '--left-only': sharedOption1038 as typeof sharedOption1038,
+    '--left-right': sharedOption1039 as typeof sharedOption1039,
+    '--log-size': sharedOption1040 as typeof sharedOption1040,
+    '--max-age': sharedOption1041 as typeof sharedOption1041,
+    '--max-count': sharedOption1042 as typeof sharedOption1042,
+    '--max-count-oldest': sharedOption1043 as typeof sharedOption1043,
+    '--max-parents': sharedOption1044 as typeof sharedOption1044,
+    '--maximal-only': sharedOption1045 as typeof sharedOption1045,
+    '--merge': sharedOption1046 as typeof sharedOption1046,
+    '--merges': sharedOption1047 as typeof sharedOption1047,
+    '--min-age': sharedOption1048 as typeof sharedOption1048,
+    '--min-parents': sharedOption1049 as typeof sharedOption1049,
+    '--no-abbrev-commit': sharedOption1050 as typeof sharedOption1050,
+    '--no-commit-id': sharedOption1051 as typeof sharedOption1051,
+    '--no-diff-merges': sharedOption1052 as typeof sharedOption1052,
+    '--no-encode-email-headers': sharedOption1053 as typeof sharedOption1053,
+    '--no-expand-tabs': sharedOption1054 as typeof sharedOption1054,
+    '--no-graph': sharedOption1055 as typeof sharedOption1055,
+    '--no-kept-objects': sharedOption1056 as typeof sharedOption1056,
+    '--no-max-parents': sharedOption1057 as typeof sharedOption1057,
+    '--no-merges': sharedOption1058 as typeof sharedOption1058,
+    '--no-min-parents': sharedOption1059 as typeof sharedOption1059,
+    '--no-notes': sharedOption1060 as typeof sharedOption1060,
+    '--no-show-signature': sharedOption1061 as typeof sharedOption1061,
+    '--no-standard-notes': sharedOption1062 as typeof sharedOption1062,
+    '--no-walk': sharedOption1063 as typeof sharedOption1063,
+    '--not': sharedOption1064 as typeof sharedOption1064,
+    '--notes': sharedOption1065 as typeof sharedOption1065,
+    '--objects': sharedOption1066 as typeof sharedOption1066,
+    '--objects-edge': sharedOption1067 as typeof sharedOption1067,
+    '--objects-edge-aggressive': sharedOption1068 as typeof sharedOption1068,
+    '--oneline': sharedOption1069 as typeof sharedOption1069,
+    '--parents': sharedOption1070 as typeof sharedOption1070,
+    '--perl-regexp': sharedOption1071 as typeof sharedOption1071,
+    '--pretty': sharedOption1072 as typeof sharedOption1072,
+    '--reflog': sharedOption1073 as typeof sharedOption1073,
+    '--regexp-ignore-case': sharedOption1074 as typeof sharedOption1074,
+    '--relative-date': sharedOption1075 as typeof sharedOption1075,
+    '--remerge-diff': sharedOption1076 as typeof sharedOption1076,
+    '--remotes': sharedOption1077 as typeof sharedOption1077,
+    '--remove-empty': sharedOption1078 as typeof sharedOption1078,
+    '--reverse': sharedOption1079 as typeof sharedOption1079,
+    '--right-only': sharedOption1080 as typeof sharedOption1080,
+    '--root': sharedOption1081 as typeof sharedOption1081,
+    '--show-linear-break': sharedOption1082 as typeof sharedOption1082,
+    '--show-notes': sharedOption1083 as typeof sharedOption1083,
+    '--show-notes-by-default': sharedOption1084 as typeof sharedOption1084,
+    '--show-pulls': sharedOption1085 as typeof sharedOption1085,
+    '--show-signature': sharedOption1086 as typeof sharedOption1086,
+    '--simplify-by-decoration': sharedOption1087 as typeof sharedOption1087,
+    '--simplify-merges': sharedOption1088 as typeof sharedOption1088,
+    '--since': sharedOption989 as typeof sharedOption989,
+    '--since-as-filter': sharedOption1089 as typeof sharedOption1089,
+    '--single-worktree': sharedOption1090 as typeof sharedOption1090,
+    '--skip': sharedOption1091 as typeof sharedOption1091,
+    '--sparse': sharedOption1092 as typeof sharedOption1092,
+    '--standard-notes': sharedOption1093 as typeof sharedOption1093,
+    '--stdin': sharedOption1094 as typeof sharedOption1094,
+    '--tags': sharedOption1095 as typeof sharedOption1095,
+    '--topo-order': sharedOption1096 as typeof sharedOption1096,
+    '--unpacked': sharedOption1097 as typeof sharedOption1097,
+    '--until': sharedOption998 as typeof sharedOption998,
+    '--verify-objects': sharedOption1098 as typeof sharedOption1098,
+    '--walk-reflogs': sharedOption1099 as typeof sharedOption1099,
+    '-E': sharedOption1023 as typeof sharedOption1023,
+    '-F': sharedOption1025 as typeof sharedOption1025,
+    '-P': sharedOption1071 as typeof sharedOption1071,
+    '-c': sharedOption1100 as typeof sharedOption1100,
+    '-g': sharedOption1099 as typeof sharedOption1099,
+    '-i': sharedOption1074 as typeof sharedOption1074,
+    '-m': sharedOption1101 as typeof sharedOption1101,
+    '-n': sharedOption1102 as typeof sharedOption1102,
     '-r': sharedOption50 as typeof sharedOption50,
-    '-t': sharedOption1099 as typeof sharedOption1099,
-    '-v': sharedOption1100 as typeof sharedOption1100,
-    '--filter': sharedOption1101 as typeof sharedOption1101,
-    '--no-filter': sharedOption1102 as typeof sharedOption1102,
-    '--quit': sharedOption1103 as typeof sharedOption1103,
-    '--continue': sharedOption1104 as typeof sharedOption1104,
-    '--abort': sharedOption1105 as typeof sharedOption1105,
+    '-t': sharedOption1103 as typeof sharedOption1103,
+    '-v': sharedOption1104 as typeof sharedOption1104,
+    '--filter': sharedOption1105 as typeof sharedOption1105,
+    '--no-filter': sharedOption1106 as typeof sharedOption1106,
+    '--quit': sharedOption1107 as typeof sharedOption1107,
+    '--continue': sharedOption1108 as typeof sharedOption1108,
+    '--abort': sharedOption1109 as typeof sharedOption1109,
     '--cleanup': sharedOption100 as typeof sharedOption100,
-    '--no-commit': sharedOption1098 as typeof sharedOption1098,
+    '--no-commit': sharedOption1102 as typeof sharedOption1102,
     '--edit': sharedOption13 as typeof sharedOption13,
     '-e': sharedOption13 as typeof sharedOption13,
     '--signoff': sharedOption98 as typeof sharedOption98,
-    '--mainline': sharedOption1097 as typeof sharedOption1097,
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
+    '--mainline': sharedOption1101 as typeof sharedOption1101,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
     '--strategy': sharedOption358 as typeof sharedOption358,
-    '--strategy-option': sharedOption844 as typeof sharedOption844,
+    '--strategy-option': sharedOption848 as typeof sharedOption848,
     '--gpg-sign': sharedOption101 as typeof sharedOption101,
     '-x': sharedOption56 as typeof sharedOption56,
-    '--ff': sharedOption1106 as typeof sharedOption1106,
+    '--ff': sharedOption1110 as typeof sharedOption1110,
     '--allow-empty': sharedOption114 as typeof sharedOption114,
     '--allow-empty-message': sharedOption115 as typeof sharedOption115,
     '--keep-redundant-commits': {
       key: 'keep-redundant-commits',
       value: 'flag',
     },
-    '--empty': sharedOption1107 as typeof sharedOption1107,
+    '--empty': sharedOption1111 as typeof sharedOption1111,
     '--no-cleanup': sharedOption120 as typeof sharedOption120,
-    '--commit': sharedOption1108 as typeof sharedOption1108,
-    '--no-no-commit': sharedOption1108 as typeof sharedOption1108,
+    '--commit': sharedOption1112 as typeof sharedOption1112,
+    '--no-no-commit': sharedOption1112 as typeof sharedOption1112,
     '--no-edit': sharedOption33 as typeof sharedOption33,
     '--no-signoff': sharedOption119 as typeof sharedOption119,
-    '--no-mainline': sharedOption1109 as typeof sharedOption1109,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--no-mainline': sharedOption1113 as typeof sharedOption1113,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--no-strategy': sharedOption361 as typeof sharedOption361,
-    '--no-strategy-option': sharedOption856 as typeof sharedOption856,
+    '--no-strategy-option': sharedOption860 as typeof sharedOption860,
     '--no-gpg-sign': sharedOption121 as typeof sharedOption121,
-    '--no-ff': sharedOption1110 as typeof sharedOption1110,
+    '--no-ff': sharedOption1114 as typeof sharedOption1114,
     '--no-allow-empty': sharedOption129 as typeof sharedOption129,
     '--no-allow-empty-message': sharedOption130 as typeof sharedOption130,
     '--no-keep-redundant-commits': {
@@ -52066,12 +53060,12 @@ const commandSpec85 = {
       source: 'Git 2.55.0 builtin/revert.c:run_sequencer',
       reason:
         'Normal replay needs a commit from argv: a revision operand or a revision option that adds refs (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --stdin, --bisect); walk options such as --no-walk, --reverse or -1 alone leave an empty commit set.',
-      guard: sharedPredicates125 as typeof sharedPredicates125,
+      guard: sharedPredicates127 as typeof sharedPredicates127,
       when: {
         key: 'argumentTokens',
         test: 'present',
       },
-      choices: sharedPredicates126 as typeof sharedPredicates126,
+      choices: sharedPredicates128 as typeof sharedPredicates128,
     },
     {
       id: 'cherry-pick.empty-revision',
@@ -52094,7 +53088,7 @@ const commandSpec85 = {
         key: 'quit',
         test: 'active',
       },
-      others: sharedPredicates127 as typeof sharedPredicates127,
+      others: sharedPredicates129 as typeof sharedPredicates129,
     },
     {
       id: 'cherry-pick.quit-operands',
@@ -52121,7 +53115,7 @@ const commandSpec85 = {
         key: 'continue',
         test: 'active',
       },
-      others: sharedPredicates127 as typeof sharedPredicates127,
+      others: sharedPredicates129 as typeof sharedPredicates129,
     },
     {
       id: 'cherry-pick.continue-operands',
@@ -52148,7 +53142,7 @@ const commandSpec85 = {
         key: 'abort',
         test: 'active',
       },
-      others: sharedPredicates127 as typeof sharedPredicates127,
+      others: sharedPredicates129 as typeof sharedPredicates129,
     },
     {
       id: 'cherry-pick.abort-operands',
@@ -52175,7 +53169,7 @@ const commandSpec85 = {
         key: 'skip',
         test: 'active',
       },
-      others: sharedPredicates127 as typeof sharedPredicates127,
+      others: sharedPredicates129 as typeof sharedPredicates129,
     },
     {
       id: 'cherry-pick.skip-operands',
@@ -52662,278 +53656,278 @@ const commandSpec86 = {
     'empty-operand': '',
   },
   options: {
-    '--patch': sharedOption877 as typeof sharedOption877,
-    '-p': sharedOption877 as typeof sharedOption877,
-    '--no-patch': sharedOption878 as typeof sharedOption878,
+    '--patch': sharedOption881 as typeof sharedOption881,
+    '-p': sharedOption881 as typeof sharedOption881,
+    '--no-patch': sharedOption882 as typeof sharedOption882,
     '-s': sharedOption98 as typeof sharedOption98,
-    '-u': sharedOption879 as typeof sharedOption879,
-    '--unified': sharedOption880 as typeof sharedOption880,
-    '-U': sharedOption881 as typeof sharedOption881,
-    '--function-context': sharedOption882 as typeof sharedOption882,
-    '-W': sharedOption882 as typeof sharedOption882,
-    '--raw': sharedOption883 as typeof sharedOption883,
-    '--patch-with-raw': sharedOption884 as typeof sharedOption884,
-    '--patch-with-stat': sharedOption885 as typeof sharedOption885,
-    '--numstat': sharedOption886 as typeof sharedOption886,
-    '--shortstat': sharedOption887 as typeof sharedOption887,
-    '--dirstat': sharedOption888 as typeof sharedOption888,
-    '-X': sharedOption844 as typeof sharedOption844,
-    '--cumulative': sharedOption889 as typeof sharedOption889,
-    '--dirstat-by-file': sharedOption890 as typeof sharedOption890,
-    '--check': sharedOption891 as typeof sharedOption891,
-    '--summary': sharedOption892 as typeof sharedOption892,
-    '--name-only': sharedOption893 as typeof sharedOption893,
-    '--name-status': sharedOption894 as typeof sharedOption894,
-    '--stat': sharedOption895 as typeof sharedOption895,
-    '--stat-width': sharedOption896 as typeof sharedOption896,
-    '--stat-name-width': sharedOption897 as typeof sharedOption897,
-    '--stat-graph-width': sharedOption898 as typeof sharedOption898,
-    '--stat-count': sharedOption899 as typeof sharedOption899,
-    '--compact-summary': sharedOption900 as typeof sharedOption900,
-    '--binary': sharedOption901 as typeof sharedOption901,
-    '--full-index': sharedOption902 as typeof sharedOption902,
-    '--color': sharedOption903 as typeof sharedOption903,
-    '--ws-error-highlight': sharedOption904 as typeof sharedOption904,
-    '-z': sharedOption905 as typeof sharedOption905,
-    '--abbrev': sharedOption906 as typeof sharedOption906,
-    '--src-prefix': sharedOption907 as typeof sharedOption907,
-    '--dst-prefix': sharedOption908 as typeof sharedOption908,
-    '--line-prefix': sharedOption909 as typeof sharedOption909,
-    '--no-prefix': sharedOption910 as typeof sharedOption910,
-    '--default-prefix': sharedOption911 as typeof sharedOption911,
-    '--inter-hunk-context': sharedOption912 as typeof sharedOption912,
-    '--output-indicator-new': sharedOption913 as typeof sharedOption913,
-    '--output-indicator-old': sharedOption914 as typeof sharedOption914,
-    '--output-indicator-context': sharedOption915 as typeof sharedOption915,
-    '--break-rewrites': sharedOption916 as typeof sharedOption916,
-    '-B': sharedOption917 as typeof sharedOption917,
-    '--find-renames': sharedOption918 as typeof sharedOption918,
-    '-M': sharedOption919 as typeof sharedOption919,
-    '--irreversible-delete': sharedOption920 as typeof sharedOption920,
-    '-D': sharedOption920 as typeof sharedOption920,
-    '--find-copies': sharedOption921 as typeof sharedOption921,
-    '-C': sharedOption922 as typeof sharedOption922,
-    '--find-copies-harder': sharedOption923 as typeof sharedOption923,
-    '--no-renames': sharedOption924 as typeof sharedOption924,
-    '--rename-empty': sharedOption925 as typeof sharedOption925,
-    '--follow': sharedOption926 as typeof sharedOption926,
-    '-l': sharedOption927 as typeof sharedOption927,
-    '--minimal': sharedOption928 as typeof sharedOption928,
-    '--ignore-all-space': sharedOption929 as typeof sharedOption929,
-    '-w': sharedOption929 as typeof sharedOption929,
-    '--ignore-space-change': sharedOption930 as typeof sharedOption930,
-    '-b': sharedOption930 as typeof sharedOption930,
-    '--ignore-space-at-eol': sharedOption931 as typeof sharedOption931,
-    '--ignore-cr-at-eol': sharedOption932 as typeof sharedOption932,
-    '--ignore-blank-lines': sharedOption933 as typeof sharedOption933,
-    '--ignore-matching-lines': sharedOption934 as typeof sharedOption934,
-    '-I': sharedOption934 as typeof sharedOption934,
-    '--indent-heuristic': sharedOption935 as typeof sharedOption935,
-    '--patience': sharedOption936 as typeof sharedOption936,
-    '--histogram': sharedOption937 as typeof sharedOption937,
-    '--diff-algorithm': sharedOption938 as typeof sharedOption938,
-    '--anchored': sharedOption939 as typeof sharedOption939,
-    '--word-diff': sharedOption940 as typeof sharedOption940,
-    '--word-diff-regex': sharedOption941 as typeof sharedOption941,
-    '--color-words': sharedOption942 as typeof sharedOption942,
-    '--color-moved': sharedOption943 as typeof sharedOption943,
-    '--color-moved-ws': sharedOption944 as typeof sharedOption944,
-    '--relative': sharedOption945 as typeof sharedOption945,
-    '--text': sharedOption946 as typeof sharedOption946,
-    '-a': sharedOption946 as typeof sharedOption946,
-    '-R': sharedOption947 as typeof sharedOption947,
-    '--exit-code': sharedOption948 as typeof sharedOption948,
-    '--quiet': sharedOption949 as typeof sharedOption949,
-    '--ext-diff': sharedOption950 as typeof sharedOption950,
-    '--textconv': sharedOption951 as typeof sharedOption951,
-    '--ignore-submodules': sharedOption952 as typeof sharedOption952,
-    '--submodule': sharedOption953 as typeof sharedOption953,
-    '--ita-invisible-in-index': sharedOption954 as typeof sharedOption954,
-    '--ita-visible-in-index': sharedOption955 as typeof sharedOption955,
+    '-u': sharedOption883 as typeof sharedOption883,
+    '--unified': sharedOption884 as typeof sharedOption884,
+    '-U': sharedOption885 as typeof sharedOption885,
+    '--function-context': sharedOption886 as typeof sharedOption886,
+    '-W': sharedOption886 as typeof sharedOption886,
+    '--raw': sharedOption887 as typeof sharedOption887,
+    '--patch-with-raw': sharedOption888 as typeof sharedOption888,
+    '--patch-with-stat': sharedOption889 as typeof sharedOption889,
+    '--numstat': sharedOption890 as typeof sharedOption890,
+    '--shortstat': sharedOption891 as typeof sharedOption891,
+    '--dirstat': sharedOption892 as typeof sharedOption892,
+    '-X': sharedOption848 as typeof sharedOption848,
+    '--cumulative': sharedOption893 as typeof sharedOption893,
+    '--dirstat-by-file': sharedOption894 as typeof sharedOption894,
+    '--check': sharedOption895 as typeof sharedOption895,
+    '--summary': sharedOption896 as typeof sharedOption896,
+    '--name-only': sharedOption897 as typeof sharedOption897,
+    '--name-status': sharedOption898 as typeof sharedOption898,
+    '--stat': sharedOption899 as typeof sharedOption899,
+    '--stat-width': sharedOption900 as typeof sharedOption900,
+    '--stat-name-width': sharedOption901 as typeof sharedOption901,
+    '--stat-graph-width': sharedOption902 as typeof sharedOption902,
+    '--stat-count': sharedOption903 as typeof sharedOption903,
+    '--compact-summary': sharedOption904 as typeof sharedOption904,
+    '--binary': sharedOption905 as typeof sharedOption905,
+    '--full-index': sharedOption906 as typeof sharedOption906,
+    '--color': sharedOption907 as typeof sharedOption907,
+    '--ws-error-highlight': sharedOption908 as typeof sharedOption908,
+    '-z': sharedOption909 as typeof sharedOption909,
+    '--abbrev': sharedOption910 as typeof sharedOption910,
+    '--src-prefix': sharedOption911 as typeof sharedOption911,
+    '--dst-prefix': sharedOption912 as typeof sharedOption912,
+    '--line-prefix': sharedOption913 as typeof sharedOption913,
+    '--no-prefix': sharedOption914 as typeof sharedOption914,
+    '--default-prefix': sharedOption915 as typeof sharedOption915,
+    '--inter-hunk-context': sharedOption916 as typeof sharedOption916,
+    '--output-indicator-new': sharedOption917 as typeof sharedOption917,
+    '--output-indicator-old': sharedOption918 as typeof sharedOption918,
+    '--output-indicator-context': sharedOption919 as typeof sharedOption919,
+    '--break-rewrites': sharedOption920 as typeof sharedOption920,
+    '-B': sharedOption921 as typeof sharedOption921,
+    '--find-renames': sharedOption922 as typeof sharedOption922,
+    '-M': sharedOption923 as typeof sharedOption923,
+    '--irreversible-delete': sharedOption924 as typeof sharedOption924,
+    '-D': sharedOption924 as typeof sharedOption924,
+    '--find-copies': sharedOption925 as typeof sharedOption925,
+    '-C': sharedOption926 as typeof sharedOption926,
+    '--find-copies-harder': sharedOption927 as typeof sharedOption927,
+    '--no-renames': sharedOption928 as typeof sharedOption928,
+    '--rename-empty': sharedOption929 as typeof sharedOption929,
+    '--follow': sharedOption930 as typeof sharedOption930,
+    '-l': sharedOption931 as typeof sharedOption931,
+    '--minimal': sharedOption932 as typeof sharedOption932,
+    '--ignore-all-space': sharedOption933 as typeof sharedOption933,
+    '-w': sharedOption933 as typeof sharedOption933,
+    '--ignore-space-change': sharedOption934 as typeof sharedOption934,
+    '-b': sharedOption934 as typeof sharedOption934,
+    '--ignore-space-at-eol': sharedOption935 as typeof sharedOption935,
+    '--ignore-cr-at-eol': sharedOption936 as typeof sharedOption936,
+    '--ignore-blank-lines': sharedOption937 as typeof sharedOption937,
+    '--ignore-matching-lines': sharedOption938 as typeof sharedOption938,
+    '-I': sharedOption938 as typeof sharedOption938,
+    '--indent-heuristic': sharedOption939 as typeof sharedOption939,
+    '--patience': sharedOption940 as typeof sharedOption940,
+    '--histogram': sharedOption941 as typeof sharedOption941,
+    '--diff-algorithm': sharedOption942 as typeof sharedOption942,
+    '--anchored': sharedOption943 as typeof sharedOption943,
+    '--word-diff': sharedOption944 as typeof sharedOption944,
+    '--word-diff-regex': sharedOption945 as typeof sharedOption945,
+    '--color-words': sharedOption946 as typeof sharedOption946,
+    '--color-moved': sharedOption947 as typeof sharedOption947,
+    '--color-moved-ws': sharedOption948 as typeof sharedOption948,
+    '--relative': sharedOption949 as typeof sharedOption949,
+    '--text': sharedOption950 as typeof sharedOption950,
+    '-a': sharedOption950 as typeof sharedOption950,
+    '-R': sharedOption951 as typeof sharedOption951,
+    '--exit-code': sharedOption952 as typeof sharedOption952,
+    '--quiet': sharedOption953 as typeof sharedOption953,
+    '--ext-diff': sharedOption954 as typeof sharedOption954,
+    '--textconv': sharedOption955 as typeof sharedOption955,
+    '--ignore-submodules': sharedOption956 as typeof sharedOption956,
+    '--submodule': sharedOption957 as typeof sharedOption957,
+    '--ita-invisible-in-index': sharedOption958 as typeof sharedOption958,
+    '--ita-visible-in-index': sharedOption959 as typeof sharedOption959,
     '-S': sharedOption102 as typeof sharedOption102,
-    '-G': sharedOption956 as typeof sharedOption956,
-    '--pickaxe-all': sharedOption957 as typeof sharedOption957,
-    '--pickaxe-regex': sharedOption958 as typeof sharedOption958,
-    '-O': sharedOption959 as typeof sharedOption959,
-    '--rotate-to': sharedOption960 as typeof sharedOption960,
-    '--skip-to': sharedOption961 as typeof sharedOption961,
-    '--find-object': sharedOption962 as typeof sharedOption962,
-    '--diff-filter': sharedOption963 as typeof sharedOption963,
-    '--max-depth': sharedOption964 as typeof sharedOption964,
-    '--output': sharedOption965 as typeof sharedOption965,
-    '--no-no-patch': sharedOption966 as typeof sharedOption966,
-    '--no-function-context': sharedOption967 as typeof sharedOption967,
-    '--no-compact-summary': sharedOption968 as typeof sharedOption968,
-    '--no-full-index': sharedOption969 as typeof sharedOption969,
-    '--no-color': sharedOption970 as typeof sharedOption970,
-    '--no-abbrev': sharedOption971 as typeof sharedOption971,
-    '--no-find-copies-harder': sharedOption972 as typeof sharedOption972,
-    '--no-rename-empty': sharedOption973 as typeof sharedOption973,
-    '--no-follow': sharedOption974 as typeof sharedOption974,
-    '--no-indent-heuristic': sharedOption975 as typeof sharedOption975,
-    '--no-color-moved': sharedOption976 as typeof sharedOption976,
-    '--no-color-moved-ws': sharedOption977 as typeof sharedOption977,
-    '--no-relative': sharedOption978 as typeof sharedOption978,
-    '--no-text': sharedOption979 as typeof sharedOption979,
-    '--no-exit-code': sharedOption980 as typeof sharedOption980,
-    '--no-quiet': sharedOption981 as typeof sharedOption981,
-    '--no-ext-diff': sharedOption982 as typeof sharedOption982,
-    '--no-textconv': sharedOption983 as typeof sharedOption983,
+    '-G': sharedOption960 as typeof sharedOption960,
+    '--pickaxe-all': sharedOption961 as typeof sharedOption961,
+    '--pickaxe-regex': sharedOption962 as typeof sharedOption962,
+    '-O': sharedOption963 as typeof sharedOption963,
+    '--rotate-to': sharedOption964 as typeof sharedOption964,
+    '--skip-to': sharedOption965 as typeof sharedOption965,
+    '--find-object': sharedOption966 as typeof sharedOption966,
+    '--diff-filter': sharedOption967 as typeof sharedOption967,
+    '--max-depth': sharedOption968 as typeof sharedOption968,
+    '--output': sharedOption969 as typeof sharedOption969,
+    '--no-no-patch': sharedOption970 as typeof sharedOption970,
+    '--no-function-context': sharedOption971 as typeof sharedOption971,
+    '--no-compact-summary': sharedOption972 as typeof sharedOption972,
+    '--no-full-index': sharedOption973 as typeof sharedOption973,
+    '--no-color': sharedOption974 as typeof sharedOption974,
+    '--no-abbrev': sharedOption975 as typeof sharedOption975,
+    '--no-find-copies-harder': sharedOption976 as typeof sharedOption976,
+    '--no-rename-empty': sharedOption977 as typeof sharedOption977,
+    '--no-follow': sharedOption978 as typeof sharedOption978,
+    '--no-indent-heuristic': sharedOption979 as typeof sharedOption979,
+    '--no-color-moved': sharedOption980 as typeof sharedOption980,
+    '--no-color-moved-ws': sharedOption981 as typeof sharedOption981,
+    '--no-relative': sharedOption982 as typeof sharedOption982,
+    '--no-text': sharedOption983 as typeof sharedOption983,
+    '--no-exit-code': sharedOption984 as typeof sharedOption984,
+    '--no-quiet': sharedOption985 as typeof sharedOption985,
+    '--no-ext-diff': sharedOption986 as typeof sharedOption986,
+    '--no-textconv': sharedOption987 as typeof sharedOption987,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--abbrev-commit': sharedOption984 as typeof sharedOption984,
-    '--after': sharedOption985 as typeof sharedOption985,
-    '--all': sharedOption986 as typeof sharedOption986,
-    '--all-match': sharedOption987 as typeof sharedOption987,
-    '--alternate-refs': sharedOption988 as typeof sharedOption988,
-    '--always': sharedOption989 as typeof sharedOption989,
-    '--ancestry-path': sharedOption990 as typeof sharedOption990,
-    '--author': sharedOption991 as typeof sharedOption991,
-    '--author-date-order': sharedOption992 as typeof sharedOption992,
-    '--basic-regexp': sharedOption993 as typeof sharedOption993,
-    '--before': sharedOption994 as typeof sharedOption994,
-    '--bisect': sharedOption995 as typeof sharedOption995,
-    '--boundary': sharedOption996 as typeof sharedOption996,
-    '--branches': sharedOption997 as typeof sharedOption997,
-    '--cc': sharedOption998 as typeof sharedOption998,
-    '--cherry': sharedOption999 as typeof sharedOption999,
-    '--cherry-mark': sharedOption1000 as typeof sharedOption1000,
-    '--cherry-pick': sharedOption1001 as typeof sharedOption1001,
-    '--children': sharedOption1002 as typeof sharedOption1002,
-    '--combined-all-paths': sharedOption1003 as typeof sharedOption1003,
-    '--committer': sharedOption1004 as typeof sharedOption1004,
-    '--count': sharedOption1005 as typeof sharedOption1005,
-    '--date': sharedOption1006 as typeof sharedOption1006,
-    '--date-order': sharedOption1007 as typeof sharedOption1007,
-    '--dd': sharedOption1008 as typeof sharedOption1008,
-    '--default': sharedOption1009 as typeof sharedOption1009,
-    '--dense': sharedOption1010 as typeof sharedOption1010,
-    '--diff-merges': sharedOption1011 as typeof sharedOption1011,
-    '--do-walk': sharedOption1012 as typeof sharedOption1012,
-    '--encode-email-headers': sharedOption1013 as typeof sharedOption1013,
-    '--encoding': sharedOption1014 as typeof sharedOption1014,
-    '--exclude': sharedOption1015 as typeof sharedOption1015,
-    '--exclude-first-parent-only': sharedOption1016 as typeof sharedOption1016,
-    '--exclude-hidden': sharedOption1017 as typeof sharedOption1017,
-    '--expand-tabs': sharedOption1018 as typeof sharedOption1018,
-    '--extended-regexp': sharedOption1019 as typeof sharedOption1019,
-    '--first-parent': sharedOption1020 as typeof sharedOption1020,
-    '--fixed-strings': sharedOption1021 as typeof sharedOption1021,
-    '--format': sharedOption1022 as typeof sharedOption1022,
-    '--full-diff': sharedOption1023 as typeof sharedOption1023,
-    '--full-history': sharedOption1024 as typeof sharedOption1024,
-    '--glob': sharedOption1025 as typeof sharedOption1025,
-    '--graph': sharedOption1026 as typeof sharedOption1026,
-    '--graph-lane-limit': sharedOption1027 as typeof sharedOption1027,
-    '--grep': sharedOption1028 as typeof sharedOption1028,
-    '--grep-reflog': sharedOption1029 as typeof sharedOption1029,
-    '--ignore-missing': sharedOption1030 as typeof sharedOption1030,
-    '--in-commit-order': sharedOption1031 as typeof sharedOption1031,
-    '--indexed-objects': sharedOption1032 as typeof sharedOption1032,
-    '--invert-grep': sharedOption1033 as typeof sharedOption1033,
-    '--left-only': sharedOption1034 as typeof sharedOption1034,
-    '--left-right': sharedOption1035 as typeof sharedOption1035,
-    '--log-size': sharedOption1036 as typeof sharedOption1036,
-    '--max-age': sharedOption1037 as typeof sharedOption1037,
-    '--max-count': sharedOption1038 as typeof sharedOption1038,
-    '--max-count-oldest': sharedOption1039 as typeof sharedOption1039,
-    '--max-parents': sharedOption1040 as typeof sharedOption1040,
-    '--maximal-only': sharedOption1041 as typeof sharedOption1041,
-    '--merge': sharedOption1042 as typeof sharedOption1042,
-    '--merges': sharedOption1043 as typeof sharedOption1043,
-    '--min-age': sharedOption1044 as typeof sharedOption1044,
-    '--min-parents': sharedOption1045 as typeof sharedOption1045,
-    '--no-abbrev-commit': sharedOption1046 as typeof sharedOption1046,
-    '--no-commit-id': sharedOption1047 as typeof sharedOption1047,
-    '--no-diff-merges': sharedOption1048 as typeof sharedOption1048,
-    '--no-encode-email-headers': sharedOption1049 as typeof sharedOption1049,
-    '--no-expand-tabs': sharedOption1050 as typeof sharedOption1050,
-    '--no-graph': sharedOption1051 as typeof sharedOption1051,
-    '--no-kept-objects': sharedOption1052 as typeof sharedOption1052,
-    '--no-max-parents': sharedOption1053 as typeof sharedOption1053,
-    '--no-merges': sharedOption1054 as typeof sharedOption1054,
-    '--no-min-parents': sharedOption1055 as typeof sharedOption1055,
-    '--no-notes': sharedOption1056 as typeof sharedOption1056,
-    '--no-show-signature': sharedOption1057 as typeof sharedOption1057,
-    '--no-standard-notes': sharedOption1058 as typeof sharedOption1058,
-    '--no-walk': sharedOption1059 as typeof sharedOption1059,
-    '--not': sharedOption1060 as typeof sharedOption1060,
-    '--notes': sharedOption1061 as typeof sharedOption1061,
-    '--objects': sharedOption1062 as typeof sharedOption1062,
-    '--objects-edge': sharedOption1063 as typeof sharedOption1063,
-    '--objects-edge-aggressive': sharedOption1064 as typeof sharedOption1064,
-    '--oneline': sharedOption1065 as typeof sharedOption1065,
-    '--parents': sharedOption1066 as typeof sharedOption1066,
-    '--perl-regexp': sharedOption1067 as typeof sharedOption1067,
-    '--pretty': sharedOption1068 as typeof sharedOption1068,
-    '--reflog': sharedOption1069 as typeof sharedOption1069,
-    '--regexp-ignore-case': sharedOption1070 as typeof sharedOption1070,
-    '--relative-date': sharedOption1071 as typeof sharedOption1071,
-    '--remerge-diff': sharedOption1072 as typeof sharedOption1072,
-    '--remotes': sharedOption1073 as typeof sharedOption1073,
-    '--remove-empty': sharedOption1074 as typeof sharedOption1074,
-    '--reverse': sharedOption1075 as typeof sharedOption1075,
-    '--right-only': sharedOption1076 as typeof sharedOption1076,
-    '--root': sharedOption1077 as typeof sharedOption1077,
-    '--show-linear-break': sharedOption1078 as typeof sharedOption1078,
-    '--show-notes': sharedOption1079 as typeof sharedOption1079,
-    '--show-notes-by-default': sharedOption1080 as typeof sharedOption1080,
-    '--show-pulls': sharedOption1081 as typeof sharedOption1081,
-    '--show-signature': sharedOption1082 as typeof sharedOption1082,
-    '--simplify-by-decoration': sharedOption1083 as typeof sharedOption1083,
-    '--simplify-merges': sharedOption1084 as typeof sharedOption1084,
-    '--since': sharedOption985 as typeof sharedOption985,
-    '--since-as-filter': sharedOption1085 as typeof sharedOption1085,
-    '--single-worktree': sharedOption1086 as typeof sharedOption1086,
-    '--skip': sharedOption1087 as typeof sharedOption1087,
-    '--sparse': sharedOption1088 as typeof sharedOption1088,
-    '--standard-notes': sharedOption1089 as typeof sharedOption1089,
-    '--stdin': sharedOption1090 as typeof sharedOption1090,
-    '--tags': sharedOption1091 as typeof sharedOption1091,
-    '--topo-order': sharedOption1092 as typeof sharedOption1092,
-    '--unpacked': sharedOption1093 as typeof sharedOption1093,
-    '--until': sharedOption994 as typeof sharedOption994,
-    '--verify-objects': sharedOption1094 as typeof sharedOption1094,
-    '--walk-reflogs': sharedOption1095 as typeof sharedOption1095,
-    '-E': sharedOption1019 as typeof sharedOption1019,
-    '-F': sharedOption1021 as typeof sharedOption1021,
-    '-P': sharedOption1067 as typeof sharedOption1067,
-    '-c': sharedOption1096 as typeof sharedOption1096,
-    '-g': sharedOption1095 as typeof sharedOption1095,
-    '-i': sharedOption1070 as typeof sharedOption1070,
-    '-m': sharedOption1097 as typeof sharedOption1097,
-    '-n': sharedOption1098 as typeof sharedOption1098,
+    '--abbrev-commit': sharedOption988 as typeof sharedOption988,
+    '--after': sharedOption989 as typeof sharedOption989,
+    '--all': sharedOption990 as typeof sharedOption990,
+    '--all-match': sharedOption991 as typeof sharedOption991,
+    '--alternate-refs': sharedOption992 as typeof sharedOption992,
+    '--always': sharedOption993 as typeof sharedOption993,
+    '--ancestry-path': sharedOption994 as typeof sharedOption994,
+    '--author': sharedOption995 as typeof sharedOption995,
+    '--author-date-order': sharedOption996 as typeof sharedOption996,
+    '--basic-regexp': sharedOption997 as typeof sharedOption997,
+    '--before': sharedOption998 as typeof sharedOption998,
+    '--bisect': sharedOption999 as typeof sharedOption999,
+    '--boundary': sharedOption1000 as typeof sharedOption1000,
+    '--branches': sharedOption1001 as typeof sharedOption1001,
+    '--cc': sharedOption1002 as typeof sharedOption1002,
+    '--cherry': sharedOption1003 as typeof sharedOption1003,
+    '--cherry-mark': sharedOption1004 as typeof sharedOption1004,
+    '--cherry-pick': sharedOption1005 as typeof sharedOption1005,
+    '--children': sharedOption1006 as typeof sharedOption1006,
+    '--combined-all-paths': sharedOption1007 as typeof sharedOption1007,
+    '--committer': sharedOption1008 as typeof sharedOption1008,
+    '--count': sharedOption1009 as typeof sharedOption1009,
+    '--date': sharedOption1010 as typeof sharedOption1010,
+    '--date-order': sharedOption1011 as typeof sharedOption1011,
+    '--dd': sharedOption1012 as typeof sharedOption1012,
+    '--default': sharedOption1013 as typeof sharedOption1013,
+    '--dense': sharedOption1014 as typeof sharedOption1014,
+    '--diff-merges': sharedOption1015 as typeof sharedOption1015,
+    '--do-walk': sharedOption1016 as typeof sharedOption1016,
+    '--encode-email-headers': sharedOption1017 as typeof sharedOption1017,
+    '--encoding': sharedOption1018 as typeof sharedOption1018,
+    '--exclude': sharedOption1019 as typeof sharedOption1019,
+    '--exclude-first-parent-only': sharedOption1020 as typeof sharedOption1020,
+    '--exclude-hidden': sharedOption1021 as typeof sharedOption1021,
+    '--expand-tabs': sharedOption1022 as typeof sharedOption1022,
+    '--extended-regexp': sharedOption1023 as typeof sharedOption1023,
+    '--first-parent': sharedOption1024 as typeof sharedOption1024,
+    '--fixed-strings': sharedOption1025 as typeof sharedOption1025,
+    '--format': sharedOption1026 as typeof sharedOption1026,
+    '--full-diff': sharedOption1027 as typeof sharedOption1027,
+    '--full-history': sharedOption1028 as typeof sharedOption1028,
+    '--glob': sharedOption1029 as typeof sharedOption1029,
+    '--graph': sharedOption1030 as typeof sharedOption1030,
+    '--graph-lane-limit': sharedOption1031 as typeof sharedOption1031,
+    '--grep': sharedOption1032 as typeof sharedOption1032,
+    '--grep-reflog': sharedOption1033 as typeof sharedOption1033,
+    '--ignore-missing': sharedOption1034 as typeof sharedOption1034,
+    '--in-commit-order': sharedOption1035 as typeof sharedOption1035,
+    '--indexed-objects': sharedOption1036 as typeof sharedOption1036,
+    '--invert-grep': sharedOption1037 as typeof sharedOption1037,
+    '--left-only': sharedOption1038 as typeof sharedOption1038,
+    '--left-right': sharedOption1039 as typeof sharedOption1039,
+    '--log-size': sharedOption1040 as typeof sharedOption1040,
+    '--max-age': sharedOption1041 as typeof sharedOption1041,
+    '--max-count': sharedOption1042 as typeof sharedOption1042,
+    '--max-count-oldest': sharedOption1043 as typeof sharedOption1043,
+    '--max-parents': sharedOption1044 as typeof sharedOption1044,
+    '--maximal-only': sharedOption1045 as typeof sharedOption1045,
+    '--merge': sharedOption1046 as typeof sharedOption1046,
+    '--merges': sharedOption1047 as typeof sharedOption1047,
+    '--min-age': sharedOption1048 as typeof sharedOption1048,
+    '--min-parents': sharedOption1049 as typeof sharedOption1049,
+    '--no-abbrev-commit': sharedOption1050 as typeof sharedOption1050,
+    '--no-commit-id': sharedOption1051 as typeof sharedOption1051,
+    '--no-diff-merges': sharedOption1052 as typeof sharedOption1052,
+    '--no-encode-email-headers': sharedOption1053 as typeof sharedOption1053,
+    '--no-expand-tabs': sharedOption1054 as typeof sharedOption1054,
+    '--no-graph': sharedOption1055 as typeof sharedOption1055,
+    '--no-kept-objects': sharedOption1056 as typeof sharedOption1056,
+    '--no-max-parents': sharedOption1057 as typeof sharedOption1057,
+    '--no-merges': sharedOption1058 as typeof sharedOption1058,
+    '--no-min-parents': sharedOption1059 as typeof sharedOption1059,
+    '--no-notes': sharedOption1060 as typeof sharedOption1060,
+    '--no-show-signature': sharedOption1061 as typeof sharedOption1061,
+    '--no-standard-notes': sharedOption1062 as typeof sharedOption1062,
+    '--no-walk': sharedOption1063 as typeof sharedOption1063,
+    '--not': sharedOption1064 as typeof sharedOption1064,
+    '--notes': sharedOption1065 as typeof sharedOption1065,
+    '--objects': sharedOption1066 as typeof sharedOption1066,
+    '--objects-edge': sharedOption1067 as typeof sharedOption1067,
+    '--objects-edge-aggressive': sharedOption1068 as typeof sharedOption1068,
+    '--oneline': sharedOption1069 as typeof sharedOption1069,
+    '--parents': sharedOption1070 as typeof sharedOption1070,
+    '--perl-regexp': sharedOption1071 as typeof sharedOption1071,
+    '--pretty': sharedOption1072 as typeof sharedOption1072,
+    '--reflog': sharedOption1073 as typeof sharedOption1073,
+    '--regexp-ignore-case': sharedOption1074 as typeof sharedOption1074,
+    '--relative-date': sharedOption1075 as typeof sharedOption1075,
+    '--remerge-diff': sharedOption1076 as typeof sharedOption1076,
+    '--remotes': sharedOption1077 as typeof sharedOption1077,
+    '--remove-empty': sharedOption1078 as typeof sharedOption1078,
+    '--reverse': sharedOption1079 as typeof sharedOption1079,
+    '--right-only': sharedOption1080 as typeof sharedOption1080,
+    '--root': sharedOption1081 as typeof sharedOption1081,
+    '--show-linear-break': sharedOption1082 as typeof sharedOption1082,
+    '--show-notes': sharedOption1083 as typeof sharedOption1083,
+    '--show-notes-by-default': sharedOption1084 as typeof sharedOption1084,
+    '--show-pulls': sharedOption1085 as typeof sharedOption1085,
+    '--show-signature': sharedOption1086 as typeof sharedOption1086,
+    '--simplify-by-decoration': sharedOption1087 as typeof sharedOption1087,
+    '--simplify-merges': sharedOption1088 as typeof sharedOption1088,
+    '--since': sharedOption989 as typeof sharedOption989,
+    '--since-as-filter': sharedOption1089 as typeof sharedOption1089,
+    '--single-worktree': sharedOption1090 as typeof sharedOption1090,
+    '--skip': sharedOption1091 as typeof sharedOption1091,
+    '--sparse': sharedOption1092 as typeof sharedOption1092,
+    '--standard-notes': sharedOption1093 as typeof sharedOption1093,
+    '--stdin': sharedOption1094 as typeof sharedOption1094,
+    '--tags': sharedOption1095 as typeof sharedOption1095,
+    '--topo-order': sharedOption1096 as typeof sharedOption1096,
+    '--unpacked': sharedOption1097 as typeof sharedOption1097,
+    '--until': sharedOption998 as typeof sharedOption998,
+    '--verify-objects': sharedOption1098 as typeof sharedOption1098,
+    '--walk-reflogs': sharedOption1099 as typeof sharedOption1099,
+    '-E': sharedOption1023 as typeof sharedOption1023,
+    '-F': sharedOption1025 as typeof sharedOption1025,
+    '-P': sharedOption1071 as typeof sharedOption1071,
+    '-c': sharedOption1100 as typeof sharedOption1100,
+    '-g': sharedOption1099 as typeof sharedOption1099,
+    '-i': sharedOption1074 as typeof sharedOption1074,
+    '-m': sharedOption1101 as typeof sharedOption1101,
+    '-n': sharedOption1102 as typeof sharedOption1102,
     '-r': sharedOption50 as typeof sharedOption50,
-    '-t': sharedOption1099 as typeof sharedOption1099,
-    '-v': sharedOption1100 as typeof sharedOption1100,
-    '--filter': sharedOption1101 as typeof sharedOption1101,
-    '--no-filter': sharedOption1102 as typeof sharedOption1102,
-    '--quit': sharedOption1103 as typeof sharedOption1103,
-    '--continue': sharedOption1104 as typeof sharedOption1104,
-    '--abort': sharedOption1105 as typeof sharedOption1105,
+    '-t': sharedOption1103 as typeof sharedOption1103,
+    '-v': sharedOption1104 as typeof sharedOption1104,
+    '--filter': sharedOption1105 as typeof sharedOption1105,
+    '--no-filter': sharedOption1106 as typeof sharedOption1106,
+    '--quit': sharedOption1107 as typeof sharedOption1107,
+    '--continue': sharedOption1108 as typeof sharedOption1108,
+    '--abort': sharedOption1109 as typeof sharedOption1109,
     '--cleanup': sharedOption100 as typeof sharedOption100,
-    '--no-commit': sharedOption1098 as typeof sharedOption1098,
+    '--no-commit': sharedOption1102 as typeof sharedOption1102,
     '--edit': sharedOption13 as typeof sharedOption13,
     '-e': sharedOption13 as typeof sharedOption13,
     '--signoff': sharedOption98 as typeof sharedOption98,
-    '--mainline': sharedOption1097 as typeof sharedOption1097,
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
+    '--mainline': sharedOption1101 as typeof sharedOption1101,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
     '--strategy': sharedOption358 as typeof sharedOption358,
-    '--strategy-option': sharedOption844 as typeof sharedOption844,
+    '--strategy-option': sharedOption848 as typeof sharedOption848,
     '--gpg-sign': sharedOption101 as typeof sharedOption101,
     '--reference': {
       key: 'reference',
       value: 'flag',
     },
     '--no-cleanup': sharedOption120 as typeof sharedOption120,
-    '--commit': sharedOption1108 as typeof sharedOption1108,
-    '--no-no-commit': sharedOption1108 as typeof sharedOption1108,
+    '--commit': sharedOption1112 as typeof sharedOption1112,
+    '--no-no-commit': sharedOption1112 as typeof sharedOption1112,
     '--no-edit': sharedOption33 as typeof sharedOption33,
     '--no-signoff': sharedOption119 as typeof sharedOption119,
-    '--no-mainline': sharedOption1109 as typeof sharedOption1109,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--no-mainline': sharedOption1113 as typeof sharedOption1113,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--no-strategy': sharedOption361 as typeof sharedOption361,
-    '--no-strategy-option': sharedOption856 as typeof sharedOption856,
+    '--no-strategy-option': sharedOption860 as typeof sharedOption860,
     '--no-gpg-sign': sharedOption121 as typeof sharedOption121,
     '--no-reference': {
       key: 'reference',
@@ -53120,12 +54114,12 @@ const commandSpec86 = {
       source: 'Git 2.55.0 builtin/revert.c:run_sequencer',
       reason:
         'Normal replay needs a commit from argv: a revision operand or a revision option that adds refs (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --stdin, --bisect); walk options such as --no-walk, --reverse or -1 alone leave an empty commit set.',
-      guard: sharedPredicates125 as typeof sharedPredicates125,
+      guard: sharedPredicates127 as typeof sharedPredicates127,
       when: {
         key: 'argumentTokens',
         test: 'present',
       },
-      choices: sharedPredicates126 as typeof sharedPredicates126,
+      choices: sharedPredicates128 as typeof sharedPredicates128,
     },
     {
       id: 'revert.empty-revision',
@@ -53148,7 +54142,7 @@ const commandSpec86 = {
         key: 'quit',
         test: 'active',
       },
-      others: sharedPredicates128 as typeof sharedPredicates128,
+      others: sharedPredicates130 as typeof sharedPredicates130,
     },
     {
       id: 'revert.quit-operands',
@@ -53175,7 +54169,7 @@ const commandSpec86 = {
         key: 'continue',
         test: 'active',
       },
-      others: sharedPredicates128 as typeof sharedPredicates128,
+      others: sharedPredicates130 as typeof sharedPredicates130,
     },
     {
       id: 'revert.continue-operands',
@@ -53202,7 +54196,7 @@ const commandSpec86 = {
         key: 'abort',
         test: 'active',
       },
-      others: sharedPredicates128 as typeof sharedPredicates128,
+      others: sharedPredicates130 as typeof sharedPredicates130,
     },
     {
       id: 'revert.abort-operands',
@@ -53229,7 +54223,7 @@ const commandSpec86 = {
         key: 'skip',
         test: 'active',
       },
-      others: sharedPredicates128 as typeof sharedPredicates128,
+      others: sharedPredicates130 as typeof sharedPredicates130,
     },
     {
       id: 'revert.skip-operands',
@@ -53670,8 +54664,8 @@ const commandSpec86 = {
 const commandSpec87 = {
   argv: ['commit-tree'],
   options: {
-    '-p': sharedOption1116 as typeof sharedOption1116,
-    '-m': sharedOption1117 as typeof sharedOption1117,
+    '-p': sharedOption1120 as typeof sharedOption1120,
+    '-m': sharedOption1121 as typeof sharedOption1121,
     '-F': {
       key: 'F',
       value: 'string',
@@ -54004,9 +54998,12 @@ const commandSpec88 = {
 } as const satisfies CommandSpec;
 const commandSpec89 = {
   argv: ['apply'],
+  initial: {
+    'empty-operand': '',
+  },
   options: {
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--include': sharedOption1118 as typeof sharedOption1118,
+    '--include': sharedOption1122 as typeof sharedOption1122,
     '-p': {
       key: 'p',
       value: 'integer',
@@ -54024,14 +55021,14 @@ const commandSpec89 = {
       key: 'no-add',
       value: 'flag',
     },
-    '--stat': sharedOption836 as typeof sharedOption836,
+    '--stat': sharedOption840 as typeof sharedOption840,
     '--allow-binary-replacement': {
       key: 'allow-binary-replacement',
       value: 'flag',
     },
-    '--binary': sharedOption1119 as typeof sharedOption1119,
-    '--numstat': sharedOption1120 as typeof sharedOption1120,
-    '--summary': sharedOption837 as typeof sharedOption837,
+    '--binary': sharedOption1123 as typeof sharedOption1123,
+    '--numstat': sharedOption1124 as typeof sharedOption1124,
+    '--summary': sharedOption841 as typeof sharedOption841,
     '--check': sharedOption385 as typeof sharedOption385,
     '--index': sharedOption305 as typeof sharedOption305,
     '--intent-to-add': sharedOption17 as typeof sharedOption17,
@@ -54045,8 +55042,8 @@ const commandSpec89 = {
       key: 'apply',
       value: 'flag',
     },
-    '--3way': sharedOption1121 as typeof sharedOption1121,
-    '-3': sharedOption1121 as typeof sharedOption1121,
+    '--3way': sharedOption1125 as typeof sharedOption1125,
+    '-3': sharedOption1125 as typeof sharedOption1125,
     '--ours': {
       key: 'merge-variant',
       value: 'flag',
@@ -54079,14 +55076,14 @@ const commandSpec89 = {
       allowed: ['warn', 'nowarn', 'error', 'error-all', 'strip', 'fix'],
     },
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
-    '--ignore-whitespace': sharedOption864 as typeof sharedOption864,
-    '--reverse': sharedOption1122 as typeof sharedOption1122,
-    '-R': sharedOption1122 as typeof sharedOption1122,
+    '--ignore-whitespace': sharedOption868 as typeof sharedOption868,
+    '--reverse': sharedOption1126 as typeof sharedOption1126,
+    '-R': sharedOption1126 as typeof sharedOption1126,
     '--unidiff-zero': {
       key: 'unidiff-zero',
       value: 'flag',
     },
-    '--reject': sharedOption1123 as typeof sharedOption1123,
+    '--reject': sharedOption1127 as typeof sharedOption1127,
     '--allow-overlap': {
       key: 'allow-overlap',
       value: 'flag',
@@ -54103,23 +55100,27 @@ const commandSpec89 = {
       key: 'recount',
       value: 'flag',
     },
-    '--directory': sharedOption1124 as typeof sharedOption1124,
+    '--directory': {
+      key: 'directory',
+      value: 'string',
+      parser: 'apply-directory',
+    },
     '--allow-empty': sharedOption114 as typeof sharedOption114,
-    '--add': sharedOption1125 as typeof sharedOption1125,
-    '--no-no-add': sharedOption1125 as typeof sharedOption1125,
-    '--no-stat': sharedOption849 as typeof sharedOption849,
+    '--add': sharedOption1128 as typeof sharedOption1128,
+    '--no-no-add': sharedOption1128 as typeof sharedOption1128,
+    '--no-stat': sharedOption853 as typeof sharedOption853,
     '--no-allow-binary-replacement': {
       key: 'allow-binary-replacement',
       value: 'flag',
       set: false,
     },
-    '--no-binary': sharedOption1126 as typeof sharedOption1126,
+    '--no-binary': sharedOption1129 as typeof sharedOption1129,
     '--no-numstat': {
       key: 'numstat',
       value: 'flag',
       set: false,
     },
-    '--no-summary': sharedOption850 as typeof sharedOption850,
+    '--no-summary': sharedOption854 as typeof sharedOption854,
     '--no-check': {
       key: 'check',
       value: 'flag',
@@ -54138,15 +55139,26 @@ const commandSpec89 = {
       value: 'flag',
       set: false,
     },
-    '--no-3way': sharedOption1127 as typeof sharedOption1127,
+    '--no-3way': sharedOption1130 as typeof sharedOption1130,
     '--no-build-fake-ancestor': {
       key: 'build-fake-ancestor',
       value: 'flag',
       emptyIsUnset: true,
       ignore: true,
     },
-    '--no-ignore-space-change': sharedOption1128 as typeof sharedOption1128,
-    '--no-ignore-whitespace': sharedOption874 as typeof sharedOption874,
+    '--no-whitespace': {
+      key: 'whitespace',
+      value: 'flag',
+      rejectedWhenReached: {
+        origin: 'git',
+        reason:
+          'The --whitespace callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.',
+        source:
+          'Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_whitespace BUG_ON_OPT_NEG',
+      },
+    },
+    '--no-ignore-space-change': sharedOption1131 as typeof sharedOption1131,
+    '--no-ignore-whitespace': sharedOption878 as typeof sharedOption878,
     '--no-reverse': {
       key: 'reverse',
       value: 'flag',
@@ -54157,7 +55169,7 @@ const commandSpec89 = {
       value: 'flag',
       set: false,
     },
-    '--no-reject': sharedOption1129 as typeof sharedOption1129,
+    '--no-reject': sharedOption1132 as typeof sharedOption1132,
     '--no-allow-overlap': {
       key: 'allow-overlap',
       value: 'flag',
@@ -54175,9 +55187,57 @@ const commandSpec89 = {
       value: 'flag',
       set: false,
     },
+    '--no-directory': {
+      key: 'directory',
+      value: 'flag',
+      rejectedWhenReached: {
+        origin: 'git',
+        reason:
+          'The --directory callback has no PARSE_OPT_NONEG but calls BUG_ON_OPT_NEG, so Git aborts where the negation is reached; a crash is never acceptance. Internal help given earlier still exits.',
+        source:
+          'Git 2.55.0 apply.c:apply_parse_options/apply_option_parse_directory BUG_ON_OPT_NEG',
+      },
+    },
     '--no-allow-empty': sharedOption129 as typeof sharedOption129,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.apply.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.apply.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -54259,9 +55319,28 @@ const commandSpec89 = {
       reason: 'This index operation requires a repository.',
       source: 'https://github.com/git/git/blob/v2.55.0/apply.c',
     },
+    {
+      id: 'cli.apply.empty-operand',
+      kind: 'forbid',
+      when: sharedPredicates46 as typeof sharedPredicates46,
+      origin: 'git',
+      source: 'Git 2.55.0 apply.c:apply_all_patches/read_patch_file',
+      reason:
+        "An empty patch file name cannot be read: at the top level it does not exist (\"can't open patch ''\"), and in a subdirectory it names that directory, which cannot be read as a patch.",
+    },
   ],
   source: 'apply.c:apply_parse_options/check_apply_state',
   separator: true,
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    exceptFirst: ['--help'],
+    origin: 'git',
+    reason:
+      'Ordinary parse-options internal help exits at its position before later callbacks and the final checks. Earlier callbacks still run. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.',
+    source:
+      'Git 2.55.0 builtin/apply.c:cmd_apply; apply.c:apply_parse_options; parse-options.c:parse_options/parse_long_opt/parse_short_opt',
+  },
 } as const satisfies CommandSpec;
 const commandSpec90 = {
   argv: ['am'],
@@ -54270,42 +55349,45 @@ const commandSpec90 = {
     '-i': sharedOption8 as typeof sharedOption8,
     '--no-verify': sharedOption105 as typeof sharedOption105,
     '-n': sharedOption105 as typeof sharedOption105,
-    '--binary': sharedOption1119 as typeof sharedOption1119,
-    '-b': sharedOption1119 as typeof sharedOption1119,
-    '--3way': sharedOption1121 as typeof sharedOption1121,
-    '-3': sharedOption1121 as typeof sharedOption1121,
+    '--binary': sharedOption1123 as typeof sharedOption1123,
+    '-b': sharedOption1123 as typeof sharedOption1123,
+    '--3way': sharedOption1125 as typeof sharedOption1125,
+    '-3': sharedOption1125 as typeof sharedOption1125,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--signoff': sharedOption98 as typeof sharedOption98,
     '-s': sharedOption98 as typeof sharedOption98,
-    '--utf8': sharedOption1130 as typeof sharedOption1130,
-    '-u': sharedOption1130 as typeof sharedOption1130,
+    '--utf8': sharedOption1133 as typeof sharedOption1133,
+    '-u': sharedOption1133 as typeof sharedOption1133,
     '--keep': sharedOption204 as typeof sharedOption204,
     '-k': sharedOption204 as typeof sharedOption204,
-    '--keep-non-patch': sharedOption1131 as typeof sharedOption1131,
-    '--message-id': sharedOption1132 as typeof sharedOption1132,
-    '-m': sharedOption1132 as typeof sharedOption1132,
-    '--keep-cr': sharedOption1133 as typeof sharedOption1133,
-    '--scissors': sharedOption1134 as typeof sharedOption1134,
-    '-c': sharedOption1134 as typeof sharedOption1134,
-    '--quoted-cr': sharedOption1135 as typeof sharedOption1135,
+    '--keep-non-patch': sharedOption1134 as typeof sharedOption1134,
+    '--message-id': sharedOption1135 as typeof sharedOption1135,
+    '-m': sharedOption1135 as typeof sharedOption1135,
+    '--keep-cr': sharedOption1136 as typeof sharedOption1136,
+    '--scissors': sharedOption1137 as typeof sharedOption1137,
+    '-c': sharedOption1137 as typeof sharedOption1137,
+    '--quoted-cr': sharedOption1138 as typeof sharedOption1138,
     '--whitespace': {
       key: 'whitespace',
       value: 'string',
     },
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
-    '--ignore-whitespace': sharedOption864 as typeof sharedOption864,
-    '--directory': sharedOption1124 as typeof sharedOption1124,
+    '--ignore-whitespace': sharedOption868 as typeof sharedOption868,
+    '--directory': {
+      key: 'directory',
+      value: 'string',
+    },
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--include': sharedOption1118 as typeof sharedOption1118,
-    '-C': sharedOption1136 as typeof sharedOption1136,
-    '-p': sharedOption1116 as typeof sharedOption1116,
+    '--include': sharedOption1122 as typeof sharedOption1122,
+    '-C': sharedOption1139 as typeof sharedOption1139,
+    '-p': sharedOption1120 as typeof sharedOption1120,
     '--patch-format': {
       key: 'patch-format',
       value: 'string',
       allowed: ['mbox', 'stgit', 'stgit-series', 'hg', 'mboxrd'],
     },
-    '--reject': sharedOption1123 as typeof sharedOption1123,
+    '--reject': sharedOption1127 as typeof sharedOption1127,
     '--resolvemsg': {
       key: 'resolvemsg',
       value: 'string',
@@ -54316,8 +55398,8 @@ const commandSpec90 = {
       modeGroup: '&resume_mode',
       modeValue: 'RESUME_RESOLVED',
     },
-    '--resolved': sharedOption1137 as typeof sharedOption1137,
-    '-r': sharedOption1137 as typeof sharedOption1137,
+    '--resolved': sharedOption1140 as typeof sharedOption1140,
+    '-r': sharedOption1140 as typeof sharedOption1140,
     '--skip': {
       key: 'skip',
       value: 'flag',
@@ -54329,14 +55411,14 @@ const commandSpec90 = {
       value: 'flag',
       modeGroup: '&resume_mode',
       modeValue: 'RESUME_ABORT',
-      effects: sharedEffects45 as typeof sharedEffects45,
+      effects: sharedEffects52 as typeof sharedEffects52,
     },
     '--quit': {
       key: 'quit',
       value: 'flag',
       modeGroup: '&resume_mode',
       modeValue: 'RESUME_QUIT',
-      effects: sharedEffects45 as typeof sharedEffects45,
+      effects: sharedEffects52 as typeof sharedEffects52,
     },
     '--show-current-patch': {
       key: 'show-current-patch',
@@ -54345,7 +55427,7 @@ const commandSpec90 = {
       allowed: ['raw', 'diff'],
       modeGroup: '&resume_mode',
       modeFromValue: true,
-      effects: sharedEffects45 as typeof sharedEffects45,
+      effects: sharedEffects52 as typeof sharedEffects52,
     },
     '--retry': {
       key: 'retry',
@@ -54359,12 +55441,12 @@ const commandSpec90 = {
       modeGroup: '&resume_mode',
       modeValue: 'RESUME_ALLOW_EMPTY',
     },
-    '--committer-date-is-author-date': sharedOption862 as typeof sharedOption862,
-    '--ignore-date': sharedOption863 as typeof sharedOption863,
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
+    '--committer-date-is-author-date': sharedOption866 as typeof sharedOption866,
+    '--ignore-date': sharedOption867 as typeof sharedOption867,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
     '--gpg-sign': sharedOption101 as typeof sharedOption101,
     '-S': sharedOption102 as typeof sharedOption102,
-    '--empty': sharedOption1107 as typeof sharedOption1107,
+    '--empty': sharedOption1111 as typeof sharedOption1111,
     '--rebasing': {
       key: 'rebasing',
       value: 'flag',
@@ -54372,8 +55454,8 @@ const commandSpec90 = {
     '--no-interactive': sharedOption30 as typeof sharedOption30,
     '--verify': sharedOption122 as typeof sharedOption122,
     '--no-no-verify': sharedOption122 as typeof sharedOption122,
-    '--no-binary': sharedOption1126 as typeof sharedOption1126,
-    '--no-3way': sharedOption1127 as typeof sharedOption1127,
+    '--no-binary': sharedOption1129 as typeof sharedOption1129,
+    '--no-3way': sharedOption1130 as typeof sharedOption1130,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
     '--no-signoff': sharedOption119 as typeof sharedOption119,
     '--no-utf8': {
@@ -54387,26 +55469,26 @@ const commandSpec90 = {
       value: 'flag',
       set: false,
     },
-    '--no-message-id': sharedOption1138 as typeof sharedOption1138,
+    '--no-message-id': sharedOption1141 as typeof sharedOption1141,
     '--no-keep-cr': {
       key: 'keep-cr',
       value: 'flag',
       set: false,
     },
-    '--no-scissors': sharedOption1139 as typeof sharedOption1139,
+    '--no-scissors': sharedOption1142 as typeof sharedOption1142,
     '--no-whitespace': {
       key: 'whitespace',
       value: 'flag',
       clear: true,
-      effects: sharedEffects46 as typeof sharedEffects46,
+      effects: sharedEffects53 as typeof sharedEffects53,
     },
-    '--no-ignore-space-change': sharedOption1128 as typeof sharedOption1128,
-    '--no-ignore-whitespace': sharedOption874 as typeof sharedOption874,
+    '--no-ignore-space-change': sharedOption1131 as typeof sharedOption1131,
+    '--no-ignore-whitespace': sharedOption878 as typeof sharedOption878,
     '--no-directory': {
       key: 'directory',
       value: 'flag',
       clear: true,
-      effects: sharedEffects46 as typeof sharedEffects46,
+      effects: sharedEffects53 as typeof sharedEffects53,
     },
     '--no-exclude': {
       key: 'exclude',
@@ -54423,15 +55505,15 @@ const commandSpec90 = {
       value: 'flag',
       clear: true,
     },
-    '--no-reject': sharedOption1129 as typeof sharedOption1129,
+    '--no-reject': sharedOption1132 as typeof sharedOption1132,
     '--no-resolvemsg': {
       key: 'resolvemsg',
       value: 'flag',
       clear: true,
     },
-    '--no-committer-date-is-author-date': sharedOption872 as typeof sharedOption872,
-    '--no-ignore-date': sharedOption873 as typeof sharedOption873,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--no-committer-date-is-author-date': sharedOption876 as typeof sharedOption876,
+    '--no-ignore-date': sharedOption877 as typeof sharedOption877,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--no-gpg-sign': sharedOption121 as typeof sharedOption121,
     '--no-rebasing': {
       key: 'rebasing',
@@ -54440,6 +55522,43 @@ const commandSpec90 = {
     },
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
+    '--help-all': sharedOption5 as typeof sharedOption5,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.am.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.am.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'This completion word is recognized only when it is the sole parser argument; otherwise it is an unknown option.',
+          source:
+            'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+    },
   },
   rules: [
     {
@@ -54457,13 +55576,23 @@ const commandSpec90 = {
       ],
       origin: 'type-git',
       reason:
-        'Negated whitespace/directory callbacks abort Git 2.55 if patch application is reached; only modes that exit before run_apply are supported with these spellings.',
+        'Negated whitespace/directory callbacks abort Git 2.55 when a patch is applied with them; only internal help and the modes that exit before run_apply (quit, abort, show-current-patch) are accepted with these spellings. type-git restriction: the resume modes are refused with them too, although with --skip Git reloads the saved session options before applying the next patch and does not abort, because type-git does not model the session state or which resume paths reload the saved options.',
       source:
         'Git 2.55.0 builtin/am.c:run_apply/cmd_am and apply.c:apply_option_parse_whitespace/apply_option_parse_directory',
     },
   ],
   source: 'builtin/am.c:cmd_am',
   separator: true,
+  parserExit: {
+    flags: ['-h', '--help', '--help-all'],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    exceptFirst: ['--help'],
+    origin: 'git',
+    reason:
+      'A sole -h or --help-all prints the usage before configuration and session state are read; elsewhere ordinary parse-options internal help exits at its position before later callbacks and the session checks. Completion shortcuts require a sole parser word. A first --help is documentation dispatch.',
+    source:
+      'Git 2.55.0 builtin/am.c:cmd_am (show_usage_with_options_if_asked, parse_options); parse-options.c:parse_options/parse_long_opt/parse_short_opt',
+  },
 } as const satisfies CommandSpec;
 const commandSpec91 = {
   argv: ['ls-files'],
@@ -54471,21 +55600,21 @@ const commandSpec91 = {
     '-z': sharedOption157 as typeof sharedOption157,
     '-t': sharedOption589 as typeof sharedOption589,
     '-v': sharedOption590 as typeof sharedOption590,
-    '-f': sharedOption1140 as typeof sharedOption1140,
+    '-f': sharedOption1143 as typeof sharedOption1143,
     '--cached': sharedOption49 as typeof sharedOption49,
     '-c': sharedOption49 as typeof sharedOption49,
-    '--deleted': sharedOption1141 as typeof sharedOption1141,
-    '-d': sharedOption1141 as typeof sharedOption1141,
-    '--modified': sharedOption1142 as typeof sharedOption1142,
-    '-m': sharedOption1142 as typeof sharedOption1142,
-    '--others': sharedOption1143 as typeof sharedOption1143,
-    '-o': sharedOption1143 as typeof sharedOption1143,
-    '--ignored': sharedOption1144 as typeof sharedOption1144,
-    '-i': sharedOption1144 as typeof sharedOption1144,
-    '--stage': sharedOption1145 as typeof sharedOption1145,
-    '-s': sharedOption1145 as typeof sharedOption1145,
-    '--killed': sharedOption1146 as typeof sharedOption1146,
-    '-k': sharedOption1146 as typeof sharedOption1146,
+    '--deleted': sharedOption1144 as typeof sharedOption1144,
+    '-d': sharedOption1144 as typeof sharedOption1144,
+    '--modified': sharedOption1145 as typeof sharedOption1145,
+    '-m': sharedOption1145 as typeof sharedOption1145,
+    '--others': sharedOption1146 as typeof sharedOption1146,
+    '-o': sharedOption1146 as typeof sharedOption1146,
+    '--ignored': sharedOption1147 as typeof sharedOption1147,
+    '-i': sharedOption1147 as typeof sharedOption1147,
+    '--stage': sharedOption1148 as typeof sharedOption1148,
+    '-s': sharedOption1148 as typeof sharedOption1148,
+    '--killed': sharedOption1149 as typeof sharedOption1149,
+    '-k': sharedOption1149 as typeof sharedOption1149,
     '--directory': {
       key: 'directory',
       value: 'flag',
@@ -54498,22 +55627,22 @@ const commandSpec91 = {
       key: 'empty-directory',
       value: 'flag',
     },
-    '--unmerged': sharedOption1147 as typeof sharedOption1147,
-    '-u': sharedOption1147 as typeof sharedOption1147,
+    '--unmerged': sharedOption1150 as typeof sharedOption1150,
+    '-u': sharedOption1150 as typeof sharedOption1150,
     '--resolve-undo': {
       key: 'resolve-undo',
       value: 'flag',
     },
     '--exclude': sharedOption55 as typeof sharedOption55,
     '-x': sharedOption55 as typeof sharedOption55,
-    '--exclude-from': sharedOption1148 as typeof sharedOption1148,
-    '-X': sharedOption1148 as typeof sharedOption1148,
+    '--exclude-from': sharedOption1151 as typeof sharedOption1151,
+    '-X': sharedOption1151 as typeof sharedOption1151,
     '--exclude-per-directory': {
       key: 'exclude-per-directory',
       value: 'string',
     },
-    '--exclude-standard': sharedOption1149 as typeof sharedOption1149,
-    '--full-name': sharedOption1150 as typeof sharedOption1150,
+    '--exclude-standard': sharedOption1152 as typeof sharedOption1152,
+    '--full-name': sharedOption1153 as typeof sharedOption1153,
     '--recurse-submodules': sharedOption258 as typeof sharedOption258,
     '--error-unmatch': {
       key: 'error-unmatch',
@@ -54524,7 +55653,7 @@ const commandSpec91 = {
       value: 'string',
     },
     '--abbrev': sharedOption246 as typeof sharedOption246,
-    '--debug': sharedOption1151 as typeof sharedOption1151,
+    '--debug': sharedOption1154 as typeof sharedOption1154,
     '--deduplicate': {
       key: 'deduplicate',
       value: 'flag',
@@ -54577,7 +55706,7 @@ const commandSpec91 = {
       value: 'flag',
       set: false,
     },
-    '--no-unmerged': sharedOption1152 as typeof sharedOption1152,
+    '--no-unmerged': sharedOption1155 as typeof sharedOption1155,
     '--no-resolve-undo': {
       key: 'resolve-undo',
       value: 'flag',
@@ -54600,7 +55729,7 @@ const commandSpec91 = {
       clear: true,
     },
     '--no-abbrev': sharedOption261 as typeof sharedOption261,
-    '--no-debug': sharedOption1153 as typeof sharedOption1153,
+    '--no-debug': sharedOption1156 as typeof sharedOption1156,
     '--no-deduplicate': {
       key: 'deduplicate',
       value: 'flag',
@@ -54828,10 +55957,10 @@ const commandSpec92 = {
     '--exec': sharedOption227 as typeof sharedOption227,
     '--tags': sharedOption73 as typeof sharedOption73,
     '-t': sharedOption73 as typeof sharedOption73,
-    '--branches': sharedOption1154 as typeof sharedOption1154,
-    '-b': sharedOption1154 as typeof sharedOption1154,
-    '--heads': sharedOption1155 as typeof sharedOption1155,
-    '-h': sharedOption1155 as typeof sharedOption1155,
+    '--branches': sharedOption1157 as typeof sharedOption1157,
+    '-b': sharedOption1157 as typeof sharedOption1157,
+    '--heads': sharedOption1158 as typeof sharedOption1158,
+    '-h': sharedOption1158 as typeof sharedOption1158,
     '--refs': {
       key: 'refs',
       value: 'flag',
@@ -54852,8 +55981,8 @@ const commandSpec92 = {
     '--no-upload-pack': sharedOption191 as typeof sharedOption191,
     '--no-exec': sharedOption235 as typeof sharedOption235,
     '--no-tags': sharedOption76 as typeof sharedOption76,
-    '--no-branches': sharedOption1156 as typeof sharedOption1156,
-    '--no-heads': sharedOption1157 as typeof sharedOption1157,
+    '--no-branches': sharedOption1159 as typeof sharedOption1159,
+    '--no-heads': sharedOption1160 as typeof sharedOption1160,
     '--no-refs': {
       key: 'refs',
       value: 'flag',
@@ -54954,8 +56083,8 @@ const commandSpec93 = {
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
     '-z': sharedOption157 as typeof sharedOption157,
-    '--long': sharedOption1158 as typeof sharedOption1158,
-    '-l': sharedOption1158 as typeof sharedOption1158,
+    '--long': sharedOption1161 as typeof sharedOption1161,
+    '-l': sharedOption1161 as typeof sharedOption1161,
     '--name-only': {
       key: 'name-only',
       value: 'flag',
@@ -54977,16 +56106,16 @@ const commandSpec93 = {
       modeValue: 'MODE_OBJECT_ONLY',
       nativeLsTreeModern: true,
     },
-    '--full-name': sharedOption1150 as typeof sharedOption1150,
-    '--full-tree': sharedOption1159 as typeof sharedOption1159,
+    '--full-name': sharedOption1153 as typeof sharedOption1153,
+    '--full-tree': sharedOption1162 as typeof sharedOption1162,
     '--format': {
       key: 'format',
       value: 'string',
       nativeLsTreeModern: true,
     },
     '--abbrev': sharedOption246 as typeof sharedOption246,
-    '--no-full-name': sharedOption1160 as typeof sharedOption1160,
-    '--no-full-tree': sharedOption1161 as typeof sharedOption1161,
+    '--no-full-name': sharedOption1163 as typeof sharedOption1163,
+    '--no-full-tree': sharedOption1164 as typeof sharedOption1164,
     '--no-abbrev': sharedOption261 as typeof sharedOption261,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -55256,18 +56385,18 @@ const commandSpec94 = {
     'sort-base': true,
   },
   options: {
-    '--shell': sharedOption1162 as typeof sharedOption1162,
-    '-s': sharedOption1162 as typeof sharedOption1162,
-    '--perl': sharedOption1163 as typeof sharedOption1163,
-    '-p': sharedOption1163 as typeof sharedOption1163,
-    '--python': sharedOption1164 as typeof sharedOption1164,
-    '--tcl': sharedOption1165 as typeof sharedOption1165,
+    '--shell': sharedOption1165 as typeof sharedOption1165,
+    '-s': sharedOption1165 as typeof sharedOption1165,
+    '--perl': sharedOption1166 as typeof sharedOption1166,
+    '-p': sharedOption1166 as typeof sharedOption1166,
+    '--python': sharedOption1167 as typeof sharedOption1167,
+    '--tcl': sharedOption1168 as typeof sharedOption1168,
     '--omit-empty': sharedOption249 as typeof sharedOption249,
-    '--count': sharedOption1166 as typeof sharedOption1166,
+    '--count': sharedOption1169 as typeof sharedOption1169,
     '--format': sharedOption259 as typeof sharedOption259,
-    '--start-after': sharedOption1167 as typeof sharedOption1167,
+    '--start-after': sharedOption1170 as typeof sharedOption1170,
     '--color': sharedOption240 as typeof sharedOption240,
-    '--exclude': sharedOption1168 as typeof sharedOption1168,
+    '--exclude': sharedOption1171 as typeof sharedOption1171,
     '--sort': sharedOption255 as typeof sharedOption255,
     '--points-at': sharedOption256 as typeof sharedOption256,
     '--merged': sharedOption253 as typeof sharedOption253,
@@ -55276,22 +56405,22 @@ const commandSpec94 = {
     '--no-contains': sharedOption243 as typeof sharedOption243,
     '--ignore-case': sharedOption257 as typeof sharedOption257,
     '--stdin': sharedOption212 as typeof sharedOption212,
-    '--include-root-refs': sharedOption1169 as typeof sharedOption1169,
-    '--no-shell': sharedOption1170 as typeof sharedOption1170,
-    '--no-perl': sharedOption1171 as typeof sharedOption1171,
-    '--no-python': sharedOption1172 as typeof sharedOption1172,
-    '--no-tcl': sharedOption1173 as typeof sharedOption1173,
+    '--include-root-refs': sharedOption1172 as typeof sharedOption1172,
+    '--no-shell': sharedOption1173 as typeof sharedOption1173,
+    '--no-perl': sharedOption1174 as typeof sharedOption1174,
+    '--no-python': sharedOption1175 as typeof sharedOption1175,
+    '--no-tcl': sharedOption1176 as typeof sharedOption1176,
     '--no-omit-empty': sharedOption262 as typeof sharedOption262,
-    '--no-count': sharedOption1174 as typeof sharedOption1174,
+    '--no-count': sharedOption1177 as typeof sharedOption1177,
     '--no-format': sharedOption269 as typeof sharedOption269,
-    '--no-start-after': sharedOption1175 as typeof sharedOption1175,
+    '--no-start-after': sharedOption1178 as typeof sharedOption1178,
     '--no-color': sharedOption260 as typeof sharedOption260,
-    '--no-exclude': sharedOption1176 as typeof sharedOption1176,
-    '--no-sort': sharedOption1177 as typeof sharedOption1177,
+    '--no-exclude': sharedOption1179 as typeof sharedOption1179,
+    '--no-sort': sharedOption1180 as typeof sharedOption1180,
     '--no-points-at': sharedOption266 as typeof sharedOption266,
     '--no-ignore-case': sharedOption267 as typeof sharedOption267,
     '--no-stdin': sharedOption221 as typeof sharedOption221,
-    '--no-include-root-refs': sharedOption1178 as typeof sharedOption1178,
+    '--no-include-root-refs': sharedOption1181 as typeof sharedOption1181,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -55350,7 +56479,7 @@ const commandSpec94 = {
       key: 'sort',
       min: 0,
       max: 0,
-      when: sharedPredicates129 as typeof sharedPredicates129,
+      when: sharedPredicates131 as typeof sharedPredicates131,
       origin: 'git',
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c',
@@ -55361,7 +56490,7 @@ const commandSpec94 = {
       key: 'sort',
       min: 0,
       max: 1,
-      when: sharedPredicates130 as typeof sharedPredicates130,
+      when: sharedPredicates132 as typeof sharedPredicates132,
       origin: 'git',
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c',
@@ -55908,20 +57037,20 @@ const commandSpec95 = {
   argv: ['show-ref'],
   options: {
     '--tags': sharedOption73 as typeof sharedOption73,
-    '--branches': sharedOption1154 as typeof sharedOption1154,
-    '--heads': sharedOption1155 as typeof sharedOption1155,
+    '--branches': sharedOption1157 as typeof sharedOption1157,
+    '--heads': sharedOption1158 as typeof sharedOption1158,
     '--exists': {
       key: 'exists',
       value: 'flag',
     },
-    '--verify': sharedOption1179 as typeof sharedOption1179,
-    '-h': sharedOption1180 as typeof sharedOption1180,
+    '--verify': sharedOption1182 as typeof sharedOption1182,
+    '-h': sharedOption1183 as typeof sharedOption1183,
     '--head': {
       key: 'head',
       value: 'flag',
     },
-    '--dereference': sharedOption1181 as typeof sharedOption1181,
-    '-d': sharedOption1181 as typeof sharedOption1181,
+    '--dereference': sharedOption1184 as typeof sharedOption1184,
+    '-d': sharedOption1184 as typeof sharedOption1184,
     '--hash': {
       parser: sharedScalarParser1 as typeof sharedScalarParser1,
       key: 'hash',
@@ -55941,14 +57070,14 @@ const commandSpec95 = {
       value: 'optional-string',
     },
     '--no-tags': sharedOption76 as typeof sharedOption76,
-    '--no-branches': sharedOption1156 as typeof sharedOption1156,
-    '--no-heads': sharedOption1157 as typeof sharedOption1157,
+    '--no-branches': sharedOption1159 as typeof sharedOption1159,
+    '--no-heads': sharedOption1160 as typeof sharedOption1160,
     '--no-exists': {
       key: 'exists',
       value: 'flag',
       set: false,
     },
-    '--no-verify': sharedOption1182 as typeof sharedOption1182,
+    '--no-verify': sharedOption1185 as typeof sharedOption1185,
     '--no-head': {
       key: 'head',
       value: 'flag',
@@ -56382,7 +57511,7 @@ const commandSpec96 = {
       key: 'recurse',
       value: 'flag',
     },
-    '-m': sharedOption1117 as typeof sharedOption1117,
+    '-m': sharedOption1121 as typeof sharedOption1121,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
     '--no-delete': sharedOption84 as typeof sharedOption84,
     '--no-short': {
@@ -56429,7 +57558,7 @@ const commandSpec96 = {
     {
       id: 'cli.symbolic-ref.message',
       kind: 'forbid',
-      when: sharedPredicates131 as typeof sharedPredicates131,
+      when: sharedPredicates133 as typeof sharedPredicates133,
       origin: 'git',
       reason: 'An explicitly empty reflog message is rejected even for queries.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/symbolic-ref.c',
@@ -56659,10 +57788,10 @@ const commandSpec97 = {
   options: {
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
-    '--raw': sharedOption1183 as typeof sharedOption1183,
+    '--raw': sharedOption1186 as typeof sharedOption1186,
     '--format': sharedOption259 as typeof sharedOption259,
     '--no-verbose': sharedOption29 as typeof sharedOption29,
-    '--no-raw': sharedOption1184 as typeof sharedOption1184,
+    '--no-raw': sharedOption1187 as typeof sharedOption1187,
     '--no-format': sharedOption269 as typeof sharedOption269,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -56794,9 +57923,9 @@ const commandSpec98 = {
   options: {
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
-    '--raw': sharedOption1183 as typeof sharedOption1183,
+    '--raw': sharedOption1186 as typeof sharedOption1186,
     '--no-verbose': sharedOption29 as typeof sharedOption29,
-    '--no-raw': sharedOption1184 as typeof sharedOption1184,
+    '--no-raw': sharedOption1187 as typeof sharedOption1187,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -56901,8 +58030,8 @@ const commandSpec99 = {
   options: {
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
-    '--human-readable': sharedOption1185 as typeof sharedOption1185,
-    '-H': sharedOption1185 as typeof sharedOption1185,
+    '--human-readable': sharedOption1188 as typeof sharedOption1188,
+    '-H': sharedOption1188 as typeof sharedOption1188,
     '--no-verbose': sharedOption29 as typeof sharedOption29,
     '--no-human-readable': {
       key: 'human-readable',
@@ -56986,9 +58115,9 @@ const commandSpec100 = {
     '-v': sharedOption159 as typeof sharedOption159,
     '--stdin': sharedOption212 as typeof sharedOption212,
     '-z': sharedOption157 as typeof sharedOption157,
-    '--non-matching': sharedOption1186 as typeof sharedOption1186,
-    '-n': sharedOption1186 as typeof sharedOption1186,
-    '--no-index': sharedOption828 as typeof sharedOption828,
+    '--non-matching': sharedOption1189 as typeof sharedOption1189,
+    '-n': sharedOption1189 as typeof sharedOption1189,
+    '--no-index': sharedOption832 as typeof sharedOption832,
     '--no-quiet': sharedOption67 as typeof sharedOption67,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
     '--no-stdin': sharedOption221 as typeof sharedOption221,
@@ -56997,8 +58126,8 @@ const commandSpec100 = {
       value: 'flag',
       set: false,
     },
-    '--index': sharedOption1187 as typeof sharedOption1187,
-    '--no-no-index': sharedOption1187 as typeof sharedOption1187,
+    '--index': sharedOption1190 as typeof sharedOption1190,
+    '--no-no-index': sharedOption1190 as typeof sharedOption1190,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -57617,7 +58746,7 @@ const commandSpec103 = {
       key: 'missing-ok',
       value: 'flag',
     },
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
     '--ignore-cache-tree': {
       key: 'ignore-cache-tree',
       value: 'flag',
@@ -57627,7 +58756,7 @@ const commandSpec103 = {
       value: 'flag',
       set: false,
     },
-    '--no-prefix': sharedOption1189 as typeof sharedOption1189,
+    '--no-prefix': sharedOption1192 as typeof sharedOption1192,
     '--no-ignore-cache-tree': {
       key: 'ignore-cache-tree',
       value: 'flag',
@@ -57766,8 +58895,8 @@ const commandSpec104 = {
 const commandSpec105 = {
   argv: ['mktag'],
   options: {
-    '--strict': sharedOption1190 as typeof sharedOption1190,
-    '--no-strict': sharedOption1191 as typeof sharedOption1191,
+    '--strict': sharedOption1193 as typeof sharedOption1193,
+    '--no-strict': sharedOption1194 as typeof sharedOption1194,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -57849,8 +58978,8 @@ const commandSpec107 = {
   options: {
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--stat-only': sharedOption1192 as typeof sharedOption1192,
-    '-s': sharedOption1192 as typeof sharedOption1192,
+    '--stat-only': sharedOption1195 as typeof sharedOption1195,
+    '-s': sharedOption1195 as typeof sharedOption1195,
     '--object-format': sharedOption63 as typeof sharedOption63,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
     '--no-stat-only': {
@@ -57926,10 +59055,10 @@ const commandSpec107 = {
 const commandSpec108 = {
   argv: ['stripspace'],
   options: {
-    '--strip-comments': sharedOption1193 as typeof sharedOption1193,
-    '-s': sharedOption1193 as typeof sharedOption1193,
-    '--comment-lines': sharedOption1194 as typeof sharedOption1194,
-    '-c': sharedOption1194 as typeof sharedOption1194,
+    '--strip-comments': sharedOption1196 as typeof sharedOption1196,
+    '-s': sharedOption1196 as typeof sharedOption1196,
+    '--comment-lines': sharedOption1197 as typeof sharedOption1197,
+    '-c': sharedOption1197 as typeof sharedOption1197,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -58080,7 +59209,7 @@ const commandSpec110 = {
       key: 'contains',
       value: 'flag',
     },
-    '--debug': sharedOption1151 as typeof sharedOption1151,
+    '--debug': sharedOption1154 as typeof sharedOption1154,
     '--all': sharedOption18 as typeof sharedOption18,
     '--tags': sharedOption73 as typeof sharedOption73,
     '--long': {
@@ -58107,7 +59236,7 @@ const commandSpec110 = {
       value: 'string',
       repeat: true,
     },
-    '--exclude': sharedOption1168 as typeof sharedOption1168,
+    '--exclude': sharedOption1171 as typeof sharedOption1171,
     '--always': sharedOption483 as typeof sharedOption483,
     '--dirty': {
       key: 'dirty',
@@ -58124,7 +59253,7 @@ const commandSpec110 = {
       value: 'flag',
       set: false,
     },
-    '--no-debug': sharedOption1153 as typeof sharedOption1153,
+    '--no-debug': sharedOption1156 as typeof sharedOption1156,
     '--no-all': sharedOption19 as typeof sharedOption19,
     '--no-tags': sharedOption76 as typeof sharedOption76,
     '--no-long': {
@@ -58159,8 +59288,8 @@ const commandSpec110 = {
       repeat: true,
       clear: true,
     },
-    '--no-exclude': sharedOption1176 as typeof sharedOption1176,
-    '--no-always': sharedOption1195 as typeof sharedOption1195,
+    '--no-exclude': sharedOption1179 as typeof sharedOption1179,
+    '--no-always': sharedOption1198 as typeof sharedOption1198,
     '--no-dirty': {
       key: 'dirty',
       value: 'flag',
@@ -58333,7 +59462,7 @@ const commandSpec111 = {
       value: 'string',
       repeat: true,
     },
-    '--exclude': sharedOption1168 as typeof sharedOption1168,
+    '--exclude': sharedOption1171 as typeof sharedOption1171,
     '--all': sharedOption18 as typeof sharedOption18,
     '--stdin': sharedOption212 as typeof sharedOption212,
     '--annotate-stdin': {
@@ -58357,7 +59486,7 @@ const commandSpec111 = {
       repeat: true,
       clear: true,
     },
-    '--no-exclude': sharedOption1176 as typeof sharedOption1176,
+    '--no-exclude': sharedOption1179 as typeof sharedOption1179,
     '--no-all': sharedOption19 as typeof sharedOption19,
     '--no-stdin': sharedOption221 as typeof sharedOption221,
     '--no-annotate-stdin': {
@@ -58370,7 +59499,7 @@ const commandSpec111 = {
       value: 'flag',
       set: false,
     },
-    '--no-always': sharedOption1195 as typeof sharedOption1195,
+    '--no-always': sharedOption1198 as typeof sharedOption1198,
     '--no-peel-tag': {
       key: 'peel-tag',
       value: 'flag',
@@ -58619,8 +59748,8 @@ const commandSpec114 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--branch': sharedOption107 as typeof sharedOption107,
-    '--normalize': sharedOption1196 as typeof sharedOption1196,
-    '--print': sharedOption1196 as typeof sharedOption1196,
+    '--normalize': sharedOption1199 as typeof sharedOption1199,
+    '--print': sharedOption1199 as typeof sharedOption1199,
     '--allow-onelevel': {
       key: 'allow-onelevel',
       value: 'flag',
@@ -58766,9 +59895,9 @@ const commandSpec116 = {
       key: 'prune',
       value: 'optional-string',
     },
-    '--cruft': sharedOption1197 as typeof sharedOption1197,
-    '--max-cruft-size': sharedOption1198 as typeof sharedOption1198,
-    '--aggressive': sharedOption1199 as typeof sharedOption1199,
+    '--cruft': sharedOption1200 as typeof sharedOption1200,
+    '--max-cruft-size': sharedOption1201 as typeof sharedOption1201,
+    '--aggressive': sharedOption1202 as typeof sharedOption1202,
     '--auto': sharedOption81 as typeof sharedOption81,
     '--detach': sharedOption139 as typeof sharedOption139,
     '--force': sharedOption222 as typeof sharedOption222,
@@ -58776,7 +59905,7 @@ const commandSpec116 = {
       key: 'keep-largest-pack',
       value: 'flag',
     },
-    '--expire-to': sharedOption1200 as typeof sharedOption1200,
+    '--expire-to': sharedOption1203 as typeof sharedOption1203,
     '--skip-foreground-tasks': {
       key: 'skip-foreground-tasks',
       value: 'flag',
@@ -58787,8 +59916,8 @@ const commandSpec116 = {
       value: 'flag',
       clear: true,
     },
-    '--no-cruft': sharedOption1201 as typeof sharedOption1201,
-    '--no-aggressive': sharedOption1202 as typeof sharedOption1202,
+    '--no-cruft': sharedOption1204 as typeof sharedOption1204,
+    '--no-aggressive': sharedOption1205 as typeof sharedOption1205,
     '--no-auto': sharedOption83 as typeof sharedOption83,
     '--no-detach': sharedOption147 as typeof sharedOption147,
     '--no-force': sharedOption230 as typeof sharedOption230,
@@ -58797,7 +59926,7 @@ const commandSpec116 = {
       value: 'flag',
       set: false,
     },
-    '--no-expire-to': sharedOption1203 as typeof sharedOption1203,
+    '--no-expire-to': sharedOption1206 as typeof sharedOption1206,
     '--no-skip-foreground-tasks': {
       key: 'skip-foreground-tasks',
       value: 'flag',
@@ -58912,7 +60041,7 @@ const commandSpec117 = {
         {
           id: 'cli.maintenance-run.task-duplicate',
           kind: 'forbid',
-          when: sharedPredicates132 as typeof sharedPredicates132,
+          when: sharedPredicates134 as typeof sharedPredicates134,
           origin: 'git',
           reason:
             'Task names are matched case-insensitively, but repeated spellings are rejected case-sensitively before appending.',
@@ -59032,8 +60161,8 @@ const commandSpec117 = {
 const commandSpec118 = {
   argv: ['maintenance', 'register'],
   options: {
-    '--config-file': sharedOption1204 as typeof sharedOption1204,
-    '--no-config-file': sharedOption1205 as typeof sharedOption1205,
+    '--config-file': sharedOption1207 as typeof sharedOption1207,
+    '--no-config-file': sharedOption1208 as typeof sharedOption1208,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -59101,10 +60230,10 @@ const commandSpec118 = {
 const commandSpec119 = {
   argv: ['maintenance', 'unregister'],
   options: {
-    '--config-file': sharedOption1204 as typeof sharedOption1204,
+    '--config-file': sharedOption1207 as typeof sharedOption1207,
     '--force': sharedOption14 as typeof sharedOption14,
     '-f': sharedOption14 as typeof sharedOption14,
-    '--no-config-file': sharedOption1205 as typeof sharedOption1205,
+    '--no-config-file': sharedOption1208 as typeof sharedOption1208,
     '--no-force': sharedOption34 as typeof sharedOption34,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -59346,7 +60475,7 @@ const commandSpec122 = {
         {
           id: 'cli.maintenance-is-needed.task-duplicate',
           kind: 'forbid',
-          when: sharedPredicates132 as typeof sharedPredicates132,
+          when: sharedPredicates134 as typeof sharedPredicates134,
           origin: 'git',
           reason:
             'Task names are matched case-insensitively, but repeated spellings are rejected case-sensitively before appending.',
@@ -59433,11 +60562,11 @@ const commandSpec122 = {
 const commandSpec123 = {
   argv: ['commit-graph', 'verify'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
-    '--shallow': sharedOption1207 as typeof sharedOption1207,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
+    '--shallow': sharedOption1210 as typeof sharedOption1210,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
-    '--no-shallow': sharedOption1209 as typeof sharedOption1209,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
+    '--no-shallow': sharedOption1212 as typeof sharedOption1212,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -59460,12 +60589,12 @@ const commandSpec123 = {
 const commandSpec124 = {
   argv: ['commit-graph', 'write'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
     '--reachable': {
       key: 'reachable',
       value: 'flag',
     },
-    '--stdin-packs': sharedOption1210 as typeof sharedOption1210,
+    '--stdin-packs': sharedOption1213 as typeof sharedOption1213,
     '--stdin-commits': {
       key: 'stdin-commits',
       value: 'flag',
@@ -59507,13 +60636,13 @@ const commandSpec124 = {
       value: 'integer',
     },
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
     '--no-reachable': {
       key: 'reachable',
       value: 'flag',
       set: false,
     },
-    '--no-stdin-packs': sharedOption1211 as typeof sharedOption1211,
+    '--no-stdin-packs': sharedOption1214 as typeof sharedOption1214,
     '--no-stdin-commits': {
       key: 'stdin-commits',
       value: 'flag',
@@ -59586,34 +60715,34 @@ const commandSpec124 = {
 const commandSpec125 = {
   argv: ['multi-pack-index', 'write'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
     '--progress': sharedOption79 as typeof sharedOption79,
     '--preferred-pack': {
       key: 'preferred-pack',
       value: 'string',
     },
-    '--bitmap': sharedOption1212 as typeof sharedOption1212,
-    '--base': sharedOption1213 as typeof sharedOption1213,
-    '--incremental': sharedOption1214 as typeof sharedOption1214,
-    '--write-chain-file': sharedOption1215 as typeof sharedOption1215,
-    '--stdin-packs': sharedOption1210 as typeof sharedOption1210,
+    '--bitmap': sharedOption1215 as typeof sharedOption1215,
+    '--base': sharedOption1216 as typeof sharedOption1216,
+    '--incremental': sharedOption1217 as typeof sharedOption1217,
+    '--write-chain-file': sharedOption1218 as typeof sharedOption1218,
+    '--stdin-packs': sharedOption1213 as typeof sharedOption1213,
     '--refs-snapshot': {
       key: 'refs-snapshot',
       value: 'string',
       emptyIsUnset: true,
     },
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--no-preferred-pack': {
       key: 'preferred-pack',
       value: 'flag',
       clear: true,
     },
-    '--no-bitmap': sharedOption1216 as typeof sharedOption1216,
-    '--no-base': sharedOption1217 as typeof sharedOption1217,
-    '--no-incremental': sharedOption1218 as typeof sharedOption1218,
-    '--no-write-chain-file': sharedOption1219 as typeof sharedOption1219,
-    '--no-stdin-packs': sharedOption1211 as typeof sharedOption1211,
+    '--no-bitmap': sharedOption1219 as typeof sharedOption1219,
+    '--no-base': sharedOption1220 as typeof sharedOption1220,
+    '--no-incremental': sharedOption1221 as typeof sharedOption1221,
+    '--no-write-chain-file': sharedOption1222 as typeof sharedOption1222,
+    '--no-stdin-packs': sharedOption1214 as typeof sharedOption1214,
     '--no-refs-snapshot': {
       key: 'refs-snapshot',
       value: 'flag',
@@ -59642,7 +60771,7 @@ const commandSpec125 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates133 as typeof sharedPredicates133,
+      required: sharedPredicates135 as typeof sharedPredicates135,
       origin: 'git',
       reason: 'Disabling the chain file requires an incremental MIDX.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/multi-pack-index.c',
@@ -59672,18 +60801,18 @@ const commandSpec125 = {
 const commandSpec126 = {
   argv: ['multi-pack-index', 'compact'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--base': sharedOption1213 as typeof sharedOption1213,
-    '--bitmap': sharedOption1212 as typeof sharedOption1212,
-    '--incremental': sharedOption1214 as typeof sharedOption1214,
-    '--write-chain-file': sharedOption1215 as typeof sharedOption1215,
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
+    '--base': sharedOption1216 as typeof sharedOption1216,
+    '--bitmap': sharedOption1215 as typeof sharedOption1215,
+    '--incremental': sharedOption1217 as typeof sharedOption1217,
+    '--write-chain-file': sharedOption1218 as typeof sharedOption1218,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-base': sharedOption1217 as typeof sharedOption1217,
-    '--no-bitmap': sharedOption1216 as typeof sharedOption1216,
-    '--no-incremental': sharedOption1218 as typeof sharedOption1218,
-    '--no-write-chain-file': sharedOption1219 as typeof sharedOption1219,
+    '--no-base': sharedOption1220 as typeof sharedOption1220,
+    '--no-bitmap': sharedOption1219 as typeof sharedOption1219,
+    '--no-incremental': sharedOption1221 as typeof sharedOption1221,
+    '--no-write-chain-file': sharedOption1222 as typeof sharedOption1222,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -59706,7 +60835,7 @@ const commandSpec126 = {
         test: 'equals',
         value: false,
       },
-      required: sharedPredicates133 as typeof sharedPredicates133,
+      required: sharedPredicates135 as typeof sharedPredicates135,
       origin: 'git',
       reason: 'Disabling the chain file requires an incremental MIDX.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/multi-pack-index.c',
@@ -59718,9 +60847,9 @@ const commandSpec126 = {
 const commandSpec127 = {
   argv: ['multi-pack-index', 'verify'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -59743,9 +60872,9 @@ const commandSpec127 = {
 const commandSpec128 = {
   argv: ['multi-pack-index', 'expire'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -59768,14 +60897,14 @@ const commandSpec128 = {
 const commandSpec129 = {
   argv: ['multi-pack-index', 'repack'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
     '--progress': sharedOption79 as typeof sharedOption79,
     '--batch-size': {
       parser: sharedScalarParser10 as typeof sharedScalarParser10,
       key: 'batch-size',
       value: 'integer',
     },
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -59800,10 +60929,10 @@ const commandSpec130 = {
   options: {
     '--ref-format': sharedOption64 as typeof sharedOption64,
     '--dry-run': sharedOption6 as typeof sharedOption6,
-    '--no-reflog': sharedOption1220 as typeof sharedOption1220,
+    '--no-reflog': sharedOption1223 as typeof sharedOption1223,
     '--no-dry-run': sharedOption28 as typeof sharedOption28,
-    '--reflog': sharedOption1221 as typeof sharedOption1221,
-    '--no-no-reflog': sharedOption1221 as typeof sharedOption1221,
+    '--reflog': sharedOption1224 as typeof sharedOption1224,
+    '--no-no-reflog': sharedOption1224 as typeof sharedOption1224,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -59970,9 +61099,9 @@ const commandSpec131 = {
   argv: ['refs', 'verify'],
   options: {
     '--verbose': sharedOption159 as typeof sharedOption159,
-    '--strict': sharedOption1190 as typeof sharedOption1190,
+    '--strict': sharedOption1193 as typeof sharedOption1193,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
-    '--no-strict': sharedOption1191 as typeof sharedOption1191,
+    '--no-strict': sharedOption1194 as typeof sharedOption1194,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -60136,18 +61265,18 @@ const commandSpec133 = {
     'sort-base': true,
   },
   options: {
-    '--shell': sharedOption1162 as typeof sharedOption1162,
-    '-s': sharedOption1162 as typeof sharedOption1162,
-    '--perl': sharedOption1163 as typeof sharedOption1163,
-    '-p': sharedOption1163 as typeof sharedOption1163,
-    '--python': sharedOption1164 as typeof sharedOption1164,
-    '--tcl': sharedOption1165 as typeof sharedOption1165,
+    '--shell': sharedOption1165 as typeof sharedOption1165,
+    '-s': sharedOption1165 as typeof sharedOption1165,
+    '--perl': sharedOption1166 as typeof sharedOption1166,
+    '-p': sharedOption1166 as typeof sharedOption1166,
+    '--python': sharedOption1167 as typeof sharedOption1167,
+    '--tcl': sharedOption1168 as typeof sharedOption1168,
     '--omit-empty': sharedOption249 as typeof sharedOption249,
-    '--count': sharedOption1166 as typeof sharedOption1166,
+    '--count': sharedOption1169 as typeof sharedOption1169,
     '--format': sharedOption259 as typeof sharedOption259,
-    '--start-after': sharedOption1167 as typeof sharedOption1167,
+    '--start-after': sharedOption1170 as typeof sharedOption1170,
     '--color': sharedOption240 as typeof sharedOption240,
-    '--exclude': sharedOption1168 as typeof sharedOption1168,
+    '--exclude': sharedOption1171 as typeof sharedOption1171,
     '--sort': sharedOption255 as typeof sharedOption255,
     '--points-at': sharedOption256 as typeof sharedOption256,
     '--merged': sharedOption253 as typeof sharedOption253,
@@ -60156,22 +61285,22 @@ const commandSpec133 = {
     '--no-contains': sharedOption243 as typeof sharedOption243,
     '--ignore-case': sharedOption257 as typeof sharedOption257,
     '--stdin': sharedOption212 as typeof sharedOption212,
-    '--include-root-refs': sharedOption1169 as typeof sharedOption1169,
-    '--no-shell': sharedOption1170 as typeof sharedOption1170,
-    '--no-perl': sharedOption1171 as typeof sharedOption1171,
-    '--no-python': sharedOption1172 as typeof sharedOption1172,
-    '--no-tcl': sharedOption1173 as typeof sharedOption1173,
+    '--include-root-refs': sharedOption1172 as typeof sharedOption1172,
+    '--no-shell': sharedOption1173 as typeof sharedOption1173,
+    '--no-perl': sharedOption1174 as typeof sharedOption1174,
+    '--no-python': sharedOption1175 as typeof sharedOption1175,
+    '--no-tcl': sharedOption1176 as typeof sharedOption1176,
     '--no-omit-empty': sharedOption262 as typeof sharedOption262,
-    '--no-count': sharedOption1174 as typeof sharedOption1174,
+    '--no-count': sharedOption1177 as typeof sharedOption1177,
     '--no-format': sharedOption269 as typeof sharedOption269,
-    '--no-start-after': sharedOption1175 as typeof sharedOption1175,
+    '--no-start-after': sharedOption1178 as typeof sharedOption1178,
     '--no-color': sharedOption260 as typeof sharedOption260,
-    '--no-exclude': sharedOption1176 as typeof sharedOption1176,
-    '--no-sort': sharedOption1177 as typeof sharedOption1177,
+    '--no-exclude': sharedOption1179 as typeof sharedOption1179,
+    '--no-sort': sharedOption1180 as typeof sharedOption1180,
     '--no-points-at': sharedOption266 as typeof sharedOption266,
     '--no-ignore-case': sharedOption267 as typeof sharedOption267,
     '--no-stdin': sharedOption221 as typeof sharedOption221,
-    '--no-include-root-refs': sharedOption1178 as typeof sharedOption1178,
+    '--no-include-root-refs': sharedOption1181 as typeof sharedOption1181,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -60230,7 +61359,7 @@ const commandSpec133 = {
       key: 'sort',
       min: 0,
       max: 0,
-      when: sharedPredicates129 as typeof sharedPredicates129,
+      when: sharedPredicates131 as typeof sharedPredicates131,
       origin: 'git',
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c',
@@ -60241,7 +61370,7 @@ const commandSpec133 = {
       key: 'sort',
       min: 0,
       max: 1,
-      when: sharedPredicates130 as typeof sharedPredicates130,
+      when: sharedPredicates132 as typeof sharedPredicates132,
       origin: 'git',
       reason: 'Operand count follows the native command parser.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c',
@@ -60789,13 +61918,13 @@ const commandSpec134 = {
     '--all': sharedOption18 as typeof sharedOption18,
     '--prune': sharedOption90 as typeof sharedOption90,
     '--auto': sharedOption81 as typeof sharedOption81,
-    '--include': sharedOption1222 as typeof sharedOption1222,
-    '--exclude': sharedOption1168 as typeof sharedOption1168,
+    '--include': sharedOption1225 as typeof sharedOption1225,
+    '--exclude': sharedOption1171 as typeof sharedOption1171,
     '--no-all': sharedOption19 as typeof sharedOption19,
     '--no-prune': sharedOption91 as typeof sharedOption91,
     '--no-auto': sharedOption83 as typeof sharedOption83,
-    '--no-include': sharedOption1223 as typeof sharedOption1223,
-    '--no-exclude': sharedOption1176 as typeof sharedOption1176,
+    '--no-include': sharedOption1226 as typeof sharedOption1226,
+    '--no-exclude': sharedOption1179 as typeof sharedOption1179,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -60867,13 +61996,13 @@ const commandSpec135 = {
     '--all': sharedOption18 as typeof sharedOption18,
     '--prune': sharedOption90 as typeof sharedOption90,
     '--auto': sharedOption81 as typeof sharedOption81,
-    '--include': sharedOption1222 as typeof sharedOption1222,
-    '--exclude': sharedOption1168 as typeof sharedOption1168,
+    '--include': sharedOption1225 as typeof sharedOption1225,
+    '--exclude': sharedOption1171 as typeof sharedOption1171,
     '--no-all': sharedOption19 as typeof sharedOption19,
     '--no-prune': sharedOption91 as typeof sharedOption91,
     '--no-auto': sharedOption83 as typeof sharedOption83,
-    '--no-include': sharedOption1223 as typeof sharedOption1223,
-    '--no-exclude': sharedOption1176 as typeof sharedOption1176,
+    '--no-include': sharedOption1226 as typeof sharedOption1226,
+    '--no-exclude': sharedOption1179 as typeof sharedOption1179,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -61043,33 +62172,33 @@ const commandSpec136 = {
   options: {
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
-    '--unreachable': sharedOption1224 as typeof sharedOption1224,
-    '--dangling': sharedOption1225 as typeof sharedOption1225,
+    '--unreachable': sharedOption1227 as typeof sharedOption1227,
+    '--dangling': sharedOption1228 as typeof sharedOption1228,
     '--tags': sharedOption73 as typeof sharedOption73,
     '--root': sharedOption568 as typeof sharedOption568,
-    '--cache': sharedOption1226 as typeof sharedOption1226,
-    '--reflogs': sharedOption1227 as typeof sharedOption1227,
-    '--full': sharedOption1228 as typeof sharedOption1228,
-    '--connectivity-only': sharedOption1229 as typeof sharedOption1229,
-    '--strict': sharedOption1190 as typeof sharedOption1190,
-    '--lost-found': sharedOption1230 as typeof sharedOption1230,
+    '--cache': sharedOption1229 as typeof sharedOption1229,
+    '--reflogs': sharedOption1230 as typeof sharedOption1230,
+    '--full': sharedOption1231 as typeof sharedOption1231,
+    '--connectivity-only': sharedOption1232 as typeof sharedOption1232,
+    '--strict': sharedOption1193 as typeof sharedOption1193,
+    '--lost-found': sharedOption1233 as typeof sharedOption1233,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--name-objects': sharedOption1231 as typeof sharedOption1231,
-    '--references': sharedOption1232 as typeof sharedOption1232,
+    '--name-objects': sharedOption1234 as typeof sharedOption1234,
+    '--references': sharedOption1235 as typeof sharedOption1235,
     '--no-verbose': sharedOption29 as typeof sharedOption29,
-    '--no-unreachable': sharedOption1233 as typeof sharedOption1233,
-    '--no-dangling': sharedOption1234 as typeof sharedOption1234,
+    '--no-unreachable': sharedOption1236 as typeof sharedOption1236,
+    '--no-dangling': sharedOption1237 as typeof sharedOption1237,
     '--no-tags': sharedOption76 as typeof sharedOption76,
-    '--no-root': sharedOption876 as typeof sharedOption876,
-    '--no-cache': sharedOption1235 as typeof sharedOption1235,
-    '--no-reflogs': sharedOption1236 as typeof sharedOption1236,
-    '--no-full': sharedOption1237 as typeof sharedOption1237,
-    '--no-connectivity-only': sharedOption1238 as typeof sharedOption1238,
-    '--no-strict': sharedOption1191 as typeof sharedOption1191,
-    '--no-lost-found': sharedOption1239 as typeof sharedOption1239,
+    '--no-root': sharedOption880 as typeof sharedOption880,
+    '--no-cache': sharedOption1238 as typeof sharedOption1238,
+    '--no-reflogs': sharedOption1239 as typeof sharedOption1239,
+    '--no-full': sharedOption1240 as typeof sharedOption1240,
+    '--no-connectivity-only': sharedOption1241 as typeof sharedOption1241,
+    '--no-strict': sharedOption1194 as typeof sharedOption1194,
+    '--no-lost-found': sharedOption1242 as typeof sharedOption1242,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-name-objects': sharedOption1240 as typeof sharedOption1240,
-    '--no-references': sharedOption1241 as typeof sharedOption1241,
+    '--no-name-objects': sharedOption1243 as typeof sharedOption1243,
+    '--no-references': sharedOption1244 as typeof sharedOption1244,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -61129,33 +62258,33 @@ const commandSpec137 = {
   options: {
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
-    '--unreachable': sharedOption1224 as typeof sharedOption1224,
-    '--dangling': sharedOption1225 as typeof sharedOption1225,
+    '--unreachable': sharedOption1227 as typeof sharedOption1227,
+    '--dangling': sharedOption1228 as typeof sharedOption1228,
     '--tags': sharedOption73 as typeof sharedOption73,
     '--root': sharedOption568 as typeof sharedOption568,
-    '--cache': sharedOption1226 as typeof sharedOption1226,
-    '--reflogs': sharedOption1227 as typeof sharedOption1227,
-    '--full': sharedOption1228 as typeof sharedOption1228,
-    '--connectivity-only': sharedOption1229 as typeof sharedOption1229,
-    '--strict': sharedOption1190 as typeof sharedOption1190,
-    '--lost-found': sharedOption1230 as typeof sharedOption1230,
+    '--cache': sharedOption1229 as typeof sharedOption1229,
+    '--reflogs': sharedOption1230 as typeof sharedOption1230,
+    '--full': sharedOption1231 as typeof sharedOption1231,
+    '--connectivity-only': sharedOption1232 as typeof sharedOption1232,
+    '--strict': sharedOption1193 as typeof sharedOption1193,
+    '--lost-found': sharedOption1233 as typeof sharedOption1233,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--name-objects': sharedOption1231 as typeof sharedOption1231,
-    '--references': sharedOption1232 as typeof sharedOption1232,
+    '--name-objects': sharedOption1234 as typeof sharedOption1234,
+    '--references': sharedOption1235 as typeof sharedOption1235,
     '--no-verbose': sharedOption29 as typeof sharedOption29,
-    '--no-unreachable': sharedOption1233 as typeof sharedOption1233,
-    '--no-dangling': sharedOption1234 as typeof sharedOption1234,
+    '--no-unreachable': sharedOption1236 as typeof sharedOption1236,
+    '--no-dangling': sharedOption1237 as typeof sharedOption1237,
     '--no-tags': sharedOption76 as typeof sharedOption76,
-    '--no-root': sharedOption876 as typeof sharedOption876,
-    '--no-cache': sharedOption1235 as typeof sharedOption1235,
-    '--no-reflogs': sharedOption1236 as typeof sharedOption1236,
-    '--no-full': sharedOption1237 as typeof sharedOption1237,
-    '--no-connectivity-only': sharedOption1238 as typeof sharedOption1238,
-    '--no-strict': sharedOption1191 as typeof sharedOption1191,
-    '--no-lost-found': sharedOption1239 as typeof sharedOption1239,
+    '--no-root': sharedOption880 as typeof sharedOption880,
+    '--no-cache': sharedOption1238 as typeof sharedOption1238,
+    '--no-reflogs': sharedOption1239 as typeof sharedOption1239,
+    '--no-full': sharedOption1240 as typeof sharedOption1240,
+    '--no-connectivity-only': sharedOption1241 as typeof sharedOption1241,
+    '--no-strict': sharedOption1194 as typeof sharedOption1194,
+    '--no-lost-found': sharedOption1242 as typeof sharedOption1242,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-name-objects': sharedOption1240 as typeof sharedOption1240,
-    '--no-references': sharedOption1241 as typeof sharedOption1241,
+    '--no-name-objects': sharedOption1243 as typeof sharedOption1243,
+    '--no-references': sharedOption1244 as typeof sharedOption1244,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -61175,12 +62304,12 @@ const commandSpec138 = {
       key: 'expire',
       value: 'string',
     },
-    '--exclude-promisor-objects': sharedOption1242 as typeof sharedOption1242,
+    '--exclude-promisor-objects': sharedOption1245 as typeof sharedOption1245,
     '--no-dry-run': sharedOption28 as typeof sharedOption28,
     '--no-verbose': sharedOption29 as typeof sharedOption29,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--no-expire': sharedOption155 as typeof sharedOption155,
-    '--no-exclude-promisor-objects': sharedOption1243 as typeof sharedOption1243,
+    '--no-exclude-promisor-objects': sharedOption1246 as typeof sharedOption1246,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -61596,7 +62725,7 @@ const commandSpec141 = {
 const commandSpec142 = {
   argv: ['update-ref'],
   options: {
-    '-m': sharedOption1117 as typeof sharedOption1117,
+    '-m': sharedOption1121 as typeof sharedOption1121,
     '-d': sharedOption54 as typeof sharedOption54,
     '--no-deref': {
       key: 'no-deref',
@@ -61605,10 +62734,10 @@ const commandSpec142 = {
     '-z': sharedOption157 as typeof sharedOption157,
     '--stdin': sharedOption212 as typeof sharedOption212,
     '--create-reflog': sharedOption252 as typeof sharedOption252,
-    '--batch-updates': sharedOption1244 as typeof sharedOption1244,
-    '-0': sharedOption1244 as typeof sharedOption1244,
-    '--deref': sharedOption1245 as typeof sharedOption1245,
-    '--no-no-deref': sharedOption1245 as typeof sharedOption1245,
+    '--batch-updates': sharedOption1247 as typeof sharedOption1247,
+    '-0': sharedOption1247 as typeof sharedOption1247,
+    '--deref': sharedOption1248 as typeof sharedOption1248,
+    '--no-no-deref': sharedOption1248 as typeof sharedOption1248,
     '--no-stdin': sharedOption221 as typeof sharedOption221,
     '--no-create-reflog': sharedOption264 as typeof sharedOption264,
     '--no-batch-updates': {
@@ -61660,7 +62789,7 @@ const commandSpec142 = {
     {
       id: 'cli.update-ref.message',
       kind: 'forbid',
-      when: sharedPredicates131 as typeof sharedPredicates131,
+      when: sharedPredicates133 as typeof sharedPredicates133,
       origin: 'git',
       reason: 'The final reflog message cannot be empty.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/update-ref.c',
@@ -61784,8 +62913,8 @@ const commandSpec143 = {
     '-f': sharedOption14 as typeof sharedOption14,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
-    '--no-create': sharedOption1246 as typeof sharedOption1246,
-    '-n': sharedOption1246 as typeof sharedOption1246,
+    '--no-create': sharedOption1249 as typeof sharedOption1249,
+    '-n': sharedOption1249 as typeof sharedOption1249,
     '--index': sharedOption305 as typeof sharedOption305,
     '-u': sharedOption305 as typeof sharedOption305,
     '-z': sharedOption157 as typeof sharedOption157,
@@ -61794,7 +62923,7 @@ const commandSpec143 = {
       key: 'temp',
       value: 'flag',
     },
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
     '--stage': {
       key: 'stage',
       value: 'string',
@@ -61838,8 +62967,8 @@ const commandSpec143 = {
     '--no-ignore-skip-worktree-bits': sharedOption289 as typeof sharedOption289,
     '--no-force': sharedOption34 as typeof sharedOption34,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
-    '--create': sharedOption1247 as typeof sharedOption1247,
-    '--no-no-create': sharedOption1247 as typeof sharedOption1247,
+    '--create': sharedOption1250 as typeof sharedOption1250,
+    '--no-no-create': sharedOption1250 as typeof sharedOption1250,
     '--no-index': sharedOption306 as typeof sharedOption306,
     '--no-stdin': sharedOption221 as typeof sharedOption221,
     '--no-temp': {
@@ -61847,7 +62976,7 @@ const commandSpec143 = {
       value: 'flag',
       set: false,
     },
-    '--no-prefix': sharedOption1189 as typeof sharedOption1189,
+    '--no-prefix': sharedOption1192 as typeof sharedOption1192,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -61915,7 +63044,7 @@ const commandSpec143 = {
 const commandSpec144 = {
   argv: ['read-tree'],
   options: {
-    '--super-prefix': sharedOption1248 as typeof sharedOption1248,
+    '--super-prefix': sharedOption1251 as typeof sharedOption1251,
     '--index-output': {
       key: 'index-output',
       value: 'string',
@@ -61926,18 +63055,18 @@ const commandSpec144 = {
     },
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
-    '-m': sharedOption1249 as typeof sharedOption1249,
+    '-m': sharedOption1252 as typeof sharedOption1252,
     '--trivial': {
       key: 'trivial',
       value: 'flag',
     },
-    '--aggressive': sharedOption1199 as typeof sharedOption1199,
+    '--aggressive': sharedOption1202 as typeof sharedOption1202,
     '--reset': {
       key: 'reset',
       value: 'flag',
     },
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
-    '-u': sharedOption1250 as typeof sharedOption1250,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
+    '-u': sharedOption1253 as typeof sharedOption1253,
     '--exclude-per-directory': {
       key: 'exclude-per-directory',
       value: 'string',
@@ -61946,7 +63075,7 @@ const commandSpec144 = {
         {
           id: 'cli.read-tree.exclude-order',
           kind: 'required',
-          required: sharedPredicates134 as typeof sharedPredicates134,
+          required: sharedPredicates136 as typeof sharedPredicates136,
           origin: 'git',
           reason: 'The exclude callback requires -u to have already been parsed.',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/read-tree.c',
@@ -61954,7 +63083,7 @@ const commandSpec144 = {
       ],
       nativeReadTreeExclude: true,
     },
-    '-i': sharedOption1251 as typeof sharedOption1251,
+    '-i': sharedOption1254 as typeof sharedOption1254,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
     '--no-sparse-checkout': {
@@ -61971,7 +63100,7 @@ const commandSpec144 = {
     },
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
-    '--no-super-prefix': sharedOption1252 as typeof sharedOption1252,
+    '--no-super-prefix': sharedOption1255 as typeof sharedOption1255,
     '--no-empty': {
       key: 'empty',
       value: 'flag',
@@ -61983,15 +63112,15 @@ const commandSpec144 = {
       value: 'flag',
       set: false,
     },
-    '--no-aggressive': sharedOption1202 as typeof sharedOption1202,
+    '--no-aggressive': sharedOption1205 as typeof sharedOption1205,
     '--no-reset': {
       key: 'reset',
       value: 'flag',
       set: false,
     },
     '--no-dry-run': sharedOption28 as typeof sharedOption28,
-    '--sparse-checkout': sharedOption1253 as typeof sharedOption1253,
-    '--no-no-sparse-checkout': sharedOption1253 as typeof sharedOption1253,
+    '--sparse-checkout': sharedOption1256 as typeof sharedOption1256,
+    '--no-no-sparse-checkout': sharedOption1256 as typeof sharedOption1256,
     '--no-debug-unpack': {
       key: 'debug-unpack',
       value: 'flag',
@@ -62124,7 +63253,7 @@ const commandSpec144 = {
         key: 'u',
         test: 'active',
       },
-      choices: sharedPredicates135 as typeof sharedPredicates135,
+      choices: sharedPredicates137 as typeof sharedPredicates137,
       origin: 'git',
       reason: 'Updating worktree or index-only requires a merge, reset or prefix.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/read-tree.c',
@@ -62136,7 +63265,7 @@ const commandSpec144 = {
         key: 'i',
         test: 'active',
       },
-      choices: sharedPredicates135 as typeof sharedPredicates135,
+      choices: sharedPredicates137 as typeof sharedPredicates137,
       origin: 'git',
       reason: 'Updating worktree or index-only requires a merge, reset or prefix.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/read-tree.c',
@@ -62197,8 +63326,8 @@ const commandSpec144 = {
 const commandSpec145 = {
   argv: ['merge-file'],
   options: {
-    '--stdout': sharedOption1254 as typeof sharedOption1254,
-    '-p': sharedOption1254 as typeof sharedOption1254,
+    '--stdout': sharedOption1257 as typeof sharedOption1257,
+    '-p': sharedOption1257 as typeof sharedOption1257,
     '--object-id': {
       key: 'object-id',
       value: 'flag',
@@ -62211,8 +63340,8 @@ const commandSpec145 = {
       key: 'zdiff3',
       value: 'flag',
     },
-    '--ours': sharedOption1255 as typeof sharedOption1255,
-    '--theirs': sharedOption1256 as typeof sharedOption1256,
+    '--ours': sharedOption1258 as typeof sharedOption1258,
+    '--theirs': sharedOption1259 as typeof sharedOption1259,
     '--union': {
       key: 'union',
       value: 'flag',
@@ -62247,7 +63376,7 @@ const commandSpec145 = {
         },
       ],
     },
-    '--no-stdout': sharedOption1257 as typeof sharedOption1257,
+    '--no-stdout': sharedOption1260 as typeof sharedOption1260,
     '--no-object-id': {
       key: 'object-id',
       value: 'flag',
@@ -62372,14 +63501,14 @@ const commandSpec146 = {
     '--quiet': sharedOption60 as typeof sharedOption60,
     '-z': sharedOption157 as typeof sharedOption157,
     '--name-only': sharedOption316 as typeof sharedOption316,
-    '--allow-unrelated-histories': sharedOption847 as typeof sharedOption847,
+    '--allow-unrelated-histories': sharedOption851 as typeof sharedOption851,
     '--stdin': sharedOption212 as typeof sharedOption212,
     '--merge-base': {
       key: 'merge-base',
       value: 'string',
     },
-    '--strategy-option': sharedOption844 as typeof sharedOption844,
-    '-X': sharedOption844 as typeof sharedOption844,
+    '--strategy-option': sharedOption848 as typeof sharedOption848,
+    '-X': sharedOption848 as typeof sharedOption848,
     '--no-messages': {
       key: 'messages',
       value: 'flag',
@@ -62390,7 +63519,7 @@ const commandSpec146 = {
       value: 'flag',
       clear: true,
     },
-    '--no-strategy-option': sharedOption856 as typeof sharedOption856,
+    '--no-strategy-option': sharedOption860 as typeof sharedOption860,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -62495,7 +63624,7 @@ const commandSpec146 = {
       key: 'operands',
       min: 3,
       max: 3,
-      when: sharedPredicates136 as typeof sharedPredicates136,
+      when: sharedPredicates138 as typeof sharedPredicates138,
       origin: 'git',
       reason: 'Native mode requires this number of operands.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-tree.c',
@@ -62506,7 +63635,7 @@ const commandSpec146 = {
       key: 'argumentTokens',
       min: 4,
       max: 4,
-      when: sharedPredicates136 as typeof sharedPredicates136,
+      when: sharedPredicates138 as typeof sharedPredicates138,
       origin: 'git',
       reason:
         'Explicit trivial mode allows only one mode flag and three operands, including no canceled options.',
@@ -62586,14 +63715,14 @@ const commandSpec147 = {
         {
           id: 'cli.cat-file.batch-once',
           kind: 'forbid',
-          when: sharedPredicates137 as typeof sharedPredicates137,
+          when: sharedPredicates139 as typeof sharedPredicates139,
           origin: 'git',
           reason:
             'Only one batch option may be specified, including repetitions of the same option.',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
         },
       ],
-      effects: sharedEffects48 as typeof sharedEffects48,
+      effects: sharedEffects55 as typeof sharedEffects55,
     },
     '--batch-check': {
       key: 'batch-check',
@@ -62602,14 +63731,14 @@ const commandSpec147 = {
         {
           id: 'cli.cat-file.batch-check-once',
           kind: 'forbid',
-          when: sharedPredicates137 as typeof sharedPredicates137,
+          when: sharedPredicates139 as typeof sharedPredicates139,
           origin: 'git',
           reason:
             'Only one batch option may be specified, including repetitions of the same option.',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
         },
       ],
-      effects: sharedEffects48 as typeof sharedEffects48,
+      effects: sharedEffects55 as typeof sharedEffects55,
     },
     '-z': sharedOption157 as typeof sharedOption157,
     '-Z': {
@@ -62623,14 +63752,14 @@ const commandSpec147 = {
         {
           id: 'cli.cat-file.batch-command-once',
           kind: 'forbid',
-          when: sharedPredicates137 as typeof sharedPredicates137,
+          when: sharedPredicates139 as typeof sharedPredicates139,
           origin: 'git',
           reason:
             'Only one batch option may be specified, including repetitions of the same option.',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
         },
       ],
-      effects: sharedEffects48 as typeof sharedEffects48,
+      effects: sharedEffects55 as typeof sharedEffects55,
     },
     '--batch-all-objects': {
       key: 'batch-all-objects',
@@ -62663,7 +63792,7 @@ const commandSpec147 = {
       modeValue: "'w'",
     },
     '--path': sharedOption2 as typeof sharedOption2,
-    '--filter': sharedOption1258 as typeof sharedOption1258,
+    '--filter': sharedOption1261 as typeof sharedOption1261,
     '--no-allow-unknown-type': {
       key: 'allow-unknown-type',
       value: 'flag',
@@ -62686,7 +63815,7 @@ const commandSpec147 = {
       set: false,
     },
     '--no-path': sharedOption4 as typeof sharedOption4,
-    '--no-filter': sharedOption1259 as typeof sharedOption1259,
+    '--no-filter': sharedOption1262 as typeof sharedOption1262,
     '--mailmap': sharedOption364 as typeof sharedOption364,
     '--no-mailmap': sharedOption458 as typeof sharedOption458,
     '--help': sharedOption5 as typeof sharedOption5,
@@ -62700,7 +63829,7 @@ const commandSpec147 = {
         key: 'buffer',
         test: 'present',
       },
-      required: sharedPredicates137 as typeof sharedPredicates137,
+      required: sharedPredicates139 as typeof sharedPredicates139,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -62712,7 +63841,7 @@ const commandSpec147 = {
         key: 'follow-symlinks',
         test: 'active',
       },
-      required: sharedPredicates137 as typeof sharedPredicates137,
+      required: sharedPredicates139 as typeof sharedPredicates139,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -62724,7 +63853,7 @@ const commandSpec147 = {
         key: 'batch-all-objects',
         test: 'active',
       },
-      required: sharedPredicates137 as typeof sharedPredicates137,
+      required: sharedPredicates139 as typeof sharedPredicates139,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -62736,7 +63865,7 @@ const commandSpec147 = {
         key: 'z',
         test: 'active',
       },
-      required: sharedPredicates137 as typeof sharedPredicates137,
+      required: sharedPredicates139 as typeof sharedPredicates139,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -62748,7 +63877,7 @@ const commandSpec147 = {
         key: 'Z',
         test: 'active',
       },
-      required: sharedPredicates137 as typeof sharedPredicates137,
+      required: sharedPredicates139 as typeof sharedPredicates139,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -62760,7 +63889,7 @@ const commandSpec147 = {
         key: 'filter',
         test: 'present',
       },
-      required: sharedPredicates137 as typeof sharedPredicates137,
+      required: sharedPredicates139 as typeof sharedPredicates139,
       origin: 'git',
       reason: 'This setting requires an explicit batch option.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c',
@@ -63010,9 +64139,9 @@ const commandSpec147 = {
 const commandSpec148 = {
   argv: ['repack'],
   options: {
-    '-a': sharedOption1260 as typeof sharedOption1260,
-    '-A': sharedOption1261 as typeof sharedOption1261,
-    '--cruft': sharedOption1197 as typeof sharedOption1197,
+    '-a': sharedOption1263 as typeof sharedOption1263,
+    '-A': sharedOption1264 as typeof sharedOption1264,
+    '--cruft': sharedOption1200 as typeof sharedOption1200,
     '--cruft-expiration': {
       key: 'cruft-expiration',
       value: 'string',
@@ -63022,30 +64151,30 @@ const commandSpec148 = {
       key: 'combine-cruft-below-size',
       value: 'integer',
     },
-    '--max-cruft-size': sharedOption1198 as typeof sharedOption1198,
+    '--max-cruft-size': sharedOption1201 as typeof sharedOption1201,
     '-d': sharedOption54 as typeof sharedOption54,
-    '-f': sharedOption1140 as typeof sharedOption1140,
+    '-f': sharedOption1143 as typeof sharedOption1143,
     '-F': {
       key: 'F',
       value: 'flag',
     },
-    '--name-hash-version': sharedOption1262 as typeof sharedOption1262,
-    '--path-walk': sharedOption1263 as typeof sharedOption1263,
+    '--name-hash-version': sharedOption1265 as typeof sharedOption1265,
+    '--path-walk': sharedOption1266 as typeof sharedOption1266,
     '-n': sharedOption89 as typeof sharedOption89,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--local': sharedOption162 as typeof sharedOption162,
     '-l': sharedOption162 as typeof sharedOption162,
-    '--write-bitmap-index': sharedOption1264 as typeof sharedOption1264,
-    '-b': sharedOption1264 as typeof sharedOption1264,
-    '--delta-islands': sharedOption1265 as typeof sharedOption1265,
-    '-i': sharedOption1265 as typeof sharedOption1265,
+    '--write-bitmap-index': sharedOption1267 as typeof sharedOption1267,
+    '-b': sharedOption1267 as typeof sharedOption1267,
+    '--delta-islands': sharedOption1268 as typeof sharedOption1268,
+    '-i': sharedOption1268 as typeof sharedOption1268,
     '--unpack-unreachable': {
       key: 'unpack-unreachable',
       value: 'string',
     },
-    '--keep-unreachable': sharedOption1266 as typeof sharedOption1266,
-    '-k': sharedOption1266 as typeof sharedOption1266,
+    '--keep-unreachable': sharedOption1269 as typeof sharedOption1269,
+    '-k': sharedOption1269 as typeof sharedOption1269,
     '--window': {
       key: 'window',
       value: 'string',
@@ -63055,21 +64184,21 @@ const commandSpec148 = {
       value: 'string',
     },
     '--depth': sharedOption172 as typeof sharedOption172,
-    '--threads': sharedOption1267 as typeof sharedOption1267,
+    '--threads': sharedOption1270 as typeof sharedOption1270,
     '--max-pack-size': {
       parser: sharedScalarParser10 as typeof sharedScalarParser10,
       key: 'max-pack-size',
       value: 'integer',
       nativeIntegerTiming: 'repack-max-pack-size',
     },
-    '--filter': sharedOption1258 as typeof sharedOption1258,
+    '--filter': sharedOption1261 as typeof sharedOption1261,
     '--pack-kept-objects': {
       key: 'pack-kept-objects',
       value: 'flag',
     },
-    '--keep-pack': sharedOption1268 as typeof sharedOption1268,
-    '--geometric': sharedOption1269 as typeof sharedOption1269,
-    '-g': sharedOption1269 as typeof sharedOption1269,
+    '--keep-pack': sharedOption1271 as typeof sharedOption1271,
+    '--geometric': sharedOption1272 as typeof sharedOption1272,
+    '-g': sharedOption1272 as typeof sharedOption1272,
     '--write-midx': {
       key: 'write-midx',
       value: 'optional-string',
@@ -63079,12 +64208,12 @@ const commandSpec148 = {
       key: 'write-midx',
       value: 'flag',
     },
-    '--expire-to': sharedOption1200 as typeof sharedOption1200,
+    '--expire-to': sharedOption1203 as typeof sharedOption1203,
     '--filter-to': {
       key: 'filter-to',
       value: 'string',
     },
-    '--no-cruft': sharedOption1201 as typeof sharedOption1201,
+    '--no-cruft': sharedOption1204 as typeof sharedOption1204,
     '--no-cruft-expiration': {
       key: 'cruft-expiration',
       value: 'flag',
@@ -63096,17 +64225,17 @@ const commandSpec148 = {
       value: 'flag',
       set: 0,
     },
-    '--no-path-walk': sharedOption1270 as typeof sharedOption1270,
+    '--no-path-walk': sharedOption1273 as typeof sharedOption1273,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
     '--no-local': sharedOption184 as typeof sharedOption184,
-    '--no-write-bitmap-index': sharedOption1271 as typeof sharedOption1271,
-    '--no-delta-islands': sharedOption1272 as typeof sharedOption1272,
+    '--no-write-bitmap-index': sharedOption1274 as typeof sharedOption1274,
+    '--no-delta-islands': sharedOption1275 as typeof sharedOption1275,
     '--no-unpack-unreachable': {
       key: 'unpack-unreachable',
       value: 'flag',
       clear: true,
     },
-    '--no-keep-unreachable': sharedOption1273 as typeof sharedOption1273,
+    '--no-keep-unreachable': sharedOption1276 as typeof sharedOption1276,
     '--no-window': {
       key: 'window',
       value: 'flag',
@@ -63123,13 +64252,13 @@ const commandSpec148 = {
       value: 'flag',
       clear: true,
     },
-    '--no-filter': sharedOption1259 as typeof sharedOption1259,
+    '--no-filter': sharedOption1262 as typeof sharedOption1262,
     '--no-pack-kept-objects': {
       key: 'pack-kept-objects',
       value: 'flag',
       set: false,
     },
-    '--no-keep-pack': sharedOption1274 as typeof sharedOption1274,
+    '--no-keep-pack': sharedOption1277 as typeof sharedOption1277,
     '--no-geometric': {
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
       key: 'geometric',
@@ -63141,7 +64270,7 @@ const commandSpec148 = {
       value: 'flag',
       set: false,
     },
-    '--no-expire-to': sharedOption1203 as typeof sharedOption1203,
+    '--no-expire-to': sharedOption1206 as typeof sharedOption1206,
     '--no-filter-to': {
       key: 'filter-to',
       value: 'flag',
@@ -63226,7 +64355,7 @@ const commandSpec148 = {
         key: 'geometric',
         test: 'nonzero',
       },
-      others: sharedPredicates138 as typeof sharedPredicates138,
+      others: sharedPredicates140 as typeof sharedPredicates140,
       origin: 'git',
       reason: 'A nonzero geometric factor cannot be combined with packing everything.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/repack.c',
@@ -63244,7 +64373,7 @@ const commandSpec148 = {
         key: 'write-bitmap-index',
         test: 'active',
       },
-      choices: sharedPredicates138 as typeof sharedPredicates138,
+      choices: sharedPredicates140 as typeof sharedPredicates140,
       origin: 'git',
       reason: 'Explicit bitmap writing without a MIDX writer requires packing everything.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/repack.c',
@@ -63283,14 +64412,14 @@ const commandSpec148 = {
 const commandSpec149 = {
   argv: ['replace'],
   options: {
-    '--list': sharedOption1275 as typeof sharedOption1275,
-    '-l': sharedOption1275 as typeof sharedOption1275,
-    '--delete': sharedOption1276 as typeof sharedOption1276,
-    '-d': sharedOption1276 as typeof sharedOption1276,
-    '--edit': sharedOption1277 as typeof sharedOption1277,
-    '-e': sharedOption1277 as typeof sharedOption1277,
-    '--graft': sharedOption1278 as typeof sharedOption1278,
-    '-g': sharedOption1278 as typeof sharedOption1278,
+    '--list': sharedOption1278 as typeof sharedOption1278,
+    '-l': sharedOption1278 as typeof sharedOption1278,
+    '--delete': sharedOption1279 as typeof sharedOption1279,
+    '-d': sharedOption1279 as typeof sharedOption1279,
+    '--edit': sharedOption1280 as typeof sharedOption1280,
+    '-e': sharedOption1280 as typeof sharedOption1280,
+    '--graft': sharedOption1281 as typeof sharedOption1281,
+    '-g': sharedOption1281 as typeof sharedOption1281,
     '--convert-graft-file': {
       key: 'convert-graft-file',
       value: 'flag',
@@ -63299,10 +64428,10 @@ const commandSpec149 = {
     },
     '--force': sharedOption222 as typeof sharedOption222,
     '-f': sharedOption222 as typeof sharedOption222,
-    '--raw': sharedOption1183 as typeof sharedOption1183,
+    '--raw': sharedOption1186 as typeof sharedOption1186,
     '--format': sharedOption259 as typeof sharedOption259,
     '--no-force': sharedOption230 as typeof sharedOption230,
-    '--no-raw': sharedOption1184 as typeof sharedOption1184,
+    '--no-raw': sharedOption1187 as typeof sharedOption1187,
     '--no-format': sharedOption269 as typeof sharedOption269,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -63415,7 +64544,7 @@ const commandSpec149 = {
     {
       id: 'cli.replace.format-mode',
       kind: 'forbid',
-      when: sharedPredicates139 as typeof sharedPredicates139,
+      when: sharedPredicates141 as typeof sharedPredicates141,
       guard: [
         {
           key: 'list',
@@ -63437,7 +64566,7 @@ const commandSpec149 = {
         key: 'delete',
         test: 'active',
       },
-      others: sharedPredicates139 as typeof sharedPredicates139,
+      others: sharedPredicates141 as typeof sharedPredicates141,
       origin: 'git',
       reason: 'A listing format cannot be used in a non-listing mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/replace.c',
@@ -63449,7 +64578,7 @@ const commandSpec149 = {
         key: 'edit',
         test: 'active',
       },
-      others: sharedPredicates139 as typeof sharedPredicates139,
+      others: sharedPredicates141 as typeof sharedPredicates141,
       origin: 'git',
       reason: 'A listing format cannot be used in a non-listing mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/replace.c',
@@ -63461,7 +64590,7 @@ const commandSpec149 = {
         key: 'graft',
         test: 'active',
       },
-      others: sharedPredicates139 as typeof sharedPredicates139,
+      others: sharedPredicates141 as typeof sharedPredicates141,
       origin: 'git',
       reason: 'A listing format cannot be used in a non-listing mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/replace.c',
@@ -63473,7 +64602,7 @@ const commandSpec149 = {
         key: 'convert-graft-file',
         test: 'active',
       },
-      others: sharedPredicates139 as typeof sharedPredicates139,
+      others: sharedPredicates141 as typeof sharedPredicates141,
       origin: 'git',
       reason: 'A listing format cannot be used in a non-listing mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/replace.c',
@@ -63572,8 +64701,8 @@ const commandSpec149 = {
 const commandSpec150 = {
   argv: ['rerere'],
   options: {
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -63641,8 +64770,8 @@ const commandSpec150 = {
 const commandSpec151 = {
   argv: ['rerere', 'clear'],
   options: {
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -63653,8 +64782,8 @@ const commandSpec151 = {
 const commandSpec152 = {
   argv: ['rerere', 'forget'],
   options: {
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -63665,8 +64794,8 @@ const commandSpec152 = {
 const commandSpec153 = {
   argv: ['rerere', 'diff'],
   options: {
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -63677,8 +64806,8 @@ const commandSpec153 = {
 const commandSpec154 = {
   argv: ['rerere', 'status'],
   options: {
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -63689,8 +64818,8 @@ const commandSpec154 = {
 const commandSpec155 = {
   argv: ['rerere', 'remaining'],
   options: {
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -63701,8 +64830,8 @@ const commandSpec155 = {
 const commandSpec156 = {
   argv: ['rerere', 'gc'],
   options: {
-    '--rerere-autoupdate': sharedOption841 as typeof sharedOption841,
-    '--no-rerere-autoupdate': sharedOption854 as typeof sharedOption854,
+    '--rerere-autoupdate': sharedOption845 as typeof sharedOption845,
+    '--no-rerere-autoupdate': sharedOption858 as typeof sharedOption858,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -63713,7 +64842,7 @@ const commandSpec156 = {
 const commandSpec157 = {
   argv: ['for-each-repo'],
   options: {
-    '--config': sharedOption1279 as typeof sharedOption1279,
+    '--config': sharedOption1282 as typeof sharedOption1282,
     '--keep-going': {
       key: 'keep-going',
       value: 'flag',
@@ -63943,7 +65072,7 @@ const commandSpec158 = {
 const commandSpec159 = {
   argv: ['fmt-merge-msg'],
   options: {
-    '--log': sharedOption839 as typeof sharedOption839,
+    '--log': sharedOption843 as typeof sharedOption843,
     '--summary': {
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
       key: 'summary',
@@ -63952,10 +65081,10 @@ const commandSpec159 = {
     },
     '--message': sharedOption94 as typeof sharedOption94,
     '-m': sharedOption94 as typeof sharedOption94,
-    '--into-name': sharedOption846 as typeof sharedOption846,
+    '--into-name': sharedOption850 as typeof sharedOption850,
     '--file': sharedOption92 as typeof sharedOption92,
     '-F': sharedOption92 as typeof sharedOption92,
-    '--no-log': sharedOption851 as typeof sharedOption851,
+    '--no-log': sharedOption855 as typeof sharedOption855,
     '--no-summary': {
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
       key: 'summary',
@@ -63963,7 +65092,7 @@ const commandSpec159 = {
       set: 0,
     },
     '--no-message': sharedOption117 as typeof sharedOption117,
-    '--no-into-name': sharedOption857 as typeof sharedOption857,
+    '--no-into-name': sharedOption861 as typeof sharedOption861,
     '--no-file': sharedOption116 as typeof sharedOption116,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -64038,17 +65167,17 @@ const commandSpec160 = {
       value: 'optional-string',
       allowed: ['stats', 'all'],
     },
-    '--output-directory': sharedOption1280 as typeof sharedOption1280,
-    '-o': sharedOption1280 as typeof sharedOption1280,
-    '--suffix': sharedOption1281 as typeof sharedOption1281,
-    '-s': sharedOption1281 as typeof sharedOption1281,
+    '--output-directory': sharedOption1283 as typeof sharedOption1283,
+    '-o': sharedOption1283 as typeof sharedOption1283,
+    '--suffix': sharedOption1284 as typeof sharedOption1284,
+    '-s': sharedOption1284 as typeof sharedOption1284,
     '--no-diagnose': {
       key: 'diagnose',
       value: 'flag',
       clear: true,
     },
-    '--no-output-directory': sharedOption1282 as typeof sharedOption1282,
-    '--no-suffix': sharedOption1283 as typeof sharedOption1283,
+    '--no-output-directory': sharedOption1285 as typeof sharedOption1285,
+    '--no-suffix': sharedOption1286 as typeof sharedOption1286,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -64116,17 +65245,17 @@ const commandSpec160 = {
 const commandSpec161 = {
   argv: ['diagnose'],
   options: {
-    '--output-directory': sharedOption1280 as typeof sharedOption1280,
-    '-o': sharedOption1280 as typeof sharedOption1280,
-    '--suffix': sharedOption1281 as typeof sharedOption1281,
-    '-s': sharedOption1281 as typeof sharedOption1281,
+    '--output-directory': sharedOption1283 as typeof sharedOption1283,
+    '-o': sharedOption1283 as typeof sharedOption1283,
+    '--suffix': sharedOption1284 as typeof sharedOption1284,
+    '-s': sharedOption1284 as typeof sharedOption1284,
     '--mode': {
       key: 'mode',
       value: 'string',
       allowed: ['stats', 'all'],
     },
-    '--no-output-directory': sharedOption1282 as typeof sharedOption1282,
-    '--no-suffix': sharedOption1283 as typeof sharedOption1283,
+    '--no-output-directory': sharedOption1285 as typeof sharedOption1285,
+    '--no-suffix': sharedOption1286 as typeof sharedOption1286,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -64183,8 +65312,8 @@ const commandSpec161 = {
 const commandSpec162 = {
   argv: ['version'],
   options: {
-    '--build-options': sharedOption1284 as typeof sharedOption1284,
-    '--no-build-options': sharedOption1285 as typeof sharedOption1285,
+    '--build-options': sharedOption1287 as typeof sharedOption1287,
+    '--no-build-options': sharedOption1288 as typeof sharedOption1288,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -64213,7 +65342,7 @@ const commandSpec163 = {
         },
       ],
     },
-    '--help': sharedOption1286 as typeof sharedOption1286,
+    '--help': sharedOption1289 as typeof sharedOption1289,
     '--help-all': {
       key: 'sole-help',
       value: 'flag',
@@ -64324,20 +65453,20 @@ const commandSpec164 = {
   argv: ['mailinfo'],
   options: {
     '-k': sharedOption53 as typeof sharedOption53,
-    '-b': sharedOption1287 as typeof sharedOption1287,
-    '--message-id': sharedOption1132 as typeof sharedOption1132,
-    '-m': sharedOption1132 as typeof sharedOption1132,
-    '-u': sharedOption1250 as typeof sharedOption1250,
+    '-b': sharedOption1290 as typeof sharedOption1290,
+    '--message-id': sharedOption1135 as typeof sharedOption1135,
+    '-m': sharedOption1135 as typeof sharedOption1135,
+    '-u': sharedOption1253 as typeof sharedOption1253,
     '-n': sharedOption89 as typeof sharedOption89,
     '--encoding': sharedOption508 as typeof sharedOption508,
-    '--scissors': sharedOption1134 as typeof sharedOption1134,
-    '--quoted-cr': sharedOption1135 as typeof sharedOption1135,
+    '--scissors': sharedOption1137 as typeof sharedOption1137,
+    '--quoted-cr': sharedOption1138 as typeof sharedOption1138,
     '--inbody-headers': {
       key: 'inbody-headers',
       value: 'flag',
     },
-    '--no-message-id': sharedOption1138 as typeof sharedOption1138,
-    '--no-scissors': sharedOption1139 as typeof sharedOption1139,
+    '--no-message-id': sharedOption1141 as typeof sharedOption1141,
+    '--no-scissors': sharedOption1142 as typeof sharedOption1142,
     '--no-inbody-headers': {
       key: 'inbody-headers',
       value: 'flag',
@@ -64449,7 +65578,7 @@ const commandSpec165 = {
       ],
     },
     '-b': sharedOption58 as typeof sharedOption58,
-    '--keep-cr': sharedOption1133 as typeof sharedOption1133,
+    '--keep-cr': sharedOption1136 as typeof sharedOption1136,
     '--mboxrd': {
       key: 'mboxrd',
       value: 'flag',
@@ -64624,8 +65753,8 @@ const commandSpec166 = {
       value: 'flag',
       set: false,
     },
-    '--divider': sharedOption1288 as typeof sharedOption1288,
-    '--no-no-divider': sharedOption1288 as typeof sharedOption1288,
+    '--divider': sharedOption1291 as typeof sharedOption1291,
+    '--no-no-divider': sharedOption1291 as typeof sharedOption1291,
     '--no-trailer': sharedOption118 as typeof sharedOption118,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -64715,8 +65844,8 @@ const commandSpec166 = {
 const commandSpec167 = {
   argv: ['url-parse'],
   options: {
-    '--component': sharedOption1289 as typeof sharedOption1289,
-    '-c': sharedOption1289 as typeof sharedOption1289,
+    '--component': sharedOption1292 as typeof sharedOption1292,
+    '-c': sharedOption1292 as typeof sharedOption1292,
     '--no-component': {
       key: 'component',
       value: 'flag',
@@ -64751,7 +65880,7 @@ const commandSpec167 = {
 const commandSpec168 = {
   argv: ['hook', 'run'],
   options: {
-    '--allow-unknown-hook-name': sharedOption1290 as typeof sharedOption1290,
+    '--allow-unknown-hook-name': sharedOption1293 as typeof sharedOption1293,
     '--ignore-missing': sharedOption22 as typeof sharedOption22,
     '--to-stdin': {
       key: 'to-stdin',
@@ -64759,7 +65888,7 @@ const commandSpec168 = {
     },
     '--jobs': sharedOption165 as typeof sharedOption165,
     '-j': sharedOption165 as typeof sharedOption165,
-    '--no-allow-unknown-hook-name': sharedOption1291 as typeof sharedOption1291,
+    '--no-allow-unknown-hook-name': sharedOption1294 as typeof sharedOption1294,
     '--no-ignore-missing': sharedOption41 as typeof sharedOption41,
     '--no-to-stdin': {
       key: 'to-stdin',
@@ -64774,7 +65903,7 @@ const commandSpec168 = {
     {
       id: 'cli.hook-run.hook-name',
       kind: 'value',
-      guard: sharedPredicates140 as typeof sharedPredicates140,
+      guard: sharedPredicates142 as typeof sharedPredicates142,
       key: 'operand0',
       allowed: [
         'applypatch-msg',
@@ -64856,9 +65985,9 @@ const commandSpec169 = {
   options: {
     '-z': sharedOption157 as typeof sharedOption157,
     '--show-scope': sharedOption318 as typeof sharedOption318,
-    '--allow-unknown-hook-name': sharedOption1290 as typeof sharedOption1290,
+    '--allow-unknown-hook-name': sharedOption1293 as typeof sharedOption1293,
     '--no-show-scope': sharedOption334 as typeof sharedOption334,
-    '--no-allow-unknown-hook-name': sharedOption1291 as typeof sharedOption1291,
+    '--no-allow-unknown-hook-name': sharedOption1294 as typeof sharedOption1294,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -64866,7 +65995,7 @@ const commandSpec169 = {
     {
       id: 'cli.hook-list.hook-name',
       kind: 'value',
-      guard: sharedPredicates140 as typeof sharedPredicates140,
+      guard: sharedPredicates142 as typeof sharedPredicates142,
       key: 'operand0',
       allowed: [
         'applypatch-msg',
@@ -64937,7 +66066,7 @@ const commandSpec170 = {
         },
       ],
     },
-    '--help': sharedOption1286 as typeof sharedOption1286,
+    '--help': sharedOption1289 as typeof sharedOption1289,
     '--help-all': {
       key: 'sole-help',
       value: 'flag',
@@ -64977,7 +66106,7 @@ const commandSpec170 = {
       origin: 'git',
       reason: 'Native mode requires this number of arguments.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/credential.c',
-      when: sharedPredicates141 as typeof sharedPredicates141,
+      when: sharedPredicates143 as typeof sharedPredicates143,
     },
     {
       id: 'cli.credential.operation',
@@ -65126,7 +66255,7 @@ const commandSpec176 = {
       key: 'socket',
       value: 'string',
     },
-    '--no-timeout': sharedOption1292 as typeof sharedOption1292,
+    '--no-timeout': sharedOption1295 as typeof sharedOption1295,
     '--no-socket': {
       key: 'socket',
       value: 'flag',
@@ -65152,8 +66281,8 @@ const commandSpec176 = {
 const commandSpec177 = {
   argv: ['credential-cache--daemon'],
   options: {
-    '--debug': sharedOption1151 as typeof sharedOption1151,
-    '--no-debug': sharedOption1153 as typeof sharedOption1153,
+    '--debug': sharedOption1154 as typeof sharedOption1154,
+    '--no-debug': sharedOption1156 as typeof sharedOption1156,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -65174,8 +66303,8 @@ const commandSpec177 = {
 const commandSpec178 = {
   argv: ['checkout--worker'],
   options: {
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
-    '--no-prefix': sharedOption1189 as typeof sharedOption1189,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
+    '--no-prefix': sharedOption1192 as typeof sharedOption1192,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -65224,7 +66353,7 @@ const commandSpec180 = {
       value: 'flag',
       firstOnly: true,
     },
-    '--help': sharedOption1286 as typeof sharedOption1286,
+    '--help': sharedOption1289 as typeof sharedOption1289,
   },
   rules: [
     {
@@ -65271,7 +66400,7 @@ const commandSpec181 = {
         },
       ],
     },
-    '--help': sharedOption1286 as typeof sharedOption1286,
+    '--help': sharedOption1289 as typeof sharedOption1289,
     '--help-all': {
       key: 'sole-help',
       value: 'flag',
@@ -65346,7 +66475,7 @@ const commandSpec182 = {
         },
       ],
     },
-    '--help': sharedOption1286 as typeof sharedOption1286,
+    '--help': sharedOption1289 as typeof sharedOption1289,
     '--help-all': {
       key: 'sole-help',
       value: 'flag',
@@ -65388,7 +66517,7 @@ const commandSpec182 = {
       origin: 'git',
       reason: 'Native mode requires this number of arguments.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/upload-archive.c',
-      when: sharedPredicates141 as typeof sharedPredicates141,
+      when: sharedPredicates143 as typeof sharedPredicates143,
     },
   ],
   source: 'builtin/upload-archive.c',
@@ -65425,7 +66554,7 @@ const commandSpec183 = {
         },
       ],
     },
-    '--help': sharedOption1286 as typeof sharedOption1286,
+    '--help': sharedOption1289 as typeof sharedOption1289,
     '--help-all': {
       key: 'sole-help',
       value: 'flag',
@@ -65465,7 +66594,7 @@ const commandSpec183 = {
       origin: 'git',
       reason: 'Native mode requires this number of arguments.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/upload-archive.c',
-      when: sharedPredicates141 as typeof sharedPredicates141,
+      when: sharedPredicates143 as typeof sharedPredicates143,
     },
   ],
   source: 'builtin/upload-archive.c',
@@ -65579,7 +66708,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-nul',
           kind: 'forbid',
-          when: sharedPredicates142 as typeof sharedPredicates142,
+          when: sharedPredicates144 as typeof sharedPredicates144,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65589,7 +66718,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-promisor',
           kind: 'forbid',
-          when: sharedPredicates143 as typeof sharedPredicates143,
+          when: sharedPredicates145 as typeof sharedPredicates145,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65599,7 +66728,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-missing',
           kind: 'forbid',
-          when: sharedPredicates144 as typeof sharedPredicates144,
+          when: sharedPredicates146 as typeof sharedPredicates146,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65655,7 +66784,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-nul',
           kind: 'forbid',
-          when: sharedPredicates142 as typeof sharedPredicates142,
+          when: sharedPredicates144 as typeof sharedPredicates144,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65665,7 +66794,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-promisor',
           kind: 'forbid',
-          when: sharedPredicates143 as typeof sharedPredicates143,
+          when: sharedPredicates145 as typeof sharedPredicates145,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65675,7 +66804,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-missing',
           kind: 'forbid',
-          when: sharedPredicates144 as typeof sharedPredicates144,
+          when: sharedPredicates146 as typeof sharedPredicates146,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65710,7 +66839,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-nul',
           kind: 'forbid',
-          when: sharedPredicates142 as typeof sharedPredicates142,
+          when: sharedPredicates144 as typeof sharedPredicates144,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65720,7 +66849,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-promisor',
           kind: 'forbid',
-          when: sharedPredicates143 as typeof sharedPredicates143,
+          when: sharedPredicates145 as typeof sharedPredicates145,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65730,7 +66859,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-missing',
           kind: 'forbid',
-          when: sharedPredicates144 as typeof sharedPredicates144,
+          when: sharedPredicates146 as typeof sharedPredicates146,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65759,7 +66888,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-nul',
           kind: 'forbid',
-          when: sharedPredicates142 as typeof sharedPredicates142,
+          when: sharedPredicates144 as typeof sharedPredicates144,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65769,7 +66898,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-promisor',
           kind: 'forbid',
-          when: sharedPredicates143 as typeof sharedPredicates143,
+          when: sharedPredicates145 as typeof sharedPredicates145,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65779,7 +66908,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-missing',
           kind: 'forbid',
-          when: sharedPredicates144 as typeof sharedPredicates144,
+          when: sharedPredicates146 as typeof sharedPredicates146,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65859,7 +66988,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-nul',
           kind: 'forbid',
-          when: sharedPredicates142 as typeof sharedPredicates142,
+          when: sharedPredicates144 as typeof sharedPredicates144,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65869,7 +66998,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-promisor',
           kind: 'forbid',
-          when: sharedPredicates143 as typeof sharedPredicates143,
+          when: sharedPredicates145 as typeof sharedPredicates145,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65879,7 +67008,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.detached-missing',
           kind: 'forbid',
-          when: sharedPredicates144 as typeof sharedPredicates144,
+          when: sharedPredicates146 as typeof sharedPredicates146,
           origin: 'type-git',
           source:
             'Git 2.55.0 builtin/rev-list.c:cmd_rev_list (raw argv loop before setup_revisions)',
@@ -65903,7 +67032,7 @@ const commandSpec184 = {
     '--format': {
       key: 'format',
       value: 'string',
-      effects: sharedEffects49 as typeof sharedEffects49,
+      effects: sharedEffects56 as typeof sharedEffects56,
     },
     '--full-diff': sharedOption515 as typeof sharedOption515,
     '--full-history': sharedOption516 as typeof sharedOption516,
@@ -65919,7 +67048,7 @@ const commandSpec184 = {
         {
           id: 'cli.rev-list.empty-before-ignore-missing',
           kind: 'forbid',
-          when: sharedPredicates145 as typeof sharedPredicates145,
+          when: sharedPredicates147 as typeof sharedPredicates147,
           origin: 'git',
           source: 'https://github.com/git/git/blob/v2.55.0/revision.c',
           reason:
@@ -65956,7 +67085,7 @@ const commandSpec184 = {
       key: 'notes-enabled',
       value: 'flag',
       set: false,
-      effects: sharedEffects50 as typeof sharedEffects50,
+      effects: sharedEffects57 as typeof sharedEffects57,
     },
     '--no-show-signature': sharedOption548 as typeof sharedOption548,
     '--no-standard-notes': sharedOption549 as typeof sharedOption549,
@@ -65965,7 +67094,7 @@ const commandSpec184 = {
     '--notes': {
       key: 'notes',
       value: 'optional-string',
-      effects: sharedEffects51 as typeof sharedEffects51,
+      effects: sharedEffects58 as typeof sharedEffects58,
     },
     '--objects': sharedOption553 as typeof sharedOption553,
     '--objects-edge': sharedOption554 as typeof sharedOption554,
@@ -65973,14 +67102,14 @@ const commandSpec184 = {
     '--oneline': {
       key: 'oneline',
       value: 'flag',
-      effects: sharedEffects49 as typeof sharedEffects49,
+      effects: sharedEffects56 as typeof sharedEffects56,
     },
     '--parents': sharedOption557 as typeof sharedOption557,
     '--perl-regexp': sharedOption558 as typeof sharedOption558,
     '--pretty': {
       key: 'pretty',
       value: 'optional-string',
-      effects: sharedEffects49 as typeof sharedEffects49,
+      effects: sharedEffects56 as typeof sharedEffects56,
     },
     '--reflog': sharedOption560 as typeof sharedOption560,
     '--regexp-ignore-case': sharedOption561 as typeof sharedOption561,
@@ -65995,7 +67124,7 @@ const commandSpec184 = {
     '--show-notes': {
       key: 'show-notes',
       value: 'optional-string',
-      effects: sharedEffects51 as typeof sharedEffects51,
+      effects: sharedEffects58 as typeof sharedEffects58,
     },
     '--show-notes-by-default': sharedOption571 as typeof sharedOption571,
     '--show-pulls': sharedOption572 as typeof sharedOption572,
@@ -66010,7 +67139,7 @@ const commandSpec184 = {
     '--standard-notes': {
       key: 'standard-notes',
       value: 'flag',
-      effects: sharedEffects50 as typeof sharedEffects50,
+      effects: sharedEffects57 as typeof sharedEffects57,
     },
     '--stdin': sharedOption580 as typeof sharedOption580,
     '--tags': sharedOption581 as typeof sharedOption581,
@@ -66027,8 +67156,8 @@ const commandSpec184 = {
     '-i': sharedOption561 as typeof sharedOption561,
     '-m': sharedOption587 as typeof sharedOption587,
     '-n': sharedOption588 as typeof sharedOption588,
-    '-r': sharedOption1293 as typeof sharedOption1293,
-    '-t': sharedOption1293 as typeof sharedOption1293,
+    '-r': sharedOption1296 as typeof sharedOption1296,
+    '-t': sharedOption1296 as typeof sharedOption1296,
     '-v': {
       key: 'verbose-header',
       value: 'flag',
@@ -66051,7 +67180,7 @@ const commandSpec184 = {
       key: 'bisect-vars',
       value: 'flag',
     },
-    '--use-bitmap-index': sharedOption1294 as typeof sharedOption1294,
+    '--use-bitmap-index': sharedOption1297 as typeof sharedOption1297,
     '--test-bitmap': {
       key: 'test-bitmap',
       value: 'flag',
@@ -66064,7 +67193,7 @@ const commandSpec184 = {
       key: 'filter-print-omitted',
       value: 'flag',
     },
-    '--exclude-promisor-objects': sharedOption1242 as typeof sharedOption1242,
+    '--exclude-promisor-objects': sharedOption1245 as typeof sharedOption1245,
     '--object-names': {
       key: 'object-names',
       value: 'flag',
@@ -66298,7 +67427,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.nul-output',
       kind: 'conflicts',
-      guard: sharedPredicates146 as typeof sharedPredicates146,
+      guard: sharedPredicates148 as typeof sharedPredicates148,
       when: {
         key: 'rev-list-nul',
         test: 'active',
@@ -66364,7 +67493,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.notes',
       kind: 'forbid',
-      guard: sharedPredicates146 as typeof sharedPredicates146,
+      guard: sharedPredicates148 as typeof sharedPredicates148,
       when: [
         {
           key: 'notes-enabled',
@@ -66378,7 +67507,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.default-notes',
       kind: 'forbid',
-      guard: sharedPredicates146 as typeof sharedPredicates146,
+      guard: sharedPredicates148 as typeof sharedPredicates148,
       when: [
         {
           key: 'show-notes-by-default',
@@ -66396,7 +67525,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.marked-count-objects',
       kind: 'conflicts',
-      guard: sharedPredicates147 as typeof sharedPredicates147,
+      guard: sharedPredicates149 as typeof sharedPredicates149,
       when: {
         key: 'objects',
         test: 'active',
@@ -66404,12 +67533,12 @@ const commandSpec184 = {
       origin: 'git',
       reason: 'Marked object counting is unsupported.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
-      others: sharedPredicates148 as typeof sharedPredicates148,
+      others: sharedPredicates150 as typeof sharedPredicates150,
     },
     {
       id: 'cli.rev-list.marked-count-objects-edge',
       kind: 'conflicts',
-      guard: sharedPredicates147 as typeof sharedPredicates147,
+      guard: sharedPredicates149 as typeof sharedPredicates149,
       when: {
         key: 'objects-edge',
         test: 'active',
@@ -66417,12 +67546,12 @@ const commandSpec184 = {
       origin: 'git',
       reason: 'Marked object counting is unsupported.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
-      others: sharedPredicates148 as typeof sharedPredicates148,
+      others: sharedPredicates150 as typeof sharedPredicates150,
     },
     {
       id: 'cli.rev-list.marked-count-objects-edge-aggressive',
       kind: 'conflicts',
-      guard: sharedPredicates147 as typeof sharedPredicates147,
+      guard: sharedPredicates149 as typeof sharedPredicates149,
       when: {
         key: 'objects-edge-aggressive',
         test: 'active',
@@ -66430,12 +67559,12 @@ const commandSpec184 = {
       origin: 'git',
       reason: 'Marked object counting is unsupported.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
-      others: sharedPredicates148 as typeof sharedPredicates148,
+      others: sharedPredicates150 as typeof sharedPredicates150,
     },
     {
       id: 'cli.rev-list.marked-count-verify-objects',
       kind: 'conflicts',
-      guard: sharedPredicates147 as typeof sharedPredicates147,
+      guard: sharedPredicates149 as typeof sharedPredicates149,
       when: {
         key: 'verify-objects',
         test: 'active',
@@ -66443,7 +67572,7 @@ const commandSpec184 = {
       origin: 'git',
       reason: 'Marked object counting is unsupported.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
-      others: sharedPredicates148 as typeof sharedPredicates148,
+      others: sharedPredicates150 as typeof sharedPredicates150,
     },
     {
       id: 'cli.rev-list.input',
@@ -66540,7 +67669,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.revision-diff',
       kind: 'forbid',
-      guard: sharedPredicates146 as typeof sharedPredicates146,
+      guard: sharedPredicates148 as typeof sharedPredicates148,
       when: [
         {
           key: 'revision-diff',
@@ -66554,7 +67683,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-patch',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: sharedPredicates44 as typeof sharedPredicates44,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
@@ -66563,8 +67692,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-u',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
-      when: sharedPredicates134 as typeof sharedPredicates134,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
+      when: sharedPredicates136 as typeof sharedPredicates136,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -66572,7 +67701,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-unified',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'unified',
@@ -66586,7 +67715,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-raw',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'raw',
@@ -66600,7 +67729,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-patch-with-raw',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'patch-with-raw',
@@ -66614,7 +67743,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-patch-with-stat',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'patch-with-stat',
@@ -66628,7 +67757,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-numstat',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'numstat',
@@ -66642,7 +67771,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-shortstat',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'shortstat',
@@ -66656,7 +67785,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-summary',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'summary',
@@ -66670,7 +67799,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'stat',
@@ -66684,7 +67813,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat-width',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'stat-width',
@@ -66698,7 +67827,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat-name-width',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'stat-name-width',
@@ -66712,7 +67841,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat-graph-width',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'stat-graph-width',
@@ -66726,7 +67855,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-stat-count',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'stat-count',
@@ -66740,7 +67869,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-compact-summary',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'compact-summary',
@@ -66754,7 +67883,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-binary',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'binary',
@@ -66768,7 +67897,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-dirstat',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'dirstat',
@@ -66782,7 +67911,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-cumulative',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'cumulative',
@@ -66796,7 +67925,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-dirstat-by-file',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: [
         {
           key: 'dirstat-by-file',
@@ -66810,8 +67939,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-name-only',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -66819,8 +67948,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-name-status',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
-      when: sharedPredicates151 as typeof sharedPredicates151,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
+      when: sharedPredicates153 as typeof sharedPredicates153,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -66828,7 +67957,7 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.diff-check',
       kind: 'forbid',
-      guard: sharedPredicates149 as typeof sharedPredicates149,
+      guard: sharedPredicates151 as typeof sharedPredicates151,
       when: sharedPredicates88 as typeof sharedPredicates88,
       origin: 'git',
       reason: 'A requested diff output format makes rev-list invalid unless output was suppressed.',
@@ -66837,8 +67966,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.search-S',
       kind: 'forbid',
-      guard: sharedPredicates146 as typeof sharedPredicates146,
-      when: sharedPredicates152 as typeof sharedPredicates152,
+      guard: sharedPredicates148 as typeof sharedPredicates148,
+      when: sharedPredicates154 as typeof sharedPredicates154,
       origin: 'git',
       reason: 'Diff-dependent searching is unsupported by rev-list.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -66846,8 +67975,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.search-G',
       kind: 'forbid',
-      guard: sharedPredicates146 as typeof sharedPredicates146,
-      when: sharedPredicates153 as typeof sharedPredicates153,
+      guard: sharedPredicates148 as typeof sharedPredicates148,
+      when: sharedPredicates155 as typeof sharedPredicates155,
       origin: 'git',
       reason: 'Diff-dependent searching is unsupported by rev-list.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -66855,8 +67984,8 @@ const commandSpec184 = {
     {
       id: 'cli.rev-list.search-follow',
       kind: 'forbid',
-      guard: sharedPredicates146 as typeof sharedPredicates146,
-      when: sharedPredicates123 as typeof sharedPredicates123,
+      guard: sharedPredicates148 as typeof sharedPredicates148,
+      when: sharedPredicates125 as typeof sharedPredicates125,
       origin: 'git',
       reason: 'Diff-dependent searching is unsupported by rev-list.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-list.c',
@@ -66868,7 +67997,7 @@ const commandSpec184 = {
       source: 'https://github.com/git/git/blob/v2.55.0/revision.c',
       reason:
         'An empty word before "--" names no object, and setup_revisions refuses it as an ambiguous argument because no path is empty, unless an earlier --ignore-missing skips revisions that do not resolve.',
-      when: sharedPredicates145 as typeof sharedPredicates145,
+      when: sharedPredicates147 as typeof sharedPredicates147,
     },
     {
       id: 'cli.rev-list.empty-pathspec',
@@ -67052,8 +68181,8 @@ const commandSpec185 = {
     '--quiet': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--all-progress': sharedOption1295 as typeof sharedOption1295,
-    '--all-progress-implied': sharedOption1296 as typeof sharedOption1296,
+    '--all-progress': sharedOption1298 as typeof sharedOption1298,
+    '--all-progress-implied': sharedOption1299 as typeof sharedOption1299,
     '--version': {
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
       key: 'version',
@@ -67061,8 +68190,8 @@ const commandSpec185 = {
     },
     '--no-quiet': sharedOption67 as typeof sharedOption67,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-all-progress': sharedOption1297 as typeof sharedOption1297,
-    '--no-all-progress-implied': sharedOption1298 as typeof sharedOption1298,
+    '--no-all-progress': sharedOption1300 as typeof sharedOption1300,
+    '--no-all-progress-implied': sharedOption1301 as typeof sharedOption1301,
     '--no-version': {
       key: 'version',
       value: 'flag',
@@ -67089,7 +68218,7 @@ const commandSpec185 = {
             'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
         },
       ],
-      effects: sharedEffects52 as typeof sharedEffects52,
+      effects: sharedEffects59 as typeof sharedEffects59,
     },
     '--git-completion-helper-all': {
       key: 'git-completion-helper-all',
@@ -67108,7 +68237,7 @@ const commandSpec185 = {
             'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
         },
       ],
-      effects: sharedEffects52 as typeof sharedEffects52,
+      effects: sharedEffects59 as typeof sharedEffects59,
     },
   },
   rules: [
@@ -67170,7 +68299,7 @@ const commandSpec186 = {
             'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
         },
       ],
-      effects: sharedEffects52 as typeof sharedEffects52,
+      effects: sharedEffects59 as typeof sharedEffects59,
     },
     '--git-completion-helper-all': {
       key: 'git-completion-helper-all',
@@ -67189,7 +68318,7 @@ const commandSpec186 = {
             'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
         },
       ],
-      effects: sharedEffects52 as typeof sharedEffects52,
+      effects: sharedEffects59 as typeof sharedEffects59,
     },
   },
   rules: [
@@ -67238,7 +68367,7 @@ const commandSpec187 = {
             'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
         },
       ],
-      effects: sharedEffects52 as typeof sharedEffects52,
+      effects: sharedEffects59 as typeof sharedEffects59,
     },
     '--git-completion-helper-all': {
       key: 'git-completion-helper-all',
@@ -67257,7 +68386,7 @@ const commandSpec187 = {
             'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
         },
       ],
-      effects: sharedEffects52 as typeof sharedEffects52,
+      effects: sharedEffects59 as typeof sharedEffects59,
     },
   },
   rules: [
@@ -67308,7 +68437,7 @@ const commandSpec188 = {
             'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
         },
       ],
-      effects: sharedEffects52 as typeof sharedEffects52,
+      effects: sharedEffects59 as typeof sharedEffects59,
     },
     '--git-completion-helper-all': {
       key: 'git-completion-helper-all',
@@ -67327,7 +68456,7 @@ const commandSpec188 = {
             'Git 2.55.0 parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
         },
       ],
-      effects: sharedEffects52 as typeof sharedEffects52,
+      effects: sharedEffects59 as typeof sharedEffects59,
     },
   },
   rules: [
@@ -67356,7 +68485,7 @@ const commandSpec188 = {
 const commandSpec189 = {
   argv: ['history', 'fixup'],
   options: {
-    '--update-refs': sharedOption1299 as typeof sharedOption1299,
+    '--update-refs': sharedOption1302 as typeof sharedOption1302,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
     '--reedit-message': {
@@ -67395,7 +68524,7 @@ const commandSpec189 = {
 const commandSpec190 = {
   argv: ['history', 'reword'],
   options: {
-    '--update-refs': sharedOption1299 as typeof sharedOption1299,
+    '--update-refs': sharedOption1302 as typeof sharedOption1302,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
     '--no-dry-run': sharedOption28 as typeof sharedOption28,
@@ -67420,7 +68549,7 @@ const commandSpec190 = {
 const commandSpec191 = {
   argv: ['history', 'split'],
   options: {
-    '--update-refs': sharedOption1299 as typeof sharedOption1299,
+    '--update-refs': sharedOption1302 as typeof sharedOption1302,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
     '--no-dry-run': sharedOption28 as typeof sharedOption28,
@@ -67444,8 +68573,8 @@ const commandSpec191 = {
 const commandSpec192 = {
   argv: ['repo', 'info'],
   options: {
-    '--format': sharedOption1300 as typeof sharedOption1300,
-    '-z': sharedOption1301 as typeof sharedOption1301,
+    '--format': sharedOption1303 as typeof sharedOption1303,
+    '-z': sharedOption1304 as typeof sharedOption1304,
     '--all': sharedOption18 as typeof sharedOption18,
     '--keys': {
       key: 'keys',
@@ -67513,8 +68642,8 @@ const commandSpec192 = {
 const commandSpec193 = {
   argv: ['repo', 'structure'],
   options: {
-    '--format': sharedOption1300 as typeof sharedOption1300,
-    '-z': sharedOption1301 as typeof sharedOption1301,
+    '--format': sharedOption1303 as typeof sharedOption1303,
+    '-z': sharedOption1304 as typeof sharedOption1304,
     '--progress': sharedOption79 as typeof sharedOption79,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--help': sharedOption5 as typeof sharedOption5,
@@ -67634,7 +68763,7 @@ const commandSpec194 = {
     '--rotate-to': sharedOption450 as typeof sharedOption450,
     '--skip-to': sharedOption451 as typeof sharedOption451,
     '--find-object': sharedOption452 as typeof sharedOption452,
-    '--diff-filter': sharedOption1302 as typeof sharedOption1302,
+    '--diff-filter': sharedOption1305 as typeof sharedOption1305,
     '--max-depth': sharedOption454 as typeof sharedOption454,
     '--output': sharedOption455 as typeof sharedOption455,
     '--no-no-patch': sharedOption822 as typeof sharedOption822,
@@ -67671,20 +68800,20 @@ const commandSpec194 = {
     '--bisect': sharedOption489 as typeof sharedOption489,
     '--boundary': sharedOption490 as typeof sharedOption490,
     '--branches': sharedOption491 as typeof sharedOption491,
-    '--cc': sharedOption1303 as typeof sharedOption1303,
+    '--cc': sharedOption1306 as typeof sharedOption1306,
     '--cherry': sharedOption493 as typeof sharedOption493,
     '--cherry-mark': sharedOption494 as typeof sharedOption494,
     '--cherry-pick': sharedOption495 as typeof sharedOption495,
     '--children': sharedOption496 as typeof sharedOption496,
-    '--combined-all-paths': sharedOption1304 as typeof sharedOption1304,
+    '--combined-all-paths': sharedOption1307 as typeof sharedOption1307,
     '--committer': sharedOption498 as typeof sharedOption498,
     '--count': sharedOption499 as typeof sharedOption499,
     '--date': sharedOption500 as typeof sharedOption500,
     '--date-order': sharedOption501 as typeof sharedOption501,
-    '--dd': sharedOption1305 as typeof sharedOption1305,
+    '--dd': sharedOption1308 as typeof sharedOption1308,
     '--default': sharedOption503 as typeof sharedOption503,
     '--dense': sharedOption504 as typeof sharedOption504,
-    '--diff-merges': sharedOption1306 as typeof sharedOption1306,
+    '--diff-merges': sharedOption1309 as typeof sharedOption1309,
     '--do-walk': sharedOption506 as typeof sharedOption506,
     '--encode-email-headers': sharedOption507 as typeof sharedOption507,
     '--encoding': sharedOption508 as typeof sharedOption508,
@@ -67721,7 +68850,7 @@ const commandSpec194 = {
     '--min-parents': sharedOption536 as typeof sharedOption536,
     '--no-abbrev-commit': sharedOption537 as typeof sharedOption537,
     '--no-commit-id': sharedOption538 as typeof sharedOption538,
-    '--no-diff-merges': sharedOption1307 as typeof sharedOption1307,
+    '--no-diff-merges': sharedOption1310 as typeof sharedOption1310,
     '--no-encode-email-headers': sharedOption540 as typeof sharedOption540,
     '--no-expand-tabs': sharedOption541 as typeof sharedOption541,
     '--no-graph': sharedOption542 as typeof sharedOption542,
@@ -67745,7 +68874,7 @@ const commandSpec194 = {
     '--reflog': sharedOption560 as typeof sharedOption560,
     '--regexp-ignore-case': sharedOption561 as typeof sharedOption561,
     '--relative-date': sharedOption562 as typeof sharedOption562,
-    '--remerge-diff': sharedOption1308 as typeof sharedOption1308,
+    '--remerge-diff': sharedOption1311 as typeof sharedOption1311,
     '--remotes': sharedOption564 as typeof sharedOption564,
     '--remove-empty': sharedOption565 as typeof sharedOption565,
     '--reverse': sharedOption566 as typeof sharedOption566,
@@ -67774,10 +68903,10 @@ const commandSpec194 = {
     '-E': sharedOption512 as typeof sharedOption512,
     '-F': sharedOption514 as typeof sharedOption514,
     '-P': sharedOption558 as typeof sharedOption558,
-    '-c': sharedOption1309 as typeof sharedOption1309,
+    '-c': sharedOption1312 as typeof sharedOption1312,
     '-g': sharedOption585 as typeof sharedOption585,
     '-i': sharedOption561 as typeof sharedOption561,
-    '-m': sharedOption1310 as typeof sharedOption1310,
+    '-m': sharedOption1313 as typeof sharedOption1313,
     '-n': sharedOption588 as typeof sharedOption588,
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
@@ -67966,7 +69095,7 @@ const commandSpec194 = {
     {
       id: 'cli.backfill.unsupported-S',
       kind: 'forbid',
-      when: sharedPredicates152 as typeof sharedPredicates152,
+      when: sharedPredicates154 as typeof sharedPredicates154,
       origin: 'git',
       reason: 'Backfill rejects diff-dependent revision walking.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/backfill.c',
@@ -67974,7 +69103,7 @@ const commandSpec194 = {
     {
       id: 'cli.backfill.unsupported-G',
       kind: 'forbid',
-      when: sharedPredicates153 as typeof sharedPredicates153,
+      when: sharedPredicates155 as typeof sharedPredicates155,
       origin: 'git',
       reason: 'Backfill rejects diff-dependent revision walking.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/backfill.c',
@@ -67982,7 +69111,7 @@ const commandSpec194 = {
     {
       id: 'cli.backfill.unsupported-follow',
       kind: 'forbid',
-      when: sharedPredicates123 as typeof sharedPredicates123,
+      when: sharedPredicates125 as typeof sharedPredicates125,
       origin: 'git',
       reason: 'Backfill rejects diff-dependent revision walking.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/backfill.c',
@@ -68641,14 +69770,14 @@ const commandSpec195 = {
     '-i': sharedOption561 as typeof sharedOption561,
     '-m': sharedOption587 as typeof sharedOption587,
     '-n': sharedOption588 as typeof sharedOption588,
-    '-r': sharedOption1311 as typeof sharedOption1311,
-    '-t': sharedOption1312 as typeof sharedOption1312,
+    '-r': sharedOption1314 as typeof sharedOption1314,
+    '-t': sharedOption1315 as typeof sharedOption1315,
     '-v': sharedOption590 as typeof sharedOption590,
     '--filter': sharedOption591 as typeof sharedOption591,
     '--no-filter': sharedOption592 as typeof sharedOption592,
-    '--recursive': sharedOption1311 as typeof sharedOption1311,
-    '--show-trees': sharedOption1312 as typeof sharedOption1312,
-    '--no-recursive': sharedOption1313 as typeof sharedOption1313,
+    '--recursive': sharedOption1314 as typeof sharedOption1314,
+    '--show-trees': sharedOption1315 as typeof sharedOption1315,
+    '--no-recursive': sharedOption1316 as typeof sharedOption1316,
     '--no-show-trees': {
       key: 'show-trees',
       value: 'flag',
@@ -69525,7 +70654,7 @@ const commandSpec197 = {
     '--no-textconv': sharedOption478 as typeof sharedOption478,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--creation-factor': sharedOption1314 as typeof sharedOption1314,
+    '--creation-factor': sharedOption1317 as typeof sharedOption1317,
     '--no-dual-color': {
       key: 'no-dual-color',
       value: 'flag',
@@ -69552,9 +70681,9 @@ const commandSpec197 = {
       key: 'right-only',
       value: 'flag',
     },
-    '--no-creation-factor': sharedOption1315 as typeof sharedOption1315,
-    '--dual-color': sharedOption1316 as typeof sharedOption1316,
-    '--no-no-dual-color': sharedOption1316 as typeof sharedOption1316,
+    '--no-creation-factor': sharedOption1318 as typeof sharedOption1318,
+    '--dual-color': sharedOption1319 as typeof sharedOption1319,
+    '--no-no-dual-color': sharedOption1319 as typeof sharedOption1319,
     '--no-notes': {
       key: 'notes',
       value: 'flag',
@@ -69926,7 +71055,7 @@ const commandSpec198 = {
       key: 'contained',
       value: 'flag',
     },
-    '--onto': sharedOption860 as typeof sharedOption860,
+    '--onto': sharedOption864 as typeof sharedOption864,
     '--advance': {
       key: 'advance',
       value: 'string',
@@ -70647,7 +71776,7 @@ const commandSpec199 = {
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption156 as typeof sharedOption156,
     '--no-patch': sharedOption821 as typeof sharedOption821,
-    '-s': sharedOption1317 as typeof sharedOption1317,
+    '-s': sharedOption1320 as typeof sharedOption1320,
     '-u': sharedOption373 as typeof sharedOption373,
     '--unified': sharedOption374 as typeof sharedOption374,
     '-U': sharedOption375 as typeof sharedOption375,
@@ -70674,7 +71803,7 @@ const commandSpec199 = {
     '--compact-summary': sharedOption393 as typeof sharedOption393,
     '--binary': sharedOption394 as typeof sharedOption394,
     '--full-index': sharedOption395 as typeof sharedOption395,
-    '--color': sharedOption1318 as typeof sharedOption1318,
+    '--color': sharedOption1321 as typeof sharedOption1321,
     '--ws-error-highlight': sharedOption396 as typeof sharedOption396,
     '-z': sharedOption157 as typeof sharedOption157,
     '--abbrev': sharedOption246 as typeof sharedOption246,
@@ -70690,11 +71819,11 @@ const commandSpec199 = {
     '--break-rewrites': sharedOption407 as typeof sharedOption407,
     '-B': sharedOption408 as typeof sharedOption408,
     '--find-renames': sharedOption409 as typeof sharedOption409,
-    '-M': sharedOption1319 as typeof sharedOption1319,
+    '-M': sharedOption1322 as typeof sharedOption1322,
     '--irreversible-delete': sharedOption411 as typeof sharedOption411,
     '-D': sharedOption411 as typeof sharedOption411,
     '--find-copies': sharedOption412 as typeof sharedOption412,
-    '-C': sharedOption1320 as typeof sharedOption1320,
+    '-C': sharedOption1323 as typeof sharedOption1323,
     '--find-copies-harder': sharedOption414 as typeof sharedOption414,
     '--no-renames': sharedOption132 as typeof sharedOption132,
     '--rename-empty': sharedOption415 as typeof sharedOption415,
@@ -70704,7 +71833,7 @@ const commandSpec199 = {
     '--ignore-all-space': sharedOption419 as typeof sharedOption419,
     '-w': sharedOption1 as typeof sharedOption1,
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
-    '-b': sharedOption1287 as typeof sharedOption1287,
+    '-b': sharedOption1290 as typeof sharedOption1290,
     '--ignore-space-at-eol': sharedOption421 as typeof sharedOption421,
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--ignore-blank-lines': sharedOption423 as typeof sharedOption423,
@@ -70732,7 +71861,7 @@ const commandSpec199 = {
     '--submodule': sharedOption442 as typeof sharedOption442,
     '--ita-invisible-in-index': sharedOption443 as typeof sharedOption443,
     '--ita-visible-in-index': sharedOption444 as typeof sharedOption444,
-    '-S': sharedOption1321 as typeof sharedOption1321,
+    '-S': sharedOption1324 as typeof sharedOption1324,
     '-G': sharedOption446 as typeof sharedOption446,
     '--pickaxe-all': sharedOption447 as typeof sharedOption447,
     '--pickaxe-regex': sharedOption448 as typeof sharedOption448,
@@ -70854,7 +71983,7 @@ const commandSpec199 = {
     '--remerge-diff': sharedOption563 as typeof sharedOption563,
     '--remotes': sharedOption564 as typeof sharedOption564,
     '--remove-empty': sharedOption565 as typeof sharedOption565,
-    '--reverse': sharedOption1322 as typeof sharedOption1322,
+    '--reverse': sharedOption1325 as typeof sharedOption1325,
     '--right-only': sharedOption567 as typeof sharedOption567,
     '--root': sharedOption568 as typeof sharedOption568,
     '--show-linear-break': sharedOption569 as typeof sharedOption569,
@@ -70880,50 +72009,61 @@ const commandSpec199 = {
     '-E': sharedOption512 as typeof sharedOption512,
     '-F': sharedOption514 as typeof sharedOption514,
     '-P': sharedOption558 as typeof sharedOption558,
-    '-c': sharedOption1323 as typeof sharedOption1323,
+    '-c': sharedOption1326 as typeof sharedOption1326,
     '-g': sharedOption585 as typeof sharedOption585,
     '-i': sharedOption561 as typeof sharedOption561,
     '-m': sharedOption587 as typeof sharedOption587,
-    '-n': sharedOption1324 as typeof sharedOption1324,
+    '-n': sharedOption1327 as typeof sharedOption1327,
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
     '-v': sharedOption590 as typeof sharedOption590,
     '--filter': sharedOption591 as typeof sharedOption591,
     '--no-filter': sharedOption592 as typeof sharedOption592,
-    '--incremental': sharedOption1214 as typeof sharedOption1214,
-    '--show-stats': sharedOption1325 as typeof sharedOption1325,
+    '--incremental': sharedOption1217 as typeof sharedOption1217,
+    '--show-stats': sharedOption1328 as typeof sharedOption1328,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--score-debug': sharedOption1326 as typeof sharedOption1326,
-    '--show-name': sharedOption1327 as typeof sharedOption1327,
-    '-f': sharedOption1327 as typeof sharedOption1327,
-    '--show-number': sharedOption1324 as typeof sharedOption1324,
+    '--score-debug': sharedOption1329 as typeof sharedOption1329,
+    '--show-name': sharedOption1330 as typeof sharedOption1330,
+    '-f': sharedOption1330 as typeof sharedOption1330,
+    '--show-number': sharedOption1327 as typeof sharedOption1327,
     '--porcelain': sharedOption156 as typeof sharedOption156,
-    '--line-porcelain': sharedOption1328 as typeof sharedOption1328,
-    '--show-email': sharedOption1329 as typeof sharedOption1329,
-    '-e': sharedOption1329 as typeof sharedOption1329,
-    '--ignore-rev': sharedOption1330 as typeof sharedOption1330,
-    '--ignore-revs-file': sharedOption1331 as typeof sharedOption1331,
-    '--color-lines': sharedOption1332 as typeof sharedOption1332,
-    '--color-by-age': sharedOption1333 as typeof sharedOption1333,
-    '--contents': sharedOption1334 as typeof sharedOption1334,
+    '--line-porcelain': sharedOption1331 as typeof sharedOption1331,
+    '--show-email': sharedOption1332 as typeof sharedOption1332,
+    '-e': sharedOption1332 as typeof sharedOption1332,
+    '--ignore-rev': sharedOption1333 as typeof sharedOption1333,
+    '--ignore-revs-file': sharedOption1334 as typeof sharedOption1334,
+    '--color-lines': sharedOption1335 as typeof sharedOption1335,
+    '--color-by-age': sharedOption1336 as typeof sharedOption1336,
+    '--contents': sharedOption1337 as typeof sharedOption1337,
     '-L': sharedOption370 as typeof sharedOption370,
-    '--no-incremental': sharedOption1218 as typeof sharedOption1218,
-    '--no-root': sharedOption876 as typeof sharedOption876,
-    '--no-show-stats': sharedOption1335 as typeof sharedOption1335,
+    '--no-incremental': sharedOption1221 as typeof sharedOption1221,
+    '--no-root': sharedOption880 as typeof sharedOption880,
+    '--no-show-stats': sharedOption1338 as typeof sharedOption1338,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-score-debug': sharedOption1336 as typeof sharedOption1336,
-    '--no-show-name': sharedOption1337 as typeof sharedOption1337,
-    '--no-show-number': sharedOption1338 as typeof sharedOption1338,
+    '--no-score-debug': sharedOption1339 as typeof sharedOption1339,
+    '--no-show-name': sharedOption1340 as typeof sharedOption1340,
+    '--no-show-number': sharedOption1341 as typeof sharedOption1341,
     '--no-porcelain': sharedOption158 as typeof sharedOption158,
-    '--no-line-porcelain': sharedOption1339 as typeof sharedOption1339,
-    '--no-show-email': sharedOption1340 as typeof sharedOption1340,
-    '--no-ignore-rev': sharedOption1341 as typeof sharedOption1341,
-    '--no-ignore-revs-file': sharedOption1342 as typeof sharedOption1342,
-    '--no-color-lines': sharedOption1343 as typeof sharedOption1343,
-    '--no-color-by-age': sharedOption1344 as typeof sharedOption1344,
-    '--no-minimal': sharedOption1345 as typeof sharedOption1345,
-    '--no-contents': sharedOption1346 as typeof sharedOption1346,
+    '--no-line-porcelain': sharedOption1342 as typeof sharedOption1342,
+    '--no-show-email': sharedOption1343 as typeof sharedOption1343,
+    '--no-ignore-rev': sharedOption1344 as typeof sharedOption1344,
+    '--no-ignore-revs-file': sharedOption1345 as typeof sharedOption1345,
+    '--no-color-lines': sharedOption1346 as typeof sharedOption1346,
+    '--no-color-by-age': sharedOption1347 as typeof sharedOption1347,
+    '--no-minimal': sharedOption1348 as typeof sharedOption1348,
+    '--no-contents': sharedOption1349 as typeof sharedOption1349,
     '--help-all': sharedOption5 as typeof sharedOption5,
+    '--end-of-options': {
+      key: 'end-of-options',
+      value: 'flag',
+      rejectedWhenReached: {
+        origin: 'git',
+        reason:
+          'Git 2.55.0 blame stops its option pass at --end-of-options but passes the next word to setup_revisions, which still reads it as an option (even --output=<file>), and a later --help-all or -h is not a help request there. Use ["--"] to end the options. Help given before the marker still exits.',
+        source:
+          'Git 2.55.0 builtin/blame.c:cmd_blame (parse_options_step PARSE_OPT_END_OF_OPTIONS, then setup_revisions on the remaining words)',
+      },
+    },
   },
   numericOption: {
     key: 'max-count',
@@ -71092,7 +72232,7 @@ const commandSpec199 = {
         key: 'progress',
         test: 'active',
       },
-      others: sharedPredicates154 as typeof sharedPredicates154,
+      others: sharedPredicates156 as typeof sharedPredicates156,
       origin: 'git',
       reason: 'Explicit progress excludes incremental and porcelain output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -71104,7 +72244,7 @@ const commandSpec199 = {
         key: 'blame-reverse',
         test: 'active',
       },
-      others: sharedPredicates155 as typeof sharedPredicates155,
+      others: sharedPredicates157 as typeof sharedPredicates157,
       origin: 'git',
       reason: 'Reverse blaming cannot use replacement contents.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -71172,9 +72312,91 @@ const commandSpec199 = {
       when: sharedPredicates46 as typeof sharedPredicates46,
       origin: 'git',
       reason:
-        'An empty word is refused in every operand position: as the path, setup_scoreboard finds no such path in the final commit or cannot lstat it for the working tree; as a revision, setup_revisions refuses it. A help exit happens first.',
+        'An empty word is refused in every operand position: as the path, setup_scoreboard finds no such path in the final commit or cannot lstat it for the working tree; as a revision, setup_revisions refuses it. With --ignore-missing (read in the option pass, so its position does not matter) an empty revision is skipped, and only an empty path is refused. A help exit happens first.',
       source:
         'Git 2.55.0 builtin/blame.c:cmd_blame; blame.c:setup_scoreboard; revision.c:setup_revisions',
+      guard: sharedPredicates93 as typeof sharedPredicates93,
+    },
+    {
+      id: 'cli.blame.ignore-missing-empty-path',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'ignore-missing',
+          test: 'active',
+        },
+        {
+          key: 'hasSeparator',
+          test: 'inactive',
+        },
+        {
+          key: 'operandLast',
+          test: 'equals',
+          value: '',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)',
+      reason:
+        'Without "--", cmd_blame takes the last operand as the path (the two-operand "<path> <rev>" form needs a final word that names a revision, which an empty word never does), and an empty path is never found ("no such path \'\' in HEAD"). --ignore-missing skips only empty revisions.',
+    },
+    {
+      id: 'cli.blame.ignore-missing-empty-old-path',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'ignore-missing',
+          test: 'active',
+        },
+        {
+          key: 'hasSeparator',
+          test: 'active',
+        },
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'lengthEquals',
+          value: 0,
+        },
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)',
+      reason:
+        'With nothing before "--", the first word after it is the path ("-- <path> [<rev>]"), and an empty path is never found. --ignore-missing skips only empty revisions.',
+    },
+    {
+      id: 'cli.blame.ignore-missing-empty-separated-path',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'ignore-missing',
+          test: 'active',
+        },
+        {
+          key: 'hasSeparator',
+          test: 'active',
+        },
+        {
+          key: 'operandsBeforeSeparator',
+          test: 'nonempty',
+        },
+        {
+          key: 'pathsAfterSeparator',
+          test: 'includes',
+          valueKey: 'empty-operand',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/blame.c:cmd_blame (path selection after parse_options_step); blame.c:setup_scoreboard; revision.c:setup_revisions (revs->ignore_missing)',
+      reason:
+        'With revisions before "--", the single word after it is the path, and an empty path is never found. --ignore-missing skips only empty revisions.',
     },
     {
       id: 'cli.blame.empty-ignore-rev',
@@ -71343,6 +72565,22 @@ const commandSpec199 = {
         'The -- <path> <rev> form requires exactly four remaining words, and revision pseudo-options (--all, --not, --branches, --glob, --exclude, --no-walk and the like) stay in argv for setup_revisions, so with any of them Git prints usage.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
     },
+    {
+      id: 'cli.blame.end-of-options',
+      kind: 'forbid',
+      beforeHelp: true,
+      when: [
+        {
+          key: 'end-of-options',
+          test: 'active',
+        },
+      ],
+      origin: 'type-git',
+      source:
+        'Git 2.55.0 builtin/blame.c:cmd_blame (PARSE_OPT_DONE sets dashdash_pos); revision.c:setup_revisions',
+      reason:
+        'blame stops its option pass at --end-of-options but records the position of the next word as if it were "--", and passes that word to setup_revisions, which reads it as an option when it starts with "-" (git blame --end-of-options --output=<file> <path> writes the file). The marker does not end option parsing there, so type-git refuses it; use ["--"] before the path instead.',
+    },
   ],
   source: 'builtin/blame.c',
   separator: true,
@@ -71366,7 +72604,7 @@ const commandSpec200 = {
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption156 as typeof sharedOption156,
     '--no-patch': sharedOption821 as typeof sharedOption821,
-    '-s': sharedOption1317 as typeof sharedOption1317,
+    '-s': sharedOption1320 as typeof sharedOption1320,
     '-u': sharedOption373 as typeof sharedOption373,
     '--unified': sharedOption374 as typeof sharedOption374,
     '-U': sharedOption375 as typeof sharedOption375,
@@ -71393,7 +72631,7 @@ const commandSpec200 = {
     '--compact-summary': sharedOption393 as typeof sharedOption393,
     '--binary': sharedOption394 as typeof sharedOption394,
     '--full-index': sharedOption395 as typeof sharedOption395,
-    '--color': sharedOption1318 as typeof sharedOption1318,
+    '--color': sharedOption1321 as typeof sharedOption1321,
     '--ws-error-highlight': sharedOption396 as typeof sharedOption396,
     '-z': sharedOption157 as typeof sharedOption157,
     '--abbrev': sharedOption246 as typeof sharedOption246,
@@ -71409,11 +72647,11 @@ const commandSpec200 = {
     '--break-rewrites': sharedOption407 as typeof sharedOption407,
     '-B': sharedOption408 as typeof sharedOption408,
     '--find-renames': sharedOption409 as typeof sharedOption409,
-    '-M': sharedOption1319 as typeof sharedOption1319,
+    '-M': sharedOption1322 as typeof sharedOption1322,
     '--irreversible-delete': sharedOption411 as typeof sharedOption411,
     '-D': sharedOption411 as typeof sharedOption411,
     '--find-copies': sharedOption412 as typeof sharedOption412,
-    '-C': sharedOption1320 as typeof sharedOption1320,
+    '-C': sharedOption1323 as typeof sharedOption1323,
     '--find-copies-harder': sharedOption414 as typeof sharedOption414,
     '--no-renames': sharedOption132 as typeof sharedOption132,
     '--rename-empty': sharedOption415 as typeof sharedOption415,
@@ -71423,7 +72661,7 @@ const commandSpec200 = {
     '--ignore-all-space': sharedOption419 as typeof sharedOption419,
     '-w': sharedOption1 as typeof sharedOption1,
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
-    '-b': sharedOption1287 as typeof sharedOption1287,
+    '-b': sharedOption1290 as typeof sharedOption1290,
     '--ignore-space-at-eol': sharedOption421 as typeof sharedOption421,
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--ignore-blank-lines': sharedOption423 as typeof sharedOption423,
@@ -71451,7 +72689,7 @@ const commandSpec200 = {
     '--submodule': sharedOption442 as typeof sharedOption442,
     '--ita-invisible-in-index': sharedOption443 as typeof sharedOption443,
     '--ita-visible-in-index': sharedOption444 as typeof sharedOption444,
-    '-S': sharedOption1321 as typeof sharedOption1321,
+    '-S': sharedOption1324 as typeof sharedOption1324,
     '-G': sharedOption446 as typeof sharedOption446,
     '--pickaxe-all': sharedOption447 as typeof sharedOption447,
     '--pickaxe-regex': sharedOption448 as typeof sharedOption448,
@@ -71573,7 +72811,7 @@ const commandSpec200 = {
     '--remerge-diff': sharedOption563 as typeof sharedOption563,
     '--remotes': sharedOption564 as typeof sharedOption564,
     '--remove-empty': sharedOption565 as typeof sharedOption565,
-    '--reverse': sharedOption1322 as typeof sharedOption1322,
+    '--reverse': sharedOption1325 as typeof sharedOption1325,
     '--right-only': sharedOption567 as typeof sharedOption567,
     '--root': sharedOption568 as typeof sharedOption568,
     '--show-linear-break': sharedOption569 as typeof sharedOption569,
@@ -71599,49 +72837,49 @@ const commandSpec200 = {
     '-E': sharedOption512 as typeof sharedOption512,
     '-F': sharedOption514 as typeof sharedOption514,
     '-P': sharedOption558 as typeof sharedOption558,
-    '-c': sharedOption1323 as typeof sharedOption1323,
+    '-c': sharedOption1326 as typeof sharedOption1326,
     '-g': sharedOption585 as typeof sharedOption585,
     '-i': sharedOption561 as typeof sharedOption561,
     '-m': sharedOption587 as typeof sharedOption587,
-    '-n': sharedOption1324 as typeof sharedOption1324,
+    '-n': sharedOption1327 as typeof sharedOption1327,
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
     '-v': sharedOption590 as typeof sharedOption590,
     '--filter': sharedOption591 as typeof sharedOption591,
     '--no-filter': sharedOption592 as typeof sharedOption592,
-    '--incremental': sharedOption1214 as typeof sharedOption1214,
-    '--show-stats': sharedOption1325 as typeof sharedOption1325,
+    '--incremental': sharedOption1217 as typeof sharedOption1217,
+    '--show-stats': sharedOption1328 as typeof sharedOption1328,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--score-debug': sharedOption1326 as typeof sharedOption1326,
-    '--show-name': sharedOption1327 as typeof sharedOption1327,
-    '-f': sharedOption1327 as typeof sharedOption1327,
-    '--show-number': sharedOption1324 as typeof sharedOption1324,
+    '--score-debug': sharedOption1329 as typeof sharedOption1329,
+    '--show-name': sharedOption1330 as typeof sharedOption1330,
+    '-f': sharedOption1330 as typeof sharedOption1330,
+    '--show-number': sharedOption1327 as typeof sharedOption1327,
     '--porcelain': sharedOption156 as typeof sharedOption156,
-    '--line-porcelain': sharedOption1328 as typeof sharedOption1328,
-    '--show-email': sharedOption1329 as typeof sharedOption1329,
-    '-e': sharedOption1329 as typeof sharedOption1329,
-    '--ignore-rev': sharedOption1330 as typeof sharedOption1330,
-    '--ignore-revs-file': sharedOption1331 as typeof sharedOption1331,
-    '--color-lines': sharedOption1332 as typeof sharedOption1332,
-    '--color-by-age': sharedOption1333 as typeof sharedOption1333,
-    '--contents': sharedOption1334 as typeof sharedOption1334,
+    '--line-porcelain': sharedOption1331 as typeof sharedOption1331,
+    '--show-email': sharedOption1332 as typeof sharedOption1332,
+    '-e': sharedOption1332 as typeof sharedOption1332,
+    '--ignore-rev': sharedOption1333 as typeof sharedOption1333,
+    '--ignore-revs-file': sharedOption1334 as typeof sharedOption1334,
+    '--color-lines': sharedOption1335 as typeof sharedOption1335,
+    '--color-by-age': sharedOption1336 as typeof sharedOption1336,
+    '--contents': sharedOption1337 as typeof sharedOption1337,
     '-L': sharedOption370 as typeof sharedOption370,
-    '--no-incremental': sharedOption1218 as typeof sharedOption1218,
-    '--no-root': sharedOption876 as typeof sharedOption876,
-    '--no-show-stats': sharedOption1335 as typeof sharedOption1335,
+    '--no-incremental': sharedOption1221 as typeof sharedOption1221,
+    '--no-root': sharedOption880 as typeof sharedOption880,
+    '--no-show-stats': sharedOption1338 as typeof sharedOption1338,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-score-debug': sharedOption1336 as typeof sharedOption1336,
-    '--no-show-name': sharedOption1337 as typeof sharedOption1337,
-    '--no-show-number': sharedOption1338 as typeof sharedOption1338,
+    '--no-score-debug': sharedOption1339 as typeof sharedOption1339,
+    '--no-show-name': sharedOption1340 as typeof sharedOption1340,
+    '--no-show-number': sharedOption1341 as typeof sharedOption1341,
     '--no-porcelain': sharedOption158 as typeof sharedOption158,
-    '--no-line-porcelain': sharedOption1339 as typeof sharedOption1339,
-    '--no-show-email': sharedOption1340 as typeof sharedOption1340,
-    '--no-ignore-rev': sharedOption1341 as typeof sharedOption1341,
-    '--no-ignore-revs-file': sharedOption1342 as typeof sharedOption1342,
-    '--no-color-lines': sharedOption1343 as typeof sharedOption1343,
-    '--no-color-by-age': sharedOption1344 as typeof sharedOption1344,
-    '--no-minimal': sharedOption1345 as typeof sharedOption1345,
-    '--no-contents': sharedOption1346 as typeof sharedOption1346,
+    '--no-line-porcelain': sharedOption1342 as typeof sharedOption1342,
+    '--no-show-email': sharedOption1343 as typeof sharedOption1343,
+    '--no-ignore-rev': sharedOption1344 as typeof sharedOption1344,
+    '--no-ignore-revs-file': sharedOption1345 as typeof sharedOption1345,
+    '--no-color-lines': sharedOption1346 as typeof sharedOption1346,
+    '--no-color-by-age': sharedOption1347 as typeof sharedOption1347,
+    '--no-minimal': sharedOption1348 as typeof sharedOption1348,
+    '--no-contents': sharedOption1349 as typeof sharedOption1349,
     '--help-all': sharedOption5 as typeof sharedOption5,
   },
   numericOption: {
@@ -71811,7 +73049,7 @@ const commandSpec200 = {
         key: 'progress',
         test: 'active',
       },
-      others: sharedPredicates154 as typeof sharedPredicates154,
+      others: sharedPredicates156 as typeof sharedPredicates156,
       origin: 'git',
       reason: 'Explicit progress excludes incremental and porcelain output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -71823,7 +73061,7 @@ const commandSpec200 = {
         key: 'blame-reverse',
         test: 'active',
       },
-      others: sharedPredicates155 as typeof sharedPredicates155,
+      others: sharedPredicates157 as typeof sharedPredicates157,
       origin: 'git',
       reason: 'Reverse blaming cannot use replacement contents.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -71905,19 +73143,19 @@ const commandSpec201 = {
   },
   options: {
     '--cached': sharedOption49 as typeof sharedOption49,
-    '--no-index': sharedOption828 as typeof sharedOption828,
+    '--no-index': sharedOption832 as typeof sharedOption832,
     '--untracked': {
       key: 'untracked',
       value: 'flag',
     },
-    '--exclude-standard': sharedOption1149 as typeof sharedOption1149,
+    '--exclude-standard': sharedOption1152 as typeof sharedOption1152,
     '--recurse-submodules': sharedOption258 as typeof sharedOption258,
-    '--invert-match': sharedOption1347 as typeof sharedOption1347,
-    '-v': sharedOption1347 as typeof sharedOption1347,
+    '--invert-match': sharedOption1350 as typeof sharedOption1350,
+    '-v': sharedOption1350 as typeof sharedOption1350,
     '--ignore-case': sharedOption257 as typeof sharedOption257,
     '-i': sharedOption257 as typeof sharedOption257,
-    '--word-regexp': sharedOption1348 as typeof sharedOption1348,
-    '-w': sharedOption1348 as typeof sharedOption1348,
+    '--word-regexp': sharedOption1351 as typeof sharedOption1351,
+    '-w': sharedOption1351 as typeof sharedOption1351,
     '--text': sharedOption436 as typeof sharedOption436,
     '-a': sharedOption436 as typeof sharedOption436,
     '-I': {
@@ -71925,8 +73163,8 @@ const commandSpec201 = {
       value: 'flag',
     },
     '--textconv': sharedOption440 as typeof sharedOption440,
-    '--recursive': sharedOption1311 as typeof sharedOption1311,
-    '-r': sharedOption1311 as typeof sharedOption1311,
+    '--recursive': sharedOption1314 as typeof sharedOption1314,
+    '-r': sharedOption1314 as typeof sharedOption1314,
     '--max-depth': sharedOption454 as typeof sharedOption454,
     '--extended-regexp': sharedOption512 as typeof sharedOption512,
     '-E': sharedOption512 as typeof sharedOption512,
@@ -71936,27 +73174,27 @@ const commandSpec201 = {
     '-F': sharedOption514 as typeof sharedOption514,
     '--perl-regexp': sharedOption558 as typeof sharedOption558,
     '-P': sharedOption558 as typeof sharedOption558,
-    '--line-number': sharedOption1349 as typeof sharedOption1349,
-    '-n': sharedOption1349 as typeof sharedOption1349,
+    '--line-number': sharedOption1352 as typeof sharedOption1352,
+    '-n': sharedOption1352 as typeof sharedOption1352,
     '--column': {
       key: 'column',
       value: 'flag',
     },
-    '-h': sharedOption1180 as typeof sharedOption1180,
+    '-h': sharedOption1183 as typeof sharedOption1183,
     '-H': {
       key: 'H',
       value: 'flag',
     },
-    '--full-name': sharedOption1150 as typeof sharedOption1150,
-    '--files-with-matches': sharedOption1350 as typeof sharedOption1350,
-    '-l': sharedOption1350 as typeof sharedOption1350,
+    '--full-name': sharedOption1153 as typeof sharedOption1153,
+    '--files-with-matches': sharedOption1353 as typeof sharedOption1353,
+    '-l': sharedOption1353 as typeof sharedOption1353,
     '--name-only': sharedOption316 as typeof sharedOption316,
-    '--files-without-match': sharedOption1351 as typeof sharedOption1351,
-    '-L': sharedOption1351 as typeof sharedOption1351,
+    '--files-without-match': sharedOption1354 as typeof sharedOption1354,
+    '-L': sharedOption1354 as typeof sharedOption1354,
     '--null': sharedOption110 as typeof sharedOption110,
     '-z': sharedOption110 as typeof sharedOption110,
-    '--only-matching': sharedOption1352 as typeof sharedOption1352,
-    '-o': sharedOption1352 as typeof sharedOption1352,
+    '--only-matching': sharedOption1355 as typeof sharedOption1355,
+    '-o': sharedOption1355 as typeof sharedOption1355,
     '--count': sharedOption499 as typeof sharedOption499,
     '-c': sharedOption499 as typeof sharedOption499,
     '--color': sharedOption240 as typeof sharedOption240,
@@ -71968,15 +73206,15 @@ const commandSpec201 = {
       key: 'heading',
       value: 'flag',
     },
-    '--context': sharedOption1353 as typeof sharedOption1353,
-    '-C': sharedOption1353 as typeof sharedOption1353,
-    '--before-context': sharedOption1354 as typeof sharedOption1354,
-    '-B': sharedOption1354 as typeof sharedOption1354,
-    '--after-context': sharedOption1355 as typeof sharedOption1355,
-    '-A': sharedOption1355 as typeof sharedOption1355,
-    '--threads': sharedOption1356 as typeof sharedOption1356,
-    '--show-function': sharedOption1357 as typeof sharedOption1357,
-    '-p': sharedOption1357 as typeof sharedOption1357,
+    '--context': sharedOption1356 as typeof sharedOption1356,
+    '-C': sharedOption1356 as typeof sharedOption1356,
+    '--before-context': sharedOption1357 as typeof sharedOption1357,
+    '-B': sharedOption1357 as typeof sharedOption1357,
+    '--after-context': sharedOption1358 as typeof sharedOption1358,
+    '-A': sharedOption1358 as typeof sharedOption1358,
+    '--threads': sharedOption1359 as typeof sharedOption1359,
+    '--show-function': sharedOption1360 as typeof sharedOption1360,
+    '-p': sharedOption1360 as typeof sharedOption1360,
     '--function-context': sharedOption376 as typeof sharedOption376,
     '-W': sharedOption376 as typeof sharedOption376,
     '-f': {
@@ -72023,11 +73261,11 @@ const commandSpec201 = {
       key: 'ext-grep',
       value: 'flag',
     },
-    '--max-count': sharedOption1358 as typeof sharedOption1358,
-    '-m': sharedOption1358 as typeof sharedOption1358,
+    '--max-count': sharedOption1361 as typeof sharedOption1361,
+    '-m': sharedOption1361 as typeof sharedOption1361,
     '--no-cached': sharedOption52 as typeof sharedOption52,
-    '--index': sharedOption1187 as typeof sharedOption1187,
-    '--no-no-index': sharedOption1187 as typeof sharedOption1187,
+    '--index': sharedOption1190 as typeof sharedOption1190,
+    '--no-no-index': sharedOption1190 as typeof sharedOption1190,
     '--no-untracked': {
       key: 'untracked',
       value: 'flag',
@@ -72052,7 +73290,7 @@ const commandSpec201 = {
     },
     '--no-text': sharedOption475 as typeof sharedOption475,
     '--no-textconv': sharedOption478 as typeof sharedOption478,
-    '--no-recursive': sharedOption1313 as typeof sharedOption1313,
+    '--no-recursive': sharedOption1316 as typeof sharedOption1316,
     '--no-extended-regexp': {
       key: 'extended-regexp',
       value: 'flag',
@@ -72083,7 +73321,7 @@ const commandSpec201 = {
       value: 'flag',
       set: false,
     },
-    '--no-full-name': sharedOption1160 as typeof sharedOption1160,
+    '--no-full-name': sharedOption1163 as typeof sharedOption1163,
     '--no-files-with-matches': {
       key: 'files-with-matches',
       value: 'flag',
@@ -72247,7 +73485,7 @@ const commandSpec201 = {
     {
       id: 'cli.grep.sources',
       kind: 'exclusive',
-      guard: sharedPredicates156 as typeof sharedPredicates156,
+      guard: sharedPredicates158 as typeof sharedPredicates158,
       keys: ['cached', 'untracked', 'no-index'],
       origin: 'git',
       reason: 'Index, worktree-plus-untracked and no-index input modes are exclusive.',
@@ -72256,7 +73494,7 @@ const commandSpec201 = {
     {
       id: 'cli.grep.exclude',
       kind: 'requiresAny',
-      guard: sharedPredicates156 as typeof sharedPredicates156,
+      guard: sharedPredicates158 as typeof sharedPredicates158,
       when: {
         key: 'exclude-standard',
         test: 'present',
@@ -72322,12 +73560,12 @@ const commandSpec201 = {
     {
       id: 'cli.grep.pager-cached',
       kind: 'conflicts',
-      guard: sharedPredicates156 as typeof sharedPredicates156,
+      guard: sharedPredicates158 as typeof sharedPredicates158,
       when: {
         key: 'open-files-in-pager',
         test: 'present',
       },
-      others: sharedPredicates157 as typeof sharedPredicates157,
+      others: sharedPredicates159 as typeof sharedPredicates159,
       origin: 'git',
       reason: 'Opening matching files in a pager requires worktree contents.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/grep.c',
@@ -72351,7 +73589,7 @@ const commandSpec202 = {
   argv: ['format-patch'],
   options: {
     '--patch': sharedOption371 as typeof sharedOption371,
-    '-p': sharedOption861 as typeof sharedOption861,
+    '-p': sharedOption865 as typeof sharedOption865,
     '--no-patch': sharedOption821 as typeof sharedOption821,
     '-s': sharedOption98 as typeof sharedOption98,
     '-u': sharedOption373 as typeof sharedOption373,
@@ -72378,7 +73616,7 @@ const commandSpec202 = {
     '--stat-graph-width': sharedOption391 as typeof sharedOption391,
     '--stat-count': sharedOption392 as typeof sharedOption392,
     '--compact-summary': sharedOption393 as typeof sharedOption393,
-    '--binary': sharedOption1359 as typeof sharedOption1359,
+    '--binary': sharedOption1362 as typeof sharedOption1362,
     '--full-index': sharedOption395 as typeof sharedOption395,
     '--color': sharedOption240 as typeof sharedOption240,
     '--ws-error-highlight': sharedOption396 as typeof sharedOption396,
@@ -72594,17 +73832,17 @@ const commandSpec202 = {
     '-g': sharedOption585 as typeof sharedOption585,
     '-i': sharedOption561 as typeof sharedOption561,
     '-m': sharedOption587 as typeof sharedOption587,
-    '-n': sharedOption1360 as typeof sharedOption1360,
+    '-n': sharedOption1363 as typeof sharedOption1363,
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
-    '-v': sharedOption1361 as typeof sharedOption1361,
+    '-v': sharedOption1364 as typeof sharedOption1364,
     '--filter': sharedOption591 as typeof sharedOption591,
     '--no-filter': sharedOption592 as typeof sharedOption592,
-    '--numbered': sharedOption1360 as typeof sharedOption1360,
-    '--no-numbered': sharedOption1362 as typeof sharedOption1362,
-    '-N': sharedOption1362 as typeof sharedOption1362,
+    '--numbered': sharedOption1363 as typeof sharedOption1363,
+    '--no-numbered': sharedOption1365 as typeof sharedOption1365,
+    '-N': sharedOption1365 as typeof sharedOption1365,
     '--signoff': sharedOption98 as typeof sharedOption98,
-    '--stdout': sharedOption1254 as typeof sharedOption1254,
+    '--stdout': sharedOption1257 as typeof sharedOption1257,
     '--cover-letter': {
       key: 'cover-letter',
       value: 'flag',
@@ -72617,13 +73855,13 @@ const commandSpec202 = {
       key: 'numbered-files',
       value: 'flag',
     },
-    '--suffix': sharedOption1281 as typeof sharedOption1281,
+    '--suffix': sharedOption1284 as typeof sharedOption1284,
     '--start-number': {
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
       key: 'start-number',
       value: 'integer',
     },
-    '--reroll-count': sharedOption1361 as typeof sharedOption1361,
+    '--reroll-count': sharedOption1364 as typeof sharedOption1364,
     '--filename-max-length': {
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
       key: 'filename-max-length',
@@ -72647,10 +73885,10 @@ const commandSpec202 = {
       key: 'subject-prefix',
       value: 'string',
     },
-    '--output-directory': sharedOption1363 as typeof sharedOption1363,
-    '-o': sharedOption1363 as typeof sharedOption1363,
-    '--keep-subject': sharedOption1364 as typeof sharedOption1364,
-    '-k': sharedOption1364 as typeof sharedOption1364,
+    '--output-directory': sharedOption1366 as typeof sharedOption1366,
+    '-o': sharedOption1366 as typeof sharedOption1366,
+    '--keep-subject': sharedOption1367 as typeof sharedOption1367,
+    '-k': sharedOption1367 as typeof sharedOption1367,
     '--no-binary': {
       key: 'no-binary',
       value: 'flag',
@@ -72663,7 +73901,7 @@ const commandSpec202 = {
       key: 'ignore-if-in-upstream',
       value: 'flag',
     },
-    '--no-stat': sharedOption861 as typeof sharedOption861,
+    '--no-stat': sharedOption865 as typeof sharedOption865,
     '--add-header': {
       key: 'add-header',
       value: 'string',
@@ -72698,7 +73936,7 @@ const commandSpec202 = {
       key: 'signature',
       value: 'string',
     },
-    '--base': sharedOption1213 as typeof sharedOption1213,
+    '--base': sharedOption1216 as typeof sharedOption1216,
     '--signature-file': {
       key: 'signature-file',
       value: 'string',
@@ -72726,13 +73964,13 @@ const commandSpec202 = {
       key: 'range-diff',
       value: 'string',
     },
-    '--creation-factor': sharedOption1314 as typeof sharedOption1314,
+    '--creation-factor': sharedOption1317 as typeof sharedOption1317,
     '--force-in-body-from': {
       key: 'force-in-body-from',
       value: 'flag',
     },
     '--no-signoff': sharedOption119 as typeof sharedOption119,
-    '--no-stdout': sharedOption1257 as typeof sharedOption1257,
+    '--no-stdout': sharedOption1260 as typeof sharedOption1260,
     '--no-cover-letter': {
       key: 'cover-letter',
       value: 'flag',
@@ -72748,7 +73986,7 @@ const commandSpec202 = {
       value: 'flag',
       set: false,
     },
-    '--no-suffix': sharedOption1283 as typeof sharedOption1283,
+    '--no-suffix': sharedOption1286 as typeof sharedOption1286,
     '--no-start-number': {
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
       key: 'start-number',
@@ -72782,7 +74020,7 @@ const commandSpec202 = {
       emptyIsUnset: true,
       ignore: true,
     },
-    '--no-no-binary': sharedOption1359 as typeof sharedOption1359,
+    '--no-no-binary': sharedOption1362 as typeof sharedOption1362,
     '--no-zero-commit': {
       key: 'zero-commit',
       value: 'flag',
@@ -72835,7 +74073,7 @@ const commandSpec202 = {
       value: 'flag',
       clear: true,
     },
-    '--no-base': sharedOption1217 as typeof sharedOption1217,
+    '--no-base': sharedOption1220 as typeof sharedOption1220,
     '--no-signature-file': {
       key: 'signature-file',
       value: 'flag',
@@ -72853,7 +74091,7 @@ const commandSpec202 = {
       value: 'flag',
       clear: true,
     },
-    '--no-creation-factor': sharedOption1315 as typeof sharedOption1315,
+    '--no-creation-factor': sharedOption1318 as typeof sharedOption1318,
     '--no-force-in-body-from': {
       key: 'force-in-body-from',
       value: 'flag',
@@ -73064,7 +74302,7 @@ const commandSpec202 = {
     {
       id: 'cli.format-patch.output-name-only',
       kind: 'forbid',
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'Format-patch cannot produce this diff output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
@@ -73072,7 +74310,7 @@ const commandSpec202 = {
     {
       id: 'cli.format-patch.output-name-status',
       kind: 'forbid',
-      when: sharedPredicates151 as typeof sharedPredicates151,
+      when: sharedPredicates153 as typeof sharedPredicates153,
       origin: 'git',
       reason: 'Format-patch cannot produce this diff output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
@@ -73141,10 +74379,20 @@ const commandSpec202 = {
         key: 'output',
         test: 'present',
       },
-      others: sharedPredicates158 as typeof sharedPredicates158,
+      others: sharedPredicates160 as typeof sharedPredicates160,
       origin: 'git',
       reason: 'Patch output destinations are exclusive.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/log.c',
+    },
+    {
+      id: 'cli.format-patch.from-ident',
+      kind: 'scalar',
+      key: 'from',
+      parser: 'ident-line',
+      origin: 'git',
+      reason:
+        "The final explicit --from value must split as an ident line: a '<' with a '>' after it (\"invalid ident line\"). --from without a value takes the committer ident and --no-from clears the value; this check runs after the option pass, before setup_revisions.",
+      source: 'Git 2.55.0 builtin/log.c:cmd_format_patch -> ident.c:split_ident_line',
     },
   ],
   source: 'Git 2.55.0 builtin/log.c:cmd_format_patch; revision.c:setup_revisions; diff.c',
@@ -73160,6 +74408,12 @@ const commandSpec202 = {
     splitRemainingPaths: true,
     singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
     remainingSingleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    firstPassRules: [
+      'cli.format-patch.cover-mode',
+      'cli.format-patch.from-ident',
+      'cli.format-patch.numbered-subject',
+      'cli.format-patch.subject-prefix',
+    ],
     firstPassOptions: [
       '--add-header',
       '--attach',
@@ -73644,7 +74898,7 @@ const commandSpec203 = {
   },
   options: {
     '--format': sharedOption259 as typeof sharedOption259,
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
     '--add-file': {
       key: 'extra-files',
       value: 'string',
@@ -73657,8 +74911,8 @@ const commandSpec203 = {
       repeat: true,
       parser: 'archive-virtual-file',
     },
-    '--output': sharedOption1365 as typeof sharedOption1365,
-    '-o': sharedOption1365 as typeof sharedOption1365,
+    '--output': sharedOption1368 as typeof sharedOption1368,
+    '-o': sharedOption1368 as typeof sharedOption1368,
     '--worktree-attributes': {
       key: 'worktree-attributes',
       value: 'flag',
@@ -73671,12 +74925,12 @@ const commandSpec203 = {
     },
     '--list': sharedOption251 as typeof sharedOption251,
     '-l': sharedOption251 as typeof sharedOption251,
-    '--remote': sharedOption1366 as typeof sharedOption1366,
+    '--remote': sharedOption1369 as typeof sharedOption1369,
     '--exec': sharedOption227 as typeof sharedOption227,
     '--no-format': sharedOption269 as typeof sharedOption269,
-    '--no-prefix': sharedOption1189 as typeof sharedOption1189,
-    '--no-add-file': sharedOption1367 as typeof sharedOption1367,
-    '--no-add-virtual-file': sharedOption1367 as typeof sharedOption1367,
+    '--no-prefix': sharedOption1192 as typeof sharedOption1192,
+    '--no-add-file': sharedOption1370 as typeof sharedOption1370,
+    '--no-add-virtual-file': sharedOption1370 as typeof sharedOption1370,
     '--no-output': {
       key: 'output',
       value: 'flag',
@@ -73690,7 +74944,7 @@ const commandSpec203 = {
     },
     '--no-verbose': sharedOption29 as typeof sharedOption29,
     '--no-list': sharedOption263 as typeof sharedOption263,
-    '--no-remote': sharedOption1368 as typeof sharedOption1368,
+    '--no-remote': sharedOption1371 as typeof sharedOption1371,
     '--no-exec': {
       key: 'exec',
       value: 'flag',
@@ -73939,7 +75193,7 @@ const commandSpec204 = {
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption156 as typeof sharedOption156,
     '--no-patch': sharedOption821 as typeof sharedOption821,
-    '-s': sharedOption1317 as typeof sharedOption1317,
+    '-s': sharedOption1320 as typeof sharedOption1320,
     '-u': sharedOption373 as typeof sharedOption373,
     '--unified': sharedOption374 as typeof sharedOption374,
     '-U': sharedOption375 as typeof sharedOption375,
@@ -73966,7 +75220,7 @@ const commandSpec204 = {
     '--compact-summary': sharedOption393 as typeof sharedOption393,
     '--binary': sharedOption394 as typeof sharedOption394,
     '--full-index': sharedOption395 as typeof sharedOption395,
-    '--color': sharedOption1318 as typeof sharedOption1318,
+    '--color': sharedOption1321 as typeof sharedOption1321,
     '--ws-error-highlight': sharedOption396 as typeof sharedOption396,
     '-z': sharedOption157 as typeof sharedOption157,
     '--abbrev': sharedOption246 as typeof sharedOption246,
@@ -73982,11 +75236,11 @@ const commandSpec204 = {
     '--break-rewrites': sharedOption407 as typeof sharedOption407,
     '-B': sharedOption408 as typeof sharedOption408,
     '--find-renames': sharedOption409 as typeof sharedOption409,
-    '-M': sharedOption1319 as typeof sharedOption1319,
+    '-M': sharedOption1322 as typeof sharedOption1322,
     '--irreversible-delete': sharedOption411 as typeof sharedOption411,
     '-D': sharedOption411 as typeof sharedOption411,
     '--find-copies': sharedOption412 as typeof sharedOption412,
-    '-C': sharedOption1320 as typeof sharedOption1320,
+    '-C': sharedOption1323 as typeof sharedOption1323,
     '--find-copies-harder': sharedOption414 as typeof sharedOption414,
     '--no-renames': sharedOption132 as typeof sharedOption132,
     '--rename-empty': sharedOption415 as typeof sharedOption415,
@@ -73996,7 +75250,7 @@ const commandSpec204 = {
     '--ignore-all-space': sharedOption419 as typeof sharedOption419,
     '-w': sharedOption1 as typeof sharedOption1,
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
-    '-b': sharedOption1287 as typeof sharedOption1287,
+    '-b': sharedOption1290 as typeof sharedOption1290,
     '--ignore-space-at-eol': sharedOption421 as typeof sharedOption421,
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--ignore-blank-lines': sharedOption423 as typeof sharedOption423,
@@ -74024,7 +75278,7 @@ const commandSpec204 = {
     '--submodule': sharedOption442 as typeof sharedOption442,
     '--ita-invisible-in-index': sharedOption443 as typeof sharedOption443,
     '--ita-visible-in-index': sharedOption444 as typeof sharedOption444,
-    '-S': sharedOption1321 as typeof sharedOption1321,
+    '-S': sharedOption1324 as typeof sharedOption1324,
     '-G': sharedOption446 as typeof sharedOption446,
     '--pickaxe-all': sharedOption447 as typeof sharedOption447,
     '--pickaxe-regex': sharedOption448 as typeof sharedOption448,
@@ -74146,7 +75400,7 @@ const commandSpec204 = {
     '--remerge-diff': sharedOption563 as typeof sharedOption563,
     '--remotes': sharedOption564 as typeof sharedOption564,
     '--remove-empty': sharedOption565 as typeof sharedOption565,
-    '--reverse': sharedOption1322 as typeof sharedOption1322,
+    '--reverse': sharedOption1325 as typeof sharedOption1325,
     '--right-only': sharedOption567 as typeof sharedOption567,
     '--root': sharedOption568 as typeof sharedOption568,
     '--show-linear-break': sharedOption569 as typeof sharedOption569,
@@ -74172,49 +75426,49 @@ const commandSpec204 = {
     '-E': sharedOption512 as typeof sharedOption512,
     '-F': sharedOption514 as typeof sharedOption514,
     '-P': sharedOption558 as typeof sharedOption558,
-    '-c': sharedOption1323 as typeof sharedOption1323,
+    '-c': sharedOption1326 as typeof sharedOption1326,
     '-g': sharedOption585 as typeof sharedOption585,
     '-i': sharedOption561 as typeof sharedOption561,
     '-m': sharedOption587 as typeof sharedOption587,
-    '-n': sharedOption1324 as typeof sharedOption1324,
+    '-n': sharedOption1327 as typeof sharedOption1327,
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
     '-v': sharedOption590 as typeof sharedOption590,
     '--filter': sharedOption591 as typeof sharedOption591,
     '--no-filter': sharedOption592 as typeof sharedOption592,
-    '--incremental': sharedOption1214 as typeof sharedOption1214,
-    '--show-stats': sharedOption1325 as typeof sharedOption1325,
+    '--incremental': sharedOption1217 as typeof sharedOption1217,
+    '--show-stats': sharedOption1328 as typeof sharedOption1328,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--score-debug': sharedOption1326 as typeof sharedOption1326,
-    '--show-name': sharedOption1327 as typeof sharedOption1327,
-    '-f': sharedOption1327 as typeof sharedOption1327,
-    '--show-number': sharedOption1324 as typeof sharedOption1324,
+    '--score-debug': sharedOption1329 as typeof sharedOption1329,
+    '--show-name': sharedOption1330 as typeof sharedOption1330,
+    '-f': sharedOption1330 as typeof sharedOption1330,
+    '--show-number': sharedOption1327 as typeof sharedOption1327,
     '--porcelain': sharedOption156 as typeof sharedOption156,
-    '--line-porcelain': sharedOption1328 as typeof sharedOption1328,
-    '--show-email': sharedOption1329 as typeof sharedOption1329,
-    '-e': sharedOption1329 as typeof sharedOption1329,
-    '--ignore-rev': sharedOption1330 as typeof sharedOption1330,
-    '--ignore-revs-file': sharedOption1331 as typeof sharedOption1331,
-    '--color-lines': sharedOption1332 as typeof sharedOption1332,
-    '--color-by-age': sharedOption1333 as typeof sharedOption1333,
-    '--contents': sharedOption1334 as typeof sharedOption1334,
+    '--line-porcelain': sharedOption1331 as typeof sharedOption1331,
+    '--show-email': sharedOption1332 as typeof sharedOption1332,
+    '-e': sharedOption1332 as typeof sharedOption1332,
+    '--ignore-rev': sharedOption1333 as typeof sharedOption1333,
+    '--ignore-revs-file': sharedOption1334 as typeof sharedOption1334,
+    '--color-lines': sharedOption1335 as typeof sharedOption1335,
+    '--color-by-age': sharedOption1336 as typeof sharedOption1336,
+    '--contents': sharedOption1337 as typeof sharedOption1337,
     '-L': sharedOption370 as typeof sharedOption370,
-    '--no-incremental': sharedOption1218 as typeof sharedOption1218,
-    '--no-root': sharedOption876 as typeof sharedOption876,
-    '--no-show-stats': sharedOption1335 as typeof sharedOption1335,
+    '--no-incremental': sharedOption1221 as typeof sharedOption1221,
+    '--no-root': sharedOption880 as typeof sharedOption880,
+    '--no-show-stats': sharedOption1338 as typeof sharedOption1338,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-score-debug': sharedOption1336 as typeof sharedOption1336,
-    '--no-show-name': sharedOption1337 as typeof sharedOption1337,
-    '--no-show-number': sharedOption1338 as typeof sharedOption1338,
+    '--no-score-debug': sharedOption1339 as typeof sharedOption1339,
+    '--no-show-name': sharedOption1340 as typeof sharedOption1340,
+    '--no-show-number': sharedOption1341 as typeof sharedOption1341,
     '--no-porcelain': sharedOption158 as typeof sharedOption158,
-    '--no-line-porcelain': sharedOption1339 as typeof sharedOption1339,
-    '--no-show-email': sharedOption1340 as typeof sharedOption1340,
-    '--no-ignore-rev': sharedOption1341 as typeof sharedOption1341,
-    '--no-ignore-revs-file': sharedOption1342 as typeof sharedOption1342,
-    '--no-color-lines': sharedOption1343 as typeof sharedOption1343,
-    '--no-color-by-age': sharedOption1344 as typeof sharedOption1344,
-    '--no-minimal': sharedOption1345 as typeof sharedOption1345,
-    '--no-contents': sharedOption1346 as typeof sharedOption1346,
+    '--no-line-porcelain': sharedOption1342 as typeof sharedOption1342,
+    '--no-show-email': sharedOption1343 as typeof sharedOption1343,
+    '--no-ignore-rev': sharedOption1344 as typeof sharedOption1344,
+    '--no-ignore-revs-file': sharedOption1345 as typeof sharedOption1345,
+    '--no-color-lines': sharedOption1346 as typeof sharedOption1346,
+    '--no-color-by-age': sharedOption1347 as typeof sharedOption1347,
+    '--no-minimal': sharedOption1348 as typeof sharedOption1348,
+    '--no-contents': sharedOption1349 as typeof sharedOption1349,
     '--help-all': sharedOption5 as typeof sharedOption5,
   },
   numericOption: {
@@ -74384,7 +75638,7 @@ const commandSpec204 = {
         key: 'progress',
         test: 'active',
       },
-      others: sharedPredicates154 as typeof sharedPredicates154,
+      others: sharedPredicates156 as typeof sharedPredicates156,
       origin: 'git',
       reason: 'Explicit progress excludes incremental and porcelain output.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -74396,7 +75650,7 @@ const commandSpec204 = {
         key: 'blame-reverse',
         test: 'active',
       },
-      others: sharedPredicates155 as typeof sharedPredicates155,
+      others: sharedPredicates157 as typeof sharedPredicates157,
       origin: 'git',
       reason: 'Reverse blaming cannot use replacement contents.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/blame.c',
@@ -74487,7 +75741,7 @@ const commandSpec205 = {
     '--decorate-refs': sharedOption367 as typeof sharedOption367,
     '--decorate-refs-exclude': sharedOption368 as typeof sharedOption368,
     '--decorate': sharedOption369 as typeof sharedOption369,
-    '-L': sharedOption834 as typeof sharedOption834,
+    '-L': sharedOption838 as typeof sharedOption838,
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption371 as typeof sharedOption371,
     '--no-patch': sharedOption821 as typeof sharedOption821,
@@ -74934,7 +76188,7 @@ const commandSpec205 = {
     {
       id: 'cli.whatchanged.deprecated-opt-in',
       kind: 'required',
-      required: sharedPredicates159 as typeof sharedPredicates159,
+      required: sharedPredicates161 as typeof sharedPredicates161,
       origin: 'git',
       reason:
         'Git 2.55 requires explicit opt-in; earlier selected Git executables permit this command without it.',
@@ -75004,7 +76258,7 @@ const commandSpec205 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side or a side that starts with "."; a range word with ":" or "{" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'whatchanged.separated-revision-base',
@@ -75016,7 +76270,7 @@ const commandSpec205 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^", "~" or "." (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it.',
     },
     {
       id: 'whatchanged.option-after-unresolvable-revision',
@@ -75026,7 +76280,7 @@ const commandSpec205 = {
       source:
         'Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with "--"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with "-"); object-name.c:get_oid_with_context',
       reason:
-        'A word that never resolves (":", or a name that starts with "^" or "~"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file). An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected.',
+        'A word that never resolves (":", a name that starts with "^" or "~", or a range ("A..B", "A...B") with such a side or a side that starts with "."), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a "--" Git dies with "bad revision" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with "^" dies as a bad revision even without "--". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected.',
     },
     {
       id: 'whatchanged.empty-revision-before-ignore-missing',
@@ -75461,7 +76715,7 @@ const commandSpec206 = {
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption371 as typeof sharedOption371,
     '--no-patch': sharedOption821 as typeof sharedOption821,
-    '-s': sharedOption837 as typeof sharedOption837,
+    '-s': sharedOption841 as typeof sharedOption841,
     '-u': sharedOption373 as typeof sharedOption373,
     '--unified': sharedOption374 as typeof sharedOption374,
     '-U': sharedOption375 as typeof sharedOption375,
@@ -75477,7 +76731,7 @@ const commandSpec206 = {
     '--cumulative': sharedOption383 as typeof sharedOption383,
     '--dirstat-by-file': sharedOption384 as typeof sharedOption384,
     '--check': sharedOption385 as typeof sharedOption385,
-    '--summary': sharedOption837 as typeof sharedOption837,
+    '--summary': sharedOption841 as typeof sharedOption841,
     '--name-only': sharedOption316 as typeof sharedOption316,
     '--name-status': sharedOption387 as typeof sharedOption387,
     '--stat': sharedOption388 as typeof sharedOption388,
@@ -75586,13 +76840,13 @@ const commandSpec206 = {
     '--all': {
       key: 'all',
       value: 'flag',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--all-match': sharedOption481 as typeof sharedOption481,
     '--alternate-refs': {
       key: 'alternate-refs',
       value: 'flag',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--always': sharedOption483 as typeof sharedOption483,
     '--ancestry-path': sharedOption484 as typeof sharedOption484,
@@ -75603,13 +76857,13 @@ const commandSpec206 = {
     '--bisect': {
       key: 'bisect',
       value: 'flag',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--boundary': sharedOption490 as typeof sharedOption490,
     '--branches': {
       key: 'branches',
       value: 'optional-string',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--cc': sharedOption492 as typeof sharedOption492,
     '--cherry': sharedOption493 as typeof sharedOption493,
@@ -75617,7 +76871,7 @@ const commandSpec206 = {
     '--cherry-pick': sharedOption495 as typeof sharedOption495,
     '--children': sharedOption496 as typeof sharedOption496,
     '--combined-all-paths': sharedOption497 as typeof sharedOption497,
-    '--committer': sharedOption1369 as typeof sharedOption1369,
+    '--committer': sharedOption1372 as typeof sharedOption1372,
     '--count': sharedOption499 as typeof sharedOption499,
     '--date': sharedOption500 as typeof sharedOption500,
     '--date-order': sharedOption501 as typeof sharedOption501,
@@ -75629,21 +76883,21 @@ const commandSpec206 = {
       key: 'no-walk',
       value: 'flag',
       set: false,
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--encode-email-headers': sharedOption507 as typeof sharedOption507,
     '--encoding': sharedOption508 as typeof sharedOption508,
     '--exclude': {
       key: 'exclude',
       value: 'string',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--exclude-first-parent-only': sharedOption509 as typeof sharedOption509,
     '--exclude-hidden': {
       key: 'exclude-hidden',
       value: 'string',
       allowed: ['fetch', 'receive', 'uploadpack'],
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--expand-tabs': sharedOption511 as typeof sharedOption511,
     '--extended-regexp': sharedOption512 as typeof sharedOption512,
@@ -75655,7 +76909,7 @@ const commandSpec206 = {
     '--glob': {
       key: 'glob',
       value: 'string',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--graph': sharedOption518 as typeof sharedOption518,
     '--graph-lane-limit': sharedOption519 as typeof sharedOption519,
@@ -75666,7 +76920,7 @@ const commandSpec206 = {
     '--indexed-objects': {
       key: 'indexed-objects',
       value: 'flag',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--invert-grep': sharedOption525 as typeof sharedOption525,
     '--left-only': sharedOption526 as typeof sharedOption526,
@@ -75698,12 +76952,12 @@ const commandSpec206 = {
       key: 'no-walk',
       value: 'optional-string',
       allowed: ['sorted', 'unsorted'],
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--not': {
       key: 'not',
       value: 'flag',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--notes': sharedOption552 as typeof sharedOption552,
     '--objects': sharedOption553 as typeof sharedOption553,
@@ -75716,7 +76970,7 @@ const commandSpec206 = {
     '--reflog': {
       key: 'reflog',
       value: 'flag',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--regexp-ignore-case': sharedOption561 as typeof sharedOption561,
     '--relative-date': sharedOption562 as typeof sharedOption562,
@@ -75724,7 +76978,7 @@ const commandSpec206 = {
     '--remotes': {
       key: 'remotes',
       value: 'optional-string',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--remove-empty': sharedOption565 as typeof sharedOption565,
     '--reverse': sharedOption566 as typeof sharedOption566,
@@ -75747,7 +77001,7 @@ const commandSpec206 = {
     '--tags': {
       key: 'tags',
       value: 'optional-string',
-      effects: sharedEffects58 as typeof sharedEffects58,
+      effects: sharedEffects65 as typeof sharedEffects65,
     },
     '--topo-order': sharedOption582 as typeof sharedOption582,
     '--unpacked': sharedOption583 as typeof sharedOption583,
@@ -75757,19 +77011,19 @@ const commandSpec206 = {
     '-E': sharedOption512 as typeof sharedOption512,
     '-F': sharedOption514 as typeof sharedOption514,
     '-P': sharedOption558 as typeof sharedOption558,
-    '-c': sharedOption1369 as typeof sharedOption1369,
+    '-c': sharedOption1372 as typeof sharedOption1372,
     '-g': sharedOption585 as typeof sharedOption585,
     '-i': sharedOption561 as typeof sharedOption561,
     '-m': sharedOption587 as typeof sharedOption587,
-    '-n': sharedOption1360 as typeof sharedOption1360,
+    '-n': sharedOption1363 as typeof sharedOption1363,
     '-r': sharedOption50 as typeof sharedOption50,
     '-t': sharedOption589 as typeof sharedOption589,
     '-v': sharedOption590 as typeof sharedOption590,
     '--filter': sharedOption591 as typeof sharedOption591,
     '--no-filter': sharedOption592 as typeof sharedOption592,
-    '--numbered': sharedOption1360 as typeof sharedOption1360,
-    '--email': sharedOption1370 as typeof sharedOption1370,
-    '-e': sharedOption1370 as typeof sharedOption1370,
+    '--numbered': sharedOption1363 as typeof sharedOption1363,
+    '--email': sharedOption1373 as typeof sharedOption1373,
+    '-e': sharedOption1373 as typeof sharedOption1373,
     '--group': {
       key: 'group',
       value: 'string',
@@ -75781,8 +77035,8 @@ const commandSpec206 = {
       value: 'flag',
       set: false,
     },
-    '--no-numbered': sharedOption1362 as typeof sharedOption1362,
-    '--no-summary': sharedOption850 as typeof sharedOption850,
+    '--no-numbered': sharedOption1365 as typeof sharedOption1365,
+    '--no-summary': sharedOption854 as typeof sharedOption854,
     '--no-email': {
       key: 'email',
       value: 'flag',
@@ -76014,7 +77268,7 @@ const commandSpec206 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters. --ignore-missing skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
+        'The first word before "--" is always read as a revision; when it starts with "^" and does not resolve, Git dies with "bad revision". An object name that is ":" or starts with "^" or "~" never resolves, because no ref name may contain those characters, and neither does a range ("A..B", "A...B") with such a side or a side that starts with "."; a range word with ":" or "{" is left to Git, because the whole word may still name an object. --ignore-missing skips it. Later words are checked only with "--", because without it Git reads every word after the first one that is not a revision as a path.',
     },
     {
       id: 'shortlog.separated-revision-base',
@@ -76026,7 +77280,7 @@ const commandSpec206 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format',
       reason:
-        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it.',
+        'With a "--" every word before it must be a revision, and an object name that is ":" or starts with "~" never resolves ("bad revision"), nor does a range ("A..B", "A...B") with a side that is ":" or starts with "^", "~" or "." (a range word with ":" or "{" is left to Git). Without "--" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it.',
     },
     {
       id: 'shortlog.option-after-unresolvable-revision',
@@ -76037,7 +77291,7 @@ const commandSpec206 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_opt (the pseudo revision arguments are left for setup_revisions), setup_revisions; builtin/shortlog.c:cmd_shortlog; setup.c:verify_filename',
       reason:
-        'shortlog parses every other option first, but the pseudo-options that select revisions (--all, --not, --branches and the like) are read by setup_revisions among the revision words. After a word that never resolves (":", or a name that starts with "^" or "~") Git reads the rest as paths, so such an option dies as an option after a non-option argument. --ignore-missing anywhere skips the word, because shortlog reads it first.',
+        'shortlog parses every other option first, but the pseudo-options that select revisions (--all, --not, --branches and the like) are read by setup_revisions among the revision words. After a word that never resolves (":", a name that starts with "^" or "~", or a range ("A..B", "A...B") with such a side or a side that starts with ".") Git reads the rest as paths, so such an option dies as an option after a non-option argument (a word that starts with "^" dies as a bad revision first). --ignore-missing anywhere skips the word, because shortlog reads it first.',
     },
     {
       id: 'shortlog.empty-pathspec',
@@ -76067,8 +77321,8 @@ const commandSpec207 = {
   options: {
     '--all': sharedOption18 as typeof sharedOption18,
     '-a': sharedOption18 as typeof sharedOption18,
-    '--remotes': sharedOption1371 as typeof sharedOption1371,
-    '-r': sharedOption1371 as typeof sharedOption1371,
+    '--remotes': sharedOption1374 as typeof sharedOption1374,
+    '-r': sharedOption1374 as typeof sharedOption1374,
     '--color': sharedOption240 as typeof sharedOption240,
     '--more': {
       key: 'more',
@@ -76093,7 +77347,7 @@ const commandSpec207 = {
       key: 'sha1-name',
       value: 'flag',
     },
-    '--merge-base': sharedOption824 as typeof sharedOption824,
+    '--merge-base': sharedOption827 as typeof sharedOption827,
     '--independent': {
       key: 'independent',
       value: 'flag',
@@ -76105,8 +77359,8 @@ const commandSpec207 = {
     },
     '--sparse': sharedOption23 as typeof sharedOption23,
     '--date-order': sharedOption501 as typeof sharedOption501,
-    '--reflog': sharedOption1372 as typeof sharedOption1372,
-    '-g': sharedOption1372 as typeof sharedOption1372,
+    '--reflog': sharedOption1375 as typeof sharedOption1375,
+    '-g': sharedOption1375 as typeof sharedOption1375,
     '--no-all': sharedOption19 as typeof sharedOption19,
     '--no-remotes': {
       key: 'remotes',
@@ -76125,8 +77379,8 @@ const commandSpec207 = {
       value: 'flag',
       set: 0,
     },
-    '--name': sharedOption1373 as typeof sharedOption1373,
-    '--no-no-name': sharedOption1373 as typeof sharedOption1373,
+    '--name': sharedOption1376 as typeof sharedOption1376,
+    '--no-no-name': sharedOption1376 as typeof sharedOption1376,
     '--no-current': {
       key: 'current',
       value: 'flag',
@@ -76167,7 +77421,7 @@ const commandSpec207 = {
         key: 'more',
         test: 'nonzero',
       },
-      others: sharedPredicates161 as typeof sharedPredicates161,
+      others: sharedPredicates163 as typeof sharedPredicates163,
       origin: 'git',
       reason: 'Listing modes exclude merge-base and independent queries.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/show-branch.c',
@@ -76179,7 +77433,7 @@ const commandSpec207 = {
         key: 'reflog',
         test: 'active',
       },
-      others: sharedPredicates161 as typeof sharedPredicates161,
+      others: sharedPredicates163 as typeof sharedPredicates163,
       origin: 'git',
       reason: 'Listing modes exclude merge-base and independent queries.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/show-branch.c',
@@ -76666,12 +77920,12 @@ const commandSpec208 = {
     '-q': sharedOption60 as typeof sharedOption60,
     '--progress': sharedOption79 as typeof sharedOption79,
     '--recurse-submodules': sharedOption203 as typeof sharedOption203,
-    '--rebase': sharedOption1374 as typeof sharedOption1374,
-    '-r': sharedOption1374 as typeof sharedOption1374,
+    '--rebase': sharedOption1377 as typeof sharedOption1377,
+    '-r': sharedOption1377 as typeof sharedOption1377,
     '-n': sharedOption89 as typeof sharedOption89,
-    '--stat': sharedOption836 as typeof sharedOption836,
-    '--summary': sharedOption837 as typeof sharedOption837,
-    '--compact-summary': sharedOption838 as typeof sharedOption838,
+    '--stat': sharedOption840 as typeof sharedOption840,
+    '--summary': sharedOption841 as typeof sharedOption841,
+    '--compact-summary': sharedOption842 as typeof sharedOption842,
     '--log': {
       key: 'log',
       value: 'optional-string',
@@ -76680,22 +77934,22 @@ const commandSpec208 = {
       key: 'signoff',
       value: 'optional-string',
     },
-    '--squash': sharedOption840 as typeof sharedOption840,
+    '--squash': sharedOption844 as typeof sharedOption844,
     '--commit': sharedOption359 as typeof sharedOption359,
     '--edit': sharedOption13 as typeof sharedOption13,
     '--cleanup': sharedOption100 as typeof sharedOption100,
-    '--ff': sharedOption1106 as typeof sharedOption1106,
+    '--ff': sharedOption1110 as typeof sharedOption1110,
     '--ff-only': {
       key: 'ff-only',
       value: 'flag',
     },
-    '--verify': sharedOption1179 as typeof sharedOption1179,
-    '--verify-signatures': sharedOption842 as typeof sharedOption842,
-    '--autostash': sharedOption848 as typeof sharedOption848,
+    '--verify': sharedOption1182 as typeof sharedOption1182,
+    '--verify-signatures': sharedOption846 as typeof sharedOption846,
+    '--autostash': sharedOption852 as typeof sharedOption852,
     '--strategy': sharedOption358 as typeof sharedOption358,
     '-s': sharedOption358 as typeof sharedOption358,
-    '--strategy-option': sharedOption1375 as typeof sharedOption1375,
-    '-X': sharedOption1375 as typeof sharedOption1375,
+    '--strategy-option': sharedOption1378 as typeof sharedOption1378,
+    '-X': sharedOption1378 as typeof sharedOption1378,
     '--gpg-sign': {
       key: 'gpg-sign',
       value: 'optional-string',
@@ -76705,7 +77959,7 @@ const commandSpec208 = {
       value: 'optional-string',
       emptyValueFlag: '--gpg-sign',
     },
-    '--allow-unrelated-histories': sharedOption847 as typeof sharedOption847,
+    '--allow-unrelated-histories': sharedOption851 as typeof sharedOption851,
     '--all': sharedOption18 as typeof sharedOption18,
     '--append': sharedOption199 as typeof sharedOption199,
     '-a': sharedOption199 as typeof sharedOption199,
@@ -76730,7 +77984,7 @@ const commandSpec208 = {
     '-k': sharedOption204 as typeof sharedOption204,
     '--depth': sharedOption172 as typeof sharedOption172,
     '--shallow-since': sharedOption173 as typeof sharedOption173,
-    '--shallow-exclude': sharedOption1376 as typeof sharedOption1376,
+    '--shallow-exclude': sharedOption1379 as typeof sharedOption1379,
     '--deepen': {
       key: 'deepen',
       value: 'integer',
@@ -76739,13 +77993,13 @@ const commandSpec208 = {
     '--unshallow': sharedOption206 as typeof sharedOption206,
     '--update-shallow': sharedOption208 as typeof sharedOption208,
     '--refmap': sharedOption209 as typeof sharedOption209,
-    '--server-option': sharedOption1377 as typeof sharedOption1377,
-    '-o': sharedOption1377 as typeof sharedOption1377,
+    '--server-option': sharedOption1380 as typeof sharedOption1380,
+    '-o': sharedOption1380 as typeof sharedOption1380,
     '--ipv4': sharedOption178 as typeof sharedOption178,
     '-4': sharedOption178 as typeof sharedOption178,
     '--ipv6': sharedOption179 as typeof sharedOption179,
     '-6': sharedOption179 as typeof sharedOption179,
-    '--negotiation-restrict': sharedOption1378 as typeof sharedOption1378,
+    '--negotiation-restrict': sharedOption1381 as typeof sharedOption1381,
     '--negotiation-include': {
       key: 'negotiation-include',
       value: 'string',
@@ -76756,9 +78010,9 @@ const commandSpec208 = {
     '--no-quiet': sharedOption67 as typeof sharedOption67,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--no-recurse-submodules': sharedOption216 as typeof sharedOption216,
-    '--no-rebase': sharedOption1379 as typeof sharedOption1379,
-    '--no-stat': sharedOption849 as typeof sharedOption849,
-    '--no-summary': sharedOption850 as typeof sharedOption850,
+    '--no-rebase': sharedOption1382 as typeof sharedOption1382,
+    '--no-stat': sharedOption853 as typeof sharedOption853,
+    '--no-summary': sharedOption854 as typeof sharedOption854,
     '--no-compact-summary': sharedOption823 as typeof sharedOption823,
     '--no-log': {
       key: 'log',
@@ -76770,14 +78024,14 @@ const commandSpec208 = {
       value: 'flag',
       clear: true,
     },
-    '--no-squash': sharedOption852 as typeof sharedOption852,
-    '--no-commit': sharedOption853 as typeof sharedOption853,
+    '--no-squash': sharedOption856 as typeof sharedOption856,
+    '--no-commit': sharedOption857 as typeof sharedOption857,
     '--no-edit': sharedOption33 as typeof sharedOption33,
     '--no-cleanup': sharedOption120 as typeof sharedOption120,
-    '--no-ff': sharedOption1110 as typeof sharedOption1110,
-    '--no-verify': sharedOption1182 as typeof sharedOption1182,
-    '--no-verify-signatures': sharedOption855 as typeof sharedOption855,
-    '--no-autostash': sharedOption859 as typeof sharedOption859,
+    '--no-ff': sharedOption1114 as typeof sharedOption1114,
+    '--no-verify': sharedOption1185 as typeof sharedOption1185,
+    '--no-verify-signatures': sharedOption859 as typeof sharedOption859,
+    '--no-autostash': sharedOption863 as typeof sharedOption863,
     '--no-strategy': sharedOption361 as typeof sharedOption361,
     '--no-strategy-option': {
       key: 'strategy-option',
@@ -76789,7 +78043,7 @@ const commandSpec208 = {
       value: 'flag',
       clear: true,
     },
-    '--no-allow-unrelated-histories': sharedOption858 as typeof sharedOption858,
+    '--no-allow-unrelated-histories': sharedOption862 as typeof sharedOption862,
     '--no-all': sharedOption19 as typeof sharedOption19,
     '--no-append': sharedOption214 as typeof sharedOption214,
     '--no-upload-pack': sharedOption191 as typeof sharedOption191,
@@ -76831,7 +78085,7 @@ const commandSpec208 = {
       value: 'flag',
       set: false,
     },
-    '--no-negotiation-restrict': sharedOption1380 as typeof sharedOption1380,
+    '--no-negotiation-restrict': sharedOption1383 as typeof sharedOption1383,
     '--no-negotiation-include': {
       key: 'negotiation-include',
       value: 'flag',
@@ -76839,8 +78093,8 @@ const commandSpec208 = {
     },
     '--no-show-forced-updates': sharedOption220 as typeof sharedOption220,
     '--no-set-upstream': sharedOption213 as typeof sharedOption213,
-    '--negotiation-tip': sharedOption1378 as typeof sharedOption1378,
-    '--no-negotiation-tip': sharedOption1380 as typeof sharedOption1380,
+    '--negotiation-tip': sharedOption1381 as typeof sharedOption1381,
+    '--no-negotiation-tip': sharedOption1383 as typeof sharedOption1383,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -78633,7 +79887,7 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.verify-after-revision',
           kind: 'forbid',
-          when: sharedPredicates162 as typeof sharedPredicates162,
+          when: sharedPredicates164 as typeof sharedPredicates164,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78658,12 +79912,12 @@ const commandSpec209 = {
     '--all': {
       key: 'all',
       value: 'flag',
-      effects: sharedEffects59 as typeof sharedEffects59,
+      effects: sharedEffects66 as typeof sharedEffects66,
       checks: [
         {
           id: 'cli.rev-parse.selector-after-default',
           kind: 'forbid',
-          when: sharedPredicates163 as typeof sharedPredicates163,
+          when: sharedPredicates165 as typeof sharedPredicates165,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78678,7 +79932,7 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.selector-after-default',
           kind: 'forbid',
-          when: sharedPredicates163 as typeof sharedPredicates163,
+          when: sharedPredicates165 as typeof sharedPredicates165,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78767,7 +80021,7 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.selector-after-default',
           kind: 'forbid',
-          when: sharedPredicates163 as typeof sharedPredicates163,
+          when: sharedPredicates165 as typeof sharedPredicates165,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78778,12 +80032,12 @@ const commandSpec209 = {
     '--glob': {
       key: 'glob',
       value: 'string',
-      effects: sharedEffects59 as typeof sharedEffects59,
+      effects: sharedEffects66 as typeof sharedEffects66,
       checks: [
         {
           id: 'cli.rev-parse.selector-after-default',
           kind: 'forbid',
-          when: sharedPredicates163 as typeof sharedPredicates163,
+          when: sharedPredicates165 as typeof sharedPredicates165,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78815,7 +80069,7 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.exclude-hidden-branches',
           kind: 'forbid',
-          when: sharedPredicates164 as typeof sharedPredicates164,
+          when: sharedPredicates166 as typeof sharedPredicates166,
           origin: 'git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78824,14 +80078,14 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.selector-after-default',
           kind: 'forbid',
-          when: sharedPredicates163 as typeof sharedPredicates163,
+          when: sharedPredicates165 as typeof sharedPredicates165,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
             'Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify.',
         },
       ],
-      effects: sharedEffects59 as typeof sharedEffects59,
+      effects: sharedEffects66 as typeof sharedEffects66,
     },
     '--tags': {
       key: 'tags',
@@ -78840,7 +80094,7 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.exclude-hidden-tags',
           kind: 'forbid',
-          when: sharedPredicates164 as typeof sharedPredicates164,
+          when: sharedPredicates166 as typeof sharedPredicates166,
           origin: 'git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78849,14 +80103,14 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.selector-after-default',
           kind: 'forbid',
-          when: sharedPredicates163 as typeof sharedPredicates163,
+          when: sharedPredicates165 as typeof sharedPredicates165,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
             'Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify.',
         },
       ],
-      effects: sharedEffects59 as typeof sharedEffects59,
+      effects: sharedEffects66 as typeof sharedEffects66,
     },
     '--remotes': {
       key: 'remotes',
@@ -78865,7 +80119,7 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.exclude-hidden-remotes',
           kind: 'forbid',
-          when: sharedPredicates164 as typeof sharedPredicates164,
+          when: sharedPredicates166 as typeof sharedPredicates166,
           origin: 'git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78874,14 +80128,14 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.selector-after-default',
           kind: 'forbid',
-          when: sharedPredicates163 as typeof sharedPredicates163,
+          when: sharedPredicates165 as typeof sharedPredicates165,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
             'Under --verify each ref a selector shows clears an earlier --default, so whether the default still applies depends on which refs exist; type-git requires ref selectors before --default under --verify.',
         },
       ],
-      effects: sharedEffects59 as typeof sharedEffects59,
+      effects: sharedEffects66 as typeof sharedEffects66,
     },
     '--short': {
       key: 'short',
@@ -78896,7 +80150,7 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.verify-after-revision',
           kind: 'forbid',
-          when: sharedPredicates162 as typeof sharedPredicates162,
+          when: sharedPredicates164 as typeof sharedPredicates164,
           origin: 'type-git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -78932,7 +80186,7 @@ const commandSpec209 = {
         {
           id: 'cli.rev-parse.exclude-hidden-repeat',
           kind: 'forbid',
-          when: sharedPredicates164 as typeof sharedPredicates164,
+          when: sharedPredicates166 as typeof sharedPredicates166,
           origin: 'git',
           source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
           reason:
@@ -79448,7 +80702,7 @@ const commandSpec210 = {
     {
       id: 'cli.rev-parse---parseopt.separator',
       kind: 'required',
-      required: sharedPredicates165 as typeof sharedPredicates165,
+      required: sharedPredicates167 as typeof sharedPredicates167,
       origin: 'git',
       reason: 'Parseopt requires an explicit separator before its input argument list.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/rev-parse.c',
@@ -79701,13 +80955,13 @@ const commandSpec212 = {
 const commandSpec213 = {
   argv: ['submodule--helper', 'foreach'],
   options: {
-    '--super-prefix': sharedOption1248 as typeof sharedOption1248,
+    '--super-prefix': sharedOption1251 as typeof sharedOption1251,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
-    '--recursive': sharedOption1381 as typeof sharedOption1381,
-    '--no-super-prefix': sharedOption1252 as typeof sharedOption1252,
+    '--recursive': sharedOption1384 as typeof sharedOption1384,
+    '--no-super-prefix': sharedOption1255 as typeof sharedOption1255,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
-    '--no-recursive': sharedOption1382 as typeof sharedOption1382,
+    '--no-recursive': sharedOption1385 as typeof sharedOption1385,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -79731,15 +80985,15 @@ const commandSpec214 = {
 const commandSpec215 = {
   argv: ['submodule--helper', 'status'],
   options: {
-    '--super-prefix': sharedOption1248 as typeof sharedOption1248,
+    '--super-prefix': sharedOption1251 as typeof sharedOption1251,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--cached': sharedOption49 as typeof sharedOption49,
-    '--recursive': sharedOption1381 as typeof sharedOption1381,
-    '--no-super-prefix': sharedOption1252 as typeof sharedOption1252,
+    '--recursive': sharedOption1384 as typeof sharedOption1384,
+    '--no-super-prefix': sharedOption1255 as typeof sharedOption1255,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
     '--no-cached': sharedOption52 as typeof sharedOption52,
-    '--no-recursive': sharedOption1382 as typeof sharedOption1382,
+    '--no-recursive': sharedOption1385 as typeof sharedOption1385,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -79751,10 +81005,10 @@ const commandSpec216 = {
   argv: ['submodule--helper', 'summary'],
   options: {
     '--cached': sharedOption49 as typeof sharedOption49,
-    '--files': sharedOption1383 as typeof sharedOption1383,
-    '--for-status': sharedOption1384 as typeof sharedOption1384,
-    '--summary-limit': sharedOption1385 as typeof sharedOption1385,
-    '-n': sharedOption1385 as typeof sharedOption1385,
+    '--files': sharedOption1386 as typeof sharedOption1386,
+    '--for-status': sharedOption1387 as typeof sharedOption1387,
+    '--summary-limit': sharedOption1388 as typeof sharedOption1388,
+    '-n': sharedOption1388 as typeof sharedOption1388,
     '--no-cached': sharedOption52 as typeof sharedOption52,
     '--no-files': {
       key: 'files',
@@ -79779,7 +81033,7 @@ const commandSpec216 = {
     {
       id: 'cli.submodule--helper-summary.sources',
       kind: 'exclusive',
-      guard: sharedPredicates166 as typeof sharedPredicates166,
+      guard: sharedPredicates168 as typeof sharedPredicates168,
       keys: ['cached', 'files'],
       origin: 'git',
       reason: 'Cached and files conflict unless a zero summary limit returns early.',
@@ -79792,13 +81046,13 @@ const commandSpec216 = {
 const commandSpec217 = {
   argv: ['submodule--helper', 'sync'],
   options: {
-    '--super-prefix': sharedOption1248 as typeof sharedOption1248,
+    '--super-prefix': sharedOption1251 as typeof sharedOption1251,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
-    '--recursive': sharedOption1381 as typeof sharedOption1381,
-    '--no-super-prefix': sharedOption1252 as typeof sharedOption1252,
+    '--recursive': sharedOption1384 as typeof sharedOption1384,
+    '--no-super-prefix': sharedOption1255 as typeof sharedOption1255,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
-    '--no-recursive': sharedOption1382 as typeof sharedOption1382,
+    '--no-recursive': sharedOption1385 as typeof sharedOption1385,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -79855,33 +81109,33 @@ const commandSpec218 = {
 const commandSpec219 = {
   argv: ['submodule--helper', 'clone'],
   options: {
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
     '--path': sharedOption2 as typeof sharedOption2,
-    '--name': sharedOption1386 as typeof sharedOption1386,
+    '--name': sharedOption1389 as typeof sharedOption1389,
     '--url': sharedOption340 as typeof sharedOption340,
     '--reference': sharedOption166 as typeof sharedOption166,
     '--ref-format': sharedOption64 as typeof sharedOption64,
     '--dissociate': sharedOption167 as typeof sharedOption167,
-    '--depth': sharedOption1387 as typeof sharedOption1387,
+    '--depth': sharedOption1390 as typeof sharedOption1390,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--require-init': sharedOption1388 as typeof sharedOption1388,
+    '--require-init': sharedOption1391 as typeof sharedOption1391,
     '--single-branch': sharedOption175 as typeof sharedOption175,
-    '--filter': sharedOption1258 as typeof sharedOption1258,
-    '--no-prefix': sharedOption1189 as typeof sharedOption1189,
+    '--filter': sharedOption1261 as typeof sharedOption1261,
+    '--no-prefix': sharedOption1192 as typeof sharedOption1192,
     '--no-path': sharedOption4 as typeof sharedOption4,
-    '--no-name': sharedOption1389 as typeof sharedOption1389,
+    '--no-name': sharedOption1392 as typeof sharedOption1392,
     '--no-url': sharedOption344 as typeof sharedOption344,
     '--no-reference': sharedOption188 as typeof sharedOption188,
     '--no-ref-format': sharedOption71 as typeof sharedOption71,
     '--no-dissociate': sharedOption189 as typeof sharedOption189,
-    '--no-depth': sharedOption1390 as typeof sharedOption1390,
+    '--no-depth': sharedOption1393 as typeof sharedOption1393,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-require-init': sharedOption1391 as typeof sharedOption1391,
+    '--no-require-init': sharedOption1394 as typeof sharedOption1394,
     '--no-single-branch': sharedOption195 as typeof sharedOption195,
-    '--no-filter': sharedOption1259 as typeof sharedOption1259,
+    '--no-filter': sharedOption1262 as typeof sharedOption1262,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -79929,36 +81183,36 @@ const commandSpec219 = {
 const commandSpec220 = {
   argv: ['submodule--helper', 'update'],
   options: {
-    '--super-prefix': sharedOption1248 as typeof sharedOption1248,
+    '--super-prefix': sharedOption1251 as typeof sharedOption1251,
     '--force': sharedOption14 as typeof sharedOption14,
     '-f': sharedOption14 as typeof sharedOption14,
     '--init': {
       key: 'init',
       value: 'flag',
     },
-    '--remote': sharedOption1392 as typeof sharedOption1392,
-    '--recursive': sharedOption1381 as typeof sharedOption1381,
-    '--no-fetch': sharedOption1393 as typeof sharedOption1393,
-    '-N': sharedOption1393 as typeof sharedOption1393,
+    '--remote': sharedOption1395 as typeof sharedOption1395,
+    '--recursive': sharedOption1384 as typeof sharedOption1384,
+    '--no-fetch': sharedOption1396 as typeof sharedOption1396,
+    '-N': sharedOption1396 as typeof sharedOption1396,
     '--checkout': sharedOption140 as typeof sharedOption140,
     '--merge': sharedOption274 as typeof sharedOption274,
     '-m': sharedOption274 as typeof sharedOption274,
-    '--rebase': sharedOption1394 as typeof sharedOption1394,
-    '-r': sharedOption1394 as typeof sharedOption1394,
+    '--rebase': sharedOption1397 as typeof sharedOption1397,
+    '-r': sharedOption1397 as typeof sharedOption1397,
     '--reference': sharedOption166 as typeof sharedOption166,
     '--ref-format': sharedOption64 as typeof sharedOption64,
     '--dissociate': sharedOption167 as typeof sharedOption167,
-    '--depth': sharedOption1387 as typeof sharedOption1387,
+    '--depth': sharedOption1390 as typeof sharedOption1390,
     '--jobs': sharedOption165 as typeof sharedOption165,
     '-j': sharedOption165 as typeof sharedOption165,
-    '--recommend-shallow': sharedOption1395 as typeof sharedOption1395,
+    '--recommend-shallow': sharedOption1398 as typeof sharedOption1398,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--require-init': sharedOption1388 as typeof sharedOption1388,
+    '--require-init': sharedOption1391 as typeof sharedOption1391,
     '--single-branch': sharedOption175 as typeof sharedOption175,
-    '--filter': sharedOption1258 as typeof sharedOption1258,
-    '--no-super-prefix': sharedOption1252 as typeof sharedOption1252,
+    '--filter': sharedOption1261 as typeof sharedOption1261,
+    '--no-super-prefix': sharedOption1255 as typeof sharedOption1255,
     '--no-force': sharedOption34 as typeof sharedOption34,
     '--no-init': {
       key: 'init',
@@ -79970,23 +81224,23 @@ const commandSpec220 = {
       value: 'flag',
       set: false,
     },
-    '--no-recursive': sharedOption1382 as typeof sharedOption1382,
-    '--fetch': sharedOption1396 as typeof sharedOption1396,
-    '--no-no-fetch': sharedOption1396 as typeof sharedOption1396,
+    '--no-recursive': sharedOption1385 as typeof sharedOption1385,
+    '--fetch': sharedOption1399 as typeof sharedOption1399,
+    '--no-no-fetch': sharedOption1399 as typeof sharedOption1399,
     '--no-checkout': sharedOption148 as typeof sharedOption148,
     '--no-merge': sharedOption284 as typeof sharedOption284,
-    '--no-rebase': sharedOption1379 as typeof sharedOption1379,
+    '--no-rebase': sharedOption1382 as typeof sharedOption1382,
     '--no-reference': sharedOption188 as typeof sharedOption188,
     '--no-ref-format': sharedOption71 as typeof sharedOption71,
     '--no-dissociate': sharedOption189 as typeof sharedOption189,
-    '--no-depth': sharedOption1390 as typeof sharedOption1390,
+    '--no-depth': sharedOption1393 as typeof sharedOption1393,
     '--no-jobs': sharedOption187 as typeof sharedOption187,
-    '--no-recommend-shallow': sharedOption1397 as typeof sharedOption1397,
+    '--no-recommend-shallow': sharedOption1400 as typeof sharedOption1400,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-require-init': sharedOption1391 as typeof sharedOption1391,
+    '--no-require-init': sharedOption1394 as typeof sharedOption1394,
     '--no-single-branch': sharedOption195 as typeof sharedOption195,
-    '--no-filter': sharedOption1259 as typeof sharedOption1259,
+    '--no-filter': sharedOption1262 as typeof sharedOption1262,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '-i': {
@@ -80003,7 +81257,7 @@ const commandSpec220 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates167 as typeof sharedPredicates167,
+      choices: sharedPredicates169 as typeof sharedPredicates169,
       origin: 'git',
       reason:
         'Filtering requires initialization; require-init implies init after all options are parsed.',
@@ -80025,8 +81279,8 @@ const commandSpec220 = {
 const commandSpec221 = {
   argv: ['submodule--helper', 'absorbgitdirs'],
   options: {
-    '--super-prefix': sharedOption1248 as typeof sharedOption1248,
-    '--no-super-prefix': sharedOption1252 as typeof sharedOption1252,
+    '--super-prefix': sharedOption1251 as typeof sharedOption1251,
+    '--no-super-prefix': sharedOption1255 as typeof sharedOption1255,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -80063,8 +81317,8 @@ const commandSpec223 = {
   options: {
     '--quiet': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
-    '--default': sharedOption1398 as typeof sharedOption1398,
-    '-d': sharedOption1398 as typeof sharedOption1398,
+    '--default': sharedOption1401 as typeof sharedOption1401,
+    '-d': sharedOption1401 as typeof sharedOption1401,
     '--branch': sharedOption169 as typeof sharedOption169,
     '-b': sharedOption169 as typeof sharedOption169,
     '--no-quiet': sharedOption67 as typeof sharedOption67,
@@ -80095,7 +81349,7 @@ const commandSpec223 = {
         key: 'argumentTokens',
         test: 'present',
       },
-      choices: sharedPredicates168 as typeof sharedPredicates168,
+      choices: sharedPredicates170 as typeof sharedPredicates170,
       origin: 'git',
       reason: 'One tracking selection is required.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
@@ -80107,7 +81361,7 @@ const commandSpec223 = {
         key: 'branch',
         test: 'present',
       },
-      others: sharedPredicates169 as typeof sharedPredicates169,
+      others: sharedPredicates171 as typeof sharedPredicates171,
       origin: 'git',
       reason: 'An explicit branch and default selection conflict.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
@@ -80124,8 +81378,8 @@ const commandSpec224 = {
     '--force': sharedOption14 as typeof sharedOption14,
     '-f': sharedOption14 as typeof sharedOption14,
     '--create-reflog': sharedOption252 as typeof sharedOption252,
-    '--track': sharedOption1399 as typeof sharedOption1399,
-    '-t': sharedOption1399 as typeof sharedOption1399,
+    '--track': sharedOption1402 as typeof sharedOption1402,
+    '-t': sharedOption1402 as typeof sharedOption1402,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
@@ -80165,11 +81419,11 @@ const commandSpec225 = {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--reference': sharedOption1400 as typeof sharedOption1400,
+    '--reference': sharedOption1403 as typeof sharedOption1403,
     '--ref-format': sharedOption64 as typeof sharedOption64,
     '--dissociate': sharedOption167 as typeof sharedOption167,
-    '--name': sharedOption1386 as typeof sharedOption1386,
-    '--depth': sharedOption1387 as typeof sharedOption1387,
+    '--name': sharedOption1389 as typeof sharedOption1389,
+    '--depth': sharedOption1390 as typeof sharedOption1390,
     '--no-branch': sharedOption190 as typeof sharedOption190,
     '--no-force': sharedOption34 as typeof sharedOption34,
     '--no-quiet': sharedOption51 as typeof sharedOption51,
@@ -80181,8 +81435,8 @@ const commandSpec225 = {
     },
     '--no-ref-format': sharedOption71 as typeof sharedOption71,
     '--no-dissociate': sharedOption189 as typeof sharedOption189,
-    '--no-name': sharedOption1389 as typeof sharedOption1389,
-    '--no-depth': sharedOption1390 as typeof sharedOption1390,
+    '--no-name': sharedOption1392 as typeof sharedOption1392,
+    '--no-depth': sharedOption1393 as typeof sharedOption1393,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -80281,11 +81535,11 @@ const commandSpec229 = {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--reference': sharedOption1400 as typeof sharedOption1400,
+    '--reference': sharedOption1403 as typeof sharedOption1403,
     '--ref-format': sharedOption64 as typeof sharedOption64,
     '--dissociate': sharedOption167 as typeof sharedOption167,
-    '--name': sharedOption1386 as typeof sharedOption1386,
-    '--depth': sharedOption1387 as typeof sharedOption1387,
+    '--name': sharedOption1389 as typeof sharedOption1389,
+    '--depth': sharedOption1390 as typeof sharedOption1390,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -80813,7 +82067,7 @@ const commandSpec230 = {
   options: {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
-    '--recursive': sharedOption1381 as typeof sharedOption1381,
+    '--recursive': sharedOption1384 as typeof sharedOption1384,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -80922,29 +82176,29 @@ const commandSpec233 = {
         },
       ],
     },
-    '--remote': sharedOption1392 as typeof sharedOption1392,
-    '--recursive': sharedOption1381 as typeof sharedOption1381,
-    '--no-fetch': sharedOption1393 as typeof sharedOption1393,
-    '-N': sharedOption1393 as typeof sharedOption1393,
+    '--remote': sharedOption1395 as typeof sharedOption1395,
+    '--recursive': sharedOption1384 as typeof sharedOption1384,
+    '--no-fetch': sharedOption1396 as typeof sharedOption1396,
+    '-N': sharedOption1396 as typeof sharedOption1396,
     '--checkout': sharedOption140 as typeof sharedOption140,
     '--merge': sharedOption274 as typeof sharedOption274,
     '-m': sharedOption274 as typeof sharedOption274,
-    '--rebase': sharedOption1394 as typeof sharedOption1394,
-    '-r': sharedOption1394 as typeof sharedOption1394,
-    '--reference': sharedOption1400 as typeof sharedOption1400,
+    '--rebase': sharedOption1397 as typeof sharedOption1397,
+    '-r': sharedOption1397 as typeof sharedOption1397,
+    '--reference': sharedOption1403 as typeof sharedOption1403,
     '--ref-format': sharedOption64 as typeof sharedOption64,
     '--dissociate': sharedOption167 as typeof sharedOption167,
-    '--depth': sharedOption1387 as typeof sharedOption1387,
+    '--depth': sharedOption1390 as typeof sharedOption1390,
     '--jobs': sharedOption165 as typeof sharedOption165,
     '-j': sharedOption165 as typeof sharedOption165,
-    '--recommend-shallow': sharedOption1395 as typeof sharedOption1395,
+    '--recommend-shallow': sharedOption1398 as typeof sharedOption1398,
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--require-init': sharedOption1388 as typeof sharedOption1388,
+    '--require-init': sharedOption1391 as typeof sharedOption1391,
     '--single-branch': sharedOption175 as typeof sharedOption175,
-    '--filter': sharedOption1258 as typeof sharedOption1258,
-    '--no-recommend-shallow': sharedOption1397 as typeof sharedOption1397,
+    '--filter': sharedOption1261 as typeof sharedOption1261,
+    '--no-recommend-shallow': sharedOption1400 as typeof sharedOption1400,
     '--no-single-branch': sharedOption195 as typeof sharedOption195,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -80969,7 +82223,7 @@ const commandSpec233 = {
         key: 'filter',
         test: 'present',
       },
-      choices: sharedPredicates167 as typeof sharedPredicates167,
+      choices: sharedPredicates169 as typeof sharedPredicates169,
       origin: 'git',
       reason:
         'Filtering requires initialization; require-init implies init after all options are parsed.',
@@ -81042,8 +82296,8 @@ const commandSpec234 = {
   options: {
     '--quiet': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
-    '--default': sharedOption1398 as typeof sharedOption1398,
-    '-d': sharedOption1398 as typeof sharedOption1398,
+    '--default': sharedOption1401 as typeof sharedOption1401,
+    '-d': sharedOption1401 as typeof sharedOption1401,
     '--branch': sharedOption169 as typeof sharedOption169,
     '-b': {
       key: 'branch',
@@ -81080,7 +82334,7 @@ const commandSpec234 = {
         key: 'argumentTokens',
         test: 'present',
       },
-      choices: sharedPredicates168 as typeof sharedPredicates168,
+      choices: sharedPredicates170 as typeof sharedPredicates170,
       origin: 'git',
       reason: 'One tracking selection is required.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
@@ -81092,7 +82346,7 @@ const commandSpec234 = {
         key: 'branch',
         test: 'present',
       },
-      others: sharedPredicates169 as typeof sharedPredicates169,
+      others: sharedPredicates171 as typeof sharedPredicates171,
       origin: 'git',
       reason: 'An explicit branch and default selection conflict.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/submodule--helper.c',
@@ -81133,20 +82387,20 @@ const commandSpec236 = {
   },
   options: {
     '--cached': sharedOption49 as typeof sharedOption49,
-    '--files': sharedOption1383 as typeof sharedOption1383,
-    '--for-status': sharedOption1384 as typeof sharedOption1384,
-    '--summary-limit': sharedOption1385 as typeof sharedOption1385,
-    '-n': sharedOption1385 as typeof sharedOption1385,
+    '--files': sharedOption1386 as typeof sharedOption1386,
+    '--for-status': sharedOption1387 as typeof sharedOption1387,
+    '--summary-limit': sharedOption1388 as typeof sharedOption1388,
+    '-n': sharedOption1388 as typeof sharedOption1388,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-q': sharedOption1401 as typeof sharedOption1401,
-    '--quiet': sharedOption1401 as typeof sharedOption1401,
+    '-q': sharedOption1404 as typeof sharedOption1404,
+    '--quiet': sharedOption1404 as typeof sharedOption1404,
   },
   rules: [
     {
       id: 'cli.submodule-summary.sources',
       kind: 'exclusive',
-      guard: sharedPredicates166 as typeof sharedPredicates166,
+      guard: sharedPredicates168 as typeof sharedPredicates168,
       keys: ['cached', 'files'],
       origin: 'git',
       reason: 'Cached and files conflict unless a zero summary limit returns early.',
@@ -81186,7 +82440,7 @@ const commandSpec237 = {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
     '--cached': sharedOption49 as typeof sharedOption49,
-    '--recursive': sharedOption1381 as typeof sharedOption1381,
+    '--recursive': sharedOption1384 as typeof sharedOption1384,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -81213,7 +82467,7 @@ const commandSpec238 = {
   options: {
     '--quiet': sharedOption48 as typeof sharedOption48,
     '-q': sharedOption48 as typeof sharedOption48,
-    '--recursive': sharedOption1381 as typeof sharedOption1381,
+    '--recursive': sharedOption1384 as typeof sharedOption1384,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -81238,12 +82492,12 @@ const commandSpec239 = {
     'empty-operand': '',
   },
   options: {
-    '--super-prefix': sharedOption1248 as typeof sharedOption1248,
-    '--no-super-prefix': sharedOption1252 as typeof sharedOption1252,
+    '--super-prefix': sharedOption1251 as typeof sharedOption1251,
+    '--no-super-prefix': sharedOption1255 as typeof sharedOption1255,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-q': sharedOption1401 as typeof sharedOption1401,
-    '--quiet': sharedOption1401 as typeof sharedOption1401,
+    '-q': sharedOption1404 as typeof sharedOption1404,
+    '--quiet': sharedOption1404 as typeof sharedOption1404,
   },
   rules: [
     {
@@ -81396,10 +82650,10 @@ const commandSpec242 = {
 const commandSpec243 = {
   argv: ['sparse-checkout', 'init'],
   options: {
-    '--cone': sharedOption1402 as typeof sharedOption1402,
-    '--sparse-index': sharedOption1403 as typeof sharedOption1403,
-    '--no-cone': sharedOption1404 as typeof sharedOption1404,
-    '--no-sparse-index': sharedOption1405 as typeof sharedOption1405,
+    '--cone': sharedOption1405 as typeof sharedOption1405,
+    '--sparse-index': sharedOption1406 as typeof sharedOption1406,
+    '--no-cone': sharedOption1407 as typeof sharedOption1407,
+    '--no-sparse-index': sharedOption1408 as typeof sharedOption1408,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -81456,12 +82710,12 @@ const commandSpec243 = {
 const commandSpec244 = {
   argv: ['sparse-checkout', 'set'],
   options: {
-    '--cone': sharedOption1402 as typeof sharedOption1402,
-    '--sparse-index': sharedOption1403 as typeof sharedOption1403,
-    '--skip-checks': sharedOption1406 as typeof sharedOption1406,
+    '--cone': sharedOption1405 as typeof sharedOption1405,
+    '--sparse-index': sharedOption1406 as typeof sharedOption1406,
+    '--skip-checks': sharedOption1409 as typeof sharedOption1409,
     '--stdin': sharedOption212 as typeof sharedOption212,
-    '--no-cone': sharedOption1404 as typeof sharedOption1404,
-    '--no-sparse-index': sharedOption1405 as typeof sharedOption1405,
+    '--no-cone': sharedOption1407 as typeof sharedOption1407,
+    '--no-sparse-index': sharedOption1408 as typeof sharedOption1408,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -81560,7 +82814,7 @@ const commandSpec244 = {
 const commandSpec245 = {
   argv: ['sparse-checkout', 'add'],
   options: {
-    '--skip-checks': sharedOption1406 as typeof sharedOption1406,
+    '--skip-checks': sharedOption1409 as typeof sharedOption1409,
     '--stdin': sharedOption212 as typeof sharedOption212,
     '--no-stdin': sharedOption221 as typeof sharedOption221,
     '--help': sharedOption5 as typeof sharedOption5,
@@ -81629,10 +82883,10 @@ const commandSpec245 = {
 const commandSpec246 = {
   argv: ['sparse-checkout', 'reapply'],
   options: {
-    '--cone': sharedOption1402 as typeof sharedOption1402,
-    '--sparse-index': sharedOption1403 as typeof sharedOption1403,
-    '--no-cone': sharedOption1404 as typeof sharedOption1404,
-    '--no-sparse-index': sharedOption1405 as typeof sharedOption1405,
+    '--cone': sharedOption1405 as typeof sharedOption1405,
+    '--sparse-index': sharedOption1406 as typeof sharedOption1406,
+    '--no-cone': sharedOption1407 as typeof sharedOption1407,
+    '--no-sparse-index': sharedOption1408 as typeof sharedOption1408,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -81811,13 +83065,13 @@ const commandSpec249 = {
   argv: ['sparse-checkout', 'check-rules'],
   options: {
     '-z': sharedOption157 as typeof sharedOption157,
-    '--cone': sharedOption1402 as typeof sharedOption1402,
+    '--cone': sharedOption1405 as typeof sharedOption1405,
     '--rules-file': {
       key: 'rules-file',
       value: 'string',
       emptyIsUnset: true,
     },
-    '--no-cone': sharedOption1404 as typeof sharedOption1404,
+    '--no-cone': sharedOption1407 as typeof sharedOption1407,
     '--no-rules-file': {
       key: 'rules-file',
       value: 'flag',
@@ -81911,7 +83165,7 @@ const commandSpec250 = {
     {
       id: 'cli.submodule.cached-operation',
       kind: 'value',
-      guard: sharedPredicates157 as typeof sharedPredicates157,
+      guard: sharedPredicates159 as typeof sharedPredicates159,
       key: 'operand0',
       allowed: ['status', 'summary'],
       origin: 'git',
@@ -81954,10 +83208,10 @@ const commandSpec252 = {
   options: {
     '--no-checkout': sharedOption160 as typeof sharedOption160,
     '--first-parent': sharedOption513 as typeof sharedOption513,
-    '--term-good': sharedOption1407 as typeof sharedOption1407,
-    '--term-old': sharedOption1407 as typeof sharedOption1407,
-    '--term-bad': sharedOption1408 as typeof sharedOption1408,
-    '--term-new': sharedOption1408 as typeof sharedOption1408,
+    '--term-good': sharedOption1410 as typeof sharedOption1410,
+    '--term-old': sharedOption1410 as typeof sharedOption1410,
+    '--term-bad': sharedOption1411 as typeof sharedOption1411,
+    '--term-new': sharedOption1411 as typeof sharedOption1411,
   },
   rules: [
     {
@@ -82748,8 +84002,8 @@ const commandSpec266 = {
 const commandSpec267 = {
   argv: ['commit-graph'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -82870,9 +84124,9 @@ const commandSpec270 = {
 const commandSpec271 = {
   argv: ['multi-pack-index'],
   options: {
-    '--object-dir': sharedOption1206 as typeof sharedOption1206,
+    '--object-dir': sharedOption1209 as typeof sharedOption1209,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--no-object-dir': sharedOption1208 as typeof sharedOption1208,
+    '--no-object-dir': sharedOption1211 as typeof sharedOption1211,
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
@@ -82949,26 +84203,26 @@ const commandSpec272 = {
       '--git-completion-helper-all': sharedOption5 as typeof sharedOption5,
       '--ref-format': sharedOption64 as typeof sharedOption64,
       '--dry-run': sharedOption6 as typeof sharedOption6,
-      '--no-reflog': sharedOption1220 as typeof sharedOption1220,
+      '--no-reflog': sharedOption1223 as typeof sharedOption1223,
       '--no-dry-run': sharedOption28 as typeof sharedOption28,
-      '--reflog': sharedOption1221 as typeof sharedOption1221,
-      '--no-no-reflog': sharedOption1221 as typeof sharedOption1221,
+      '--reflog': sharedOption1224 as typeof sharedOption1224,
+      '--no-no-reflog': sharedOption1224 as typeof sharedOption1224,
       '--verbose': sharedOption159 as typeof sharedOption159,
-      '--strict': sharedOption1190 as typeof sharedOption1190,
+      '--strict': sharedOption1193 as typeof sharedOption1193,
       '--no-verbose': sharedOption181 as typeof sharedOption181,
-      '--no-strict': sharedOption1191 as typeof sharedOption1191,
-      '--shell': sharedOption1162 as typeof sharedOption1162,
-      '-s': sharedOption1162 as typeof sharedOption1162,
-      '--perl': sharedOption1163 as typeof sharedOption1163,
-      '-p': sharedOption1163 as typeof sharedOption1163,
-      '--python': sharedOption1164 as typeof sharedOption1164,
-      '--tcl': sharedOption1165 as typeof sharedOption1165,
+      '--no-strict': sharedOption1194 as typeof sharedOption1194,
+      '--shell': sharedOption1165 as typeof sharedOption1165,
+      '-s': sharedOption1165 as typeof sharedOption1165,
+      '--perl': sharedOption1166 as typeof sharedOption1166,
+      '-p': sharedOption1166 as typeof sharedOption1166,
+      '--python': sharedOption1167 as typeof sharedOption1167,
+      '--tcl': sharedOption1168 as typeof sharedOption1168,
       '--omit-empty': sharedOption249 as typeof sharedOption249,
-      '--count': sharedOption1166 as typeof sharedOption1166,
+      '--count': sharedOption1169 as typeof sharedOption1169,
       '--format': sharedOption259 as typeof sharedOption259,
-      '--start-after': sharedOption1167 as typeof sharedOption1167,
+      '--start-after': sharedOption1170 as typeof sharedOption1170,
       '--color': sharedOption240 as typeof sharedOption240,
-      '--exclude': sharedOption1168 as typeof sharedOption1168,
+      '--exclude': sharedOption1171 as typeof sharedOption1171,
       '--sort': sharedOption255 as typeof sharedOption255,
       '--points-at': sharedOption256 as typeof sharedOption256,
       '--merged': sharedOption253 as typeof sharedOption253,
@@ -82977,30 +84231,30 @@ const commandSpec272 = {
       '--no-contains': sharedOption243 as typeof sharedOption243,
       '--ignore-case': sharedOption257 as typeof sharedOption257,
       '--stdin': sharedOption212 as typeof sharedOption212,
-      '--include-root-refs': sharedOption1169 as typeof sharedOption1169,
-      '--no-shell': sharedOption1170 as typeof sharedOption1170,
-      '--no-perl': sharedOption1171 as typeof sharedOption1171,
-      '--no-python': sharedOption1172 as typeof sharedOption1172,
-      '--no-tcl': sharedOption1173 as typeof sharedOption1173,
+      '--include-root-refs': sharedOption1172 as typeof sharedOption1172,
+      '--no-shell': sharedOption1173 as typeof sharedOption1173,
+      '--no-perl': sharedOption1174 as typeof sharedOption1174,
+      '--no-python': sharedOption1175 as typeof sharedOption1175,
+      '--no-tcl': sharedOption1176 as typeof sharedOption1176,
       '--no-omit-empty': sharedOption262 as typeof sharedOption262,
-      '--no-count': sharedOption1174 as typeof sharedOption1174,
+      '--no-count': sharedOption1177 as typeof sharedOption1177,
       '--no-format': sharedOption269 as typeof sharedOption269,
-      '--no-start-after': sharedOption1175 as typeof sharedOption1175,
+      '--no-start-after': sharedOption1178 as typeof sharedOption1178,
       '--no-color': sharedOption260 as typeof sharedOption260,
-      '--no-exclude': sharedOption1176 as typeof sharedOption1176,
-      '--no-sort': sharedOption1177 as typeof sharedOption1177,
+      '--no-exclude': sharedOption1179 as typeof sharedOption1179,
+      '--no-sort': sharedOption1180 as typeof sharedOption1180,
       '--no-points-at': sharedOption266 as typeof sharedOption266,
       '--no-ignore-case': sharedOption267 as typeof sharedOption267,
       '--no-stdin': sharedOption221 as typeof sharedOption221,
-      '--no-include-root-refs': sharedOption1178 as typeof sharedOption1178,
+      '--no-include-root-refs': sharedOption1181 as typeof sharedOption1181,
       '--all': sharedOption18 as typeof sharedOption18,
       '--prune': sharedOption90 as typeof sharedOption90,
       '--auto': sharedOption81 as typeof sharedOption81,
-      '--include': sharedOption1222 as typeof sharedOption1222,
+      '--include': sharedOption1225 as typeof sharedOption1225,
       '--no-all': sharedOption19 as typeof sharedOption19,
       '--no-prune': sharedOption91 as typeof sharedOption91,
       '--no-auto': sharedOption83 as typeof sharedOption83,
-      '--no-include': sharedOption1223 as typeof sharedOption1223,
+      '--no-include': sharedOption1226 as typeof sharedOption1226,
     },
   },
 } as const satisfies CommandSpec;
@@ -83054,7 +84308,7 @@ const commandSpec274 = {
       key: 'remove',
       value: 'flag',
     },
-    '--unmerged': sharedOption1147 as typeof sharedOption1147,
+    '--unmerged': sharedOption1150 as typeof sharedOption1150,
     '--refresh': sharedOption20 as typeof sharedOption20,
     '--really-refresh': {
       key: 'really-refresh',
@@ -83136,8 +84390,8 @@ const commandSpec274 = {
       value: 'flag',
       consumesRest: true,
     },
-    '--again': sharedOption1409 as typeof sharedOption1409,
-    '-g': sharedOption1409 as typeof sharedOption1409,
+    '--again': sharedOption1412 as typeof sharedOption1412,
+    '-g': sharedOption1412 as typeof sharedOption1412,
     '--ignore-missing': sharedOption22 as typeof sharedOption22,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '--clear-resolve-undo': {
@@ -83202,7 +84456,7 @@ const commandSpec274 = {
       value: 'flag',
       set: false,
     },
-    '--no-unmerged': sharedOption1152 as typeof sharedOption1152,
+    '--no-unmerged': sharedOption1155 as typeof sharedOption1155,
     '--no-ignore-skip-worktree-entries': {
       key: 'ignore-skip-worktree-entries',
       value: 'flag',
@@ -83578,7 +84832,7 @@ const commandSpec275 = {
       key: 'fake-missing-tagger',
       value: 'flag',
     },
-    '--full-tree': sharedOption1159 as typeof sharedOption1159,
+    '--full-tree': sharedOption1162 as typeof sharedOption1162,
     '--use-done-feature': {
       key: 'use-done-feature',
       value: 'flag',
@@ -83660,14 +84914,14 @@ const commandSpec275 = {
       value: 'flag',
       set: false,
     },
-    '--no-full-tree': sharedOption1161 as typeof sharedOption1161,
+    '--no-full-tree': sharedOption1164 as typeof sharedOption1164,
     '--no-use-done-feature': {
       key: 'use-done-feature',
       value: 'flag',
       set: false,
     },
-    '--data': sharedOption1410 as typeof sharedOption1410,
-    '--no-no-data': sharedOption1410 as typeof sharedOption1410,
+    '--data': sharedOption1413 as typeof sharedOption1413,
+    '--no-no-data': sharedOption1413 as typeof sharedOption1413,
     '--no-refspec': {
       key: 'refspec',
       value: 'flag',
@@ -84337,8 +85591,8 @@ const commandSpec276 = {
     '--quiet': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
     '--progress': sharedOption79 as typeof sharedOption79,
-    '--all-progress': sharedOption1295 as typeof sharedOption1295,
-    '--all-progress-implied': sharedOption1296 as typeof sharedOption1296,
+    '--all-progress': sharedOption1298 as typeof sharedOption1298,
+    '--all-progress-implied': sharedOption1299 as typeof sharedOption1299,
     '--index-version': {
       key: 'index-version',
       value: 'string',
@@ -84350,7 +85604,7 @@ const commandSpec276 = {
       value: 'integer',
     },
     '--local': sharedOption162 as typeof sharedOption162,
-    '--incremental': sharedOption1214 as typeof sharedOption1214,
+    '--incremental': sharedOption1217 as typeof sharedOption1217,
     '--window': {
       key: 'window',
       value: 'integer',
@@ -84378,7 +85632,7 @@ const commandSpec276 = {
       key: 'delta-base-offset',
       value: 'flag',
     },
-    '--threads': sharedOption1356 as typeof sharedOption1356,
+    '--threads': sharedOption1359 as typeof sharedOption1359,
     '--non-empty': {
       key: 'non-empty',
       value: 'flag',
@@ -84396,9 +85650,9 @@ const commandSpec276 = {
       value: 'optional-string',
       allowed: ['', 'follow'],
     },
-    '--stdout': sharedOption1254 as typeof sharedOption1254,
-    '--include-tag': sharedOption1411 as typeof sharedOption1411,
-    '--keep-unreachable': sharedOption1266 as typeof sharedOption1266,
+    '--stdout': sharedOption1257 as typeof sharedOption1257,
+    '--include-tag': sharedOption1414 as typeof sharedOption1414,
+    '--keep-unreachable': sharedOption1269 as typeof sharedOption1269,
     '--pack-loose-unreachable': {
       key: 'pack-loose-unreachable',
       value: 'flag',
@@ -84407,7 +85661,7 @@ const commandSpec276 = {
       key: 'unpack-unreachable',
       value: 'optional-string',
     },
-    '--cruft': sharedOption1197 as typeof sharedOption1197,
+    '--cruft': sharedOption1200 as typeof sharedOption1200,
     '--cruft-expiration': {
       key: 'cruft-expiration',
       value: 'optional-string',
@@ -84420,13 +85674,13 @@ const commandSpec276 = {
     },
     '--sparse': sharedOption23 as typeof sharedOption23,
     '--thin': sharedOption225 as typeof sharedOption225,
-    '--path-walk': sharedOption1263 as typeof sharedOption1263,
-    '--shallow': sharedOption1207 as typeof sharedOption1207,
+    '--path-walk': sharedOption1266 as typeof sharedOption1266,
+    '--shallow': sharedOption1210 as typeof sharedOption1210,
     '--honor-pack-keep': {
       key: 'honor-pack-keep',
       value: 'flag',
     },
-    '--keep-pack': sharedOption1268 as typeof sharedOption1268,
+    '--keep-pack': sharedOption1271 as typeof sharedOption1271,
     '--compression': {
       key: 'compression',
       value: 'integer',
@@ -84436,43 +85690,43 @@ const commandSpec276 = {
       key: 'keep-true-parents',
       value: 'flag',
     },
-    '--use-bitmap-index': sharedOption1294 as typeof sharedOption1294,
-    '--write-bitmap-index': sharedOption1264 as typeof sharedOption1264,
+    '--use-bitmap-index': sharedOption1297 as typeof sharedOption1297,
+    '--write-bitmap-index': sharedOption1267 as typeof sharedOption1267,
     '--write-bitmap-index-quiet': {
       key: 'write-bitmap-index-quiet',
       value: 'flag',
     },
-    '--filter': sharedOption1258 as typeof sharedOption1258,
+    '--filter': sharedOption1261 as typeof sharedOption1261,
     '--missing': {
       key: 'missing',
       value: 'string',
       allowed: ['error', 'allow-any', 'allow-promisor'],
     },
-    '--exclude-promisor-objects': sharedOption1242 as typeof sharedOption1242,
+    '--exclude-promisor-objects': sharedOption1245 as typeof sharedOption1245,
     '--exclude-promisor-objects-best-effort': {
       key: 'exclude-promisor-objects-best-effort',
       value: 'flag',
     },
-    '--delta-islands': sharedOption1265 as typeof sharedOption1265,
+    '--delta-islands': sharedOption1268 as typeof sharedOption1268,
     '--uri-protocol': {
       key: 'uri-protocol',
       value: 'string',
       repeat: true,
     },
-    '--name-hash-version': sharedOption1262 as typeof sharedOption1262,
+    '--name-hash-version': sharedOption1265 as typeof sharedOption1265,
     '--no-quiet': sharedOption67 as typeof sharedOption67,
     '--no-progress': sharedOption80 as typeof sharedOption80,
-    '--no-all-progress': sharedOption1297 as typeof sharedOption1297,
-    '--no-all-progress-implied': sharedOption1298 as typeof sharedOption1298,
+    '--no-all-progress': sharedOption1300 as typeof sharedOption1300,
+    '--no-all-progress-implied': sharedOption1301 as typeof sharedOption1301,
     '--no-local': sharedOption184 as typeof sharedOption184,
-    '--no-incremental': sharedOption1218 as typeof sharedOption1218,
+    '--no-incremental': sharedOption1221 as typeof sharedOption1221,
     '--no-window': {
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
       key: 'window',
       value: 'flag',
       set: 0,
     },
-    '--no-depth': sharedOption1390 as typeof sharedOption1390,
+    '--no-depth': sharedOption1393 as typeof sharedOption1393,
     '--no-reuse-delta': {
       key: 'reuse-delta',
       value: 'flag',
@@ -84504,14 +85758,14 @@ const commandSpec276 = {
       value: 'flag',
       set: false,
     },
-    '--no-stdin-packs': sharedOption1211 as typeof sharedOption1211,
-    '--no-stdout': sharedOption1257 as typeof sharedOption1257,
+    '--no-stdin-packs': sharedOption1214 as typeof sharedOption1214,
+    '--no-stdout': sharedOption1260 as typeof sharedOption1260,
     '--no-include-tag': {
       key: 'include-tag',
       value: 'flag',
       set: false,
     },
-    '--no-keep-unreachable': sharedOption1273 as typeof sharedOption1273,
+    '--no-keep-unreachable': sharedOption1276 as typeof sharedOption1276,
     '--no-pack-loose-unreachable': {
       key: 'pack-loose-unreachable',
       value: 'flag',
@@ -84522,18 +85776,18 @@ const commandSpec276 = {
       value: 'flag',
       set: false,
     },
-    '--no-cruft': sharedOption1201 as typeof sharedOption1201,
-    '--no-cruft-expiration': sharedOption1201 as typeof sharedOption1201,
+    '--no-cruft': sharedOption1204 as typeof sharedOption1204,
+    '--no-cruft-expiration': sharedOption1204 as typeof sharedOption1204,
     '--no-sparse': sharedOption42 as typeof sharedOption42,
     '--no-thin': sharedOption233 as typeof sharedOption233,
-    '--no-path-walk': sharedOption1270 as typeof sharedOption1270,
-    '--no-shallow': sharedOption1209 as typeof sharedOption1209,
+    '--no-path-walk': sharedOption1273 as typeof sharedOption1273,
+    '--no-shallow': sharedOption1212 as typeof sharedOption1212,
     '--no-honor-pack-keep': {
       key: 'honor-pack-keep',
       value: 'flag',
       set: false,
     },
-    '--no-keep-pack': sharedOption1274 as typeof sharedOption1274,
+    '--no-keep-pack': sharedOption1277 as typeof sharedOption1277,
     '--no-compression': {
       key: 'compression',
       value: 'flag',
@@ -84550,20 +85804,20 @@ const commandSpec276 = {
       value: 'flag',
       set: false,
     },
-    '--no-write-bitmap-index': sharedOption1271 as typeof sharedOption1271,
+    '--no-write-bitmap-index': sharedOption1274 as typeof sharedOption1274,
     '--no-write-bitmap-index-quiet': {
       key: 'write-bitmap-index-quiet',
       value: 'flag',
       set: false,
     },
-    '--no-filter': sharedOption1259 as typeof sharedOption1259,
-    '--no-exclude-promisor-objects': sharedOption1243 as typeof sharedOption1243,
+    '--no-filter': sharedOption1262 as typeof sharedOption1262,
+    '--no-exclude-promisor-objects': sharedOption1246 as typeof sharedOption1246,
     '--no-exclude-promisor-objects-best-effort': {
       key: 'exclude-promisor-objects-best-effort',
       value: 'flag',
       set: false,
     },
-    '--no-delta-islands': sharedOption1272 as typeof sharedOption1272,
+    '--no-delta-islands': sharedOption1275 as typeof sharedOption1275,
     '--no-uri-protocol': {
       key: 'uri-protocol',
       value: 'flag',
@@ -85172,8 +86426,8 @@ const commandSpec277 = {
       key: 'fix-thin',
       value: 'flag',
     },
-    '--check-self-contained-and-connected': sharedOption1412 as typeof sharedOption1412,
-    '--verify': sharedOption1179 as typeof sharedOption1179,
+    '--check-self-contained-and-connected': sharedOption1415 as typeof sharedOption1415,
+    '--verify': sharedOption1182 as typeof sharedOption1182,
     '--show-resolving-progress': {
       key: 'show-resolving-progress',
       value: 'flag',
@@ -85192,7 +86446,7 @@ const commandSpec277 = {
       set: false,
     },
     '-v': sharedOption159 as typeof sharedOption159,
-    '--strict': sharedOption1413 as typeof sharedOption1413,
+    '--strict': sharedOption1416 as typeof sharedOption1416,
     '--fsck-objects': {
       key: 'fsck-objects',
       value: 'optional-string',
@@ -85205,21 +86459,21 @@ const commandSpec277 = {
       key: 'promisor',
       value: 'optional-string',
     },
-    '--threads': sharedOption1267 as typeof sharedOption1267,
-    '--pack_header': sharedOption1414 as typeof sharedOption1414,
+    '--threads': sharedOption1270 as typeof sharedOption1270,
+    '--pack_header': sharedOption1417 as typeof sharedOption1417,
     '--index-version': {
       key: 'index-version',
       value: 'string',
       parser: 'index-pack-index-version',
     },
-    '--max-input-size': sharedOption1415 as typeof sharedOption1415,
+    '--max-input-size': sharedOption1418 as typeof sharedOption1418,
     '--object-format': {
       key: 'object-format',
       value: 'string',
       allowed: ['sha1', 'sha256'],
     },
-    '--verify-stat': sharedOption1179 as typeof sharedOption1179,
-    '--verify-stat-only': sharedOption1179 as typeof sharedOption1179,
+    '--verify-stat': sharedOption1182 as typeof sharedOption1182,
+    '--verify-stat-only': sharedOption1182 as typeof sharedOption1182,
     '--progress-title': {
       key: 'progress-title',
       value: 'string',
@@ -85411,10 +86665,10 @@ const commandSpec278 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '-n': sharedOption6 as typeof sharedOption6,
     '-q': sharedOption60 as typeof sharedOption60,
-    '-r': sharedOption1416 as typeof sharedOption1416,
-    '--strict': sharedOption1413 as typeof sharedOption1413,
-    '--pack_header': sharedOption1414 as typeof sharedOption1414,
-    '--max-input-size': sharedOption1415 as typeof sharedOption1415,
+    '-r': sharedOption1419 as typeof sharedOption1419,
+    '--strict': sharedOption1416 as typeof sharedOption1416,
+    '--pack_header': sharedOption1417 as typeof sharedOption1417,
+    '--max-input-size': sharedOption1418 as typeof sharedOption1418,
     '--help-all': {
       key: 'sole-help',
       value: 'flag',
@@ -85493,7 +86747,7 @@ const commandSpec279 = {
     {
       id: 'cli.pack-redundant.acknowledgement',
       kind: 'required',
-      required: sharedPredicates159 as typeof sharedPredicates159,
+      required: sharedPredicates161 as typeof sharedPredicates161,
       origin: 'git',
       reason:
         'Pinned Git 2.55 requires acknowledgement; the public API delegates this version-dependent deprecation prerequisite to the selected native executable.',
@@ -85531,20 +86785,20 @@ const commandSpec279 = {
 const commandSpec280 = {
   argv: ['upload-pack'],
   options: {
-    '--stateless-rpc': sharedOption1417 as typeof sharedOption1417,
-    '--http-backend-info-refs': sharedOption1418 as typeof sharedOption1418,
-    '--strict': sharedOption1190 as typeof sharedOption1190,
+    '--stateless-rpc': sharedOption1420 as typeof sharedOption1420,
+    '--http-backend-info-refs': sharedOption1421 as typeof sharedOption1421,
+    '--strict': sharedOption1193 as typeof sharedOption1193,
     '--timeout': {
       key: 'timeout',
       value: 'integer',
       parser: sharedScalarParser0 as typeof sharedScalarParser0,
     },
-    '--no-stateless-rpc': sharedOption1419 as typeof sharedOption1419,
-    '--no-http-backend-info-refs': sharedOption1420 as typeof sharedOption1420,
-    '--no-strict': sharedOption1191 as typeof sharedOption1191,
-    '--no-timeout': sharedOption1292 as typeof sharedOption1292,
-    '--advertise-refs': sharedOption1418 as typeof sharedOption1418,
-    '--no-advertise-refs': sharedOption1420 as typeof sharedOption1420,
+    '--no-stateless-rpc': sharedOption1422 as typeof sharedOption1422,
+    '--no-http-backend-info-refs': sharedOption1423 as typeof sharedOption1423,
+    '--no-strict': sharedOption1194 as typeof sharedOption1194,
+    '--no-timeout': sharedOption1295 as typeof sharedOption1295,
+    '--advertise-refs': sharedOption1421 as typeof sharedOption1421,
+    '--no-advertise-refs': sharedOption1423 as typeof sharedOption1423,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -85572,8 +86826,8 @@ const commandSpec281 = {
       key: 'skip-connectivity-check',
       value: 'flag',
     },
-    '--stateless-rpc': sharedOption1417 as typeof sharedOption1417,
-    '--http-backend-info-refs': sharedOption1418 as typeof sharedOption1418,
+    '--stateless-rpc': sharedOption1420 as typeof sharedOption1420,
+    '--http-backend-info-refs': sharedOption1421 as typeof sharedOption1421,
     '--reject-thin-pack-for-testing': {
       key: 'reject-thin-pack-for-testing',
       value: 'flag',
@@ -85584,15 +86838,15 @@ const commandSpec281 = {
       value: 'flag',
       set: false,
     },
-    '--no-stateless-rpc': sharedOption1419 as typeof sharedOption1419,
-    '--no-http-backend-info-refs': sharedOption1420 as typeof sharedOption1420,
+    '--no-stateless-rpc': sharedOption1422 as typeof sharedOption1422,
+    '--no-http-backend-info-refs': sharedOption1423 as typeof sharedOption1423,
     '--no-reject-thin-pack-for-testing': {
       key: 'reject-thin-pack-for-testing',
       value: 'flag',
       set: false,
     },
-    '--advertise-refs': sharedOption1418 as typeof sharedOption1418,
-    '--no-advertise-refs': sharedOption1420 as typeof sharedOption1420,
+    '--advertise-refs': sharedOption1421 as typeof sharedOption1421,
+    '--no-advertise-refs': sharedOption1423 as typeof sharedOption1423,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
   },
@@ -85620,7 +86874,7 @@ const commandSpec282 = {
     '-q': sharedOption60 as typeof sharedOption60,
     '--receive-pack': sharedOption226 as typeof sharedOption226,
     '--exec': sharedOption227 as typeof sharedOption227,
-    '--remote': sharedOption1366 as typeof sharedOption1366,
+    '--remote': sharedOption1369 as typeof sharedOption1369,
     '--all': sharedOption18 as typeof sharedOption18,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
@@ -85632,16 +86886,16 @@ const commandSpec282 = {
     '--progress': sharedOption79 as typeof sharedOption79,
     '--thin': sharedOption225 as typeof sharedOption225,
     '--atomic': sharedOption200 as typeof sharedOption200,
-    '--stateless-rpc': sharedOption1417 as typeof sharedOption1417,
+    '--stateless-rpc': sharedOption1420 as typeof sharedOption1420,
     '--stdin': sharedOption212 as typeof sharedOption212,
-    '--helper-status': sharedOption1421 as typeof sharedOption1421,
+    '--helper-status': sharedOption1424 as typeof sharedOption1424,
     '--force-with-lease': sharedOption223 as typeof sharedOption223,
     '--force-if-includes': sharedOption224 as typeof sharedOption224,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
     '--no-quiet': sharedOption67 as typeof sharedOption67,
     '--no-receive-pack': sharedOption234 as typeof sharedOption234,
     '--no-exec': sharedOption235 as typeof sharedOption235,
-    '--no-remote': sharedOption1368 as typeof sharedOption1368,
+    '--no-remote': sharedOption1371 as typeof sharedOption1371,
     '--no-all': sharedOption19 as typeof sharedOption19,
     '--no-dry-run': sharedOption28 as typeof sharedOption28,
     '--no-mirror': sharedOption183 as typeof sharedOption183,
@@ -85651,7 +86905,7 @@ const commandSpec282 = {
     '--no-progress': sharedOption80 as typeof sharedOption80,
     '--no-thin': sharedOption233 as typeof sharedOption233,
     '--no-atomic': sharedOption215 as typeof sharedOption215,
-    '--no-stateless-rpc': sharedOption1419 as typeof sharedOption1419,
+    '--no-stateless-rpc': sharedOption1422 as typeof sharedOption1422,
     '--no-stdin': sharedOption221 as typeof sharedOption221,
     '--no-helper-status': {
       key: 'helper-status',
@@ -85721,7 +86975,7 @@ const commandSpec283 = {
     '--quiet': sharedOption60 as typeof sharedOption60,
     '--keep': sharedOption204 as typeof sharedOption204,
     '--thin': sharedOption225 as typeof sharedOption225,
-    '--include-tag': sharedOption1411 as typeof sharedOption1411,
+    '--include-tag': sharedOption1414 as typeof sharedOption1414,
     '--all': sharedOption18 as typeof sharedOption18,
     '--stdin': sharedOption212 as typeof sharedOption212,
     '--diag-url': {
@@ -85736,12 +86990,12 @@ const commandSpec283 = {
       key: 'no-progress',
       value: 'flag',
     },
-    '--stateless-rpc': sharedOption1417 as typeof sharedOption1417,
+    '--stateless-rpc': sharedOption1420 as typeof sharedOption1420,
     '--lock-pack': {
       key: 'lock-pack',
       value: 'flag',
     },
-    '--check-self-contained-and-connected': sharedOption1412 as typeof sharedOption1412,
+    '--check-self-contained-and-connected': sharedOption1415 as typeof sharedOption1415,
     '--cloning': {
       key: 'cloning',
       value: 'flag',
@@ -85842,7 +87096,7 @@ const commandSpec284 = {
         },
       ],
     },
-    '--help': sharedOption1286 as typeof sharedOption1286,
+    '--help': sharedOption1289 as typeof sharedOption1289,
   },
   rules: [
     {
@@ -85876,7 +87130,7 @@ const commandSpec284 = {
       kind: 'elements',
       key: 'operands',
       allowed: ['-h', '--help-all'],
-      guard: sharedPredicates170 as typeof sharedPredicates170,
+      guard: sharedPredicates172 as typeof sharedPredicates172,
       origin: 'git',
       reason:
         'A single tagged operand may represent a usage spelling; ordinary remote/url calls still require two words.',
@@ -85932,7 +87186,7 @@ const commandSpec285 = {
         },
       ],
     },
-    '--help': sharedOption1286 as typeof sharedOption1286,
+    '--help': sharedOption1289 as typeof sharedOption1289,
   },
   rules: [
     {
@@ -85966,7 +87220,7 @@ const commandSpec285 = {
       kind: 'elements',
       key: 'operands',
       allowed: ['-h', '--help-all'],
-      guard: sharedPredicates170 as typeof sharedPredicates170,
+      guard: sharedPredicates172 as typeof sharedPredicates172,
       origin: 'git',
       reason:
         'A single tagged operand may represent a usage spelling; ordinary remote/url calls still require two words.',
@@ -85988,10 +87242,10 @@ const commandSpec285 = {
 const commandSpec286 = {
   argv: ['merge-recursive'],
   options: {
-    '--help': sharedOption1422 as typeof sharedOption1422,
-    '-h': sharedOption1423 as typeof sharedOption1423,
-    '--ours': sharedOption1255 as typeof sharedOption1255,
-    '--theirs': sharedOption1256 as typeof sharedOption1256,
+    '--help': sharedOption1425 as typeof sharedOption1425,
+    '-h': sharedOption1426 as typeof sharedOption1426,
+    '--ours': sharedOption1258 as typeof sharedOption1258,
+    '--theirs': sharedOption1259 as typeof sharedOption1259,
     '--patience': sharedOption426 as typeof sharedOption426,
     '--histogram': sharedOption427 as typeof sharedOption427,
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
@@ -85999,19 +87253,19 @@ const commandSpec286 = {
     '--ignore-space-at-eol': sharedOption421 as typeof sharedOption421,
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--renormalize': sharedOption16 as typeof sharedOption16,
-    '--no-renormalize': sharedOption1424 as typeof sharedOption1424,
+    '--no-renormalize': sharedOption1427 as typeof sharedOption1427,
     '--no-renames': sharedOption132 as typeof sharedOption132,
-    '--subtree': sharedOption1425 as typeof sharedOption1425,
+    '--subtree': sharedOption1428 as typeof sharedOption1428,
     '--find-renames': sharedOption133 as typeof sharedOption133,
-    '--rename-threshold': sharedOption1426 as typeof sharedOption1426,
-    '--diff-algorithm': sharedOption1427 as typeof sharedOption1427,
-    '--help-all': sharedOption1423 as typeof sharedOption1423,
+    '--rename-threshold': sharedOption1429 as typeof sharedOption1429,
+    '--diff-algorithm': sharedOption1430 as typeof sharedOption1430,
+    '--help-all': sharedOption1426 as typeof sharedOption1426,
   },
   rules: [
     {
       id: 'cli.merge-recursive.separator',
       kind: 'required',
-      required: sharedPredicates165 as typeof sharedPredicates165,
+      required: sharedPredicates167 as typeof sharedPredicates167,
       origin: 'git',
       reason: 'The two heads follow a required separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-recursive.c',
@@ -86034,10 +87288,10 @@ const commandSpec286 = {
 const commandSpec287 = {
   argv: ['merge-recursive-ours'],
   options: {
-    '--help': sharedOption1422 as typeof sharedOption1422,
-    '-h': sharedOption1428 as typeof sharedOption1428,
-    '--ours': sharedOption1255 as typeof sharedOption1255,
-    '--theirs': sharedOption1256 as typeof sharedOption1256,
+    '--help': sharedOption1425 as typeof sharedOption1425,
+    '-h': sharedOption1431 as typeof sharedOption1431,
+    '--ours': sharedOption1258 as typeof sharedOption1258,
+    '--theirs': sharedOption1259 as typeof sharedOption1259,
     '--patience': sharedOption426 as typeof sharedOption426,
     '--histogram': sharedOption427 as typeof sharedOption427,
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
@@ -86045,19 +87299,19 @@ const commandSpec287 = {
     '--ignore-space-at-eol': sharedOption421 as typeof sharedOption421,
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--renormalize': sharedOption16 as typeof sharedOption16,
-    '--no-renormalize': sharedOption1424 as typeof sharedOption1424,
+    '--no-renormalize': sharedOption1427 as typeof sharedOption1427,
     '--no-renames': sharedOption132 as typeof sharedOption132,
-    '--subtree': sharedOption1425 as typeof sharedOption1425,
+    '--subtree': sharedOption1428 as typeof sharedOption1428,
     '--find-renames': sharedOption133 as typeof sharedOption133,
-    '--rename-threshold': sharedOption1426 as typeof sharedOption1426,
-    '--diff-algorithm': sharedOption1427 as typeof sharedOption1427,
-    '--help-all': sharedOption1428 as typeof sharedOption1428,
+    '--rename-threshold': sharedOption1429 as typeof sharedOption1429,
+    '--diff-algorithm': sharedOption1430 as typeof sharedOption1430,
+    '--help-all': sharedOption1431 as typeof sharedOption1431,
   },
   rules: [
     {
       id: 'cli.merge-recursive-ours.separator',
       kind: 'required',
-      required: sharedPredicates165 as typeof sharedPredicates165,
+      required: sharedPredicates167 as typeof sharedPredicates167,
       origin: 'git',
       reason: 'The two heads follow a required separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-recursive.c',
@@ -86080,10 +87334,10 @@ const commandSpec287 = {
 const commandSpec288 = {
   argv: ['merge-recursive-theirs'],
   options: {
-    '--help': sharedOption1422 as typeof sharedOption1422,
-    '-h': sharedOption1429 as typeof sharedOption1429,
-    '--ours': sharedOption1255 as typeof sharedOption1255,
-    '--theirs': sharedOption1256 as typeof sharedOption1256,
+    '--help': sharedOption1425 as typeof sharedOption1425,
+    '-h': sharedOption1432 as typeof sharedOption1432,
+    '--ours': sharedOption1258 as typeof sharedOption1258,
+    '--theirs': sharedOption1259 as typeof sharedOption1259,
     '--patience': sharedOption426 as typeof sharedOption426,
     '--histogram': sharedOption427 as typeof sharedOption427,
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
@@ -86091,19 +87345,19 @@ const commandSpec288 = {
     '--ignore-space-at-eol': sharedOption421 as typeof sharedOption421,
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--renormalize': sharedOption16 as typeof sharedOption16,
-    '--no-renormalize': sharedOption1424 as typeof sharedOption1424,
+    '--no-renormalize': sharedOption1427 as typeof sharedOption1427,
     '--no-renames': sharedOption132 as typeof sharedOption132,
-    '--subtree': sharedOption1425 as typeof sharedOption1425,
+    '--subtree': sharedOption1428 as typeof sharedOption1428,
     '--find-renames': sharedOption133 as typeof sharedOption133,
-    '--rename-threshold': sharedOption1426 as typeof sharedOption1426,
-    '--diff-algorithm': sharedOption1427 as typeof sharedOption1427,
-    '--help-all': sharedOption1429 as typeof sharedOption1429,
+    '--rename-threshold': sharedOption1429 as typeof sharedOption1429,
+    '--diff-algorithm': sharedOption1430 as typeof sharedOption1430,
+    '--help-all': sharedOption1432 as typeof sharedOption1432,
   },
   rules: [
     {
       id: 'cli.merge-recursive-theirs.separator',
       kind: 'required',
-      required: sharedPredicates165 as typeof sharedPredicates165,
+      required: sharedPredicates167 as typeof sharedPredicates167,
       origin: 'git',
       reason: 'The two heads follow a required separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-recursive.c',
@@ -86126,10 +87380,10 @@ const commandSpec288 = {
 const commandSpec289 = {
   argv: ['merge-subtree'],
   options: {
-    '--help': sharedOption1422 as typeof sharedOption1422,
-    '-h': sharedOption1430 as typeof sharedOption1430,
-    '--ours': sharedOption1255 as typeof sharedOption1255,
-    '--theirs': sharedOption1256 as typeof sharedOption1256,
+    '--help': sharedOption1425 as typeof sharedOption1425,
+    '-h': sharedOption1433 as typeof sharedOption1433,
+    '--ours': sharedOption1258 as typeof sharedOption1258,
+    '--theirs': sharedOption1259 as typeof sharedOption1259,
     '--patience': sharedOption426 as typeof sharedOption426,
     '--histogram': sharedOption427 as typeof sharedOption427,
     '--ignore-space-change': sharedOption420 as typeof sharedOption420,
@@ -86137,19 +87391,19 @@ const commandSpec289 = {
     '--ignore-space-at-eol': sharedOption421 as typeof sharedOption421,
     '--ignore-cr-at-eol': sharedOption422 as typeof sharedOption422,
     '--renormalize': sharedOption16 as typeof sharedOption16,
-    '--no-renormalize': sharedOption1424 as typeof sharedOption1424,
+    '--no-renormalize': sharedOption1427 as typeof sharedOption1427,
     '--no-renames': sharedOption132 as typeof sharedOption132,
-    '--subtree': sharedOption1425 as typeof sharedOption1425,
+    '--subtree': sharedOption1428 as typeof sharedOption1428,
     '--find-renames': sharedOption133 as typeof sharedOption133,
-    '--rename-threshold': sharedOption1426 as typeof sharedOption1426,
-    '--diff-algorithm': sharedOption1427 as typeof sharedOption1427,
-    '--help-all': sharedOption1430 as typeof sharedOption1430,
+    '--rename-threshold': sharedOption1429 as typeof sharedOption1429,
+    '--diff-algorithm': sharedOption1430 as typeof sharedOption1430,
+    '--help-all': sharedOption1433 as typeof sharedOption1433,
   },
   rules: [
     {
       id: 'cli.merge-subtree.separator',
       kind: 'required',
-      required: sharedPredicates165 as typeof sharedPredicates165,
+      required: sharedPredicates167 as typeof sharedPredicates167,
       origin: 'git',
       reason: 'The two heads follow a required separator.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/merge-recursive.c',
@@ -86247,7 +87501,7 @@ const commandSpec290 = {
       kind: 'elements',
       key: 'operands',
       allowed: ['-h', '--help-all'],
-      guard: sharedPredicates170 as typeof sharedPredicates170,
+      guard: sharedPredicates172 as typeof sharedPredicates172,
       origin: 'git',
       reason:
         'A single tagged word must be a recognized usage spelling; ordinary entrypoint calls still require at least two words.',
@@ -86272,9 +87526,9 @@ const commandSpec291 = {
   options: {
     '--patch': sharedOption9 as typeof sharedOption9,
     '-p': sharedOption9 as typeof sharedOption9,
-    '--no-patch': sharedOption1431 as typeof sharedOption1431,
-    '-s': sharedOption1431 as typeof sharedOption1431,
-    '-u': sharedOption1250 as typeof sharedOption1250,
+    '--no-patch': sharedOption1434 as typeof sharedOption1434,
+    '-s': sharedOption1434 as typeof sharedOption1434,
+    '-u': sharedOption1253 as typeof sharedOption1253,
     '--unified': {
       parser: sharedScalarParser2 as typeof sharedScalarParser2,
       key: 'unified',
@@ -86288,7 +87542,7 @@ const commandSpec291 = {
     },
     '--function-context': sharedOption376 as typeof sharedOption376,
     '-W': sharedOption376 as typeof sharedOption376,
-    '--raw': sharedOption1183 as typeof sharedOption1183,
+    '--raw': sharedOption1186 as typeof sharedOption1186,
     '--patch-with-raw': {
       key: 'patch-with-raw',
       value: 'flag',
@@ -86297,7 +87551,7 @@ const commandSpec291 = {
       key: 'patch-with-stat',
       value: 'flag',
     },
-    '--numstat': sharedOption1120 as typeof sharedOption1120,
+    '--numstat': sharedOption1124 as typeof sharedOption1124,
     '--shortstat': {
       key: 'shortstat',
       value: 'flag',
@@ -86324,7 +87578,7 @@ const commandSpec291 = {
       value: 'optional-string',
     },
     '--check': sharedOption385 as typeof sharedOption385,
-    '--summary': sharedOption837 as typeof sharedOption837,
+    '--summary': sharedOption841 as typeof sharedOption841,
     '--name-only': sharedOption316 as typeof sharedOption316,
     '--name-status': sharedOption387 as typeof sharedOption387,
     '--stat': {
@@ -86347,8 +87601,8 @@ const commandSpec291 = {
       key: 'stat-count',
       value: 'string',
     },
-    '--compact-summary': sharedOption838 as typeof sharedOption838,
-    '--binary': sharedOption1119 as typeof sharedOption1119,
+    '--compact-summary': sharedOption842 as typeof sharedOption842,
+    '--binary': sharedOption1123 as typeof sharedOption1123,
     '--full-index': sharedOption395 as typeof sharedOption395,
     '--color': sharedOption240 as typeof sharedOption240,
     '--ws-error-highlight': sharedOption396 as typeof sharedOption396,
@@ -86472,19 +87726,19 @@ const commandSpec291 = {
     '--no-textconv': sharedOption478 as typeof sharedOption478,
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--gui': sharedOption1432 as typeof sharedOption1432,
-    '-g': sharedOption1432 as typeof sharedOption1432,
-    '--dir-diff': sharedOption1433 as typeof sharedOption1433,
-    '-d': sharedOption1433 as typeof sharedOption1433,
-    '--no-prompt': sharedOption1434 as typeof sharedOption1434,
-    '-y': sharedOption1434 as typeof sharedOption1434,
-    '--prompt': sharedOption1435 as typeof sharedOption1435,
+    '--gui': sharedOption1435 as typeof sharedOption1435,
+    '-g': sharedOption1435 as typeof sharedOption1435,
+    '--dir-diff': sharedOption1436 as typeof sharedOption1436,
+    '-d': sharedOption1436 as typeof sharedOption1436,
+    '--no-prompt': sharedOption1437 as typeof sharedOption1437,
+    '-y': sharedOption1437 as typeof sharedOption1437,
+    '--prompt': sharedOption1438 as typeof sharedOption1438,
     '--symlinks': {
       key: 'symlinks',
       value: 'flag',
     },
-    '--tool': sharedOption1436 as typeof sharedOption1436,
-    '-t': sharedOption1436 as typeof sharedOption1436,
+    '--tool': sharedOption1439 as typeof sharedOption1439,
+    '-t': sharedOption1439 as typeof sharedOption1439,
     '--tool-help': {
       key: 'tool-help',
       value: 'flag',
@@ -86493,10 +87747,10 @@ const commandSpec291 = {
       key: 'trust-exit-code',
       value: 'flag',
     },
-    '--extcmd': sharedOption1437 as typeof sharedOption1437,
-    '-x': sharedOption1437 as typeof sharedOption1437,
-    '--no-index': sharedOption828 as typeof sharedOption828,
-    '--no-gui': sharedOption1438 as typeof sharedOption1438,
+    '--extcmd': sharedOption1440 as typeof sharedOption1440,
+    '-x': sharedOption1440 as typeof sharedOption1440,
+    '--no-index': sharedOption832 as typeof sharedOption832,
+    '--no-gui': sharedOption1441 as typeof sharedOption1441,
     '--no-dir-diff': {
       key: 'dir-diff',
       value: 'flag',
@@ -86527,8 +87781,8 @@ const commandSpec291 = {
       value: 'flag',
       clear: true,
     },
-    '--index': sharedOption1187 as typeof sharedOption1187,
-    '--no-no-index': sharedOption1187 as typeof sharedOption1187,
+    '--index': sharedOption1190 as typeof sharedOption1190,
+    '--no-no-index': sharedOption1190 as typeof sharedOption1190,
     '--cached': sharedOption49 as typeof sharedOption49,
     '--staged': sharedOption49 as typeof sharedOption49,
     '--help-all': sharedOption5 as typeof sharedOption5,
@@ -86557,7 +87811,7 @@ const commandSpec291 = {
           },
         ],
       ],
-      guard: sharedPredicates171 as typeof sharedPredicates171,
+      guard: sharedPredicates173 as typeof sharedPredicates173,
       origin: 'git',
       reason: 'Explicit GUI, tool and external command selections conflict.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -86575,7 +87829,7 @@ const commandSpec291 = {
           test: 'active',
         },
       ],
-      guard: sharedPredicates171 as typeof sharedPredicates171,
+      guard: sharedPredicates173 as typeof sharedPredicates173,
       origin: 'git',
       reason: 'Directory comparison cannot be combined with no-index.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -86594,7 +87848,7 @@ const commandSpec291 = {
           test: 'active',
         },
       ],
-      guard: sharedPredicates171 as typeof sharedPredicates171,
+      guard: sharedPredicates173 as typeof sharedPredicates173,
       origin: 'git',
       reason: 'Outside a repository difftool requires no-index.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -86608,7 +87862,7 @@ const commandSpec291 = {
         key: 'no-index',
         test: 'active',
       },
-      guard: sharedPredicates171 as typeof sharedPredicates171,
+      guard: sharedPredicates173 as typeof sharedPredicates173,
       origin: 'git',
       reason:
         'No-index comparison requires two paths; directory pathspec support depends on the selected Git and filesystem and is delegated to native Git.',
@@ -86627,7 +87881,7 @@ const commandSpec291 = {
           test: 'nonempty',
         },
       ],
-      guard: sharedPredicates171 as typeof sharedPredicates171,
+      guard: sharedPredicates173 as typeof sharedPredicates173,
       origin: 'git',
       reason: 'A final explicit tool/command string must be nonempty.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -86645,7 +87899,7 @@ const commandSpec291 = {
           test: 'nonempty',
         },
       ],
-      guard: sharedPredicates171 as typeof sharedPredicates171,
+      guard: sharedPredicates173 as typeof sharedPredicates173,
       origin: 'git',
       reason: 'A final explicit tool/command string must be nonempty.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/difftool.c',
@@ -86660,7 +87914,7 @@ const commandSpec291 = {
           value: '-S',
         },
       ],
-      guard: sharedPredicates171 as typeof sharedPredicates171,
+      guard: sharedPredicates173 as typeof sharedPredicates173,
       origin: 'git',
       reason:
         'Every forwarded pickaxe value must be nonempty, including overwritten values; tool-help returns before delegated diff parsing.',
@@ -86677,7 +87931,7 @@ const commandSpec291 = {
           value: '-G',
         },
       ],
-      guard: sharedPredicates171 as typeof sharedPredicates171,
+      guard: sharedPredicates173 as typeof sharedPredicates173,
       origin: 'git',
       reason:
         'Every forwarded pickaxe value must be nonempty, including overwritten values; tool-help returns before delegated diff parsing.',
@@ -87079,14 +88333,14 @@ const commandSpec292 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-g': sharedOption1432 as typeof sharedOption1432,
-    '--gui': sharedOption1432 as typeof sharedOption1432,
-    '--prompt': sharedOption1435 as typeof sharedOption1435,
-    '--no-gui': sharedOption1438 as typeof sharedOption1438,
-    '-y': sharedOption1439 as typeof sharedOption1439,
-    '--no-prompt': sharedOption1439 as typeof sharedOption1439,
-    '-t': sharedOption1436 as typeof sharedOption1436,
-    '--tool': sharedOption1436 as typeof sharedOption1436,
+    '-g': sharedOption1435 as typeof sharedOption1435,
+    '--gui': sharedOption1435 as typeof sharedOption1435,
+    '--prompt': sharedOption1438 as typeof sharedOption1438,
+    '--no-gui': sharedOption1441 as typeof sharedOption1441,
+    '-y': sharedOption1442 as typeof sharedOption1442,
+    '--no-prompt': sharedOption1442 as typeof sharedOption1442,
+    '-t': sharedOption1439 as typeof sharedOption1439,
+    '--tool': sharedOption1439 as typeof sharedOption1439,
     '--tool-help': {
       key: 'tool-help',
       value: 'optional-string',
@@ -87123,7 +88377,7 @@ const commandSpec293 = {
     {
       id: 'cli.request-pull.start',
       kind: 'required',
-      required: sharedPredicates172 as typeof sharedPredicates172,
+      required: sharedPredicates174 as typeof sharedPredicates174,
       origin: 'git',
       reason: 'The starting revision string must not be empty.',
       source: 'https://github.com/git/git/blob/v2.55.0/git-request-pull.sh',
@@ -87148,8 +88402,8 @@ const commandSpec293 = {
 const commandSpec294 = {
   argv: ['help'],
   options: {
-    '--all': sharedOption1440 as typeof sharedOption1440,
-    '-a': sharedOption1440 as typeof sharedOption1440,
+    '--all': sharedOption1443 as typeof sharedOption1443,
+    '-a': sharedOption1443 as typeof sharedOption1443,
     '--external-commands': {
       key: 'external-commands',
       value: 'flag',
@@ -87162,16 +88416,16 @@ const commandSpec294 = {
       key: 'exclude-guides',
       value: 'flag',
     },
-    '--man': sharedOption1441 as typeof sharedOption1441,
-    '-m': sharedOption1441 as typeof sharedOption1441,
-    '--web': sharedOption1442 as typeof sharedOption1442,
-    '-w': sharedOption1442 as typeof sharedOption1442,
-    '--info': sharedOption1443 as typeof sharedOption1443,
-    '-i': sharedOption1443 as typeof sharedOption1443,
+    '--man': sharedOption1444 as typeof sharedOption1444,
+    '-m': sharedOption1444 as typeof sharedOption1444,
+    '--web': sharedOption1445 as typeof sharedOption1445,
+    '-w': sharedOption1445 as typeof sharedOption1445,
+    '--info': sharedOption1446 as typeof sharedOption1446,
+    '-i': sharedOption1446 as typeof sharedOption1446,
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
-    '--guides': sharedOption1444 as typeof sharedOption1444,
-    '-g': sharedOption1444 as typeof sharedOption1444,
+    '--guides': sharedOption1447 as typeof sharedOption1447,
+    '-g': sharedOption1447 as typeof sharedOption1447,
     '--user-interfaces': {
       key: 'user-interfaces',
       value: 'flag',
@@ -87184,8 +88438,8 @@ const commandSpec294 = {
       modeGroup: '&cmd_mode',
       modeValue: 'HELP_ACTION_DEVELOPER_INTERFACES',
     },
-    '--config': sharedOption1445 as typeof sharedOption1445,
-    '-c': sharedOption1445 as typeof sharedOption1445,
+    '--config': sharedOption1448 as typeof sharedOption1448,
+    '-c': sharedOption1448 as typeof sharedOption1448,
     '--config-for-completion': {
       key: 'config-for-completion',
       value: 'flag',
@@ -87234,7 +88488,7 @@ const commandSpec294 = {
         key: 'external-commands',
         test: 'present',
       },
-      required: sharedPredicates173 as typeof sharedPredicates173,
+      required: sharedPredicates175 as typeof sharedPredicates175,
       origin: 'git',
       reason: 'Explicit enable or disable of this selector requires all mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/help.c',
@@ -87246,7 +88500,7 @@ const commandSpec294 = {
         key: 'aliases',
         test: 'present',
       },
-      required: sharedPredicates173 as typeof sharedPredicates173,
+      required: sharedPredicates175 as typeof sharedPredicates175,
       origin: 'git',
       reason: 'Explicit enable or disable of this selector requires all mode.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/help.c',
@@ -87521,8 +88775,8 @@ const commandSpec295 = {
       key: 'syslog',
       value: 'flag',
     },
-    '--export-all': sharedOption1446 as typeof sharedOption1446,
-    '--strict-paths': sharedOption1447 as typeof sharedOption1447,
+    '--export-all': sharedOption1449 as typeof sharedOption1449,
+    '--strict-paths': sharedOption1450 as typeof sharedOption1450,
     '--base-path-relaxed': {
       key: 'base-path-relaxed',
       value: 'flag',
@@ -87546,12 +88800,12 @@ const commandSpec295 = {
       value: 'string',
       repeat: true,
     },
-    '--port': sharedOption1448 as typeof sharedOption1448,
+    '--port': sharedOption1451 as typeof sharedOption1451,
     '--access-hook': {
       key: 'access-hook',
       value: 'string',
     },
-    '--base-path': sharedOption1449 as typeof sharedOption1449,
+    '--base-path': sharedOption1452 as typeof sharedOption1452,
     '--interpolated-path': {
       key: 'interpolated-path',
       value: 'string',
@@ -87774,10 +89028,10 @@ const commandSpec296 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--detach': sharedOption139 as typeof sharedOption139,
     '--no-detach': sharedOption147 as typeof sharedOption147,
-    '--ipc-threads': sharedOption1450 as typeof sharedOption1450,
-    '--no-ipc-threads': sharedOption1451 as typeof sharedOption1451,
-    '--start-timeout': sharedOption1452 as typeof sharedOption1452,
-    '--no-start-timeout': sharedOption1453 as typeof sharedOption1453,
+    '--ipc-threads': sharedOption1453 as typeof sharedOption1453,
+    '--no-ipc-threads': sharedOption1454 as typeof sharedOption1454,
+    '--start-timeout': sharedOption1455 as typeof sharedOption1455,
+    '--no-start-timeout': sharedOption1456 as typeof sharedOption1456,
   },
   rules: [
     {
@@ -87819,10 +89073,10 @@ const commandSpec297 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--detach': sharedOption139 as typeof sharedOption139,
     '--no-detach': sharedOption147 as typeof sharedOption147,
-    '--ipc-threads': sharedOption1450 as typeof sharedOption1450,
-    '--no-ipc-threads': sharedOption1451 as typeof sharedOption1451,
-    '--start-timeout': sharedOption1452 as typeof sharedOption1452,
-    '--no-start-timeout': sharedOption1453 as typeof sharedOption1453,
+    '--ipc-threads': sharedOption1453 as typeof sharedOption1453,
+    '--no-ipc-threads': sharedOption1454 as typeof sharedOption1454,
+    '--start-timeout': sharedOption1455 as typeof sharedOption1455,
+    '--no-start-timeout': sharedOption1456 as typeof sharedOption1456,
   },
   rules: [
     {
@@ -87855,10 +89109,10 @@ const commandSpec298 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--detach': sharedOption139 as typeof sharedOption139,
     '--no-detach': sharedOption147 as typeof sharedOption147,
-    '--ipc-threads': sharedOption1450 as typeof sharedOption1450,
-    '--no-ipc-threads': sharedOption1451 as typeof sharedOption1451,
-    '--start-timeout': sharedOption1452 as typeof sharedOption1452,
-    '--no-start-timeout': sharedOption1453 as typeof sharedOption1453,
+    '--ipc-threads': sharedOption1453 as typeof sharedOption1453,
+    '--no-ipc-threads': sharedOption1454 as typeof sharedOption1454,
+    '--start-timeout': sharedOption1455 as typeof sharedOption1455,
+    '--no-start-timeout': sharedOption1456 as typeof sharedOption1456,
   },
   rules: [
     {
@@ -87891,10 +89145,10 @@ const commandSpec299 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--detach': sharedOption139 as typeof sharedOption139,
     '--no-detach': sharedOption147 as typeof sharedOption147,
-    '--ipc-threads': sharedOption1450 as typeof sharedOption1450,
-    '--no-ipc-threads': sharedOption1451 as typeof sharedOption1451,
-    '--start-timeout': sharedOption1452 as typeof sharedOption1452,
-    '--no-start-timeout': sharedOption1453 as typeof sharedOption1453,
+    '--ipc-threads': sharedOption1453 as typeof sharedOption1453,
+    '--no-ipc-threads': sharedOption1454 as typeof sharedOption1454,
+    '--start-timeout': sharedOption1455 as typeof sharedOption1455,
+    '--no-start-timeout': sharedOption1456 as typeof sharedOption1456,
   },
   rules: [
     {
@@ -87927,10 +89181,10 @@ const commandSpec300 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--detach': sharedOption139 as typeof sharedOption139,
     '--no-detach': sharedOption147 as typeof sharedOption147,
-    '--ipc-threads': sharedOption1450 as typeof sharedOption1450,
-    '--no-ipc-threads': sharedOption1451 as typeof sharedOption1451,
-    '--start-timeout': sharedOption1452 as typeof sharedOption1452,
-    '--no-start-timeout': sharedOption1453 as typeof sharedOption1453,
+    '--ipc-threads': sharedOption1453 as typeof sharedOption1453,
+    '--no-ipc-threads': sharedOption1454 as typeof sharedOption1454,
+    '--start-timeout': sharedOption1455 as typeof sharedOption1455,
+    '--no-start-timeout': sharedOption1456 as typeof sharedOption1456,
   },
   rules: [
     {
@@ -88107,10 +89361,10 @@ const commandSpec302 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '-t': sharedOption589 as typeof sharedOption589,
-    '-c': sharedOption1323 as typeof sharedOption1323,
-    '-a': sharedOption1260 as typeof sharedOption1260,
+    '-c': sharedOption1326 as typeof sharedOption1326,
+    '-a': sharedOption1263 as typeof sharedOption1263,
     '-v': sharedOption590 as typeof sharedOption590,
-    '--recover': sharedOption1416 as typeof sharedOption1416,
+    '--recover': sharedOption1419 as typeof sharedOption1419,
     '--stdin': sharedOption212 as typeof sharedOption212,
     '-w': {
       key: 'write-ref',
@@ -88223,7 +89477,7 @@ const commandSpec303 = {
     '--all': sharedOption18 as typeof sharedOption18,
     '--force': sharedOption222 as typeof sharedOption222,
     '--dry-run': sharedOption6 as typeof sharedOption6,
-    '--helper-status': sharedOption1421 as typeof sharedOption1421,
+    '--helper-status': sharedOption1424 as typeof sharedOption1424,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-d': sharedOption82 as typeof sharedOption82,
     '-D': sharedOption82 as typeof sharedOption82,
@@ -88275,8 +89529,8 @@ const commandSpec305 = {
       key: 'curl',
       value: 'flag',
     },
-    '--folder': sharedOption1454 as typeof sharedOption1454,
-    '-f': sharedOption1454 as typeof sharedOption1454,
+    '--folder': sharedOption1457 as typeof sharedOption1457,
+    '-f': sharedOption1457 as typeof sharedOption1457,
     '--list': sharedOption251 as typeof sharedOption251,
     '--no-verbose': sharedOption181 as typeof sharedOption181,
     '--no-quiet': sharedOption67 as typeof sharedOption67,
@@ -88334,7 +89588,7 @@ const commandSpec306 = {
     '--decorate-refs': sharedOption367 as typeof sharedOption367,
     '--decorate-refs-exclude': sharedOption368 as typeof sharedOption368,
     '--decorate': sharedOption369 as typeof sharedOption369,
-    '-L': sharedOption834 as typeof sharedOption834,
+    '-L': sharedOption838 as typeof sharedOption838,
     '--patch': sharedOption371 as typeof sharedOption371,
     '-p': sharedOption371 as typeof sharedOption371,
     '--no-patch': sharedOption821 as typeof sharedOption821,
@@ -89976,10 +91230,10 @@ const commandSpec308 = {
       modeGroup: 'actions',
       modeValue: 'remove-section',
     },
-    '--list': sharedOption1455 as typeof sharedOption1455,
-    '-l': sharedOption1455 as typeof sharedOption1455,
-    '--edit': sharedOption1456 as typeof sharedOption1456,
-    '-e': sharedOption1456 as typeof sharedOption1456,
+    '--list': sharedOption1458 as typeof sharedOption1458,
+    '-l': sharedOption1458 as typeof sharedOption1458,
+    '--edit': sharedOption1459 as typeof sharedOption1459,
+    '-e': sharedOption1459 as typeof sharedOption1459,
     '--get-color': {
       key: 'action',
       value: 'flag',
@@ -90097,7 +91351,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates174 as typeof sharedPredicates174,
+      guard: sharedPredicates176 as typeof sharedPredicates176,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90105,8 +91359,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-name-only',
       kind: 'forbid',
-      guard: sharedPredicates174 as typeof sharedPredicates174,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates176 as typeof sharedPredicates176,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90114,8 +91368,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-comment',
       kind: 'forbid',
-      guard: sharedPredicates174 as typeof sharedPredicates174,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates176 as typeof sharedPredicates176,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90123,7 +91377,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-fixed',
       kind: 'arity',
-      guard: sharedPredicates174 as typeof sharedPredicates174,
+      guard: sharedPredicates176 as typeof sharedPredicates176,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -90140,7 +91394,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates176 as typeof sharedPredicates176,
+      guard: sharedPredicates178 as typeof sharedPredicates178,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90148,8 +91402,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-all-name-only',
       kind: 'forbid',
-      guard: sharedPredicates176 as typeof sharedPredicates176,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates178 as typeof sharedPredicates178,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90157,8 +91411,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-all-default',
       kind: 'forbid',
-      guard: sharedPredicates176 as typeof sharedPredicates176,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates178 as typeof sharedPredicates178,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90166,8 +91420,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-all-comment',
       kind: 'forbid',
-      guard: sharedPredicates176 as typeof sharedPredicates176,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates178 as typeof sharedPredicates178,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90175,7 +91429,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-all-fixed',
       kind: 'arity',
-      guard: sharedPredicates176 as typeof sharedPredicates176,
+      guard: sharedPredicates178 as typeof sharedPredicates178,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -90192,7 +91446,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates178 as typeof sharedPredicates178,
+      guard: sharedPredicates180 as typeof sharedPredicates180,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90200,8 +91454,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-regexp-default',
       kind: 'forbid',
-      guard: sharedPredicates178 as typeof sharedPredicates178,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates180 as typeof sharedPredicates180,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90209,8 +91463,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-regexp-comment',
       kind: 'forbid',
-      guard: sharedPredicates178 as typeof sharedPredicates178,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates180 as typeof sharedPredicates180,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90218,7 +91472,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-regexp-fixed',
       kind: 'arity',
-      guard: sharedPredicates178 as typeof sharedPredicates178,
+      guard: sharedPredicates180 as typeof sharedPredicates180,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -90235,7 +91489,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 2,
       max: 2,
-      guard: sharedPredicates179 as typeof sharedPredicates179,
+      guard: sharedPredicates181 as typeof sharedPredicates181,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90243,8 +91497,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-name-only',
       kind: 'forbid',
-      guard: sharedPredicates179 as typeof sharedPredicates179,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates181 as typeof sharedPredicates181,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90252,8 +91506,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates179 as typeof sharedPredicates179,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates181 as typeof sharedPredicates181,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90261,8 +91515,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-default',
       kind: 'forbid',
-      guard: sharedPredicates179 as typeof sharedPredicates179,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates181 as typeof sharedPredicates181,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90270,8 +91524,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-comment',
       kind: 'forbid',
-      guard: sharedPredicates179 as typeof sharedPredicates179,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates181 as typeof sharedPredicates181,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90279,8 +91533,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-urlmatch-fixed',
       kind: 'forbid',
-      guard: sharedPredicates179 as typeof sharedPredicates179,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates181 as typeof sharedPredicates181,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90291,7 +91545,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 2,
       max: 3,
-      guard: sharedPredicates182 as typeof sharedPredicates182,
+      guard: sharedPredicates184 as typeof sharedPredicates184,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90299,8 +91553,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-name-only',
       kind: 'forbid',
-      guard: sharedPredicates182 as typeof sharedPredicates182,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates184 as typeof sharedPredicates184,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90308,8 +91562,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates182 as typeof sharedPredicates182,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates184 as typeof sharedPredicates184,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90317,8 +91571,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-default',
       kind: 'forbid',
-      guard: sharedPredicates182 as typeof sharedPredicates182,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates184 as typeof sharedPredicates184,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90326,7 +91580,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates182 as typeof sharedPredicates182,
+      guard: sharedPredicates184 as typeof sharedPredicates184,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90335,7 +91589,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-write-file',
       kind: 'forbid',
-      guard: sharedPredicates182 as typeof sharedPredicates182,
+      guard: sharedPredicates184 as typeof sharedPredicates184,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90344,7 +91598,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.replace-all-fixed',
       kind: 'arity',
-      guard: sharedPredicates182 as typeof sharedPredicates182,
+      guard: sharedPredicates184 as typeof sharedPredicates184,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -90361,7 +91615,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 2,
       max: 2,
-      guard: sharedPredicates183 as typeof sharedPredicates183,
+      guard: sharedPredicates185 as typeof sharedPredicates185,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90369,8 +91623,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-name-only',
       kind: 'forbid',
-      guard: sharedPredicates183 as typeof sharedPredicates183,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates185 as typeof sharedPredicates185,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90378,8 +91632,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates183 as typeof sharedPredicates183,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates185 as typeof sharedPredicates185,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90387,8 +91641,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-default',
       kind: 'forbid',
-      guard: sharedPredicates183 as typeof sharedPredicates183,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates185 as typeof sharedPredicates185,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90396,7 +91650,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates183 as typeof sharedPredicates183,
+      guard: sharedPredicates185 as typeof sharedPredicates185,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90405,7 +91659,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-write-file',
       kind: 'forbid',
-      guard: sharedPredicates183 as typeof sharedPredicates183,
+      guard: sharedPredicates185 as typeof sharedPredicates185,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90414,8 +91668,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.add-fixed',
       kind: 'forbid',
-      guard: sharedPredicates183 as typeof sharedPredicates183,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates185 as typeof sharedPredicates185,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90426,7 +91680,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates184 as typeof sharedPredicates184,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90434,8 +91688,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-name-only',
       kind: 'forbid',
-      guard: sharedPredicates184 as typeof sharedPredicates184,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90443,8 +91697,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates184 as typeof sharedPredicates184,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90452,8 +91706,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-default',
       kind: 'forbid',
-      guard: sharedPredicates184 as typeof sharedPredicates184,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90461,8 +91715,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-comment',
       kind: 'forbid',
-      guard: sharedPredicates184 as typeof sharedPredicates184,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90470,7 +91724,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates184 as typeof sharedPredicates184,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90479,7 +91733,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-write-file',
       kind: 'forbid',
-      guard: sharedPredicates184 as typeof sharedPredicates184,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90488,7 +91742,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-fixed',
       kind: 'arity',
-      guard: sharedPredicates184 as typeof sharedPredicates184,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -90505,7 +91759,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates185 as typeof sharedPredicates185,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90513,8 +91767,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-name-only',
       kind: 'forbid',
-      guard: sharedPredicates185 as typeof sharedPredicates185,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90522,8 +91776,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates185 as typeof sharedPredicates185,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90531,8 +91785,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-default',
       kind: 'forbid',
-      guard: sharedPredicates185 as typeof sharedPredicates185,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90540,8 +91794,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-comment',
       kind: 'forbid',
-      guard: sharedPredicates185 as typeof sharedPredicates185,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90549,7 +91803,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates185 as typeof sharedPredicates185,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90558,7 +91812,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-write-file',
       kind: 'forbid',
-      guard: sharedPredicates185 as typeof sharedPredicates185,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90567,7 +91821,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.unset-all-fixed',
       kind: 'arity',
-      guard: sharedPredicates185 as typeof sharedPredicates185,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -90584,7 +91838,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 2,
       max: 2,
-      guard: sharedPredicates186 as typeof sharedPredicates186,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90592,8 +91846,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-name-only',
       kind: 'forbid',
-      guard: sharedPredicates186 as typeof sharedPredicates186,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90601,8 +91855,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates186 as typeof sharedPredicates186,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90610,8 +91864,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-default',
       kind: 'forbid',
-      guard: sharedPredicates186 as typeof sharedPredicates186,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90619,8 +91873,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-comment',
       kind: 'forbid',
-      guard: sharedPredicates186 as typeof sharedPredicates186,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90628,7 +91882,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates186 as typeof sharedPredicates186,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90637,7 +91891,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-write-file',
       kind: 'forbid',
-      guard: sharedPredicates186 as typeof sharedPredicates186,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90646,8 +91900,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.rename-section-fixed',
       kind: 'forbid',
-      guard: sharedPredicates186 as typeof sharedPredicates186,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90658,7 +91912,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 1,
-      guard: sharedPredicates187 as typeof sharedPredicates187,
+      guard: sharedPredicates189 as typeof sharedPredicates189,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90666,8 +91920,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-name-only',
       kind: 'forbid',
-      guard: sharedPredicates187 as typeof sharedPredicates187,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates189 as typeof sharedPredicates189,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90675,8 +91929,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates187 as typeof sharedPredicates187,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates189 as typeof sharedPredicates189,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90684,8 +91938,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-default',
       kind: 'forbid',
-      guard: sharedPredicates187 as typeof sharedPredicates187,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates189 as typeof sharedPredicates189,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90693,8 +91947,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-comment',
       kind: 'forbid',
-      guard: sharedPredicates187 as typeof sharedPredicates187,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates189 as typeof sharedPredicates189,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90702,7 +91956,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates187 as typeof sharedPredicates187,
+      guard: sharedPredicates189 as typeof sharedPredicates189,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90711,7 +91965,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-write-file',
       kind: 'forbid',
-      guard: sharedPredicates187 as typeof sharedPredicates187,
+      guard: sharedPredicates189 as typeof sharedPredicates189,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90720,8 +91974,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.remove-section-fixed',
       kind: 'forbid',
-      guard: sharedPredicates187 as typeof sharedPredicates187,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates189 as typeof sharedPredicates189,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90732,7 +91986,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 0,
       max: 0,
-      guard: sharedPredicates188 as typeof sharedPredicates188,
+      guard: sharedPredicates190 as typeof sharedPredicates190,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90740,8 +91994,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.list-default',
       kind: 'forbid',
-      guard: sharedPredicates188 as typeof sharedPredicates188,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates190 as typeof sharedPredicates190,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90749,8 +92003,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.list-comment',
       kind: 'forbid',
-      guard: sharedPredicates188 as typeof sharedPredicates188,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates190 as typeof sharedPredicates190,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90758,8 +92012,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.list-fixed',
       kind: 'forbid',
-      guard: sharedPredicates188 as typeof sharedPredicates188,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates190 as typeof sharedPredicates190,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90767,8 +92021,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-name-only',
       kind: 'forbid',
-      guard: sharedPredicates189 as typeof sharedPredicates189,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates191 as typeof sharedPredicates191,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90776,8 +92030,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates189 as typeof sharedPredicates189,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates191 as typeof sharedPredicates191,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90785,8 +92039,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-default',
       kind: 'forbid',
-      guard: sharedPredicates189 as typeof sharedPredicates189,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates191 as typeof sharedPredicates191,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90794,8 +92048,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-comment',
       kind: 'forbid',
-      guard: sharedPredicates189 as typeof sharedPredicates189,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates191 as typeof sharedPredicates191,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90803,7 +92057,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates189 as typeof sharedPredicates189,
+      guard: sharedPredicates191 as typeof sharedPredicates191,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90812,7 +92066,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-write-file',
       kind: 'forbid',
-      guard: sharedPredicates189 as typeof sharedPredicates189,
+      guard: sharedPredicates191 as typeof sharedPredicates191,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -90821,8 +92075,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.edit-fixed',
       kind: 'forbid',
-      guard: sharedPredicates189 as typeof sharedPredicates189,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates191 as typeof sharedPredicates191,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90833,7 +92087,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates190 as typeof sharedPredicates190,
+      guard: sharedPredicates192 as typeof sharedPredicates192,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90841,8 +92095,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-name-only',
       kind: 'forbid',
-      guard: sharedPredicates190 as typeof sharedPredicates190,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates192 as typeof sharedPredicates192,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90850,8 +92104,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates190 as typeof sharedPredicates190,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates192 as typeof sharedPredicates192,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90859,8 +92113,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-default',
       kind: 'forbid',
-      guard: sharedPredicates190 as typeof sharedPredicates190,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates192 as typeof sharedPredicates192,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90868,8 +92122,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-comment',
       kind: 'forbid',
-      guard: sharedPredicates190 as typeof sharedPredicates190,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates192 as typeof sharedPredicates192,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90877,8 +92131,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-fixed',
       kind: 'forbid',
-      guard: sharedPredicates190 as typeof sharedPredicates190,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates192 as typeof sharedPredicates192,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90886,8 +92140,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-color-type',
       kind: 'forbid',
-      guard: sharedPredicates190 as typeof sharedPredicates190,
-      when: sharedPredicates191 as typeof sharedPredicates191,
+      guard: sharedPredicates192 as typeof sharedPredicates192,
+      when: sharedPredicates193 as typeof sharedPredicates193,
       origin: 'git',
       reason: 'Legacy color actions cannot select a variable type.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90898,7 +92152,7 @@ const commandSpec308 = {
       key: 'operands',
       min: 1,
       max: 2,
-      guard: sharedPredicates192 as typeof sharedPredicates192,
+      guard: sharedPredicates194 as typeof sharedPredicates194,
       origin: 'git',
       reason: 'The selected legacy action restricts positional argument count.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90934,13 +92188,13 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand1',
       parser: 'config-value-bool',
-      guard: sharedPredicates192 as typeof sharedPredicates192,
+      guard: sharedPredicates194 as typeof sharedPredicates194,
     },
     {
       id: 'cli.config.get-colorbool-name-only',
       kind: 'forbid',
-      guard: sharedPredicates192 as typeof sharedPredicates192,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates194 as typeof sharedPredicates194,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90948,8 +92202,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates192 as typeof sharedPredicates192,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates194 as typeof sharedPredicates194,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90957,8 +92211,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-default',
       kind: 'forbid',
-      guard: sharedPredicates192 as typeof sharedPredicates192,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates194 as typeof sharedPredicates194,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90966,8 +92220,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-comment',
       kind: 'forbid',
-      guard: sharedPredicates192 as typeof sharedPredicates192,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates194 as typeof sharedPredicates194,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90975,8 +92229,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-fixed',
       kind: 'forbid',
-      guard: sharedPredicates192 as typeof sharedPredicates192,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates194 as typeof sharedPredicates194,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90984,8 +92238,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.get-colorbool-type',
       kind: 'forbid',
-      guard: sharedPredicates192 as typeof sharedPredicates192,
-      when: sharedPredicates191 as typeof sharedPredicates191,
+      guard: sharedPredicates194 as typeof sharedPredicates194,
+      when: sharedPredicates193 as typeof sharedPredicates193,
       origin: 'git',
       reason: 'Legacy color actions cannot select a variable type.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -90993,8 +92247,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.implicit-get-name-only',
       kind: 'forbid',
-      guard: sharedPredicates193 as typeof sharedPredicates193,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates195 as typeof sharedPredicates195,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91002,8 +92256,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.implicit-get-comment',
       kind: 'forbid',
-      guard: sharedPredicates193 as typeof sharedPredicates193,
-      when: sharedPredicates175 as typeof sharedPredicates175,
+      guard: sharedPredicates195 as typeof sharedPredicates195,
+      when: sharedPredicates177 as typeof sharedPredicates177,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91011,7 +92265,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.implicit-get-fixed',
       kind: 'arity',
-      guard: sharedPredicates193 as typeof sharedPredicates193,
+      guard: sharedPredicates195 as typeof sharedPredicates195,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -91025,8 +92279,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-name-only',
       kind: 'forbid',
-      guard: sharedPredicates194 as typeof sharedPredicates194,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates196 as typeof sharedPredicates196,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91034,8 +92288,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates194 as typeof sharedPredicates194,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates196 as typeof sharedPredicates196,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91043,8 +92297,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-default',
       kind: 'forbid',
-      guard: sharedPredicates194 as typeof sharedPredicates194,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates196 as typeof sharedPredicates196,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91052,7 +92306,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates194 as typeof sharedPredicates194,
+      guard: sharedPredicates196 as typeof sharedPredicates196,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -91061,7 +92315,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-write-file',
       kind: 'forbid',
-      guard: sharedPredicates194 as typeof sharedPredicates194,
+      guard: sharedPredicates196 as typeof sharedPredicates196,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -91070,8 +92324,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-fixed',
       kind: 'forbid',
-      guard: sharedPredicates194 as typeof sharedPredicates194,
-      when: sharedPredicates181 as typeof sharedPredicates181,
+      guard: sharedPredicates196 as typeof sharedPredicates196,
+      when: sharedPredicates183 as typeof sharedPredicates183,
       origin: 'git',
       reason: 'This action does not accept fixed-value matching.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91079,8 +92333,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-name-only',
       kind: 'forbid',
-      guard: sharedPredicates195 as typeof sharedPredicates195,
-      when: sharedPredicates150 as typeof sharedPredicates150,
+      guard: sharedPredicates197 as typeof sharedPredicates197,
+      when: sharedPredicates152 as typeof sharedPredicates152,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91088,8 +92342,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-show-origin',
       kind: 'forbid',
-      guard: sharedPredicates195 as typeof sharedPredicates195,
-      when: sharedPredicates180 as typeof sharedPredicates180,
+      guard: sharedPredicates197 as typeof sharedPredicates197,
+      when: sharedPredicates182 as typeof sharedPredicates182,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91097,8 +92351,8 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-default',
       kind: 'forbid',
-      guard: sharedPredicates195 as typeof sharedPredicates195,
-      when: sharedPredicates177 as typeof sharedPredicates177,
+      guard: sharedPredicates197 as typeof sharedPredicates197,
+      when: sharedPredicates179 as typeof sharedPredicates179,
       origin: 'git',
       reason: 'This display or write modifier is unavailable for the selected legacy action.',
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
@@ -91106,7 +92360,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-write-blob',
       kind: 'forbid',
-      guard: sharedPredicates195 as typeof sharedPredicates195,
+      guard: sharedPredicates197 as typeof sharedPredicates197,
       when: sharedPredicates58 as typeof sharedPredicates58,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -91115,7 +92369,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-write-file',
       kind: 'forbid',
-      guard: sharedPredicates195 as typeof sharedPredicates195,
+      guard: sharedPredicates197 as typeof sharedPredicates197,
       when: sharedPredicates59 as typeof sharedPredicates59,
       origin: 'git',
       reason: 'Config writes and editing cannot target a blob or standard input.',
@@ -91124,7 +92378,7 @@ const commandSpec308 = {
     {
       id: 'cli.config.set-all-fixed',
       kind: 'arity',
-      guard: sharedPredicates195 as typeof sharedPredicates195,
+      guard: sharedPredicates197 as typeof sharedPredicates197,
       when: {
         key: 'fixed-value',
         test: 'active',
@@ -91144,7 +92398,7 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand0',
       parser: 'config-key',
-      guard: sharedPredicates174 as typeof sharedPredicates174,
+      guard: sharedPredicates176 as typeof sharedPredicates176,
     },
     {
       id: 'cli.config.get-all-key',
@@ -91155,7 +92409,7 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand0',
       parser: 'config-key',
-      guard: sharedPredicates176 as typeof sharedPredicates176,
+      guard: sharedPredicates178 as typeof sharedPredicates178,
     },
     {
       id: 'cli.config.unset-key',
@@ -91166,7 +92420,7 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand0',
       parser: 'config-key',
-      guard: sharedPredicates184 as typeof sharedPredicates184,
+      guard: sharedPredicates186 as typeof sharedPredicates186,
     },
     {
       id: 'cli.config.unset-all-key',
@@ -91177,7 +92431,7 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand0',
       parser: 'config-key',
-      guard: sharedPredicates185 as typeof sharedPredicates185,
+      guard: sharedPredicates187 as typeof sharedPredicates187,
     },
     {
       id: 'cli.config.add-key',
@@ -91188,7 +92442,7 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand0',
       parser: 'config-key',
-      guard: sharedPredicates183 as typeof sharedPredicates183,
+      guard: sharedPredicates185 as typeof sharedPredicates185,
     },
     {
       id: 'cli.config.replace-all-key',
@@ -91199,7 +92453,7 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand0',
       parser: 'config-key',
-      guard: sharedPredicates182 as typeof sharedPredicates182,
+      guard: sharedPredicates184 as typeof sharedPredicates184,
     },
     {
       id: 'cli.config.implicit-key',
@@ -91486,7 +92740,7 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand1',
       parser: 'config-url',
-      guard: sharedPredicates179 as typeof sharedPredicates179,
+      guard: sharedPredicates181 as typeof sharedPredicates181,
     },
     {
       id: 'cli.config.rename-section-section',
@@ -91497,7 +92751,7 @@ const commandSpec308 = {
       source: 'https://github.com/git/git/blob/v2.55.0/builtin/config.c',
       key: 'operand1',
       parser: 'config-section-name',
-      guard: sharedPredicates186 as typeof sharedPredicates186,
+      guard: sharedPredicates188 as typeof sharedPredicates188,
     },
     {
       id: 'cli.config.comment-line',
@@ -91864,7 +93118,7 @@ const commandSpec310 = {
       value: 'flag',
     },
     '--tags': sharedOption73 as typeof sharedOption73,
-    '--maintenance': sharedOption1457 as typeof sharedOption1457,
+    '--maintenance': sharedOption1460 as typeof sharedOption1460,
     '--no-branch': sharedOption190 as typeof sharedOption190,
     '--no-full-clone': {
       key: 'full-clone',
@@ -91878,10 +93132,10 @@ const commandSpec310 = {
       set: false,
     },
     '--no-tags': sharedOption76 as typeof sharedOption76,
-    '--no-maintenance': sharedOption1458 as typeof sharedOption1458,
+    '--no-maintenance': sharedOption1461 as typeof sharedOption1461,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -91902,8 +93156,8 @@ const commandSpec311 = {
   argv: ['scalar', 'list'],
   executable: 'scalar',
   options: {
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -91925,11 +93179,11 @@ const commandSpec312 = {
   argv: ['scalar', 'register'],
   executable: 'scalar',
   options: {
-    '--maintenance': sharedOption1457 as typeof sharedOption1457,
-    '--no-maintenance': sharedOption1458 as typeof sharedOption1458,
+    '--maintenance': sharedOption1460 as typeof sharedOption1460,
+    '--no-maintenance': sharedOption1461 as typeof sharedOption1461,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -91951,8 +93205,8 @@ const commandSpec313 = {
   executable: 'scalar',
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -91974,8 +93228,8 @@ const commandSpec314 = {
   executable: 'scalar',
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -92018,8 +93272,8 @@ const commandSpec315 = {
       clear: true,
     },
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -92051,7 +93305,7 @@ const commandSpec315 = {
       kind: 'value',
       key: 'maintenance',
       allowed: ['enable', 'disable', 'keep'],
-      guard: sharedPredicates173 as typeof sharedPredicates173,
+      guard: sharedPredicates175 as typeof sharedPredicates175,
       origin: 'git',
       reason:
         'Maintenance mode is checked only in the all-enlistments branch, after final option replacement.',
@@ -92066,8 +93320,8 @@ const commandSpec316 = {
   executable: 'scalar',
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -92089,8 +93343,8 @@ const commandSpec317 = {
   executable: 'scalar',
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -92113,12 +93367,12 @@ const commandSpec318 = {
   options: {
     '--verbose': sharedOption7 as typeof sharedOption7,
     '-v': sharedOption7 as typeof sharedOption7,
-    '--build-options': sharedOption1284 as typeof sharedOption1284,
+    '--build-options': sharedOption1287 as typeof sharedOption1287,
     '--no-verbose': sharedOption29 as typeof sharedOption29,
-    '--no-build-options': sharedOption1285 as typeof sharedOption1285,
+    '--no-build-options': sharedOption1288 as typeof sharedOption1288,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -92140,8 +93394,8 @@ const commandSpec319 = {
   executable: 'scalar',
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '-C': sharedOption1459 as typeof sharedOption1459,
-    '-c': sharedOption1460 as typeof sharedOption1460,
+    '-C': sharedOption1462 as typeof sharedOption1462,
+    '-c': sharedOption1463 as typeof sharedOption1463,
   },
   rules: [
     {
@@ -92245,11 +93499,11 @@ const commandSpec322 = {
   argv: ['gitweb'],
   executable: 'gitweb',
   options: {
-    '--fastcgi': sharedOption1461 as typeof sharedOption1461,
-    '--fcgi': sharedOption1461 as typeof sharedOption1461,
-    '-f': sharedOption1461 as typeof sharedOption1461,
-    '--nproc': sharedOption1462 as typeof sharedOption1462,
-    '-n': sharedOption1462 as typeof sharedOption1462,
+    '--fastcgi': sharedOption1464 as typeof sharedOption1464,
+    '--fcgi': sharedOption1464 as typeof sharedOption1464,
+    '-f': sharedOption1464 as typeof sharedOption1464,
+    '--nproc': sharedOption1465 as typeof sharedOption1465,
+    '-n': sharedOption1465 as typeof sharedOption1465,
   },
   rules: [],
   source: 'gitweb/gitweb.perl:evaluate_argv',
@@ -92259,8 +93513,8 @@ const commandSpec322 = {
 const commandSpec323 = {
   argv: ['filter-branch'],
   options: {
-    '--help': sharedOption1422 as typeof sharedOption1422,
-    '-h': sharedOption1422 as typeof sharedOption1422,
+    '--help': sharedOption1425 as typeof sharedOption1425,
+    '-h': sharedOption1425 as typeof sharedOption1425,
     '--force': sharedOption222 as typeof sharedOption222,
     '-f': sharedOption222 as typeof sharedOption222,
     '--remap-to-ancestor': {
@@ -92363,7 +93617,7 @@ const commandSpec324 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
-    '--keep-non-patch': sharedOption1131 as typeof sharedOption1131,
+    '--keep-non-patch': sharedOption1134 as typeof sharedOption1134,
     '--author': sharedOption93 as typeof sharedOption93,
     '--patches': {
       key: 'patches',
@@ -92383,19 +93637,19 @@ const commandSpec325 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--start': sharedOption1463 as typeof sharedOption1463,
-    '--stop': sharedOption1464 as typeof sharedOption1464,
-    '--restart': sharedOption1465 as typeof sharedOption1465,
+    '--start': sharedOption1466 as typeof sharedOption1466,
+    '--stop': sharedOption1467 as typeof sharedOption1467,
+    '--restart': sharedOption1468 as typeof sharedOption1468,
     '--local': sharedOption162 as typeof sharedOption162,
     '-l': sharedOption162 as typeof sharedOption162,
-    '-p': sharedOption1448 as typeof sharedOption1448,
-    '--port': sharedOption1448 as typeof sharedOption1448,
-    '-d': sharedOption1466 as typeof sharedOption1466,
-    '--httpd': sharedOption1466 as typeof sharedOption1466,
-    '-b': sharedOption1467 as typeof sharedOption1467,
-    '--browser': sharedOption1467 as typeof sharedOption1467,
-    '-m': sharedOption1468 as typeof sharedOption1468,
-    '--module-path': sharedOption1468 as typeof sharedOption1468,
+    '-p': sharedOption1451 as typeof sharedOption1451,
+    '--port': sharedOption1451 as typeof sharedOption1451,
+    '-d': sharedOption1469 as typeof sharedOption1469,
+    '--httpd': sharedOption1469 as typeof sharedOption1469,
+    '-b': sharedOption1470 as typeof sharedOption1470,
+    '--browser': sharedOption1470 as typeof sharedOption1470,
+    '-m': sharedOption1471 as typeof sharedOption1471,
+    '--module-path': sharedOption1471 as typeof sharedOption1471,
   },
   rules: [
     {
@@ -92417,19 +93671,19 @@ const commandSpec326 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--start': sharedOption1463 as typeof sharedOption1463,
-    '--stop': sharedOption1464 as typeof sharedOption1464,
-    '--restart': sharedOption1465 as typeof sharedOption1465,
+    '--start': sharedOption1466 as typeof sharedOption1466,
+    '--stop': sharedOption1467 as typeof sharedOption1467,
+    '--restart': sharedOption1468 as typeof sharedOption1468,
     '--local': sharedOption162 as typeof sharedOption162,
     '-l': sharedOption162 as typeof sharedOption162,
-    '-p': sharedOption1448 as typeof sharedOption1448,
-    '--port': sharedOption1448 as typeof sharedOption1448,
-    '-d': sharedOption1466 as typeof sharedOption1466,
-    '--httpd': sharedOption1466 as typeof sharedOption1466,
-    '-b': sharedOption1467 as typeof sharedOption1467,
-    '--browser': sharedOption1467 as typeof sharedOption1467,
-    '-m': sharedOption1468 as typeof sharedOption1468,
-    '--module-path': sharedOption1468 as typeof sharedOption1468,
+    '-p': sharedOption1451 as typeof sharedOption1451,
+    '--port': sharedOption1451 as typeof sharedOption1451,
+    '-d': sharedOption1469 as typeof sharedOption1469,
+    '--httpd': sharedOption1469 as typeof sharedOption1469,
+    '-b': sharedOption1470 as typeof sharedOption1470,
+    '--browser': sharedOption1470 as typeof sharedOption1470,
+    '-m': sharedOption1471 as typeof sharedOption1471,
+    '--module-path': sharedOption1471 as typeof sharedOption1471,
   },
   rules: [
     {
@@ -92451,19 +93705,19 @@ const commandSpec327 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--start': sharedOption1463 as typeof sharedOption1463,
-    '--stop': sharedOption1464 as typeof sharedOption1464,
-    '--restart': sharedOption1465 as typeof sharedOption1465,
+    '--start': sharedOption1466 as typeof sharedOption1466,
+    '--stop': sharedOption1467 as typeof sharedOption1467,
+    '--restart': sharedOption1468 as typeof sharedOption1468,
     '--local': sharedOption162 as typeof sharedOption162,
     '-l': sharedOption162 as typeof sharedOption162,
-    '-p': sharedOption1448 as typeof sharedOption1448,
-    '--port': sharedOption1448 as typeof sharedOption1448,
-    '-d': sharedOption1466 as typeof sharedOption1466,
-    '--httpd': sharedOption1466 as typeof sharedOption1466,
-    '-b': sharedOption1467 as typeof sharedOption1467,
-    '--browser': sharedOption1467 as typeof sharedOption1467,
-    '-m': sharedOption1468 as typeof sharedOption1468,
-    '--module-path': sharedOption1468 as typeof sharedOption1468,
+    '-p': sharedOption1451 as typeof sharedOption1451,
+    '--port': sharedOption1451 as typeof sharedOption1451,
+    '-d': sharedOption1469 as typeof sharedOption1469,
+    '--httpd': sharedOption1469 as typeof sharedOption1469,
+    '-b': sharedOption1470 as typeof sharedOption1470,
+    '--browser': sharedOption1470 as typeof sharedOption1470,
+    '-m': sharedOption1471 as typeof sharedOption1471,
+    '--module-path': sharedOption1471 as typeof sharedOption1471,
   },
   rules: [
     {
@@ -92485,19 +93739,19 @@ const commandSpec328 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--start': sharedOption1463 as typeof sharedOption1463,
-    '--stop': sharedOption1464 as typeof sharedOption1464,
-    '--restart': sharedOption1465 as typeof sharedOption1465,
+    '--start': sharedOption1466 as typeof sharedOption1466,
+    '--stop': sharedOption1467 as typeof sharedOption1467,
+    '--restart': sharedOption1468 as typeof sharedOption1468,
     '--local': sharedOption162 as typeof sharedOption162,
     '-l': sharedOption162 as typeof sharedOption162,
-    '-p': sharedOption1448 as typeof sharedOption1448,
-    '--port': sharedOption1448 as typeof sharedOption1448,
-    '-d': sharedOption1466 as typeof sharedOption1466,
-    '--httpd': sharedOption1466 as typeof sharedOption1466,
-    '-b': sharedOption1467 as typeof sharedOption1467,
-    '--browser': sharedOption1467 as typeof sharedOption1467,
-    '-m': sharedOption1468 as typeof sharedOption1468,
-    '--module-path': sharedOption1468 as typeof sharedOption1468,
+    '-p': sharedOption1451 as typeof sharedOption1451,
+    '--port': sharedOption1451 as typeof sharedOption1451,
+    '-d': sharedOption1469 as typeof sharedOption1469,
+    '--httpd': sharedOption1469 as typeof sharedOption1469,
+    '-b': sharedOption1470 as typeof sharedOption1470,
+    '--browser': sharedOption1470 as typeof sharedOption1470,
+    '-m': sharedOption1471 as typeof sharedOption1471,
+    '--module-path': sharedOption1471 as typeof sharedOption1471,
   },
   rules: [
     {
@@ -92517,7 +93771,7 @@ const commandSpec328 = {
 const commandSpec329 = {
   argv: ['shell'],
   options: {
-    '--help': sharedOption1422 as typeof sharedOption1422,
+    '--help': sharedOption1425 as typeof sharedOption1425,
     '-c': {
       key: 'command',
       value: 'string',
@@ -92592,13 +93846,13 @@ const commandSpec330 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-f': sharedOption1140 as typeof sharedOption1140,
+    '-f': sharedOption1143 as typeof sharedOption1143,
     '-T': {
       key: 'T',
       value: 'flag',
     },
     '-v': sharedOption590 as typeof sharedOption590,
-    '-a': sharedOption1260 as typeof sharedOption1260,
+    '-a': sharedOption1263 as typeof sharedOption1263,
     '-t': sharedOption0 as typeof sharedOption0,
     '-D': {
       key: 'D',
@@ -92626,7 +93880,7 @@ const commandSpec331 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-u': sharedOption1250 as typeof sharedOption1250,
+    '-u': sharedOption1253 as typeof sharedOption1253,
     '-P': {
       key: 'P',
       value: 'flag',
@@ -92636,16 +93890,16 @@ const commandSpec331 = {
       value: 'flag',
     },
     '-v': sharedOption590 as typeof sharedOption590,
-    '-c': sharedOption1323 as typeof sharedOption1323,
-    '-f': sharedOption1140 as typeof sharedOption1140,
+    '-c': sharedOption1326 as typeof sharedOption1326,
+    '-f': sharedOption1143 as typeof sharedOption1143,
     '-k': sharedOption53 as typeof sharedOption53,
-    '-a': sharedOption1260 as typeof sharedOption1260,
+    '-a': sharedOption1263 as typeof sharedOption1263,
     '-W': {
       key: 'W',
       value: 'flag',
     },
-    '-m': sharedOption1117 as typeof sharedOption1117,
-    '-d': sharedOption1469 as typeof sharedOption1469,
+    '-m': sharedOption1121 as typeof sharedOption1121,
+    '-d': sharedOption1472 as typeof sharedOption1472,
     '-w': {
       key: 'w',
       value: 'string',
@@ -92672,45 +93926,45 @@ const commandSpec332 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '-a': sharedOption1260 as typeof sharedOption1260,
-    '-i': sharedOption1251 as typeof sharedOption1251,
+    '-a': sharedOption1263 as typeof sharedOption1263,
+    '-i': sharedOption1254 as typeof sharedOption1254,
     '-v': sharedOption590 as typeof sharedOption590,
-    '-m': sharedOption1249 as typeof sharedOption1249,
+    '-m': sharedOption1252 as typeof sharedOption1252,
     '-k': sharedOption53 as typeof sharedOption53,
-    '-u': sharedOption1250 as typeof sharedOption1250,
+    '-u': sharedOption1253 as typeof sharedOption1253,
     '-R': sharedOption437 as typeof sharedOption437,
-    '-o': sharedOption1470 as typeof sharedOption1470,
-    '-d': sharedOption1469 as typeof sharedOption1469,
-    '-p': sharedOption1116 as typeof sharedOption1116,
-    '-r': sharedOption1471 as typeof sharedOption1471,
-    '-C': sharedOption1136 as typeof sharedOption1136,
-    '-z': sharedOption1472 as typeof sharedOption1472,
-    '-s': sharedOption1473 as typeof sharedOption1473,
-    '-M': sharedOption1474 as typeof sharedOption1474,
-    '-P': sharedOption1475 as typeof sharedOption1475,
-    '-A': sharedOption1476 as typeof sharedOption1476,
-    '-S': sharedOption1477 as typeof sharedOption1477,
-    '-L': sharedOption834 as typeof sharedOption834,
+    '-o': sharedOption1473 as typeof sharedOption1473,
+    '-d': sharedOption1472 as typeof sharedOption1472,
+    '-p': sharedOption1120 as typeof sharedOption1120,
+    '-r': sharedOption1474 as typeof sharedOption1474,
+    '-C': sharedOption1139 as typeof sharedOption1139,
+    '-z': sharedOption1475 as typeof sharedOption1475,
+    '-s': sharedOption1476 as typeof sharedOption1476,
+    '-M': sharedOption1477 as typeof sharedOption1477,
+    '-P': sharedOption1478 as typeof sharedOption1478,
+    '-A': sharedOption1479 as typeof sharedOption1479,
+    '-S': sharedOption1480 as typeof sharedOption1480,
+    '-L': sharedOption838 as typeof sharedOption838,
     '--h': sharedOption5 as typeof sharedOption5,
-    '--a': sharedOption1260 as typeof sharedOption1260,
-    '--i': sharedOption1251 as typeof sharedOption1251,
+    '--a': sharedOption1263 as typeof sharedOption1263,
+    '--i': sharedOption1254 as typeof sharedOption1254,
     '--v': sharedOption590 as typeof sharedOption590,
-    '--m': sharedOption1249 as typeof sharedOption1249,
+    '--m': sharedOption1252 as typeof sharedOption1252,
     '--k': sharedOption53 as typeof sharedOption53,
-    '--u': sharedOption1250 as typeof sharedOption1250,
+    '--u': sharedOption1253 as typeof sharedOption1253,
     '--R': sharedOption437 as typeof sharedOption437,
-    '--o': sharedOption1470 as typeof sharedOption1470,
-    '--d': sharedOption1469 as typeof sharedOption1469,
-    '--p': sharedOption1116 as typeof sharedOption1116,
-    '--r': sharedOption1471 as typeof sharedOption1471,
-    '--C': sharedOption1136 as typeof sharedOption1136,
-    '--z': sharedOption1472 as typeof sharedOption1472,
-    '--s': sharedOption1473 as typeof sharedOption1473,
-    '--M': sharedOption1474 as typeof sharedOption1474,
-    '--P': sharedOption1475 as typeof sharedOption1475,
-    '--A': sharedOption1476 as typeof sharedOption1476,
-    '--S': sharedOption1477 as typeof sharedOption1477,
-    '--L': sharedOption834 as typeof sharedOption834,
+    '--o': sharedOption1473 as typeof sharedOption1473,
+    '--d': sharedOption1472 as typeof sharedOption1472,
+    '--p': sharedOption1120 as typeof sharedOption1120,
+    '--r': sharedOption1474 as typeof sharedOption1474,
+    '--C': sharedOption1139 as typeof sharedOption1139,
+    '--z': sharedOption1475 as typeof sharedOption1475,
+    '--s': sharedOption1476 as typeof sharedOption1476,
+    '--M': sharedOption1477 as typeof sharedOption1477,
+    '--P': sharedOption1478 as typeof sharedOption1478,
+    '--A': sharedOption1479 as typeof sharedOption1479,
+    '--S': sharedOption1480 as typeof sharedOption1480,
+    '--L': sharedOption838 as typeof sharedOption838,
   },
   rules: [
     {
@@ -92731,16 +93985,16 @@ const commandSpec332 = {
 const commandSpec333 = {
   argv: ['cvsserver'],
   options: {
-    '-h': sharedOption1180 as typeof sharedOption1180,
-    '-H': sharedOption1180 as typeof sharedOption1180,
-    '--h': sharedOption1180 as typeof sharedOption1180,
-    '--H': sharedOption1180 as typeof sharedOption1180,
-    '--version': sharedOption1478 as typeof sharedOption1478,
-    '-V': sharedOption1478 as typeof sharedOption1478,
-    '--V': sharedOption1478 as typeof sharedOption1478,
-    '--base-path': sharedOption1449 as typeof sharedOption1449,
-    '--strict-paths': sharedOption1447 as typeof sharedOption1447,
-    '--export-all': sharedOption1446 as typeof sharedOption1446,
+    '-h': sharedOption1183 as typeof sharedOption1183,
+    '-H': sharedOption1183 as typeof sharedOption1183,
+    '--h': sharedOption1183 as typeof sharedOption1183,
+    '--H': sharedOption1183 as typeof sharedOption1183,
+    '--version': sharedOption1481 as typeof sharedOption1481,
+    '-V': sharedOption1481 as typeof sharedOption1481,
+    '--V': sharedOption1481 as typeof sharedOption1481,
+    '--base-path': sharedOption1452 as typeof sharedOption1452,
+    '--strict-paths': sharedOption1450 as typeof sharedOption1450,
+    '--export-all': sharedOption1449 as typeof sharedOption1449,
   },
   rules: [
     {
@@ -92748,7 +94002,7 @@ const commandSpec333 = {
       kind: 'arity',
       key: 'operands',
       min: 1,
-      guard: sharedPredicates196 as typeof sharedPredicates196,
+      guard: sharedPredicates198 as typeof sharedPredicates198,
       when: {
         key: 'export-all',
         test: 'active',
@@ -92814,16 +94068,16 @@ const commandSpec333 = {
 const commandSpec334 = {
   argv: ['cvsserver', 'server'],
   options: {
-    '-h': sharedOption1479 as typeof sharedOption1479,
-    '-H': sharedOption1479 as typeof sharedOption1479,
-    '--h': sharedOption1479 as typeof sharedOption1479,
-    '--H': sharedOption1479 as typeof sharedOption1479,
-    '--version': sharedOption1480 as typeof sharedOption1480,
-    '-V': sharedOption1480 as typeof sharedOption1480,
-    '--V': sharedOption1480 as typeof sharedOption1480,
-    '--base-path': sharedOption1481 as typeof sharedOption1481,
-    '--strict-paths': sharedOption1482 as typeof sharedOption1482,
-    '--export-all': sharedOption1483 as typeof sharedOption1483,
+    '-h': sharedOption1482 as typeof sharedOption1482,
+    '-H': sharedOption1482 as typeof sharedOption1482,
+    '--h': sharedOption1482 as typeof sharedOption1482,
+    '--H': sharedOption1482 as typeof sharedOption1482,
+    '--version': sharedOption1483 as typeof sharedOption1483,
+    '-V': sharedOption1483 as typeof sharedOption1483,
+    '--V': sharedOption1483 as typeof sharedOption1483,
+    '--base-path': sharedOption1484 as typeof sharedOption1484,
+    '--strict-paths': sharedOption1485 as typeof sharedOption1485,
+    '--export-all': sharedOption1486 as typeof sharedOption1486,
   },
   rules: [
     {
@@ -92831,7 +94085,7 @@ const commandSpec334 = {
       kind: 'arity',
       key: 'operands',
       min: 1,
-      guard: sharedPredicates196 as typeof sharedPredicates196,
+      guard: sharedPredicates198 as typeof sharedPredicates198,
       when: {
         key: 'export-all',
         test: 'active',
@@ -92849,16 +94103,16 @@ const commandSpec334 = {
 const commandSpec335 = {
   argv: ['cvsserver', 'pserver'],
   options: {
-    '-h': sharedOption1479 as typeof sharedOption1479,
-    '-H': sharedOption1479 as typeof sharedOption1479,
-    '--h': sharedOption1479 as typeof sharedOption1479,
-    '--H': sharedOption1479 as typeof sharedOption1479,
-    '--version': sharedOption1480 as typeof sharedOption1480,
-    '-V': sharedOption1480 as typeof sharedOption1480,
-    '--V': sharedOption1480 as typeof sharedOption1480,
-    '--base-path': sharedOption1481 as typeof sharedOption1481,
-    '--strict-paths': sharedOption1482 as typeof sharedOption1482,
-    '--export-all': sharedOption1483 as typeof sharedOption1483,
+    '-h': sharedOption1482 as typeof sharedOption1482,
+    '-H': sharedOption1482 as typeof sharedOption1482,
+    '--h': sharedOption1482 as typeof sharedOption1482,
+    '--H': sharedOption1482 as typeof sharedOption1482,
+    '--version': sharedOption1483 as typeof sharedOption1483,
+    '-V': sharedOption1483 as typeof sharedOption1483,
+    '--V': sharedOption1483 as typeof sharedOption1483,
+    '--base-path': sharedOption1484 as typeof sharedOption1484,
+    '--strict-paths': sharedOption1485 as typeof sharedOption1485,
+    '--export-all': sharedOption1486 as typeof sharedOption1486,
   },
   rules: [
     {
@@ -92866,7 +94120,7 @@ const commandSpec335 = {
       kind: 'arity',
       key: 'operands',
       min: 1,
-      guard: sharedPredicates196 as typeof sharedPredicates196,
+      guard: sharedPredicates198 as typeof sharedPredicates198,
       when: {
         key: 'export-all',
         test: 'active',
@@ -92905,131 +94159,131 @@ const commandSpec336 = {
       key: 'translate-aliases',
       value: 'flag',
     },
-    '--sender': sharedOption1484 as typeof sharedOption1484,
-    '--from': sharedOption1484 as typeof sharedOption1484,
+    '--sender': sharedOption1487 as typeof sharedOption1487,
+    '--from': sharedOption1487 as typeof sharedOption1487,
     '--in-reply-to': {
       key: 'in-reply-to',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--reply-to': {
       key: 'reply-to',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--subject': {
       key: 'subject',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--to': {
       key: 'to',
       value: 'string',
       repeat: true,
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--to-cmd': {
       key: 'to-cmd',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--no-to': {
       key: 'no-to',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--cc': {
       key: 'cc',
       value: 'string',
       repeat: true,
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--no-cc': {
       key: 'no-cc',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--bcc': {
       key: 'bcc',
       value: 'string',
       repeat: true,
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--no-bcc': {
       key: 'no-bcc',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--chain-reply-to': {
       key: 'chain-reply-to',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-chain-reply-to': sharedOption1485 as typeof sharedOption1485,
-    '--nochain-reply-to': sharedOption1485 as typeof sharedOption1485,
+    '--no-chain-reply-to': sharedOption1488 as typeof sharedOption1488,
+    '--nochain-reply-to': sharedOption1488 as typeof sharedOption1488,
     '--sendmail-cmd': {
       key: 'sendmail-cmd',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-server': {
       key: 'smtp-server',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-server-option': {
       key: 'smtp-server-option',
       value: 'string',
       repeat: true,
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-server-port': {
       key: 'smtp-server-port',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-user': {
       key: 'smtp-user',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-pass': {
       key: 'smtp-pass',
       value: 'optional-string',
       set: '',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-ssl': {
       key: 'smtp-encryption',
       value: 'flag',
       set: 'ssl',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-encryption': {
       key: 'smtp-encryption',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-ssl-cert-path': {
       key: 'smtp-ssl-cert-path',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-ssl-client-cert': {
       key: 'smtp-ssl-client-cert',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-ssl-client-key': {
       key: 'smtp-ssl-client-key',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-debug': {
       key: 'smtp-debug',
       value: 'optional-integer',
       set: 0,
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
       parser: 'perl-int-gnu',
       parserErrorKey: 'invalid-integer',
     },
@@ -93037,193 +94291,193 @@ const commandSpec336 = {
       key: 'smtp-domain',
       value: 'optional-string',
       set: '',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--smtp-auth': {
       key: 'smtp-auth',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--no-smtp-auth': {
       key: 'smtp-auth',
       value: 'flag',
       set: 'none',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--imap-sent-folder': {
       key: 'imap-sent-folder',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--use-imap-only': {
       key: 'use-imap-only',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-use-imap-only': sharedOption1486 as typeof sharedOption1486,
-    '--nouse-imap-only': sharedOption1486 as typeof sharedOption1486,
+    '--no-use-imap-only': sharedOption1489 as typeof sharedOption1489,
+    '--nouse-imap-only': sharedOption1489 as typeof sharedOption1489,
     '--annotate': {
       key: 'annotate',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-annotate': sharedOption1487 as typeof sharedOption1487,
-    '--noannotate': sharedOption1487 as typeof sharedOption1487,
+    '--no-annotate': sharedOption1490 as typeof sharedOption1490,
+    '--noannotate': sharedOption1490 as typeof sharedOption1490,
     '--compose': {
       key: 'compose',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--quiet': {
       key: 'quiet',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--cc-cmd': {
       key: 'cc-cmd',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--header-cmd': {
       key: 'header-cmd',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--no-header-cmd': {
       key: 'no-header-cmd',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--suppress-from': {
       key: 'suppress-from',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-suppress-from': sharedOption1488 as typeof sharedOption1488,
-    '--nosuppress-from': sharedOption1488 as typeof sharedOption1488,
+    '--no-suppress-from': sharedOption1491 as typeof sharedOption1491,
+    '--nosuppress-from': sharedOption1491 as typeof sharedOption1491,
     '--suppress-cc': {
       key: 'suppress-cc',
       value: 'string',
       repeat: true,
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--signed-off-cc': sharedOption1489 as typeof sharedOption1489,
-    '--no-signed-off-cc': sharedOption1490 as typeof sharedOption1490,
-    '--nosigned-off-cc': sharedOption1490 as typeof sharedOption1490,
-    '--signed-off-by-cc': sharedOption1489 as typeof sharedOption1489,
-    '--no-signed-off-by-cc': sharedOption1490 as typeof sharedOption1490,
-    '--nosigned-off-by-cc': sharedOption1490 as typeof sharedOption1490,
+    '--signed-off-cc': sharedOption1492 as typeof sharedOption1492,
+    '--no-signed-off-cc': sharedOption1493 as typeof sharedOption1493,
+    '--nosigned-off-cc': sharedOption1493 as typeof sharedOption1493,
+    '--signed-off-by-cc': sharedOption1492 as typeof sharedOption1492,
+    '--no-signed-off-by-cc': sharedOption1493 as typeof sharedOption1493,
+    '--nosigned-off-by-cc': sharedOption1493 as typeof sharedOption1493,
     '--cc-cover': {
       key: 'cc-cover',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-cc-cover': sharedOption1491 as typeof sharedOption1491,
-    '--nocc-cover': sharedOption1491 as typeof sharedOption1491,
+    '--no-cc-cover': sharedOption1494 as typeof sharedOption1494,
+    '--nocc-cover': sharedOption1494 as typeof sharedOption1494,
     '--to-cover': {
       key: 'to-cover',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-to-cover': sharedOption1492 as typeof sharedOption1492,
-    '--noto-cover': sharedOption1492 as typeof sharedOption1492,
+    '--no-to-cover': sharedOption1495 as typeof sharedOption1495,
+    '--noto-cover': sharedOption1495 as typeof sharedOption1495,
     '--confirm': {
       key: 'confirm',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--dry-run': {
       key: 'dry-run',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--envelope-sender': {
       key: 'envelope-sender',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--thread': {
       key: 'thread',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-thread': sharedOption1493 as typeof sharedOption1493,
-    '--nothread': sharedOption1493 as typeof sharedOption1493,
+    '--no-thread': sharedOption1496 as typeof sharedOption1496,
+    '--nothread': sharedOption1496 as typeof sharedOption1496,
     '--validate': {
       key: 'validate',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-validate': sharedOption1494 as typeof sharedOption1494,
-    '--novalidate': sharedOption1494 as typeof sharedOption1494,
+    '--no-validate': sharedOption1497 as typeof sharedOption1497,
+    '--novalidate': sharedOption1497 as typeof sharedOption1497,
     '--transfer-encoding': {
       key: 'transfer-encoding',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--mailmap': sharedOption1495 as typeof sharedOption1495,
-    '--no-mailmap': sharedOption1496 as typeof sharedOption1496,
-    '--nomailmap': sharedOption1496 as typeof sharedOption1496,
-    '--use-mailmap': sharedOption1495 as typeof sharedOption1495,
-    '--no-use-mailmap': sharedOption1496 as typeof sharedOption1496,
-    '--nouse-mailmap': sharedOption1496 as typeof sharedOption1496,
+    '--mailmap': sharedOption1498 as typeof sharedOption1498,
+    '--no-mailmap': sharedOption1499 as typeof sharedOption1499,
+    '--nomailmap': sharedOption1499 as typeof sharedOption1499,
+    '--use-mailmap': sharedOption1498 as typeof sharedOption1498,
+    '--no-use-mailmap': sharedOption1499 as typeof sharedOption1499,
+    '--nouse-mailmap': sharedOption1499 as typeof sharedOption1499,
     '--format-patch': {
       key: 'format-patch',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-format-patch': sharedOption1497 as typeof sharedOption1497,
-    '--noformat-patch': sharedOption1497 as typeof sharedOption1497,
+    '--no-format-patch': sharedOption1500 as typeof sharedOption1500,
+    '--noformat-patch': sharedOption1500 as typeof sharedOption1500,
     '--8bit-encoding': {
       key: '8bit-encoding',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--compose-encoding': {
       key: 'compose-encoding',
       value: 'string',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--force': {
       key: 'force',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
     '--xmailer': {
       key: 'xmailer',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-xmailer': sharedOption1498 as typeof sharedOption1498,
-    '--noxmailer': sharedOption1498 as typeof sharedOption1498,
+    '--no-xmailer': sharedOption1501 as typeof sharedOption1501,
+    '--noxmailer': sharedOption1501 as typeof sharedOption1501,
     '--batch-size': {
       key: 'batch-size',
       value: 'integer',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
       parser: 'perl-int',
       parserErrorKey: 'invalid-integer',
     },
     '--relogin-delay': {
       key: 'relogin-delay',
       value: 'integer',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
       parser: 'perl-int',
       parserErrorKey: 'invalid-integer',
     },
     '--git-completion-helper': {
       key: 'git-completion-helper',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '-v': sharedOption1499 as typeof sharedOption1499,
-    '--v': sharedOption1499 as typeof sharedOption1499,
+    '-v': sharedOption1502 as typeof sharedOption1502,
+    '--v': sharedOption1502 as typeof sharedOption1502,
     '--outlook-id-fix': {
       key: 'outlook-id-fix',
       value: 'flag',
-      effects: sharedEffects60 as typeof sharedEffects60,
+      effects: sharedEffects67 as typeof sharedEffects67,
     },
-    '--no-outlook-id-fix': sharedOption1500 as typeof sharedOption1500,
-    '--nooutlook-id-fix': sharedOption1500 as typeof sharedOption1500,
+    '--no-outlook-id-fix': sharedOption1503 as typeof sharedOption1503,
+    '--nooutlook-id-fix': sharedOption1503 as typeof sharedOption1503,
   },
   rules: [
     {
@@ -93320,7 +94574,7 @@ const commandSpec336 = {
         'bodycc\n',
         'misc-by\n',
       ],
-      guard: sharedPredicates197 as typeof sharedPredicates197,
+      guard: sharedPredicates199 as typeof sharedPredicates199,
       origin: 'git',
       reason:
         'Every suppression field is checked after the final option pass; the native Perl $ anchor also accepts one final newline.',
@@ -93360,7 +94614,7 @@ const commandSpec336 = {
           value: 'never',
         },
       ],
-      guard: sharedPredicates197 as typeof sharedPredicates197,
+      guard: sharedPredicates199 as typeof sharedPredicates199,
       origin: 'git',
       reason:
         'The native confirmation regexp accepts these prefixes, including trailing characters.',
@@ -93375,7 +94629,7 @@ const commandSpec336 = {
           test: 'active',
         },
       ],
-      guard: sharedPredicates197 as typeof sharedPredicates197,
+      guard: sharedPredicates199 as typeof sharedPredicates199,
       origin: 'git',
       reason:
         'The main GetOptions return code is checked after help and completion; any invalid integer keeps it false even if a later value is valid.',
@@ -93393,11 +94647,11 @@ const commandSpec337 = {
     version: 'citool version',
   },
   options: {
-    '--trace': sharedOption1501 as typeof sharedOption1501,
+    '--trace': sharedOption1504 as typeof sharedOption1504,
     '--help': sharedOption5 as typeof sharedOption5,
     '--amend': sharedOption111 as typeof sharedOption111,
-    '--nocommit': sharedOption1502 as typeof sharedOption1502,
-    '--commitmsg': sharedOption1503 as typeof sharedOption1503,
+    '--nocommit': sharedOption1505 as typeof sharedOption1505,
+    '--commitmsg': sharedOption1506 as typeof sharedOption1506,
     '--version': sharedOption5 as typeof sharedOption5,
   },
   rules: [],
@@ -93409,10 +94663,10 @@ const commandSpec338 = {
   argv: ['gui', 'citool'],
   guiScript: true,
   options: {
-    '--trace': sharedOption1501 as typeof sharedOption1501,
+    '--trace': sharedOption1504 as typeof sharedOption1504,
     '--amend': sharedOption111 as typeof sharedOption111,
-    '--nocommit': sharedOption1502 as typeof sharedOption1502,
-    '--commitmsg': sharedOption1503 as typeof sharedOption1503,
+    '--nocommit': sharedOption1505 as typeof sharedOption1505,
+    '--commitmsg': sharedOption1506 as typeof sharedOption1506,
   },
   rules: [],
   source: 'git-gui/git-gui.sh',
@@ -93423,7 +94677,7 @@ const commandSpec339 = {
   argv: ['gui', 'gui'],
   guiScript: true,
   options: {
-    '--trace': sharedOption1501 as typeof sharedOption1501,
+    '--trace': sharedOption1504 as typeof sharedOption1504,
   },
   rules: [],
   source: 'git-gui/git-gui.sh',
@@ -93434,7 +94688,7 @@ const commandSpec340 = {
   argv: ['gui', 'pick'],
   guiScript: true,
   options: {
-    '--trace': sharedOption1501 as typeof sharedOption1501,
+    '--trace': sharedOption1504 as typeof sharedOption1504,
   },
   rules: [],
   source: 'git-gui/git-gui.sh',
@@ -93445,8 +94699,8 @@ const commandSpec341 = {
   argv: ['gui', 'browser'],
   guiScript: true,
   options: {
-    '--trace': sharedOption1501 as typeof sharedOption1501,
-    '--line': sharedOption1504 as typeof sharedOption1504,
+    '--trace': sharedOption1504 as typeof sharedOption1504,
+    '--line': sharedOption1507 as typeof sharedOption1507,
   },
   rules: [],
   source: 'git-gui/git-gui.sh',
@@ -93457,8 +94711,8 @@ const commandSpec342 = {
   argv: ['gui', 'blame'],
   guiScript: true,
   options: {
-    '--trace': sharedOption1501 as typeof sharedOption1501,
-    '--line': sharedOption1504 as typeof sharedOption1504,
+    '--trace': sharedOption1504 as typeof sharedOption1504,
+    '--line': sharedOption1507 as typeof sharedOption1507,
   },
   rules: [],
   source: 'git-gui/git-gui.sh',
@@ -93477,7 +94731,7 @@ const commandSpec343 = {
     version: 'gui version',
   },
   options: {
-    '--trace': sharedOption1501 as typeof sharedOption1501,
+    '--trace': sharedOption1504 as typeof sharedOption1504,
     '--help': sharedOption5 as typeof sharedOption5,
     '--version': sharedOption5 as typeof sharedOption5,
   },
@@ -93510,23 +94764,23 @@ const commandSpec346 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--origin': sharedOption168 as typeof sharedOption168,
-    '-M': sharedOption1505 as typeof sharedOption1505,
-    '--preserve-user': sharedOption1506 as typeof sharedOption1506,
-    '--export-labels': sharedOption1507 as typeof sharedOption1507,
-    '--dry-run': sharedOption1508 as typeof sharedOption1508,
-    '-n': sharedOption1508 as typeof sharedOption1508,
-    '--prepare-p4-only': sharedOption1509 as typeof sharedOption1509,
-    '--conflict': sharedOption1510 as typeof sharedOption1510,
+    '-M': sharedOption1508 as typeof sharedOption1508,
+    '--preserve-user': sharedOption1509 as typeof sharedOption1509,
+    '--export-labels': sharedOption1510 as typeof sharedOption1510,
+    '--dry-run': sharedOption1511 as typeof sharedOption1511,
+    '-n': sharedOption1511 as typeof sharedOption1511,
+    '--prepare-p4-only': sharedOption1512 as typeof sharedOption1512,
+    '--conflict': sharedOption1513 as typeof sharedOption1513,
     '--branch': sharedOption169 as typeof sharedOption169,
-    '--shelve': sharedOption1511 as typeof sharedOption1511,
-    '--update-shelve': sharedOption1512 as typeof sharedOption1512,
-    '--commit': sharedOption1513 as typeof sharedOption1513,
-    '--disable-rebase': sharedOption1514 as typeof sharedOption1514,
-    '--disable-p4sync': sharedOption1515 as typeof sharedOption1515,
-    '--no-verify': sharedOption1516 as typeof sharedOption1516,
+    '--shelve': sharedOption1514 as typeof sharedOption1514,
+    '--update-shelve': sharedOption1515 as typeof sharedOption1515,
+    '--commit': sharedOption1516 as typeof sharedOption1516,
+    '--disable-rebase': sharedOption1517 as typeof sharedOption1517,
+    '--disable-p4sync': sharedOption1518 as typeof sharedOption1518,
+    '--no-verify': sharedOption1519 as typeof sharedOption1519,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--git-dir': sharedOption1517 as typeof sharedOption1517,
+    '--git-dir': sharedOption1520 as typeof sharedOption1520,
   },
   rules: [
     {
@@ -93558,23 +94812,23 @@ const commandSpec347 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--origin': sharedOption168 as typeof sharedOption168,
-    '-M': sharedOption1505 as typeof sharedOption1505,
-    '--preserve-user': sharedOption1506 as typeof sharedOption1506,
-    '--export-labels': sharedOption1507 as typeof sharedOption1507,
-    '--dry-run': sharedOption1508 as typeof sharedOption1508,
-    '-n': sharedOption1508 as typeof sharedOption1508,
-    '--prepare-p4-only': sharedOption1509 as typeof sharedOption1509,
-    '--conflict': sharedOption1510 as typeof sharedOption1510,
+    '-M': sharedOption1508 as typeof sharedOption1508,
+    '--preserve-user': sharedOption1509 as typeof sharedOption1509,
+    '--export-labels': sharedOption1510 as typeof sharedOption1510,
+    '--dry-run': sharedOption1511 as typeof sharedOption1511,
+    '-n': sharedOption1511 as typeof sharedOption1511,
+    '--prepare-p4-only': sharedOption1512 as typeof sharedOption1512,
+    '--conflict': sharedOption1513 as typeof sharedOption1513,
     '--branch': sharedOption169 as typeof sharedOption169,
-    '--shelve': sharedOption1511 as typeof sharedOption1511,
-    '--update-shelve': sharedOption1512 as typeof sharedOption1512,
-    '--commit': sharedOption1513 as typeof sharedOption1513,
-    '--disable-rebase': sharedOption1514 as typeof sharedOption1514,
-    '--disable-p4sync': sharedOption1515 as typeof sharedOption1515,
-    '--no-verify': sharedOption1516 as typeof sharedOption1516,
+    '--shelve': sharedOption1514 as typeof sharedOption1514,
+    '--update-shelve': sharedOption1515 as typeof sharedOption1515,
+    '--commit': sharedOption1516 as typeof sharedOption1516,
+    '--disable-rebase': sharedOption1517 as typeof sharedOption1517,
+    '--disable-p4sync': sharedOption1518 as typeof sharedOption1518,
+    '--no-verify': sharedOption1519 as typeof sharedOption1519,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--git-dir': sharedOption1517 as typeof sharedOption1517,
+    '--git-dir': sharedOption1520 as typeof sharedOption1520,
   },
   rules: [
     {
@@ -93606,20 +94860,20 @@ const commandSpec348 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--branch': sharedOption169 as typeof sharedOption169,
-    '--detect-branches': sharedOption1518 as typeof sharedOption1518,
-    '--changesfile': sharedOption1519 as typeof sharedOption1519,
-    '--silent': sharedOption1520 as typeof sharedOption1520,
-    '--detect-labels': sharedOption1521 as typeof sharedOption1521,
-    '--import-labels': sharedOption1522 as typeof sharedOption1522,
-    '--import-local': sharedOption1523 as typeof sharedOption1523,
-    '--max-changes': sharedOption1524 as typeof sharedOption1524,
-    '--changes-block-size': sharedOption1525 as typeof sharedOption1525,
-    '--keep-path': sharedOption1526 as typeof sharedOption1526,
-    '--use-client-spec': sharedOption1527 as typeof sharedOption1527,
-    '-/': sharedOption1528 as typeof sharedOption1528,
+    '--detect-branches': sharedOption1521 as typeof sharedOption1521,
+    '--changesfile': sharedOption1522 as typeof sharedOption1522,
+    '--silent': sharedOption1523 as typeof sharedOption1523,
+    '--detect-labels': sharedOption1524 as typeof sharedOption1524,
+    '--import-labels': sharedOption1525 as typeof sharedOption1525,
+    '--import-local': sharedOption1526 as typeof sharedOption1526,
+    '--max-changes': sharedOption1527 as typeof sharedOption1527,
+    '--changes-block-size': sharedOption1528 as typeof sharedOption1528,
+    '--keep-path': sharedOption1529 as typeof sharedOption1529,
+    '--use-client-spec': sharedOption1530 as typeof sharedOption1530,
+    '-/': sharedOption1531 as typeof sharedOption1531,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--git-dir': sharedOption1517 as typeof sharedOption1517,
+    '--git-dir': sharedOption1520 as typeof sharedOption1520,
   },
   rules: [],
   source: 'git-p4.py:P4Sync',
@@ -93630,10 +94884,10 @@ const commandSpec349 = {
   options: {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
-    '--import-labels': sharedOption1522 as typeof sharedOption1522,
+    '--import-labels': sharedOption1525 as typeof sharedOption1525,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--git-dir': sharedOption1517 as typeof sharedOption1517,
+    '--git-dir': sharedOption1520 as typeof sharedOption1520,
   },
   rules: [],
   source: 'git-p4.py:P4Rebase',
@@ -93645,17 +94899,17 @@ const commandSpec350 = {
     '--help': sharedOption5 as typeof sharedOption5,
     '-h': sharedOption5 as typeof sharedOption5,
     '--branch': sharedOption169 as typeof sharedOption169,
-    '--detect-branches': sharedOption1518 as typeof sharedOption1518,
-    '--changesfile': sharedOption1519 as typeof sharedOption1519,
-    '--silent': sharedOption1520 as typeof sharedOption1520,
-    '--detect-labels': sharedOption1521 as typeof sharedOption1521,
-    '--import-labels': sharedOption1522 as typeof sharedOption1522,
-    '--import-local': sharedOption1523 as typeof sharedOption1523,
-    '--max-changes': sharedOption1524 as typeof sharedOption1524,
-    '--changes-block-size': sharedOption1525 as typeof sharedOption1525,
-    '--keep-path': sharedOption1526 as typeof sharedOption1526,
-    '--use-client-spec': sharedOption1527 as typeof sharedOption1527,
-    '-/': sharedOption1528 as typeof sharedOption1528,
+    '--detect-branches': sharedOption1521 as typeof sharedOption1521,
+    '--changesfile': sharedOption1522 as typeof sharedOption1522,
+    '--silent': sharedOption1523 as typeof sharedOption1523,
+    '--detect-labels': sharedOption1524 as typeof sharedOption1524,
+    '--import-labels': sharedOption1525 as typeof sharedOption1525,
+    '--import-local': sharedOption1526 as typeof sharedOption1526,
+    '--max-changes': sharedOption1527 as typeof sharedOption1527,
+    '--changes-block-size': sharedOption1528 as typeof sharedOption1528,
+    '--keep-path': sharedOption1529 as typeof sharedOption1529,
+    '--use-client-spec': sharedOption1530 as typeof sharedOption1530,
+    '-/': sharedOption1531 as typeof sharedOption1531,
     '--destination': {
       key: 'cloneDestination',
       value: 'string',
@@ -93706,7 +94960,7 @@ const commandSpec351 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--git-dir': sharedOption1517 as typeof sharedOption1517,
+    '--git-dir': sharedOption1520 as typeof sharedOption1520,
   },
   rules: [],
   source: 'git-p4.py:P4Branches',
@@ -93720,7 +94974,7 @@ const commandSpec352 = {
     '--origin': sharedOption168 as typeof sharedOption168,
     '--verbose': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--git-dir': sharedOption1517 as typeof sharedOption1517,
+    '--git-dir': sharedOption1520 as typeof sharedOption1520,
   },
   rules: [
     {
@@ -93782,53 +95036,53 @@ const commandSpec354 = {
     '--revision': sharedOption170 as typeof sharedOption170,
     '--r': sharedOption170 as typeof sharedOption170,
     '-r': sharedOption170 as typeof sharedOption170,
-    '--fetch-all': sharedOption1529 as typeof sharedOption1529,
-    '--all': sharedOption1529 as typeof sharedOption1529,
-    '--parent': sharedOption1530 as typeof sharedOption1530,
-    '--p': sharedOption1530 as typeof sharedOption1530,
-    '-p': sharedOption1530 as typeof sharedOption1530,
-    '--follow-parent': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--follow': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow': sharedOption1532 as typeof sharedOption1532,
-    '--authors-file': sharedOption1533 as typeof sharedOption1533,
-    '--A': sharedOption1533 as typeof sharedOption1533,
-    '-A': sharedOption1533 as typeof sharedOption1533,
-    '--authors-prog': sharedOption1534 as typeof sharedOption1534,
-    '--repack': sharedOption1535 as typeof sharedOption1535,
-    '--log-window-size': sharedOption1536 as typeof sharedOption1536,
+    '--fetch-all': sharedOption1532 as typeof sharedOption1532,
+    '--all': sharedOption1532 as typeof sharedOption1532,
+    '--parent': sharedOption1533 as typeof sharedOption1533,
+    '--p': sharedOption1533 as typeof sharedOption1533,
+    '-p': sharedOption1533 as typeof sharedOption1533,
+    '--follow-parent': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--follow': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow': sharedOption1535 as typeof sharedOption1535,
+    '--authors-file': sharedOption1536 as typeof sharedOption1536,
+    '--A': sharedOption1536 as typeof sharedOption1536,
+    '-A': sharedOption1536 as typeof sharedOption1536,
+    '--authors-prog': sharedOption1537 as typeof sharedOption1537,
+    '--repack': sharedOption1538 as typeof sharedOption1538,
+    '--log-window-size': sharedOption1539 as typeof sharedOption1539,
     '--no-checkout': sharedOption160 as typeof sharedOption160,
     '--quiet': sharedOption60 as typeof sharedOption60,
     '--q': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
-    '--repack-flags': sharedOption1537 as typeof sharedOption1537,
-    '--repack-args': sharedOption1537 as typeof sharedOption1537,
-    '--repack-opts': sharedOption1537 as typeof sharedOption1537,
-    '--use-log-author': sharedOption1538 as typeof sharedOption1538,
-    '--add-author-from': sharedOption1539 as typeof sharedOption1539,
-    '--localtime': sharedOption1540 as typeof sharedOption1540,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--repack-flags': sharedOption1540 as typeof sharedOption1540,
+    '--repack-args': sharedOption1540 as typeof sharedOption1540,
+    '--repack-opts': sharedOption1540 as typeof sharedOption1540,
+    '--use-log-author': sharedOption1541 as typeof sharedOption1541,
+    '--add-author-from': sharedOption1542 as typeof sharedOption1542,
+    '--localtime': sharedOption1543 as typeof sharedOption1543,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
@@ -93860,81 +95114,81 @@ const commandSpec355 = {
       key: 'placeholder-filename',
       value: 'string',
     },
-    '--follow-parent': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--follow': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow': sharedOption1532 as typeof sharedOption1532,
-    '--authors-file': sharedOption1533 as typeof sharedOption1533,
-    '--A': sharedOption1533 as typeof sharedOption1533,
-    '-A': sharedOption1533 as typeof sharedOption1533,
-    '--authors-prog': sharedOption1534 as typeof sharedOption1534,
-    '--repack': sharedOption1535 as typeof sharedOption1535,
-    '--log-window-size': sharedOption1536 as typeof sharedOption1536,
+    '--follow-parent': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--follow': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow': sharedOption1535 as typeof sharedOption1535,
+    '--authors-file': sharedOption1536 as typeof sharedOption1536,
+    '--A': sharedOption1536 as typeof sharedOption1536,
+    '-A': sharedOption1536 as typeof sharedOption1536,
+    '--authors-prog': sharedOption1537 as typeof sharedOption1537,
+    '--repack': sharedOption1538 as typeof sharedOption1538,
+    '--log-window-size': sharedOption1539 as typeof sharedOption1539,
     '--no-checkout': sharedOption160 as typeof sharedOption160,
     '--quiet': sharedOption60 as typeof sharedOption60,
     '--q': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
-    '--repack-flags': sharedOption1537 as typeof sharedOption1537,
-    '--repack-args': sharedOption1537 as typeof sharedOption1537,
-    '--repack-opts': sharedOption1537 as typeof sharedOption1537,
-    '--use-log-author': sharedOption1538 as typeof sharedOption1538,
-    '--add-author-from': sharedOption1539 as typeof sharedOption1539,
-    '--localtime': sharedOption1540 as typeof sharedOption1540,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--repack-flags': sharedOption1540 as typeof sharedOption1540,
+    '--repack-args': sharedOption1540 as typeof sharedOption1540,
+    '--repack-opts': sharedOption1540 as typeof sharedOption1540,
+    '--use-log-author': sharedOption1541 as typeof sharedOption1541,
+    '--add-author-from': sharedOption1542 as typeof sharedOption1542,
+    '--localtime': sharedOption1543 as typeof sharedOption1543,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--template': sharedOption57 as typeof sharedOption57,
-    '--shared': sharedOption1551 as typeof sharedOption1551,
-    '--trunk': sharedOption1552 as typeof sharedOption1552,
-    '--T': sharedOption1552 as typeof sharedOption1552,
-    '-T': sharedOption1552 as typeof sharedOption1552,
-    '--tags': sharedOption1553 as typeof sharedOption1553,
-    '--t': sharedOption1553 as typeof sharedOption1553,
-    '-t': sharedOption1553 as typeof sharedOption1553,
-    '--branches': sharedOption1554 as typeof sharedOption1554,
-    '--b': sharedOption1554 as typeof sharedOption1554,
-    '-b': sharedOption1554 as typeof sharedOption1554,
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
-    '--stdlayout': sharedOption1555 as typeof sharedOption1555,
-    '--s': sharedOption1555 as typeof sharedOption1555,
-    '-s': sharedOption1555 as typeof sharedOption1555,
-    '--minimize-url': sharedOption1556 as typeof sharedOption1556,
-    '--no-minimize-url': sharedOption1557 as typeof sharedOption1557,
-    '--nominimize-url': sharedOption1557 as typeof sharedOption1557,
-    '--m': sharedOption1556 as typeof sharedOption1556,
-    '-m': sharedOption1556 as typeof sharedOption1556,
-    '--no-m': sharedOption1557 as typeof sharedOption1557,
-    '--nom': sharedOption1557 as typeof sharedOption1557,
-    '--no-metadata': sharedOption1558 as typeof sharedOption1558,
-    '--use-svm-props': sharedOption1559 as typeof sharedOption1559,
-    '--use-svnsync-props': sharedOption1560 as typeof sharedOption1560,
-    '--rewrite-root': sharedOption1561 as typeof sharedOption1561,
-    '--rewrite-uuid': sharedOption1562 as typeof sharedOption1562,
+    '--shared': sharedOption1554 as typeof sharedOption1554,
+    '--trunk': sharedOption1555 as typeof sharedOption1555,
+    '--T': sharedOption1555 as typeof sharedOption1555,
+    '-T': sharedOption1555 as typeof sharedOption1555,
+    '--tags': sharedOption1556 as typeof sharedOption1556,
+    '--t': sharedOption1556 as typeof sharedOption1556,
+    '-t': sharedOption1556 as typeof sharedOption1556,
+    '--branches': sharedOption1557 as typeof sharedOption1557,
+    '--b': sharedOption1557 as typeof sharedOption1557,
+    '-b': sharedOption1557 as typeof sharedOption1557,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
+    '--stdlayout': sharedOption1558 as typeof sharedOption1558,
+    '--s': sharedOption1558 as typeof sharedOption1558,
+    '-s': sharedOption1558 as typeof sharedOption1558,
+    '--minimize-url': sharedOption1559 as typeof sharedOption1559,
+    '--no-minimize-url': sharedOption1560 as typeof sharedOption1560,
+    '--nominimize-url': sharedOption1560 as typeof sharedOption1560,
+    '--m': sharedOption1559 as typeof sharedOption1559,
+    '-m': sharedOption1559 as typeof sharedOption1559,
+    '--no-m': sharedOption1560 as typeof sharedOption1560,
+    '--nom': sharedOption1560 as typeof sharedOption1560,
+    '--no-metadata': sharedOption1561 as typeof sharedOption1561,
+    '--use-svm-props': sharedOption1562 as typeof sharedOption1562,
+    '--use-svnsync-props': sharedOption1563 as typeof sharedOption1563,
+    '--rewrite-root': sharedOption1564 as typeof sharedOption1564,
+    '--rewrite-uuid': sharedOption1565 as typeof sharedOption1565,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
       id: 'cli.svn.clone.required-name',
       kind: 'required',
-      required: sharedPredicates172 as typeof sharedPredicates172,
+      required: sharedPredicates174 as typeof sharedPredicates174,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The operation requires a nonempty first operand.',
@@ -93942,7 +95196,7 @@ const commandSpec355 = {
     {
       id: 'cli.svn.clone.perl-zero',
       kind: 'forbid',
-      when: sharedPredicates198 as typeof sharedPredicates198,
+      when: sharedPredicates200 as typeof sharedPredicates200,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The first operand uses Perl truthiness and therefore cannot be the string zero.',
@@ -93996,52 +95250,52 @@ const commandSpec356 = {
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
     '--template': sharedOption57 as typeof sharedOption57,
-    '--shared': sharedOption1551 as typeof sharedOption1551,
-    '--trunk': sharedOption1552 as typeof sharedOption1552,
-    '--T': sharedOption1552 as typeof sharedOption1552,
-    '-T': sharedOption1552 as typeof sharedOption1552,
-    '--tags': sharedOption1553 as typeof sharedOption1553,
-    '--t': sharedOption1553 as typeof sharedOption1553,
-    '-t': sharedOption1553 as typeof sharedOption1553,
-    '--branches': sharedOption1554 as typeof sharedOption1554,
-    '--b': sharedOption1554 as typeof sharedOption1554,
-    '-b': sharedOption1554 as typeof sharedOption1554,
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
-    '--stdlayout': sharedOption1555 as typeof sharedOption1555,
-    '--s': sharedOption1555 as typeof sharedOption1555,
-    '-s': sharedOption1555 as typeof sharedOption1555,
-    '--minimize-url': sharedOption1556 as typeof sharedOption1556,
-    '--no-minimize-url': sharedOption1557 as typeof sharedOption1557,
-    '--nominimize-url': sharedOption1557 as typeof sharedOption1557,
-    '--m': sharedOption1556 as typeof sharedOption1556,
-    '-m': sharedOption1556 as typeof sharedOption1556,
-    '--no-m': sharedOption1557 as typeof sharedOption1557,
-    '--nom': sharedOption1557 as typeof sharedOption1557,
-    '--no-metadata': sharedOption1558 as typeof sharedOption1558,
-    '--use-svm-props': sharedOption1559 as typeof sharedOption1559,
-    '--use-svnsync-props': sharedOption1560 as typeof sharedOption1560,
-    '--rewrite-root': sharedOption1561 as typeof sharedOption1561,
-    '--rewrite-uuid': sharedOption1562 as typeof sharedOption1562,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--shared': sharedOption1554 as typeof sharedOption1554,
+    '--trunk': sharedOption1555 as typeof sharedOption1555,
+    '--T': sharedOption1555 as typeof sharedOption1555,
+    '-T': sharedOption1555 as typeof sharedOption1555,
+    '--tags': sharedOption1556 as typeof sharedOption1556,
+    '--t': sharedOption1556 as typeof sharedOption1556,
+    '-t': sharedOption1556 as typeof sharedOption1556,
+    '--branches': sharedOption1557 as typeof sharedOption1557,
+    '--b': sharedOption1557 as typeof sharedOption1557,
+    '-b': sharedOption1557 as typeof sharedOption1557,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
+    '--stdlayout': sharedOption1558 as typeof sharedOption1558,
+    '--s': sharedOption1558 as typeof sharedOption1558,
+    '-s': sharedOption1558 as typeof sharedOption1558,
+    '--minimize-url': sharedOption1559 as typeof sharedOption1559,
+    '--no-minimize-url': sharedOption1560 as typeof sharedOption1560,
+    '--nominimize-url': sharedOption1560 as typeof sharedOption1560,
+    '--m': sharedOption1559 as typeof sharedOption1559,
+    '-m': sharedOption1559 as typeof sharedOption1559,
+    '--no-m': sharedOption1560 as typeof sharedOption1560,
+    '--nom': sharedOption1560 as typeof sharedOption1560,
+    '--no-metadata': sharedOption1561 as typeof sharedOption1561,
+    '--use-svm-props': sharedOption1562 as typeof sharedOption1562,
+    '--use-svnsync-props': sharedOption1563 as typeof sharedOption1563,
+    '--rewrite-root': sharedOption1564 as typeof sharedOption1564,
+    '--rewrite-uuid': sharedOption1565 as typeof sharedOption1565,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
@@ -94093,52 +95347,52 @@ const commandSpec357 = {
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
     '--template': sharedOption57 as typeof sharedOption57,
-    '--shared': sharedOption1551 as typeof sharedOption1551,
-    '--trunk': sharedOption1552 as typeof sharedOption1552,
-    '--T': sharedOption1552 as typeof sharedOption1552,
-    '-T': sharedOption1552 as typeof sharedOption1552,
-    '--tags': sharedOption1553 as typeof sharedOption1553,
-    '--t': sharedOption1553 as typeof sharedOption1553,
-    '-t': sharedOption1553 as typeof sharedOption1553,
-    '--branches': sharedOption1554 as typeof sharedOption1554,
-    '--b': sharedOption1554 as typeof sharedOption1554,
-    '-b': sharedOption1554 as typeof sharedOption1554,
-    '--prefix': sharedOption1188 as typeof sharedOption1188,
-    '--stdlayout': sharedOption1555 as typeof sharedOption1555,
-    '--s': sharedOption1555 as typeof sharedOption1555,
-    '-s': sharedOption1555 as typeof sharedOption1555,
-    '--minimize-url': sharedOption1556 as typeof sharedOption1556,
-    '--no-minimize-url': sharedOption1557 as typeof sharedOption1557,
-    '--nominimize-url': sharedOption1557 as typeof sharedOption1557,
-    '--m': sharedOption1556 as typeof sharedOption1556,
-    '-m': sharedOption1556 as typeof sharedOption1556,
-    '--no-m': sharedOption1557 as typeof sharedOption1557,
-    '--nom': sharedOption1557 as typeof sharedOption1557,
-    '--no-metadata': sharedOption1558 as typeof sharedOption1558,
-    '--use-svm-props': sharedOption1559 as typeof sharedOption1559,
-    '--use-svnsync-props': sharedOption1560 as typeof sharedOption1560,
-    '--rewrite-root': sharedOption1561 as typeof sharedOption1561,
-    '--rewrite-uuid': sharedOption1562 as typeof sharedOption1562,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--shared': sharedOption1554 as typeof sharedOption1554,
+    '--trunk': sharedOption1555 as typeof sharedOption1555,
+    '--T': sharedOption1555 as typeof sharedOption1555,
+    '-T': sharedOption1555 as typeof sharedOption1555,
+    '--tags': sharedOption1556 as typeof sharedOption1556,
+    '--t': sharedOption1556 as typeof sharedOption1556,
+    '-t': sharedOption1556 as typeof sharedOption1556,
+    '--branches': sharedOption1557 as typeof sharedOption1557,
+    '--b': sharedOption1557 as typeof sharedOption1557,
+    '-b': sharedOption1557 as typeof sharedOption1557,
+    '--prefix': sharedOption1191 as typeof sharedOption1191,
+    '--stdlayout': sharedOption1558 as typeof sharedOption1558,
+    '--s': sharedOption1558 as typeof sharedOption1558,
+    '-s': sharedOption1558 as typeof sharedOption1558,
+    '--minimize-url': sharedOption1559 as typeof sharedOption1559,
+    '--no-minimize-url': sharedOption1560 as typeof sharedOption1560,
+    '--nominimize-url': sharedOption1560 as typeof sharedOption1560,
+    '--m': sharedOption1559 as typeof sharedOption1559,
+    '-m': sharedOption1559 as typeof sharedOption1559,
+    '--no-m': sharedOption1560 as typeof sharedOption1560,
+    '--nom': sharedOption1560 as typeof sharedOption1560,
+    '--no-metadata': sharedOption1561 as typeof sharedOption1561,
+    '--use-svm-props': sharedOption1562 as typeof sharedOption1562,
+    '--use-svnsync-props': sharedOption1563 as typeof sharedOption1563,
+    '--rewrite-root': sharedOption1564 as typeof sharedOption1564,
+    '--rewrite-uuid': sharedOption1565 as typeof sharedOption1565,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
@@ -94203,16 +95457,16 @@ const commandSpec358 = {
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '--n': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
-    '--fetch-all': sharedOption1529 as typeof sharedOption1529,
-    '--all': sharedOption1529 as typeof sharedOption1529,
-    '--commit-url': sharedOption1563 as typeof sharedOption1563,
+    '--fetch-all': sharedOption1532 as typeof sharedOption1532,
+    '--all': sharedOption1532 as typeof sharedOption1532,
+    '--commit-url': sharedOption1566 as typeof sharedOption1566,
     '--set-svn-props': {
       key: 'set-svn-props',
       value: 'string',
     },
-    '--revision': sharedOption1564 as typeof sharedOption1564,
-    '--r': sharedOption1564 as typeof sharedOption1564,
-    '-r': sharedOption1565 as typeof sharedOption1565,
+    '--revision': sharedOption1567 as typeof sharedOption1567,
+    '--r': sharedOption1567 as typeof sharedOption1567,
+    '-r': sharedOption1568 as typeof sharedOption1568,
     '--no-rebase': {
       key: 'no-rebase',
       value: 'flag',
@@ -94222,58 +95476,58 @@ const commandSpec358 = {
       value: 'string',
     },
     '--interactive': sharedOption8 as typeof sharedOption8,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
     '--edit': sharedOption13 as typeof sharedOption13,
     '--e': sharedOption13 as typeof sharedOption13,
     '-e': sharedOption13 as typeof sharedOption13,
-    '--rmdir': sharedOption1566 as typeof sharedOption1566,
+    '--rmdir': sharedOption1569 as typeof sharedOption1569,
     '--find-copies-harder': sharedOption414 as typeof sharedOption414,
-    '--l': sharedOption1567 as typeof sharedOption1567,
-    '-l': sharedOption1568 as typeof sharedOption1568,
-    '--copy-similarity': sharedOption1569 as typeof sharedOption1569,
-    '--C': sharedOption1569 as typeof sharedOption1569,
-    '-C': sharedOption1570 as typeof sharedOption1570,
-    '--follow-parent': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--follow': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow': sharedOption1532 as typeof sharedOption1532,
-    '--authors-file': sharedOption1533 as typeof sharedOption1533,
-    '--A': sharedOption1533 as typeof sharedOption1533,
-    '-A': sharedOption1533 as typeof sharedOption1533,
-    '--authors-prog': sharedOption1534 as typeof sharedOption1534,
-    '--repack': sharedOption1535 as typeof sharedOption1535,
-    '--log-window-size': sharedOption1536 as typeof sharedOption1536,
+    '--l': sharedOption1570 as typeof sharedOption1570,
+    '-l': sharedOption1571 as typeof sharedOption1571,
+    '--copy-similarity': sharedOption1572 as typeof sharedOption1572,
+    '--C': sharedOption1572 as typeof sharedOption1572,
+    '-C': sharedOption1573 as typeof sharedOption1573,
+    '--follow-parent': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--follow': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow': sharedOption1535 as typeof sharedOption1535,
+    '--authors-file': sharedOption1536 as typeof sharedOption1536,
+    '--A': sharedOption1536 as typeof sharedOption1536,
+    '-A': sharedOption1536 as typeof sharedOption1536,
+    '--authors-prog': sharedOption1537 as typeof sharedOption1537,
+    '--repack': sharedOption1538 as typeof sharedOption1538,
+    '--log-window-size': sharedOption1539 as typeof sharedOption1539,
     '--no-checkout': sharedOption160 as typeof sharedOption160,
     '--quiet': sharedOption60 as typeof sharedOption60,
     '--q': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
-    '--repack-flags': sharedOption1537 as typeof sharedOption1537,
-    '--repack-args': sharedOption1537 as typeof sharedOption1537,
-    '--repack-opts': sharedOption1537 as typeof sharedOption1537,
-    '--use-log-author': sharedOption1538 as typeof sharedOption1538,
-    '--add-author-from': sharedOption1539 as typeof sharedOption1539,
-    '--localtime': sharedOption1540 as typeof sharedOption1540,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--repack-flags': sharedOption1540 as typeof sharedOption1540,
+    '--repack-args': sharedOption1540 as typeof sharedOption1540,
+    '--repack-opts': sharedOption1540 as typeof sharedOption1540,
+    '--use-log-author': sharedOption1541 as typeof sharedOption1541,
+    '--add-author-from': sharedOption1542 as typeof sharedOption1542,
+    '--localtime': sharedOption1543 as typeof sharedOption1543,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94286,38 +95540,38 @@ const commandSpec359 = {
     '--message': sharedOption94 as typeof sharedOption94,
     '--m': sharedOption94 as typeof sharedOption94,
     '-m': sharedOption94 as typeof sharedOption94,
-    '--destination': sharedOption1571 as typeof sharedOption1571,
-    '--d': sharedOption1571 as typeof sharedOption1571,
-    '-d': sharedOption1571 as typeof sharedOption1571,
+    '--destination': sharedOption1574 as typeof sharedOption1574,
+    '--d': sharedOption1574 as typeof sharedOption1574,
+    '-d': sharedOption1574 as typeof sharedOption1574,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '--n': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
-    '--parents': sharedOption1572 as typeof sharedOption1572,
-    '--tag': sharedOption1573 as typeof sharedOption1573,
-    '--t': sharedOption1573 as typeof sharedOption1573,
-    '-t': sharedOption1573 as typeof sharedOption1573,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--commit-url': sharedOption1563 as typeof sharedOption1563,
+    '--parents': sharedOption1575 as typeof sharedOption1575,
+    '--tag': sharedOption1576 as typeof sharedOption1576,
+    '--t': sharedOption1576 as typeof sharedOption1576,
+    '-t': sharedOption1576 as typeof sharedOption1576,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--commit-url': sharedOption1566 as typeof sharedOption1566,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
       id: 'cli.svn.branch.required-name',
       kind: 'required',
-      required: sharedPredicates172 as typeof sharedPredicates172,
+      required: sharedPredicates174 as typeof sharedPredicates174,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The operation requires a nonempty first operand.',
@@ -94333,35 +95587,35 @@ const commandSpec360 = {
     '--message': sharedOption94 as typeof sharedOption94,
     '--m': sharedOption94 as typeof sharedOption94,
     '-m': sharedOption94 as typeof sharedOption94,
-    '--destination': sharedOption1571 as typeof sharedOption1571,
-    '--d': sharedOption1571 as typeof sharedOption1571,
-    '-d': sharedOption1571 as typeof sharedOption1571,
+    '--destination': sharedOption1574 as typeof sharedOption1574,
+    '--d': sharedOption1574 as typeof sharedOption1574,
+    '-d': sharedOption1574 as typeof sharedOption1574,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '--n': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
-    '--parents': sharedOption1572 as typeof sharedOption1572,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--commit-url': sharedOption1563 as typeof sharedOption1563,
+    '--parents': sharedOption1575 as typeof sharedOption1575,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--commit-url': sharedOption1566 as typeof sharedOption1566,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
       id: 'cli.svn.tag.required-name',
       kind: 'required',
-      required: sharedPredicates172 as typeof sharedPredicates172,
+      required: sharedPredicates174 as typeof sharedPredicates174,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The operation requires a nonempty first operand.',
@@ -94378,55 +95632,55 @@ const commandSpec361 = {
     '--edit': sharedOption13 as typeof sharedOption13,
     '--e': sharedOption13 as typeof sharedOption13,
     '-e': sharedOption13 as typeof sharedOption13,
-    '--rmdir': sharedOption1566 as typeof sharedOption1566,
+    '--rmdir': sharedOption1569 as typeof sharedOption1569,
     '--find-copies-harder': sharedOption414 as typeof sharedOption414,
-    '--l': sharedOption1567 as typeof sharedOption1567,
-    '-l': sharedOption1568 as typeof sharedOption1568,
-    '--copy-similarity': sharedOption1569 as typeof sharedOption1569,
-    '--C': sharedOption1569 as typeof sharedOption1569,
-    '-C': sharedOption1570 as typeof sharedOption1570,
-    '--follow-parent': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--follow': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow': sharedOption1532 as typeof sharedOption1532,
-    '--authors-file': sharedOption1533 as typeof sharedOption1533,
-    '--A': sharedOption1533 as typeof sharedOption1533,
-    '-A': sharedOption1533 as typeof sharedOption1533,
-    '--authors-prog': sharedOption1534 as typeof sharedOption1534,
-    '--repack': sharedOption1535 as typeof sharedOption1535,
-    '--log-window-size': sharedOption1536 as typeof sharedOption1536,
+    '--l': sharedOption1570 as typeof sharedOption1570,
+    '-l': sharedOption1571 as typeof sharedOption1571,
+    '--copy-similarity': sharedOption1572 as typeof sharedOption1572,
+    '--C': sharedOption1572 as typeof sharedOption1572,
+    '-C': sharedOption1573 as typeof sharedOption1573,
+    '--follow-parent': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--follow': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow': sharedOption1535 as typeof sharedOption1535,
+    '--authors-file': sharedOption1536 as typeof sharedOption1536,
+    '--A': sharedOption1536 as typeof sharedOption1536,
+    '-A': sharedOption1536 as typeof sharedOption1536,
+    '--authors-prog': sharedOption1537 as typeof sharedOption1537,
+    '--repack': sharedOption1538 as typeof sharedOption1538,
+    '--log-window-size': sharedOption1539 as typeof sharedOption1539,
     '--no-checkout': sharedOption160 as typeof sharedOption160,
     '--quiet': sharedOption60 as typeof sharedOption60,
     '--q': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
-    '--repack-flags': sharedOption1537 as typeof sharedOption1537,
-    '--repack-args': sharedOption1537 as typeof sharedOption1537,
-    '--repack-opts': sharedOption1537 as typeof sharedOption1537,
-    '--use-log-author': sharedOption1538 as typeof sharedOption1538,
-    '--add-author-from': sharedOption1539 as typeof sharedOption1539,
-    '--localtime': sharedOption1540 as typeof sharedOption1540,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--repack-flags': sharedOption1540 as typeof sharedOption1540,
+    '--repack-args': sharedOption1540 as typeof sharedOption1540,
+    '--repack-opts': sharedOption1540 as typeof sharedOption1540,
+    '--use-log-author': sharedOption1541 as typeof sharedOption1541,
+    '--add-author-from': sharedOption1542 as typeof sharedOption1542,
+    '--localtime': sharedOption1543 as typeof sharedOption1543,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94436,23 +95690,23 @@ const commandSpec362 = {
   argv: ['svn', 'create-ignore'],
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '--revision': sharedOption1564 as typeof sharedOption1564,
-    '--r': sharedOption1564 as typeof sharedOption1564,
-    '-r': sharedOption1565 as typeof sharedOption1565,
+    '--revision': sharedOption1567 as typeof sharedOption1567,
+    '--r': sharedOption1567 as typeof sharedOption1567,
+    '-r': sharedOption1568 as typeof sharedOption1568,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94462,23 +95716,23 @@ const commandSpec363 = {
   argv: ['svn', 'mkdirs'],
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '--revision': sharedOption1564 as typeof sharedOption1564,
-    '--r': sharedOption1564 as typeof sharedOption1564,
-    '-r': sharedOption1565 as typeof sharedOption1565,
+    '--revision': sharedOption1567 as typeof sharedOption1567,
+    '--r': sharedOption1567 as typeof sharedOption1567,
+    '-r': sharedOption1568 as typeof sharedOption1568,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94488,23 +95742,23 @@ const commandSpec364 = {
   argv: ['svn', 'propget'],
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '--revision': sharedOption1564 as typeof sharedOption1564,
-    '--r': sharedOption1564 as typeof sharedOption1564,
-    '-r': sharedOption1565 as typeof sharedOption1565,
+    '--revision': sharedOption1567 as typeof sharedOption1567,
+    '--r': sharedOption1567 as typeof sharedOption1567,
+    '-r': sharedOption1568 as typeof sharedOption1568,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
@@ -94527,17 +95781,17 @@ const commandSpec365 = {
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
@@ -94557,23 +95811,23 @@ const commandSpec366 = {
   argv: ['svn', 'proplist'],
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '--revision': sharedOption1564 as typeof sharedOption1564,
-    '--r': sharedOption1564 as typeof sharedOption1564,
-    '-r': sharedOption1565 as typeof sharedOption1565,
+    '--revision': sharedOption1567 as typeof sharedOption1567,
+    '--r': sharedOption1567 as typeof sharedOption1567,
+    '-r': sharedOption1568 as typeof sharedOption1568,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94583,23 +95837,23 @@ const commandSpec367 = {
   argv: ['svn', 'show-ignore'],
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '--revision': sharedOption1564 as typeof sharedOption1564,
-    '--r': sharedOption1564 as typeof sharedOption1564,
-    '-r': sharedOption1565 as typeof sharedOption1565,
+    '--revision': sharedOption1567 as typeof sharedOption1567,
+    '--r': sharedOption1567 as typeof sharedOption1567,
+    '-r': sharedOption1568 as typeof sharedOption1568,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94609,23 +95863,23 @@ const commandSpec368 = {
   argv: ['svn', 'show-externals'],
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '--revision': sharedOption1564 as typeof sharedOption1564,
-    '--r': sharedOption1564 as typeof sharedOption1564,
-    '-r': sharedOption1565 as typeof sharedOption1565,
+    '--revision': sharedOption1567 as typeof sharedOption1567,
+    '--r': sharedOption1567 as typeof sharedOption1567,
+    '-r': sharedOption1568 as typeof sharedOption1568,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94638,48 +95892,48 @@ const commandSpec369 = {
     '--revision': sharedOption170 as typeof sharedOption170,
     '--r': sharedOption170 as typeof sharedOption170,
     '-r': sharedOption170 as typeof sharedOption170,
-    '--follow-parent': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--follow': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow': sharedOption1532 as typeof sharedOption1532,
-    '--authors-file': sharedOption1533 as typeof sharedOption1533,
-    '--A': sharedOption1533 as typeof sharedOption1533,
-    '-A': sharedOption1533 as typeof sharedOption1533,
-    '--authors-prog': sharedOption1534 as typeof sharedOption1534,
-    '--repack': sharedOption1535 as typeof sharedOption1535,
-    '--log-window-size': sharedOption1536 as typeof sharedOption1536,
+    '--follow-parent': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--follow': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow': sharedOption1535 as typeof sharedOption1535,
+    '--authors-file': sharedOption1536 as typeof sharedOption1536,
+    '--A': sharedOption1536 as typeof sharedOption1536,
+    '-A': sharedOption1536 as typeof sharedOption1536,
+    '--authors-prog': sharedOption1537 as typeof sharedOption1537,
+    '--repack': sharedOption1538 as typeof sharedOption1538,
+    '--log-window-size': sharedOption1539 as typeof sharedOption1539,
     '--no-checkout': sharedOption160 as typeof sharedOption160,
     '--quiet': sharedOption60 as typeof sharedOption60,
     '--q': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
-    '--repack-flags': sharedOption1537 as typeof sharedOption1537,
-    '--repack-args': sharedOption1537 as typeof sharedOption1537,
-    '--repack-opts': sharedOption1537 as typeof sharedOption1537,
-    '--use-log-author': sharedOption1538 as typeof sharedOption1538,
-    '--add-author-from': sharedOption1539 as typeof sharedOption1539,
-    '--localtime': sharedOption1540 as typeof sharedOption1540,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--repack-flags': sharedOption1540 as typeof sharedOption1540,
+    '--repack-args': sharedOption1540 as typeof sharedOption1540,
+    '--repack-opts': sharedOption1540 as typeof sharedOption1540,
+    '--use-log-author': sharedOption1541 as typeof sharedOption1541,
+    '--add-author-from': sharedOption1542 as typeof sharedOption1542,
+    '--localtime': sharedOption1543 as typeof sharedOption1543,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94693,26 +95947,26 @@ const commandSpec370 = {
       key: 'minimize',
       value: 'flag',
     },
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94732,7 +95986,7 @@ const commandSpec371 = {
     '--verbose': sharedOption159 as typeof sharedOption159,
     '--v': sharedOption159 as typeof sharedOption159,
     '-v': sharedOption159 as typeof sharedOption159,
-    '--incremental': sharedOption1214 as typeof sharedOption1214,
+    '--incremental': sharedOption1217 as typeof sharedOption1217,
     '--oneline': sharedOption556 as typeof sharedOption556,
     '--show-commit': {
       key: 'show-commit',
@@ -94742,9 +95996,9 @@ const commandSpec371 = {
       key: 'non-recursive',
       value: 'flag',
     },
-    '--authors-file': sharedOption1533 as typeof sharedOption1533,
-    '--A': sharedOption1533 as typeof sharedOption1533,
-    '-A': sharedOption1533 as typeof sharedOption1533,
+    '--authors-file': sharedOption1536 as typeof sharedOption1536,
+    '--A': sharedOption1536 as typeof sharedOption1536,
+    '-A': sharedOption1536 as typeof sharedOption1536,
     '--color': {
       key: 'color',
       value: 'flag',
@@ -94757,17 +96011,17 @@ const commandSpec371 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94778,32 +96032,32 @@ const commandSpec372 = {
   argv: ['svn', 'find-rev'],
   options: {
     '-h': sharedOption5 as typeof sharedOption5,
-    '--B': sharedOption1574 as typeof sharedOption1574,
-    '-B': sharedOption1574 as typeof sharedOption1574,
-    '--before': sharedOption1574 as typeof sharedOption1574,
-    '--A': sharedOption1261 as typeof sharedOption1261,
-    '-A': sharedOption1261 as typeof sharedOption1261,
-    '--after': sharedOption1261 as typeof sharedOption1261,
+    '--B': sharedOption1577 as typeof sharedOption1577,
+    '-B': sharedOption1577 as typeof sharedOption1577,
+    '--before': sharedOption1577 as typeof sharedOption1577,
+    '--A': sharedOption1264 as typeof sharedOption1264,
+    '-A': sharedOption1264 as typeof sharedOption1264,
+    '--after': sharedOption1264 as typeof sharedOption1264,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
       id: 'cli.svn.find-rev.required-name',
       kind: 'required',
-      required: sharedPredicates172 as typeof sharedPredicates172,
+      required: sharedPredicates174 as typeof sharedPredicates174,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The operation requires a nonempty first operand.',
@@ -94811,7 +96065,7 @@ const commandSpec372 = {
     {
       id: 'cli.svn.find-rev.perl-zero',
       kind: 'forbid',
-      when: sharedPredicates198 as typeof sharedPredicates198,
+      when: sharedPredicates200 as typeof sharedPredicates200,
       origin: 'git',
       source: 'https://github.com/git/git/blob/v2.55.0/git-svn.perl',
       reason: 'The first operand uses Perl truthiness and therefore cannot be the string zero.',
@@ -94838,56 +96092,56 @@ const commandSpec373 = {
     '--local': sharedOption162 as typeof sharedOption162,
     '--l': sharedOption162 as typeof sharedOption162,
     '-l': sharedOption162 as typeof sharedOption162,
-    '--fetch-all': sharedOption1529 as typeof sharedOption1529,
-    '--all': sharedOption1529 as typeof sharedOption1529,
+    '--fetch-all': sharedOption1532 as typeof sharedOption1532,
+    '--all': sharedOption1532 as typeof sharedOption1532,
     '--dry-run': sharedOption6 as typeof sharedOption6,
     '--n': sharedOption6 as typeof sharedOption6,
     '-n': sharedOption6 as typeof sharedOption6,
-    '--rebase-merges': sharedOption1575 as typeof sharedOption1575,
-    '--p': sharedOption1575 as typeof sharedOption1575,
-    '-p': sharedOption1575 as typeof sharedOption1575,
-    '--follow-parent': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow-parent': sharedOption1532 as typeof sharedOption1532,
-    '--follow': sharedOption1531 as typeof sharedOption1531,
-    '--no-follow': sharedOption1532 as typeof sharedOption1532,
-    '--nofollow': sharedOption1532 as typeof sharedOption1532,
-    '--authors-file': sharedOption1533 as typeof sharedOption1533,
-    '--A': sharedOption1533 as typeof sharedOption1533,
-    '-A': sharedOption1533 as typeof sharedOption1533,
-    '--authors-prog': sharedOption1534 as typeof sharedOption1534,
-    '--repack': sharedOption1535 as typeof sharedOption1535,
-    '--log-window-size': sharedOption1536 as typeof sharedOption1536,
+    '--rebase-merges': sharedOption1578 as typeof sharedOption1578,
+    '--p': sharedOption1578 as typeof sharedOption1578,
+    '-p': sharedOption1578 as typeof sharedOption1578,
+    '--follow-parent': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow-parent': sharedOption1535 as typeof sharedOption1535,
+    '--follow': sharedOption1534 as typeof sharedOption1534,
+    '--no-follow': sharedOption1535 as typeof sharedOption1535,
+    '--nofollow': sharedOption1535 as typeof sharedOption1535,
+    '--authors-file': sharedOption1536 as typeof sharedOption1536,
+    '--A': sharedOption1536 as typeof sharedOption1536,
+    '-A': sharedOption1536 as typeof sharedOption1536,
+    '--authors-prog': sharedOption1537 as typeof sharedOption1537,
+    '--repack': sharedOption1538 as typeof sharedOption1538,
+    '--log-window-size': sharedOption1539 as typeof sharedOption1539,
     '--no-checkout': sharedOption160 as typeof sharedOption160,
     '--quiet': sharedOption60 as typeof sharedOption60,
     '--q': sharedOption60 as typeof sharedOption60,
     '-q': sharedOption60 as typeof sharedOption60,
-    '--repack-flags': sharedOption1537 as typeof sharedOption1537,
-    '--repack-args': sharedOption1537 as typeof sharedOption1537,
-    '--repack-opts': sharedOption1537 as typeof sharedOption1537,
-    '--use-log-author': sharedOption1538 as typeof sharedOption1538,
-    '--add-author-from': sharedOption1539 as typeof sharedOption1539,
-    '--localtime': sharedOption1540 as typeof sharedOption1540,
-    '--username': sharedOption1541 as typeof sharedOption1541,
-    '--config-dir': sharedOption1542 as typeof sharedOption1542,
-    '--no-auth-cache': sharedOption1543 as typeof sharedOption1543,
-    '--ignore-paths': sharedOption1544 as typeof sharedOption1544,
-    '--include-paths': sharedOption1545 as typeof sharedOption1545,
-    '--ignore-refs': sharedOption1546 as typeof sharedOption1546,
+    '--repack-flags': sharedOption1540 as typeof sharedOption1540,
+    '--repack-args': sharedOption1540 as typeof sharedOption1540,
+    '--repack-opts': sharedOption1540 as typeof sharedOption1540,
+    '--use-log-author': sharedOption1541 as typeof sharedOption1541,
+    '--add-author-from': sharedOption1542 as typeof sharedOption1542,
+    '--localtime': sharedOption1543 as typeof sharedOption1543,
+    '--username': sharedOption1544 as typeof sharedOption1544,
+    '--config-dir': sharedOption1545 as typeof sharedOption1545,
+    '--no-auth-cache': sharedOption1546 as typeof sharedOption1546,
+    '--ignore-paths': sharedOption1547 as typeof sharedOption1547,
+    '--include-paths': sharedOption1548 as typeof sharedOption1548,
+    '--ignore-refs': sharedOption1549 as typeof sharedOption1549,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -94909,27 +96163,27 @@ const commandSpec374 = {
     '--edit': sharedOption13 as typeof sharedOption13,
     '--e': sharedOption13 as typeof sharedOption13,
     '-e': sharedOption13 as typeof sharedOption13,
-    '--rmdir': sharedOption1566 as typeof sharedOption1566,
+    '--rmdir': sharedOption1569 as typeof sharedOption1569,
     '--find-copies-harder': sharedOption414 as typeof sharedOption414,
-    '--l': sharedOption1567 as typeof sharedOption1567,
-    '-l': sharedOption1568 as typeof sharedOption1568,
-    '--copy-similarity': sharedOption1569 as typeof sharedOption1569,
-    '--C': sharedOption1569 as typeof sharedOption1569,
-    '-C': sharedOption1570 as typeof sharedOption1570,
+    '--l': sharedOption1570 as typeof sharedOption1570,
+    '-l': sharedOption1571 as typeof sharedOption1571,
+    '--copy-similarity': sharedOption1572 as typeof sharedOption1572,
+    '--C': sharedOption1572 as typeof sharedOption1572,
+    '-C': sharedOption1573 as typeof sharedOption1573,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
@@ -94964,17 +96218,17 @@ const commandSpec375 = {
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [
     {
@@ -95002,17 +96256,17 @@ const commandSpec376 = {
     '-h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -95026,23 +96280,23 @@ const commandSpec377 = {
     '--revision': sharedOption170 as typeof sharedOption170,
     '--r': sharedOption170 as typeof sharedOption170,
     '-r': sharedOption170 as typeof sharedOption170,
-    '--parent': sharedOption1530 as typeof sharedOption1530,
-    '--p': sharedOption1530 as typeof sharedOption1530,
-    '-p': sharedOption1530 as typeof sharedOption1530,
+    '--parent': sharedOption1533 as typeof sharedOption1533,
+    '--p': sharedOption1533 as typeof sharedOption1533,
+    '-p': sharedOption1533 as typeof sharedOption1533,
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -95055,17 +96309,17 @@ const commandSpec378 = {
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -95105,17 +96359,17 @@ const commandSpec379 = {
     '--h': sharedOption5 as typeof sharedOption5,
     '--H': sharedOption5 as typeof sharedOption5,
     '-H': sharedOption5 as typeof sharedOption5,
-    '--version': sharedOption1547 as typeof sharedOption1547,
-    '--V': sharedOption1547 as typeof sharedOption1547,
-    '-V': sharedOption1547 as typeof sharedOption1547,
-    '--minimize-connections': sharedOption1548 as typeof sharedOption1548,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--i': sharedOption1549 as typeof sharedOption1549,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '--svn-remote': sharedOption1550 as typeof sharedOption1550,
-    '--remote': sharedOption1550 as typeof sharedOption1550,
-    '--R': sharedOption1550 as typeof sharedOption1550,
-    '-R': sharedOption1550 as typeof sharedOption1550,
+    '--version': sharedOption1550 as typeof sharedOption1550,
+    '--V': sharedOption1550 as typeof sharedOption1550,
+    '-V': sharedOption1550 as typeof sharedOption1550,
+    '--minimize-connections': sharedOption1551 as typeof sharedOption1551,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--i': sharedOption1552 as typeof sharedOption1552,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '--svn-remote': sharedOption1553 as typeof sharedOption1553,
+    '--remote': sharedOption1553 as typeof sharedOption1553,
+    '--R': sharedOption1553 as typeof sharedOption1553,
+    '-R': sharedOption1553 as typeof sharedOption1553,
   },
   rules: [],
   source: 'git-svn.perl:%cmd/GetOptions',
@@ -95124,10 +96378,10 @@ const commandSpec379 = {
 const commandSpec380 = {
   argv: ['lfs'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--version': sharedOption1577 as typeof sharedOption1577,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-v': sharedOption1577 as typeof sharedOption1577,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--version': sharedOption1580 as typeof sharedOption1580,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-v': sharedOption1580 as typeof sharedOption1580,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/run.go',
   separator: true,
@@ -95178,7 +96432,7 @@ const commandSpec383 = {
       key: 'base',
       value: 'boolean',
     },
-    '--help': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
     '--ours': {
       key: 'ours',
       value: 'boolean',
@@ -95191,7 +96445,7 @@ const commandSpec383 = {
       key: 'to',
       value: 'string',
     },
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
   separator: true,
@@ -95236,7 +96490,7 @@ const commandSpec383 = {
         key: 'base',
         test: 'active',
       },
-      required: sharedPredicates199 as typeof sharedPredicates199,
+      required: sharedPredicates201 as typeof sharedPredicates201,
       origin: 'git',
       reason: 'A conflict stage requires a nonempty destination.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
@@ -95248,7 +96502,7 @@ const commandSpec383 = {
         key: 'ours',
         test: 'active',
       },
-      required: sharedPredicates199 as typeof sharedPredicates199,
+      required: sharedPredicates201 as typeof sharedPredicates201,
       origin: 'git',
       reason: 'A conflict stage requires a nonempty destination.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
@@ -95260,7 +96514,7 @@ const commandSpec383 = {
         key: 'theirs',
         test: 'active',
       },
-      required: sharedPredicates199 as typeof sharedPredicates199,
+      required: sharedPredicates201 as typeof sharedPredicates201,
       origin: 'git',
       reason: 'A conflict stage requires a nonempty destination.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
@@ -95284,8 +96538,8 @@ const commandSpec383 = {
 const commandSpec384 = {
   argv: ['lfs', 'clean'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_clean.go',
   separator: true,
@@ -95299,15 +96553,15 @@ const commandSpec385 = {
       value: 'boolean',
     },
     '--branch': sharedOption169 as typeof sharedOption169,
-    '--config': sharedOption1279 as typeof sharedOption1279,
+    '--config': sharedOption1282 as typeof sharedOption1282,
     '--depth': sharedOption172 as typeof sharedOption172,
     '--dissociate': {
       key: 'dissociate',
       value: 'boolean',
     },
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--include': sharedOption1118 as typeof sharedOption1118,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--include': sharedOption1122 as typeof sharedOption1122,
     '--ipv4': {
       key: 'ipv4',
       value: 'boolean',
@@ -95316,13 +96570,13 @@ const commandSpec385 = {
       key: 'ipv6',
       value: 'boolean',
     },
-    '--jobs': sharedOption1578 as typeof sharedOption1578,
-    '--local': sharedOption1579 as typeof sharedOption1579,
+    '--jobs': sharedOption1581 as typeof sharedOption1581,
+    '--local': sharedOption1582 as typeof sharedOption1582,
     '--mirror': {
       key: 'mirror',
       value: 'boolean',
     },
-    '--no-checkout': sharedOption1580 as typeof sharedOption1580,
+    '--no-checkout': sharedOption1583 as typeof sharedOption1583,
     '--no-hardlinks': {
       key: 'no-hardlinks',
       value: 'boolean',
@@ -95340,7 +96594,7 @@ const commandSpec385 = {
       key: 'progress',
       value: 'boolean',
     },
-    '--quiet': sharedOption1581 as typeof sharedOption1581,
+    '--quiet': sharedOption1584 as typeof sharedOption1584,
     '--recurse-submodules': {
       key: 'recurse-submodules',
       value: 'boolean',
@@ -95349,40 +96603,40 @@ const commandSpec385 = {
       key: 'recursive',
       value: 'boolean',
     },
-    '--reference': sharedOption1400 as typeof sharedOption1400,
+    '--reference': sharedOption1403 as typeof sharedOption1403,
     '--reference-if-able': {
       key: 'reference-if-able',
       value: 'string',
     },
     '--separate-git-dir': sharedOption61 as typeof sharedOption61,
-    '--shallow-exclude': sharedOption1376 as typeof sharedOption1376,
+    '--shallow-exclude': sharedOption1379 as typeof sharedOption1379,
     '--shallow-since': sharedOption173 as typeof sharedOption173,
     '--shallow-submodules': {
       key: 'shallow-submodules',
       value: 'boolean',
     },
-    '--shared': sharedOption1582 as typeof sharedOption1582,
+    '--shared': sharedOption1585 as typeof sharedOption1585,
     '--single-branch': {
       key: 'single-branch',
       value: 'boolean',
     },
-    '--skip-repo': sharedOption1583 as typeof sharedOption1583,
+    '--skip-repo': sharedOption1586 as typeof sharedOption1586,
     '--template': sharedOption57 as typeof sharedOption57,
     '--upload-pack': sharedOption171 as typeof sharedOption171,
-    '--verbose': sharedOption1584 as typeof sharedOption1584,
-    '-I': sharedOption1118 as typeof sharedOption1118,
+    '--verbose': sharedOption1587 as typeof sharedOption1587,
+    '-I': sharedOption1122 as typeof sharedOption1122,
     '-X': sharedOption55 as typeof sharedOption55,
     '-b': sharedOption169 as typeof sharedOption169,
-    '-c': sharedOption1279 as typeof sharedOption1279,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-j': sharedOption1578 as typeof sharedOption1578,
-    '-l': sharedOption1579 as typeof sharedOption1579,
-    '-n': sharedOption1580 as typeof sharedOption1580,
+    '-c': sharedOption1282 as typeof sharedOption1282,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-j': sharedOption1581 as typeof sharedOption1581,
+    '-l': sharedOption1582 as typeof sharedOption1582,
+    '-n': sharedOption1583 as typeof sharedOption1583,
     '-o': sharedOption168 as typeof sharedOption168,
-    '-q': sharedOption1581 as typeof sharedOption1581,
-    '-s': sharedOption1582 as typeof sharedOption1582,
+    '-q': sharedOption1584 as typeof sharedOption1584,
+    '-s': sharedOption1585 as typeof sharedOption1585,
     '-u': sharedOption171 as typeof sharedOption171,
-    '-v': sharedOption1584 as typeof sharedOption1584,
+    '-v': sharedOption1587 as typeof sharedOption1587,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_clone.go',
   separator: true,
@@ -95402,8 +96656,8 @@ const commandSpec385 = {
 const commandSpec386 = {
   argv: ['lfs', 'completion'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/run.go',
   separator: true,
@@ -95432,10 +96686,10 @@ const commandSpec386 = {
 const commandSpec387 = {
   argv: ['lfs', 'dedup'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--test': sharedOption1585 as typeof sharedOption1585,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-t': sharedOption1585 as typeof sharedOption1585,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--test': sharedOption1588 as typeof sharedOption1588,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-t': sharedOption1588 as typeof sharedOption1588,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_dedup.go',
   separator: true,
@@ -95444,8 +96698,8 @@ const commandSpec387 = {
 const commandSpec388 = {
   argv: ['lfs', 'env'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_env.go',
   separator: true,
@@ -95454,8 +96708,8 @@ const commandSpec388 = {
 const commandSpec389 = {
   argv: ['lfs', 'ext'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_ext.go',
   separator: true,
@@ -95464,8 +96718,8 @@ const commandSpec389 = {
 const commandSpec390 = {
   argv: ['lfs', 'ext', 'list'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_ext.go',
   separator: true,
@@ -95474,27 +96728,27 @@ const commandSpec390 = {
 const commandSpec391 = {
   argv: ['lfs', 'fetch'],
   options: {
-    '--all': sharedOption1586 as typeof sharedOption1586,
-    '--dry-run': sharedOption1587 as typeof sharedOption1587,
+    '--all': sharedOption1589 as typeof sharedOption1589,
+    '--dry-run': sharedOption1590 as typeof sharedOption1590,
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--include': sharedOption1118 as typeof sharedOption1118,
-    '--json': sharedOption1588 as typeof sharedOption1588,
-    '--prune': sharedOption1589 as typeof sharedOption1589,
-    '--recent': sharedOption1590 as typeof sharedOption1590,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--include': sharedOption1122 as typeof sharedOption1122,
+    '--json': sharedOption1591 as typeof sharedOption1591,
+    '--prune': sharedOption1592 as typeof sharedOption1592,
+    '--recent': sharedOption1593 as typeof sharedOption1593,
     '--refetch': {
       key: 'refetch',
       value: 'boolean',
     },
-    '--stdin': sharedOption1591 as typeof sharedOption1591,
-    '-I': sharedOption1118 as typeof sharedOption1118,
+    '--stdin': sharedOption1594 as typeof sharedOption1594,
+    '-I': sharedOption1122 as typeof sharedOption1122,
     '-X': sharedOption55 as typeof sharedOption55,
-    '-a': sharedOption1586 as typeof sharedOption1586,
-    '-d': sharedOption1587 as typeof sharedOption1587,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-j': sharedOption1588 as typeof sharedOption1588,
-    '-p': sharedOption1589 as typeof sharedOption1589,
-    '-r': sharedOption1590 as typeof sharedOption1590,
+    '-a': sharedOption1589 as typeof sharedOption1589,
+    '-d': sharedOption1590 as typeof sharedOption1590,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-j': sharedOption1591 as typeof sharedOption1591,
+    '-p': sharedOption1592 as typeof sharedOption1592,
+    '-r': sharedOption1593 as typeof sharedOption1593,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go',
   separator: true,
@@ -95546,15 +96800,25 @@ const commandSpec391 = {
       reason: 'Git LFS requires this operand count in the selected mode.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go',
     },
+    {
+      id: 'cli.lfs.fetch.option-word',
+      kind: 'forbid',
+      when: sharedPredicates202 as typeof sharedPredicates202,
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs resolves each reference operand with git rev-parse <ref> --symbolic-full-name <ref>, which reads a dash-prefixed reference such as --all or --branches as an option, so lfs fetch fetches for the refs it lists instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory. Such operands are refused, even after --.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go',
+    },
   ],
 } as const satisfies CommandSpec;
 const commandSpec392 = {
   argv: ['lfs', 'filter-process'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--skip': sharedOption1592 as typeof sharedOption1592,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-s': sharedOption1592 as typeof sharedOption1592,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--skip': sharedOption1595 as typeof sharedOption1595,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-s': sharedOption1595 as typeof sharedOption1595,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_filter_process.go',
   separator: true,
@@ -95563,8 +96827,8 @@ const commandSpec392 = {
 const commandSpec393 = {
   argv: ['lfs', 'fsck'],
   options: {
-    '--dry-run': sharedOption1587 as typeof sharedOption1587,
-    '--help': sharedOption1576 as typeof sharedOption1576,
+    '--dry-run': sharedOption1590 as typeof sharedOption1590,
+    '--help': sharedOption1579 as typeof sharedOption1579,
     '--objects': {
       key: 'objects',
       value: 'boolean',
@@ -95573,8 +96837,8 @@ const commandSpec393 = {
       key: 'pointers',
       value: 'boolean',
     },
-    '-d': sharedOption1587 as typeof sharedOption1587,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '-d': sharedOption1590 as typeof sharedOption1590,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fsck.go',
   separator: true,
@@ -95583,8 +96847,8 @@ const commandSpec393 = {
 const commandSpec394 = {
   argv: ['lfs', 'help'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/run.go',
   separator: true,
@@ -95594,20 +96858,20 @@ const commandSpec395 = {
   argv: ['lfs', 'install'],
   options: {
     '--file': sharedOption314 as typeof sharedOption314,
-    '--force': sharedOption1593 as typeof sharedOption1593,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--local': sharedOption1579 as typeof sharedOption1579,
-    '--manual': sharedOption1594 as typeof sharedOption1594,
-    '--skip-repo': sharedOption1583 as typeof sharedOption1583,
-    '--skip-smudge': sharedOption1595 as typeof sharedOption1595,
-    '--system': sharedOption1596 as typeof sharedOption1596,
-    '--worktree': sharedOption1597 as typeof sharedOption1597,
-    '-f': sharedOption1593 as typeof sharedOption1593,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-l': sharedOption1579 as typeof sharedOption1579,
-    '-m': sharedOption1594 as typeof sharedOption1594,
-    '-s': sharedOption1595 as typeof sharedOption1595,
-    '-w': sharedOption1597 as typeof sharedOption1597,
+    '--force': sharedOption1596 as typeof sharedOption1596,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--local': sharedOption1582 as typeof sharedOption1582,
+    '--manual': sharedOption1597 as typeof sharedOption1597,
+    '--skip-repo': sharedOption1586 as typeof sharedOption1586,
+    '--skip-smudge': sharedOption1598 as typeof sharedOption1598,
+    '--system': sharedOption1599 as typeof sharedOption1599,
+    '--worktree': sharedOption1600 as typeof sharedOption1600,
+    '-f': sharedOption1596 as typeof sharedOption1596,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-l': sharedOption1582 as typeof sharedOption1582,
+    '-m': sharedOption1597 as typeof sharedOption1597,
+    '-s': sharedOption1598 as typeof sharedOption1598,
+    '-w': sharedOption1600 as typeof sharedOption1600,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
   separator: true,
@@ -95623,7 +96887,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-local',
       kind: 'forbid',
-      when: sharedPredicates200 as typeof sharedPredicates200,
+      when: sharedPredicates203 as typeof sharedPredicates203,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -95631,7 +96895,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-worktree',
       kind: 'forbid',
-      when: sharedPredicates201 as typeof sharedPredicates201,
+      when: sharedPredicates204 as typeof sharedPredicates204,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -95639,7 +96903,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-system',
       kind: 'forbid',
-      when: sharedPredicates202 as typeof sharedPredicates202,
+      when: sharedPredicates205 as typeof sharedPredicates205,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -95727,8 +96991,8 @@ const commandSpec395 = {
 const commandSpec396 = {
   argv: ['lfs', 'install', 'hooks'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
   separator: true,
@@ -95737,12 +97001,12 @@ const commandSpec396 = {
 const commandSpec397 = {
   argv: ['lfs', 'lock'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--json': sharedOption1588 as typeof sharedOption1588,
-    '--remote': sharedOption1366 as typeof sharedOption1366,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-j': sharedOption1588 as typeof sharedOption1588,
-    '-r': sharedOption1366 as typeof sharedOption1366,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--json': sharedOption1591 as typeof sharedOption1591,
+    '--remote': sharedOption1369 as typeof sharedOption1369,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-j': sharedOption1591 as typeof sharedOption1591,
+    '-r': sharedOption1369 as typeof sharedOption1369,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_lock.go',
   separator: true,
@@ -95755,23 +97019,23 @@ const commandSpec398 = {
       key: 'cached',
       value: 'boolean',
     },
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--json': sharedOption1588 as typeof sharedOption1588,
-    '--limit': sharedOption1598 as typeof sharedOption1598,
-    '--local': sharedOption1579 as typeof sharedOption1579,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--json': sharedOption1591 as typeof sharedOption1591,
+    '--limit': sharedOption1601 as typeof sharedOption1601,
+    '--local': sharedOption1582 as typeof sharedOption1582,
     '--path': sharedOption2 as typeof sharedOption2,
-    '--remote': sharedOption1366 as typeof sharedOption1366,
+    '--remote': sharedOption1369 as typeof sharedOption1369,
     '--verify': {
       key: 'verify',
       value: 'boolean',
     },
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '-j': sharedOption1588 as typeof sharedOption1588,
-    '-l': sharedOption1598 as typeof sharedOption1598,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '-j': sharedOption1591 as typeof sharedOption1591,
+    '-l': sharedOption1601 as typeof sharedOption1601,
     '-p': sharedOption2 as typeof sharedOption2,
-    '-r': sharedOption1366 as typeof sharedOption1366,
+    '-r': sharedOption1369 as typeof sharedOption1369,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_locks.go',
   separator: true,
@@ -95849,8 +97113,8 @@ const commandSpec398 = {
 const commandSpec399 = {
   argv: ['lfs', 'logs'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_logs.go',
   separator: true,
@@ -95859,8 +97123,8 @@ const commandSpec399 = {
 const commandSpec400 = {
   argv: ['lfs', 'logs', 'boomtown'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_logs.go',
   separator: true,
@@ -95869,8 +97133,8 @@ const commandSpec400 = {
 const commandSpec401 = {
   argv: ['lfs', 'logs', 'clear'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_logs.go',
   separator: true,
@@ -95879,8 +97143,8 @@ const commandSpec401 = {
 const commandSpec402 = {
   argv: ['lfs', 'logs', 'last'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_logs.go',
   separator: true,
@@ -95889,8 +97153,8 @@ const commandSpec402 = {
 const commandSpec403 = {
   argv: ['lfs', 'logs', 'show'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_logs.go',
   separator: true,
@@ -95899,28 +97163,28 @@ const commandSpec403 = {
 const commandSpec404 = {
   argv: ['lfs', 'ls-files'],
   options: {
-    '--all': sharedOption1586 as typeof sharedOption1586,
-    '--debug': sharedOption1599 as typeof sharedOption1599,
+    '--all': sharedOption1589 as typeof sharedOption1589,
+    '--debug': sharedOption1602 as typeof sharedOption1602,
     '--deleted': {
       key: 'deleted',
       value: 'boolean',
     },
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--include': sharedOption1118 as typeof sharedOption1118,
-    '--json': sharedOption1588 as typeof sharedOption1588,
-    '--long': sharedOption1600 as typeof sharedOption1600,
-    '--name-only': sharedOption1601 as typeof sharedOption1601,
-    '--size': sharedOption1602 as typeof sharedOption1602,
-    '-I': sharedOption1118 as typeof sharedOption1118,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--include': sharedOption1122 as typeof sharedOption1122,
+    '--json': sharedOption1591 as typeof sharedOption1591,
+    '--long': sharedOption1603 as typeof sharedOption1603,
+    '--name-only': sharedOption1604 as typeof sharedOption1604,
+    '--size': sharedOption1605 as typeof sharedOption1605,
+    '-I': sharedOption1122 as typeof sharedOption1122,
     '-X': sharedOption55 as typeof sharedOption55,
-    '-a': sharedOption1586 as typeof sharedOption1586,
-    '-d': sharedOption1599 as typeof sharedOption1599,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-j': sharedOption1588 as typeof sharedOption1588,
-    '-l': sharedOption1600 as typeof sharedOption1600,
-    '-n': sharedOption1601 as typeof sharedOption1601,
-    '-s': sharedOption1602 as typeof sharedOption1602,
+    '-a': sharedOption1589 as typeof sharedOption1589,
+    '-d': sharedOption1602 as typeof sharedOption1602,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-j': sharedOption1591 as typeof sharedOption1591,
+    '-l': sharedOption1603 as typeof sharedOption1603,
+    '-n': sharedOption1604 as typeof sharedOption1604,
+    '-s': sharedOption1605 as typeof sharedOption1605,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_ls_files.go',
   separator: true,
@@ -95953,6 +97217,106 @@ const commandSpec404 = {
       reason: 'Git LFS requires this operand count in the selected mode.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_ls_files.go',
     },
+    {
+      id: 'cli.lfs.ls-files.all-operand',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '--all',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'Git LFS refuses --all as the reference operand and suggests git lfs ls-files --all --.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_ls_files.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.empty-reference',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'equals',
+          value: '',
+        },
+        {
+          key: 'operand1',
+          test: 'inactive',
+        },
+        {
+          key: 'deleted',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      reason:
+        'With one reference and without --deleted, git-lfs passes it to git ls-tree, which cannot resolve an empty name.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_tree.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.dash-reference-0',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'startsWith',
+          value: '-',
+        },
+      ],
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs passes the reference operands to git ls-tree as an argument and to git rev-list --stdin as a line, where a dash-prefixed reference such as --branches or --not is read as an option or pseudo-option instead of a revision. Such references are refused, even after --.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_tree.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_refs.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.dash-reference-1',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand1',
+          test: 'startsWith',
+          value: '-',
+        },
+      ],
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs passes the reference operands to git ls-tree as an argument and to git rev-list --stdin as a line, where a dash-prefixed reference such as --branches or --not is read as an option or pseudo-option instead of a revision. Such references are refused, even after --.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_tree.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/lfs/gitscanner_refs.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.newline-reference-0',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand0',
+          test: 'contains',
+          value: '\n',
+        },
+      ],
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs joins the references with line feeds for git rev-list --stdin, so a line feed inside a reference starts another line, which rev-list reads as a revision or a pseudo-option such as --branches. Such references are refused.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/rev_list_scanner.go',
+    },
+    {
+      id: 'cli.lfs.ls-files.newline-reference-1',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operand1',
+          test: 'contains',
+          value: '\n',
+        },
+      ],
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs joins the references with line feeds for git rev-list --stdin, so a line feed inside a reference starts another line, which rev-list reads as a revision or a pseudo-option such as --branches. Such references are refused.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/rev_list_scanner.go',
+    },
   ],
 } as const satisfies CommandSpec;
 const commandSpec405 = {
@@ -95966,7 +97330,7 @@ const commandSpec405 = {
       key: 'current',
       value: 'string',
     },
-    '--help': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
     '--marker-size': {
       key: 'marker-size',
       value: 'integer',
@@ -95980,7 +97344,7 @@ const commandSpec405 = {
       key: 'program',
       value: 'string',
     },
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_merge_driver.go',
   separator: true,
@@ -96015,18 +97379,18 @@ const commandSpec405 = {
 const commandSpec406 = {
   argv: ['lfs', 'migrate'],
   options: {
-    '--everything': sharedOption1603 as typeof sharedOption1603,
+    '--everything': sharedOption1606 as typeof sharedOption1606,
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--exclude-ref': sharedOption1604 as typeof sharedOption1604,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--include': sharedOption1118 as typeof sharedOption1118,
-    '--include-ref': sharedOption1605 as typeof sharedOption1605,
-    '--skip-fetch': sharedOption1606 as typeof sharedOption1606,
-    '--yes': sharedOption1607 as typeof sharedOption1607,
-    '-I': sharedOption1118 as typeof sharedOption1118,
+    '--exclude-ref': sharedOption1607 as typeof sharedOption1607,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--include': sharedOption1122 as typeof sharedOption1122,
+    '--include-ref': sharedOption1608 as typeof sharedOption1608,
+    '--skip-fetch': sharedOption1609 as typeof sharedOption1609,
+    '--yes': sharedOption1610 as typeof sharedOption1610,
+    '-I': sharedOption1122 as typeof sharedOption1122,
     '-X': sharedOption55 as typeof sharedOption55,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-y': sharedOption1607 as typeof sharedOption1607,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-y': sharedOption1610 as typeof sharedOption1610,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
   separator: true,
@@ -96035,21 +97399,21 @@ const commandSpec406 = {
 const commandSpec407 = {
   argv: ['lfs', 'migrate', 'export'],
   options: {
-    '--everything': sharedOption1603 as typeof sharedOption1603,
+    '--everything': sharedOption1606 as typeof sharedOption1606,
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--exclude-ref': sharedOption1604 as typeof sharedOption1604,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--include': sharedOption1118 as typeof sharedOption1118,
-    '--include-ref': sharedOption1605 as typeof sharedOption1605,
-    '--object-map': sharedOption1608 as typeof sharedOption1608,
-    '--remote': sharedOption1366 as typeof sharedOption1366,
-    '--skip-fetch': sharedOption1606 as typeof sharedOption1606,
-    '--verbose': sharedOption1584 as typeof sharedOption1584,
-    '--yes': sharedOption1607 as typeof sharedOption1607,
-    '-I': sharedOption1118 as typeof sharedOption1118,
+    '--exclude-ref': sharedOption1607 as typeof sharedOption1607,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--include': sharedOption1122 as typeof sharedOption1122,
+    '--include-ref': sharedOption1608 as typeof sharedOption1608,
+    '--object-map': sharedOption1611 as typeof sharedOption1611,
+    '--remote': sharedOption1369 as typeof sharedOption1369,
+    '--skip-fetch': sharedOption1609 as typeof sharedOption1609,
+    '--verbose': sharedOption1587 as typeof sharedOption1587,
+    '--yes': sharedOption1610 as typeof sharedOption1610,
+    '-I': sharedOption1122 as typeof sharedOption1122,
     '-X': sharedOption55 as typeof sharedOption55,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-y': sharedOption1607 as typeof sharedOption1607,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-y': sharedOption1610 as typeof sharedOption1610,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
   separator: true,
@@ -96057,7 +97421,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-includeRef',
       kind: 'forbid',
-      when: sharedPredicates203 as typeof sharedPredicates203,
+      when: sharedPredicates206 as typeof sharedPredicates206,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -96065,7 +97429,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-excludeRef',
       kind: 'forbid',
-      when: sharedPredicates204 as typeof sharedPredicates204,
+      when: sharedPredicates207 as typeof sharedPredicates207,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -96073,7 +97437,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-refs',
       kind: 'forbid',
-      when: sharedPredicates205 as typeof sharedPredicates205,
+      when: sharedPredicates208 as typeof sharedPredicates208,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -96096,28 +97460,28 @@ const commandSpec407 = {
 const commandSpec408 = {
   argv: ['lfs', 'migrate', 'import'],
   options: {
-    '--above': sharedOption1609 as typeof sharedOption1609,
-    '--everything': sharedOption1603 as typeof sharedOption1603,
+    '--above': sharedOption1612 as typeof sharedOption1612,
+    '--everything': sharedOption1606 as typeof sharedOption1606,
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--exclude-ref': sharedOption1604 as typeof sharedOption1604,
-    '--fixup': sharedOption1610 as typeof sharedOption1610,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--include': sharedOption1118 as typeof sharedOption1118,
-    '--include-ref': sharedOption1605 as typeof sharedOption1605,
+    '--exclude-ref': sharedOption1607 as typeof sharedOption1607,
+    '--fixup': sharedOption1613 as typeof sharedOption1613,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--include': sharedOption1122 as typeof sharedOption1122,
+    '--include-ref': sharedOption1608 as typeof sharedOption1608,
     '--message': sharedOption94 as typeof sharedOption94,
     '--no-rewrite': {
       key: 'no-rewrite',
       value: 'boolean',
     },
-    '--object-map': sharedOption1608 as typeof sharedOption1608,
-    '--skip-fetch': sharedOption1606 as typeof sharedOption1606,
-    '--verbose': sharedOption1584 as typeof sharedOption1584,
-    '--yes': sharedOption1607 as typeof sharedOption1607,
-    '-I': sharedOption1118 as typeof sharedOption1118,
+    '--object-map': sharedOption1611 as typeof sharedOption1611,
+    '--skip-fetch': sharedOption1609 as typeof sharedOption1609,
+    '--verbose': sharedOption1587 as typeof sharedOption1587,
+    '--yes': sharedOption1610 as typeof sharedOption1610,
+    '-I': sharedOption1122 as typeof sharedOption1122,
     '-X': sharedOption55 as typeof sharedOption55,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '-h': sharedOption1579 as typeof sharedOption1579,
     '-m': sharedOption94 as typeof sharedOption94,
-    '-y': sharedOption1607 as typeof sharedOption1607,
+    '-y': sharedOption1610 as typeof sharedOption1610,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
   separator: true,
@@ -96283,7 +97647,7 @@ const commandSpec408 = {
         key: 'fixup',
         test: 'active',
       },
-      others: sharedPredicates206 as typeof sharedPredicates206,
+      others: sharedPredicates209 as typeof sharedPredicates209,
       origin: 'git',
       reason: 'Fixup infers patterns from attributes and rejects explicit include/exclude.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_import.go',
@@ -96293,19 +97657,19 @@ const commandSpec408 = {
 const commandSpec409 = {
   argv: ['lfs', 'migrate', 'info'],
   options: {
-    '--above': sharedOption1609 as typeof sharedOption1609,
-    '--everything': sharedOption1603 as typeof sharedOption1603,
+    '--above': sharedOption1612 as typeof sharedOption1612,
+    '--everything': sharedOption1606 as typeof sharedOption1606,
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--exclude-ref': sharedOption1604 as typeof sharedOption1604,
-    '--fixup': sharedOption1610 as typeof sharedOption1610,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--include': sharedOption1118 as typeof sharedOption1118,
-    '--include-ref': sharedOption1605 as typeof sharedOption1605,
+    '--exclude-ref': sharedOption1607 as typeof sharedOption1607,
+    '--fixup': sharedOption1613 as typeof sharedOption1613,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--include': sharedOption1122 as typeof sharedOption1122,
+    '--include-ref': sharedOption1608 as typeof sharedOption1608,
     '--pointers': {
       key: 'pointers',
       value: 'string',
     },
-    '--skip-fetch': sharedOption1606 as typeof sharedOption1606,
+    '--skip-fetch': sharedOption1609 as typeof sharedOption1609,
     '--top': {
       key: 'top',
       value: 'integer',
@@ -96314,11 +97678,11 @@ const commandSpec409 = {
       key: 'unit',
       value: 'string',
     },
-    '--yes': sharedOption1607 as typeof sharedOption1607,
-    '-I': sharedOption1118 as typeof sharedOption1118,
+    '--yes': sharedOption1610 as typeof sharedOption1610,
+    '-I': sharedOption1122 as typeof sharedOption1122,
     '-X': sharedOption55 as typeof sharedOption55,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-y': sharedOption1607 as typeof sharedOption1607,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-y': sharedOption1610 as typeof sharedOption1610,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
   separator: true,
@@ -96326,7 +97690,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-includeRef',
       kind: 'forbid',
-      when: sharedPredicates203 as typeof sharedPredicates203,
+      when: sharedPredicates206 as typeof sharedPredicates206,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -96334,7 +97698,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-excludeRef',
       kind: 'forbid',
-      when: sharedPredicates204 as typeof sharedPredicates204,
+      when: sharedPredicates207 as typeof sharedPredicates207,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -96342,7 +97706,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-refs',
       kind: 'forbid',
-      when: sharedPredicates205 as typeof sharedPredicates205,
+      when: sharedPredicates208 as typeof sharedPredicates208,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -96354,7 +97718,7 @@ const commandSpec409 = {
         key: 'fixup',
         test: 'active',
       },
-      others: sharedPredicates206 as typeof sharedPredicates206,
+      others: sharedPredicates209 as typeof sharedPredicates209,
       origin: 'git',
       reason: 'Fixup infers patterns from attributes and rejects explicit include/exclude.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_info.go',
@@ -96401,7 +97765,7 @@ const commandSpec410 = {
       value: 'boolean',
     },
     '--file': sharedOption314 as typeof sharedOption314,
-    '--help': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
     '--no-extensions': {
       key: 'no-extensions',
       value: 'boolean',
@@ -96410,15 +97774,15 @@ const commandSpec410 = {
       key: 'no-strict',
       value: 'boolean',
     },
-    '--pointer': sharedOption1611 as typeof sharedOption1611,
-    '--stdin': sharedOption1591 as typeof sharedOption1591,
+    '--pointer': sharedOption1614 as typeof sharedOption1614,
+    '--stdin': sharedOption1594 as typeof sharedOption1594,
     '--strict': {
       key: 'strict',
       value: 'boolean',
     },
     '-f': sharedOption314 as typeof sharedOption314,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-p': sharedOption1611 as typeof sharedOption1611,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-p': sharedOption1614 as typeof sharedOption1614,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_pointer.go',
   separator: true,
@@ -96529,8 +97893,8 @@ const commandSpec410 = {
 const commandSpec411 = {
   argv: ['lfs', 'post-checkout'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_post_checkout.go',
   separator: true,
@@ -96550,8 +97914,8 @@ const commandSpec411 = {
 const commandSpec412 = {
   argv: ['lfs', 'post-commit'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_post_commit.go',
   separator: true,
@@ -96560,8 +97924,8 @@ const commandSpec412 = {
 const commandSpec413 = {
   argv: ['lfs', 'post-merge'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_post_merge.go',
   separator: true,
@@ -96581,10 +97945,10 @@ const commandSpec413 = {
 const commandSpec414 = {
   argv: ['lfs', 'pre-push'],
   options: {
-    '--dry-run': sharedOption1587 as typeof sharedOption1587,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-d': sharedOption1587 as typeof sharedOption1587,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--dry-run': sharedOption1590 as typeof sharedOption1590,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-d': sharedOption1590 as typeof sharedOption1590,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_pre_push.go',
   separator: true,
@@ -96603,9 +97967,9 @@ const commandSpec414 = {
 const commandSpec415 = {
   argv: ['lfs', 'prune'],
   options: {
-    '--dry-run': sharedOption1587 as typeof sharedOption1587,
-    '--force': sharedOption1593 as typeof sharedOption1593,
-    '--help': sharedOption1576 as typeof sharedOption1576,
+    '--dry-run': sharedOption1590 as typeof sharedOption1590,
+    '--force': sharedOption1596 as typeof sharedOption1596,
+    '--help': sharedOption1579 as typeof sharedOption1579,
     '--no-verify-remote': {
       key: 'no-verify-remote',
       value: 'boolean',
@@ -96614,9 +97978,9 @@ const commandSpec415 = {
       key: 'no-verify-unreachable',
       value: 'boolean',
     },
-    '--recent': sharedOption1590 as typeof sharedOption1590,
-    '--verbose': sharedOption1584 as typeof sharedOption1584,
-    '--verify-remote': sharedOption1612 as typeof sharedOption1612,
+    '--recent': sharedOption1593 as typeof sharedOption1593,
+    '--verbose': sharedOption1587 as typeof sharedOption1587,
+    '--verify-remote': sharedOption1615 as typeof sharedOption1615,
     '--verify-unreachable': {
       key: 'verify-unreachable',
       value: 'boolean',
@@ -96625,11 +97989,11 @@ const commandSpec415 = {
       key: 'when-unverified',
       value: 'string',
     },
-    '-c': sharedOption1612 as typeof sharedOption1612,
-    '-d': sharedOption1587 as typeof sharedOption1587,
-    '-f': sharedOption1593 as typeof sharedOption1593,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-v': sharedOption1584 as typeof sharedOption1584,
+    '-c': sharedOption1615 as typeof sharedOption1615,
+    '-d': sharedOption1590 as typeof sharedOption1590,
+    '-f': sharedOption1596 as typeof sharedOption1596,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-v': sharedOption1587 as typeof sharedOption1587,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_prune.go',
   separator: true,
@@ -96657,11 +98021,11 @@ const commandSpec416 = {
   argv: ['lfs', 'pull'],
   options: {
     '--exclude': sharedOption55 as typeof sharedOption55,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--include': sharedOption1118 as typeof sharedOption1118,
-    '-I': sharedOption1118 as typeof sharedOption1118,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--include': sharedOption1122 as typeof sharedOption1122,
+    '-I': sharedOption1122 as typeof sharedOption1122,
     '-X': sharedOption55 as typeof sharedOption55,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_pull.go',
   separator: true,
@@ -96670,15 +98034,15 @@ const commandSpec416 = {
 const commandSpec417 = {
   argv: ['lfs', 'push'],
   options: {
-    '--all': sharedOption1586 as typeof sharedOption1586,
-    '--dry-run': sharedOption1587 as typeof sharedOption1587,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--object-id': sharedOption1613 as typeof sharedOption1613,
-    '--stdin': sharedOption1591 as typeof sharedOption1591,
-    '-a': sharedOption1586 as typeof sharedOption1586,
-    '-d': sharedOption1587 as typeof sharedOption1587,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-o': sharedOption1613 as typeof sharedOption1613,
+    '--all': sharedOption1589 as typeof sharedOption1589,
+    '--dry-run': sharedOption1590 as typeof sharedOption1590,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--object-id': sharedOption1616 as typeof sharedOption1616,
+    '--stdin': sharedOption1594 as typeof sharedOption1594,
+    '-a': sharedOption1589 as typeof sharedOption1589,
+    '-d': sharedOption1590 as typeof sharedOption1590,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-o': sharedOption1616 as typeof sharedOption1616,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go',
   separator: true,
@@ -96744,15 +98108,44 @@ const commandSpec417 = {
       reason: 'Git LFS requires this operand count in the selected mode.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go',
     },
+    {
+      id: 'cli.lfs.push.option-word',
+      kind: 'forbid',
+      when: sharedPredicates202 as typeof sharedPredicates202,
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs resolves a reference operand with git rev-parse <ref> --symbolic-full-name <ref> and passes it to git rev-list --stdin as a line, which read a dash-prefixed reference such as --all or --branches as an option or pseudo-option, so lfs push uploads the objects of every ref instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory, and no object ID starts with a dash. Such operands are refused, even after --.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go',
+    },
+    {
+      id: 'cli.lfs.push.object-id-form',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'object-id',
+          test: 'active',
+        },
+        {
+          key: 'operands',
+          test: 'tailIncludesNonObjectId',
+        },
+      ],
+      origin: 'type-git',
+      reason:
+        'type-git restriction: with --object-id, git-lfs refuses an object ID shorter than four characters but otherwise joins it into a path below .git/lfs/objects without checking its form, so an ID such as ../../../file names a file outside the object store, which lfs push then uploads. Object IDs other than 64 lowercase hexadecimal digits (SHA-256) are refused.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/fs/fs.go',
+    },
   ],
 } as const satisfies CommandSpec;
 const commandSpec418 = {
   argv: ['lfs', 'smudge'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--skip': sharedOption1592 as typeof sharedOption1592,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-s': sharedOption1592 as typeof sharedOption1592,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--skip': sharedOption1595 as typeof sharedOption1595,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-s': sharedOption1595 as typeof sharedOption1595,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_smudge.go',
   separator: true,
@@ -96761,8 +98154,8 @@ const commandSpec418 = {
 const commandSpec419 = {
   argv: ['lfs', 'standalone-file'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_standalone_file.go',
   separator: true,
@@ -96771,12 +98164,12 @@ const commandSpec419 = {
 const commandSpec420 = {
   argv: ['lfs', 'status'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--json': sharedOption1588 as typeof sharedOption1588,
-    '--porcelain': sharedOption1614 as typeof sharedOption1614,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-j': sharedOption1588 as typeof sharedOption1588,
-    '-p': sharedOption1614 as typeof sharedOption1614,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--json': sharedOption1591 as typeof sharedOption1591,
+    '--porcelain': sharedOption1617 as typeof sharedOption1617,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-j': sharedOption1591 as typeof sharedOption1591,
+    '-p': sharedOption1617 as typeof sharedOption1617,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_status.go',
   separator: true,
@@ -96785,14 +98178,14 @@ const commandSpec420 = {
 const commandSpec421 = {
   argv: ['lfs', 'track'],
   options: {
-    '--dry-run': sharedOption1587 as typeof sharedOption1587,
+    '--dry-run': sharedOption1590 as typeof sharedOption1590,
     '--filename': {
       key: 'filename',
       value: 'boolean',
     },
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--json': sharedOption1588 as typeof sharedOption1588,
-    '--lockable': sharedOption1615 as typeof sharedOption1615,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--json': sharedOption1591 as typeof sharedOption1591,
+    '--lockable': sharedOption1618 as typeof sharedOption1618,
     '--no-excluded': {
       key: 'no-excluded',
       value: 'boolean',
@@ -96805,12 +98198,12 @@ const commandSpec421 = {
       key: 'not-lockable',
       value: 'boolean',
     },
-    '--verbose': sharedOption1584 as typeof sharedOption1584,
-    '-d': sharedOption1587 as typeof sharedOption1587,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-j': sharedOption1588 as typeof sharedOption1588,
-    '-l': sharedOption1615 as typeof sharedOption1615,
-    '-v': sharedOption1584 as typeof sharedOption1584,
+    '--verbose': sharedOption1587 as typeof sharedOption1587,
+    '-d': sharedOption1590 as typeof sharedOption1590,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-j': sharedOption1591 as typeof sharedOption1591,
+    '-l': sharedOption1618 as typeof sharedOption1618,
+    '-v': sharedOption1587 as typeof sharedOption1587,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_track.go',
   separator: true,
@@ -96835,14 +98228,14 @@ const commandSpec422 = {
   argv: ['lfs', 'uninstall'],
   options: {
     '--file': sharedOption314 as typeof sharedOption314,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--local': sharedOption1579 as typeof sharedOption1579,
-    '--skip-repo': sharedOption1583 as typeof sharedOption1583,
-    '--system': sharedOption1596 as typeof sharedOption1596,
-    '--worktree': sharedOption1597 as typeof sharedOption1597,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-l': sharedOption1579 as typeof sharedOption1579,
-    '-w': sharedOption1597 as typeof sharedOption1597,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--local': sharedOption1582 as typeof sharedOption1582,
+    '--skip-repo': sharedOption1586 as typeof sharedOption1586,
+    '--system': sharedOption1599 as typeof sharedOption1599,
+    '--worktree': sharedOption1600 as typeof sharedOption1600,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-l': sharedOption1582 as typeof sharedOption1582,
+    '-w': sharedOption1600 as typeof sharedOption1600,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
   separator: true,
@@ -96858,7 +98251,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-local',
       kind: 'forbid',
-      when: sharedPredicates200 as typeof sharedPredicates200,
+      when: sharedPredicates203 as typeof sharedPredicates203,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -96866,7 +98259,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-worktree',
       kind: 'forbid',
-      when: sharedPredicates201 as typeof sharedPredicates201,
+      when: sharedPredicates204 as typeof sharedPredicates204,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -96874,7 +98267,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-system',
       kind: 'forbid',
-      when: sharedPredicates202 as typeof sharedPredicates202,
+      when: sharedPredicates205 as typeof sharedPredicates205,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -96884,8 +98277,8 @@ const commandSpec422 = {
 const commandSpec423 = {
   argv: ['lfs', 'uninstall', 'hooks'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
   separator: true,
@@ -96894,16 +98287,16 @@ const commandSpec423 = {
 const commandSpec424 = {
   argv: ['lfs', 'unlock'],
   options: {
-    '--force': sharedOption1593 as typeof sharedOption1593,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--id': sharedOption1549 as typeof sharedOption1549,
-    '--json': sharedOption1588 as typeof sharedOption1588,
-    '--remote': sharedOption1366 as typeof sharedOption1366,
-    '-f': sharedOption1593 as typeof sharedOption1593,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-i': sharedOption1549 as typeof sharedOption1549,
-    '-j': sharedOption1588 as typeof sharedOption1588,
-    '-r': sharedOption1366 as typeof sharedOption1366,
+    '--force': sharedOption1596 as typeof sharedOption1596,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--id': sharedOption1552 as typeof sharedOption1552,
+    '--json': sharedOption1591 as typeof sharedOption1591,
+    '--remote': sharedOption1369 as typeof sharedOption1369,
+    '-f': sharedOption1596 as typeof sharedOption1596,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-i': sharedOption1552 as typeof sharedOption1552,
+    '-j': sharedOption1591 as typeof sharedOption1591,
+    '-r': sharedOption1369 as typeof sharedOption1369,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',
   separator: true,
@@ -96911,7 +98304,7 @@ const commandSpec424 = {
     {
       id: 'cli.lfs.unlock.one-input',
       kind: 'forbid',
-      when: sharedPredicates207 as typeof sharedPredicates207,
+      when: sharedPredicates210 as typeof sharedPredicates210,
       origin: 'git',
       reason: 'Specify either an ID or paths, not both.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',
@@ -96923,7 +98316,7 @@ const commandSpec424 = {
         key: 'help',
         test: 'inactive',
       },
-      choices: sharedPredicates207 as typeof sharedPredicates207,
+      choices: sharedPredicates210 as typeof sharedPredicates210,
       origin: 'git',
       reason: 'Unlock requires either an ID or a path.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',
@@ -96933,8 +98326,8 @@ const commandSpec424 = {
 const commandSpec425 = {
   argv: ['lfs', 'untrack'],
   options: {
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_untrack.go',
   separator: true,
@@ -96943,12 +98336,12 @@ const commandSpec425 = {
 const commandSpec426 = {
   argv: ['lfs', 'update'],
   options: {
-    '--force': sharedOption1593 as typeof sharedOption1593,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '--manual': sharedOption1594 as typeof sharedOption1594,
-    '-f': sharedOption1593 as typeof sharedOption1593,
-    '-h': sharedOption1576 as typeof sharedOption1576,
-    '-m': sharedOption1594 as typeof sharedOption1594,
+    '--force': sharedOption1596 as typeof sharedOption1596,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '--manual': sharedOption1597 as typeof sharedOption1597,
+    '-f': sharedOption1596 as typeof sharedOption1596,
+    '-h': sharedOption1579 as typeof sharedOption1579,
+    '-m': sharedOption1597 as typeof sharedOption1597,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_update.go',
   separator: true,
@@ -96966,10 +98359,10 @@ const commandSpec426 = {
 const commandSpec427 = {
   argv: ['lfs', 'version'],
   options: {
-    '--comics': sharedOption1616 as typeof sharedOption1616,
-    '--help': sharedOption1576 as typeof sharedOption1576,
-    '-c': sharedOption1616 as typeof sharedOption1616,
-    '-h': sharedOption1576 as typeof sharedOption1576,
+    '--comics': sharedOption1619 as typeof sharedOption1619,
+    '--help': sharedOption1579 as typeof sharedOption1579,
+    '-c': sharedOption1619 as typeof sharedOption1619,
+    '-h': sharedOption1579 as typeof sharedOption1579,
   },
   source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_version.go',
   separator: true,
