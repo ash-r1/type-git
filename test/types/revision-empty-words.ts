@@ -80,6 +80,15 @@ git.command('log', [{ operand: '~1' }, ['--stat']]);
 git.command('log', [{ operand: 'HEAD..~1' }, ['--stat']]);
 // A range whose sides may resolve is not.
 git.command('log', [{ operand: 'HEAD..HEAD' }, ['--stat']]);
+// @ts-expect-error A bare "^" is a bad revision, also before a later option.
+git.command('log', [{ operand: 'HEAD' }, { operand: '^' }, ['--oneline']]);
+git.command('log', [['--ignore-missing'], { operand: 'HEAD' }, { operand: '^' }, ['--oneline']]);
+// @ts-expect-error Without "--" a bare ".." is a path, so a later option is refused.
+git.command('log', [{ operand: 'HEAD' }, { operand: '..' }, ['--stat']]);
+// @ts-expect-error --ignore-missing does not change that.
+git.command('log', [['--ignore-missing'], { operand: '..' }, ['--stat']]);
+// With "--" it means HEAD..HEAD.
+git.command('log', [{ operand: 'HEAD' }, { operand: '..' }, ['--stat'], ['--']]);
 // @ts-expect-error The same for a numeric count.
 git.command('log', [{ operand: 'HEAD' }, { operand: '~1' }, ['-5']]);
 // @ts-expect-error diff-tree reads -h only after setup_revisions, so -h is refused there too.

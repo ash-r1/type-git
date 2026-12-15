@@ -4332,7 +4332,8 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
     },
     "setupRevisionsOptionEffects": [
       {
@@ -4348,6 +4349,36 @@
               "key": "operandsBeforeSeparator",
               "test": "someFails",
               "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
             }
           ]
         }
@@ -4732,7 +4763,8 @@
     "initial": {
       "no-walk": true,
       "empty-operand": "",
-      "bare-caret-operand": "^"
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
     },
     "setupRevisionsOptionEffects": [
       {
@@ -4748,6 +4780,36 @@
               "key": "operandsBeforeSeparator",
               "test": "someFails",
               "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
             }
           ]
         }
@@ -5424,7 +5486,8 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^",
-      "separator-operand": "--"
+      "separator-operand": "--",
+      "dotdot-operand": ".."
     },
     "setupRevisionsOptionEffects": [
       {
@@ -5440,6 +5503,36 @@
               "key": "operandsBeforeSeparator",
               "test": "someFails",
               "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
             }
           ]
         }
@@ -13018,7 +13111,8 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
     },
     "setupRevisionsOptionEffects": [
       {
@@ -13034,6 +13128,36 @@
               "key": "operandsBeforeSeparator",
               "test": "someFails",
               "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
             }
           ]
         }
@@ -13108,7 +13232,8 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
     },
     "setupRevisionsOptionEffects": [
       {
@@ -13120,6 +13245,32 @@
               "key": "operandsBeforeSeparator",
               "test": "someFails",
               "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
             }
           ]
         }

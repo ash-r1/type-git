@@ -41,6 +41,11 @@ const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
   ['~2', '--stat'],
   ['HEAD..~1', '--stat'],
   ['HEAD...^', '-5'],
+  ['HEAD', '..', '--stat'],
+  ['..', '-5'],
+  // shortlog reads these options itself, so this is the bare "^" after a resolved word, as above.
+  ['HEAD', '^', '--oneline'],
+  ['HEAD', '^', '-5'],
 ];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
@@ -157,6 +162,16 @@ const CASES: readonly (readonly string[])[] = [
   ['HEAD....', '--all'],
   ['^..HEAD', '--stat'],
   ['HEAD..HEAD', '--stat'],
+  // A bare "^" is always a bad revision, also before a later option.
+  ['HEAD', '^', '--oneline'],
+  ['HEAD', '^', '-5'],
+  ['--ignore-missing', 'HEAD', '^', '--stat'],
+  // Without "--" a bare ".." is a path, so a later option is refused, even after --ignore-missing.
+  ['HEAD', '..', '--stat'],
+  ['..', '-5'],
+  ['--ignore-missing', 'HEAD', '..', '--all'],
+  ['HEAD', '..', '--stat', '--'],
+  ['HEAD', '...', '--stat'],
   ['--ignore-missing', 'HEAD..~1', '--stat'],
   ['--stat', '~1'],
   ['--stat', 'HEAD', '~1'],
@@ -338,6 +353,8 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     ['~1', '-h'],
     ['HEAD..~1', '-h'],
     ['--ignore-missing', '~1', '-h'],
+    ['HEAD', '..', '-h'],
+    ['HEAD', '^', '-h'],
   ];
   it('diff-tree refuses a missing tree, and the revision errors that precede a later -h', () => {
     for (const words of DIFF_TREE_CASES) {
