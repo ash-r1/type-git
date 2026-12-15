@@ -4,6 +4,7 @@
  * against real Git with such a name.
  */
 
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, rm as removeDirectory, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -26,6 +27,14 @@ import { status } from './status.js';
 const ODD = 'line\nbreak "q".txt';
 const PLAIN = 'plain.txt';
 const IS_WINDOWS = process.platform === 'win32';
+// `git checkout`, `rm` and `stash push` learned --pathspec-from-file after Git 2.25 (add, commit,
+// reset and restore earlier); the legacy CI job runs Git 2.25.
+const [MAJOR = 0, MINOR = 0] = (
+  execFileSync('git', ['--version'], { encoding: 'utf8' }).match(/(\d+)\.(\d+)/) ?? []
+)
+  .slice(1)
+  .map(Number);
+const BEFORE_2_26 = MAJOR < 2 || (MAJOR === 2 && MINOR < 26);
 
 describe.skipIf(IS_WINDOWS)('pathspecFileNul', () => {
   let tempDir: string;
@@ -102,7 +111,7 @@ describe.skipIf(IS_WINDOWS)('pathspecFileNul', () => {
     expect((await status(repo)).entries.map((entry) => entry.path)).toEqual([PLAIN]);
   });
 
-  it('rm, checkout and stash push take the NUL-listed path', async () => {
+  it.skipIf(BEFORE_2_26)('rm, checkout and stash push take the NUL-listed path', async () => {
     await commitBoth();
     await checkout(repo, [], { pathspecFromFile: list, pathspecFileNul: true });
     expect((await status(repo)).entries.map((entry) => entry.path)).toEqual([PLAIN]);
