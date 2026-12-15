@@ -20,11 +20,9 @@ const supportsSubmoduleFilter = spawnSync('git', ['clone', '-h'], {
 }).stdout.includes('also-filter-submodules');
 // The rebase backend comparison runs every option the audit covers, the newest being
 // --update-refs (Git 2.38); older Git refuses it as unknown, which is not the rule under test.
-// Git 2.49 moved `rebase -h` usage to stdout; earlier releases print it on stderr.
-const rebaseUsage = spawnSync('git', ['rebase', '-h'], { encoding: 'utf8' });
-const supportsRebaseUpdateRefs = `${rebaseUsage.stdout}${rebaseUsage.stderr}`.includes(
-  'update-refs',
-);
+// Git 2.38 and 2.39 also let --update-refs pass with apply-backend options such as
+// --whitespace=fix (observed); Git 2.40 refuses that pair, as the pinned grammar does.
+const supportsRebaseUpdateRefs = gitAtLeast(2, 40);
 // Git that knows --empty but not its stop value (for example 2.43) refuses the value in the option
 // callback (exit 128); Git without --empty (2.25) reports an unknown option. Both happen before a
 // later -h, so only a release that accepts --empty=stop reaches the plain usage exit.

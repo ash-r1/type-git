@@ -92,11 +92,17 @@ describe('selected ls-tree mode observation', () => {
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(spawn).toHaveBeenCalledTimes(3);
   });
-  it('retains reached mode conflicts reported with the pre-2.44 wording', async () => {
+  it.each([
     // Git 2.43.0 (observed): "error: --name-only is incompatible with --long", exit 129.
-    const older = pairs.map(([second, first]) =>
-      result(129, '', `error: ${second} is incompatible with ${first}\n`),
-    );
+    ['2.43', (second: string, first: string) => `error: ${second} is incompatible with ${first}\n`],
+    // Git 2.36 to 2.42 (observed): "error: option `name-only' is incompatible with --long".
+    [
+      '2.36 to 2.42',
+      (second: string, first: string) =>
+        `error: option \`${second.slice(2)}' is incompatible with ${first}\n`,
+    ],
+  ] as const)('retains reached mode conflicts reported with the Git %s wording', async (_, text) => {
+    const older = pairs.map(([second, first]) => result(129, '', text(second!, first!)));
     const a = createNodeAdapters();
     const spawn = vi.fn();
     for (const r of older) {
