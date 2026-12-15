@@ -117,4 +117,25 @@ describe('outputUntilAbortedExit', () => {
       vi.useRealTimers();
     }
   });
+
+  it('clears the grace timer when the output ends within it', async () => {
+    vi.useFakeTimers();
+    try {
+      const [output, finish] = deferred();
+      const result = outputUntilAbortedExit(
+        output.then(() => 'out'),
+        Promise.resolve(0),
+        Promise.resolve(),
+        'x',
+      );
+      await vi.advanceTimersByTimeAsync(0);
+      // The exit and the abort have started the grace timer.
+      expect(vi.getTimerCount()).toBe(1);
+      finish();
+      await expect(result).resolves.toBe('out');
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
