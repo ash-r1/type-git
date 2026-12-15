@@ -97,9 +97,16 @@ describe('currentDenoRuntime', () => {
     const executable = join(temp, 'bin', 'app');
     const compiled = pathToFileURL(join(temp, 'deno-compile-app', 'main.ts')).href;
     expect(isDenoStandalone({ build: {}, mainModule: compiled }, executable, temp)).toBe(true);
-    // Deno 2.1 and 2.2 keep the URL of a compiled remote entry point.
+    // Deno 2.1 and 2.2 keep the URL of a compiled remote entry point, whatever the executable
+    // is called (`--output` can name it `deno`), so a remote main module always counts.
     const remote = { build: {}, mainModule: 'https://x.test/main.ts' };
     expect(isDenoStandalone(remote, executable, temp)).toBe(true);
+    expect(isDenoStandalone(remote, join(temp, 'out', 'deno'), temp)).toBe(true);
+    expect(isDenoStandalone(remote, join(temp, 'bin', 'deno.exe'), temp)).toBe(true);
+    // From Deno 2.3, `build.standalone` decides: `deno run https://…` is accepted.
+    expect(isDenoStandalone({ build: { standalone: false }, mainModule: remote.mainModule })).toBe(
+      false,
+    );
   });
 
   it('accepts deno run from a folder that only looks like a compiled root', () => {
@@ -109,10 +116,6 @@ describe('currentDenoRuntime', () => {
     const otherName = pathToFileURL(join(temp, 'deno-compile-client', 'main.ts')).href;
     expect(isDenoStandalone({ build: {}, mainModule: elsewhere }, executable, temp)).toBe(false);
     expect(isDenoStandalone({ build: {}, mainModule: otherName }, executable, temp)).toBe(false);
-    // `deno run https://…`
-    const remote = { build: {}, mainModule: 'https://x.test/main.ts' };
-    expect(isDenoStandalone(remote, executable, temp)).toBe(false);
-    expect(isDenoStandalone(remote, join(temp, 'bin', 'deno.exe'), temp)).toBe(false);
   });
 
   it('accepts deno run', () => {

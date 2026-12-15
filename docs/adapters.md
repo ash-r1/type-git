@@ -84,7 +84,9 @@ Node.js, Bun and Deno adapters use `SocketCredentialBridge`:
   executable application and a `deno compile` executable) makes `helperCommand` throw
   `CapabilityMissing`. Before Deno 2.3 (no `Deno.build.standalone`), a compiled executable is
   recognized by a main module under `<temporary directory>/deno-compile-<executable name>`, or
-  by a remote main module run by an executable not named `deno`.
+  by any remote (`https:`) main module, since a compiled remote entry point keeps its URL and no
+  executable name tells it apart; `deno run https://…` on those versions passes its own
+  `SocketCredentialBridge` with a Deno runtime.
 - A connection must send its request within 30 seconds and in at most 64 KiB.
 - Under Deno, listening needs `--allow-net`; without it the command fails with `SpawnFailed`
   before Git starts.

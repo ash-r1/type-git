@@ -134,8 +134,10 @@ function nodeSeaModule(): { isSea?: () => boolean } | undefined {
  *   `<temporary directory>/deno-compile-<executable file name>`, so only a main module under
  *   that exact directory counts (a `deno run` script in a folder of that name elsewhere does
  *   not);
- * - a compiled remote entry point keeps its `https:` URL, so a remote main module counts when
- *   the executable is not named `deno` (as `deno run https://…` is).
+ * - a compiled remote entry point keeps its `https:` URL, which `deno run https://…` also
+ *   shows, and the executable's name tells neither apart (`--output` can name it `deno`). A
+ *   remote main module therefore counts, so that a compiled executable never starts itself
+ *   again; `deno run https://…` before 2.3 passes its own `SocketCredentialBridge`.
  */
 export function isDenoStandalone(
   deno: DenoGlobal | undefined,
@@ -149,12 +151,12 @@ export function isDenoStandalone(
   if (typeof main !== 'string') {
     return false;
   }
+  if (!main.startsWith('file:')) {
+    return true;
+  }
   const fold = (path: string): string => (process.platform === 'win32' ? path.toLowerCase() : path);
   try {
     const name = basename(executablePath ?? process.execPath);
-    if (!main.startsWith('file:')) {
-      return !/^deno(?:\.exe)?$/i.test(name);
-    }
     const root = join(temporaryDirectory ?? tmpdir(), `deno-compile-${name}`);
     return fold(fileURLToPath(main)).startsWith(fold(root) + sep);
   } catch {

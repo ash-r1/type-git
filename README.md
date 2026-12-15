@@ -266,7 +266,9 @@ await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
   `bun build --compile` executable with `BUN_BE_BUN=1` (an Electron application must keep its
   `RunAsNode` fuse enabled). A Node.js single executable application and a `deno compile`
   executable cannot run the helper and throw `CapabilityMissing`: pass your own
-  `SocketCredentialBridge` with a runtime executable as the adapters' `credential`.
+  `SocketCredentialBridge` with a runtime executable as the adapters' `credential`. Before
+  Deno 2.3, which cannot tell a compiled remote entry point from `deno run https://…`, a remote
+  main module is refused the same way.
 - Under Deno, `provider`, `password` and `token` need `--allow-net` (the endpoint is a Unix
   socket, or loopback TCP on Windows) besides the permissions for running Git.
 - `url` limits a configuration to the remotes that match it, the way Git matches
