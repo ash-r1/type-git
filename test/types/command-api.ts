@@ -41,6 +41,16 @@ git.command('lfs migrate', [['--help'], ['-I', 'export']]);
 // @ts-expect-error a subcommand name after -h and -- still selects the subcommand
 git.command('lfs ext', [['-h'], ['--'], { operand: 'list' }]);
 git.command('lfs install', [['--'], { operand: '' }]);
+// @ts-expect-error git rev-parse would read a dash-prefixed reference as an option
+git.command('lfs fetch', [['--'], { operand: 'origin' }, { operand: '--all' }]);
+// @ts-expect-error an object ID with ../ names a file outside the LFS object store
+git.command('lfs push', [['--object-id'], { operand: 'origin' }, { operand: '../../../secret' }]);
+git.command('lfs push', [
+  ['--object-id'],
+  { operand: 'origin' },
+  { operand: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855' },
+]);
+git.command('lfs push', [{ operand: 'origin' }, { operand: 'main' }]);
 git.command('lfs migrate', [['--help'], ['-I', '*.bin']]);
 export const dynamic: GitCommandArgument<'lfs pointer'>[] = [['--file', 'file.bin']];
 git.command('lfs pointer', dynamic);

@@ -1884,7 +1884,12 @@ export type LfsPruneOpts = {
   dryRun?: boolean;
   /** Verify remote copies before pruning */
   verifyRemote?: boolean;
-  /** Verify unreferenced copies */
+  /** With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`) */
+  verifyUnreachable?: boolean;
+  /**
+   * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
+   * option now sends `--verify-unreachable`.
+   */
   verifyUnreferenced?: boolean;
 
   // New options
@@ -1892,8 +1897,12 @@ export type LfsPruneOpts = {
   recent?: boolean;
   /** Show verbose output */
   verbose?: boolean;
-  /** When unverified behavior: panic or ignore */
-  whenUnverified?: 'panic' | 'ignore';
+  /**
+   * What to do when objects are not found on the remote during verification
+   * (`--when-unverified`): `halt` stops, `continue` goes on without pruning them. The
+   * deprecated `panic` and `ignore`, which Git LFS refuses, now send `halt` and `continue`.
+   */
+  whenUnverified?: 'halt' | 'continue' | 'panic' | 'ignore';
 };
 
 /**

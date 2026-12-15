@@ -2304,7 +2304,7 @@
       }
     },
     "lfs checkout": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsCheckout"
       ],
@@ -2314,10 +2314,238 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-transfer-closure-corpus.test.ts",
+        "test/types/lfs-transfer-closure-corpus.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "checkoutCommand",
+        "sources": {
+          "commands/command_checkout.go": [
+            "checkoutCommand",
+            "checkoutConflict",
+            "rootedPathPatterns",
+            "whichCheckout"
+          ],
+          "commands/pull.go": [
+            "gitIndexer.Close",
+            "newSingleCheckout",
+            "singleCheckout.Close",
+            "singleCheckout.Run"
+          ],
+          "commands/commands.go": [
+            "setupRepository",
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "verifyRepositoryVersion"
+          ],
+          "commands/command_clean.go": [
+            "clean"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "repository",
+            "kind": "refusal",
+            "sites": [
+              "setupRepository: Could not determine bareness",
+              "requireInRepo: exit 128 after Not in a Git repository.",
+              "verifyRepositoryVersion: exit 128 after Unknown repository format version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Outside a repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs exits 128 once cobra has parsed the flags and handled help; only after these repository checks pass does a bare repository make lfs checkout print \"This operation must be run in a work tree.\" and exit 0, before any rule below (so a bare repository with a nonempty lfs.repositoryformatversion other than 0 still exits 128); it exits 2 when it cannot tell whether the repository is bare.",
+            "reason": "The repository the command runs in decides these refusals; the argv does not."
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "changeToWorkingCopy: Could not determine current working directory",
+              "changeToWorkingCopy: Could not canonicalize current working directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs reads and canonicalizes the current directory and stops when it cannot; it changes to the top of the working tree only when the current directory lies outside it (GIT_WORK_TREE set elsewhere).",
+            "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
+          },
+          {
+            "id": "stage",
+            "kind": "refusal",
+            "sites": [
+              "checkoutCommand: Error parsing args: %v"
+            ],
+            "disposition": "modeled",
+            "summary": "More than one of --base, --ours and --theirs exits 2 with \"Error parsing args\" (lfsCheckout.stage); a later =false lifts a flag.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "to-operands",
+            "kind": "refusal",
+            "sites": [
+              "checkoutCommand: --to requires exactly one Git LFS object file path"
+            ],
+            "disposition": "modeled",
+            "summary": "A nonempty --to with one stage flag needs exactly one operand, otherwise it exits 2 (lfsCheckout.conflict-path).",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "to-stage",
+            "kind": "refusal",
+            "sites": [
+              "checkoutCommand: --to and exactly one of --theirs, --ours, and --base must be used together"
+            ],
+            "disposition": "modeled",
+            "summary": "A nonempty --to without a stage flag, or a stage flag without a nonempty --to, exits 2 (lfsCheckout.destination-stage, lfsCheckout.base-destination, lfsCheckout.ours-destination, lfsCheckout.theirs-destination); git-lfs reads --to= as no destination.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "conflict",
+            "kind": "refusal",
+            "sites": [
+              "checkoutConflict: Could not convert %q to absolute path: %v",
+              "checkoutConflict: Could not create path %q: %v",
+              "checkoutConflict: Could not checkout",
+              "checkoutConflict: Could not checkout (are you not in the middle of a merge?): %v",
+              "checkoutConflict: Could not create object scanner: %v",
+              "checkoutConflict: Could not find object %q",
+              "checkoutConflict: Could not find decoder pointer for object %q: %v",
+              "checkoutConflict: Error checking out %v to %q: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "With --to and a stage, git-lfs exits 2 when it cannot make --to absolute or create its directory, when the index has no such stage for the path (no merge in progress), or when the staged blob is not an LFS pointer or cannot be written to --to.",
+            "reason": "The index, the object database and the file system decide these failures."
+          },
+          {
+            "id": "scan",
+            "kind": "refusal",
+            "sites": [
+              "checkoutCommand: Could not checkout",
+              "checkoutCommand: Scanner error: %s",
+              "checkoutCommand: <err>",
+              "rootedPathPatterns: Could not checkout"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs exits 2 when HEAD cannot be resolved, when it cannot convert the patterns relative to the repository, or when it cannot scan the tree of HEAD.",
+            "reason": "The repository decides these failures."
+          },
+          {
+            "id": "checkout",
+            "kind": "refusal",
+            "sites": [
+              "newSingleCheckout: Checkout error trying to change directory: %s",
+              "singleCheckout.Close: %s\n%s",
+              "singleCheckout.Run: Checkout error trying to check path for %q: %s",
+              "singleCheckout.Run: Checkout error trying to run diff-index: %s",
+              "singleCheckout.Run: Checkout error for %q: %s",
+              "singleCheckout.Run: Checkout error trying to create path for %q: %s",
+              "singleCheckout.Run: could not check out %q",
+              "singleCheckout.Run: Could not update the index",
+              "clean: Error cleaning Git LFS object",
+              "clean: Unable to get local media path.",
+              "clean: %s\n%s\n%s",
+              "clean: Unable to move %s to %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Writing an LFS object into the working tree can fail on the directory change, the path check, git diff-index, the file write, the clean filter run for the index refresh, or git update-index; each failure is logged or exits 2.",
+            "reason": "The working tree, the index and the local object store decide these failures; no flag or operand reaches them."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs checkout before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--to takes one path, attached or as the next word; an empty value means no destination. --base, --ours and --theirs are boolean switches that the typed API spells bare or with an attached true or false.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Without --to the operands are path patterns, any number of any spelling (a dash-prefixed one after --; the empty string matches nothing); with --to and a stage there is exactly one, the conflicted file.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without the LFS filters installed lfs checkout prints \"Cannot checkout LFS objects, Git LFS is not installed.\" and exits 0. A plain lfs checkout skips objects missing from the local store; in conflict mode (--ours, --theirs or --base with --to) an object missing from the local and reference stores makes git-lfs write the pointer to the --to file and exit 2 with \"Error checking out\".",
+            "reason": "The repository, its remotes and the local object store decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No branch of lfs checkout differs by platform in what it refuses.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-transfer-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs checkout closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs checkout every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs locks": {
       "state": "partial",
@@ -10875,7 +11103,7 @@
       }
     },
     "lfs pull": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsPull"
       ],
@@ -10883,13 +11111,216 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-transfer-closure-corpus.test.ts",
+        "test/types/lfs-transfer-closure-corpus.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "pullCommand",
+        "sources": {
+          "commands/command_pull.go": [
+            "pullCommand",
+            "pull",
+            "newPointerMap"
+          ],
+          "commands/commands.go": [
+            "buildFilepathFilter",
+            "requireGitVersion",
+            "setupRepository",
+            "buildFilepathFilterWithPatternType",
+            "downloadTransfer",
+            "getAPIClient",
+            "newDownloadQueue",
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "verifyRepositoryVersion",
+            "determineFilepathFilterCache",
+            "determineIncludeExcludePaths",
+            "fetchRemoteRef"
+          ],
+          "commands/command_fetch.go": [
+            "getIncludeExcludeArgs"
+          ],
+          "commands/pull.go": [
+            "gitIndexer.Close",
+            "newSingleCheckout",
+            "singleCheckout.Close",
+            "singleCheckout.Run"
+          ],
+          "commands/command_clean.go": [
+            "clean"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "git-version",
+            "kind": "refusal",
+            "sites": [
+              "requireGitVersion: Error getting Git version: %s",
+              "requireGitVersion: Git version %s or higher is required for Git LFS; your version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "git-lfs runs git version and stops when it cannot, or when the installed Git is older than the version it requires.",
+            "reason": "The Git executable on PATH decides this; the argv does not."
+          },
+          {
+            "id": "repository",
+            "kind": "refusal",
+            "sites": [
+              "setupRepository: Could not determine bareness",
+              "requireInRepo: exit 128 after Not in a Git repository.",
+              "verifyRepositoryVersion: exit 128 after Unknown repository format version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Outside a repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs exits 128 after the Git version check; it exits 2 when it cannot tell whether the repository is bare.",
+            "reason": "The repository the command runs in decides these refusals; the argv does not."
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "changeToWorkingCopy: Could not determine current working directory",
+              "changeToWorkingCopy: Could not canonicalize current working directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs reads and canonicalizes the current directory and stops when it cannot; it changes to the top of the working tree only when the current directory lies outside it (GIT_WORK_TREE set elsewhere).",
+            "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
+          },
+          {
+            "id": "remote",
+            "kind": "refusal",
+            "sites": [
+              "pullCommand: Invalid remote name %q: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The first operand of lfs pull names the remote before the transfer: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\".",
+            "reason": "The configured remotes and the file system decide whether a remote operand is valid."
+          },
+          {
+            "id": "transfer",
+            "kind": "refusal",
+            "sites": [
+              "pull: Could not pull",
+              "pull: Scanner error: %s",
+              "pull: <err>",
+              "pull: <err> #2",
+              "pull: Failed to fetch some objects from '%s'"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs stops with exit 2 when HEAD cannot be resolved, when it cannot scan the tree or start the transfer, or when some objects fail to download.",
+            "reason": "The repository, the local object store and the remote decide these failures."
+          },
+          {
+            "id": "checkout",
+            "kind": "refusal",
+            "sites": [
+              "newSingleCheckout: Checkout error trying to change directory: %s",
+              "singleCheckout.Close: %s\n%s",
+              "singleCheckout.Run: Checkout error trying to check path for %q: %s",
+              "singleCheckout.Run: Checkout error trying to run diff-index: %s",
+              "singleCheckout.Run: Checkout error for %q: %s",
+              "singleCheckout.Run: Checkout error trying to create path for %q: %s",
+              "singleCheckout.Run: could not check out %q",
+              "singleCheckout.Run: Could not update the index",
+              "clean: Error cleaning Git LFS object",
+              "clean: Unable to get local media path.",
+              "clean: %s\n%s\n%s",
+              "clean: Unable to move %s to %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "Writing an LFS object into the working tree can fail on the directory change, the path check, git diff-index, the file write, the clean filter run for the index refresh, or git update-index; each failure is logged or exits 2.",
+            "reason": "The working tree, the index and the local object store decide these failures; no flag or operand reaches them."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs pull before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-I/--include and -X/--exclude take one string each, attached or as the next word, of any spelling (the empty string included; git-lfs splits it on commas into path patterns).",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "lfs pull reads only its first operand, the remote; further operands of any spelling are accepted and ignored.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without a remote operand git-lfs uses, in order, branch.<current>.remote, remote.lfsdefault, the only configured remote when there is exactly one, and otherwise origin (so a branch without a tracking remote and remote.lfsdefault=backup uses backup); lfs.fetchinclude and lfs.fetchexclude filter the paths only when --include or --exclude is absent, so an explicit empty --include= or --exclude= clears the configured filter; without the LFS filters installed the objects are downloaded but not checked out.",
+            "reason": "The repository, its remotes and the local object store decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No branch of lfs pull differs by platform in what it refuses.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-transfer-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs pull closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs pull every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs push": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsPush"
       ],
@@ -10897,10 +11328,282 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-transfer-closure-corpus.test.ts",
+        "test/types/lfs-transfer-closure-corpus.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "pushCommand",
+        "sources": {
+          "commands/command_push.go": [
+            "pushCommand",
+            "uploadsBetweenRefAndRemote",
+            "uploadsWithObjectIDs",
+            "lfsPushRefs"
+          ],
+          "commands/uploader.go": [
+            "newUploadContext",
+            "uploadForRefUpdates",
+            "uploadContext.ReportErrors",
+            "uploadContext.UploadPointers",
+            "uploadRangeOrAll",
+            "supportsLockingAPI",
+            "uploadContext.gitScannerCallback",
+            "disableFor"
+          ],
+          "commands/commands.go": [
+            "requireGitVersion",
+            "buildProgressMeter",
+            "getTransferManifestOperationRemote",
+            "pushRemoteRef",
+            "getAPIClient",
+            "newLockClient"
+          ],
+          "commands/lockverifier.go": [
+            "newLockVerifier",
+            "getVerifyStateFor",
+            "verifyLocksForUpdates",
+            "lockVerifier.Verify"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "push-remote",
+            "kind": "refusal",
+            "sites": [
+              "pushCommand: Specify a remote and a remote branch name (`git lfs push origin main`)"
+            ],
+            "disposition": "modeled",
+            "summary": "Without operands lfs push exits 2 before it checks the Git version or the repository (cli.lfs.push.operands-0).",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "git-version",
+            "kind": "refusal",
+            "sites": [
+              "requireGitVersion: Error getting Git version: %s",
+              "requireGitVersion: Git version %s or higher is required for Git LFS; your version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "git-lfs runs git version and stops when it cannot, or when the installed Git is older than the version it requires.",
+            "reason": "The Git executable on PATH decides this; the argv does not."
+          },
+          {
+            "id": "remote",
+            "kind": "refusal",
+            "sites": [
+              "pushCommand: Invalid remote name %q: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "The first operand of lfs push names the remote after the Git version check; lfs push runs no repository check of its own, so outside a repository a remote name is refused while a URL or a local path passes and the command fails later: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". A configured remote or a local directory may start with a dash and git-lfs accepts it; type-git refuses such an operand anyway, even after -- (see operands).",
+            "reason": "The configured remotes and the file system decide whether a remote operand is valid."
+          },
+          {
+            "id": "stdin-operands",
+            "kind": "refusal",
+            "sites": [
+              "pushCommand: Further command line arguments are ignored with --stdin"
+            ],
+            "disposition": "modeled",
+            "summary": "With --stdin, a second operand exits 2 once the remote is valid (cli.lfs.push.operands-1); --stdin=false lifts it.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stdin-read",
+            "kind": "refusal",
+            "sites": [
+              "pushCommand: Error reading from stdin:"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "With --stdin, git-lfs exits 2 when standard input cannot be read.",
+            "reason": "The standard input the caller provides decides this."
+          },
+          {
+            "id": "object-id-count",
+            "kind": "refusal",
+            "sites": [
+              "pushCommand: exit 1 after At least one object ID must be supplied with --object-id"
+            ],
+            "disposition": "modeled",
+            "summary": "With --object-id (-o) and without --stdin, a remote alone prints \"At least one object ID must be supplied with --object-id\" and exits 1 (cli.lfs.push.operands-3).",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "ref-count",
+            "kind": "refusal",
+            "sites": [
+              "pushCommand: exit 1 after At least one ref must be supplied without --all"
+            ],
+            "disposition": "modeled",
+            "summary": "Without --object-id, --stdin and --all, a remote alone prints \"At least one ref must be supplied without --all\" and exits 1 (cli.lfs.push.operands-2); --object-id wins over --all.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-id-form",
+            "kind": "refusal",
+            "sites": [
+              "uploadsWithObjectIDs: Unable to find local media path:"
+            ],
+            "disposition": "modeled",
+            "summary": "git-lfs exits 2 for an object ID shorter than four characters, or when it cannot create the local storage directory the ID names. It checks nothing else about the ID and joins it into a path below .git/lfs/objects, so an ID such as ../../../file names a file outside the object store, which lfs push uploads (to a file:// remote it also writes outside the object store of the remote); type-git refuses every object ID operand that is not 64 lowercase hexadecimal digits (cli.lfs.push.object-id-form), the short ones included.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-file",
+            "kind": "refusal",
+            "sites": [
+              "uploadsWithObjectIDs: Unable to stat local media path"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "An object ID whose file is missing from the local object store exits 2; the ID of empty content maps to the null device and always exists.",
+            "reason": "The local object store decides which objects exist."
+          },
+          {
+            "id": "references",
+            "kind": "refusal",
+            "sites": [
+              "uploadsBetweenRefAndRemote: Error getting local refs."
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "A reference operand that names no local ref is resolved with git rev-parse <ref> --symbolic-full-name <ref>; an unresolvable one (the empty string included) exits 2 with \"Error getting local refs.\", as does a failure to list the local refs.",
+            "reason": "Object resolution decides these refusals."
+          },
+          {
+            "id": "transfer",
+            "kind": "refusal",
+            "sites": [
+              "uploadsBetweenRefAndRemote: <err>",
+              "uploadContext.ReportErrors: <err>",
+              "uploadContext.ReportErrors: exit 2 after \n",
+              "uploadContext.ReportErrors: exit 2",
+              "uploadContext.ReportErrors: Cannot update locked files.",
+              "uploadContext.UploadPointers: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs stops with exit 2 when it cannot scan the commits to push, when an upload fails, or when the remote refuses objects it must have.",
+            "reason": "The repository, the local object store and the remote decide these failures."
+          },
+          {
+            "id": "locks",
+            "kind": "refusal",
+            "sites": [
+              "lockVerifier.Verify: no ref specified for verification",
+              "lockVerifier.Verify: error: Authentication error: %s",
+              "lockVerifier.Verify: <err>",
+              "newLockClient: Unable to create lock system: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "Before uploading for refs, git-lfs queries the remote locks unless lfs.<url>.locksverify is false (or the transfer is standalone). Verification is enabled when locksverify is true, or when it is unset and the endpoint is a host known to support locking; then an authentication error or any other lock query error stops the push, and files locked by others stop it with \"Cannot update locked files.\". When locksverify is unset for any other remote, an authentication error is only a warning, another lock query error only prints advice to disable verification, and files locked by others are listed but the push goes on. In both states a server that answers that locking is not implemented does not stop that query and makes git-lfs try to write lfs.<url>.locksverify=false for later runs, but the running push keeps its state, so a later ref's authentication error still stops an enabled push; and a lock cache that cannot be set up stops the push with \"Unable to create lock system\".",
+            "reason": "The lfs.<url>.locksverify setting and the remote lock API decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs push before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Every flag of lfs push is a boolean switch; the typed API spells it bare or with an attached true or false, and Git LFS accepts each spelling.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The first operand is the remote and the rest are references, or object IDs with --object-id; with --stdin they come from standard input instead and at most the remote is accepted. type-git refuses a dash-prefixed operand, even after -- (cli.lfs.push.option-word): git rev-parse and git rev-list --stdin read a reference such as --all or --branches as an option, and lfs push then exits 0 after pushing the objects of every ref; a dash-prefixed remote, which git-lfs accepts when it is configured or names a local directory, is refused with them. With --object-id, every operand after the remote must be 64 lowercase hexadecimal digits (cli.lfs.push.object-id-form). The compile-time check refuses the literals it can see; unions, template strings and words after a spread of unknown length are left to the runtime check.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "With --all and no references, lfs push uploads the objects reachable from all local branches and tags (other refs, such as notes, are not scanned); with --dry-run it prints what it would upload; outside a repository a remote name is refused because no remote is configured, while a URL or a local path passes and the command fails when it lists the local refs (with --object-id it looks for the objects below lfs/objects in the current directory).",
+            "reason": "The repository, its remotes and the local object store decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No branch of lfs push differs by platform in what it refuses.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-transfer-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs push closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs push every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs status": {
       "state": "complete",
@@ -11078,7 +11781,7 @@
       "notes": "A lfs status closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs status every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs fetch": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsFetch"
       ],
@@ -11086,10 +11789,292 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-transfer-closure-corpus.test.ts",
+        "test/types/lfs-transfer-closure-corpus.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "fetchCommand",
+        "sources": {
+          "commands/command_fetch.go": [
+            "fetchCommand",
+            "fetchAll",
+            "fetchRecent",
+            "fetchRef",
+            "fetchRefs",
+            "fetchWatcher.dumpJson",
+            "getIncludeExcludeArgs",
+            "printProgress",
+            "fetch",
+            "scanAll",
+            "fetchPreviousVersions",
+            "pointersToFetchForRef",
+            "pointersToFetchForRefs",
+            "pointersToFetch",
+            "hasToPrintTransfers"
+          ],
+          "commands/commands.go": [
+            "buildFilepathFilter",
+            "getAPIClient",
+            "setupRepository",
+            "buildFilepathFilterWithPatternType",
+            "downloadTransfer",
+            "getTransferManifestOperationRemote",
+            "newDownloadCheckQueue",
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "verifyRepositoryVersion",
+            "determineFilepathFilterCache",
+            "determineIncludeExcludePaths",
+            "newDownloadQueue",
+            "fetchRemoteRef",
+            "buildProgressMeter"
+          ],
+          "commands/command_prune.go": [
+            "prune",
+            "logVerboseOutput",
+            "pruneCheckErrors",
+            "pruneDeleteFiles",
+            "pruneGetVerifiedPrunableObjects",
+            "pruneTaskCollectErrors",
+            "pruneTaskCollectRetained",
+            "pruneTaskDisplayProgress",
+            "pruneTaskGetLocalObjects",
+            "pruneTaskGetReachableObjects",
+            "pruneTaskGetRetainedCurrentAndRecentRefs",
+            "pruneTaskGetRetainedStashed",
+            "pruneTaskGetRetainedUnpushed",
+            "pruneTaskGetRetainedWorktree",
+            "pruneTaskGetPreviousVersionsOfRef",
+            "pruneTaskGetRetainedAtRef",
+            "pruneTaskGetRetainedIndex"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: prune calls Close on its tasklog.Logger, not on a singleCheckout or gitIndexer, so the index update never runs.",
+          "singleCheckout.Close": "Name match only: prune calls Close on its tasklog.Logger, not on a singleCheckout or gitIndexer, so the index update never runs."
+        },
+        "obligations": [
+          {
+            "id": "repository",
+            "kind": "refusal",
+            "sites": [
+              "setupRepository: Could not determine bareness",
+              "requireInRepo: exit 128 after Not in a Git repository.",
+              "verifyRepositoryVersion: exit 128 after Unknown repository format version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Outside a repository, or with lfs.repositoryformatversion set to a nonempty value other than 0 (git-lfs tries to write 0 when it is unset or empty and goes on even if the write fails), git-lfs exits 128 once cobra has parsed the flags and handled help, before the command reads its operands; it exits 2 when it cannot tell whether the repository is bare.",
+            "reason": "The repository the command runs in decides these refusals; the argv does not."
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "changeToWorkingCopy: Could not determine current working directory",
+              "changeToWorkingCopy: Could not canonicalize current working directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs reads and canonicalizes the current directory and stops when it cannot; it changes to the top of the working tree only when the current directory lies outside it (GIT_WORK_TREE set elsewhere).",
+            "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
+          },
+          {
+            "id": "remote",
+            "kind": "refusal",
+            "sites": [
+              "fetchCommand: Invalid remote name %q: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "After git-lfs has set up the repository (so outside a repository an unconfigured remote name exits 128 with \"Not in a Git repository.\", not with \"Invalid remote name\") and before it reads standard input or resolves references, the first operand of lfs fetch names the remote: git-lfs accepts the name of a configured remote, a URL whose scheme is ssh, http, https, git or file, a string with a colon (an scp-style address), or a local path that it rewrites to a file:// URL (the empty string names the current directory), and otherwise exits 2 with \"Invalid remote name\". A configured remote or a local directory may start with a dash and git-lfs accepts it; type-git refuses such an operand anyway, even after -- (see operands).",
+            "reason": "The configured remotes and the file system decide whether a remote operand is valid."
+          },
+          {
+            "id": "stdin-operands",
+            "kind": "refusal",
+            "sites": [
+              "fetchCommand: Further command line arguments are ignored with --stdin"
+            ],
+            "disposition": "modeled",
+            "summary": "With --stdin, a second operand exits 2 once the remote is valid (cli.lfs.fetch.operands-2); --stdin=false lifts it.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stdin-read",
+            "kind": "refusal",
+            "sites": [
+              "fetchCommand: Error reading from stdin:"
+            ],
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "With --stdin, git-lfs exits 2 when standard input cannot be read.",
+            "reason": "The standard input the caller provides decides this."
+          },
+          {
+            "id": "references",
+            "kind": "refusal",
+            "sites": [
+              "fetchCommand: Invalid ref argument: %v",
+              "fetchCommand: Invalid ref argument: %v #2",
+              "fetchCommand: Could not fetch"
+            ],
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Each reference operand after the remote, and each nonempty line of standard input with --stdin, is resolved with git rev-parse <ref> --symbolic-full-name <ref>; an unresolvable one (the empty string included) exits 2, and so does an unborn or unresolvable HEAD without --stdin, without references and without --all (with --stdin and empty input git-lfs never resolves HEAD).",
+            "reason": "Object resolution decides these refusals."
+          },
+          {
+            "id": "json-prune",
+            "kind": "refusal",
+            "sites": [
+              "fetchCommand: Cannot combine --json with --prune"
+            ],
+            "disposition": "modeled",
+            "summary": "--json (-j) with --prune (-p) exits 2 after the references are resolved (cli.lfs.fetch.json-prune); either =false lifts it.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "all-filters",
+            "kind": "refusal",
+            "sites": [
+              "fetchCommand: Cannot combine --all with --recent",
+              "fetchCommand: Cannot combine --all with --include or --exclude"
+            ],
+            "disposition": "modeled",
+            "summary": "--all (-a) with --recent (-r) exits 2, and --all with --include (-I) or --exclude (-X) exits 2 whenever the filter flag is given, even with an empty value (cli.lfs.fetch.all-filters); --all=false lifts both, and --all checks --recent first.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "transfer",
+            "kind": "refusal",
+            "sites": [
+              "fetchCommand: error: failed to fetch some objects from '%s'",
+              "fetchRecent: Could not scan for recent refs",
+              "fetchRef: Could not scan for Git LFS files",
+              "fetchRefs: Could not scan for Git LFS files",
+              "fetchWatcher.dumpJson: <err>",
+              "fetch: <err>",
+              "scanAll: Could not scan for Git LFS files",
+              "scanAll: Could not scan for Git LFS files #2",
+              "fetchPreviousVersions: Could not scan for Git LFS previous versions",
+              "fetchPreviousVersions: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs stops when it cannot scan a reference, the recent refs or every reachable object, or when it cannot encode the --json report at the end. A scan error stops the command before --prune runs, but git-lfs scans and downloads one reference at a time, so objects of earlier references may already be downloaded and stay in the local store. A failed download does not stop the command at once: git-lfs records it, runs --prune if given, and only then exits 2 with \"error: failed to fetch some objects\", so prunable objects may already be deleted.",
+            "reason": "The repository, the local object store and the remote decide these failures."
+          },
+          {
+            "id": "prune",
+            "kind": "refusal",
+            "sites": [
+              "prune: %s\n%v",
+              "pruneCheckErrors: Prune error: %v",
+              "pruneCheckErrors: Prune sub-tasks failed, cannot continue",
+              "pruneDeleteFiles: <problems.String()>",
+              "pruneDeleteFiles: Prune failed, see errors above",
+              "pruneTaskGetRetainedCurrentAndRecentRefs: Could not scan for recent refs"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, or when files cannot be deleted; scan errors stop before deleting anything, while delete errors are collected, the remaining candidates are still deleted, and git-lfs exits 2 afterwards without restoring them. With verification against the remote (lfs.pruneverifyremotealways), unverified candidates that are reachable, and with lfs.pruneverifyunreachablealways also unreachable ones (otherwise those stay prunable), make lfs fetch --prune exit 2 before deleting anything; it always halts, since --when-unverified belongs to lfs prune only.",
+            "reason": "The repository, the local object store and the remote decide these failures; no flag or operand reaches them."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs fetch before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "-I/--include and -X/--exclude take one string each, attached or as the next word, of any spelling (the empty string included; git-lfs splits it on commas into path patterns); every other flag is a boolean switch that the typed API spells bare or with an attached true or false.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "The first operand is the remote and the rest are references; any number is accepted except a second operand with --stdin. type-git refuses a dash-prefixed operand, even after -- (cli.lfs.fetch.option-word): git rev-parse <ref> reads a reference such as --all or --branches as an option, and lfs fetch then exits 0 after fetching for the refs it lists; a dash-prefixed remote, which git-lfs accepts when it is configured or names a local directory, is refused with them. A lone dash is an operand that resolution decides. The compile-time check refuses the dash-prefixed literals it can see; unions, template strings and words after a spread of unknown length are left to the runtime check.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without a remote operand git-lfs uses, in order, branch.<current>.remote, remote.lfsdefault, the only configured remote when there is exactly one, and otherwise origin (so a branch without a tracking remote and remote.lfsdefault=backup uses backup); lfs.fetchinclude and lfs.fetchexclude filter the paths only when --include or --exclude is absent (an explicit empty --include= or --exclude= clears the configured filter) and never with --all is given; lfs.fetchrecentalways turns on --recent; --prune uses the lfs.prune* settings.",
+            "reason": "The repository, its remotes and the local object store decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No branch of lfs fetch differs by platform in what it refuses.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-transfer-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs fetch closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs fetch every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs ls-files": {
       "state": "complete",
@@ -15382,16 +16367,178 @@
       "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
     },
     "lfs prune": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-transfer-closure-corpus.test.ts",
+        "test/types/lfs-transfer-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "pruneCommand",
+        "sources": {
+          "commands/command_prune.go": [
+            "pruneCommand",
+            "prune",
+            "logVerboseOutput",
+            "pruneCheckErrors",
+            "pruneDeleteFiles",
+            "pruneGetVerifiedPrunableObjects",
+            "pruneTaskCollectErrors",
+            "pruneTaskCollectRetained",
+            "pruneTaskDisplayProgress",
+            "pruneTaskGetLocalObjects",
+            "pruneTaskGetReachableObjects",
+            "pruneTaskGetRetainedCurrentAndRecentRefs",
+            "pruneTaskGetRetainedStashed",
+            "pruneTaskGetRetainedUnpushed",
+            "pruneTaskGetRetainedWorktree",
+            "pruneTaskGetPreviousVersionsOfRef",
+            "pruneTaskGetRetainedAtRef",
+            "pruneTaskGetRetainedIndex"
+          ],
+          "commands/commands.go": [
+            "downloadTransfer",
+            "getTransferManifestOperationRemote",
+            "newDownloadCheckQueue",
+            "getAPIClient",
+            "newDownloadQueue",
+            "fetchRemoteRef"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: prune calls Close on its tasklog.Logger, not on a singleCheckout or gitIndexer, so the index update never runs.",
+          "singleCheckout.Close": "Name match only: prune calls Close on its tasklog.Logger, not on a singleCheckout or gitIndexer, so the index update never runs."
+        },
+        "obligations": [
+          {
+            "id": "verify",
+            "kind": "refusal",
+            "sites": [
+              "pruneCommand: Cannot specify both --verify-remote and --no-verify-remote"
+            ],
+            "disposition": "modeled",
+            "summary": "--verify-remote (-c) with --no-verify-remote exits 2 before anything else runs (cli.lfs.prune.verification); either =false lifts it. --verify-unreachable with --no-verify-unreachable is accepted and the latter wins.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "when-unverified",
+            "kind": "refusal",
+            "sites": [
+              "pruneCommand: Invalid value for --when-unverified: %s"
+            ],
+            "disposition": "modeled",
+            "summary": "--when-unverified accepts only halt (the default) and continue; any other value, the empty string included, exits 2 (cli.lfs.prune.unverified).",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "prune",
+            "kind": "refusal",
+            "sites": [
+              "prune: %s\n%v",
+              "pruneCheckErrors: Prune error: %v",
+              "pruneCheckErrors: Prune sub-tasks failed, cannot continue",
+              "pruneDeleteFiles: <problems.String()>",
+              "pruneDeleteFiles: Prune failed, see errors above",
+              "pruneTaskGetRetainedCurrentAndRecentRefs: Could not scan for recent refs"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, or when files cannot be deleted; scan errors stop before deleting anything, while delete errors are collected, the remaining candidates are still deleted, and git-lfs exits 2 afterwards without restoring them. With verification against the remote (--verify-remote or lfs.pruneverifyremotealways, unless --no-verify-remote), an unverified candidate counts as a problem when it is reachable, or always when unreachable objects are verified too (--verify-unreachable or lfs.pruneverifyunreachablealways, unless --no-verify-unreachable; otherwise an unreachable one stays prunable); --when-unverified=halt (the default) then exits 2 before deleting anything, while --when-unverified=continue keeps the problem objects and deletes the rest (lfs fetch --prune always halts).",
+            "reason": "The repository, the local object store and the remote decide these failures; no flag or operand reaches them."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "cobra and pflag parse every flag of lfs prune before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, an operand that starts with a dash is read as a flag unless -- precedes it (refused at runtime and at compile time), except a lone dash, which pflag reads as an operand, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--when-unverified takes one value, attached or as the next word, that must be halt or continue; every other flag is a boolean switch that the typed API spells bare or with an attached true or false.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "lfs prune reads no operand: any number of them, of any spelling (a dash-prefixed one after --), is accepted and ignored.",
+            "evidence": [
+              "test/fixtures/lfs-transfer-closure-corpus.json",
+              "src/commands/lfs-transfer-closure-corpus.test.ts",
+              "test/types/lfs-transfer-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "lfs prune runs no repository check of its own: outside a repository the flag checks above still apply and the scan then fails with exit 2 (git-lfs writes its error log below the current directory). The lfs.fetchrecent*, lfs.pruneoffsetdays and lfs.pruneverify* settings decide what is retained and verified.",
+            "reason": "The repository, its remotes and the local object store decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No branch of lfs prune differs by platform in what it refuses.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts",
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-transfer-closure-corpus.json",
+          "src/commands/lfs-transfer-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-transfer-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-transfer-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs prune closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs prune every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs smudge": {
       "state": "partial",

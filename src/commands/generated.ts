@@ -1980,12 +1980,8 @@ const sharedPredicates198 = [
 ] as const;
 const sharedPredicates199 = [
   {
-    key: 'file',
-    test: 'nonempty',
-  },
-  {
-    key: 'local',
-    test: 'active',
+    key: 'operands',
+    test: 'includesOptionWord',
   },
 ] as const;
 const sharedPredicates200 = [
@@ -1994,7 +1990,7 @@ const sharedPredicates200 = [
     test: 'nonempty',
   },
   {
-    key: 'worktree',
+    key: 'local',
     test: 'active',
   },
 ] as const;
@@ -2004,11 +2000,21 @@ const sharedPredicates201 = [
     test: 'nonempty',
   },
   {
-    key: 'system',
+    key: 'worktree',
     test: 'active',
   },
 ] as const;
 const sharedPredicates202 = [
+  {
+    key: 'file',
+    test: 'nonempty',
+  },
+  {
+    key: 'system',
+    test: 'active',
+  },
+] as const;
+const sharedPredicates203 = [
   {
     key: 'everything',
     test: 'active',
@@ -2018,7 +2024,7 @@ const sharedPredicates202 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates203 = [
+const sharedPredicates204 = [
   {
     key: 'everything',
     test: 'active',
@@ -2028,7 +2034,7 @@ const sharedPredicates203 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates204 = [
+const sharedPredicates205 = [
   {
     key: 'everything',
     test: 'active',
@@ -2038,13 +2044,13 @@ const sharedPredicates204 = [
     test: 'nonempty',
   },
 ] as const;
-const sharedPredicates205 = [
+const sharedPredicates206 = [
   {
     key: 'no-rewrite',
     test: 'inactive',
   },
 ] as const;
-const sharedPredicates206 = [
+const sharedPredicates207 = [
   {
     key: 'include',
     test: 'present',
@@ -2054,7 +2060,7 @@ const sharedPredicates206 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates207 = [
+const sharedPredicates208 = [
   {
     key: 'id',
     test: 'nonempty',
@@ -94782,6 +94788,16 @@ const commandSpec391 = {
       reason: 'Git LFS requires this operand count in the selected mode.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go',
     },
+    {
+      id: 'cli.lfs.fetch.option-word',
+      kind: 'forbid',
+      when: sharedPredicates199 as typeof sharedPredicates199,
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs resolves each reference operand with git rev-parse <ref> --symbolic-full-name <ref>, which reads a dash-prefixed reference such as --all or --branches as an option, so lfs fetch fetches for the refs it lists instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory. Such operands are refused, even after --.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go',
+    },
   ],
 } as const satisfies CommandSpec;
 const commandSpec392 = {
@@ -94859,7 +94875,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-local',
       kind: 'forbid',
-      when: sharedPredicates199 as typeof sharedPredicates199,
+      when: sharedPredicates200 as typeof sharedPredicates200,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -94867,7 +94883,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-worktree',
       kind: 'forbid',
-      when: sharedPredicates200 as typeof sharedPredicates200,
+      when: sharedPredicates201 as typeof sharedPredicates201,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -94875,7 +94891,7 @@ const commandSpec395 = {
     {
       id: 'cli.lfs.install.file-system',
       kind: 'forbid',
-      when: sharedPredicates201 as typeof sharedPredicates201,
+      when: sharedPredicates202 as typeof sharedPredicates202,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_install.go',
@@ -95393,7 +95409,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-includeRef',
       kind: 'forbid',
-      when: sharedPredicates202 as typeof sharedPredicates202,
+      when: sharedPredicates203 as typeof sharedPredicates203,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -95401,7 +95417,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-excludeRef',
       kind: 'forbid',
-      when: sharedPredicates203 as typeof sharedPredicates203,
+      when: sharedPredicates204 as typeof sharedPredicates204,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -95409,7 +95425,7 @@ const commandSpec407 = {
     {
       id: 'lfsMigrateExport.everything-refs',
       kind: 'forbid',
-      when: sharedPredicates204 as typeof sharedPredicates204,
+      when: sharedPredicates205 as typeof sharedPredicates205,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -95548,7 +95564,7 @@ const commandSpec408 = {
     {
       id: 'lfsMigrateImport.above-filters',
       kind: 'conflicts',
-      guard: sharedPredicates205 as typeof sharedPredicates205,
+      guard: sharedPredicates206 as typeof sharedPredicates206,
       when: {
         key: 'above',
         test: 'bytesPositive',
@@ -95667,7 +95683,7 @@ const commandSpec408 = {
         key: 'fixup',
         test: 'active',
       },
-      others: sharedPredicates206 as typeof sharedPredicates206,
+      others: sharedPredicates207 as typeof sharedPredicates207,
       origin: 'git',
       reason: 'Fixup infers patterns from attributes and rejects explicit include/exclude.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_import.go',
@@ -95677,7 +95693,7 @@ const commandSpec408 = {
       kind: 'scalar',
       key: 'above',
       parser: 'lfs-bytes',
-      guard: sharedPredicates205 as typeof sharedPredicates205,
+      guard: sharedPredicates206 as typeof sharedPredicates206,
       origin: 'git',
       reason:
         'git-lfs reads --above with humanize.ParseBytes: a decimal number with optional commas and one dot, then an optional byte unit, below 2^64 bytes.',
@@ -95689,7 +95705,7 @@ const commandSpec408 = {
       key: 'operands',
       single: true,
       parser: 'lfs-migrate-ref',
-      guard: sharedPredicates205 as typeof sharedPredicates205,
+      guard: sharedPredicates206 as typeof sharedPredicates206,
       origin: 'git',
       reason:
         'includeExcludeRefs panics on an empty reference name and resolves ^ as the empty name, which never resolves; a name made only of carets never resolves either.',
@@ -95725,7 +95741,7 @@ const commandSpec408 = {
       key: 'include',
       single: true,
       parser: 'lfs-wildmatch-patterns',
-      guard: sharedPredicates205 as typeof sharedPredicates205,
+      guard: sharedPredicates206 as typeof sharedPredicates206,
       origin: 'git',
       reason:
         'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
@@ -95737,7 +95753,7 @@ const commandSpec408 = {
       key: 'exclude',
       single: true,
       parser: 'lfs-wildmatch-patterns',
-      guard: sharedPredicates205 as typeof sharedPredicates205,
+      guard: sharedPredicates206 as typeof sharedPredicates206,
       origin: 'git',
       reason:
         'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
@@ -95748,7 +95764,7 @@ const commandSpec408 = {
       kind: 'eachScalar',
       key: 'operands',
       parser: 'lfs-migrate-ref-word',
-      guard: sharedPredicates205 as typeof sharedPredicates205,
+      guard: sharedPredicates206 as typeof sharedPredicates206,
       origin: 'type-git',
       reason:
         'git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.',
@@ -95812,7 +95828,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-includeRef',
       kind: 'forbid',
-      when: sharedPredicates202 as typeof sharedPredicates202,
+      when: sharedPredicates203 as typeof sharedPredicates203,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -95820,7 +95836,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-excludeRef',
       kind: 'forbid',
-      when: sharedPredicates203 as typeof sharedPredicates203,
+      when: sharedPredicates204 as typeof sharedPredicates204,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -95828,7 +95844,7 @@ const commandSpec409 = {
     {
       id: 'lfsMigrateInfo.everything-refs',
       kind: 'forbid',
-      when: sharedPredicates204 as typeof sharedPredicates204,
+      when: sharedPredicates205 as typeof sharedPredicates205,
       origin: 'git',
       reason: 'Everything cannot be combined with explicit reference selection.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
@@ -95840,7 +95856,7 @@ const commandSpec409 = {
         key: 'fixup',
         test: 'active',
       },
-      others: sharedPredicates206 as typeof sharedPredicates206,
+      others: sharedPredicates207 as typeof sharedPredicates207,
       origin: 'git',
       reason: 'Fixup infers patterns from attributes and rejects explicit include/exclude.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_info.go',
@@ -96336,6 +96352,35 @@ const commandSpec417 = {
       reason: 'Git LFS requires this operand count in the selected mode.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go',
     },
+    {
+      id: 'cli.lfs.push.option-word',
+      kind: 'forbid',
+      when: sharedPredicates199 as typeof sharedPredicates199,
+      origin: 'type-git',
+      reason:
+        'type-git restriction: git-lfs resolves a reference operand with git rev-parse <ref> --symbolic-full-name <ref> and passes it to git rev-list --stdin as a line, which read a dash-prefixed reference such as --all or --branches as an option or pseudo-option, so lfs push uploads the objects of every ref instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory, and no object ID starts with a dash. Such operands are refused, even after --.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go',
+    },
+    {
+      id: 'cli.lfs.push.object-id-form',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'object-id',
+          test: 'active',
+        },
+        {
+          key: 'operands',
+          test: 'tailIncludesNonObjectId',
+        },
+      ],
+      origin: 'type-git',
+      reason:
+        'type-git restriction: with --object-id, git-lfs refuses an object ID shorter than four characters but otherwise joins it into a path below .git/lfs/objects without checking its form, so an ID such as ../../../file names a file outside the object store, which lfs push then uploads. Object IDs other than 64 lowercase hexadecimal digits (SHA-256) are refused.',
+      source:
+        'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/fs/fs.go',
+    },
   ],
 } as const satisfies CommandSpec;
 const commandSpec418 = {
@@ -96450,7 +96495,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-local',
       kind: 'forbid',
-      when: sharedPredicates199 as typeof sharedPredicates199,
+      when: sharedPredicates200 as typeof sharedPredicates200,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -96458,7 +96503,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-worktree',
       kind: 'forbid',
-      when: sharedPredicates200 as typeof sharedPredicates200,
+      when: sharedPredicates201 as typeof sharedPredicates201,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -96466,7 +96511,7 @@ const commandSpec422 = {
     {
       id: 'cli.lfs.uninstall.file-system',
       kind: 'forbid',
-      when: sharedPredicates201 as typeof sharedPredicates201,
+      when: sharedPredicates202 as typeof sharedPredicates202,
       origin: 'git',
       reason: 'Only one configuration destination can be selected.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_uninstall.go',
@@ -96503,7 +96548,7 @@ const commandSpec424 = {
     {
       id: 'cli.lfs.unlock.one-input',
       kind: 'forbid',
-      when: sharedPredicates207 as typeof sharedPredicates207,
+      when: sharedPredicates208 as typeof sharedPredicates208,
       origin: 'git',
       reason: 'Specify either an ID or paths, not both.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',
@@ -96515,7 +96560,7 @@ const commandSpec424 = {
         key: 'help',
         test: 'inactive',
       },
-      choices: sharedPredicates207 as typeof sharedPredicates207,
+      choices: sharedPredicates208 as typeof sharedPredicates208,
       origin: 'git',
       reason: 'Unlock requires either an ID or a path.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',

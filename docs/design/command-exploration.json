@@ -134101,7 +134101,7 @@
     },
     {
       "command": "lfs fetch",
-      "rules": 3,
+      "rules": 4,
       "domains": {
         "all": [
           "undefined",
@@ -134180,7 +134180,8 @@
       "isolatedRuleWitnesses": {
         "cli.lfs.fetch.all-filters": "{\"all\":true,\"operands\":[],\"recent\":true}",
         "cli.lfs.fetch.json-prune": "{\"json\":true,\"operands\":[],\"prune\":true}",
-        "cli.lfs.fetch.operands-2": "{\"operands\":[\"value\",\"value\"],\"stdin\":true}"
+        "cli.lfs.fetch.operands-2": "{\"operands\":[\"value\",\"value\"],\"stdin\":true}",
+        "cli.lfs.fetch.option-word": null
       }
     },
     {
@@ -135676,7 +135677,7 @@
     },
     {
       "command": "lfs push",
-      "rules": 4,
+      "rules": 6,
       "domains": {
         "all": [
           "undefined",
@@ -135721,13 +135722,15 @@
         ]
       },
       "total": "7290",
-      "accepted": "3618",
-      "nodes": 42,
+      "accepted": "2646",
+      "nodes": 57,
       "isolatedRuleWitnesses": {
         "cli.lfs.push.operands-0": "{\"all\":true,\"operands\":[]}",
         "cli.lfs.push.operands-1": "{\"operands\":[\"value\",\"value\"],\"stdin\":true}",
         "cli.lfs.push.operands-2": "{\"operands\":[\"value\"]}",
-        "cli.lfs.push.operands-3": "{\"all\":true,\"object-id\":true,\"operands\":[\"value\"]}"
+        "cli.lfs.push.operands-3": "{\"all\":true,\"object-id\":true,\"operands\":[\"value\"]}",
+        "cli.lfs.push.option-word": null,
+        "cli.lfs.push.object-id-form": "{\"object-id\":true,\"operands\":[\"value\",\"value\"]}"
       }
     },
     {
