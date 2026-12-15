@@ -44,6 +44,23 @@ describe('finite constraint exploration', () => {
     expect(violations([rule], {})).toEqual([]);
   });
 
+  it('checks that no word starts with a prefix or holds an infix', () => {
+    const rule: Constraint = {
+      ...evidence,
+      id: 'positive-words',
+      kind: 'forbid',
+      when: [{ key: 'words', test: 'noneMarked', prefixes: ['^'], infixes: ['..', '^!'] }],
+    };
+    expect(violations([rule], { words: [] })).toHaveLength(1);
+    expect(violations([rule], { words: ['a', 'b^@'] })).toHaveLength(1);
+    expect(violations([rule], { words: ['a', '^b'] })).toEqual([]);
+    expect(violations([rule], { words: ['a..b'] })).toEqual([]);
+    expect(violations([rule], { words: ['a^!'] })).toEqual([]);
+    expect(violations([rule], { words: [1] })).toEqual([]);
+    expect(violations([rule], { words: 'a' })).toEqual([]);
+    expect(violations([rule], {})).toEqual([]);
+  });
+
   it('checks all delegated option values while preserving early-help precedence', () => {
     const rule: Constraint = {
       ...evidence,

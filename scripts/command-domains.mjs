@@ -59,6 +59,7 @@ export function commandDomains(spec, referencedKeys) {
     if (value.key && value.test === 'contains') { add(value.key, value.value); add(value.key, `value${value.value}value`); }
     if (value.key && value.test === 'repeated') { add(value.key, ['value']); add(value.key, ['value', 'value']); }
     if (value.key && value.test === 'countWithoutSuffix') for (const size of [Math.max(0, value.atLeast - 1), value.atLeast]) { add(value.key, Array(size).fill('value')); add(value.key, [...Array(size).fill('value'), 'value' + value.suffix]); }
+    if (value.key && value.test === 'noneMarked') { add(value.key, ['value']); for (const mark of value.prefixes) add(value.key, [`${mark}value`]); for (const mark of value.infixes) add(value.key, [`value${mark}value`]); }
     if (value.key && value.test === 'lengthEquals') for (const size of [Math.max(0, value.value - 1), value.value, value.value + 1]) add(value.key, Array(size).fill('value'));
     if (value.key && value.test === 'optionValuesNonempty') {
       add(value.key, []);
