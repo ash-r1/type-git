@@ -267,6 +267,19 @@
       "origin": "git",
       "reason": "Git LFS requires this operand count in the selected mode.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go"
+    },
+    {
+      "id": "cli.lfs.fetch.option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includesOptionWord"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: git-lfs resolves each reference operand with git rev-parse <ref> --symbolic-full-name <ref>, which reads a dash-prefixed reference such as --all or --branches as an option, so lfs fetch fetches for the refs it lists instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory. Such operands are refused, even after --.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go"
     }
   ],
   "lfs push": [
@@ -330,6 +343,36 @@
       "origin": "git",
       "reason": "Git LFS requires this operand count in the selected mode.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go"
+    },
+    {
+      "id": "cli.lfs.push.option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includesOptionWord"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: git-lfs resolves a reference operand with git rev-parse <ref> --symbolic-full-name <ref> and passes it to git rev-list --stdin as a line, which read a dash-prefixed reference such as --all or --branches as an option or pseudo-option, so lfs push uploads the objects of every ref instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory, and no object ID starts with a dash. Such operands are refused, even after --.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go"
+    },
+    {
+      "id": "cli.lfs.push.object-id-form",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "object-id",
+          "test": "active"
+        },
+        {
+          "key": "operands",
+          "test": "tailIncludesNonObjectId"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: with --object-id, git-lfs refuses an object ID shorter than four characters but otherwise joins it into a path below .git/lfs/objects without checking its form, so an ID such as ../../../file names a file outside the object store, which lfs push then uploads. Object IDs other than 64 lowercase hexadecimal digits (SHA-256) are refused.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/fs/fs.go"
     }
   ],
   "lfs pre-push": [

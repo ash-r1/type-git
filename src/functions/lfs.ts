@@ -1,5 +1,10 @@
 import type { GitContext } from '../core/context.js';
-import { checkedOperand, checkedOperands, checkedRevision } from '../core/operands.js';
+import {
+  checkedLfsObjectIds,
+  checkedOperand,
+  checkedOperands,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type {
   LfsCheckoutOpts,
@@ -105,9 +110,11 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
 
   const oids =
     opts?.objectId !== undefined
-      ? Array.isArray(opts.objectId)
-        ? opts.objectId
-        : [opts.objectId]
+      ? checkedLfsObjectIds(
+          'lfs.push',
+          'objectId',
+          Array.isArray(opts.objectId) ? opts.objectId : [opts.objectId],
+        )
       : undefined;
   if (oids?.length === 0 && !opts?.stdin) {
     throw new TypeError('lfs.push with objectId requires at least one OID unless stdin is enabled');
@@ -116,6 +123,16 @@ export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts)
   args.push(checkedOperand('lfs.push', 'remote', opts?.remote ?? 'origin'));
 
   const values = oids ?? (opts?.ref ? [opts.ref] : []);
+  if (opts?.stdin && oids === undefined && opts.ref) {
+    // git-lfs resolves each stdin line with git rev-parse, which reads --all as an option,
+    // and a line feed inside the ref would start another line.
+    checkedOperand('lfs.push', 'ref', opts.ref);
+    if (opts.ref.includes('\n')) {
+      throw new GitArgumentError(
+        `lfs.push: ref must not contain a line feed with stdin (got ${JSON.stringify(opts.ref)}).`,
+      );
+    }
+  }
   if (opts?.stdin) {
     args.push('--stdin');
   } else {
@@ -147,6 +164,14 @@ export async function lfsStatus(
   return parseLfsStatusJson(result.stdout);
 }
 
+/** The --when-unverified values git-lfs accepts, by option value (panic and ignore are aliases). */
+const WHEN_UNVERIFIED: ReadonlyMap<string, 'halt' | 'continue'> = new Map([
+  ['halt', 'halt'],
+  ['continue', 'continue'],
+  ['panic', 'halt'],
+  ['ignore', 'continue'],
+]);
+
 /**
  * Prune old and unreferenced LFS objects from local storage
  *
@@ -173,8 +198,9 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
     args.push('--verify-remote');
   }
 
-  if (opts?.verifyUnreferenced) {
-    args.push('--verify-unreferenced');
+  // Git LFS names the flag --verify-unreachable; verifyUnreferenced is its deprecated alias.
+  if (opts?.verifyUnreachable || opts?.verifyUnreferenced) {
+    args.push('--verify-unreachable');
   }
 
   if (opts?.recent) {
@@ -185,8 +211,15 @@ export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpt
     args.push('--verbose');
   }
 
-  if (opts?.whenUnverified) {
-    args.push(`--when-unverified=${opts.whenUnverified}`);
+  if (opts?.whenUnverified !== undefined) {
+    // Git LFS accepts only halt and continue; panic and ignore are deprecated aliases.
+    const mode = WHEN_UNVERIFIED.get(opts.whenUnverified);
+    if (mode === undefined) {
+      throw new GitArgumentError(
+        `lfs.prune: whenUnverified must be 'halt' or 'continue' (got ${JSON.stringify(opts.whenUnverified)}).`,
+      );
+    }
+    args.push(`--when-unverified=${mode}`);
   }
 
   await runner.runOrThrow(context, args, {
