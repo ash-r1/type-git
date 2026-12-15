@@ -529,8 +529,19 @@ export async function lfsLocks(
     return [];
   }
 
-  // The rules see the --json this method always sends.
-  validateOptions('lfsLocks', { ...opts, json: true });
+  // The rules see the values the argv below reads (getters included) and the --json this method
+  // always sends.
+  validateOptions('lfsLocks', {
+    ...opts,
+    remote: opts?.remote,
+    path: opts?.path,
+    id: opts?.id,
+    local: opts?.local,
+    cached: opts?.cached,
+    verify: opts?.verify,
+    limit: opts?.limit,
+    json: true,
+  });
   const args = ['lfs', 'locks', '--json'];
   if (opts?.verify) {
     args.push('--verify');

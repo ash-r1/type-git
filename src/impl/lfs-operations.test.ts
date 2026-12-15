@@ -797,6 +797,13 @@ describe('lfs lock commands', () => {
     await expect(repo.lfs.locks({ cached: true, verify: true, limit: -1 })).rejects.toThrow(
       GitArgumentError,
     );
+    // A limit a getter provides is checked as well as sent.
+    class LimitGetter {
+      public get limit(): number {
+        return -1;
+      }
+    }
+    await expect(repo.lfs.locks(new LimitGetter())).rejects.toThrow(GitArgumentError);
     await repo.lfs.locks({ local: true, limit: -1 });
     // The --json this method sends makes git-lfs answer a cached search with an empty list.
     await repo.lfs.locks({ cached: true, limit: -1 });
