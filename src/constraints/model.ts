@@ -44,7 +44,10 @@ export type Predicate =
   | { key: string; test: 'optionValuesNonempty'; value: string }
   | { key: string; test: 'includes' | 'equalsKey'; valueKey: string }
   | { key: string; test: 'lengthEquals'; value: number }
-  /** An array holds at least `atLeast` words that do not end with `suffix`. */
+  /**
+   * An array holds at least `atLeast` words that do not end with `suffix`; a word that is the
+   * suffix alone still counts.
+   */
   | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number }
   /**
    * Argument tokens put no operand after an odd number of `flag` words (options or operands),
@@ -121,8 +124,12 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
     case 'countWithoutSuffix':
       return (
         Array.isArray(value) &&
-        value.filter((item) => typeof item !== 'string' || !item.endsWith(predicate.suffix))
-          .length >= predicate.atLeast
+        value.filter(
+          (item) =>
+            typeof item !== 'string' ||
+            item === predicate.suffix ||
+            !item.endsWith(predicate.suffix),
+        ).length >= predicate.atLeast
       );
     case 'noOperandAfterOddFlag': {
       if (!Array.isArray(value)) {

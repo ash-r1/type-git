@@ -42777,7 +42777,32 @@ const commandSpec71 = {
       source:
         'Git 2.55.0 builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage); revision.c:setup_revisions',
       reason:
-        'Every word before "--" is a revision, and diff-files exits with its usage (129) when setup_revisions leaves any revision. A word that does not end in "^@" adds at least one revision or dies. "<rev>^@" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. Paths go after "--" or without it. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git.',
+        'Every word before "--" is a revision, and diff-files exits with its usage (129) when setup_revisions leaves any revision. A word that does not end in "^@", or is "^@" alone (^HEAD), adds at least one revision or dies. "<rev>^@" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. Paths go after "--" or without it. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git.',
+    },
+    {
+      id: 'diff-files.option-after-operand',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operandsBeforeLastOption',
+          test: 'countWithoutSuffix',
+          suffix: '^@',
+          atLeast: 1,
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+        {
+          key: 'walk-reflogs',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions (verify_filename on every word after the first non-revision word); builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage)',
+      reason:
+        'Without "--", a word before an option word is either a revision, which diff-files refuses with its usage (129), or a path; setup_revisions then takes every later word as a path and dies on an option word ("must come before non-option arguments", 128). Put options before the paths or the paths after "--". "<rev>^@" adds nothing for a root commit, --ignore-missing drops a word that does not resolve, and --walk-reflogs (-g) sends a revision to the reflog walk, so those are left to Git. These exemptions apply wherever the option is given, although Git applies them only to later words. A help word anywhere is also left to Git: after revisions it prints the usage, which type-git treats as help, and after a path Git dies (128).',
     },
     {
       id: 'diff-files.default-revision',
@@ -43675,7 +43700,32 @@ const commandSpec72 = {
       source:
         'Git 2.55.0 builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage); revision.c:setup_revisions',
       reason:
-        'Every word before "--" is a revision, and diff-index exits with its usage (129) unless setup_revisions leaves exactly one. A word that does not end in "^@" adds at least one revision or dies, so two such words are always refused. "<rev>^@" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git.',
+        'Every word before "--" is a revision, and diff-index exits with its usage (129) unless setup_revisions leaves exactly one. A word that does not end in "^@", or is "^@" alone (^HEAD), adds at least one revision or dies, so two such words are always refused. "<rev>^@" adds nothing for a root commit, and --ignore-missing drops a missing revision, so those are left to Git. With --walk-reflogs (-g), setup_revisions sends a revision given after it to the reflog walk instead of the pending list, so that case is left to Git.',
+    },
+    {
+      id: 'diff-index.option-after-operands',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'operandsBeforeLastOption',
+          test: 'countWithoutSuffix',
+          suffix: '^@',
+          atLeast: 2,
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+        {
+          key: 'walk-reflogs',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:setup_revisions (verify_filename on every word after the first non-revision word); builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage)',
+      reason:
+        'Without "--", two words before an option word are either two revisions, which diff-index refuses with its usage (129), or include a path; setup_revisions then takes every later word as a path and dies on an option word ("must come before non-option arguments", 128). Put options before the tree-ish and paths, or the paths after "--". "<rev>^@" adds nothing for a root commit, --ignore-missing drops a word that does not resolve, and --walk-reflogs (-g) sends a revision to the reflog walk, so those are left to Git. These exemptions apply wherever the option is given, although Git applies them only to later words. A help word anywhere is also left to Git: after revisions it prints the usage, which type-git treats as help, and after a path Git dies (128).',
     },
     {
       id: 'diff-index.merge',

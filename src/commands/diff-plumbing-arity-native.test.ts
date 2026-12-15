@@ -57,6 +57,28 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['--indexed-objects', '--', 'f'], true],
     [['--bisect', '--', 'f'], true],
     [['--stdin'], true],
+    // "^@" alone is ^HEAD, one revision.
+    [['HEAD', '^@', '--'], false],
+    [['^@', '--', 'f'], true],
+    // Without "--", two words before an option are two revisions or a revision and a path; a
+    // path makes every later word a path, so the option dies.
+    [['HEAD', 'f', '-p'], false],
+    [['HEAD', 'HEAD~1', '-p'], false],
+    [['HEAD', 'f', '--', 'f'], false],
+    [['HEAD', '-p', 'f'], true],
+    [['-p', 'HEAD', 'f'], true],
+    [['HEAD', 'ROOT^@', '-p'], true],
+    [['--ignore-missing', 'HEAD', 'nope', '-p'], true],
+    [['-g', 'HEAD', 'HEAD', '-p', '--'], true],
+    [['HEAD', '^@', '-p'], false],
+    [['HEAD', 'f', '--cached'], false],
+    [['HEAD', 'f', '--end-of-options'], false],
+    [['^@', '-p'], true],
+    [['HEAD', '--end-of-options', 'f'], true],
+    // Left to Git: a help word anywhere (after a path Git dies), and --ignore-missing or -g after
+    // the words, which Git applies only to later words.
+    [['HEAD', 'f', '-h'], true],
+    [['HEAD', 'f', '--ignore-missing'], true],
   ],
   'diff-files': [
     [[], true],
@@ -93,6 +115,32 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['HEAD'], true],
     [['--all'], true],
     [['--default', 'HEAD', '--stdin'], true],
+    [['^@', '--'], false],
+    [['^@'], true],
+    // Without "--", a word before an option is a revision or a path; a path makes every later
+    // word a path, so the option dies.
+    [['f', '-p'], false],
+    [['f', '-q'], false],
+    [['f', '--base'], false],
+    [['f', '--all'], false],
+    [['HEAD', '-p'], false],
+    [['-p', 'f'], true],
+    [['ROOT^@', '-p'], true],
+    [['--ignore-missing', 'f', '-p'], true],
+    [['-g', 'HEAD', '-p'], true],
+    [['^@', '-p'], false],
+    [['f', '-1'], false],
+    [['HEAD', '-1'], false],
+    [['f', '--default', 'HEAD'], false],
+    [['f', '--end-of-options'], false],
+    [['--end-of-options', 'f'], true],
+    // Left to Git: a help word anywhere (after a path Git dies), and --ignore-missing or -g after
+    // the words, which Git applies only to later words.
+    [['HEAD', '-h'], true],
+    [['f', '--ignore-missing'], true],
+    [['HEAD', '-g'], true],
+    [['f', '-h'], true],
+    [['-h', 'f', '-p'], true],
   ],
 };
 

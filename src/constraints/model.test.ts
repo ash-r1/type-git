@@ -39,6 +39,17 @@ describe('finite constraint exploration', () => {
     expect(violations([rule], { words: ['a', 'b^@', 'c'] })).toHaveLength(1);
     expect(violations([rule], { words: ['a', 'b^@'] })).toEqual([]);
     expect(violations([rule], { words: ['a^@', 'b^@'] })).toEqual([]);
+    // The suffix alone is a word of its own ("^@" is ^HEAD), so it counts.
+    expect(violations([rule], { words: ['a', '^@'] })).toHaveLength(1);
+    expect(violations([rule], { words: ['^@', 'b^@'] })).toEqual([]);
+    const one: Constraint = {
+      ...evidence,
+      id: 'one-revision',
+      kind: 'forbid',
+      when: [{ key: 'words', test: 'countWithoutSuffix', suffix: '^@', atLeast: 1 }],
+    };
+    expect(violations([one], { words: ['^@'] })).toHaveLength(1);
+    expect(violations([one], { words: ['x^@'] })).toEqual([]);
     expect(violations([rule], { words: ['a'] })).toEqual([]);
     expect(violations([rule], { words: 'ab' })).toEqual([]);
     expect(violations([rule], {})).toEqual([]);
