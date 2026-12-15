@@ -33,6 +33,8 @@ import type {
 import type { ExecOpts, LfsMode } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
 import {
+  lfsRejectedJsonFlag,
+  parseLfsFilesDebug,
   parseLfsFilesJson,
   parseLfsStatusJson,
   parseLfsTrackList,
@@ -429,11 +431,17 @@ export async function lfsLsFiles(
     args.push(checkedRevision('lfs.lsFiles', 'ref', opts.ref));
   }
 
-  const result = await runner.runOrThrow(context, args, {
-    signal: opts?.signal,
-  });
-
-  return parseLfsFilesJson(result.stdout);
+  // `--json` arrived in Git LFS 3.2; older releases refuse it as an unknown flag, and their
+  // `--debug` listing carries the same fields. `--long` and `--size` only shape the text listing.
+  const json = await runner.run(context, args, { signal: opts?.signal });
+  if (lfsRejectedJsonFlag(json)) {
+    const debug = args.filter((arg) => arg !== '--long' && arg !== '--size');
+    debug[debug.indexOf('--json')] = '--debug';
+    const result = await runner.runOrThrow(context, debug, { signal: opts?.signal });
+    return parseLfsFilesDebug(result.stdout);
+  }
+  runner.checkResult(context, args, json);
+  return parseLfsFilesJson(json.stdout);
 }
 
 /**

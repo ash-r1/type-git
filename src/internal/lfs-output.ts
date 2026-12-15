@@ -94,6 +94,92 @@ export function parseLfsRefObjectsJson(stdout: string): LfsRefObject[] {
   });
 }
 
+/** One record of `git lfs ls-files --debug`, the structured listing of Git LFS before 3.2. */
+type LfsDebugRecord = {
+  path: string;
+  size: number;
+  checkout: boolean;
+  downloaded: boolean;
+  oid: string;
+};
+
+/**
+ * Parse `git lfs ls-files --debug`, which Git LFS before 3.2 (without `--json`) prints as
+ * fixed-width `name: value` lines, one blank-line-terminated record per file:
+ *
+ * ```text
+ * filepath: <path, written raw: it can hold line feeds>
+ *     size: <bytes>
+ * checkout: true|false
+ * download: true|false
+ *      oid: sha256 <64 hex digits>
+ *  version: <pointer spec URL>
+ * ```
+ *
+ * The path is the only free-form field: each record reads it from `filepath: ` up to the first
+ * line feed followed by the size line, and the remaining fixed lines must follow; anything else is
+ * a ParseError.
+ */
+function parseLfsDebugRecords(stdout: string): LfsDebugRecord[] {
+  const pattern = new RegExp(
+    [
+      // The path stops at the first "\n    size: ", so a damaged record cannot be read as part
+      // of the next record's path; a path holding that text itself is refused, not misread.
+      'filepath: ((?:(?!\\n {4}size: )[\\s\\S])*)\\n',
+      ' {4}size: (\\d+)\\n',
+      'checkout: (true|false)\\n',
+      'download: (true|false)\\n',
+      ' {5}oid: sha256 ([a-f0-9]{64})\\n',
+      ' version: [^\\n]*\\n\\n',
+    ].join(''),
+    'y',
+  );
+  const records: LfsDebugRecord[] = [];
+  while (pattern.lastIndex < stdout.length) {
+    const match = pattern.exec(stdout);
+    if (!match) {
+      throw new GitError('ParseError', 'Invalid Git LFS debug file listing', { stdout });
+    }
+    const size = Number(match[2]);
+    if (!validSize(size)) {
+      throw new GitError('ParseError', 'Invalid Git LFS file size', { stdout });
+    }
+    records.push({
+      path: match[1] as string,
+      size,
+      checkout: match[3] === 'true',
+      downloaded: match[4] === 'true',
+      oid: match[5] as string,
+    });
+  }
+  return records;
+}
+
+/** Parse `git lfs ls-files --debug` (Git LFS before 3.2) into the `--json` file entries. */
+export function parseLfsFilesDebug(stdout: string): LfsFileEntry[] {
+  return parseLfsDebugRecords(stdout).map(({ path, oid, size, checkout }) => ({
+    path,
+    oid,
+    size,
+    status: checkout ? 'checked-out' : 'not-checked-out',
+  }));
+}
+
+/** Parse `git lfs ls-files --debug <ref>` (Git LFS before 3.2) into the `--json` ref objects. */
+export function parseLfsRefObjectsDebug(stdout: string): LfsRefObject[] {
+  return parseLfsDebugRecords(stdout).map(({ path, oid, size, downloaded }) => ({
+    path,
+    oid,
+    size,
+    downloaded,
+  }));
+}
+
+/** True when Git LFS refused `--json` as an unknown flag (Git LFS before 3.2). */
+export function lfsRejectedJsonFlag(result: { exitCode: number; stderr: string }): boolean {
+  return result.exitCode !== 0 && /unknown flag: --json\b/.test(result.stderr);
+}
+
 /**
  * Pattern for `git lfs fetch --include` that selects exactly one repository path.
  *
