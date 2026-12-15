@@ -14,7 +14,13 @@ import type {
   LsRemoteResult,
 } from '../core/git.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts, GitOpenOptions, RawExecOpts, RawResult } from '../core/types.js';
+import type {
+  CredentialConfig,
+  ExecOpts,
+  GitOpenOptions,
+  RawExecOpts,
+  RawResult,
+} from '../core/types.js';
 import { GitError } from '../core/types.js';
 import { LEGACY_GIT_VERSION, MIN_GIT_VERSION } from '../functions/git/check-version.js';
 import { clone } from '../functions/git/clone.js';
@@ -36,7 +42,7 @@ import { openAnyRepo, openBareRepo, openRepo } from '../functions/git/open.js';
 import { rawInContext } from '../functions/git/raw.js';
 import { rememberClassVersion, version } from '../functions/git/version.js';
 import { registerCommandHost } from '../internal/command-host.js';
-import { snapshotCredential } from '../internal/credential-plan.js';
+import { MAX_FALLBACK_DEPTH, snapshotCredential } from '../internal/credential-plan.js';
 import { bindRepo } from '../internal/repo-state.js';
 import { compareVersions, parseVersion } from '../internal/version.js';
 import { CliRunner, type CliRunnerOptions } from '../runner/cli-runner.js';
@@ -68,6 +74,21 @@ export type CreateGitOptions = CliRunnerOptions & {
 };
 
 /**
+ * A copy of every level of a credential configuration, its `fallback` chain included, so a
+ * later change to any level does not reach the commands. The runner created just before has
+ * already refused a chain that is too deep or cyclic; the bound here only keeps the loop finite.
+ */
+function snapshotCredentialChain(config: CredentialConfig): CredentialConfig {
+  const top = snapshotCredential(config);
+  let level = top;
+  for (let depth = 0; level.fallback !== undefined && depth <= MAX_FALLBACK_DEPTH; depth++) {
+    level.fallback = snapshotCredential(level.fallback);
+    level = level.fallback;
+  }
+  return top;
+}
+
+/**
  * Git implementation
  */
 export class GitImpl implements Git {
@@ -91,7 +112,7 @@ export class GitImpl implements Git {
     const { credential } = runnerOptions;
     this.context = {
       ...runnerOptions,
-      ...(credential !== undefined ? { credential: snapshotCredential(credential) } : {}),
+      ...(credential !== undefined ? { credential: snapshotCredentialChain(credential) } : {}),
       runtime: adapters,
     };
     registerCommandHost(this, () => ({
