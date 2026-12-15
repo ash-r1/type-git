@@ -2743,7 +2743,7 @@ export interface LfsOperations {
   /**
    * List LFS files in the repository
    *
-   * Wraps: `git lfs ls-files --json` (Git LFS 3.2.0+)
+   * Wraps: `git lfs ls-files`
    */
   lsFiles(opts?: LfsLsFilesOpts & ExecOpts): Promise<LfsFileEntry[]>;
 
