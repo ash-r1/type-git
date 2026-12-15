@@ -1,0 +1,176 @@
+/**
+ * Repository config calls can select one configuration file (`--local`, `--worktree`, `--global`,
+ * `--system`, `--file`) or, for reads, a blob (`--blob`). Checked against real Git with an isolated
+ * global file.
+ */
+
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createNodeAdapters } from '../adapters/node/index.js';
+import type { WorktreeRepo } from '../core/repo.js';
+import { GitArgumentError, GitError } from '../core/types.js';
+import { createGit } from '../impl/git-impl.js';
+import { add } from './add.js';
+import { commit } from './commit.js';
+import {
+  configAdd,
+  configGet,
+  configGetAll,
+  configGetRaw,
+  configList,
+  configRemoveSection,
+  configRenameSection,
+  configSet,
+  configSetRaw,
+  configUnset,
+  configUnsetRaw,
+} from './config.js';
+
+describe('config location', () => {
+  let tempDir: string;
+  let globalFile: string;
+  let repo: WorktreeRepo;
+
+  beforeEach(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'type-git-config-location-'));
+    // GIT_CONFIG_GLOBAL needs Git 2.32; HOME also isolates the legacy Git 2.25 job.
+    globalFile = join(tempDir, '.gitconfig');
+    await writeFile(globalFile, '[user]\n\tname = Global User\n[core]\n\tpager = global-pager\n');
+    const git = await createGit({
+      adapters: createNodeAdapters(),
+      env: {
+        HOME: tempDir,
+        XDG_CONFIG_HOME: join(tempDir, 'xdg'),
+        GIT_CONFIG_GLOBAL: globalFile,
+        GIT_CONFIG_NOSYSTEM: '1',
+      },
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+    });
+    repo = await git.init(join(tempDir, 'repo'), { initialBranch: 'main' });
+    await repo.raw(['config', 'user.name', 'Local User']);
+    await repo.raw(['config', 'user.email', 'local@example.com']);
+  });
+
+  afterEach(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  it('reads the merged value by default and one file with location', async () => {
+    expect(await configGetRaw(repo, 'user.name')).toBe('Local User');
+    expect(await configGetRaw(repo, 'user.name', { location: 'global' })).toBe('Global User');
+    expect(await configGetRaw(repo, 'user.name', { location: 'local' })).toBe('Local User');
+    expect(await configGetRaw(repo, 'core.pager', { location: 'local' })).toBeUndefined();
+    expect(await configGetRaw(repo, 'user.name', { all: true, location: 'global' })).toEqual([
+      'Global User',
+    ]);
+    expect(await configGet(repo, 'core.pager', { location: 'global' })).toBe('global-pager');
+    expect(await configGetAll(repo, 'core.pager', { location: 'local' })).toEqual([]);
+
+    const globalKeys = (await configList(repo, { location: 'global' })).map((entry) => entry.key);
+    expect(globalKeys).toEqual(['user.name', 'core.pager']);
+    const localKeys = (await configList(repo, { location: 'local' })).map((entry) => entry.key);
+    expect(localKeys).toContain('user.email');
+    expect(localKeys).not.toContain('core.pager');
+  });
+
+  it('writes the selected file', async () => {
+    await configSetRaw(repo, 'alias.st', 'status', { location: 'global' });
+    expect(await readFile(globalFile, 'utf8')).toContain('st = status');
+    expect(await configGetRaw(repo, 'alias.st', { location: 'local' })).toBeUndefined();
+
+    await configSet(repo, 'core.pager', 'less', { location: 'global' });
+    await configAdd(repo, 'core.pager', 'more', { location: 'global' });
+    expect(await configGetAll(repo, 'core.pager', { location: 'global' })).toEqual([
+      'less',
+      'more',
+    ]);
+    await configUnsetRaw(repo, 'alias.st', { location: 'global' });
+    expect(await configGetRaw(repo, 'alias.st')).toBeUndefined();
+
+    await configSet(repo, 'user.name', 'Changed', { location: 'local' });
+    await configUnset(repo, 'user.name', { location: 'global' });
+    expect(await configGetRaw(repo, 'user.name', { location: 'global' })).toBeUndefined();
+    expect(await configGetRaw(repo, 'user.name')).toBe('Changed');
+  });
+
+  it('reads and writes an explicit file, and renames and removes sections there', async () => {
+    const file = join(tempDir, 'extra.config');
+    await configSetRaw(repo, 'extra.one', '1', { file });
+    await configSetRaw(repo, 'extra.two', '2', { file, add: true });
+    expect(await configGetRaw(repo, 'extra.one')).toBeUndefined();
+    expect(await configGetRaw(repo, 'extra.one', { file })).toBe('1');
+    expect((await configList(repo, { file })).map((entry) => entry.key)).toEqual([
+      'extra.one',
+      'extra.two',
+    ]);
+
+    await configRenameSection(repo, 'extra', 'moved', { file });
+    expect(await configGetRaw(repo, 'moved.two', { file })).toBe('2');
+    await configRemoveSection(repo, 'moved', { file });
+    expect(await configList(repo, { file })).toEqual([]);
+  });
+
+  it('reads a blob', async () => {
+    await writeFile(join(repo.workdir, 'shared.config'), '[shared]\n\tvalue = from-blob\n');
+    await add(repo, 'shared.config');
+    await commit(repo, { message: 'shared config' });
+    expect(await configGetRaw(repo, 'shared.value', { blob: 'HEAD:shared.config' })).toBe(
+      'from-blob',
+    );
+    expect(
+      (await configList(repo, { blob: 'HEAD:shared.config' })).map((entry) => entry.key),
+    ).toEqual(['shared.value']);
+  });
+
+  it('reads typed values from a file, last value winning', async () => {
+    const file = join(tempDir, 'typed.config');
+    await writeFile(file, '[core]\n\tpager = first\n\tpager = second\n');
+    expect(await configGet(repo, 'core.pager', { file })).toBe('second');
+    expect(await configGetAll(repo, 'core.pager', { file })).toEqual(['first', 'second']);
+  });
+
+  it('throws for a blob Git cannot resolve instead of reading it as unset', async () => {
+    await expect(configGetRaw(repo, 'a.b', { blob: 'HEAD:missing' })).rejects.toBeInstanceOf(
+      GitError,
+    );
+    await expect(configGet(repo, 'core.pager', { blob: 'HEAD:missing' })).rejects.toBeInstanceOf(
+      GitError,
+    );
+  });
+
+  it('refuses before Git runs what Git refuses', async () => {
+    const refused: [() => Promise<unknown>, RegExp][] = [
+      [
+        () => configGetRaw(repo, 'user.name', { location: 'local', file: 'x' } as never),
+        /only one of location, file and blob/,
+      ],
+      [
+        () => configList(repo, { file: 'x', blob: 'HEAD:x' } as never),
+        /only one of location, file and blob/,
+      ],
+      [() => configGetRaw(repo, 'user.name', { file: '' }), /file must be a nonempty path/],
+      [() => configGetRaw(repo, 'user.name', { blob: '' }), /blob must be a nonempty object/],
+      [
+        () => configSetRaw(repo, 'a.b', 'c', { blob: 'HEAD:x' } as never),
+        /cannot write a config blob/,
+      ],
+      [
+        () => configRemoveSection(repo, 'a', { blob: 'HEAD:x' } as never),
+        /cannot write a config blob/,
+      ],
+      [
+        () => configGetRaw(repo, 'user.name', { location: 'repository' } as never),
+        /location must be one of local, worktree, global, system/,
+      ],
+    ];
+    for (const [call, message] of refused) {
+      const error = await call().catch((caught: unknown) => caught);
+      expect(error).toBeInstanceOf(GitArgumentError);
+      expect((error as Error).message).toMatch(message);
+    }
+    // Nothing above reached Git: the local file is unchanged.
+    expect(await configGetRaw(repo, 'a.b')).toBeUndefined();
+  });
+});

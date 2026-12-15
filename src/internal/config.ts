@@ -5,9 +5,11 @@ import type {
   ConfigGetOpts,
   ConfigKey,
   ConfigListOpts,
+  ConfigLocation,
+  ConfigReadLocationOpts,
   ConfigSchema,
 } from '../core/repo.js';
-import { type ExecOpts, type ExecutionContext, GitError } from '../core/types.js';
+import { type ExecOpts, type ExecutionContext, GitArgumentError, GitError } from '../core/types.js';
 import { parseRecords } from '../parsers/index.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 
@@ -73,15 +75,82 @@ export function configValue<K extends ConfigKey>(
   return normalized as ConfigSchema[K];
 }
 
+const CONFIG_LOCATIONS: readonly ConfigLocation[] = ['local', 'worktree', 'global', 'system'];
+
+/**
+ * The `git config` words that select one configuration file, checked before Git runs. Git refuses
+ * more than one ("only one config file at a time"), an empty `--file` or `--blob` (it cannot open
+ * or resolve them) and any write to a blob ("writing config blobs is not supported").
+ */
+export function configLocationArgs(
+  command: string,
+  context: ExecutionContext,
+  opts: object | undefined,
+  write: boolean,
+): string[] {
+  const { location, file, blob } = (opts ?? {}) as {
+    location?: unknown;
+    file?: unknown;
+    blob?: unknown;
+  };
+  const given = [location, file, blob].filter((value) => value !== undefined).length;
+  if (given === 0) {
+    return context.type === 'global' ? ['--global'] : [];
+  }
+  if (context.type === 'global') {
+    throw new GitArgumentError(`${command}: location, file and blob select a repository's config`);
+  }
+  if (given > 1) {
+    throw new GitArgumentError(`${command}: give only one of location, file and blob`);
+  }
+  if (location !== undefined) {
+    if (!CONFIG_LOCATIONS.includes(location as ConfigLocation)) {
+      throw new GitArgumentError(
+        `${command}: location must be one of ${CONFIG_LOCATIONS.join(', ')}`,
+      );
+    }
+    return [`--${location as ConfigLocation}`];
+  }
+  if (file !== undefined) {
+    if (typeof file !== 'string' || file === '') {
+      throw new GitArgumentError(`${command}: file must be a nonempty path`);
+    }
+    return [`--file=${file}`];
+  }
+  if (write) {
+    throw new GitArgumentError(`${command}: Git cannot write a config blob`);
+  }
+  if (typeof blob !== 'string' || blob === '') {
+    throw new GitArgumentError(`${command}: blob must be a nonempty object name`);
+  }
+  return [`--blob=${blob}`];
+}
+
+/**
+ * Exit 1 means "no matching key", except that Git also exits 1 when `--blob` names an object it
+ * cannot resolve ("unable to resolve config blob"); that must not read as an unset key.
+ */
+function isMissingKey(
+  result: { exitCode: number; aborted: boolean; stderr: string },
+  opts?: object,
+) {
+  if (result.exitCode !== 1 || result.aborted) {
+    return false;
+  }
+  return (
+    (opts as { blob?: unknown } | undefined)?.blob === undefined || result.stderr.trim() === ''
+  );
+}
+
 /** Read one config value (or all values with `all`), returning undefined or [] when unset. */
 export async function readConfig(
   runner: CliRunner,
   context: ExecutionContext,
   key: string,
-  opts?: ConfigGetOpts & ExecOpts,
+  opts?: ConfigGetOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<string | string[] | undefined> {
   validateOptions('configGet', opts);
-  const args = ['config', ...(context.type === 'global' ? ['--global'] : []), '--null'];
+  const args = ['config', ...configLocationArgs('config.get', context, opts, false), '--null'];
   if (opts?.type) {
     args.push(`--type=${opts.type}`);
   }
@@ -91,7 +160,7 @@ export async function readConfig(
   args.push(opts?.all ? '--get-all' : '--get', checkedConfigKey('config.get', 'key', key));
   const result = await runner.run(context, args, opts);
   // Exit 1 means no matching key. Cancellation and all other failures must propagate.
-  if (result.exitCode === 1 && !result.aborted) {
+  if (isMissingKey(result, opts)) {
     return opts?.all ? [] : undefined;
   }
   runner.checkResult(context, args, result);
@@ -102,10 +171,15 @@ export async function readConfig(
 export async function listConfig(
   runner: CliRunner,
   context: ExecutionContext,
-  opts?: ConfigListOpts & ExecOpts,
+  opts?: ConfigListOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<ConfigEntry[]> {
   validateOptions('configList', opts);
-  const args = ['config', ...(context.type === 'global' ? ['--global'] : []), '--null', '--list'];
+  const args = [
+    'config',
+    ...configLocationArgs('config.list', context, opts, false),
+    '--null',
+    '--list',
+  ];
   if (opts?.showOrigin) {
     args.push('--show-origin');
   }
@@ -141,19 +215,19 @@ export async function readTypedConfig<K extends ConfigKey>(
   runner: CliRunner,
   context: ExecutionContext,
   key: K,
-  opts?: ExecOpts,
+  opts?: ConfigReadLocationOpts & ExecOpts,
   all = false,
 ): Promise<ConfigSchema[K][]> {
   const pattern = `^${key.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`;
   const args = [
     'config',
-    ...(context.type === 'global' ? ['--global'] : []),
+    ...configLocationArgs('config.get', context, opts, false),
     '--null',
     '--get-regexp',
     pattern,
   ];
   const result = await runner.run(context, args, opts);
-  if (result.exitCode === 1 && !result.aborted) {
+  if (isMissingKey(result, opts)) {
     return [];
   }
   runner.checkResult(context, args, result);
