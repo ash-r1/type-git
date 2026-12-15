@@ -69,6 +69,10 @@ describe.skipIf(IS_WINDOWS)('pathspecFileNul', () => {
   }
 
   it('add stages only the NUL-listed path', async () => {
+    // Control: without the flag Git splits the same file at the newline and stages nothing.
+    await expect(add(repo, [], { pathspecFromFile: list })).rejects.toBeInstanceOf(GitError);
+    expect(await staged()).toEqual([]);
+
     await add(repo, [], { pathspecFromFile: list, pathspecFileNul: true });
     expect(await staged()).toEqual([ODD]);
   });

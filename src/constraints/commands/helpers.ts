@@ -11,7 +11,8 @@ export const equal = <const K extends string, const V extends string | boolean>(
 /**
  * `--pathspec-file-nul` only changes how `--pathspec-from-file` is read. Git dies with "the option
  * '--pathspec-file-nul' requires '--pathspec-from-file'" when no file is given, and Git 2.55 treats
- * an empty file name as no file.
+ * an empty file name as no file. The source pins v2.55.0, the current audit baseline, like the
+ * per-command rules that spell out their URL; `git()` above still pins an older tag.
  */
 export const pathspecFileNulRequiresFile = <const N extends string>(command: N, file: string) =>
   ({
