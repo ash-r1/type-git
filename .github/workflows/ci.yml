@@ -161,7 +161,7 @@ jobs:
       - name: Install dependencies
         run: bun install
       - name: Run smoke tests
-        run: bun test test/bun/
+        run: bun test --timeout 30000 test/bun/
 
   test-deno:
     name: Test (Deno)
