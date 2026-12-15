@@ -450,7 +450,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -488,7 +489,8 @@
       "status": 2,
       "diagnostic": "cannot parse --above=<n>: unknown unit: \"x\"",
       "site": "above",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate info",
@@ -88566,7 +88568,8 @@
       "status": 2,
       "diagnostic": "Cannot use --above with --include, --exclude, --fixup",
       "site": "above-patterns",
-      "delegated": false
+      "delegated": false,
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -89300,7 +89303,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate import",
@@ -90628,7 +90632,8 @@
       ],
       "valid": true,
       "status": 0,
-      "diagnostic": ""
+      "diagnostic": "",
+      "pinned": true
     },
     {
       "command": "lfs migrate import",

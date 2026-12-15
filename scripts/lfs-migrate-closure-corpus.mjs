@@ -256,7 +256,7 @@ try {
   await cp(env.GIT_CONFIG_GLOBAL, join(base, 'template-global-config'));
   const cases = [];
   const unexpected = [];
-  const seen = new Set();
+  const seen = new Map();
   /** Run argv in a fresh copy of the template with fresh global and system configuration. */
   const run = async (argv) => {
     await rm(directory, { recursive: true, force: true });
@@ -287,12 +287,16 @@ try {
     const tokens = placeSeparator(rawTokens);
     const argv = [...command.split(' '), ...serialize(tokens)];
     const key = JSON.stringify([command, tokens]);
-    if (seen.has(key)) return;
-    seen.add(key);
+    const earlier = seen.get(key);
+    if (earlier !== undefined) {
+      // A VALUES row that an earlier loop already ran stays a literal type check.
+      if (pinned) earlier.pinned = true;
+      return;
+    }
     const { result, diagnostic, site } = await run(argv);
     // cobra prints the usage on stdout and exits 0 for an active help flag.
     const help = result.status === 0 && /^git lfs [a-z-]+( [[<]|\n)/.test(result.stdout);
-    cases.push({
+    const entry = {
       command,
       tokens,
       argv,
@@ -304,7 +308,9 @@ try {
       // A help exit runs nothing, so the policy does not apply to it.
       ...(policy(tokens) && !help ? { policy: true } : {}),
       ...(pinned ? { pinned: true } : {}),
-    });
+    };
+    seen.set(key, entry);
+    cases.push(entry);
   };
   for (const [command, { words, operands }] of Object.entries(COMMANDS)) {
     for (const tail of operands) {
@@ -328,6 +334,8 @@ try {
   const VALUES = {
     'lfs migrate info': [
       ...[
+        '1b',
+        'x',
         '1,000kb',
         '.5 MiB',
         '1.',
