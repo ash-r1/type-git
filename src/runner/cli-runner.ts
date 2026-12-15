@@ -248,8 +248,18 @@ function processProgressLine(
  * Whether `args` run `git credential fill`, whose output holds a user name and password.
  * Global options before the subcommand are skipped (`-c k=v`, `-C dir` and the like).
  */
-function printsCredential(args: readonly string[]): boolean {
-  const withValue = new Set(['-c', '-C', '--git-dir', '--work-tree', '--namespace']);
+export function printsCredential(args: readonly string[]): boolean {
+  // Git's global options that take their value as the next word (git.c handle_options).
+  const withValue = new Set([
+    '-c',
+    '-C',
+    '--config-env',
+    '--git-dir',
+    '--work-tree',
+    '--namespace',
+    '--super-prefix',
+    '--attr-source',
+  ]);
   for (let index = 0; index < args.length; index++) {
     const word = args[index] as string;
     if (withValue.has(word)) {

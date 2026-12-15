@@ -915,10 +915,11 @@ const ERROR_PATTERNS: Array<{
   // Auth errors
   { pattern: /fatal:\s*Authentication failed/i, category: 'auth' },
   // Git's own prompt failure (`die`, so the last line): `fatal: could not read Username for
-  // '<url>': <reason>`. A URL and a reason without quotes, so those words inside a quoted path,
-  // even one that spans lines, do not match.
+  // '<url>': <reason>`. The URL may hold an apostrophe (with credential.useHttpPath); the reason
+  // (an OS error or "terminal prompts disabled") holds none, so those words inside a quoted path,
+  // even one that spans lines, do not match: its closing quote ends up in the reason.
   {
-    pattern: /(?:^|\n)fatal: could not read (?:Username|Password) for '[^'\n]*': [^'\n]*\n*$/,
+    pattern: /(?:^|\n)fatal: could not read (?:Username|Password) for '[^\n]*': [^'\n]*\n*$/,
     category: 'auth',
   },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },

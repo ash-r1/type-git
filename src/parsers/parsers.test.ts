@@ -284,6 +284,13 @@ describe('detectErrorCategory', () => {
           'terminal prompts disabled\n',
       ),
     ).toBe('auth');
+    // credential.useHttpPath puts the path, apostrophes included, in the prompt.
+    expect(
+      detectErrorCategory(
+        "fatal: could not read Username for 'https://example.com/it's.git': " +
+          'terminal prompts disabled\n',
+      ),
+    ).toBe('auth');
     expect(detectErrorCategory('Permission denied (publickey).')).toBe('auth');
     expect(detectErrorCategory('HTTP 401 Unauthorized')).toBe('auth');
   });
