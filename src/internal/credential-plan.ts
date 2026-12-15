@@ -262,17 +262,62 @@ function fail(state: CredentialResponderState, error: unknown): void {
   }
 }
 
-function validCredential(value: unknown): value is Credential {
-  if (typeof value !== 'object' || value === null) {
-    return false;
+/** A provider's answer, read once: what the responder sends to Git. */
+type ProviderAnswer = {
+  username: string;
+  password: string;
+  /** `password_expiry_utc`: Unix seconds, at least 1 */
+  expirySeconds?: number;
+  oauthRefreshToken?: string;
+};
+
+/** Unix seconds of a `Date` (also one from another realm), or `undefined` for anything else. */
+function dateSeconds(value: unknown): number | undefined {
+  let time: number;
+  try {
+    time = Date.prototype.getTime.call(value);
+  } catch {
+    return undefined;
   }
-  const { username, password } = value as Partial<Credential>;
-  return (
-    typeof username === 'string' &&
-    typeof password === 'string' &&
-    !PROTOCOL_BREAKING.test(username) &&
-    !PROTOCOL_BREAKING.test(password)
-  );
+  // Git reads 0 as "never expires" and parses the value as unsigned, so an expiry at or before
+  // the epoch is sent as 1 (expired).
+  return Number.isFinite(time) ? Math.max(1, Math.floor(time / 1000)) : undefined;
+}
+
+/**
+ * Read a provider's answer once (a getter cannot pass validation and then return something
+ * else), or `undefined` when it is not a valid credential.
+ */
+function snapshotAnswer(value: unknown): ProviderAnswer | undefined {
+  if (typeof value !== 'object' || value === null) {
+    return undefined;
+  }
+  try {
+    const { username, password, passwordExpiry, oauthRefreshToken } = value as Credential;
+    if (
+      typeof username !== 'string' ||
+      typeof password !== 'string' ||
+      PROTOCOL_BREAKING.test(username) ||
+      PROTOCOL_BREAKING.test(password) ||
+      (oauthRefreshToken !== undefined &&
+        (typeof oauthRefreshToken !== 'string' || PROTOCOL_BREAKING.test(oauthRefreshToken)))
+    ) {
+      return undefined;
+    }
+    const expirySeconds = passwordExpiry === undefined ? undefined : dateSeconds(passwordExpiry);
+    if (passwordExpiry !== undefined && expirySeconds === undefined) {
+      return undefined;
+    }
+    return {
+      username,
+      password,
+      ...(expirySeconds !== undefined ? { expirySeconds } : {}),
+      ...(oauthRefreshToken !== undefined ? { oauthRefreshToken } : {}),
+    };
+  } catch {
+    // A getter that throws makes the answer invalid.
+    return undefined;
+  }
 }
 
 /** `promise`, or `undefined` as soon as `signal` aborts. */
@@ -307,7 +352,7 @@ async function credentialFor(
   request: CredentialRequest,
   signal: AbortSignal,
   state: CredentialResponderState,
-): Promise<Credential | { password: string } | undefined> {
+): Promise<ProviderAnswer | { password: string } | undefined> {
   if (config.provider !== undefined) {
     let credential: Credential | undefined;
     try {
@@ -322,17 +367,19 @@ async function credentialFor(
       return undefined;
     }
     if (credential !== undefined) {
-      if (!validCredential(credential)) {
+      const answer = snapshotAnswer(credential);
+      if (answer === undefined) {
         fail(
           state,
           new GitArgumentError(
             'credential.provider must return { username, password } strings without NUL or ' +
-              'line breaks, or undefined',
+              'line breaks (with an optional valid passwordExpiry Date and oauthRefreshToken ' +
+              'string), or undefined',
           ),
         );
         return undefined;
       }
-      return { username: credential.username, password: credential.password };
+      return answer;
     }
   }
   if (config.password !== undefined) {
@@ -357,7 +404,7 @@ export function createCredentialResponder(
   state: CredentialResponderState,
 ): (request: CredentialBridgeRequest) => Promise<string[]> {
   /** Credentials this responder gave, by slot, to tell `erase` of our own answers apart. */
-  const answered = new Map<number, Credential[]>();
+  const answered = new Map<number, ProviderAnswer[]>();
   const rejected = (
     slot: number,
     config: CredentialConfig,
@@ -403,6 +450,15 @@ export function createCredentialResponder(
       return [`password=${credential.password}`];
     }
     answered.set(slot, [...(answered.get(slot) ?? []), credential]);
-    return [`username=${credential.username}`, `password=${credential.password}`];
+    return [
+      `username=${credential.username}`,
+      `password=${credential.password}`,
+      ...(credential.expirySeconds !== undefined
+        ? [`password_expiry_utc=${credential.expirySeconds}`]
+        : []),
+      ...(credential.oauthRefreshToken !== undefined
+        ? [`oauth_refresh_token=${credential.oauthRefreshToken}`]
+        : []),
+    ];
   };
 }
