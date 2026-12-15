@@ -150,6 +150,11 @@ const COMMANDS = {
       // A configured remote may start with a dash; type-git still refuses it.
       [operand('-dash')],
     ],
+    // A later false clears the conflict, so these witness that the last spelling wins.
+    extra: [
+      [['--json'], ['--prune'], ['--prune', false]],
+      [['--prune'], ['--json'], ['--json', false]],
+    ],
   },
   'lfs pull': {
     words: [...HELP, ['--'], ...FILTERS],
@@ -397,7 +402,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin is a local bare repository holding it; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin',
+        'Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin and -dash remotes both name a local bare repository holding it, and a file named outside next to the repository; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin',
       cases,
     },
     null,

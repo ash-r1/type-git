@@ -2505,7 +2505,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without the LFS filters installed lfs checkout prints \"Cannot checkout LFS objects, Git LFS is not installed.\" and exits 0; objects missing from the local store are skipped.",
+            "summary": "Without the LFS filters installed lfs checkout prints \"Cannot checkout LFS objects, Git LFS is not installed.\" and exits 0. A plain lfs checkout skips objects missing from the local store; in conflict mode (--ours, --theirs or --base with --to) an object missing from the local and reference stores makes git-lfs write the pointer to the --to file and exit 2 with \"Error checking out\".",
             "reason": "The repository, its remotes and the local object store decide these outcomes."
           },
           {
@@ -2545,7 +2545,7 @@
           "test/types/lfs-transfer-closure-corpus.ts"
         ]
       },
-      "notes": "A lfs checkout closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs checkout every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
+      "notes": "A lfs checkout closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs checkout every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs locks": {
       "state": "partial",
@@ -10471,7 +10471,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without a remote operand git-lfs uses, in order, branch.<current>.remote, remote.lfsdefault, the only configured remote when there is exactly one, and otherwise origin (so a branch without a tracking remote and remote.lfsdefault=backup uses backup); lfs.fetchinclude and lfs.fetchexclude filter the paths; without the LFS filters installed the objects are downloaded but not checked out.",
+            "summary": "Without a remote operand git-lfs uses, in order, branch.<current>.remote, remote.lfsdefault, the only configured remote when there is exactly one, and otherwise origin (so a branch without a tracking remote and remote.lfsdefault=backup uses backup); lfs.fetchinclude and lfs.fetchexclude filter the paths only when --include or --exclude is absent, so an explicit empty --include= or --exclude= clears the configured filter; without the LFS filters installed the objects are downloaded but not checked out.",
             "reason": "The repository, its remotes and the local object store decide these outcomes."
           },
           {
@@ -10511,7 +10511,7 @@
           "test/types/lfs-transfer-closure-corpus.ts"
         ]
       },
-      "notes": "A lfs pull closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs pull every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
+      "notes": "A lfs pull closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs pull every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs push": {
       "state": "complete",
@@ -10716,7 +10716,7 @@
             ],
             "disposition": "delegated",
             "basis": "configuration",
-            "summary": "Before uploading for refs, git-lfs queries the remote locks unless lfs.<url>.locksverify is false (or the transfer is standalone). Verification is enabled when locksverify is true, or when it is unset and the endpoint is a host known to support locking; then an authentication error or any other lock query error stops the push, and files locked by others stop it with \"Cannot update locked files.\". When locksverify is unset for any other remote, an authentication error is only a warning, another lock query error only prints advice to disable verification, and files locked by others are listed but the push goes on. In both states a server that answers that locking is not implemented turns verification off for that endpoint, and a lock cache that cannot be set up stops the push with \"Unable to create lock system\".",
+            "summary": "Before uploading for refs, git-lfs queries the remote locks unless lfs.<url>.locksverify is false (or the transfer is standalone). Verification is enabled when locksverify is true, or when it is unset and the endpoint is a host known to support locking; then an authentication error or any other lock query error stops the push, and files locked by others stop it with \"Cannot update locked files.\". When locksverify is unset for any other remote, an authentication error is only a warning, another lock query error only prints advice to disable verification, and files locked by others are listed but the push goes on. In both states a server that answers that locking is not implemented does not stop that query and makes git-lfs try to write lfs.<url>.locksverify=false for later runs, but the running push keeps its state, so a later ref's authentication error still stops an enabled push; and a lock cache that cannot be set up stops the push with \"Unable to create lock system\".",
             "reason": "The lfs.<url>.locksverify setting and the remote lock API decide these failures."
           },
           {
@@ -10757,7 +10757,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "With --all and no references, lfs push uploads the objects of every local ref; with --dry-run it prints what it would upload; outside a repository a remote name is refused because no remote is configured, while a URL or a local path passes and the command fails when it lists the local refs (with --object-id it looks for the objects below lfs/objects in the current directory).",
+            "summary": "With --all and no references, lfs push uploads the objects reachable from all local branches and tags (other refs, such as notes, are not scanned); with --dry-run it prints what it would upload; outside a repository a remote name is refused because no remote is configured, while a URL or a local path passes and the command fails when it lists the local refs (with --object-id it looks for the objects below lfs/objects in the current directory).",
             "reason": "The repository, its remotes and the local object store decide these outcomes."
           },
           {
@@ -10797,7 +10797,7 @@
           "test/types/lfs-transfer-closure-corpus.ts"
         ]
       },
-      "notes": "A lfs push closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs push every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
+      "notes": "A lfs push closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs push every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs status": {
       "state": "complete",
@@ -11044,11 +11044,11 @@
             "pruneTaskGetPreviousVersionsOfRef",
             "pruneTaskGetRetainedAtRef",
             "pruneTaskGetRetainedIndex"
-          ],
-          "commands/pull.go": [
-            "gitIndexer.Close",
-            "singleCheckout.Close"
           ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: prune calls Close on its tasklog.Logger, not on a singleCheckout or gitIndexer, so the index update never runs.",
+          "singleCheckout.Close": "Name match only: prune calls Close on its tasklog.Logger, not on a singleCheckout or gitIndexer, so the index update never runs."
         },
         "obligations": [
           {
@@ -11171,7 +11171,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "git-lfs stops when it cannot scan a reference, the recent refs or every reachable object, when a download fails (\"error: failed to fetch some objects\"), or when it cannot encode the --json report.",
+            "summary": "git-lfs stops when it cannot scan a reference, the recent refs or every reachable object, or when it cannot encode the --json report at the end; the scan errors stop before any download or prune. A failed download does not stop the command at once: git-lfs records it, runs --prune if given, and only then exits 2 with \"error: failed to fetch some objects\", so prunable objects may already be deleted.",
             "reason": "The repository, the local object store and the remote decide these failures."
           },
           {
@@ -11183,12 +11183,11 @@
               "pruneCheckErrors: Prune sub-tasks failed, cannot continue",
               "pruneDeleteFiles: <problems.String()>",
               "pruneDeleteFiles: Prune failed, see errors above",
-              "pruneTaskGetRetainedCurrentAndRecentRefs: Could not scan for recent refs",
-              "singleCheckout.Close: %s\n%s"
+              "pruneTaskGetRetainedCurrentAndRecentRefs: Could not scan for recent refs"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, or when a file cannot be deleted. When verification against the remote finds reachable objects missing there, lfs fetch --prune exits 2 before deleting anything (it always halts; --when-unverified belongs to lfs prune only).",
+            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, or when files cannot be deleted; scan errors stop before deleting anything, while delete errors are collected, the remaining candidates are still deleted, and git-lfs exits 2 afterwards without restoring them. With verification against the remote (lfs.pruneverifyremotealways), unverified candidates that are reachable, and with lfs.pruneverifyunreachablealways also unreachable ones (otherwise those stay prunable), make lfs fetch --prune exit 2 before deleting anything; it always halts, since --when-unverified belongs to lfs prune only.",
             "reason": "The repository, the local object store and the remote decide these failures; no flag or operand reaches them."
           },
           {
@@ -11229,7 +11228,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without a remote operand git-lfs uses, in order, branch.<current>.remote, remote.lfsdefault, the only configured remote when there is exactly one, and otherwise origin (so a branch without a tracking remote and remote.lfsdefault=backup uses backup); lfs.fetchinclude and lfs.fetchexclude filter the paths unless --all is given; lfs.fetchrecentalways turns on --recent; --prune uses the lfs.prune* settings.",
+            "summary": "Without a remote operand git-lfs uses, in order, branch.<current>.remote, remote.lfsdefault, the only configured remote when there is exactly one, and otherwise origin (so a branch without a tracking remote and remote.lfsdefault=backup uses backup); lfs.fetchinclude and lfs.fetchexclude filter the paths only when --include or --exclude is absent (an explicit empty --include= or --exclude= clears the configured filter) and never with --all is given; lfs.fetchrecentalways turns on --recent; --prune uses the lfs.prune* settings.",
             "reason": "The repository, its remotes and the local object store decide these outcomes."
           },
           {
@@ -11269,7 +11268,7 @@
           "test/types/lfs-transfer-closure-corpus.ts"
         ]
       },
-      "notes": "A lfs fetch closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs fetch every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
+      "notes": "A lfs fetch closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs fetch every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs ls-files": {
       "state": "complete",
@@ -15604,11 +15603,11 @@
             "getAPIClient",
             "newDownloadQueue",
             "fetchRemoteRef"
-          ],
-          "commands/pull.go": [
-            "gitIndexer.Close",
-            "singleCheckout.Close"
           ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: prune calls Close on its tasklog.Logger, not on a singleCheckout or gitIndexer, so the index update never runs.",
+          "singleCheckout.Close": "Name match only: prune calls Close on its tasklog.Logger, not on a singleCheckout or gitIndexer, so the index update never runs."
         },
         "obligations": [
           {
@@ -15648,12 +15647,11 @@
               "pruneCheckErrors: Prune sub-tasks failed, cannot continue",
               "pruneDeleteFiles: <problems.String()>",
               "pruneDeleteFiles: Prune failed, see errors above",
-              "pruneTaskGetRetainedCurrentAndRecentRefs: Could not scan for recent refs",
-              "singleCheckout.Close: %s\n%s"
+              "pruneTaskGetRetainedCurrentAndRecentRefs: Could not scan for recent refs"
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, or when a file cannot be deleted. When verification against the remote finds reachable objects missing there, --when-unverified=halt (the default) exits 2 before deleting anything, while --when-unverified=continue keeps those objects and goes on to delete the verified ones (lfs fetch --prune always halts).",
+            "summary": "Pruning stops with exit 2 when git-lfs cannot scan the refs, the recent commits, the index, the stash or the unpushed objects, or when files cannot be deleted; scan errors stop before deleting anything, while delete errors are collected, the remaining candidates are still deleted, and git-lfs exits 2 afterwards without restoring them. With verification against the remote, an unverified candidate counts as a problem when it is reachable, or always with --verify-unreachable (otherwise an unreachable one stays prunable); --when-unverified=halt (the default) then exits 2 before deleting anything, while --when-unverified=continue keeps the problem objects and deletes the rest (lfs fetch --prune always halts).",
             "reason": "The repository, the local object store and the remote decide these failures; no flag or operand reaches them."
           },
           {
@@ -15734,7 +15732,7 @@
           "test/types/lfs-transfer-closure-corpus.ts"
         ]
       },
-      "notes": "A lfs prune closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs prune every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
+      "notes": "A lfs prune closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs prune every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs smudge": {
       "state": "partial",

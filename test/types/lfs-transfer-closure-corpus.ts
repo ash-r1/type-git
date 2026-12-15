@@ -3,6 +3,8 @@ import type { CheckedCommandArguments, GitCommandArgument } from '../../src/comm
 type Check<T extends true> = T;
 type Accepted<C extends "lfs fetch" | "lfs pull" | "lfs push" | "lfs checkout" | "lfs prune", A extends readonly GitCommandArgument<C>[]> = [CheckedCommandArguments<C, A, { integerProfile: 'bounded'; firstPassEmpty: true; booleanSource: 'modern'; filenameProfile: 'optional'; decimalCallbacks: { 'unified-context': 'modern'; 'revision-count': 'modern'; 'strip-count': 'modern'; 'daemon-count': 'modern'; 'daemon-timeout': 'modern'; 'daemon-init-timeout': 'modern' } }>] extends [never] ? false : true;
 export type NativeLfsTransferClosureCases = readonly [
+  Check<Accepted<"lfs fetch", [["--json"],["--prune"],["--prune",false]]> extends true ? true : false>,
+  Check<Accepted<"lfs fetch", [["--prune"],["--json"],["--json",false]]> extends true ? true : false>,
   Check<Accepted<"lfs fetch", []> extends true ? true : false>,
   Check<Accepted<"lfs fetch", [["-h"]]> extends true ? true : false>,
   Check<Accepted<"lfs fetch", [["--help"]]> extends true ? true : false>,
@@ -15,7 +17,6 @@ export type NativeLfsTransferClosureCases = readonly [
   Check<Accepted<"lfs fetch", [["--help"],{"operand":"origin"},{"operand":"main"}]> extends true ? true : false>,
   Check<Accepted<"lfs fetch", [["--help",false],{"operand":"origin"},{"operand":"main"}]> extends true ? true : false>,
   Check<Accepted<"lfs fetch", [["--"],{"operand":"origin"},{"operand":"main"}]> extends true ? true : false>,
-  Check<Accepted<"lfs fetch", [["-I","x"],{"operand":"origin"},{"operand":"main"}]> extends true ? true : false>,
   Check<Accepted<"lfs fetch", [["--stdin"],{"operand":"origin"},{"operand":"main"}]> extends false ? true : false>,
   Check<Accepted<"lfs fetch", [{"operand":"origin"}]> extends true ? true : false>,
   Check<Accepted<"lfs fetch", [["-h"],{"operand":"origin"}]> extends true ? true : false>,

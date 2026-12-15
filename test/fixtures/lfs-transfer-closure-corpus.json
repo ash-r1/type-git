@@ -1,6 +1,56 @@
 {
-  "profile": "Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin is a local bare repository holding it; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
+  "profile": "Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin and -dash remotes both name a local bare repository holding it, and a file named outside next to the repository; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin",
   "cases": [
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--json"
+        ],
+        [
+          "--prune"
+        ],
+        [
+          "--prune",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--json",
+        "--prune",
+        "--prune=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs fetch",
+      "tokens": [
+        [
+          "--prune"
+        ],
+        [
+          "--json"
+        ],
+        [
+          "--json",
+          false
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "fetch",
+        "--prune",
+        "--json",
+        "--json=false"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
     {
       "command": "lfs fetch",
       "tokens": [],
