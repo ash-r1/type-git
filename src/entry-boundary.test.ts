@@ -47,11 +47,45 @@ function reachable(entry: string): Set<string> {
 }
 
 /**
- * Module specifiers a source file imports, requires or re-exports, read by TypeScript's scanner so
- * comments (JSDoc usage examples) and string contents are never mistaken for imports.
+ * Module specifiers a source file imports, requires or re-exports (namespace re-exports included),
+ * read from TypeScript's syntax tree so comments (JSDoc usage examples) and string contents are
+ * never mistaken for imports.
  */
 function importedSpecifiers(text: string): string[] {
-  return ts.preProcessFile(text, true, true).importedFiles.map((file) => file.fileName);
+  const source = ts.createSourceFile('module.ts', text, ts.ScriptTarget.Latest, false);
+  const specifiers: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (
+      (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
+      node.moduleSpecifier !== undefined &&
+      ts.isStringLiteral(node.moduleSpecifier)
+    ) {
+      specifiers.push(node.moduleSpecifier.text);
+    } else if (
+      ts.isImportEqualsDeclaration(node) &&
+      ts.isExternalModuleReference(node.moduleReference) &&
+      ts.isStringLiteral(node.moduleReference.expression)
+    ) {
+      specifiers.push(node.moduleReference.expression.text);
+    } else if (ts.isImportTypeNode(node)) {
+      const argument = node.argument;
+      if (ts.isLiteralTypeNode(argument) && ts.isStringLiteral(argument.literal)) {
+        specifiers.push(argument.literal.text);
+      }
+    } else if (
+      ts.isCallExpression(node) &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+    ) {
+      const [first] = node.arguments;
+      if (first !== undefined && ts.isStringLiteralLike(first)) {
+        specifiers.push(first.text);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return specifiers;
 }
 
 const LIGHTWEIGHT_ENTRIES = [
@@ -82,6 +116,24 @@ describe('entry-point boundary', () => {
       expect(selfReferences).toEqual([]);
     });
   }
+
+  it('reads module specifiers from code only', () => {
+    const text = [
+      "const include = '**/*';",
+      "import { status } from 'a';",
+      "const exclude = '**/node_modules/**';",
+      "export * as b from 'b';",
+      "export type * as c from 'c';",
+      "import type { D } from 'd';",
+      "type E = import('e').E;",
+      "const f = require('f');",
+      "const g = import('g');",
+      "/** import { h } from 'h'; */",
+      "// export * from 'i';",
+      'const j = "from \'j\'";',
+    ].join('\n');
+    expect(importedSpecifiers(text)).toEqual(['a', 'b', 'c', 'd', 'e', 'f', 'g']);
+  });
 
   it('strict entry reaches the grammar catalogue and the strict runner', () => {
     const files = reachable('strict/index.ts');
