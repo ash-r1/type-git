@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 describe('send-email option phases without delivery', () => {
@@ -62,10 +63,10 @@ describe('send-email option phases without delivery', () => {
     if (unavailable) {
       console.warn(`Skipping native send-email checks: ${unavailable}`);
     }
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('.');
-    await repo.commit({ message: 'fixture' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'fixture' });
     patch = join(root, 'fixture.patch');
     const exported = spawnSync(
       'git',
@@ -412,10 +413,10 @@ describe('send-email option phases without delivery', () => {
     expect(native.status).toBe(mode === 'help' ? 1 : mode === 'completion' || valid ? 0 : 128);
     if (mode === 'dry-run' && !valid) {
       await expect(
-        strict(repo).command('send-email', tokens as never, { stdin: '' }),
+        command(repo, 'send-email', tokens as never, { stdin: '' }),
       ).rejects.toBeInstanceOf(GitArgumentError);
     } else {
-      const result = await strict(repo).command('send-email', tokens as never, { stdin: '' });
+      const result = await command(repo, 'send-email', tokens as never, { stdin: '' });
       expect(result.exitCode).toBe(native.status);
     }
   });
