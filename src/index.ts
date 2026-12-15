@@ -14,16 +14,11 @@
  * const status = await git.status(repo);
  * ```
  *
- * The classes (`createGit()`, `TypeGit`) still work and run the same functions. While they
- * remain, an opened repository is a class instance, so bundles still carry every command.
- *
  * Git LFS lives in `type-git/lfs`, plumbing queries (`revParse`, `lsTree`, ...) in
  * `type-git/plumbing`, `checkout` in `type-git/legacy`, and grammar-checked `command()` in
  * `type-git/strict`.
  */
 
-// Adapters
-export * from './adapters/node/index.js';
 // Types
 export type { GitContext } from './core/context.js';
 export * from './core/index.js';
@@ -140,8 +135,6 @@ export {
   worktreeRepair,
   worktreeUnlock,
 } from './functions/worktree.js';
-// Classes
-export { type CreateGitOptions, createGit, createGitSync } from './impl/index.js';
 
 // Parsers (for advanced usage)
 export {

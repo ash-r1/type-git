@@ -18,11 +18,11 @@ import { createServer, type Server } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
+import type { GitContext } from '../core/context.js';
 import { GitError } from '../core/types.js';
-import { createGit } from './git-impl.js';
 
-const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 const REQUIRE_LOCALEDEF = process.env.TYPE_GIT_REQUIRE_LOCALEDEF === 'true';
 
 /**
@@ -137,8 +137,8 @@ describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () =
   });
 
   async function lsRemoteError(localizedMessages: boolean | undefined): Promise<GitError> {
-    const git = await createGit({
-      adapters: createNodeAdapters(),
+    const git: GitContext = {
+      runtime: createNodeAdapters(),
       home: tempDir,
       inheritEnv: {
         remove: [
@@ -152,9 +152,8 @@ describe.runIf(LOCALES !== undefined)('localizedMessages against real Git', () =
       },
       env,
       ...(localizedMessages === undefined ? {} : { localizedMessages }),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
-    const error = await git.lsRemote(url).then(
+    };
+    const error = await tg.lsRemote(git, url).then(
       () => undefined,
       (e: unknown) => e,
     );

@@ -1,6 +1,5 @@
 /**
- * The context-level entry points of the function API, and the classes running on them while both
- * APIs exist.
+ * The context-level entry points of the function API.
  */
 
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
@@ -8,11 +7,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
-import { createContext, createNodeAdapters } from '../adapters/node/index.js';
+import { createContext, node } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { type AuditEvent, GitArgumentError, GitError } from '../core/types.js';
-import { createGit } from '../impl/git-impl.js';
+import { GitArgumentError } from '../core/types.js';
 import { command } from '../strict/index.js';
 
 describe('context-level functions', () => {
@@ -41,7 +39,7 @@ describe('context-level functions', () => {
     expect(built.env).toEqual({ A: '1' });
     expect('windowsHide' in built).toBe(false);
     expect(typeof built.runtime.exec.spawn).toBe('function');
-    expect(createContext().runtime).toBe(tg.node);
+    expect(createContext().runtime).toBe(node);
   });
 
   it('runs command() with a context outside any repository and with a repository inside it', async () => {
@@ -78,46 +76,5 @@ describe('context-level functions', () => {
 
   it('refuses a value without a runtime where a context is required', async () => {
     await expect(tg.version({} as GitContext)).rejects.toThrow(GitArgumentError);
-  });
-});
-
-describe('classes on the function API', () => {
-  let tempDir: string;
-
-  beforeAll(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), 'type-git-classes-'));
-  });
-
-  afterAll(async () => {
-    await rm(tempDir, { recursive: true, force: true });
-  });
-
-  it('returns repositories that work with both APIs', async () => {
-    const git = await createGit({ adapters: createNodeAdapters(), skipVersionCheck: true });
-    const repo = await git.init(join(tempDir, 'both'), { initialBranch: 'main' });
-    expect(typeof repo.status).toBe('function');
-    expect((await repo.status()).branch?.head).toEqual((await tg.status(repo)).branch?.head);
-  });
-
-  it('reuses the version the client read for an untrusted open', async () => {
-    const argvs: string[][] = [];
-    const git = await createGit({
-      adapters: createNodeAdapters(),
-      skipVersionCheck: true,
-      audit: { onAudit: (event: AuditEvent) => event.type === 'start' && argvs.push(event.argv) },
-    });
-    const work = join(tempDir, 'untrusted');
-    await git.init(work);
-    const found = await git.version();
-    argvs.length = 0;
-    try {
-      await git.open(work, { untrusted: true });
-    } catch (error) {
-      // Git older than the untrusted mode's minimum refuses with UnsupportedGitVersion.
-      expect(error).toBeInstanceOf(GitError);
-      expect((error as GitError).kind).toBe('UnsupportedGitVersion');
-      expect((error as GitError).message).toContain(found);
-    }
-    expect(argvs.filter((argv) => argv[1] === '--version')).toEqual([]);
   });
 });

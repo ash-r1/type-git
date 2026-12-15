@@ -2,8 +2,6 @@ import type { GitContext } from '../core/context.js';
 import type { BareRepo, Repo, WorktreeRepo } from '../core/repo.js';
 import type { ExecutionContext, LfsMode } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
-import { BareRepoImpl } from '../impl/bare-repo-impl.js';
-import { WorktreeRepoImpl } from '../impl/worktree-repo-impl.js';
 import { CliRunner } from '../runner/cli-runner.js';
 
 /**
@@ -88,30 +86,22 @@ export function contextRunner(ctx: GitContext): CliRunner {
   return new CliRunner(ctx.runtime, ctx);
 }
 
-/**
- * The repository value for a worktree that type-git opened. While the classes remain, this is a
- * class instance: it has the methods of {@link WorktreeRepo} and still works as the handle every
- * command function takes.
- */
+/** Create a worktree repository value whose commands run through `runner`. */
 export function createWorktreeRepo(
   runner: CliRunner,
   workdir: string,
   lfsMode: LfsMode = 'enabled',
 ): WorktreeRepo {
-  return new WorktreeRepoImpl(runner, workdir, { lfs: lfsMode });
+  const repo: WorktreeRepo = { kind: 'worktree', workdir };
+  registerRepoState(repo, { runner, context: { type: 'worktree', workdir }, lfsMode });
+  return Object.freeze(repo);
 }
 
-/** The repository value for a bare repository that type-git opened (a class instance for now). */
+/** Create a bare repository value whose commands run through `runner`. */
 export function createBareRepo(runner: CliRunner, gitDir: string): BareRepo {
-  return new BareRepoImpl(runner, gitDir);
-}
-
-/** Bind a command function to one target, for the nested operation objects of the classes. */
-export function bindRepo<R, A extends unknown[], T>(
-  fn: (target: R, ...args: A) => T,
-  repo: R,
-): (...args: A) => T {
-  return (...args: A) => fn(repo, ...args);
+  const repo: BareRepo = { kind: 'bare', gitDir };
+  registerRepoState(repo, { runner, context: { type: 'bare', gitDir }, lfsMode: 'enabled' });
+  return Object.freeze(repo);
 }
 
 /** Whether a command target is a context rather than a repository. */
