@@ -1,5 +1,43 @@
 # type-git
 
+## 0.9.0
+
+### Minor Changes
+
+- [#438](https://github.com/ash-r1/type-git/pull/438) [`2024a50`](https://github.com/ash-r1/type-git/commit/2024a50c670fbdcb1b92add8aefc687f659b9826) Thanks [@ash-r1](https://github.com/ash-r1)! - Credential configuration is supported in full, on `createGit` (every command, including `clone` and `lsRemote`) and on `open()` / `openRaw()` / `openBare()`, with the same `CredentialConfig` type. Every field used to be ignored except `helper` and `helperPath`.
+
+  - `provider`, `password` and `token` are answered by type-git itself: it passes Git a credential helper that runs the current runtime (Node.js, Bun or Deno) and forwards Git's request to the calling process over a private per-command socket (a Unix socket in a `0700` directory, or loopback TCP on Windows, with a random token). Secrets are not put on the command line or in audit events. Git LFS asks Git for credentials, so its transfers use them too. Electron main processes run the helper with `ELECTRON_RUN_AS_NODE=1`, and `bun build --compile` executables with `BUN_BE_BUN=1`; `SocketCredentialBridge` is exported from the runtime entries to run it with another program.
+  - `url` limits a configuration to the remotes that match it, as Git matches `credential.<url>.*` keys. Without it, `provider`, `password` and `token` answer every HTTP(S) host Git asks about, including hosts a repository names itself (a committed `.lfsconfig`, submodule URLs, redirects), so set it whenever a secret belongs to one server.
+  - A Node.js single executable application or a `deno compile` executable cannot run the helper; `provider`, `password` and `token` then throw `GitError` kind `CapabilityMissing` (pass a `SocketCredentialBridge` with a runtime executable instead). The Node.js helper runs with `NODE_OPTIONS` cleared. Under Deno, these fields need `--allow-net`.
+  - `provider` receives `{ protocol, host, path?, username?, wwwAuth? }` and an `AbortSignal` that aborts with the command. It may return `undefined` to let Git ask the next helper; a provider that throws is passed over the same way, and if the command then fails it rejects with that error (a later helper that answers makes it succeed). `CredentialRequest.protocol` is now the string Git sends (Git never asks credential helpers for SSH).
+  - Helpers are asked in the order `provider`, `password` / `token`, `helper`, then the same for `fallback`. `onAuthFailure` is called when Git rejects (`erase`s) a credential that type-git gave.
+  - When `provider`, `password` or `token` is set, the helpers from your Git configuration files are not asked (`-c credential.helper=` comes first), so a system helper such as Git Credential Manager cannot answer or prompt first. `configuredHelpers: 'keep'` asks them first again.
+  - `helper` and `helperPath` keep working as before for a helper you provide yourself; several `helperPath` directories (through `fallback`) are all put on `PATH`. An empty `helper` is now passed as `credential.helper=`, which clears the configured helpers; it used to be dropped.
+  - `username` is passed as `-c credential.username=<name>`, the default user name Git sends.
+  - `credentialHelper` on `open()` now sets the credential helper, the same as `credential.helper`; two different values throw `GitArgumentError`.
+  - `ignoreSystemConfig: true` now sets `GIT_CONFIG_NOSYSTEM=1` for the repository's commands. A value other than a boolean throws `GitArgumentError`.
+  - A `credential` (or `credentialHelper`) given to `open()` replaces the `createGit` configuration as a whole, so a secret meant for one remote is not sent to another repository's remotes. Without one, the repository keeps the `createGit` configuration.
+  - Values that are not strings, hold NUL (or, for user names, secrets and `url`, line breaks), an empty `password` or `token`, a `url` with `=`, or a provider without a runtime that supports it are refused before any process starts (`GitArgumentError`, or `GitError` kind `CapabilityMissing` for an adapter without `credential`).
+  - `fatal: could not read Password for '…': terminal prompts disabled` is now categorized as an authentication error, like the user name variant.
+  - If removing a command's credential endpoint fails, the command's result or error stands and the audit `end` event carries the failure as `cleanupError`.
+
+  `CredentialHelperConfig` (the runner's type) is now an alias of `CredentialConfig`.
+
+### Patch Changes
+
+- [#456](https://github.com/ash-r1/type-git/pull/456) [`c29fac3`](https://github.com/ash-r1/type-git/commit/c29fac3ffeba4c80749cd7e90e3021c3f35c570f) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout` and `lfs prune` against git-lfs 3.8.0, and fix the convenience API for `lfs push`, `lfs fetch` and `lfs prune`.
+
+  - `repo.lfs.push({ objectId })` and `repo.lfsExtra.preUpload({ oids })` now refuse an object ID that is not 64 lowercase hexadecimal digits. `git lfs push --object-id` joins the ID into a path below `.git/lfs/objects` without checking its form. An ID such as `../../../file` therefore named a file outside the object store, which lfs push uploaded; to a `file://` remote it also wrote the file outside that remote's object store. The strict `lfs push` command refuses the same operands under `--object-id`.
+  - `repo.lfs.push({ ref, stdin: true })` now refuses a dash-prefixed ref or one with a line feed. It already did so without `stdin`.
+  - `repo.lfs.fetch()` now refuses `json` together with `prune`, which git-lfs rejects.
+  - `repo.lfs.prune()` sent `--verify-unreferenced` and `--when-unverified=panic|ignore`, which git-lfs refuses. It now sends `--verify-unreachable` for the new `verifyUnreachable` option and accepts `whenUnverified: 'halt' | 'continue'`. The old `verifyUnreferenced`, `'panic'` and `'ignore'` are deprecated aliases that send `--verify-unreachable`, `halt` and `continue`, and any other `whenUnverified` value is refused before git-lfs runs.
+  - The strict `lfs fetch` and `lfs push` commands refuse a dash-prefixed remote or reference operand, even after `--`. git-lfs resolves a reference with `git rev-parse <ref>`, which reads `--all` or `--branches` as an option and runs the command for every ref.
+  - The audit ledger closes these five scopes. The evidence is a corpus of git-lfs runs, each against a local bare remote.
+
+- [#460](https://github.com/ash-r1/type-git/pull/460) [`466d43d`](https://github.com/ash-r1/type-git/commit/466d43da66d386bd3781cf1c16d5421cd8f3f25f) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `pathspecFileNul` to `add`, `commit`, `reset`, `restore`, `rm`, `stash.push` and path `checkout`, so `pathspecFromFile` can list NUL-separated, literal pathspecs (`--pathspec-file-nul`). It is refused before Git runs unless `pathspecFromFile` is a nonempty string, as Git requires. Add `force` to `branch.rename` (`git branch -M`) to replace an existing branch.
+
+- [#443](https://github.com/ash-r1/type-git/pull/443) [`7502c5c`](https://github.com/ash-r1/type-git/commit/7502c5c256bb82534d89f20fbc9cb5dc60a5ba3b) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `log`, `show`, `whatchanged`, `diff-tree` and `shortlog` now refuse a revision range with a side that can never resolve, as Git 2.55.0 does (`bad revision`). Such a side is `:` or starts with `^`, `~` or `.`: `^..`, `..^`, `^..HEAD`, `HEAD...^`, `HEAD..~1`, `^HEAD~1..HEAD`, `....` (split into an empty side and `.`). An empty side still means `HEAD` (`HEAD^..`, `..HEAD`, `..`, `...`). The same rules as for other unresolvable names apply: the first word is checked when it starts with `^`, and every word before a `--` is checked; `--ignore-missing` skips them. A range word that contains `:` or `{` is left to Git, because the whole word may still name one object (an index path or a `^{/<text>}` search can hold `..`).
+
 ## 0.8.18
 
 ### Patch Changes

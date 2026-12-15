@@ -1233,17 +1233,23 @@
         "undefined",
         "\"\"",
         "\"value\""
+      ],
+      "pathspecFileNul": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "43046721",
-    "accepted": "3031182",
-    "nodes": 73,
+    "total": "129140163",
+    "accepted": "7072758",
+    "nodes": 113,
     "isolatedRuleWitnesses": {
       "add.all-update": "{\"all\":true,\"update\":true}",
       "add.all-ignoreRemoval": "{\"all\":true,\"ignoreRemoval\":true}",
       "add.ignoreMissing-dryRun": "{\"ignoreMissing\":true}",
       "add.chmod": null,
-      "add.unsupported": "{\"patch\":false}"
+      "add.unsupported": "{\"patch\":false}",
+      "add.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
   {
@@ -1377,16 +1383,22 @@
         "undefined",
         "\"\"",
         "\"value\""
+      ],
+      "pathspecFileNul": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "2187",
-    "accepted": "1242",
-    "nodes": 40,
+    "total": "6561",
+    "accepted": "2898",
+    "nodes": 76,
     "isolatedRuleWitnesses": {
       "checkoutPath.source-ours": "{\"ours\":true,\"source\":\"\"}",
       "checkoutPath.source-theirs": "{\"source\":\"\",\"theirs\":true}",
       "checkoutPath.force-ours": "{\"force\":true,\"ours\":true}",
-      "checkoutPath.force-theirs": "{\"force\":true,\"theirs\":true}"
+      "checkoutPath.force-theirs": "{\"force\":true,\"theirs\":true}",
+      "checkoutPath.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
   {
@@ -1531,15 +1543,20 @@
         "\"\"",
         "\"value\""
       ],
+      "pathspecFileNul": [
+        "undefined",
+        "false",
+        "true"
+      ],
       "allowEmptyMessage": [
         "undefined",
         "false",
         "true"
       ]
     },
-    "total": "54226471004352",
-    "accepted": "282845654784",
-    "nodes": 850,
+    "total": "162679413013056",
+    "accepted": "668544274944",
+    "nodes": 1071,
     "isolatedRuleWitnesses": {
       "commit.message-file-reuseMessage": "{\"message\":\"\",\"reuseMessage\":\"\"}",
       "commit.fixup-squash": "{\"fixup\":\"\",\"squash\":\"\"}",
@@ -1548,7 +1565,8 @@
       "commit.fixup-message-source": "{\"fixup\":\"\",\"reuseMessage\":\"\"}",
       "commit.author-reset": "{\"author\":\"\",\"resetAuthor\":true}",
       "commit.all-pathspec-file": "{\"all\":true,\"pathspecFromFile\":\"\"}",
-      "commit.include-paths": "{\"include\":true}"
+      "commit.include-paths": "{\"include\":true}",
+      "commit.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
   {
@@ -2172,13 +2190,76 @@
         "undefined",
         "\"\"",
         "\"value\""
+      ],
+      "pathspecFileNul": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "1458",
-    "accepted": "1134",
-    "nodes": 17,
+    "total": "4374",
+    "accepted": "2646",
+    "nodes": 29,
     "isolatedRuleWitnesses": {
-      "reset.intent-to-add-mode": "{\"intentToAdd\":true,\"mode\":\"soft\"}"
+      "reset.intent-to-add-mode": "{\"intentToAdd\":true,\"mode\":\"soft\"}",
+      "reset.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
+    }
+  },
+  {
+    "command": "rm",
+    "type": "RmOpts",
+    "domains": {
+      "force": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "cached": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "recursive": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "dryRun": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "quiet": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "ignoreUnmatch": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "sparse": [
+        "undefined",
+        "false",
+        "true"
+      ],
+      "pathspecFromFile": [
+        "undefined",
+        "\"\"",
+        "\"value\""
+      ],
+      "pathspecFileNul": [
+        "undefined",
+        "false",
+        "true"
+      ]
+    },
+    "total": "19683",
+    "accepted": "15309",
+    "nodes": 6,
+    "isolatedRuleWitnesses": {
+      "rm.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
   {
@@ -2225,14 +2306,20 @@
         "undefined",
         "\"\"",
         "\"value\""
+      ],
+      "pathspecFileNul": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "8748",
-    "accepted": "4320",
-    "nodes": 36,
+    "total": "26244",
+    "accepted": "9612",
+    "nodes": 69,
     "isolatedRuleWitnesses": {
       "stashPush.staged": "{\"pathspecFromFile\":\"\",\"staged\":true}",
-      "stashPush.pathspec": "{\"paths\":[\"\"],\"pathspecFromFile\":\"\"}"
+      "stashPush.pathspec": "{\"paths\":[\"\"],\"pathspecFromFile\":\"\"}",
+      "stashPush.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
   {
@@ -2836,11 +2923,16 @@
         "undefined",
         "\"\"",
         "\"value\""
+      ],
+      "pathspecFileNul": [
+        "undefined",
+        "false",
+        "true"
       ]
     },
-    "total": "6377292",
-    "accepted": "953532",
-    "nodes": 154,
+    "total": "19131876",
+    "accepted": "2224908",
+    "nodes": 222,
     "isolatedRuleWitnesses": {
       "restore.staged-conflict": "{\"staged\":true,\"theirs\":true}",
       "restore.source-ours": "{\"ours\":true,\"source\":\"\"}",
@@ -2849,7 +2941,8 @@
       "restore.source-conflict": "{\"conflict\":\"merge\",\"source\":\"\"}",
       "restore.stage-merge": "{\"merge\":true,\"theirs\":true}",
       "restore.stage-conflict": "{\"conflict\":\"merge\",\"theirs\":true}",
-      "restore.ignoreUnmerged-merge": "{\"ignoreUnmerged\":true,\"merge\":true}"
+      "restore.ignoreUnmerged-merge": "{\"ignoreUnmerged\":true,\"merge\":true}",
+      "restore.pathspecFileNul-pathspecFromFile": "{\"pathspecFileNul\":true}"
     }
   },
   {
@@ -3550,14 +3643,24 @@
       ]
     },
     "total": "476171136",
-    "accepted": "226420110",
-    "nodes": 121,
+    "accepted": "78268680",
+    "nodes": 225,
     "isolatedRuleWitnesses": {
       "lfsMigrateInfo.everything-includeRef": "{\"everything\":true,\"includeRef\":\"value\"}",
       "lfsMigrateInfo.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\"}",
       "lfsMigrateInfo.everything-refs": "{\"everything\":true,\"refs\":\"value\"}",
       "lfsMigrateInfo.fixup-patterns": "{\"fixup\":true,\"include\":\"\"}",
-      "lfsMigrateInfo.fixup-pointers": "{\"fixup\":true,\"pointers\":\"follow\"}"
+      "lfsMigrateInfo.fixup-pointers": "{\"fixup\":true,\"pointers\":\"follow\"}",
+      "lfsMigrateInfo.above": "{\"above\":\"value\"}",
+      "lfsMigrateInfo.unit": "{\"unit\":\"value\"}",
+      "lfsMigrateInfo.ref": null,
+      "lfsMigrateInfo.ref-word": null,
+      "lfsMigrateInfo.includeRef-csv": null,
+      "lfsMigrateInfo.includeRef-word": null,
+      "lfsMigrateInfo.excludeRef-csv": null,
+      "lfsMigrateInfo.excludeRef-word": null,
+      "lfsMigrateInfo.include-patterns": null,
+      "lfsMigrateInfo.exclude-patterns": null
     }
   },
   {
@@ -3688,12 +3791,10 @@
       ]
     },
     "total": "347128758144",
-    "accepted": "134224938",
-    "nodes": 490,
+    "accepted": "84776868",
+    "nodes": 554,
     "isolatedRuleWitnesses": {
-      "lfsMigrateImport.above-include": "{\"above\":1,\"include\":\"\"}",
-      "lfsMigrateImport.above-exclude": "{\"above\":1,\"exclude\":\"\"}",
-      "lfsMigrateImport.above-fixup": "{\"above\":1,\"fixup\":true}",
+      "lfsMigrateImport.above-filters": "{\"above\":1,\"include\":\"\"}",
       "lfsMigrateImport.everything-includeRef": "{\"everything\":true,\"includeRef\":\"value\"}",
       "lfsMigrateImport.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\"}",
       "lfsMigrateImport.everything-refs": "{\"everything\":true,\"refs\":\"value\"}",
@@ -3702,7 +3803,16 @@
       "lfsMigrateImport.files": "{\"noRewrite\":true}",
       "lfsMigrateImport.file-mode": "{\"files\":[\"\"]}",
       "lfsMigrateImport.refs-mode": "{\"files\":[\"\"],\"noRewrite\":true,\"refs\":\"value\"}",
-      "lfsMigrateImport.fixup-patterns": "{\"fixup\":true,\"include\":\"\"}"
+      "lfsMigrateImport.fixup-patterns": "{\"fixup\":true,\"include\":\"\"}",
+      "lfsMigrateImport.above": "{\"above\":\"value\"}",
+      "lfsMigrateImport.ref": null,
+      "lfsMigrateImport.ref-word": null,
+      "lfsMigrateImport.includeRef-csv": null,
+      "lfsMigrateImport.includeRef-word": null,
+      "lfsMigrateImport.excludeRef-csv": null,
+      "lfsMigrateImport.excludeRef-word": null,
+      "lfsMigrateImport.include-patterns": null,
+      "lfsMigrateImport.exclude-patterns": null
     }
   },
   {
@@ -3816,14 +3926,22 @@
       ]
     },
     "total": "9642465504",
-    "accepted": "1338444",
-    "nodes": 111,
+    "accepted": "892296",
+    "nodes": 135,
     "isolatedRuleWitnesses": {
       "lfsMigrateExport.everything-includeRef": "{\"everything\":true,\"include\":\"value\",\"includeRef\":\"value\"}",
       "lfsMigrateExport.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\",\"include\":\"value\"}",
       "lfsMigrateExport.everything-refs": "{\"everything\":true,\"include\":\"value\",\"refs\":\"value\"}",
       "lfsMigrateExport.include": "{}",
-      "lfsMigrateExport.unknown-options": "{\"include\":\"value\",\"unit\":\"\"}"
+      "lfsMigrateExport.unknown-options": "{\"include\":\"value\",\"unit\":\"\"}",
+      "lfsMigrateExport.ref": null,
+      "lfsMigrateExport.ref-word": null,
+      "lfsMigrateExport.includeRef-csv": null,
+      "lfsMigrateExport.includeRef-word": null,
+      "lfsMigrateExport.excludeRef-csv": null,
+      "lfsMigrateExport.excludeRef-word": null,
+      "lfsMigrateExport.include-patterns": null,
+      "lfsMigrateExport.exclude-patterns": null
     }
   },
   {

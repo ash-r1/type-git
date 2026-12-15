@@ -11,6 +11,7 @@ import type {
   AddOpts,
   BranchCreateOpts,
   BranchDeleteOpts,
+  BranchRenameOpts,
   BranchOpts,
   CommitOpts,
   DiffOpts,
@@ -153,6 +154,7 @@ export const ADD = {
   refresh: true,
   ignoreErrors: true,
   sparse: true,
+  pathspecFileNul: withOptions(true, { pathspecFromFile: 'paths.txt' }),
 } satisfies Samples<AddOpts>;
 
 export const COMMIT = {
@@ -183,6 +185,7 @@ export const COMMIT = {
   noPostRewrite: true,
   untrackedFiles: 'all',
   allowEmptyMessage: true,
+  pathspecFileNul: withOptions(true, { pathspecFromFile: 'paths.txt' }),
 } satisfies Samples<CommitOpts>;
 
 export const SWITCH = {
@@ -218,6 +221,7 @@ export const RESTORE = {
   overlay: true,
   progress: true,
   ignoreSkipWorktreeBits: true,
+  pathspecFileNul: withOptions(true, { pathspecFromFile: 'paths.txt' }),
 } satisfies Samples<RestoreOpts>;
 
 export const BRANCH = {
@@ -248,6 +252,10 @@ export const BRANCH_DELETE = {
   remote: true,
   force: true,
 } satisfies Samples<BranchDeleteOpts>;
+
+export const BRANCH_RENAME = {
+  force: true,
+} satisfies Samples<BranchRenameOpts>;
 
 export const CLONE = {
   local: true,
@@ -462,6 +470,7 @@ export const RESET = {
   recurseSubmodules: true,
   quiet: true,
   noRefresh: true,
+  pathspecFileNul: withOptions(true, { pathspecFromFile: 'paths.txt' }),
 } satisfies Samples<ResetOpts>;
 
 export const STASH_PUSH = {
@@ -473,6 +482,7 @@ export const STASH_PUSH = {
   message: 'message',
   quiet: true,
   keepIndex: true,
+  pathspecFileNul: withOptions(true, { pathspecFromFile: 'paths.txt' }),
 } satisfies Samples<StashPushOpts>;
 
 export const STASH_APPLY = {
