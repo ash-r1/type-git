@@ -126,7 +126,9 @@ export async function commandProgress(requested) {
           state: record.state,
           evidence: audit.facets.filter((facet) => record.evidence?.[facet]?.length),
           versions: {
-            pinned: inventory.baselines.git,
+            // `lfs` and its `lfs …` scopes are audited against the pinned git-lfs release.
+            tool: isLfsScope(scope) ? 'Git LFS' : 'Git',
+            pinned: isLfsScope(scope) ? inventory.baselines.lfs : inventory.baselines.git,
             native: releases(native.flatMap((n) => n.versions)),
             source: schema?.parserExit?.source ?? null,
             legacyTests: record.tests.filter((t) => legacyTests.has(t)),
@@ -146,7 +148,7 @@ export async function commandProgress(requested) {
           runtimeTests: record.tests.filter((t) => !t.startsWith('test/types/')),
           completion: {
             closure: Boolean(record.closure),
-            gaps: completionGaps(record, { facets: audit.facets, baseline: inventory.baselines.git }),
+            gaps: completionGaps(record, { facets: audit.facets, baseline: inventory.baselines.git, lfsBaseline: inventory.baselines.lfs }),
           },
           achieved: [...by('modeled'), ...text.filter((s) => classify(s) === 'achieved')],
           delegation: [...by('delegated'), ...text.filter((s) => classify(s) === 'delegation')],
@@ -158,21 +160,24 @@ export async function commandProgress(requested) {
   });
 }
 
+/** Whether a scope is git-lfs's own: the root `lfs` record or an `lfs …` subcommand. */
+const isLfsScope = (scope) => scope === 'lfs' || scope.startsWith('lfs ');
+
 /** Render a progress report as a summary table followed by one section per scope. */
 function markdown(report, facets) {
   const lines = ['# Command progress', '',
     'Derived from spec/command-audit.json, the generated command schemas and the native corpora in test/fixtures. Completion gaps follow docs/design/audit-completion.md. Closure obligations are listed by their recorded disposition; other delegation and remaining items are keyword-classified ledger sentences, and the ledger text is authoritative.', '',
-    '| Scope | Audit | Completion gaps | Evidence facets | Pinned / native Git | Legacy test files | Rules | Transitions | Parser-exit model | Finite models | Native cases | Runtime / compiler test files |',
+    '| Scope | Audit | Completion gaps | Evidence facets | Pinned / native version | Legacy test files | Rules | Transitions | Parser-exit model | Finite models | Native cases | Runtime / compiler test files |',
     '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |'];
   for (const { scopes } of report) {
     for (const s of scopes) {
-      lines.push(`| \`${s.scope}\` | ${s.state} | ${s.completion.gaps.length} | ${s.evidence.length}/${facets.length} | ${s.versions.pinned} / ${s.versions.native.join(', ') || '—'} | ${s.versions.legacyTests.length} | ${s.argumentRules.rules} | ${s.argumentRules.transitions} | ${s.argumentRules.parserExitModel ? 'yes' : 'no'} | ${s.argumentRules.finiteModels.length} | ${s.nativeComparison.cases} | ${s.runtimeTests.length} / ${s.compilerTests.length} |`);
+      lines.push(`| \`${s.scope}\` | ${s.state} | ${s.completion.gaps.length} | ${s.evidence.length}/${facets.length} | ${s.versions.tool} ${s.versions.pinned} / ${s.versions.native.join(', ') || '—'} | ${s.versions.legacyTests.length} | ${s.argumentRules.rules} | ${s.argumentRules.transitions} | ${s.argumentRules.parserExitModel ? 'yes' : 'no'} | ${s.argumentRules.finiteModels.length} | ${s.nativeComparison.cases} | ${s.runtimeTests.length} / ${s.compilerTests.length} |`);
     }
   }
   for (const { scopes } of report) {
     for (const s of scopes) {
       lines.push('', `## \`${s.scope}\``, '');
-      lines.push(`- Target versions: pinned Git ${s.versions.pinned}; native corpora ${s.versions.native.join(', ') || 'none'}${s.versions.source ? `; parser source ${s.versions.source}` : ''}.`);
+      lines.push(`- Target versions: pinned ${s.versions.tool} ${s.versions.pinned}; native corpora ${s.versions.native.join(', ') || 'none'}${s.versions.source ? `; parser source ${s.versions.source}` : ''}.`);
       lines.push(`- Legacy-profile runtime tests: ${s.versions.legacyTests.join(', ') || 'none'}.`);
       lines.push(`- Completion gaps: ${s.completion.gaps.join(', ') || 'none'}.`);
       lines.push(`- Missing evidence facets: ${facets.filter((f) => !s.evidence.includes(f)).join(', ') || 'none'}.`);

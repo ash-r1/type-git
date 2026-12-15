@@ -77,7 +77,8 @@ export function closureImpact(audit, baseline, readOld, readNew) {
   const scopes = [];
   for (const [scope, record] of Object.entries(audit.commands)) {
     const closure = record.closure;
-    if (!closure) continue;
+    // Git LFS closures move with the git-lfs baseline, not with Git's.
+    if (!closure || closure.lfs) continue;
     const hits = [];
     for (const [file, names] of Object.entries(closure.sources)) {
       for (const name of names) {
@@ -231,7 +232,11 @@ async function main(argv) {
     return sources.get(path);
   };
   // Read every closure source up front so the impact computation stays synchronous.
-  const files = new Set(Object.values(audit.commands).flatMap((r) => Object.keys(r.closure?.sources ?? {})));
+  const files = new Set(
+    Object.values(audit.commands)
+      .filter((r) => !r.closure?.lfs)
+      .flatMap((r) => Object.keys(r.closure?.sources ?? {})),
+  );
   const texts = { old: new Map(), new: new Map() };
   for (const file of files) {
     texts.old.set(file, await reader(oldGit)(file));

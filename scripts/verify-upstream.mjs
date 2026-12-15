@@ -84,6 +84,7 @@ try {
   await copyFile(new URL('scripts/upstream_baseline.py', root), join(temp, 'scripts/upstream_baseline.py'));
   const jobs = [
     [process.execPath, 'import-refusal-sites.mjs', [git], 'git-refusal-sites'],
+    [process.execPath, 'import-lfs-refusal-sites.mjs', [lfs], 'lfs-refusal-sites'],
     [process.execPath, 'import-command-inventory.mjs', [git, lfs, cobra], 'command-inventory'],
     [process.execPath, 'import-lfs-options.mjs', [lfs, cobra], 'lfs-options'],
     ['python3', 'import-revision-options.py', [git], 'git-revision-options'],

@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/log-show-option-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import { commandSpecs } from './catalogue.js';
+
+const corpus = readJsonFixture<typeof import('../../test/fixtures/log-show-option-corpus.json')>(
+  'log-show-option-corpus.json',
+);
 
 type Row = {
   command: 'log' | 'show';
