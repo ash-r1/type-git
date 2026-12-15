@@ -9,6 +9,9 @@ import {
 } from './git-scalars.js';
 import { TIMESTAMP_DEFAULT } from './git-timestamp.js';
 import { lfsBytes } from './scalars.js';
+
+/** A Git LFS object ID: the SHA-256 of the content, as git-lfs writes it in a pointer. */
+const SHA256_OBJECT_ID = /^[0-9a-f]{64}$/;
 /** Declarative constraints: no Git processes, TypeScript compiler, or repository state. */
 export type Evidence = {
   /** Git restrictions and wrapper exceptions must remain distinguishable. */
@@ -35,7 +38,12 @@ export type Predicate =
         /** An array names some value more than once. */
         | 'repeated'
         /** An array holds a word that starts with '-', other than a lone '-'. */
-        | 'includesOptionWord';
+        | 'includesOptionWord'
+        /**
+         * An array holds, after its first element, a value that is not a SHA-256 object ID
+         * (64 lowercase hexadecimal digits).
+         */
+        | 'tailIncludesNonObjectId';
     }
   | { key: string; test: 'equals' | 'notEquals'; value: string | number | boolean }
   | { key: string; test: 'startsWith'; value: string }
@@ -202,6 +210,11 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return (
         Array.isArray(value) &&
         value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
+      );
+    case 'tailIncludesNonObjectId':
+      return (
+        Array.isArray(value) &&
+        value.slice(1).some((item) => typeof item !== 'string' || !SHA256_OBJECT_ID.test(item))
       );
     case 'equals':
       return value === predicate.value;
