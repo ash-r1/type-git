@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { TypeGit } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -324,10 +325,8 @@ describe('typed commands against Git LFS', () => {
       [['--unified', -1]],
       [['--interactive'], ['--chmod', 'ignored']],
     ]) {
-      if (
-        process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' &&
-        args.some((arg) => arg[0] === '--unified')
-      ) {
+      // `git add -U<n>` (honoured by the interactive patch modes) arrived in Git 2.51.
+      if (!gitAtLeast(2, 51) && args.some((arg) => arg[0] === '--unified')) {
         continue;
       }
       const argv = commandArguments('add', args);

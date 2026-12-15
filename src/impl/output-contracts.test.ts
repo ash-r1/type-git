@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { lfsAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { Git } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -256,7 +257,10 @@ describe('0.4 typed output contracts (real Git)', () => {
       await repo.add('.');
       await repo.remote.add('origin', repo.workdir);
       await repo.commit({ message: 'LFS file' });
-      await repo.lfs.fetch({ remote: 'origin', dryRun: true, onLfsProgress: vi.fn() });
+      // `git lfs fetch --dry-run` arrived in Git LFS 3.7.0.
+      if (lfsAtLeast(3, 7)) {
+        await repo.lfs.fetch({ remote: 'origin', dryRun: true, onLfsProgress: vi.fn() });
+      }
       const files = await repo.lfs.lsFiles();
       expect(files).toHaveLength(1);
       expect(files[0]).toMatchObject({ path: 'asset.bin', size: 8, status: 'checked-out' });

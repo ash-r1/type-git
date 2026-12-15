@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { TypeGit } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -10,6 +11,8 @@ import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// The `git config` subcommands (get, set, unset, list, edit, ...) arrived in Git 2.46.
+const configSubcommands = gitAtLeast(2, 46);
 describe('config and notes command grammars', () => {
   let root: string;
   let repo: WorktreeRepo;
@@ -43,7 +46,7 @@ describe('config and notes command grammars', () => {
       timeout: 10000,
     });
 
-  it.skipIf(legacy)(
+  it.skipIf(!configSubcommands)(
     'round-trips dash-prefixed config values after option parsing has stopped',
     async () => {
       expect(
@@ -93,51 +96,56 @@ describe('config and notes command grammars', () => {
     },
   );
 
-  it.skipIf(legacy)('matches config type transitions and filter restrictions against Git', () => {
-    for (const flags of [
-      ['--type=int', '--int'],
-      ['--type=int', '--type=bool'],
-      ['--type=int', '--no-type', '--type=bool'],
-      ['--type=wrong', '--type=int'],
-      ['--fixed-value'],
-      ['--default=1', '--all'],
-      ['--url=https://example.com', '--regexp'],
-      ['--local', '--global'],
-    ]) {
-      const args = [
-        ...flags.map((flag) =>
-          flag.includes('=')
-            ? [flag.slice(0, flag.indexOf('=')), flag.slice(flag.indexOf('=') + 1)]
-            : [flag],
-        ),
-        { operand: 'test.value' },
-      ];
-      const actual = direct(['-c', 'test.value=1', 'config', 'get', ...flags, 'test.value']);
-      if (actual.status === 0) {
-        expect(commandArguments('config get', args)).toEqual([
-          'config',
-          'get',
-          ...flags,
-          'test.value',
-        ]);
-      } else {
-        expect(() => commandArguments('config get', args), flags.join(' ')).toThrow(
-          GitArgumentError,
-        );
+  it.skipIf(!configSubcommands)(
+    'matches config type transitions and filter restrictions against Git',
+    () => {
+      for (const flags of [
+        ['--type=int', '--int'],
+        ['--type=int', '--type=bool'],
+        ['--type=int', '--no-type', '--type=bool'],
+        ['--type=wrong', '--type=int'],
+        ['--fixed-value'],
+        ['--default=1', '--all'],
+        ['--url=https://example.com', '--regexp'],
+        ['--local', '--global'],
+      ]) {
+        const args = [
+          ...flags.map((flag) =>
+            flag.includes('=')
+              ? [flag.slice(0, flag.indexOf('=')), flag.slice(flag.indexOf('=') + 1)]
+              : [flag],
+          ),
+          { operand: 'test.value' },
+        ];
+        const actual = direct(['-c', 'test.value=1', 'config', 'get', ...flags, 'test.value']);
+        if (actual.status === 0) {
+          expect(commandArguments('config get', args)).toEqual([
+            'config',
+            'get',
+            ...flags,
+            'test.value',
+          ]);
+        } else {
+          expect(() => commandArguments('config get', args), flags.join(' ')).toThrow(
+            GitArgumentError,
+          );
+        }
       }
-    }
-    expect(() =>
-      commandArguments('config set', [
-        ['--append'],
-        ['--value', ''],
-        { operand: 'test.value' },
-        { operand: '1' },
-      ]),
-    ).toThrow(GitArgumentError);
-    expect(direct(['config', 'set', '--append', '--value=', 'test.value', '1']).status).not.toBe(0);
-    expect(() => commandArguments('config edit', [['--file', '-']])).toThrow(GitArgumentError);
-    expect(direct(['config', 'edit', '--file=-']).status).not.toBe(0);
-  });
+      expect(() =>
+        commandArguments('config set', [
+          ['--append'],
+          ['--value', ''],
+          { operand: 'test.value' },
+          { operand: '1' },
+        ]),
+      ).toThrow(GitArgumentError);
+      expect(direct(['config', 'set', '--append', '--value=', 'test.value', '1']).status).not.toBe(
+        0,
+      );
+      expect(() => commandArguments('config edit', [['--file', '-']])).toThrow(GitArgumentError);
+      expect(direct(['config', 'edit', '--file=-']).status).not.toBe(0);
+    },
+  );
 
   it('keeps parent notes options before subcommands and allows concatenated message sources', async () => {
     expect(

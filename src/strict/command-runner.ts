@@ -546,9 +546,12 @@ export class StrictCommandRunner {
         observations.every(
           (r, i) =>
             r.exitCode === 129 &&
-            r.stderr.startsWith(
+            // Git 2.44 reworded the command-mode conflict; earlier releases with command-mode
+            // ls-tree report the same refusal as "error: --b is incompatible with --a".
+            (r.stderr.startsWith(
               `error: options '${pairs[i]?.[0]}' and '${pairs[i]?.[1]}' cannot be used together`,
-            ),
+            ) ||
+              r.stderr.startsWith(`error: ${pairs[i]?.[0]} is incompatible with ${pairs[i]?.[1]}`)),
         )
       ) {
         lsTreeModes = 'cmdmode';

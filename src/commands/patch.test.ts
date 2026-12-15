@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { TypeGit } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -10,6 +11,13 @@ import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Releases (observed on every Git from 2.43 to 2.55) where the pinned 2.55.0 apply/am parsers
+// arrived: apply --ours/--theirs/--union (2.47), checked -C (2.50) and -p (2.54) counts, and the
+// am mode table of docs/design/command-exploration.json (2.46).
+const applyMergeSides = gitAtLeast(2, 47);
+const checkedContext = gitAtLeast(2, 50);
+const checkedStrip = gitAtLeast(2, 54);
+const amModes = gitAtLeast(2, 46);
 const patch =
   'diff --git a/tracked b/tracked\n--- a/tracked\n+++ b/tracked\n@@ -1 +1 @@\n-one\n+two\n';
 
@@ -56,7 +64,7 @@ describe('patch application parser grammars', () => {
       '--no-3way',
       '--reject',
       '--no-reject',
-      ...(legacy ? [] : ['--ours', '--theirs', '--union']),
+      ...(applyMergeSides ? ['--ours', '--theirs', '--union'] : []),
     ];
     const cases: string[][] = [[]];
     for (let length = 1; length <= 3; length++) {
@@ -105,8 +113,9 @@ describe('patch application parser grammars', () => {
     for (const value of [-1, 0, 1, 2147483647, 2147483648]) {
       const actual = direct(['apply', '-p', String(value), '-p1', '--stat'], patch);
       const build = () => commandArguments('apply', [['-p', value], ['-p', 1], ['--stat']]);
-      if (legacy && (value < 0 || value > 2147483647)) {
-        expect(actual.status, actual.stderr).toBe(0); // Git 2.25 used atoi without this validation.
+      if (!checkedStrip && (value < 0 || value > 2147483647)) {
+        // Git before 2.54 used atoi without this validation.
+        expect(actual.status, actual.stderr).toBe(0);
         expect(build).toThrow(GitArgumentError);
       } else if (actual.status === 0) {
         expect(build()).toEqual(['apply', '-p', String(value), '-p', '1', '--stat']);
@@ -134,8 +143,8 @@ describe('patch application parser grammars', () => {
       expect(actual.error).toBeUndefined();
       const build = () =>
         commandArguments('apply', [['-C', value], ['-C', 1], ['--stat'], { operand: file }]);
-      if (legacy && (value < 0 || value > 4294967295)) {
-        // Git 2.25 uses unchecked strtol followed by unsigned narrowing.
+      if (!checkedContext && (value < 0 || value > 4294967295)) {
+        // Git before 2.50 uses unchecked strtol followed by unsigned narrowing.
         expect(actual.status, actual.stderr).toBe(0);
         expect(build).toThrow(GitArgumentError);
       } else if (actual.status === 0) {
@@ -190,7 +199,7 @@ describe('patch application parser grammars', () => {
     ).toThrow('--show-current-patch: unsupported option value invalid');
   });
 
-  it.skipIf(legacy)('verifies every generated am mode transition against Git', async () => {
+  it.skipIf(!amModes)('verifies every generated am mode transition against Git', async () => {
     type Token = { flag: string; value?: string; mode: string | false };
     type Machine = {
       tokens: Token[];

@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { TypeGit } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -11,6 +12,12 @@ import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Releases (observed on every Git from 2.43 to 2.55) whose native parser these comparisons need:
+// --max-count-oldest (2.55), the empty-pickaxe refusal (2.49), and a --file= that survives
+// --no-file as a conflicting commit message source (2.52; earlier --no-file dropped it).
+const maxCountOldest = gitAtLeast(2, 55);
+const emptyPickaxe = gitAtLeast(2, 49);
+const filenameConflict = gitAtLeast(2, 52);
 describe('revision and diff parser constraints', () => {
   let root: string;
   let repo: WorktreeRepo;
@@ -148,7 +155,7 @@ describe('revision and diff parser constraints', () => {
       ['--walk-reflogs', '--grep-reflog=initial'],
     );
   });
-  it.skipIf(legacy)(
+  it.skipIf(!maxCountOldest)(
     'retains the max-count-oldest transition rules instead of a final-state exclusion',
     () => {
       const options: [string, number][] = [
@@ -185,43 +192,46 @@ describe('revision and diff parser constraints', () => {
       );
     },
   );
-  it.skipIf(legacy)('checks pickaxe and callback enums before later values can mask errors', () => {
-    for (const [args, argv] of [
-      [
+  it.skipIf(!emptyPickaxe)(
+    'checks pickaxe and callback enums before later values can mask errors',
+    () => {
+      for (const [args, argv] of [
         [
-          ['-S', 'one'],
-          ['-G', 'two'],
+          [
+            ['-S', 'one'],
+            ['-G', 'two'],
+          ],
+          ['-S', 'one', '-G', 'two'],
         ],
-        ['-S', 'one', '-G', 'two'],
-      ],
-      [
-        [['-G', 'one'], ['--pickaxe-regex']],
-        ['-G', 'one', '--pickaxe-regex'],
-      ],
-      [
-        [['-S', 'one'], ['--pickaxe-regex']],
-        ['-S', 'one', '--pickaxe-regex'],
-      ],
-      [
         [
-          ['-S', ''],
-          ['-S', 'one'],
+          [['-G', 'one'], ['--pickaxe-regex']],
+          ['-G', 'one', '--pickaxe-regex'],
         ],
-        ['-S', '', '-S', 'one'],
-      ],
-      [
         [
-          ['--diff-algorithm', 'invalid'],
-          ['--diff-algorithm', 'myers'],
+          [['-S', 'one'], ['--pickaxe-regex']],
+          ['-S', 'one', '--pickaxe-regex'],
         ],
-        ['--diff-algorithm=invalid', '--diff-algorithm=myers'],
-      ],
-      [[['--word-diff', 'invalid']], ['--word-diff=invalid']],
-      [[['--ignore-submodules', 'invalid']], ['--ignore-submodules=invalid']],
-    ] as const) {
-      compare('diff', args, [...argv]);
-    }
-  });
+        [
+          [
+            ['-S', ''],
+            ['-S', 'one'],
+          ],
+          ['-S', '', '-S', 'one'],
+        ],
+        [
+          [
+            ['--diff-algorithm', 'invalid'],
+            ['--diff-algorithm', 'myers'],
+          ],
+          ['--diff-algorithm=invalid', '--diff-algorithm=myers'],
+        ],
+        [[['--word-diff', 'invalid']], ['--word-diff=invalid']],
+        [[['--ignore-submodules', 'invalid']], ['--ignore-submodules=invalid']],
+      ] as const) {
+        compare('diff', args, [...argv]);
+      }
+    },
+  );
   it.skipIf(legacy)('resets combined-all-paths when a later merge-diff mode replaces it', () => {
     for (const flags of [
       ['--combined-all-paths'],
@@ -292,7 +302,7 @@ describe('revision and diff parser constraints', () => {
       ]),
     ).toThrow(GitArgumentError);
   });
-  it.skipIf(legacy)(
+  it.skipIf(!filenameConflict)(
     'preserves filename state across negation but clears it with an empty filename',
     async () => {
       // Commit file/message exclusivity exposes the underlying OPTION_FILENAME state.

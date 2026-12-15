@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { TypeGit } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -222,7 +223,11 @@ describe('search, attribution, patch and archive grammars', () => {
       ['--subject-prefix=', '-k', ...argv],
       false,
     );
-    compare('format-patch', [['--rfc'], ['-k'], ...tail], ['--rfc', '-k', ...argv], false);
+    // Git 2.43 made --rfc prefix "RFC " without setting a subject prefix, so -k no longer
+    // conflicted with it until Git 2.46 refused the pair again (RelNotes 2.43.0, 2.46.0).
+    if (!gitAtLeast(2, 43) || gitAtLeast(2, 46)) {
+      compare('format-patch', [['--rfc'], ['-k'], ...tail], ['--rfc', '-k', ...argv], false);
+    }
     if (!legacy) {
       compare('format-patch', [['--rfc', ''], ['-k'], ...tail], ['--rfc=', '-k', ...argv], true);
       compare(

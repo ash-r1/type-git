@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { TypeGit } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -10,6 +11,10 @@ import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Git 2.47 treats an empty --file= as no file (commit and tag); earlier Git refuses it.
+const emptyFilename = gitAtLeast(2, 47);
+// `git stash export` and `git stash import` arrived in Git 2.51.
+const stashExport = gitAtLeast(2, 51);
 
 describe('native CLI scopes', () => {
   let root: string;
@@ -181,7 +186,7 @@ describe('native CLI scopes', () => {
     const emptyFileArgs = [['--file', ''], ['-m', 'empty filename'], ['--allow-empty']] as const;
     const nativeEmpty = direct(['commit', '--file=', '-m', 'empty filename', '--allow-empty']);
     // An observed legacy empty filename remains a conflicting message source.
-    if (legacy) {
+    if (!emptyFilename) {
       expect(nativeEmpty.status).not.toBe(0);
       await expect(strict(repo).command('commit', emptyFileArgs)).rejects.toBeInstanceOf(
         GitArgumentError,
@@ -377,7 +382,7 @@ describe('native CLI scopes', () => {
       direct(
         commandArguments('tag', [
           ['--message', 'tag message'],
-          ...(legacy ? [] : [['--file', '']]),
+          ...(emptyFilename ? [['--file', '']] : []),
           { operand: 'test-tag' },
         ]),
       ).status,
@@ -420,7 +425,7 @@ describe('native CLI scopes', () => {
         ).toThrow(GitArgumentError);
       }
     }
-    if (process.env.TYPE_GIT_USE_LEGACY_VERSION !== 'true') {
+    if (stashExport) {
       const exported = await strict(repo).command('stash export', [['--print']]);
       expect(exported.exitCode).toBe(0);
       expect(

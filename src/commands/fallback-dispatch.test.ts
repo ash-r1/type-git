@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { TypeGit } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -12,6 +13,10 @@ import { commandSpecs } from './catalogue.js';
 import type { GitCommandName } from './types.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Git 2.46 rebuilt `git config` around subcommands: it refuses --no-get, accepts operands after
+// --edit and dispatches `config get`; Git 2.45 added --comment. Earlier Git differs natively.
+const configSubcommands = gitAtLeast(2, 46);
+const configComment = gitAtLeast(2, 45);
 describe('native fallback and first-word dispatch', () => {
   let root: string;
   let repo: WorktreeRepo;
@@ -97,7 +102,7 @@ describe('native fallback and first-word dispatch', () => {
       ['--get', '--get', 'test.value'],
       true,
     );
-    if (!legacy) {
+    if (configSubcommands) {
       compare(
         'config',
         [['--no-get'], { operand: 'test.value' }],
@@ -105,7 +110,7 @@ describe('native fallback and first-word dispatch', () => {
         false,
       );
     }
-    if (!legacy) {
+    if (configSubcommands) {
       compare(
         'config',
         [['--edit'], { operand: 'ignored' }, { operand: 'tail' }],
@@ -138,7 +143,7 @@ describe('native fallback and first-word dispatch', () => {
       false,
     );
   });
-  it.skipIf(legacy)('checks legacy value patterns and write-only comments', () => {
+  it.skipIf(!configComment)('checks legacy value patterns and write-only comments', () => {
     compare(
       'config',
       [['--fixed-value'], ['--get'], { operand: 'test.value' }],
@@ -170,46 +175,49 @@ describe('native fallback and first-word dispatch', () => {
       false,
     );
   });
-  it.skipIf(legacy)('dispatches modern config before applying any legacy callbacks', async () => {
-    compare(
-      'config',
-      [{ operand: 'get' }, ['--all'], { operand: 'test.value' }],
-      ['get', '--all', 'test.value'],
-      true,
-    );
-    compare(
-      'config',
-      [{ operand: 'get' }, ['--all'], ['--default', 'one'], { operand: 'test.value' }],
-      ['get', '--all', '--default=one', 'test.value'],
-      false,
-    );
-    compare('config', [{ operand: 'edit' }, { operand: 'ignored' }], ['edit', 'ignored'], false);
-    const result = await strict(repo).command('config', [
-      { operand: 'get' },
-      ['--all'],
-      { operand: 'test.value' },
-    ]);
-    expect(result.stdout.trim()).toBe('one');
-    const bytes = await strict(repo).command(
-      'config',
-      [{ operand: 'get' }, ['--all'], { operand: 'test.value' }],
-      { stdout: 'bytes' },
-    );
-    expect(bytes.exitCode, bytes.stderr).toBe(0);
-    expect(bytes.stdout).toBeInstanceOf(Uint8Array);
-    expect(Buffer.from(bytes.stdout).toString()).toBe(result.stdout);
+  it.skipIf(!configSubcommands)(
+    'dispatches modern config before applying any legacy callbacks',
+    async () => {
+      compare(
+        'config',
+        [{ operand: 'get' }, ['--all'], { operand: 'test.value' }],
+        ['get', '--all', 'test.value'],
+        true,
+      );
+      compare(
+        'config',
+        [{ operand: 'get' }, ['--all'], ['--default', 'one'], { operand: 'test.value' }],
+        ['get', '--all', '--default=one', 'test.value'],
+        false,
+      );
+      compare('config', [{ operand: 'edit' }, { operand: 'ignored' }], ['edit', 'ignored'], false);
+      const result = await strict(repo).command('config', [
+        { operand: 'get' },
+        ['--all'],
+        { operand: 'test.value' },
+      ]);
+      expect(result.stdout.trim()).toBe('one');
+      const bytes = await strict(repo).command(
+        'config',
+        [{ operand: 'get' }, ['--all'], { operand: 'test.value' }],
+        { stdout: 'bytes' },
+      );
+      expect(bytes.exitCode, bytes.stderr).toBe(0);
+      expect(bytes.stdout).toBeInstanceOf(Uint8Array);
+      expect(Buffer.from(bytes.stdout).toString()).toBe(result.stdout);
 
-    // A preceding legacy option stops root dispatch even when the next word names a subcommand.
-    expect(commandArguments('config', [['--get-regexp'], { operand: 'get' }], true)).toEqual([
-      'config',
-      '--get-regexp',
-      'get',
-    ]);
-    // The word is then a key, and Git refuses a key without a section.
-    expect(() => commandArguments('config', [['--get'], { operand: 'get' }], true)).toThrow(
-      /key does not contain a section/,
-    );
-  });
+      // A preceding legacy option stops root dispatch even when the next word names a subcommand.
+      expect(commandArguments('config', [['--get-regexp'], { operand: 'get' }], true)).toEqual([
+        'config',
+        '--get-regexp',
+        'get',
+      ]);
+      // The word is then a key, and Git refuses a key without a section.
+      expect(() => commandArguments('config', [['--get'], { operand: 'get' }], true)).toThrow(
+        /key does not contain a section/,
+      );
+    },
+  );
   it('keeps implicit stash paths distinct from explicit push and dispatches list', () => {
     compare('stash', [], [], true);
     compare('stash', [{ operand: 'tracked' }], ['tracked'], false);

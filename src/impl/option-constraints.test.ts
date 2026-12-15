@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { COMMAND_CONSTRAINTS } from '../constraints/commands.js';
 import { assignments } from '../constraints/explore.js';
@@ -1452,7 +1453,12 @@ describe('option constraints against independent Git executions', () => {
         continue;
       }
       expect(result.status, args.join(' ')).toBe(128);
-      expect(result.stderr, args.join(' ')).toMatch(/No pathspec was given/);
+      // Git before 2.47 opens the empty --pathspec-from-file= name instead of reading no file.
+      expect(result.stderr, args.join(' ')).toMatch(
+        args.includes('--pathspec-from-file=') && !gitAtLeast(2, 47)
+          ? /could not open '' for reading/
+          : /No pathspec was given/,
+      );
     }
     const below = raw(['-C', join(repo.workdir, 'sub'), 'rm', '-r', '-n']);
     const nested = await git.open(join(repo.workdir, 'sub'));
