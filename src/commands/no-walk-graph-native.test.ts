@@ -122,7 +122,9 @@ describe('--no-walk with --graph and revision words', () => {
       } else {
         expect(build, label).toThrow(GitArgumentError);
         expect(result.status, label).not.toBe(0);
-        expect(result.stderr, label).toMatch(/--no-walk|usage|must come before|bad revision/);
+        expect(result.stderr, label).toContain(
+          "options '--no-walk' and '--graph' cannot be used together",
+        );
       }
       if (result.status === 0) {
         expect(build, label).not.toThrow();

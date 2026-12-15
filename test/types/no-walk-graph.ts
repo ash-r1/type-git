@@ -6,7 +6,13 @@ declare const word: string;
 // @ts-expect-error A positive revision keeps --no-walk.
 git.command('log', [['--no-walk'], ['--graph'], { operand: 'HEAD' }]);
 // @ts-expect-error A path keeps --no-walk too.
-git.command('rev-list', [['--no-walk'], ['--graph'], { operand: 'HEAD' }, ['--'], { operand: 'f' }]);
+git.command('rev-list', [
+  ['--no-walk'],
+  ['--graph'],
+  { operand: 'HEAD' },
+  ['--'],
+  { operand: 'f' },
+]);
 // @ts-expect-error show starts with --no-walk.
 git.command('show', [['--graph'], { operand: 'HEAD' }]);
 // @ts-expect-error diff-index reads the same revision options.
@@ -19,3 +25,8 @@ git.command('log', [['--no-walk'], ['--graph'], ['-1'], { operand: 'HEAD' }]);
 git.command('show', [['--graph'], ['--do-walk'], { operand: 'HEAD' }]);
 // A broad word may be uninteresting, so it is checked at runtime.
 git.command('log', [['--no-walk'], ['--graph'], { operand: word }]);
+git.command('log', [['--no-walk'], ['--graph'], ['-n', '1'], { operand: 'HEAD' }]);
+// A pending-object option is left to Git.
+git.command('log', [['--no-walk'], ['--graph'], ['--all'], { operand: 'HEAD' }]);
+// @ts-expect-error A count before --no-walk does not clear it.
+git.command('log', [['-1'], ['--no-walk'], ['--graph'], { operand: 'HEAD' }]);
