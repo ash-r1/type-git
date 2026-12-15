@@ -1,3 +1,4 @@
+import type { NormalizablePathLiteral } from '../constraints/apply-directory-types.js';
 import type { ArchiveVirtualFileLiteral } from '../constraints/archive-types.js';
 import type { AsciiLower, AsciiUpper } from '../constraints/ascii-types.js';
 import type { ExpiryDateLiteral } from '../constraints/commit-ident-types.js';
@@ -199,6 +200,8 @@ type Empty<C extends GitCommandName> = {
     | 'hasSeparator'
     | 'operand0'
     | 'operand1'
+    | 'operandLast'
+    | 'operandsBeforeLastOption'
     | 'inRepository']?: undefined;
 } & {
   operands: readonly [];
@@ -687,7 +690,9 @@ type ScalarLiteral<D extends OptionSpec, V> = D extends { nativeIntegerDeferred:
                       : ExpiryDateLiteral<V>
                     : D extends { parser: 'archive-virtual-file' }
                       ? ArchiveVirtualFileLiteral<V>
-                      : true;
+                      : D extends { parser: 'apply-directory' }
+                        ? NormalizablePathLiteral<V>
+                        : true;
 type ParsedScalarLiteral<D extends OptionSpec, V> = V extends string
   ? string extends AsciiLower<V>
     ? true
@@ -1145,6 +1150,21 @@ type ForwardedDashWord<V extends string> = V extends `-${infer Rest}`
     ? false
     : true
   : false;
+/**
+ * cobra (git-lfs) parses every flag before it runs or prints help, so an operand starting
+ * with a dash before `--` is read as a flag whatever words precede it.
+ */
+type CobraDashOperandRejected<
+  C extends GitCommandName,
+  S,
+  V extends string,
+> = C extends `lfs${string}`
+  ? Spec<C> extends { optionParsing: 'none' }
+    ? false
+    : ParsingEnded<C, S> extends true
+      ? false
+      : ForwardedDashWord<V>
+  : false;
 type ApplyToken<
   C extends GitCommandName,
   S,
@@ -1167,24 +1187,26 @@ type ApplyToken<
       ? never
       : LeadingSeparatorOperandRejected<C, S, V> extends true
         ? never
-        : S extends { operands: infer P extends readonly string[] }
-          ? AddOperand<
-              Put<
+        : CobraDashOperandRejected<C, S, V> extends true
+          ? never
+          : S extends { operands: infer P extends readonly string[] }
+            ? AddOperand<
                 Put<
-                  Put<S, 'operands', readonly [...P, V]>,
-                  'operand1',
-                  P extends readonly [string]
-                    ? V
-                    : S extends { operand1: infer Second }
-                      ? Second
-                      : undefined
+                  Put<
+                    Put<Put<S, 'operands', readonly [...P, V]>, 'operandLast', V>,
+                    'operand1',
+                    P extends readonly [string]
+                      ? V
+                      : S extends { operand1: infer Second }
+                        ? Second
+                        : undefined
+                  >,
+                  'operand0',
+                  P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
                 >,
-                'operand0',
-                P extends readonly [] ? V : S extends { operand0: infer F } ? F : string
-              >,
-              V
-            >
-          : never
+                V
+              >
+            : never
     : ParsingEnded<C, S> extends true
       ? never
       : T extends readonly [infer K extends keyof O, ...unknown[]]
@@ -1281,7 +1303,11 @@ type State<
                   Rest,
                   ApplyToken<
                     C,
-                    '$remaining' extends ReadStateKeys<C> ? Put<S, '$remaining', Rest> : S,
+                    MarkOption<
+                      C,
+                      '$remaining' extends ReadStateKeys<C> ? Put<S, '$remaining', Rest> : S,
+                      H
+                    >,
                     H,
                     Rest,
                     First,
@@ -1291,6 +1317,27 @@ type State<
                   O
                 >
             : S;
+/**
+ * Record the operands before an option word that precedes "--": setup_revisions takes every
+ * word after the first non-revision word as a path and dies on a later option word.
+ */
+type MarkOption<
+  C extends GitCommandName,
+  S,
+  H,
+> = 'operandsBeforeLastOption' extends ReadStateKeys<C>
+  ? H extends readonly ['--']
+    ? S
+    : H extends readonly [string, ...unknown[]]
+      ? S extends { ended: true }
+        ? S
+        : Put<
+            S,
+            'operandsBeforeLastOption',
+            S extends { operandsBeforeSeparator: infer P } ? P : readonly []
+          >
+      : S
+  : S;
 /** A bad reached callback stays invalid even when another input-union arm exits. */
 type InvalidPass = { invalidParserPass: true };
 type RemainingOptions<C extends GitCommandName> =
@@ -1366,14 +1413,30 @@ type RevisionPassState<
         ? InvalidPass
         : P extends { exited: true }
           ? PartitionRulesValid<C, S> extends true
-            ? S & { parserExited: true }
+            ? FirstPassRulesValid<C, S> extends true
+              ? S & { parserExited: true }
+              : InvalidPass
             : InvalidPass
           : S
       : InvalidPass
     : P extends { dynamic: true }
-      ? { parserExited: true }
+      ? FirstPassRulesValid<C, State<C, E, InitialState>> extends true
+        ? { parserExited: true }
+        : InvalidPass
       : InvalidPass
   : InvalidPass;
+/** Rules listed in parserExit.firstPassRules, in rule order. */
+type RulesWithIds<R, Id> = R extends readonly [infer H extends Constraint, ...infer Rest]
+  ? H extends { id: Id }
+    ? readonly [H, ...RulesWithIds<Rest, Id>]
+    : RulesWithIds<Rest, Id>
+  : readonly [];
+/** Checks between the option pass and the revision parser hold before its completion exit. */
+type FirstPassRulesValid<C extends GitCommandName, S> = Spec<C> extends {
+  parserExit: { firstPassRules: readonly (infer Id)[] };
+}
+  ? CheckRules<S, RulesWithIds<Spec<C>['rules'], Id>>
+  : true;
 /** Rules that read only a partitioned operand key run before the revision parser can exit. */
 type PartitionRuleKeysOnly<H, K extends string> = H extends
   | { keys: unknown }
@@ -1481,13 +1544,21 @@ type ProfiledConstraint<S, R extends Constraint> = R extends {
   : R;
 /** An input union is safe only when every non-exiting state satisfies each rule. */
 type RuleStateValid<S, H extends Constraint> = S extends
-  | { help: true }
   | { parserExited: true }
   | { repositoryDependent: true }
+  | (H extends { beforeHelp: true } ? never : { help: true })
   ? true
   : S extends ConstraintRequirement<S, ProfiledConstraint<S, H>>
     ? true
     : false;
+/** Help bypasses final rules, except those Git checks before it reaches the help word. */
+type HelpExit<C extends GitCommandName, S, A> = [
+  Extract<Spec<C>['rules'][number], { beforeHelp: true }>,
+] extends [never]
+  ? A
+  : CheckRules<S, Spec<C>['rules']> extends true
+    ? A
+    : never;
 // Evaluate one rule at a time without forming a Cartesian union of all rules.
 type CheckRules<S, R extends readonly Constraint[]> = R extends readonly [
   infer H extends Constraint,
@@ -1531,7 +1602,7 @@ type CheckedLegacyIntegerArguments<
 > = [S] extends [never]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : CheckRules<S, Spec<C>['rules']> extends true
       ? A
       : never;
@@ -1813,7 +1884,7 @@ type DeferredConflictResult<C extends GitCommandName, A extends readonly unknown
 ] extends [never]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : DeferredConflictValid<S> extends true
       ? CheckRules<DeferredConflictFinalState<S>, Spec<C>['rules']> extends true
         ? A
@@ -1876,7 +1947,7 @@ type CheckedLocalParserArguments<
           | { help: true }
           | { parserExited: true }
           | { repositoryDependent: true }
-      ? A
+      ? HelpExit<C, CommandState<C, A>, A>
       : CheckRules<CommandState<C, A>, Spec<C>['rules']> extends true
         ? A
         : CheckedNumericAlternatives<C, A>;
@@ -1959,7 +2030,7 @@ type PinnedCallbackArguments<
   : [S] extends [never]
     ? never
     : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-      ? A
+      ? HelpExit<C, S, A>
       : CheckRules<S, Spec<C>['rules']> extends true
         ? A
         : never;
@@ -2398,7 +2469,7 @@ type BooleanTupleResult<C extends GitCommandName, A extends readonly unknown[], 
 ]
   ? never
   : [S] extends [{ help: true } | { parserExited: true } | { repositoryDependent: true }]
-    ? A
+    ? HelpExit<C, S, A>
     : [S] extends [{ conflictStyle: 'deferred' }]
       ? DeferredConflictResult<C, A, S>
       : CheckRules<S, Spec<C>['rules']> extends true
@@ -2810,8 +2881,35 @@ type CheckedOriginalCommandGrammar<
   A extends readonly unknown[],
   Ctx extends CommandGrammarContext,
 > = [A[number]] extends [LocalCommandArgument<C> | LocalCommandArgument<DispatchTarget<C>>]
-  ? CheckedCommandGrammar<C, A, Ctx>
+  ? CobraSubcommandWordUsed<C, A[number]> extends true
+    ? never
+    : CheckedCommandGrammar<C, A, Ctx>
   : never;
+/**
+ * cobra (git-lfs) looks for a subcommand among the words of the command line before it parses
+ * any flag or prints help, and it takes the word after a flag it does not know to be boolean,
+ * such as -h or --help, as that flag's value even when the word is `--`. So a subcommand name
+ * is refused as any operand, before or after `--`, and as any option value, for a git-lfs
+ * command that has subcommands.
+ */
+type CobraSubcommandWordUsed<C extends GitCommandName, T> = C extends `lfs ${string}`
+  ? true extends (
+      T extends { operand: infer V extends string }
+        ? CobraSubcommandName<C, V>
+        : T extends readonly [unknown, ...infer Values]
+          ? CobraSubcommandName<C, Extract<Values[number], string>>
+          : false
+    )
+    ? true
+    : false
+  : false;
+type CobraSubcommandName<C extends GitCommandName, V extends string> = V extends string
+  ? V extends ''
+    ? false
+    : `${C} ${V}` extends GitCommandName
+      ? true
+      : false
+  : false;
 
 /** Select documentation before applying any local parser's option arities or constraints. */
 export type CheckedCommandArguments<

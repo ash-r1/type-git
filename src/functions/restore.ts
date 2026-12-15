@@ -96,6 +96,9 @@ export async function restore(
 
   if (opts?.pathspecFromFile !== undefined) {
     args.push('--pathspec-from-file', opts.pathspecFromFile);
+    if (opts.pathspecFileNul) {
+      args.push('--pathspec-file-nul');
+    }
   }
 
   const pathList = Array.isArray(paths) ? paths : [paths];

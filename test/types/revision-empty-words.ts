@@ -49,3 +49,56 @@ git.command('log', [{ operand: 'f' }, { operand: '^^HEAD' }]);
 git.command('log', [{ operand: 'f' }, { operand: '^' }, ['--']]);
 // @ts-expect-error A lone "^" first, before a later --ignore-missing.
 git.command('log', [{ operand: '^' }, ['--ignore-missing']]);
+// @ts-expect-error A range whose side starts with "^" never resolves, and the word starts with "^".
+git.command('log', [{ operand: '^..HEAD' }]);
+// @ts-expect-error With "--", a range with a "~" side is a bad revision.
+git.command('log', [{ operand: 'HEAD..~1' }, ['--']]);
+// @ts-expect-error With "--", a symmetric range with a "^" side is a bad revision.
+git.command('show', [{ operand: 'HEAD...^' }, ['--']]);
+// Without "--" Git tries "HEAD..~1" as a path, which depends on the work tree.
+git.command('log', [{ operand: 'HEAD..~1' }]);
+// An empty side means HEAD.
+git.command('log', [{ operand: 'HEAD^..' }, ['--']]);
+git.command('log', [{ operand: '..HEAD' }, ['--']]);
+// A range word with ":" or "{" may still name one object as a whole; left to Git.
+git.command('log', [{ operand: ':/fix..x' }, ['--']]);
+git.command('log', [{ operand: 'HEAD..^{tree}' }, ['--']]);
+// An earlier --ignore-missing skips it.
+git.command('log', [['--ignore-missing'], { operand: '^..' }]);
+// "..." has two empty sides, which mean HEAD.
+git.command('log', [{ operand: '...' }, ['--']]);
+// @ts-expect-error "...." splits into "" and ".", and a side that starts with "." never resolves.
+git.command('log', [{ operand: '....' }, ['--']]);
+// @ts-expect-error The same holds for the left side.
+git.command('log', [{ operand: '.x..HEAD' }, ['--']]);
+// @ts-expect-error A side that starts with "^" never resolves, also next to "!".
+git.command('log', [{ operand: 'HEAD..^!' }, ['--']]);
+// diff-tree reads -h only after setup_revisions, so the revision words are checked first.
+git.command('diff-tree', [['-h']]);
+git.command('diff-tree', [{ operand: 'HEAD' }, ['-h']]);
+// @ts-expect-error setup_revisions refuses the empty word before diff-tree reaches -h.
+git.command('diff-tree', [{ operand: '' }, ['-h']]);
+// @ts-expect-error setup_revisions refuses the empty word before diff-tree reaches -h.
+git.command('diff-tree', [['-h'], { operand: '' }]);
+// @ts-expect-error Without --stdin, diff-tree needs a tree.
+git.command('diff-tree', [['-p']]);
+// @ts-expect-error Words after "--" are paths, not trees.
+git.command('diff-tree', [['-r'], ['--'], { operand: 'f' }]);
+git.command('diff-tree', [['--stdin']], { stdin: '' });
+git.command('diff-tree', [['--all']]);
+git.command('diff-tree', [['--default', 'HEAD']]);
+git.command('diff-tree', [['--help-all']]);
+// blame reads --ignore-missing in its option pass; only an empty path stays refused.
+git.command('blame', [['--ignore-missing'], { operand: '' }, { operand: 'f' }]);
+git.command('blame', [{ operand: '' }, ['--ignore-missing'], { operand: 'f' }]);
+git.command('blame', [['--ignore-missing'], ['--'], { operand: 'f' }, { operand: '' }]);
+// @ts-expect-error setup_revisions refuses an empty revision word.
+git.command('blame', [{ operand: '' }, { operand: 'f' }]);
+// @ts-expect-error The last word is the path, and an empty path is never found.
+git.command('blame', [['--ignore-missing'], { operand: 'f' }, { operand: '' }]);
+// @ts-expect-error The first word after "--" is the path.
+git.command('blame', [['--ignore-missing'], ['--'], { operand: '' }, { operand: 'f' }]);
+// @ts-expect-error The word after "--" is the path.
+git.command('blame', [['--ignore-missing'], { operand: 'HEAD' }, ['--'], { operand: '' }]);
+// stash list reads its words only when a stash exists.
+git.command('stash list', [{ operand: '' }]);

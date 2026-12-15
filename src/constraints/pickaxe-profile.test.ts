@@ -1,6 +1,10 @@
 import { expect, it } from 'vitest';
-import fixture from '../../test/fixtures/pickaxe-empty-probe-native.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { pickaxeEmptyRejected } from './pickaxe-profile.js';
+
+const fixture = readJsonFixture<
+  typeof import('../../test/fixtures/pickaxe-empty-probe-native.json')
+>('pickaxe-empty-probe-native.json');
 
 it.for(fixture.cases)('classifies the native empty callback on $source', (row) => {
   expect(pickaxeEmptyRejected(row)).toBe(row.rejectsEmpty);

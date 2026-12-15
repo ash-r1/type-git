@@ -252,6 +252,7 @@ describe('reduced ordered decision diagrams', () => {
       'present',
       'repeated',
       'includesOptionWord',
+      'tailIncludesNonObjectId',
     ] as const) {
       const rules: Constraint[] = [
         { ...evidence, id: test, kind: 'forbid', when: [{ key: 'value', test }] },

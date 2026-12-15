@@ -24,6 +24,7 @@ import {
   BRANCH,
   BRANCH_CREATE,
   BRANCH_DELETE,
+  BRANCH_RENAME,
   CLONE,
   COMMIT,
   DIFF,
@@ -128,6 +129,12 @@ const CASES: Case[] = [
     call: ({ repo }, o) => repo.branch.delete('topic', o),
   },
   {
+    method: 'branch.rename',
+    command: 'branch',
+    samples: BRANCH_RENAME,
+    call: ({ repo }, o) => repo.branch.rename('topic', 'renamed', o),
+  },
+  {
     method: 'clone',
     command: 'clone',
     samples: CLONE,
@@ -171,10 +178,7 @@ const CASES: Case[] = [
 ];
 
 /** `method.key` → why the light API and the strict grammar differ today. */
-const KNOWN_GAPS: Record<string, string> = {
-  'branch.list.verbose':
-    'BranchOpts declares verbose, but branch.list never emits -v (its fixed --format would ignore it)',
-};
+const KNOWN_GAPS: Record<string, string> = {};
 
 const REPO = '/repo';
 

@@ -36,7 +36,7 @@ export function commandDomains(spec, referencedKeys) {
   // A rule that tests operands (or the operands before or paths after "--", which share the
   // operand domain) for a declared initial value (an empty pathspec) needs that value in the
   // operand domain, or exploration never reaches the rule.
-  const operandKeys = ['operands', 'operandsBeforeSeparator', 'pathsAfterSeparator'];
+  const operandKeys = ['operands', 'operandsBeforeSeparator', 'operandsBeforeLastOption', 'pathsAfterSeparator'];
   const operandIncludes = spec.rules.flatMap(rule => [rule.when, rule.guard].flat().filter(Boolean))
     .filter(predicate => operandKeys.includes(predicate.key) && predicate.test === 'includes' && predicate.valueKey in (spec.initial ?? {}));
   for (const { valueKey } of operandIncludes) {
@@ -48,6 +48,7 @@ export function commandDomains(spec, referencedKeys) {
     ? ['', undefined, 'value']
     : [undefined, 'value'];
   if (spec.rules.some(rule => referencedKeys(rule).includes('operand1'))) domains.operand1 = ['', undefined, 'value'];
+  if (spec.rules.some(rule => referencedKeys(rule).includes('operandLast'))) domains.operandLast = ['', undefined, 'value'];
   domains.inRepository = [undefined, false, true];
   const equalKeys = [];
   function visit(value) {
@@ -55,7 +56,9 @@ export function commandDomains(spec, referencedKeys) {
     if (value.test === 'equalsKey') equalKeys.push([value.key, value.valueKey]);
     if (value.key && ['equals', 'notEquals'].includes(value.test)) add(value.key, value.value);
     if (value.key && value.test === 'startsWith') { add(value.key, value.value); add(value.key, value.value + 'value'); }
+    if (value.key && value.test === 'contains') { add(value.key, value.value); add(value.key, `value${value.value}value`); }
     if (value.key && value.test === 'repeated') { add(value.key, ['value']); add(value.key, ['value', 'value']); }
+    if (value.key && value.test === 'countWithoutSuffix') for (const size of [Math.max(0, value.atLeast - 1), value.atLeast]) { add(value.key, Array(size).fill('value')); add(value.key, [...Array(size).fill('value'), 'value' + value.suffix]); add(value.key, [...Array(Math.max(0, size - 1)).fill('value'), value.suffix]); }
     if (value.key && value.test === 'lengthEquals') for (const size of [Math.max(0, value.value - 1), value.value, value.value + 1]) add(value.key, Array(size).fill('value'));
     if (value.key && value.test === 'optionValuesNonempty') {
       add(value.key, []);
@@ -106,7 +109,7 @@ export function commandDomains(spec, referencedKeys) {
   // Counts intentionally range over normalized states, not option-token permutations.
   // operand0, operand1 and operands are correlated in actual argv; avoid reporting a false
   // reachability proof for this over-approximation.
-  for (const rule of spec.rules) for (const key of referencedKeys(rule)) domains[key] ??= key === 'hasSeparator' ? [undefined, true] : key === 'argumentTokens' || key === 'pathsAfterSeparator' || key === 'operandsBeforeSeparator' ? domains.operands : [undefined];
+  for (const rule of spec.rules) for (const key of referencedKeys(rule)) domains[key] ??= key === 'hasSeparator' ? [undefined, true] : key === 'argumentTokens' || key === 'pathsAfterSeparator' || key === 'operandsBeforeSeparator' || key === 'operandsBeforeLastOption' ? domains.operands : [undefined];
   // A separator array with its own domain (from a length test) still needs the tested value.
   for (const { key, valueKey } of operandIncludes) {
     if (domains[key] === domains.operands) continue;

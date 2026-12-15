@@ -1,5 +1,246 @@
 # type-git
 
+## 0.9.0
+
+### Minor Changes
+
+- [#438](https://github.com/ash-r1/type-git/pull/438) [`2024a50`](https://github.com/ash-r1/type-git/commit/2024a50c670fbdcb1b92add8aefc687f659b9826) Thanks [@ash-r1](https://github.com/ash-r1)! - Credential configuration is supported in full, on `createGit` (every command, including `clone` and `lsRemote`) and on `open()` / `openRaw()` / `openBare()`, with the same `CredentialConfig` type. Every field used to be ignored except `helper` and `helperPath`.
+
+  - `provider`, `password` and `token` are answered by type-git itself: it passes Git a credential helper that runs the current runtime (Node.js, Bun or Deno) and forwards Git's request to the calling process over a private per-command socket (a Unix socket in a `0700` directory, or loopback TCP on Windows, with a random token). Secrets are not put on the command line or in audit events. Git LFS asks Git for credentials, so its transfers use them too. Electron main processes run the helper with `ELECTRON_RUN_AS_NODE=1`, and `bun build --compile` executables with `BUN_BE_BUN=1`; `SocketCredentialBridge` is exported from the runtime entries to run it with another program.
+  - `url` limits a configuration to the remotes that match it, as Git matches `credential.<url>.*` keys. Without it, `provider`, `password` and `token` answer every HTTP(S) host Git asks about, including hosts a repository names itself (a committed `.lfsconfig`, submodule URLs, redirects), so set it whenever a secret belongs to one server.
+  - A Node.js single executable application or a `deno compile` executable cannot run the helper; `provider`, `password` and `token` then throw `GitError` kind `CapabilityMissing` (pass a `SocketCredentialBridge` with a runtime executable instead). The Node.js helper runs with `NODE_OPTIONS` cleared. Under Deno, these fields need `--allow-net`.
+  - `provider` receives `{ protocol, host, path?, username?, wwwAuth? }` and an `AbortSignal` that aborts with the command. It may return `undefined` to let Git ask the next helper; a provider that throws is passed over the same way, and if the command then fails it rejects with that error (a later helper that answers makes it succeed). `CredentialRequest.protocol` is now the string Git sends (Git never asks credential helpers for SSH).
+  - Helpers are asked in the order `provider`, `password` / `token`, `helper`, then the same for `fallback`. `onAuthFailure` is called when Git rejects (`erase`s) a credential that type-git gave.
+  - When `provider`, `password` or `token` is set, the helpers from your Git configuration files are not asked (`-c credential.helper=` comes first), so a system helper such as Git Credential Manager cannot answer or prompt first. `configuredHelpers: 'keep'` asks them first again.
+  - `helper` and `helperPath` keep working as before for a helper you provide yourself; several `helperPath` directories (through `fallback`) are all put on `PATH`. An empty `helper` is now passed as `credential.helper=`, which clears the configured helpers; it used to be dropped.
+  - `username` is passed as `-c credential.username=<name>`, the default user name Git sends.
+  - `credentialHelper` on `open()` now sets the credential helper, the same as `credential.helper`; two different values throw `GitArgumentError`.
+  - `ignoreSystemConfig: true` now sets `GIT_CONFIG_NOSYSTEM=1` for the repository's commands. A value other than a boolean throws `GitArgumentError`.
+  - A `credential` (or `credentialHelper`) given to `open()` replaces the `createGit` configuration as a whole, so a secret meant for one remote is not sent to another repository's remotes. Without one, the repository keeps the `createGit` configuration.
+  - Values that are not strings, hold NUL (or, for user names, secrets and `url`, line breaks), an empty `password` or `token`, a `url` with `=`, or a provider without a runtime that supports it are refused before any process starts (`GitArgumentError`, or `GitError` kind `CapabilityMissing` for an adapter without `credential`).
+  - `fatal: could not read Password for '…': terminal prompts disabled` is now categorized as an authentication error, like the user name variant.
+  - If removing a command's credential endpoint fails, the command's result or error stands and the audit `end` event carries the failure as `cleanupError`.
+
+  `CredentialHelperConfig` (the runner's type) is now an alias of `CredentialConfig`.
+
+### Patch Changes
+
+- [#456](https://github.com/ash-r1/type-git/pull/456) [`c29fac3`](https://github.com/ash-r1/type-git/commit/c29fac3ffeba4c80749cd7e90e3021c3f35c570f) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout` and `lfs prune` against git-lfs 3.8.0, and fix the convenience API for `lfs push`, `lfs fetch` and `lfs prune`.
+
+  - `repo.lfs.push({ objectId })` and `repo.lfsExtra.preUpload({ oids })` now refuse an object ID that is not 64 lowercase hexadecimal digits. `git lfs push --object-id` joins the ID into a path below `.git/lfs/objects` without checking its form. An ID such as `../../../file` therefore named a file outside the object store, which lfs push uploaded; to a `file://` remote it also wrote the file outside that remote's object store. The strict `lfs push` command refuses the same operands under `--object-id`.
+  - `repo.lfs.push({ ref, stdin: true })` now refuses a dash-prefixed ref or one with a line feed. It already did so without `stdin`.
+  - `repo.lfs.fetch()` now refuses `json` together with `prune`, which git-lfs rejects.
+  - `repo.lfs.prune()` sent `--verify-unreferenced` and `--when-unverified=panic|ignore`, which git-lfs refuses. It now sends `--verify-unreachable` for the new `verifyUnreachable` option and accepts `whenUnverified: 'halt' | 'continue'`. The old `verifyUnreferenced`, `'panic'` and `'ignore'` are deprecated aliases that send `--verify-unreachable`, `halt` and `continue`, and any other `whenUnverified` value is refused before git-lfs runs.
+  - The strict `lfs fetch` and `lfs push` commands refuse a dash-prefixed remote or reference operand, even after `--`. git-lfs resolves a reference with `git rev-parse <ref>`, which reads `--all` or `--branches` as an option and runs the command for every ref.
+  - The audit ledger closes these five scopes. The evidence is a corpus of git-lfs runs, each against a local bare remote.
+
+- [#460](https://github.com/ash-r1/type-git/pull/460) [`466d43d`](https://github.com/ash-r1/type-git/commit/466d43da66d386bd3781cf1c16d5421cd8f3f25f) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `pathspecFileNul` to `add`, `commit`, `reset`, `restore`, `rm`, `stash.push` and path `checkout`, so `pathspecFromFile` can list NUL-separated, literal pathspecs (`--pathspec-file-nul`). It is refused before Git runs unless `pathspecFromFile` is a nonempty string, as Git requires. Add `force` to `branch.rename` (`git branch -M`) to replace an existing branch.
+
+- [#443](https://github.com/ash-r1/type-git/pull/443) [`7502c5c`](https://github.com/ash-r1/type-git/commit/7502c5c256bb82534d89f20fbc9cb5dc60a5ba3b) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `log`, `show`, `whatchanged`, `diff-tree` and `shortlog` now refuse a revision range with a side that can never resolve, as Git 2.55.0 does (`bad revision`). Such a side is `:` or starts with `^`, `~` or `.`: `^..`, `..^`, `^..HEAD`, `HEAD...^`, `HEAD..~1`, `^HEAD~1..HEAD`, `....` (split into an empty side and `.`). An empty side still means `HEAD` (`HEAD^..`, `..HEAD`, `..`, `...`). The same rules as for other unresolvable names apply: the first word is checked when it starts with `^`, and every word before a `--` is checked; `--ignore-missing` skips them. A range word that contains `:` or `{` is left to Git, because the whole word may still name one object (an index path or a `^{/<text>}` search can hold `..`).
+
+## 0.8.18
+
+### Patch Changes
+
+- [#436](https://github.com/ash-r1/type-git/pull/436) [`890a0cc`](https://github.com/ash-r1/type-git/commit/890a0cc2e499ae8814a2e81bd09352df11d92e76) Thanks [@ash-r1](https://github.com/ash-r1)! - The built-in Node, Bun and Deno execution adapters now honor `SpawnOptions.killSignal`: when the call's `AbortSignal` fires, they stop the child with that signal (`SIGTERM` when unset, as before). They used to ignore it and always send `SIGTERM`, although `getCapabilities()` reports `supportsKillSignal: true`. A `killSignal` other than `SIGTERM` or `SIGKILL` throws `TypeError` when the process would be spawned. The runner still does not set `killSignal`, so calls through `TypeGit` behave as before; it matters to callers that drive an adapter directly.
+
+  The Bun adapter accepts `windowsHide`, like the Node adapter: `new BunExecAdapter({ windowsHide: true })`, `createBunAdapters({ windowsHide: true })` and `TypeGit.create({ windowsHide: true })` from `type-git/bun` pass Bun's `windowsHide` to every spawned process. A value that is not a boolean throws `TypeError`. New exported types: `BunExecAdapterOptions`, `BunAdaptersOptions`.
+
+  An aborted call no longer waits for descendants of the Git process. Aborting a fetch, pull, clone or push over HTTP while Git waited on the server stopped `git` itself, but `git-remote-http` and `fetch-pack` kept running and held the output pipes, so the call did not settle until the server answered or closed the connection. The built-in adapters now stop waiting for output 100 ms after the aborted process has exited and resolve with `aborted: true`; in the Node adapter, when the abort comes after the exit, the 100 ms count from the abort. The Node adapter keeps the output read so far (also in `spawnStreaming`, whose line iterations now end instead of waiting). The Bun and Deno `spawn` and `spawnBytes` return the output read so far when the pipes close within those 100 ms, and empty output when they stop waiting; they no longer call the stream handlers once the call has settled. In the Bun and Deno adapters the limit applies only when the abort comes before the process exits: an abort that comes after the exit still waits until descendants close the pipes, and so does their `spawnStreaming`. The Deno adapter likewise stops waiting for a write to standard input that a descendant holds open without reading it: it gives the write up to 100 ms counted from the abort, or from the end of the output wait when the abort came earlier. When the abort comes before the exit, such a call takes up to about 200 ms after the process exits; when it comes after the exit, the call waits for the abort and returns up to 100 ms later. The descendants themselves are still not stopped. See the Cancellation section of docs/adapters.md for the details.
+
+- [#461](https://github.com/ash-r1/type-git/pull/461) [`47e28d4`](https://github.com/ash-r1/type-git/commit/47e28d4df8949ea64f1ef030a016eee95efbce3a) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `diff-index` and `diff-files` now refuse an option word after the words Git always refuses there. Without `--`, Git's revision parser takes every word after the first word that is not a revision as a path and dies on a later option word ("must come before non-option arguments"). A word before an option in `diff-files`, or two words before an option in `diff-index`, is therefore always refused: either it is a revision count the command rejects, or a path makes the option die. `<rev>^@`, `--ignore-missing` and `--walk-reflogs` (`-g`) are still left to Git, and so is a help word anywhere in the words (after revisions Git prints the usage, which type-git treats as help). The revision counts now also count a lone `^@` (which is `^HEAD`) as one revision.
+
+## 0.8.17
+
+### Patch Changes
+
+- [#434](https://github.com/ash-r1/type-git/pull/434) [`c51f762`](https://github.com/ash-r1/type-git/commit/c51f762faa2e9ed598dc298254d0628c3eac9a9a) Thanks [@ash-r1](https://github.com/ash-r1)! - An argument that contains a NUL character now throws `GitArgumentError` before any process starts, for the convenience methods and `raw()`. A process argument cannot hold NUL, so Node, Bun and Deno refused to start Git and the call used to throw a `GitError` with kind `SpawnFailed`, the kind that also reports a missing Git binary; a custom adapter that passed the word on would have cut it at the NUL. No audit events are emitted for such a call, and the refusal comes before an already-aborted signal is reported. This covers config keys whose subsection holds NUL (`repo.config.getRaw('a.b\0c.d')`), which the key check lets through because Git's subsection rules refuse only a newline, as well as config values, paths and revisions. The strict `command()` already refused NUL in its own arguments; the runner check now also covers the words it adds itself, such as the repository path. Audit events now receive a copy of `argv`, so an `onAudit` callback that edits the start event no longer changes the arguments that are spawned (or remove the overrides of an untrusted repository).
+
+- [#435](https://github.com/ash-r1/type-git/pull/435) [`78aac80`](https://github.com/ash-r1/type-git/commit/78aac801504bc22813a0e520e5674589b2a4fb53) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.branch.list()` now honors `verbose` and `abbrev`, which it used to accept and ignore: its fixed `--format` replaces the columns that `-v` and `--abbrev` control in `git branch`. With `verbose: true` each `BranchInfo` carries `subject`, the subject of the tip commit that `git branch -v` shows, with its whitespace kept (the upstream is already returned as `upstream` and `gone`). `abbrev` now sets the length of `BranchInfo.commit`, with or without `verbose`, the way `git branch -v --abbrev=<n>` does: `0` returns the full object name, a value below 4 (negative included) means 4, a value longer than the object name returns all of it, and the name is longer when a shorter prefix would be ambiguous. An `abbrev` that is not a 32-bit integer throws `GitArgumentError`; Git would refuse a fraction and wrap a larger value.
+
+- [#450](https://github.com/ash-r1/type-git/pull/450) [`92c7a63`](https://github.com/ash-r1/type-git/commit/92c7a63854dae6876aa2a09986b4a467b73d27e3) Thanks [@ash-r1](https://github.com/ash-r1)! - strict: check diff-tree, diff-index and diff-files before a later `-h`, and accept their `--end-of-options`
+
+  - These commands run `setup_revisions` (with `diff_setup_done`) before they look at a leftover
+    `-h`, so the diff and revision option conflicts are now checked even when `-h` is present
+    (`git diff-index --name-only --name-status -h`, `git diff-tree --graph --reverse HEAD -h`). A
+    scope can list the option groups whose rules Git checks before help (`beforeHelpGroups`).
+  - diff-index and diff-files now refuse the revision words diff-tree already refused: an empty
+    revision or pathspec, a lone `^`, a malformed `^`-prefixed revision, a word read before
+    `--ignore-missing`, and a detached `--` as the value of `-O`, `--default`, `-S`, `-G` or `-I`. These checks run
+    before a later `-h` too.
+  - `--end-of-options` is now accepted by diff-tree, diff-index and diff-files. As in
+    `setup_revisions`, no option may follow it, the first `--` after it is still the separator,
+    and a raw `--` operand before it is refused because Git would take it as the separator. Other
+    words that start with `-` are left to Git, since they can name refs (`refs/heads/-x`).
+  - blame keeps refusing `--end-of-options`, now with a reason: Git's blame stops its option pass
+    there but passes the next word to `setup_revisions`, which reads it as an option
+    (`git blame --end-of-options --output=<file> <path>` writes the file), and a later `--help-all`
+    is not a help request there. It is refused where it is reached; help given before it still
+    exits. Use `["--"]` instead.
+
+- [#459](https://github.com/ash-r1/type-git/pull/459) [`11b6a4c`](https://github.com/ash-r1/type-git/commit/11b6a4c7498364c1cd01883a7969be5ed74fd0bd) Thanks [@ash-r1](https://github.com/ash-r1)! - strict: refuse diff-index and diff-files revision counts that Git refuses in any repository
+
+  - diff-index needs exactly one tree-ish after `setup_revisions`. It now refuses a command with
+    no word before `--` and no ref-listing option, `--stdin` or `--default` (`git diff-index
+--cached`, `git diff-index -- f`). It also refuses two revisions before `--`
+    (`git diff-index HEAD HEAD~1 -- f`) and `--merge`, which always adds two or more.
+  - diff-files takes no revision. It now refuses a word before `--` (`git diff-files HEAD -- f`),
+    `--merge`, and `--default` when nothing else marks revision input as seen (no word, no
+    `--stdin`, and no `--all`, `--branches`, `--tags`, `--remotes`, `--glob` or `--bisect`).
+  - With `--walk-reflogs` (`-g`), a revision goes to the reflog walk instead, so those counts are
+    left to Git. `<rev>^@` adds no revision for a root commit, and `--ignore-missing` drops a missing
+    revision, so words like these are not counted. Words without `--` can be paths, so they are
+    left to Git.
+  - New rule predicate `countWithoutSuffix`: true when an array holds at least `atLeast` words
+    that do not end with `suffix`.
+
+- [#440](https://github.com/ash-r1/type-git/pull/440) [`eb3a2c1`](https://github.com/ash-r1/type-git/commit/eb3a2c199133da5d5e50d28de12506941d49063b) Thanks [@ash-r1](https://github.com/ash-r1)! - Classify more ssh server refusals that retrying cannot fix. The refusals of older GitLab releases, whose gitlab-shell printed them after a `GitLab: ` prefix (`GitLab: The project you were looking for could not be found.`, `GitLab: You are not allowed to push code to this project.` and the rest), now get the same category as the current wording. Azure DevOps' `TF401019: The Git repository with name or identifier … does not exist or you do not have permissions …` is now `unknown`, like the other hosts' missing-repository messages. Both were classified as `network` before, so `isRetryable()` returned `true`.
+
+## 0.8.16
+
+### Patch Changes
+
+- [#453](https://github.com/ash-r1/type-git/pull/453) [`7c3b4e7`](https://github.com/ash-r1/type-git/commit/7c3b4e7fd6deec755a30edbbd8c8f03b805ca47d) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `lfs status`, `lfs ls-files`, `lfs install`, `lfs install hooks`, `lfs uninstall` and `lfs uninstall hooks` against git-lfs 3.8.0. A native corpus of 3169 git-lfs 3.8.0 runs covers the option and operand grammar of the six commands.
+
+  The strict grammar of `lfs ls-files` now refuses:
+
+  - `--all` as the reference operand, which git-lfs refuses.
+  - An empty single reference without `--deleted`, which git-lfs refuses.
+  - A reference that starts with a dash, even after `--`.
+  - A reference that holds a line feed.
+
+  git-lfs passes the references to `git ls-tree` and, as lines, to `git rev-list --stdin`, where such words are read as an option or a pseudo-option such as `--branches` instead of a revision. `repo.lfs.lsFiles({ ref })` now also refuses a reference with a line feed.
+
+  The strict grammar of `lfs install` and `lfs uninstall`, at runtime and at the type level, refuses `hooks` as any operand, before or after `--`, with or without `--help`. Before cobra parses any flag, it looks for a subcommand among the words of the command line. It skips empty words and a lone `-`, and it takes the word after a flag it does not know to be boolean, such as `--help`, as that flag's value, even when the word is `--`. So a `hooks` word can make git-lfs run the `hooks` subcommand instead, or reject the parent command's flags. The same check refuses a subcommand name as an operand or an option value for the other git-lfs commands with subcommands (`lfs ext`, `lfs logs` and `lfs migrate`).
+
+## 0.8.15
+
+### Patch Changes
+
+- [#452](https://github.com/ash-r1/type-git/pull/452) [`8ac59f3`](https://github.com/ash-r1/type-git/commit/8ac59f3019e771ee24fb7f12dcf6bab40f41465f) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `lfs track` and `lfs untrack` against git-lfs 3.8.0. The strict types now refuse an operand that starts with a dash before `--` for Git LFS commands, as git-lfs (cobra) reads it as a flag and the runtime builder already refused it. A native corpus of 1017 git-lfs 3.8.0 runs covers the option and operand grammar of both commands.
+
+## 0.8.14
+
+### Patch Changes
+
+- [#446](https://github.com/ash-r1/type-git/pull/446) [`32a018f`](https://github.com/ash-r1/type-git/commit/32a018fa784fdc3205aabd7f909d5b642682fc26) Thanks [@ash-r1](https://github.com/ash-r1)! - Let Git LFS audit scopes reach `complete` on the same criterion as Git's: the refusal sites of the `commands` package in the pinned git-lfs 3.8.0 source (the calls that end a command or report a fatal or logged error, such as `Exit`, `ExitWithError`, `ExitWithCode`, `LoggedError`, `Panic` and `os.Exit`, and the cobra argument validators) are extracted into a snapshot that CI compares with every LFS closure. Package methods that reach a refusal count as references through any selector, so a closure cannot leave them out silently. Audit tooling only; no runtime or type change.
+
+## 0.8.13
+
+### Patch Changes
+
+- [#439](https://github.com/ash-r1/type-git/pull/439) [`c017f33`](https://github.com/ash-r1/type-git/commit/c017f337a666687544fa61434e375f0d31e7dbac) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `am` against Git 2.55.0 and close its audit. The strict API now accepts `--help-all` and the completion helpers (only as the sole word) as Git does, and treats `-h`, `--help` (when not first) and `--help-all` as help exits at their position, so a later bad value or conflicting mode is not refused after them. Negated `--whitespace` and `--directory`, which Git refuses only when a patch is applied, stay refused unless `--abort`, `--quit` or `--show-current-patch` returns first.
+
+- [#439](https://github.com/ash-r1/type-git/pull/439) [`c017f33`](https://github.com/ash-r1/type-git/commit/c017f337a666687544fa61434e375f0d31e7dbac) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `apply` against Git 2.55.0 and close its audit. The strict API now refuses, at runtime and for literal types, a `--directory` value whose `..` climbs above its start (such as `..` or `a/../..`), which Git refuses at that position, and an empty patch file name. A value containing a backslash, which Git for Windows also treats as a separator, and template literal types whose text is not fixed are left to Git and the runtime check. `--no-whitespace` and `--no-directory`, which make Git abort, are refused only where Git reaches them, so internal help given earlier still exits; `--help-all` and the completion helpers (as the sole word) are accepted as Git does.
+
+- [#442](https://github.com/ash-r1/type-git/pull/442) [`11d13c9`](https://github.com/ash-r1/type-git/commit/11d13c9a9d9c2733064b3d847ff23afa06d35125) Thanks [@ash-r1](https://github.com/ash-r1)! - strict: check diff-tree and blame empty words against Git 2.55.0
+
+  - `diff-tree` reads `-h` only after `setup_revisions`, so an empty revision, a lone `^`, a malformed
+    `^`-prefixed revision or an empty pathspec is now refused even when `-h` follows or precedes it
+    (`git diff-tree '' -h`, `git diff-tree -h ''`). A `-h` on its own, or after valid words, is still a
+    help request. Rules can now mark themselves as checked before the help word (`beforeHelp`), at runtime
+    and at the type level.
+  - `diff-tree` without `--stdin` needs a tree: `git diff-tree`, `git diff-tree -p` and
+    `git diff-tree -r -- f` are refused (Git prints its usage and exits 129). The ref-listing options
+    (`--all`, `--branches`, `--tags`, `--remotes`, `--glob`, `--reflog`, `--alternate-refs`,
+    `--indexed-objects`, `--bisect`, `--merge`, `--default`) can supply a tree, so they are left to Git.
+  - `blame --ignore-missing` skips an empty revision wherever the option appears, so
+    `git blame --ignore-missing '' f` is no longer refused. An empty path stays refused: the last word
+    without `--`, the first word after `--` when nothing precedes it, or the word after `--` after
+    revisions. A new `operandLast` state key holds the last operand.
+  - `stash list ''` stays accepted: `git stash list` reads its words only when a stash exists, and
+    returns before that otherwise.
+
+  Left to Git: `blame --ignore-missing '' <rev>` (the empty word is the path only when the final word
+  names a revision), and `diff-tree --ignore-missing ''` or `diff-tree <path>`, which leave no tree.
+
+- [#439](https://github.com/ash-r1/type-git/pull/439) [`c017f33`](https://github.com/ash-r1/type-git/commit/c017f337a666687544fa61434e375f0d31e7dbac) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `format-patch` against Git 2.55.0 and close its audit. The strict API now refuses, at runtime and for literal types, a final `--from` value that is not an ident line (it needs a `<` with a `>` after it, so `--from=` and `--from=name` are refused), which Git refuses before reading any revision. Template literal types whose text is not fixed are left to the runtime check. The checks Git runs between its option pass and the revision parser (`--from`, `--cover-from-description`, `-n` or `--subject-prefix`/`--rfc` with `-k`) now also refuse when the remaining words end in `--git-completion-helper`, where they were accepted before.
+
+## 0.8.12
+
+### Patch Changes
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `archive` against Git 2.55.0 and close its audit. The strict API now refuses, at runtime and for literal types, what Git refuses from argv alone: an empty tree-ish or path, an empty `--add-file`, an `--add-virtual-file` value without `<path>:` (an unquoted path must be nonempty; quoted paths are checked at runtime only), and a compression level such as `-9` when the format can only be tar (`--format=tar`, no `--format` and no `-o`, or an `-o` name ending in `.tar` or with no `.` after its first character, such as `out` or `dir/out`). `-4294967295`, which Git stores as the unset level, is accepted. It also refuses `--remote` with `--no-exec`, which makes Git crash, and, at runtime, `--remote` with a help word, which makes the server's archiver die. Internal help, `--help-all` and the completion helpers now exit at their position.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - Check the 14 `bisect` subcommands against Git 2.55.0 and close their audits. The strict API now refuses, at runtime and for literal types, a `bisect start` term whose `refs/bisect/<term>` is not a valid refname (for example `a..b`, `x.lock` or a term with a space), an empty word before `--` in `bisect start`, an empty commit for `bisect reset`, an empty log file name for `bisect replay`, and an empty revision for `bisect good`, `bad`, `old`, `new` and `skip`, which Git refuses in every repository. As before, `bisect start` reads its option words as options wherever they appear; Git reads an option word as a pathspec once an earlier word is not a commit.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `blame` now matches Git 2.55.0 in more places. In types and at runtime, it refuses an empty operand (as the path or a revision), an empty `--ignore-rev`, an empty `-S` file name, `--reverse` with only a path and no ref option (Git has no commit to start from), and the `-- <path> <rev>` form together with a revision pseudo-option such as `--all` or `--not` (Git prints usage). At runtime, it checks the whole `-L` syntax that Git checks before reading the file (for example `-L x`, `-L 1,x` or an unterminated `/regex`); the compiler still checks only its numeric part. The blame audit now records a closure over its Git 2.55.0 source, checked against independent Git runs.
+
+- [#426](https://github.com/ash-r1/type-git/pull/426) [`5e35a3b`](https://github.com/ash-r1/type-git/commit/5e35a3ba33ebcece7e65a04b8de650df3f63cf97) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `check-ignore` against Git 2.55.0 and close its audit. The strict `command('check-ignore', …)` now refuses an empty path operand, which Git rejects as an empty pathspec. A native corpus of 1,595 Git outcomes checks each option word with twelve path shapes, and ordered pairs of option words with no path, one path and two paths.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `describe` now matches Git 2.55.0 in two more places, in types and at runtime. It refuses an empty operand outside `--contains`, which Git never resolves. While `--contains` is in effect, it refuses an operand that starts with `-` (other than a lone `-`), even after `--`: Git passes the operands to `git name-rev` without a separator, which would read such a word as an option such as `--annotate-stdin`. The describe audit now records a closure over its Git 2.55.0 source, checked against independent Git runs.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `gc` against Git 2.55.0 and close its audit. The strict API now refuses, at runtime and for literal types, a final `--prune` value that Git cannot parse as an expiry date (for example `--prune=` or `--prune=bogus`); a bare `--prune` and `--no-prune` are still accepted.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - The strict `grep` now matches Git 2.55.0 in more places. In types and at runtime, `(`, `)`, `--and` or `--not` alone now count as a pattern list, as in Git, so the first operand is not required to be the pattern. At runtime, it also checks the pattern expression that Git compiles from `-e`, `(`, `)`, `--and` and `--not` (for example an unmatched `(` or a trailing `--and`), refuses an empty word after the pattern and an empty `-f` file name (at its position, as Git does), and refuses a revision before `--` with `--no-index` or `--untracked` (a separator token counts as that `--`, as Git sees it). The grep audit now records a closure over its Git 2.55.0 source, checked against independent Git runs.
+
+- [#426](https://github.com/ash-r1/type-git/pull/426) [`5e35a3b`](https://github.com/ash-r1/type-git/commit/5e35a3ba33ebcece7e65a04b8de650df3f63cf97) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `ls-tree` against Git 2.55.0 and close its audit. The strict `command('ls-tree', …)` now refuses an empty tree-ish or path, which Git rejects in every repository. A native corpus of 1,336 Git outcomes checks each option word with thirteen operand shapes, ordered pairs of known option words with no operand and with HEAD, and five fixed sequences.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - Check the `maintenance` subcommands `run`, `start`, `stop`, `register`, `unregister` and `is-needed` against Git 2.55.0 and close their audits. The strict API now refuses `--no-schedule`, `--no-task` and `--no-scheduler` where Git reaches them, so internal help given earlier still exits, and accepts `--help-all` and the completion helpers (as the sole word) as Git does. Internal help now exits at its position in every one of these subcommands.
+
+- [#426](https://github.com/ash-r1/type-git/pull/426) [`5e35a3b`](https://github.com/ash-r1/type-git/commit/5e35a3ba33ebcece7e65a04b8de650df3f63cf97) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `merge-base` against Git 2.55.0 and close its audit. The strict `command('merge-base', …)` now refuses an empty revision in every mode, which Git can never resolve. A native corpus of 556 Git outcomes checks each option word with nine revision shapes, ordered pairs of known option words with zero to three revisions, each mode with four revisions, and ten fixed sequences.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - Check the 10 `notes` subcommands against Git 2.55.0 and close their audits. The strict API now refuses, at runtime and for literal types, what Git refuses from argv alone: an empty object name, an empty `-F`/`--file` path, an empty `-C`/`-c` object, and an empty `notes merge` ref. As a type-git restriction, the subcommands that write a notes ref (`add`, `append`, `edit`, `copy`, `remove`, `prune`, and `merge` without `--commit` or `--abort`) also refuse a `--ref` whose expansion under `refs/notes/` is not a valid ref name (for example `''` or `a..b`), because Git cannot write it; `notes list`, `notes show` and `notes get-ref` still accept any value, so revision syntax such as `commits@{1}` keeps working for reading. Internal help, `--help-all` and the completion helpers now exit at their position.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - Check the `reflog` subcommands `list`, `exists`, `write`, `delete`, `drop` and `expire` against Git 2.55.0 and close their audits. The strict API now refuses, at runtime and for literal types, what Git refuses from argv alone: an invalid ref name for `reflog exists` and `reflog write`, `reflog write` object IDs whose first 40 characters are not hex digits, `reflog delete` operands without a name before `@{`, empty `reflog drop` and `reflog expire` operands, and `--expire`/`--expire-unreachable` values that Git cannot parse as a date. Template literal types with holes, such as `` `HEAD${string}` ``, are left to the runtime check. Internal help, `--help-all` and the completion helpers now exit at their position for these subcommands.
+
+- [#426](https://github.com/ash-r1/type-git/pull/426) [`5e35a3b`](https://github.com/ash-r1/type-git/commit/5e35a3ba33ebcece7e65a04b8de650df3f63cf97) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `rev-list` against Git 2.55.0 and close its audit. The strict builder now refuses an empty revision (unless an earlier `--ignore-missing` skips it) or path, an empty `--default` without another revision source, and a detached `-I`, `-O`, `-S`, `-G` or `--default` value of `--` (Git takes it as the path separator). Because `rev-list` scans every raw argument for `-z`, `--exclude-promisor-objects` and `--missing=<action>` before parsing, those words are refused as paths after `--` and as detached option values, so they cannot silently switch an option on. A `-h` beside other words stays a help request, but the checks Git still makes before its usage exit (the raw scan and revision parsing) now apply to it.
+
+- [#426](https://github.com/ash-r1/type-git/pull/426) [`5e35a3b`](https://github.com/ash-r1/type-git/commit/5e35a3ba33ebcece7e65a04b8de650df3f63cf97) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `rev-parse` against Git 2.55.0 and close its audit. The strict builder now refuses `--verify` or `--short` with no revision and no usable `--default`, with more than one plain revision, with only range or parent shorthands (which Git shows instead of counting; a shorthand that fails can still count as one object, as `^@` does by naming HEAD after its leading `^`, or a word with `:` or `{`, so those are left to Git), with a lone `^`, or when the first of them follows a revision (which Git prints unverified); an empty revision where Git refuses it, including after an empty `--prefix`, and a lone `^` when a `--` separator or `--` option value is in the arguments; a second `--exclude-hidden`, or `--branches`, `--tags` or `--remotes`, while an earlier `--exclude-hidden` is still pending; and, as type-git restrictions, an empty file argument without a nonempty `--prefix` (Git accepts it only in a subdirectory, where it names that directory; `--prefix sub/` supplies one, so it stays accepted), `--prefix`, `--revs-only` or `--flags` after an empty word (Git takes them as file arguments), `--default` with a `--` separator under `--verify` without `--no-revs` (the separator shows the default unverified, so Git fails or prints two objects; `--verify --no-revs --default <rev> --` stays accepted), `--default` with `--no-revs` and a file argument after `--` under `--verify` (the file clears the default unshown), a range or parent shorthand that clears `--default` under `--verify` wherever `--default` and `--no-revs` stand (Git checks only a shorthand read after `--default` and before `--no-revs`), a ref selector after `--default` under `--verify` without `--no-revs` (`--verify --no-revs --default HEAD --all` stays accepted), and repeating `--default`, `--prefix`, `--git-path`, `--resolve-git-dir` or `-n` after a `--` value.
+
+- [#432](https://github.com/ash-r1/type-git/pull/432) [`e7fc4da`](https://github.com/ash-r1/type-git/commit/e7fc4da7a0420bc43a4f9e7780a587b3bdb3d01e) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `rev-parse --parseopt` and `rev-parse --sq-quote` against Git 2.55.0 and close their audits. The strict `command('rev-parse --parseopt', …)` still requires `--` as the first word after the options, except for help: it now accepts `--help-all` beside `-h` and `--help`, and `--git-completion-helper` and `--git-completion-helper-all` when either is the only word (before the first `--`, beside other words, `--` included, Git reports an unknown option unless an earlier help word has already exited; after the first `--` it is one of the words Git parses against the option specification read from stdin). Words after `--` are passed through as operands, because Git parses them against the option specification read from stdin. `command('rev-parse --sq-quote', …)` accepts any words, including an empty word, `--` and `-h`, as Git quotes them all. A native corpus of 724 Git outcomes checks each option word with twenty-four tails, and ordered pairs of option words with the separator alone and with one argument after it.
+
+- [#427](https://github.com/ash-r1/type-git/pull/427) [`f6007ce`](https://github.com/ash-r1/type-git/commit/f6007ce9f4637d05250d11e4f803ba47e5afe15d) Thanks [@ash-r1](https://github.com/ash-r1)! - Refuse empty revisions and empty pathspecs in strict `log`, `show`, `whatchanged`, `diff-tree` and `shortlog`, and a detached `--` option value in strict `diff-tree`, as Git 2.55.0 does.
+
+  - An empty word before `--` is refused (Git: `ambiguous argument ''`, or `bad revision ''` when a `--` follows), unless `--ignore-missing` skips it. In `log`, `show`, `whatchanged` and `diff-tree` only an `--ignore-missing` that comes before the empty word skips it, because `setup_revisions` reads the words in order (`git log '' --ignore-missing` fails, `git log --ignore-missing ''` succeeds). `shortlog` parses every option first, so `--ignore-missing` anywhere skips it. The type-level check follows the same order for literal operands; once an operand typed as a plain `string` comes before `--ignore-missing`, the order check for that `--ignore-missing` is left to run time, even if a literal `''` also precedes it.
+  - A lone `^` is refused as the first word, or anywhere before a `--` (Git: `bad revision '^'`), with the same `--ignore-missing` exception; after `--` it stays an ordinary pathspec. Without `--`, Git reads every word after the first one that is neither a revision nor a failed `^` word as a path (`git log f ^` succeeds when `f` and `^` are files), so a later word is left to Git.
+  - A revision that cannot name any object is refused, because no ref name may contain `^`, `~` or `:`: the first word when it starts with `^` and its object name is `:` or starts with `^` or `~` (`^^`, `^^HEAD`, `^~`, `^:`; Git: `bad revision`), and, when a `--` follows, any word before it that starts with `^` this way or a word whose object name is `:` or starts with `~` (`~1 --`). Without `--` Git tries such a word as a path, so it stays accepted. `--ignore-missing` skips these words; in `log`, `show`, `whatchanged` and `diff-tree` Git honors only an earlier `--ignore-missing`, but type-git also accepts these words before a later one. `^!`, `^-` and `^@` stay accepted, because refs named `!` or `-` (or `HEAD`, for `^@`) make them valid.
+  - Restriction: ranges with an empty or unresolvable side (`^..`, `..^`) are still left to Git.
+  - An empty word after `--` is refused in all five commands (Git: `empty string is not a valid pathspec`), with or without `--ignore-missing`.
+  - Strict `diff-tree` refuses a detached `--` as an option value (`['-O', '--']`, `['--default', '--']`): `setup_revisions` takes the first `--` as the path separator before the option reads its value. `log`, `show` and `whatchanged` already refused it. `shortlog` and `blame` keep accepting it, because Git 2.55.0 gives them the `--` as the value.
+  - New scalar parsers `revision-base` and `revision-base-separated` check these words at run time and for literal operands at the type level. An option effect may now test the operands read before its option (`operandsBeforeSeparator`); the type-level effect check reads the compared key of an `includes` test.
+
+- [#426](https://github.com/ash-r1/type-git/pull/426) [`5e35a3b`](https://github.com/ash-r1/type-git/commit/5e35a3ba33ebcece7e65a04b8de650df3f63cf97) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `show-ref` against Git 2.55.0 and close its audit. Without `-q`, the strict `command('show-ref', …)` now refuses a `--verify` name that Git cannot read in any repository: a name outside `refs/` other than capitals and underscores (such as `main`), or a name that is not a valid reference name. A native corpus of 2,287 Git outcomes checks each option word with seventeen operand shapes, ordered pairs of known option words with no operand and one reference, and eleven fixed sequences.
+
+- [#422](https://github.com/ash-r1/type-git/pull/422) [`b7ff501`](https://github.com/ash-r1/type-git/commit/b7ff5016ebcdc5a94bd30248c9a08bdebfdfa2b1) Thanks [@ash-r1](https://github.com/ash-r1)! - Check the `sparse-checkout` subcommands `list`, `init`, `set`, `add`, `reapply`, `clean`, `disable` and `check-rules` against Git 2.55.0 and close their audits. The strict API now refuses, at runtime and for literal types, a `set` pattern word containing any of `*?[]` when `--cone` is the last cone word and `--skip-checks` is not given, as Git does in every working directory; a word with a `..` component (separated by `/`, or by `\` as Git for Windows also does) is left to Git, which normalizes it first when run from a subdirectory, and template literal types with holes are left to the runtime check. Checks that depend on the working directory, the index or the configured mode (a leading `/` or `!`, `..`, tracked files, `add` in cone mode) stay with Git. `set --no-stdin`, `set --no-skip-checks` and `add --no-skip-checks` are refused only where Git reaches them, so internal help given earlier still exits, and `--help-all` and the completion helpers (as the sole word) are accepted as Git does.
+
+- [#428](https://github.com/ash-r1/type-git/pull/428) [`9e6ab6b`](https://github.com/ash-r1/type-git/commit/9e6ab6baee43958000956b4d30e24590188c16ba) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `submodule` and its 11 subcommands against Git 2.55.0 and close their audits. The strict
+  `command()` API now refuses what Git refuses before it touches a submodule:
+
+  - an empty path for `submodule init`, `deinit`, `update`, `status`, `sync` and `absorbgitdirs`,
+    and for `submodule summary` unless its summary limit is 0;
+  - for `submodule add`: an empty repository, or one that is not a relative URL (`./` or `../`),
+    an absolute path or a URL with a colon; a repository with no guessable name and no path; a
+    `--name` that is empty or has a `..` component; and, with a relative repository URL (which
+    Git accepts only from the top level of the work tree), a path that normalizes to nothing
+    (`.`, `a/..`) or leaves the work tree (`../x`), or a normalized path (or without one the
+    guessed name) that starts with `-` without `--force`;
+  - for `submodule update`: a negative `--jobs`, and `--jobs=0`, which makes Git abort with an
+    internal error.
+
+  With a relative repository URL, a `submodule add` path starting with `-` without `--force` is
+  refused even where Git's internal `git add --dry-run` happens to read it as one of its own
+  options (such as `-v`), a type-git restriction.
+
+  A path, given or guessed, passes only if one platform's reading passes every check that applies
+  (the path itself, the submodule name without `--name`, and the leading `-` without `--force`):
+  a repository such as `./a\..\.` guesses `a\..\.` with `/` separators (a usable path but not a
+  valid name) and `.` with `\` separators (a valid name but not a usable path), and a path such
+  as `./a\..\-x` reads as `a\..\-x` (not a valid name) or `-x` (a leading `-`), so both are
+  refused.
+
+- [#426](https://github.com/ash-r1/type-git/pull/426) [`5e35a3b`](https://github.com/ash-r1/type-git/commit/5e35a3ba33ebcece7e65a04b8de650df3f63cf97) Thanks [@ash-r1](https://github.com/ash-r1)! - Check `symbolic-ref` against Git 2.55.0 and close its audit. The strict `command('symbolic-ref', …)` now refuses what Git refuses in every repository: a name that is not a valid reference name when reading or deleting, a name that Git will not update when setting (the pseudorefs `FETCH_HEAD` and `MERGE_HEAD`, while other `*_HEAD` names such as `ORIG_HEAD` are accepted; a name outside `refs/` with any character other than ASCII capital letters and `_`, such as `FOO.BAR`; or a name under `refs/` with an empty, `.` or `..` path component, such as `refs/heads//x`), a target that is not a valid reference name (one level allowed), and a HEAD target outside `refs/` (a union type is checked member by member, so one that includes a target outside `refs/` is rejected; a target typed as a template such as `` `${string}/main` `` is left to the runtime check). A native corpus of 1,115 Git outcomes checks each option word with thirty-three operand shapes, ordered pairs of known option words with a name and with a name and a target, and five fixed sequences.
+
+- [#420](https://github.com/ash-r1/type-git/pull/420) [`6e20956`](https://github.com/ash-r1/type-git/commit/6e20956dab004b703ac23f061cb9229d7e36fd28) Thanks [@ash-r1](https://github.com/ash-r1)! - Fix error classification under a non-English locale. Git translates its messages under `LANG` / `LC_*`, and `GitError.category` is read from Git's English messages. Before this fix, a translated message left the category `unknown`. In that case, `isRetryable()` was false for network failures and `needsAuthentication()` was false for authentication failures.
+
+  type-git now sets `GIT_TEXTDOMAINDIR` to a path that cannot be a directory, so Git prints its messages untranslated. This also replaces any `GIT_TEXTDOMAINDIR` passed in the `env` of `createGit()` or `git.open()`; one passed in the `env` of a single call is still used. Git sets up translation only when that variable names a directory, and it skips the rest of that setup too:
+
+  - Git's messages are untranslated.
+  - `LC_TIME` is not applied, so dates formatted with `%c`, `%a` or `%b` are in English.
+  - With Git before 2.39, `LC_CTYPE` is not applied either, so case-insensitive matching of non-ASCII text (`grep -i`, `log -i --grep`) follows the C locale. Git 2.39 and later apply `LC_CTYPE` separately.
+
+  To keep Git's translations, along with any `GIT_TEXTDOMAINDIR` passed in `env`, pass the new option `localizedMessages: true` to `createGit()`, `TypeGit` or `git.open()`.
+
 ## 0.8.11
 
 ### Patch Changes

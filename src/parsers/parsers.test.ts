@@ -250,6 +250,55 @@ describe('parseLfsProgress', () => {
 describe('detectErrorCategory', () => {
   it('should detect auth errors', () => {
     expect(detectErrorCategory('fatal: Authentication failed for')).toBe('auth');
+    // GIT_TERMINAL_PROMPT=0 with no credential helper answer: user name, or the password for a
+    // user name that is known.
+    expect(
+      detectErrorCategory(
+        "fatal: could not read Username for 'https://example.com': terminal prompts disabled",
+      ),
+    ).toBe('auth');
+    expect(
+      detectErrorCategory(
+        "fatal: could not read Password for 'https://alice@example.com': terminal prompts disabled",
+      ),
+    ).toBe('auth');
+    // The same words inside a quoted repository path are not an authentication failure.
+    expect(
+      detectErrorCategory(
+        "fatal: '/tmp/could not read Password for x' does not appear to be a git repository",
+      ),
+    ).not.toBe('auth');
+    // Also when the quoted path spans lines, or the message is not the last line.
+    expect(
+      detectErrorCategory(
+        "fatal: '/tmp/x\nfatal: could not read Password for 'https://h': y' does not appear " +
+          'to be a git repository\n',
+      ),
+    ).not.toBe('auth');
+    expect(
+      detectErrorCategory("fatal: '/tmp/x\nfatal: could not read Password for 'https://h': y'\n"),
+    ).not.toBe('auth');
+    expect(
+      detectErrorCategory(
+        "Cloning into 'repo'...\nfatal: could not read Username for 'https://h': " +
+          'terminal prompts disabled\n',
+      ),
+    ).toBe('auth');
+    // A submodule clone reports more after the prompt failure.
+    expect(
+      detectErrorCategory(
+        "Cloning into '/w/sub'...\nfatal: could not read Username for 'https://h': " +
+          "terminal prompts disabled\nfatal: clone of 'https://h/sub.git' into submodule path " +
+          "'/w/sub' failed\nFailed to clone 'sub'. Retry scheduled\n",
+      ),
+    ).toBe('auth');
+    // credential.useHttpPath puts the path, apostrophes included, in the prompt.
+    expect(
+      detectErrorCategory(
+        "fatal: could not read Username for 'https://example.com/it's.git': " +
+          'terminal prompts disabled\n',
+      ),
+    ).toBe('auth');
     expect(detectErrorCategory('Permission denied (publickey).')).toBe('auth');
     expect(detectErrorCategory('HTTP 401 Unauthorized')).toBe('auth');
   });
@@ -378,6 +427,28 @@ describe('detectErrorCategory', () => {
         "this repository exists and you have access, make sure you're authenticated.",
       'Repository not found\nThe requested repository does not exist, or you do not have ' +
         'permission to access it.',
+      'remote: TF401019: The Git repository with name or identifier repo does not exist or you ' +
+        'do not have permissions for the operation you are attempting.',
+    ]) {
+      expect(detectErrorCategory(`${missing}\n${after}`), missing).toBe('unknown');
+    }
+  });
+
+  it('should classify the refusals of the Ruby gitlab-shell in older GitLab releases', () => {
+    // That gitlab-shell printed the refusal after a `GitLab: ` prefix, without `remote: `.
+    const after = 'fatal: Could not read from remote repository.\n';
+    for (const refusal of [
+      'GitLab: You are not allowed to push code to this project.',
+      'GitLab: You are not allowed to download code from this project.',
+      'GitLab: You are not allowed to upload code for this project.',
+      'GitLab: This deploy key does not have write access to this project.',
+    ]) {
+      expect(detectErrorCategory(`${refusal}\n${after}`), refusal).toBe('auth');
+    }
+    for (const missing of [
+      'GitLab: The project you were looking for could not be found.',
+      'GitLab: A repository for this project does not exist yet.',
+      "GitLab: You can't push code to an archived project.",
     ]) {
       expect(detectErrorCategory(`${missing}\n${after}`), missing).toBe('unknown');
     }
@@ -410,6 +481,8 @@ describe('detectErrorCategory', () => {
       'x does not appear to be a git repository.txt',
       'You are not allowed to push code.txt',
       'repository access denied.txt',
+      'GitLab: The project you were looking for could not be found.txt',
+      'TF401019: The Git repository with name or identifier x.txt',
     ]) {
       expect(detectErrorCategory(`CONFLICT (content): Merge conflict in ${name}\n`)).toBe(
         'conflict',

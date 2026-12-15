@@ -206,6 +206,8 @@ export class CliRunner {
 
 ### 6.4 Credential Helper ファーストクラスサポート
 
+> **実装状況:** 実装済み。`createGit` と `open()` / `openRaw()` / `openBare()` の両方が同じ `CredentialConfig` を受け取る（`open()` の設定は `createGit` の設定を丸ごと置き換える）。当初の実装方針（`GIT_ASKPASS` と一時スクリプト、`git credential fill` へのパイプ）は使わず、type-git 自身が Git の credential helper として応答する。`provider`・`password`・`token` があると、ランタイムの `RuntimeAdapters.credential`（`SocketCredentialBridge`）が、実行中のランタイムで小さなインラインプログラムを動かす `!` helper を Git に渡し、そのプログラムがコマンドごとのソケット（Unix ドメインソケット、Windows はループバック TCP）経由で親プロセスの provider に問い合わせる。並びは provider → password/token → helper → fallback の順で、Git の helper チェーン（答えがなければ次）として動く。Git が `erase` を呼んだら `onAuthFailure`。`provider`・`password`・`token` があるときは設定ファイル由来の helper を外す（`configuredHelpers: 'keep'` で残す）。Git LFS も同じ helper を使う。SSH は Git が credential helper を使わないため対象外で、`CredentialRequest.protocol` は Git が送る文字列そのもの。`url` を指定すると、その設定は Git の `credential.<url>.*` と同じ照合で一致するリモートにだけ使われる（指定しないと、リポジトリ自身が指定する LFS エンドポイントやサブモジュールの URL にも答えるため、静的な秘密には `url` を付ける）。外部で用意した helper は `helper` と `helperPath` でそのまま使える。以下は当初の設計案。
+
 Git 認証は実運用で最も問題が発生しやすい領域である。本ライブラリでは、宣言的かつ型安全な認証設定 API を提供する：
 
 ```typescript
@@ -688,8 +690,8 @@ stderr/stdout から category を推定するパターンマッチング：
 | `fatal: Authentication failed` | auth |
 | `fatal: unable to access '<url>': …` / `error: RPC failed; … curl <code> …` の行の `The requested URL returned error: 403` | auth |
 | `does not appear to be a git repository` | unknown（リトライしても直らないため network にしない） |
-| ssh サーバーの不存在メッセージ（`ERROR: Repository not found.`・`The project you were looking for could not be found`・`A repository for this project does not exist yet.`・GitLab のアーカイブ済みプロジェクトへの push（`You can't push code to an archived project.`）・`conq: repository does not exist.`・Bitbucket Cloud の `The requested repository either does not exist or you do not have access.`・Bitbucket Data Center の `The requested repository does not exist, or you do not have permission to access it.`） | unknown |
-| ssh サーバーの権限拒否（GitHub の `ERROR: Permission to … denied to …`・`ERROR: The key you are authenticating with has been marked as read only.`、GitLab の `You are not allowed to push/download/upload code …`・`This deploy key does not have write access to this project.`、Bitbucket Cloud の `repository access denied.`（旧 `conq: ` 付きを含む）） | auth |
+| ssh サーバーの不存在メッセージ（`ERROR: Repository not found.`・`The project you were looking for could not be found`・`A repository for this project does not exist yet.`・GitLab のアーカイブ済みプロジェクトへの push（`You can't push code to an archived project.`）・`conq: repository does not exist.`・Bitbucket Cloud の `The requested repository either does not exist or you do not have access.`・Bitbucket Data Center の `The requested repository does not exist, or you do not have permission to access it.`・Azure DevOps の `TF401019: The Git repository with name or identifier …`。GitLab の文言は旧 Ruby 版 gitlab-shell の `GitLab: ` 接頭辞付きも含む） | unknown |
+| ssh サーバーの権限拒否（GitHub の `ERROR: Permission to … denied to …`・`ERROR: The key you are authenticating with has been marked as read only.`、GitLab の `You are not allowed to push/download/upload code …`・`This deploy key does not have write access to this project.`（旧 gitlab-shell の `GitLab: ` 接頭辞付きを含む）、Bitbucket Cloud の `repository access denied.`（旧 `conq: ` 付きを含む）） | auth |
 | 同じ curl エラー行の `Could not resolve host/proxy`・`Failed to connect to`・`Couldn't connect to server`・`Connection (was) timed out/refused/reset`・`Operation/Resolving timed out`・`Operation too slow`・`Empty reply from server`・`transfer closed with`・`end of response with … bytes missing`・`Recv/Send failure`・TLS の切断（`SSL_ERROR_SYSCALL`・`unexpected eof while reading`・`TLS connection was non-properly terminated`・`schannel: failed to receive handshake`）・GnuTLS・Schannel の転送中切断・HTTP/2 ストリームの切断・`returned error: 408/429/502/503/504` | network |
 | `fatal: unable to connect to`（git://）/ `fatal: Could not read from remote repository`（ssh 等） | network |
 | `CONFLICT (content)` | conflict |

@@ -1,6 +1,6 @@
 {
   "name": "type-git",
-  "version": "0.8.11",
+  "version": "0.9.0",
   "description": "Type-safe Git wrapper library with LFS support, progress tracking, and abort control for Node.js/Deno/Bun",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -69,7 +69,7 @@
     "test": "vitest",
     "test:ci": "vitest run",
     "test:bun": "bun test test/bun/",
-    "test:deno": "deno test --allow-run --allow-read --allow-write --allow-env --config deno.json test/deno/",
+    "test:deno": "deno test --allow-run --allow-read --allow-write --allow-env --allow-net --config deno.json test/deno/",
     "test:npm-integration": "./test/npm-integration/run-tests.sh",
     "lint": "biome lint src",
     "lint:fix": "biome lint --write src",

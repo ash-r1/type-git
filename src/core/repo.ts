@@ -553,6 +553,11 @@ export type AddOpts = CheckedOptions<
     chmod?: '+x' | '-x';
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'add'
 >;
@@ -566,6 +571,8 @@ export type BranchInfo = {
   commit: string;
   upstream?: string;
   gone?: boolean;
+  /** Subject of the tip commit; present only when `branch.list` is called with `verbose`. */
+  subject?: string;
 };
 
 /**
@@ -577,7 +584,7 @@ export type BranchOpts = {
   all?: boolean;
   /** List remote branches only */
   remotes?: boolean;
-  /** Show verbose info */
+  /** Also return the subject of each branch's tip commit (`BranchInfo.subject`), as `-v` shows */
   verbose?: boolean;
 
   // New options
@@ -587,7 +594,11 @@ export type BranchOpts = {
   contains?: string;
   /** Only list branches that don't contain the specified commit */
   noContains?: string;
-  /** Abbreviate object names to specified length */
+  /**
+   * Minimum length of `BranchInfo.commit`, as `--abbrev` sets it for `-v` (with or without
+   * `verbose`): 0 returns the full object name, a value below 4 means 4, and the name is longer
+   * when a shorter prefix would be ambiguous. Must be a 32-bit integer.
+   */
   abbrev?: number;
   /** Only list branches whose tips are reachable from the specified commit */
   merged?: string;
@@ -636,6 +647,18 @@ export type BranchDeleteOpts = {
   force?: boolean;
   /** Delete remote-tracking branch */
   remote?: boolean;
+};
+
+/**
+ * Options for git branch -m / -M
+ */
+export type BranchRenameOpts = {
+  /**
+   * Rename even if `newName` already exists, replacing that branch (`-M`). The replaced branch
+   * and its reflog are deleted, so commits only it reached become unreachable. Git still refuses
+   * to replace a branch checked out in any worktree.
+   */
+  force?: boolean;
 };
 
 /**
@@ -700,6 +723,11 @@ export type CheckoutPathOpts = CheckedOptions<
     theirs?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'checkoutPath'
 >;
@@ -770,6 +798,11 @@ export type CommitOpts = CheckedOptions<
     untrackedFiles?: 'no' | 'normal' | 'all';
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
     /** Allow commit with empty message */
     allowEmptyMessage?: boolean;
   },
@@ -1077,6 +1110,11 @@ export type ResetOpts = CheckedOptions<
     intentToAdd?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'reset'
 >;
@@ -1084,27 +1122,35 @@ export type ResetOpts = CheckedOptions<
 /**
  * Options for git rm
  */
-export type RmOpts = {
-  // Existing options
-  /** Force removal */
-  force?: boolean;
-  /** Remove from index only (keep in working tree) */
-  cached?: boolean;
-  /** Allow recursive removal */
-  recursive?: boolean;
-  /** Dry run */
-  dryRun?: boolean;
+export type RmOpts = CheckedOptions<
+  {
+    // Existing options
+    /** Force removal */
+    force?: boolean;
+    /** Remove from index only (keep in working tree) */
+    cached?: boolean;
+    /** Allow recursive removal */
+    recursive?: boolean;
+    /** Dry run */
+    dryRun?: boolean;
 
-  // New options
-  /** Suppress output */
-  quiet?: boolean;
-  /** Exit with zero status even if no files matched */
-  ignoreUnmatch?: boolean;
-  /** Allow removing files outside of sparse-checkout cone */
-  sparse?: boolean;
-  /** Read pathspecs from file instead of command line */
-  pathspecFromFile?: string;
-};
+    // New options
+    /** Suppress output */
+    quiet?: boolean;
+    /** Exit with zero status even if no files matched */
+    ignoreUnmatch?: boolean;
+    /** Allow removing files outside of sparse-checkout cone */
+    sparse?: boolean;
+    /** Read pathspecs from file instead of command line */
+    pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
+  },
+  'rm'
+>;
 
 /**
  * Stash entry
@@ -1140,6 +1186,11 @@ export type StashPushOpts = CheckedOptions<
     all?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'stashPush'
 >;
@@ -1483,6 +1534,11 @@ export type RestoreOpts = CheckedOptions<
     ignoreSkipWorktreeBits?: boolean;
     /** Read pathspecs from file */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'restore'
 >;
@@ -1878,7 +1934,12 @@ export type LfsPruneOpts = {
   dryRun?: boolean;
   /** Verify remote copies before pruning */
   verifyRemote?: boolean;
-  /** Verify unreferenced copies */
+  /** With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`) */
+  verifyUnreachable?: boolean;
+  /**
+   * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
+   * option now sends `--verify-unreachable`.
+   */
   verifyUnreferenced?: boolean;
 
   // New options
@@ -1886,8 +1947,12 @@ export type LfsPruneOpts = {
   recent?: boolean;
   /** Show verbose output */
   verbose?: boolean;
-  /** When unverified behavior: panic or ignore */
-  whenUnverified?: 'panic' | 'ignore';
+  /**
+   * What to do when objects are not found on the remote during verification
+   * (`--when-unverified`): `halt` stops, `continue` goes on without pruning them. The
+   * deprecated `panic` and `ignore`, which Git LFS refuses, now send `halt` and `continue`.
+   */
+  whenUnverified?: 'halt' | 'continue' | 'panic' | 'ignore';
 };
 
 /**
@@ -2832,9 +2897,9 @@ export interface BranchOperations {
   /**
    * Rename a branch
    *
-   * Wraps: `git branch -m <old> <new>`
+   * Wraps: `git branch -m <old> <new>` (`-M` with `force`)
    */
-  rename(oldName: string, newName: string, opts?: ExecOpts): Promise<void>;
+  rename(oldName: string, newName: string, opts?: BranchRenameOpts & ExecOpts): Promise<void>;
 }
 
 /**
