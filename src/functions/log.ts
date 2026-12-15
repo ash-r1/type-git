@@ -3,7 +3,7 @@ import { validateOptions } from '../core/option-rules.js';
 import type { Commit, LogOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
-import { GIT_LOG_FORMAT, parseGitLog } from '../parsers/index.js';
+import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../parsers/index.js';
 
 /**
  * Get commit log
@@ -18,12 +18,16 @@ import { GIT_LOG_FORMAT, parseGitLog } from '../parsers/index.js';
 export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promise<Commit[]> {
   const { runner, context } = repoStateOf(repo);
   validateOptions('log', opts);
-  const format = opts?.useMailmap
+  const base = opts?.useMailmap
     ? GIT_LOG_FORMAT.replace('%an', '%aN')
         .replace('%ae', '%aE')
         .replace('%cn', '%cN')
         .replace('%ce', '%cE')
     : GIT_LOG_FORMAT;
+  // Extra fields follow the fixed ones in this order: %D (decorations), then %S (source).
+  const decorate = opts?.decorate === true;
+  const source = opts?.source === true;
+  const format = `${base}${decorate ? '%x00%D' : ''}${source ? '%x00%S' : ''}`;
   const args = [
     'log',
     '-z',
@@ -100,6 +104,22 @@ export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promis
     args.push('--reverse');
   }
 
+  if (decorate) {
+    // Full names keep `%D` unambiguous: every ref starts with `refs/`, so the markers `HEAD`,
+    // `grafted` and `replaced` cannot be mistaken for a branch of the same name.
+    args.push('--decorate=full');
+    for (const pattern of asList(opts?.decorateRefs)) {
+      args.push(`--decorate-refs=${pattern}`);
+    }
+    for (const pattern of asList(opts?.decorateRefsExclude)) {
+      args.push(`--decorate-refs-exclude=${pattern}`);
+    }
+  }
+
+  if (source) {
+    args.push('--source');
+  }
+
   // ref must be placed after all options (positional argument)
   if (opts?.ref !== undefined) {
     args.push(checkedRevision('log', 'ref', opts.ref));
@@ -109,9 +129,9 @@ export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promis
     signal: opts?.signal,
   });
 
-  const parsed = parseGitLog(result.stdout);
+  const parsed = parseGitLogWithExtras(result.stdout, Number(decorate) + Number(source));
 
-  return parsed.map((p) => ({
+  return parsed.map(({ commit: p, extras }) => ({
     hash: p.hash,
     abbrevHash: p.abbrevHash,
     parents: p.parents,
@@ -127,5 +147,11 @@ export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promis
     },
     subject: p.subject,
     body: p.body,
+    ...(decorate ? { decorations: parseFullDecorations(extras[0]!) } : {}),
+    ...(source ? { source: extras[decorate ? 1 : 0]! } : {}),
   }));
+}
+
+function asList(value: string | string[] | undefined): string[] {
+  return value === undefined ? [] : typeof value === 'string' ? [value] : value;
 }

@@ -163,7 +163,34 @@ export type Commit = {
   };
   subject: string;
   body: string;
+  /**
+   * Refs that decorate this commit, in Git's order. Present only when `log()` ran with
+   * `decorate: true`.
+   */
+  decorations?: CommitDecoration[];
+  /**
+   * The ref given on the command line by which `log()` reached this commit (Git's `%S`), such
+   * as `HEAD`, `main` or `refs/heads/main` under `all`. Present only with `source: true`.
+   */
+  source?: string;
 };
+
+/**
+ * One decoration of a commit, parsed from `git log --decorate=full` (`%D`).
+ *
+ * - `head`: `HEAD` points at this commit. `target` is the full ref name HEAD is attached to
+ *   (`HEAD -> refs/heads/main`), or absent while HEAD is detached. An attached HEAD's branch is
+ *   also listed as its own `ref` entry.
+ * - `ref`: a full ref name such as `refs/heads/main`, `refs/remotes/origin/main`,
+ *   `refs/tags/v1.0.0` or `refs/stash`.
+ * - `grafted`: the commit is a shallow boundary (its parents are cut off).
+ * - `replaced`: the commit is replaced by `git replace`.
+ */
+export type CommitDecoration =
+  | { kind: 'head'; target?: string }
+  | { kind: 'ref'; ref: string }
+  | { kind: 'grafted' }
+  | { kind: 'replaced' };
 
 /**
  * Options for git log
@@ -189,16 +216,30 @@ export type LogOpts = CheckedOptions<
     firstParent?: boolean;
 
     // New options
-    /** @deprecated Use raw() for this operation or output format. */
+    /**
+     * Fill `Commit.source` with the ref given on the command line by which each commit was
+     * reached (`--source`, `%S`). Without `ref` or `all` this is `HEAD`.
+     */
     source?: boolean;
     /** Use mailmap file to map author names */
     useMailmap?: boolean;
-    /** @deprecated Use raw() for this operation or output format. */
-    decorateRefs?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    decorateRefsExclude?: string;
-    /** @deprecated Use raw() for this operation or output format. */
-    decorate?: 'short' | 'full' | 'auto' | 'no';
+    /**
+     * Only decorate with refs matching these patterns (`--decorate-refs=<pattern>`, repeatable).
+     * Requires `decorate: true`. A pattern is a ref prefix or a glob, as in Git. When any pattern
+     * is given, `HEAD` is decorated only if a pattern matches it.
+     */
+    decorateRefs?: string | string[];
+    /**
+     * Do not decorate with refs matching these patterns (`--decorate-refs-exclude=<pattern>`,
+     * repeatable). Requires `decorate: true`.
+     */
+    decorateRefsExclude?: string | string[];
+    /**
+     * Fill `Commit.decorations` with the refs that point at each commit. type-git always asks Git
+     * for full ref names (`--decorate=full`) so a branch named like `grafted` cannot be confused
+     * with a decoration marker. The `log.excludeDecoration` config still applies.
+     */
+    decorate?: boolean;
     /** @deprecated Use raw() for this operation or output format. */
     stat?: boolean;
     /** @deprecated Use raw() for this operation or output format. */

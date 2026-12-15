@@ -676,19 +676,23 @@
       "decorateRefs": [
         "undefined",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
       ],
       "decorateRefsExclude": [
         "undefined",
         "\"\"",
-        "\"value\""
+        "\"value\"",
+        "[]",
+        "[\"\"]",
+        "[\"value\"]"
       ],
       "decorate": [
         "undefined",
-        "\"short\"",
-        "\"full\"",
-        "\"auto\"",
-        "\"no\""
+        "false",
+        "true"
       ],
       "stat": [
         "undefined",
@@ -748,11 +752,13 @@
         "\"value\""
       ]
     },
-    "total": "8099671023360",
-    "accepted": "377913600",
-    "nodes": 102,
+    "total": "19439210456064",
+    "accepted": "43082150400",
+    "nodes": 83,
     "isolatedRuleWitnesses": {
       "log.unsupported": "{\"stat\":false}",
+      "log.decorateRefs-decorate": "{\"decorateRefs\":\"\"}",
+      "log.decorateRefsExclude-decorate": "{\"decorateRefsExclude\":\"\"}",
       "log.maxCount": "{\"maxCount\":1.5}",
       "log.skip": "{\"skip\":1.5}"
     }
