@@ -30,3 +30,21 @@ git.command('log', [['--no-walk'], ['--graph'], ['-n', '1'], { operand: 'HEAD' }
 git.command('log', [['--no-walk'], ['--graph'], ['--all'], { operand: 'HEAD' }]);
 // @ts-expect-error A count before --no-walk does not clear it.
 git.command('log', [['-1'], ['--no-walk'], ['--graph'], { operand: 'HEAD' }]);
+// Each --not flips the words after it, so an even number leaves them interesting.
+// @ts-expect-error Two --not words cancel.
+git.command('log', [['--no-walk'], ['--graph'], ['--not'], ['--not'], { operand: 'HEAD' }]);
+// @ts-expect-error A --not after the words changes nothing.
+git.command('log', [['--no-walk'], ['--graph'], { operand: 'HEAD' }, ['--not']]);
+git.command('log', [['--no-walk'], ['--graph'], ['--not'], { operand: 'HEAD' }, ['--not']]);
+// shortlog and blame apply counts before --no-walk, so a count does not clear it.
+// @ts-expect-error The count is applied first.
+git.command('shortlog', [['--no-walk'], ['--graph'], ['-1'], { operand: 'HEAD' }]);
+git.command('shortlog', [['--no-walk'], ['--graph'], ['--do-walk'], { operand: 'HEAD' }]);
+// cherry-pick and revert start with --no-walk like show.
+// @ts-expect-error A positive revision keeps it.
+git.command('cherry-pick', [['--graph'], { operand: 'HEAD' }]);
+git.command('cherry-pick', [['--graph'], ['-1'], { operand: 'HEAD' }]);
+git.command('revert', [['--graph'], { operand: 'HEAD~1..HEAD' }]);
+// A union token may be --not, so the rule is left to the runtime.
+declare const maybeNot: ['--not'] | ['--all'];
+git.command('log', [['--no-walk'], ['--graph'], maybeNot, { operand: 'HEAD' }]);

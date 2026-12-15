@@ -20,9 +20,12 @@ const COMMANDS = [
   'diff-tree',
   'diff-index',
   'diff-files',
-  'shortlog',
   'fast-export',
 ] as const;
+
+/** Newer Git names the option pair; older releases such as 2.25 say "cannot combine". */
+const CONFLICT =
+  /options '--no-walk' and '--graph' cannot be used together|cannot combine --no-walk with --graph/;
 
 type Case = readonly [words: readonly string[], accepted: boolean];
 
@@ -48,7 +51,11 @@ const CASES: readonly Case[] = [
   [['--no-walk', '--graph', 'HEAD^-'], true],
   [['--no-walk', '--graph', 'HEAD', '^HEAD~1'], true],
   [['--no-walk', '--graph', '--not', 'HEAD'], true],
-  [['--no-walk', '--graph', 'HEAD', '--not'], true],
+  [['--no-walk', '--graph', '--not', 'HEAD', '--not', 'HEAD'], true],
+  [['--no-walk', '--graph', '--not', '--not', '--not', 'HEAD'], true],
+  // Each --not flips the words after it, so an even number leaves them interesting.
+  [['--no-walk', '--graph', 'HEAD', '--not'], false],
+  [['--no-walk', '--graph', '--not', '--not', 'HEAD'], false],
   // A count or --do-walk re-enables walking.
   [['--no-walk', '--graph', '-1', 'HEAD'], true],
   [['--no-walk', '--graph', '--do-walk', 'HEAD'], true],
@@ -122,12 +129,75 @@ describe('--no-walk with --graph and revision words', () => {
       } else {
         expect(build, label).toThrow(GitArgumentError);
         expect(result.status, label).not.toBe(0);
-        expect(result.stderr, label).toContain(
-          "options '--no-walk' and '--graph' cannot be used together",
-        );
+        expect(result.stderr, label).toMatch(CONFLICT);
       }
       if (result.status === 0) {
         expect(build, label).not.toThrow();
+      }
+    }
+  });
+
+  it('shortlog and blame apply a count before --no-walk, so the count does not clear it', () => {
+    const cases: readonly (readonly [string, readonly string[], boolean])[] = [
+      ['shortlog', ['--no-walk', '--graph', '-1', 'HEAD'], false],
+      ['shortlog', ['--no-walk', '--graph', '--max-count=1', 'HEAD'], false],
+      ['shortlog', ['--no-walk', '--graph', '--do-walk', 'HEAD'], true],
+      ['shortlog', ['--no-walk', '--graph', 'HEAD'], false],
+      ['shortlog', ['--no-walk', '--graph', '^HEAD'], true],
+      ['blame', ['--no-walk', '--graph', '-1', 'HEAD', '--', 'f'], false],
+      ['blame', ['--no-walk', '--graph', '--max-count=1', 'HEAD', '--', 'f'], false],
+      ['blame', ['--no-walk', '--graph', '^HEAD', '--', 'f'], true],
+      // fast-export drops "--" in its first pass, so --not after it still flips the next word.
+      ['fast-export', ['--no-walk', '--graph', 'HEAD', '--', '--not', 'HEAD~1'], true],
+      // Left to Git: log keeps "--", so these are paths, but type-git counts the flip anyway.
+      ['log', ['--no-walk', '--graph', 'HEAD', '--', '--not', 'HEAD~1'], true],
+      ['log', ['--no-walk', '--graph', 'HEAD', '--', '--not'], false],
+      // blame's own count options no longer leave --no-walk set.
+      ['blame', ['-1', '--', 'f', 'HEAD'], true],
+    ];
+    for (const [command, words, accepted] of cases) {
+      const label = JSON.stringify([command, ...words]);
+      const result = native([command, ...words]);
+      const build = () => commandArguments(command as never, tokens(words) as never);
+      if (accepted) {
+        expect(build, label).not.toThrow();
+      } else {
+        expect(build, label).toThrow(/no-walk-graph/);
+        expect(result.stderr, label).toMatch(CONFLICT);
+      }
+      if (result.status === 0) {
+        expect(build, label).not.toThrow();
+      }
+    }
+  });
+
+  it('cherry-pick and revert start with --no-walk like show', () => {
+    for (const command of ['cherry-pick', 'revert'] as const) {
+      for (const words of [
+        ['--graph', 'HEAD'],
+        ['--graph', 'HEAD~1', 'HEAD'],
+      ]) {
+        const label = JSON.stringify([command, ...words]);
+        expect(() => commandArguments(command, tokens(words) as never), label).toThrow(
+          /no-walk-graph/,
+        );
+        // Git dies before it touches the repository.
+        const result = native([command, ...words]);
+        expect(result.status, label).toBe(128);
+        expect(result.stderr, label).toMatch(CONFLICT);
+      }
+      // A count, --do-walk or an uninteresting revision clears it; Git is not run here because it
+      // would replay commits. The first pass drops "--", so --not after it still flips.
+      for (const words of [
+        ['--graph', '-1', 'HEAD'],
+        ['--graph', '--do-walk', 'HEAD'],
+        ['--graph', 'HEAD~1..HEAD'],
+        ['--graph', 'HEAD', '--', '--not', 'HEAD~1'],
+      ]) {
+        expect(
+          () => commandArguments(command, tokens(words) as never),
+          JSON.stringify([command, ...words]),
+        ).not.toThrow();
       }
     }
   });

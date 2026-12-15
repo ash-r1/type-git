@@ -1022,8 +1022,9 @@
             ]
           },
           {
-            "key": "not",
-            "test": "inactive"
+            "key": "argumentTokens",
+            "test": "noOperandAfterOddFlag",
+            "flag": "--not"
           },
           {
             "key": "all",
@@ -1086,7 +1087,7 @@
         ],
         "origin": "git",
         "source": "Git 2.55.0 revision.c:setup_revisions (no_walk with revs->graph: die); handle_revision_arg (an UNINTERESTING revision clears no_walk)",
-        "reason": "setup_revisions dies when --no-walk is still in effect together with --graph, and only an uninteresting revision clears no_walk while words are read. A word that does not start with \"^\" and holds no \"..\", \"^!\" or \"^-\" cannot be one, and a path does not clear it either, so such words keep the rule. Words that may be uninteresting, --not anywhere, and the pending-object options are left to Git."
+        "reason": "setup_revisions dies when --no-walk is still in effect together with --graph, and only an uninteresting revision clears no_walk while words are read. A word that does not start with \"^\" and holds no \"..\", \"^!\" or \"^-\" cannot be one unless an odd number of --not words precede it (each --not flips the next words), and a path does not clear no_walk either, so such words keep the rule. Words that may be uninteresting, words after an odd number of --not, and the pending-object options are left to Git."
       },
       {
         "id": "revision.graph-lanes",

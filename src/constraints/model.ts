@@ -46,6 +46,11 @@ export type Predicate =
   | { key: string; test: 'lengthEquals'; value: number }
   /** An array holds at least `atLeast` words that do not end with `suffix`. */
   | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number }
+  /**
+   * Argument tokens put no operand after an odd number of `flag` words (options or operands),
+   * such as the revisions that `--not` turns uninteresting.
+   */
+  | { key: string; test: 'noOperandAfterOddFlag'; flag: string }
   /** An array holds only strings, none starting with a prefix or holding an infix. */
   | {
       key: string;
@@ -119,6 +124,30 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
         value.filter((item) => typeof item !== 'string' || !item.endsWith(predicate.suffix))
           .length >= predicate.atLeast
       );
+    case 'noOperandAfterOddFlag': {
+      if (!Array.isArray(value)) {
+        return false;
+      }
+      // A first parse-options pass can drop "--" and leave a later flag word to the revision
+      // parser, so "--" does not end the scan and a word equal to the flag also flips.
+      let odd = false;
+      for (const token of value) {
+        if (Array.isArray(token)) {
+          if (token[0] === predicate.flag) {
+            odd = !odd;
+          }
+        } else if (token !== null && typeof token === 'object' && 'operand' in token) {
+          if (token.operand === predicate.flag) {
+            odd = !odd;
+          } else if (odd) {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      }
+      return true;
+    }
     case 'noneMarked':
       return (
         Array.isArray(value) &&
