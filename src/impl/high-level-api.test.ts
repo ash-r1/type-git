@@ -210,6 +210,56 @@ describe('High-level API', () => {
       expect(branches.some((b) => b.name === 'old-name')).toBe(false);
       expect(branches.some((b) => b.name === 'new-name')).toBe(true);
     });
+
+    it('returns the tip subject with verbose, and only then', async () => {
+      const repo = await initRepoWithCommit(join(tempDir, 'repo'));
+
+      const plain = await repo.branch.list();
+      expect(plain[0]).not.toHaveProperty('subject');
+      const verbose = await repo.branch.list({ verbose: true });
+      expect(verbose.map((b) => b.subject)).toEqual(['Initial commit']);
+      expect(verbose[0]?.commit).toBe(plain[0]?.commit);
+    });
+
+    it('abbreviates the commit as --abbrev does for -v', async () => {
+      const repo = await initRepoWithCommit(join(tempDir, 'repo'));
+      const full = (await repo.revParse('HEAD')).trim();
+
+      // git branch -v --abbrev=<n>: 0 is the full name, below 4 is 4, past the length is full.
+      for (const [abbrev, length] of [
+        [0, full.length],
+        [1, 4],
+        [-1, 4],
+        [12, 12],
+        [full.length + 10, full.length],
+      ] as const) {
+        const [branch] = await repo.branch.list({ abbrev });
+        expect(branch?.commit).toBe(full.slice(0, length));
+      }
+      for (const abbrev of [1.5, 2 ** 31, -(2 ** 31) - 1, Number.NaN]) {
+        await expect(repo.branch.list({ abbrev })).rejects.toThrow(GitArgumentError);
+      }
+    });
+
+    it('keeps trailing whitespace in the verbose subject', async () => {
+      const repo = await initRepoWithCommit(join(tempDir, 'repo'));
+      await repo.raw(['commit', '--allow-empty', '--cleanup=verbatim', '-m', ' lead  trail \t']);
+      const [branch] = await repo.branch.list({ verbose: true });
+      expect(branch?.subject).toBe(' lead  trail \t');
+    });
+
+    it('reports the verbose subject exactly as Git prints it, a trailing CR included', async () => {
+      const repo = await initRepoWithCommit(join(tempDir, 'repo'));
+      await repo.raw(['commit', '--allow-empty', '--cleanup=verbatim', '-m', 'tail\r']);
+      const printed = await repo.raw([
+        'for-each-ref',
+        '--format=%(contents:subject)%00',
+        'refs/heads/',
+      ]);
+      const [branch] = await repo.branch.list({ verbose: true });
+      // Git 2.25 keeps the CR at the end of the subject; later versions drop it.
+      expect(branch?.subject).toBe(printed.stdout.split('\0')[0]);
+    });
   });
 
   describe('checkout', () => {
