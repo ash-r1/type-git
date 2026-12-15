@@ -325,6 +325,10 @@ describe('typed commands against Git LFS', () => {
       [['--unified', -1]],
       [['--interactive'], ['--chmod', 'ignored']],
     ]) {
+      // Git before 2.37 refuses --chmod with --interactive (exit 128) instead of ignoring it.
+      if (!gitAtLeast(2, 37) && args.some((arg) => arg[0] === '--interactive')) {
+        continue;
+      }
       // `git add -U<n>` (honoured by the interactive patch modes) arrived in Git 2.51.
       if (!gitAtLeast(2, 51) && args.some((arg) => arg[0] === '--unified')) {
         continue;

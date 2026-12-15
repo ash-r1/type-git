@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { lfsAtLeast } from '../../test/support/git-version.js';
+import { gitAtLeast, lfsAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import type { Git } from '../core/git.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -292,7 +292,8 @@ it('shared repository contracts through the Node TypeGit entrypoint', async () =
     const git = await TypeGit.create({
       home: directory,
       companionBinaries: { gitk: 'git' },
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+      // Git before 2.30 needs legacy mode (README: Requirements).
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' || !gitAtLeast(2, 30),
     });
     await checkRepositoryContract(git, directory, (path, value) => writeFile(path, value));
   } finally {
@@ -332,7 +333,8 @@ it('shared workflow contracts through the Node TypeGit entrypoint', async () => 
   try {
     const git = await TypeGit.create({
       home: directory,
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+      // Git before 2.30 needs legacy mode (README: Requirements).
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' || !gitAtLeast(2, 30),
     });
     await checkWorkflowContract(git, directory, {
       write: (path, value) => writeFile(path, value),

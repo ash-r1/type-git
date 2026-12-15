@@ -1749,7 +1749,9 @@ describe('option constraints against independent Git executions', () => {
       force: true,
       forceWithLease: { refname: 'refs/heads/main', expect: '' },
     });
-    await repo.fetch({ remote: 'origin', tags: true, noTags: true, jobs: 0, deepen: 0 });
+    // Git 2.39 hits BUG() for `fetch --jobs=0` (observed; fixed in 2.40, RelNotes 2.40.0).
+    const jobs = gitAtLeast(2, 39) && !gitAtLeast(2, 40) ? 1 : 0;
+    await repo.fetch({ remote: 'origin', tags: true, noTags: true, jobs, deepen: 0 });
     expect((await remote.raw(['rev-parse', 'main'])).stdout.trim()).toBe(
       (await repo.raw(['rev-parse', 'HEAD'])).stdout.trim(),
     );

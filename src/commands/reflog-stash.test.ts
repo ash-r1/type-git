@@ -10,7 +10,6 @@ import { GitArgumentError } from '../core/types.js';
 import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 // `git reflog list` arrived in Git 2.45, `drop` in 2.50 and `write` in 2.52.
 const reflogWrite = gitAtLeast(2, 52);
 // Git 2.55's revision parser frees argv storage retained by pickaxe.
@@ -80,7 +79,8 @@ describe('reflog operations and stash diff delegation', () => {
   it('accepts ignored extra exists operands and independent expire selections', async () => {
     expect((await strict(repo).command('reflog exists', [{ operand: 'HEAD' }])).exitCode).toBe(0);
     const extra = direct(['reflog', 'exists', 'HEAD', 'ignored-extra']);
-    if (legacy) {
+    // Git 2.36 ignores extra `reflog exists` operands; earlier Git prints the usage.
+    if (!gitAtLeast(2, 36)) {
       expect(extra.status).not.toBe(0);
     } else {
       expect(extra.status).toBe(0);
@@ -193,7 +193,7 @@ describe('reflog operations and stash diff delegation', () => {
       expect(direct(['stash', 'show', flag, '', '-p']).status).not.toBe(0);
     }
   });
-  it.skipIf(legacy)('retains valid empty long regex values', async () => {
+  it.skipIf(!gitAtLeast(2, 30))('retains valid empty long regex values', async () => {
     // The option parser accepts the empty value everywhere. Whether the empty pattern compiles is
     // up to the C library: glibc and the Windows build accept it, while macOS regcomp() rejects
     // it and Git exits 129. The grammar check must pass it to Git either way.

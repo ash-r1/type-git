@@ -10,7 +10,6 @@ import { GitArgumentError } from '../core/types.js';
 import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 // The `git config` subcommands (get, set, unset, list, edit, ...) arrived in Git 2.46.
 const configSubcommands = gitAtLeast(2, 46);
 describe('config and notes command grammars', () => {
@@ -232,8 +231,9 @@ describe('config and notes command grammars', () => {
       'stash create',
       words.map((operand) => ({ operand })),
     );
-    if (legacy) {
-      // Git 2.25's parent parser handles help before dispatching to create.
+    if (!gitAtLeast(2, 38)) {
+      // Git before 2.38 (2.25 in the legacy job) runs a parent parser that handles help before
+      // dispatching to create.
       expect(created.exitCode).toBe(129);
       const native = direct(['stash', 'create', ...words]);
       expect(native.status).toBe(129);

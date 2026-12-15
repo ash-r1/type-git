@@ -203,7 +203,8 @@ describe('merge, rebase and sequencer parser grammars', () => {
         compare(name, [['--quit'], ['--strategy', 'unused']], ['--quit', '--strategy=unused']);
       }
       compare(name, [['--quit'], ['--strategy-option', '']], ['--quit', '--strategy-option=']);
-      if (legacy) {
+      // Git 2.41 accepts a cleared --strategy-option vector with --quit; earlier Git refuses it.
+      if (!gitAtLeast(2, 41)) {
         expect(
           direct([name, '--quit', '--strategy-option=unused', '--no-strategy-option']).status,
         ).not.toBe(0);

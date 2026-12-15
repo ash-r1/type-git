@@ -12,7 +12,6 @@ import { commandArguments, commandUsesNativeABI } from './build.js';
 import { commandSpecs } from './catalogue.js';
 import type { GitCommandName } from './types.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 // Git 2.46 rebuilt `git config` around subcommands: it refuses --no-get, accepts operands after
 // --edit and dispatches `config get`; Git 2.45 added --comment. Earlier Git differs natively.
 const configSubcommands = gitAtLeast(2, 46);
@@ -244,7 +243,8 @@ describe('native fallback and first-word dispatch', () => {
   it('uses reflog show as the fallback while preserving child-specific constraints', () => {
     compare('reflog', [['--format', '%gd'], { operand: 'HEAD' }], ['--format=%gd', 'HEAD'], true);
     compare('reflog', [{ operand: 'show' }, ['--format', '%gd']], ['show', '--format=%gd'], true);
-    if (!legacy) {
+    // Git 2.36 ignores extra `reflog exists` operands; earlier Git prints the usage.
+    if (gitAtLeast(2, 36)) {
       compare(
         'reflog',
         [{ operand: 'exists' }, { operand: 'HEAD' }, { operand: 'extra' }],

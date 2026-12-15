@@ -11,7 +11,6 @@ import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 // Releases (observed on every Git from 2.43 to 2.55) whose native parser these comparisons need:
 // --max-count-oldest (2.55), the empty-pickaxe refusal (2.49), and a --file= that survives
 // --no-file as a conflicting commit message source (2.52; earlier --no-file dropped it).
@@ -96,7 +95,8 @@ describe('revision and diff parser constraints', () => {
     }
   });
 
-  it.skipIf(legacy)(
+  // Releases (observed from Git 2.26 on) whose native parser the next comparisons need.
+  it.skipIf(!gitAtLeast(2, 42))(
     'matches all ordered output-format pairs and selected resetting triples',
     () => {
       const outputFlags = ['--name-only', '--name-status', '--check', '-s', '-p', '--no-no-patch'];
@@ -124,37 +124,40 @@ describe('revision and diff parser constraints', () => {
       }
     },
   );
-  it.skipIf(legacy)('matches traversal toggles and immediate, asymmetric cherry selection', () => {
-    for (const flags of [
-      ['--graph', '--reverse'],
-      ['--graph', '--reverse', '--reverse'],
-      ['--graph', '--reverse', '--no-graph'],
-      ['--walk-reflogs', '--reverse'],
-      ['--graph', '--children'],
-      ['--graph', '--no-graph', '--children'],
-      ['--parents', '--children'],
-      ['--walk-reflogs', '--ancestry-path'],
-      ['--cherry-mark', '--cherry-pick'],
-      ['--cherry-pick', '--cherry'],
-      ['--cherry', '--cherry-pick'],
-      ['--cherry', '--left-only'],
-      ['--left-only', '--right-only'],
-      ['--graph', '--show-linear-break'],
-      ['--stdin', '--stdin'],
-    ]) {
+  it.skipIf(!gitAtLeast(2, 36))(
+    'matches traversal toggles and immediate, asymmetric cherry selection',
+    () => {
+      for (const flags of [
+        ['--graph', '--reverse'],
+        ['--graph', '--reverse', '--reverse'],
+        ['--graph', '--reverse', '--no-graph'],
+        ['--walk-reflogs', '--reverse'],
+        ['--graph', '--children'],
+        ['--graph', '--no-graph', '--children'],
+        ['--parents', '--children'],
+        ['--walk-reflogs', '--ancestry-path'],
+        ['--cherry-mark', '--cherry-pick'],
+        ['--cherry-pick', '--cherry'],
+        ['--cherry', '--cherry-pick'],
+        ['--cherry', '--left-only'],
+        ['--left-only', '--right-only'],
+        ['--graph', '--show-linear-break'],
+        ['--stdin', '--stdin'],
+      ]) {
+        compare(
+          'log',
+          flags.map((f) => [f]),
+          flags,
+        );
+      }
+      compare('log', [['--grep-reflog', 'initial']], ['--grep-reflog=initial']);
       compare(
         'log',
-        flags.map((f) => [f]),
-        flags,
+        [['--walk-reflogs'], ['--grep-reflog', 'initial']],
+        ['--walk-reflogs', '--grep-reflog=initial'],
       );
-    }
-    compare('log', [['--grep-reflog', 'initial']], ['--grep-reflog=initial']);
-    compare(
-      'log',
-      [['--walk-reflogs'], ['--grep-reflog', 'initial']],
-      ['--walk-reflogs', '--grep-reflog=initial'],
-    );
-  });
+    },
+  );
   it.skipIf(!maxCountOldest)(
     'retains the max-count-oldest transition rules instead of a final-state exclusion',
     () => {
@@ -232,21 +235,24 @@ describe('revision and diff parser constraints', () => {
       }
     },
   );
-  it.skipIf(legacy)('resets combined-all-paths when a later merge-diff mode replaces it', () => {
-    for (const flags of [
-      ['--combined-all-paths'],
-      ['-c', '--combined-all-paths'],
-      ['--combined-all-paths', '--dd'],
-      ['--dd', '--combined-all-paths'],
-      ['-c', '--combined-all-paths', '--no-diff-merges'],
-      ['--no-diff-merges', '--combined-all-paths'],
-    ]) {
-      for (const name of ['log', 'show', 'diff-tree'] as const) {
-        compare(name, [...flags.map((f) => [f]), { operand: 'HEAD' }], [...flags, 'HEAD']);
+  it.skipIf(!gitAtLeast(2, 43))(
+    'resets combined-all-paths when a later merge-diff mode replaces it',
+    () => {
+      for (const flags of [
+        ['--combined-all-paths'],
+        ['-c', '--combined-all-paths'],
+        ['--combined-all-paths', '--dd'],
+        ['--dd', '--combined-all-paths'],
+        ['-c', '--combined-all-paths', '--no-diff-merges'],
+        ['--no-diff-merges', '--combined-all-paths'],
+      ]) {
+        for (const name of ['log', 'show', 'diff-tree'] as const) {
+          compare(name, [...flags.map((f) => [f]), { operand: 'HEAD' }], [...flags, 'HEAD']);
+        }
       }
-    }
-  });
-  it.skipIf(legacy)(
+    },
+  );
+  it.skipIf(!gitAtLeast(2, 36))(
     'requires object enumeration for active filters and permits clearing the filter',
     () => {
       compare('log', [['--filter', 'blob:none']], ['--filter=blob:none']);

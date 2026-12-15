@@ -10,7 +10,6 @@ import { GitArgumentError } from '../core/types.js';
 import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 // Releases (observed on every Git from 2.43 to 2.55) where the pinned 2.55.0 apply/am parsers
 // arrived: apply --ours/--theirs/--union (2.47), checked -C (2.50) and -p (2.54) counts, and the
 // am mode table of docs/design/command-exploration.json (2.46).
@@ -165,7 +164,8 @@ describe('patch application parser grammars', () => {
       ['--show-current-patch=raw', '--continue'],
       ['--continue', '--patch-format=mbox', '--no-patch-format'],
       ['--continue', '--patch-format=invalid', '--patch-format=mbox'],
-      ...(legacy
+      // am --empty and --quoted-cr arrived in Git 2.32.
+      ...(!gitAtLeast(2, 32)
         ? []
         : [
             ['--continue', '--empty=KEEP', '--empty=keep'],
@@ -174,7 +174,8 @@ describe('patch application parser grammars', () => {
           ]),
     ];
     for (const flags of cases) {
-      if (legacy && flags.some((flag) => flag.startsWith('--show-current-patch='))) {
+      // --show-current-patch=<mode> arrived in Git 2.26.
+      if (!gitAtLeast(2, 26) && flags.some((flag) => flag.startsWith('--show-current-patch='))) {
         expect(direct(['am', ...flags]).stderr).toContain('takes no value');
         continue;
       }
@@ -189,7 +190,9 @@ describe('patch application parser grammars', () => {
     }
   });
 
-  it.skipIf(legacy)('validates callback enums before comparing command modes', () => {
+  // Git 2.43 reports "invalid value for '--show-current-patch'"; earlier releases word it
+  // differently.
+  it.skipIf(!gitAtLeast(2, 43))('validates callback enums before comparing command modes', () => {
     const actual = direct(['am', '--continue', '--show-current-patch=invalid']);
     expect(actual.error).toBeUndefined();
     expect(actual.status).not.toBe(0);

@@ -10,7 +10,6 @@ import { GitArgumentError } from '../core/types.js';
 import { strict } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 // Git 2.47 treats an empty --file= as no file (commit and tag); earlier Git refuses it.
 const emptyFilename = gitAtLeast(2, 47);
 // `git stash export` and `git stash import` arrived in Git 2.51.
@@ -109,8 +108,8 @@ describe('native CLI scopes', () => {
             ...(nul ? ['-z'] : []),
           ];
           const actual = direct(['worktree', 'list', ...argv]);
-          // Git 2.25 predates worktree list --verbose and -z.
-          if (legacy && (nul || verbose)) {
+          // Git 2.36 added worktree list --verbose and -z.
+          if (!gitAtLeast(2, 36) && (nul || verbose)) {
             continue;
           }
           if (actual.status === 0) {
@@ -297,7 +296,7 @@ describe('native CLI scopes', () => {
       ];
       // Older restore accepted/ignored tree-stage and staged-merge combinations.
       if (
-        legacy &&
+        !gitAtLeast(2, 43) &&
         (flags.includes('--source=HEAD') ||
           (flags.includes('--staged') &&
             flags.some((flag) => flag === '--merge' || flag.startsWith('--conflict='))))
@@ -405,7 +404,8 @@ describe('native CLI scopes', () => {
       ['--all', '--no-include-untracked', '--staged'],
       ['--no-include-untracked', '--all', '--staged'],
     ]) {
-      if (process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true') {
+      // stash push --staged arrived in Git 2.35.
+      if (!gitAtLeast(2, 35)) {
         continue;
       }
       const actual = direct(['stash', 'push', ...flags]);
