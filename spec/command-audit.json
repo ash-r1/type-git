@@ -11171,7 +11171,7 @@
             ],
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "git-lfs stops when it cannot scan a reference, the recent refs or every reachable object, or when it cannot encode the --json report at the end; the scan errors stop before any download or prune. A failed download does not stop the command at once: git-lfs records it, runs --prune if given, and only then exits 2 with \"error: failed to fetch some objects\", so prunable objects may already be deleted.",
+            "summary": "git-lfs stops when it cannot scan a reference, the recent refs or every reachable object, or when it cannot encode the --json report at the end. A scan error stops the command before --prune runs, but git-lfs scans and downloads one reference at a time, so objects of earlier references may already be downloaded and stay in the local store. A failed download does not stop the command at once: git-lfs records it, runs --prune if given, and only then exits 2 with \"error: failed to fetch some objects\", so prunable objects may already be deleted.",
             "reason": "The repository, the local object store and the remote decide these failures."
           },
           {
