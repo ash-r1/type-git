@@ -34,6 +34,14 @@ git.command('lfs fetch', [['--json'], ['--prune']]);
 git.command('lfs install', [['--local'], ['--system']]);
 // @ts-expect-error unknown behavior
 git.command('lfs prune', [['--when-unverified', 'ignore']]);
+// @ts-expect-error cobra may select the hooks subcommand from any hooks word
+git.command('lfs install', [['--help'], ['--'], { operand: 'hooks' }]);
+// @ts-expect-error a short option value after --help can name a subcommand too
+git.command('lfs migrate', [['--help'], ['-I', 'export']]);
+// @ts-expect-error a subcommand name after -h and -- still selects the subcommand
+git.command('lfs ext', [['-h'], ['--'], { operand: 'list' }]);
+git.command('lfs install', [['--'], { operand: '' }]);
+git.command('lfs migrate', [['--help'], ['-I', '*.bin']]);
 export const dynamic: GitCommandArgument<'lfs pointer'>[] = [['--file', 'file.bin']];
 git.command('lfs pointer', dynamic);
 
@@ -351,6 +359,15 @@ git.command('config set', [['--append'], ['--value', ''], { operand: 'test.value
 git.command('config unset', [['--fixed-value'], { operand: 'test.value' }]);
 git.command('notes add', [['--ref', 'custom'], ['-m', 'one'], ['-F', 'file']]);
 git.command('notes copy', [{ operand: 'HEAD~1' }]);
+// @ts-expect-error --ref expands to refs/notes/, which is not a valid ref name.
+git.command('notes add', [['--ref', ''], ['-m', 'one']]);
+git.command('notes get-ref', [['--ref', '']]);
+// @ts-expect-error Git can never open an empty note file.
+git.command('notes add', [['-F', '']]);
+// @ts-expect-error An empty object name never resolves.
+git.command('notes show', [{ operand: '' }]);
+// @ts-expect-error An empty notes ref never resolves.
+git.command('notes merge', [{ operand: '' }]);
 git.command('notes remove', [['--stdin'], { operand: 'HEAD' }], { stdin: 'HEAD~1\n' });
 // @ts-expect-error Copy reads all objects from stdin when selected.
 git.command('notes copy', [['--stdin'], { operand: 'HEAD' }]);
@@ -515,7 +532,17 @@ git.command('reflog drop', [['--all'], { operand: 'HEAD' }]);
 git.command('reflog exists', []);
 // @ts-expect-error List takes no operands.
 git.command('reflog list', [{ operand: 'HEAD' }]);
+const nullOid = '0000000000000000000000000000000000000000';
+git.command('reflog write', [{ operand: 'HEAD' }, { operand: nullOid }, { operand: nullOid }, { operand: 'message' }]);
+// @ts-expect-error The first 40 characters of an object ID must be hex digits.
 git.command('reflog write', [{ operand: 'HEAD' }, { operand: 'old' }, { operand: 'new' }, { operand: 'message' }]);
+// @ts-expect-error A one-level ref name that is not a root ref is refused.
+git.command('reflog write', [{ operand: 'main' }, { operand: nullOid }, { operand: nullOid }, { operand: 'm' }]);
+// @ts-expect-error A reflog entry needs a name before @{.
+git.command('reflog delete', [{ operand: '@{0}' }]);
+// @ts-expect-error Git cannot parse this expiry date.
+git.command('reflog expire', [['--expire', 'bogus']]);
+git.command('reflog expire', [['--expire', '2.weeks.ago']]);
 // @ts-expect-error Write requires four operands.
 git.command('reflog write', [{ operand: 'HEAD' }]);
 git.command('stash show', [['-S', 'needle'], ['-n', 1], ['-p']]);

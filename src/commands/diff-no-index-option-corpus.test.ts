@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import corpus from '../../test/fixtures/diff-no-index-option-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import { commandSpecs } from './catalogue.js';
+
+const corpus = readJsonFixture<
+  typeof import('../../test/fixtures/diff-no-index-option-corpus.json')
+>('diff-no-index-option-corpus.json');
 
 type Row = {
   group: 'options' | 'combinations' | 'operands';

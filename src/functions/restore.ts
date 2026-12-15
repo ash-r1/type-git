@@ -1,0 +1,108 @@
+import { checkedOptionValue } from '../core/operands.js';
+import { validateInput, validateOptions, validatePathInput } from '../core/option-rules.js';
+import type { RestoreOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+
+export function restore(
+  repo: WorktreeRepoHandle,
+  paths: [],
+  opts: RestoreOpts & { pathspecFromFile: string } & ExecOpts,
+): Promise<void>;
+
+export function restore(
+  repo: WorktreeRepoHandle,
+  paths: string | string[],
+  opts?: RestoreOpts & { pathspecFromFile?: never } & ExecOpts,
+): Promise<void>;
+
+export async function restore(
+  repo: WorktreeRepoHandle,
+  paths: string | string[],
+  opts?: RestoreOpts & ExecOpts,
+): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validatePathInput('restore', paths, opts);
+  validateInput(
+    'restorePaths',
+    {
+      paths: Array.isArray(paths) ? paths : [paths],
+      pathspecFromFile: opts?.pathspecFromFile,
+      source: opts?.source,
+    },
+    'restore',
+  );
+  validateOptions('restore', opts);
+  const args = ['restore'];
+
+  if (opts?.staged) {
+    args.push('--staged');
+  }
+
+  if (opts?.worktree) {
+    args.push('--worktree');
+  }
+
+  if (opts?.source !== undefined) {
+    args.push('--source', checkedOptionValue('restore', 'source', opts.source));
+  }
+
+  if (opts?.ours) {
+    args.push('--ours');
+  }
+  if (opts?.theirs) {
+    args.push('--theirs');
+  }
+
+  // New options
+  if (opts?.ignoreUnmerged) {
+    args.push('--ignore-unmerged');
+  }
+
+  if (opts?.overlay === true) {
+    args.push('--overlay');
+  } else if (opts?.overlay === false) {
+    args.push('--no-overlay');
+  }
+
+  if (opts?.quiet) {
+    args.push('--quiet');
+  }
+
+  if (opts?.recurseSubmodules === true) {
+    args.push('--recurse-submodules');
+  } else if (opts?.recurseSubmodules === false) {
+    args.push('--no-recurse-submodules');
+  }
+
+  if (opts?.progress === true) {
+    args.push('--progress');
+  } else if (opts?.progress === false) {
+    args.push('--no-progress');
+  }
+
+  if (opts?.merge) {
+    args.push('--merge');
+  }
+
+  if (opts?.conflict) {
+    args.push('--conflict', opts.conflict);
+  }
+
+  if (opts?.ignoreSkipWorktreeBits) {
+    args.push('--ignore-skip-worktree-bits');
+  }
+
+  if (opts?.pathspecFromFile !== undefined) {
+    args.push('--pathspec-from-file', opts.pathspecFromFile);
+  }
+
+  const pathList = Array.isArray(paths) ? paths : [paths];
+  args.push('--', ...pathList);
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    env: lfsModeEnv(state),
+  });
+}

@@ -1,22 +1,83 @@
-/** Check only repository-independent numeric failures in Git's deferred line-range parser. */
+/** strtol(base 10) on `text`: the consumed length and the sign/zero of the value, or none. */
+function strtol(text: string): { length: number; negative: boolean; zero: boolean } | undefined {
+  const match = /^[ \t\n\v\f\r]*([+-]?)([0-9]+)/.exec(text);
+  if (!match) {
+    return undefined;
+  }
+  const zero = !/[1-9]/.test(match[2]!);
+  return { length: match[0].length, negative: match[1] === '-' && !zero, zero };
+}
+
+/**
+ * Scan one location of a blame -L value as line-range.c:parse_loc does, returning the rest of the
+ * text, `false` for a refusal decided by the text alone, or `undefined` when Git's scan would read
+ * past the end of the word (a trailing backslash inside /regex/).
+ */
+function scanLocation(spec: string, end: boolean): string | false | undefined {
+  if (end && (spec.startsWith('+') || spec.startsWith('-'))) {
+    const parsed = strtol(spec.slice(1));
+    if (parsed) {
+      // A zero length is "-L invalid empty range".
+      return parsed.zero ? false : spec.slice(1 + parsed.length);
+    }
+    return spec;
+  }
+  const parsed = strtol(spec);
+  if (parsed) {
+    // Only a positive line number is accepted ("-L invalid line number").
+    return parsed.zero || parsed.negative ? false : spec.slice(parsed.length);
+  }
+  // A start location may begin with '^' (search from the start of the file); parse_loc has
+  // already consumed it when the rest is not a regular expression.
+  const body = !end && spec.startsWith('^') ? spec.slice(1) : spec;
+  if (!body.startsWith('/')) {
+    return body;
+  }
+  for (let index = 1; index < body.length; index += 1) {
+    if (body[index] === '\\') {
+      if (index + 1 >= body.length) {
+        return undefined;
+      }
+      index += 1;
+    } else if (body[index] === '/') {
+      // Whether the regular expression compiles and matches depends on the C library and the
+      // file content; the syntax around it is complete.
+      return body.slice(index + 1);
+    }
+  }
+  return body;
+}
+
+/**
+ * Check a blame -L value against the argv-decided part of line-range.c:parse_range_arg: the
+ * <start>[,<end>] or [^]:<funcname> syntax, positive line numbers and nonzero relative lengths.
+ * Regex compilation, matches and the file length are decided by Git from the file content.
+ */
 export function validBlameLineRange(value: unknown): boolean {
   if (typeof value !== 'string') {
     return false;
   }
-  const prefix = /^[ \t\r\n\v\f]*([+-]?)([0-9]+)/;
-  const start = prefix.exec(value);
-  if (start && (start[1] === '-' || !/[1-9]/.test(start[2]!))) {
-    return false;
+  if (value.startsWith(':') || value.startsWith('^:')) {
+    const pattern = value.slice(value.indexOf(':') + 1);
+    let index = 0;
+    while (index < pattern.length && pattern[index] !== ':') {
+      index += pattern[index] === '\\' && index + 1 < pattern.length ? 2 : 1;
+    }
+    // An empty name, or anything after a closing ':', is a usage error in blame.
+    return index > 0 && index === pattern.length;
   }
-  const rest = start ? value.slice(start[0].length) : value;
-  if (!rest.startsWith(',')) {
+  const first = scanLocation(value, false);
+  if (first === undefined) {
     return true;
   }
-  const end = rest.slice(1);
-  const relative = end.startsWith('+') || end.startsWith('-');
-  const parsed = prefix.exec(relative ? end.slice(1) : end);
-  // Regex/function-name syntax and unrecognized suffixes remain native-owned.
-  return !parsed || (/[1-9]/.test(parsed[2]!) && (relative || parsed[1] !== '-'));
+  if (first === false) {
+    return false;
+  }
+  if (!first.startsWith(',')) {
+    return first === '';
+  }
+  const second = scanLocation(first.slice(1), true);
+  return second === undefined || second === '';
 }
 
 type White = ' ' | '\t' | '\r' | '\n' | '\v' | '\f';

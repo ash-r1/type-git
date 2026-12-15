@@ -251,6 +251,7 @@ describe('reduced ordered decision diagrams', () => {
       'bytesPositive',
       'present',
       'repeated',
+      'includesOptionWord',
     ] as const) {
       const rules: Constraint[] = [
         { ...evidence, id: test, kind: 'forbid', when: [{ key: 'value', test }] },
@@ -273,6 +274,9 @@ describe('reduced ordered decision diagrams', () => {
           ['file'],
           ['file', 'file'],
           ['file', 'other'],
+          ['-'],
+          ['--file'],
+          ['file', '-x'],
         ],
       };
       expect(solve(rules, domain).accepted).toBe(

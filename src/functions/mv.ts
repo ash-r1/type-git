@@ -1,0 +1,44 @@
+import { checkedOperand } from '../core/operands.js';
+import type { MvOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+
+export async function mv(
+  repo: WorktreeRepoHandle,
+  source: string,
+  destination: string,
+  opts?: MvOpts & ExecOpts,
+): Promise<void> {
+  const { runner, context } = repoStateOf(repo);
+  const args = ['mv'];
+
+  if (opts?.force) {
+    args.push('-f');
+  }
+
+  if (opts?.dryRun) {
+    args.push('-n');
+  }
+
+  // New options
+  if (opts?.verbose) {
+    args.push('-v');
+  }
+
+  if (opts?.skipErrors) {
+    args.push('-k');
+  }
+
+  if (opts?.sparse) {
+    args.push('--sparse');
+  }
+
+  args.push(
+    checkedOperand('mv', 'source', source),
+    checkedOperand('mv', 'destination', destination),
+  );
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+}

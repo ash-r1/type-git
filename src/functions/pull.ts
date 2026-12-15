@@ -1,0 +1,214 @@
+import { checkedOperand, checkedOptionValue } from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
+import type { PullOpts } from '../core/repo.js';
+import type { ExecOpts } from '../core/types.js';
+import { lfsModeEnv, repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+
+export async function pull(repo: WorktreeRepoHandle, opts?: PullOpts & ExecOpts): Promise<void> {
+  const state = repoStateOf(repo);
+  const { runner, context } = state;
+  validateOptions('pull', opts);
+  const args = ['pull'];
+
+  // Progress tracking (git and/or LFS progress are streamed over stderr)
+  if (opts?.onProgress || opts?.onLfsProgress) {
+    args.push('--progress');
+  }
+
+  // Existing options
+  if (opts?.rebase === true) {
+    args.push('--rebase');
+  } else if (opts?.rebase === 'merges') {
+    args.push('--rebase=merges');
+  } else if (opts?.rebase === 'interactive') {
+    args.push('--rebase=interactive');
+  }
+
+  if (opts?.ff === 'only') {
+    args.push('--ff-only');
+  } else if (opts?.ff === 'no' || opts?.ff === false) {
+    args.push('--no-ff');
+  }
+
+  if (opts?.tags) {
+    args.push('--tags');
+  }
+
+  if (opts?.prune) {
+    args.push('--prune');
+  }
+
+  // New options
+  if (opts?.verbose) {
+    args.push('--verbose');
+  }
+
+  if (opts?.quiet) {
+    args.push('--quiet');
+  }
+
+  if (opts?.recurseSubmodules !== undefined) {
+    if (opts.recurseSubmodules === true || opts.recurseSubmodules === 'yes') {
+      args.push('--recurse-submodules=yes');
+    } else if (opts.recurseSubmodules === 'on-demand') {
+      args.push('--recurse-submodules=on-demand');
+    } else if (opts.recurseSubmodules === 'no' || opts.recurseSubmodules === false) {
+      args.push('--recurse-submodules=no');
+    }
+  }
+
+  if (opts?.noStat) {
+    args.push('-n');
+  } else if (opts?.stat) {
+    args.push('--stat');
+  }
+
+  if (opts?.compactSummary) {
+    args.push('--compact-summary');
+  }
+
+  if (opts?.log !== undefined) {
+    if (opts.log === true) {
+      args.push('--log');
+    } else if (typeof opts.log === 'number') {
+      args.push(`--log=${opts.log}`);
+    }
+  }
+
+  if (opts?.signoff) {
+    args.push('--signoff');
+  }
+
+  if (opts?.squash) {
+    args.push('--squash');
+  }
+
+  if (opts?.commit !== undefined) {
+    args.push(opts.commit ? '--commit' : '--no-commit');
+  }
+
+  if (opts?.cleanup) {
+    args.push(`--cleanup=${opts.cleanup}`);
+  }
+
+  if (opts?.verify !== undefined) {
+    args.push(opts.verify ? '--verify' : '--no-verify');
+  }
+
+  if (opts?.verifySignatures) {
+    args.push('--verify-signatures');
+  }
+
+  if (opts?.autostash) {
+    args.push('--autostash');
+  }
+
+  if (opts?.strategy !== undefined) {
+    args.push(`--strategy=${checkedOptionValue('pull', 'strategy', opts.strategy)}`);
+  }
+
+  if (opts?.strategyOption) {
+    const strategyOpts = Array.isArray(opts.strategyOption)
+      ? opts.strategyOption
+      : [opts.strategyOption];
+    for (const opt of strategyOpts) {
+      args.push('-X', opt);
+    }
+  }
+
+  if (opts?.gpgSign !== undefined) {
+    if (opts.gpgSign === true) {
+      args.push('-S');
+    } else if (typeof opts.gpgSign === 'string') {
+      args.push(`-S${opts.gpgSign}`);
+    }
+  }
+
+  if (opts?.allowUnrelatedHistories) {
+    args.push('--allow-unrelated-histories');
+  }
+
+  if (opts?.all) {
+    args.push('--all');
+  }
+
+  if (opts?.append) {
+    args.push('--append');
+  }
+
+  if (opts?.force) {
+    args.push('--force');
+  }
+
+  if (opts?.jobs !== undefined) {
+    args.push(`--jobs=${opts.jobs}`);
+  }
+
+  if (opts?.dryRun) {
+    args.push('--dry-run');
+  }
+
+  if (opts?.keep) {
+    args.push('--keep');
+  }
+
+  if (opts?.depth !== undefined) {
+    args.push(`--depth=${opts.depth}`);
+  }
+
+  if (opts?.shallowSince) {
+    const since =
+      opts.shallowSince instanceof Date ? opts.shallowSince.toISOString() : opts.shallowSince;
+    args.push(`--shallow-since=${since}`);
+  }
+
+  if (opts?.shallowExclude) {
+    const excludes = Array.isArray(opts.shallowExclude)
+      ? opts.shallowExclude
+      : [opts.shallowExclude];
+    for (const exclude of excludes) {
+      args.push(`--shallow-exclude=${exclude}`);
+    }
+  }
+
+  if (opts?.deepen !== undefined) {
+    args.push(`--deepen=${opts.deepen}`);
+  }
+
+  if (opts?.unshallow) {
+    args.push('--unshallow');
+  }
+
+  if (opts?.updateShallow) {
+    args.push('--update-shallow');
+  }
+
+  if (opts?.ipv4) {
+    args.push('--ipv4');
+  }
+
+  if (opts?.ipv6) {
+    args.push('--ipv6');
+  }
+
+  if (opts?.setUpstream) {
+    args.push('--set-upstream');
+  }
+
+  // Remote and branch (must be last). Git refuses an empty remote, but takes an empty branch as
+  // the remote's HEAD (`git pull origin ''`), which differs from the configured upstream.
+  if (opts?.remote !== undefined) {
+    args.push(checkedOperand('pull', 'remote', checkedOptionValue('pull', 'remote', opts.remote)));
+  }
+
+  if (opts?.branch !== undefined) {
+    args.push(checkedOperand('pull', 'branch', opts.branch));
+  }
+
+  await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+    onProgress: opts?.onProgress,
+    onLfsProgress: opts?.onLfsProgress,
+    env: lfsModeEnv(state),
+  });
+}

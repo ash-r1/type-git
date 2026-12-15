@@ -2072,6 +2072,141 @@
         }
       ]
     },
+    "decimal:{\"kind\":\"decimal\",\"longBits\":64,\"bits\":32,\"signed\":true,\"conversion\":\"prefix-cast\"}": {
+      "parser": {
+        "kind": "decimal",
+        "longBits": 64,
+        "bits": 32,
+        "signed": true,
+        "conversion": "prefix-cast"
+      },
+      "cases": [
+        {
+          "input": "\"\"",
+          "valid": true,
+          "normalized": "0"
+        },
+        {
+          "input": "\" \"",
+          "valid": true,
+          "normalized": "0"
+        },
+        {
+          "input": "\"-0\"",
+          "valid": true,
+          "normalized": "0"
+        },
+        {
+          "input": "\"+001\"",
+          "valid": true,
+          "normalized": "1"
+        },
+        {
+          "input": "\"010\"",
+          "valid": true,
+          "normalized": "10"
+        },
+        {
+          "input": "\"1k\"",
+          "valid": true,
+          "normalized": "1"
+        },
+        {
+          "input": "\"0x10\"",
+          "valid": true,
+          "normalized": "0"
+        },
+        {
+          "input": "\"1\\n\"",
+          "valid": true,
+          "normalized": "1"
+        },
+        {
+          "input": "-4294967295",
+          "valid": true,
+          "normalized": "1"
+        },
+        {
+          "input": "-1",
+          "valid": true,
+          "normalized": "-1"
+        },
+        {
+          "input": "0",
+          "valid": true,
+          "normalized": "0"
+        },
+        {
+          "input": "1",
+          "valid": true,
+          "normalized": "1"
+        },
+        {
+          "input": "2147483648",
+          "valid": true,
+          "normalized": "-2147483648"
+        },
+        {
+          "input": "4294967296",
+          "valid": true,
+          "normalized": "0"
+        },
+        {
+          "input": "4294967297",
+          "valid": true,
+          "normalized": "1"
+        },
+        {
+          "input": "\"2147483648\"",
+          "valid": true,
+          "normalized": "-2147483648"
+        },
+        {
+          "input": "\"-2147483649\"",
+          "valid": true,
+          "normalized": "2147483647"
+        },
+        {
+          "input": "\"4294967296\"",
+          "valid": true,
+          "normalized": "0"
+        },
+        {
+          "input": "\"4294967297\"",
+          "valid": true,
+          "normalized": "1"
+        },
+        {
+          "input": "\"-4294967295\"",
+          "valid": true,
+          "normalized": "1"
+        },
+        {
+          "input": "\"9223372036854775807\"",
+          "valid": true,
+          "normalized": "-1"
+        },
+        {
+          "input": "\"9223372036854775808\"",
+          "valid": true,
+          "normalized": "-1"
+        },
+        {
+          "input": "\"-9223372036854775809\"",
+          "valid": true,
+          "normalized": "0"
+        },
+        {
+          "input": "9223372036854775808n",
+          "valid": true,
+          "normalized": "-1"
+        },
+        {
+          "input": "true",
+          "valid": false
+        }
+      ]
+    },
     "decimal:{\"kind\":\"decimal\",\"longBits\":64,\"bits\":32,\"signed\":false,\"conversion\":\"checked\",\"nativeCallback\":\"daemon-timeout\",\"rejectMinus\":true}": {
       "parser": {
         "kind": "decimal",
@@ -5187,6 +5322,16 @@
           "flag": "-<digits>",
           "key": "max-count",
           "profile": "decimal:{\"kind\":\"decimal\",\"longBits\":64,\"bits\":32,\"signed\":true,\"conversion\":\"checked\"}"
+        }
+      ]
+    },
+    {
+      "command": "archive",
+      "options": [
+        {
+          "flag": "-<digits>",
+          "key": "compression-level",
+          "profile": "decimal:{\"kind\":\"decimal\",\"longBits\":64,\"bits\":32,\"signed\":true,\"conversion\":\"prefix-cast\"}"
         }
       ]
     },

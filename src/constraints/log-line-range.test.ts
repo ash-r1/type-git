@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import fixture from '../../test/fixtures/diff-log-show-closure-corpus.json';
+import { readJsonFixture } from '../../test/support/json-fixture.js';
 import { commandArguments } from '../commands/build.js';
 import { GitArgumentError } from '../core/types.js';
 import { validLogLineRange } from './log-line-range.js';
+
+const fixture = readJsonFixture<
+  typeof import('../../test/fixtures/diff-log-show-closure-corpus.json')
+>('diff-log-show-closure-corpus.json');
 
 /** Whether the strict builder accepts one -L value for git log or git show. */
 function builderAccepts(command: 'log' | 'show', value: string): boolean {

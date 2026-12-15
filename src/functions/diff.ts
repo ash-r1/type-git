@@ -1,0 +1,216 @@
+import { checkedRevision } from '../core/operands.js';
+import { validateOptions } from '../core/option-rules.js';
+import type { DiffEntry, DiffOpts, DiffResult, HasDiffOpts } from '../core/repo.js';
+import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
+import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { parseRecords } from '../parsers/index.js';
+import { checkedPathList, exitCodeAnswer } from './shared.js';
+
+export function diff(
+  repo: WorktreeRepoHandle,
+  target: string | undefined,
+  opts: DiffOpts & { nameOnly: true } & ExecOpts,
+): Promise<string[]>;
+
+export function diff(
+  repo: WorktreeRepoHandle,
+  target?: string,
+  opts?: DiffOpts & { nameOnly?: false } & ExecOpts,
+): Promise<DiffResult>;
+
+export function diff(
+  repo: WorktreeRepoHandle,
+  target?: string,
+  opts?: DiffOpts & ExecOpts,
+): Promise<DiffResult | string[]>;
+
+export async function diff(
+  repo: WorktreeRepoHandle,
+  target?: string,
+  opts?: DiffOpts & ExecOpts,
+): Promise<DiffResult | string[]> {
+  const { runner, context } = repoStateOf(repo);
+  validateOptions('diff', opts);
+  if (opts?.mergeBase && target === undefined && !opts.staged) {
+    throw new GitArgumentError(
+      'diff: mergeBase needs a target revision or staged; Git rejects --merge-base alone',
+    );
+  }
+  const args = ['diff', '--no-ext-diff', '--no-textconv', '--no-color'];
+  if (opts?.nameOnly || opts?.nameStatus) {
+    args.push('-z');
+  }
+
+  // Existing options
+  if (opts?.staged) {
+    args.push('--staged');
+  }
+
+  if (opts?.nameOnly) {
+    args.push('--name-only');
+  }
+  if (opts?.nameStatus) {
+    args.push('--name-status');
+  }
+  if (opts?.stat) {
+    args.push('--stat');
+  }
+
+  if (opts?.context !== undefined) {
+    args.push(`-U${opts.context}`);
+  }
+
+  if (opts?.ignoreWhitespace) {
+    args.push('-w');
+  }
+
+  // New options
+  if (opts?.nullTerminated) {
+    args.push('-z');
+  }
+
+  if (opts?.patch) {
+    args.push('-p');
+  }
+
+  if (opts?.patchWithRaw) {
+    args.push('--patch-with-raw');
+  }
+
+  if (opts?.numstat) {
+    args.push('--numstat');
+  }
+
+  if (opts?.patchWithStat) {
+    args.push('--patch-with-stat');
+  }
+
+  if (opts?.fullIndex) {
+    args.push('--full-index');
+  }
+
+  if (opts?.abbrev !== undefined) {
+    args.push(`--abbrev=${opts.abbrev}`);
+  }
+
+  if (opts?.reverse) {
+    args.push('-R');
+  }
+
+  if (opts?.detectRewrites !== undefined) {
+    if (opts.detectRewrites === true) {
+      args.push('-B');
+    } else if (typeof opts.detectRewrites === 'string') {
+      args.push(`-B${opts.detectRewrites}`);
+    }
+  }
+
+  if (opts?.detectRenames !== undefined) {
+    if (opts.detectRenames === true) {
+      args.push('-M');
+    } else if (typeof opts.detectRenames === 'string') {
+      args.push(`-M${opts.detectRenames}`);
+    }
+  }
+
+  if (opts?.detectCopies !== undefined) {
+    if (opts.detectCopies === true) {
+      args.push('-C');
+    } else if (typeof opts.detectCopies === 'string') {
+      args.push(`-C${opts.detectCopies}`);
+    }
+  }
+
+  if (opts?.findCopiesHarder) {
+    args.push('--find-copies-harder');
+  }
+
+  if (opts?.renameLimit !== undefined) {
+    args.push(`-l${opts.renameLimit}`);
+  }
+
+  // An empty pickaxe is forwarded as its own word (`-S ''`; a bare `-S` would take the next
+  // word). Git's own handling varies by version (2.43 aborts in diffcore-pickaxe, newer Git
+  // refuses it), and omitting it would run a diff without pickaxe, so the executing Git decides.
+  if (opts?.pickaxe !== undefined) {
+    args.push(...(opts.pickaxe === '' ? ['-S', ''] : [`-S${opts.pickaxe}`]));
+  }
+
+  if (opts?.pickaxeAll) {
+    args.push('--pickaxe-all');
+  }
+
+  if (opts?.text) {
+    args.push('--text');
+  }
+
+  if (opts?.mergeBase) {
+    args.push('--merge-base');
+  }
+
+  if (opts?.wordDiff) {
+    args.push(`--word-diff=${opts.wordDiff}`);
+  }
+
+  if (target !== undefined) {
+    args.push(checkedRevision('diff', 'target', target));
+  }
+
+  if (opts?.paths && opts.paths.length > 0) {
+    args.push('--', ...opts.paths);
+  }
+
+  const result = await runner.runOrThrow(context, args, {
+    signal: opts?.signal,
+  });
+
+  if (opts?.nameOnly) {
+    return parseRecords(result.stdout);
+  }
+  if (opts?.nameStatus) {
+    const records = parseRecords(result.stdout);
+    const files: DiffEntry[] = [];
+    for (let i = 0; i < records.length; ) {
+      const code = records[i++]!;
+      if (!/^[AMDRTCUXB][0-9]*$/.test(code)) {
+        throw new GitError('ParseError', 'Invalid diff status');
+      }
+      const oldPath = records[i++];
+      const renamed = code[0] === 'R' || code[0] === 'C';
+      const path = renamed ? records[i++] : oldPath;
+      if (oldPath === undefined || path === undefined) {
+        throw new GitError('ParseError', 'Missing diff path');
+      }
+      files.push({
+        status: code[0] as DiffEntry['status'],
+        path,
+        ...(renamed ? { oldPath, similarity: Number(code.slice(1)) } : {}),
+      });
+    }
+    return { files };
+  }
+  return { files: [], raw: result.stdout };
+}
+
+export async function hasDiff(
+  repo: WorktreeRepoHandle,
+  target?: string,
+  opts?: HasDiffOpts & ExecOpts,
+): Promise<boolean> {
+  const paths = opts?.paths === undefined ? [] : checkedPathList('hasDiff', 'paths', opts.paths);
+  // `--no-renames`: with `-w`, a pure rename compares equal contents and would answer "no
+  // difference"; a yes/no answer needs no rename detection anyway.
+  const args = ['diff', '--quiet', '--no-ext-diff', '--no-textconv', '--no-renames'];
+  if (opts?.staged) {
+    args.push('--staged');
+  }
+  if (opts?.ignoreWhitespace) {
+    args.push('-w');
+  }
+  if (target !== undefined) {
+    args.push(checkedRevision('hasDiff', 'target', target));
+  }
+  // Always end the revisions with `--`, so a target that names a file is not read as a path.
+  args.push('--', ...paths);
+  return await exitCodeAnswer(repo, args, false, opts);
+}

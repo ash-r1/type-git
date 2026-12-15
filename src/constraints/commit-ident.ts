@@ -44,6 +44,20 @@ export function validCommitAuthor(value: unknown): boolean {
   return [...name].some((character) => !crud(character.charCodeAt(0)));
 }
 
+/**
+ * A `git format-patch --from=<ident>` value (Git 2.55.0 builtin/log.c:cmd_format_patch ->
+ * ident.c:split_ident_line, "invalid ident line"): the final explicit value needs a '<' with a
+ * '>' after it. `--from` without a value takes the committer ident and `--no-from` clears it, so
+ * a non-string value is not checked here.
+ */
+export function validIdentLine(value: unknown): boolean {
+  if (typeof value !== 'string') {
+    return true;
+  }
+  const open = value.indexOf('<');
+  return open >= 0 && value.indexOf('>', open + 1) >= 0;
+}
+
 const DIGIT = /[0-9]/;
 const ASCII_WORDS = /[A-Za-z]+/g;
 const MONTHS: readonly string[] = [
