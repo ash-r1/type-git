@@ -129,7 +129,9 @@ describe('sequencer options', () => {
     await expect(repo.rebase({ upstream: 'main' })).rejects.toThrow(GitError);
     const during = await head(repo);
     await repo.rebase({ quit: true });
+    // Git before 2.26 uses the apply backend, which keeps its state in rebase-apply.
     expect(existsSync(join(repo.workdir, '.git', 'rebase-merge'))).toBe(false);
+    expect(existsSync(join(repo.workdir, '.git', 'rebase-apply'))).toBe(false);
     expect(await head(repo)).toBe(during);
     // Unlike cherry-pick and revert, rebase fails when nothing is in progress.
     await expect(repo.rebase({ quit: true })).rejects.toThrow(GitError);
@@ -139,7 +141,6 @@ describe('sequencer options', () => {
     const repo = await conflicting();
     await repo.rebase({
       upstream: 'HEAD~2',
-      forceRebase: true,
       trailer: ['Reviewed-by: A U Thor <a@example.com>', 'Acked-by: B'],
     });
     const body = (await repo.raw(['log', '-2', '--format=%(trailers:only)%x00'])).stdout;
@@ -147,8 +148,12 @@ describe('sequencer options', () => {
     expect(body).toContain('Acked-by: B');
   });
 
-  it('refuses rebase trailer with the apply backend', async () => {
+  it('refuses rebase trailer with the apply backend, empty or multi-line', async () => {
     const repo = await conflicting();
+    await expect(repo.rebase({ upstream: 'HEAD~1', trailer: '' })).rejects.toThrow(/trailer/);
+    await expect(repo.rebase({ upstream: 'HEAD~1', trailer: ['A: b\nC: d'] })).rejects.toThrow(
+      /trailer/,
+    );
     await expect(
       repo.rebase({ upstream: 'HEAD~1', apply: true, trailer: 'X: y' } as never),
     ).rejects.toThrow(/trailer|apply/);
@@ -187,6 +192,7 @@ describe('sequencer options', () => {
 
   it('refuses stash labels with a line feed', async () => {
     const repo = await conflicting();
-    await expect(repo.stash.apply({ labelOurs: 'a\nb' })).rejects.toThrow(/line feed/);
+    await expect(repo.stash.apply({ labelOurs: 'a\nb' })).rejects.toThrow(/line break/);
+    await expect(repo.stash.apply({ labelBase: 'a\rb' })).rejects.toThrow(/line break/);
   });
 });

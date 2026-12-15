@@ -892,7 +892,8 @@ export type MergeOpts = CheckedOptions<
     message?: string;
     /**
      * Read the merge message from this file (`--file`). Git resolves a relative path from the
-     * working tree root and appends it to `message` when both are given.
+     * working tree root. With `message` too, Git puts the file's text on the line after it, so
+     * both end up in the subject unless the file starts with a blank line.
      */
     file?: string;
     /** Fast-forward behavior */
@@ -1197,7 +1198,7 @@ export type StashApplyOpts = {
 
 /**
  * Conflict-marker labels for `stash.apply` (`--label-ours`, `--label-theirs`, `--label-base`,
- * Git 2.55+). A label with a line feed is refused because it would break the conflict marker.
+ * Git 2.55+). A label with a line break is refused because it would split the conflict marker.
  */
 export type StashApplyLabelOpts = {
   /** Label of the working-tree side (Git's default is `Updated upstream`) */
@@ -1377,7 +1378,8 @@ export type CherryPickOpts = CheckedOptions<
     empty?: 'drop' | 'keep' | 'stop';
     /**
      * Keep commits that become empty (`--keep-redundant-commits`, Git's deprecated spelling of
-     * `--empty=keep`, which also implies `allowEmpty`). Prefer `empty: 'keep'`.
+     * `--empty=keep`, which also implies `allowEmpty`). Prefer `empty: 'keep'`. Refused with a
+     * control mode (`abort`, `continue`, `skip`, `quit`), as current Git does; older Git ignored it.
      */
     keepRedundantCommits?: boolean;
   },
@@ -1512,7 +1514,9 @@ export type RebaseOpts = CheckedOptions<
     reapplyCherryPicks?: boolean;
     /**
      * Add these trailers to every rebased commit (`--trailer=<token>[:<value>]`, repeatable,
-     * Git 2.54+). Needs the merge backend, so it cannot be combined with `apply` or `whitespace`.
+     * Git 2.54+). Git then rewrites every commit, as with `forceRebase`. Needs the merge backend,
+     * so it cannot be combined with `apply` or `whitespace`. Empty or multi-line trailers are
+     * refused.
      */
     trailer?: string | string[];
   },

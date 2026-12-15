@@ -204,6 +204,11 @@ export async function rebase(repo: WorktreeRepo, opts?: RebaseOpts & ExecOpts): 
         ? [opts.trailer]
         : opts.trailer;
   for (const trailer of trailers) {
+    // Git refuses an empty trailer only after it has started; a line break would add a second
+    // trailer line that the caller did not name as one.
+    if (trailer === '' || /[\r\n]/.test(trailer)) {
+      throw new GitArgumentError('rebase: trailer must be nonempty and on one line');
+    }
     args.push(`--trailer=${trailer}`);
   }
 

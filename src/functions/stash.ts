@@ -167,8 +167,9 @@ export async function stashApply(
     if (label === undefined) {
       continue;
     }
-    if (label.includes('\n')) {
-      throw new GitArgumentError(`stash.apply: ${key} must not contain a line feed`);
+    if (/[\r\n]/.test(label)) {
+      // Git does not check this; a line break would split the conflict marker line.
+      throw new GitArgumentError(`stash.apply: ${key} must not contain a line break`);
     }
     args.push(`${flag}=${label}`);
   }
