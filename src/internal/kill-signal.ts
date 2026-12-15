@@ -23,24 +23,26 @@ export const ABORTED_OUTPUT_GRACE_MS = 100;
 const ABANDONED: unique symbol = Symbol('abandoned');
 
 /**
- * Resolve with `output`, or with `fallback` when the process was aborted, has exited, and its
- * output has not ended within {@link ABORTED_OUTPUT_GRACE_MS}. Without an abort it waits for
- * `output` as before.
+ * Resolve with `output`, or with `fallback` when the process has exited, the call was aborted
+ * (before or after the exit), and its output has not ended within {@link ABORTED_OUTPUT_GRACE_MS}
+ * of the later of the two. Without an abort it waits for `output` as before.
  */
 export async function outputUntilAbortedExit<T>(
   output: Promise<T>,
   exited: Promise<unknown>,
-  isAborted: () => boolean,
+  abortSeen: Promise<void>,
   fallback: T,
 ): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const abandoned = exited.then(
+  let done = false;
+  const abandoned = Promise.all([exited, abortSeen]).then(
     () =>
-      isAborted()
-        ? new Promise<typeof ABANDONED>((resolve) => {
-            timer = setTimeout(() => resolve(ABANDONED), ABORTED_OUTPUT_GRACE_MS);
-          })
-        : new Promise<never>(() => undefined),
+      new Promise<typeof ABANDONED>((resolve) => {
+        // The output may already have won the race; then no timer may outlive the call.
+        if (!done) {
+          timer = setTimeout(() => resolve(ABANDONED), ABORTED_OUTPUT_GRACE_MS);
+        }
+      }),
     () => new Promise<never>(() => undefined),
   );
   try {
@@ -51,6 +53,7 @@ export async function outputUntilAbortedExit<T>(
     }
     return result as T;
   } finally {
+    done = true;
     clearTimeout(timer);
   }
 }

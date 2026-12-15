@@ -168,6 +168,20 @@ describe('BunExecAdapter', () => {
       expect(Date.now() - started).toBeLessThan(2000);
     });
 
+    test('resolves an abort that comes after the process exited with a descendant running', async () => {
+      const controller = new AbortController();
+      const started = Date.now();
+      setTimeout(() => controller.abort(), 300);
+      const result = await adapter.spawn({
+        argv: ['sh', '-c', 'echo done; sleep 3 &'],
+        signal: controller.signal,
+      });
+      expect(result.aborted).toBe(true);
+      // The output is given up with the wait.
+      expect(result.stdout).toBe('');
+      expect(Date.now() - started).toBeLessThan(2000);
+    });
+
     test('does not report output that arrives after an aborted call has settled', async () => {
       for (const binary of [false, true]) {
         const chunks: string[] = [];
