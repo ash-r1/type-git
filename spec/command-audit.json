@@ -2470,7 +2470,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "repository-state",
-            "summary": "Without --local or a usable --cached result, lfs locks asks the lock server of the remote and fails as above when there is none.",
+            "summary": "Without --local or --cached, lfs locks asks the lock server of the remote and fails as above when there is none; --cached never asks the server, even when no cached result exists.",
             "reason": "The remotes, the lock server and the lock cache decide these outcomes."
           },
           {
