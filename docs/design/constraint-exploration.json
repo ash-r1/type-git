@@ -757,6 +757,8 @@
     "nodes": 83,
     "isolatedRuleWitnesses": {
       "log.unsupported": "{\"stat\":false}",
+      "log.decorate": null,
+      "log.source": null,
       "log.decorateRefs-decorate": "{\"decorateRefs\":\"\"}",
       "log.decorateRefsExclude-decorate": "{\"decorateRefsExclude\":\"\"}",
       "log.maxCount": "{\"maxCount\":1.5}",

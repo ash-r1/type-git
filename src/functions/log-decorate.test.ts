@@ -121,6 +121,25 @@ describe('log decorate and source', () => {
     );
   });
 
+  it('refuses empty patterns and non-boolean switches', async () => {
+    await expect(log(repo, { decorate: true, decorateRefs: '' })).rejects.toThrow(/empty/);
+    await expect(
+      log(repo, { decorate: true, decorateRefsExclude: ['refs/tags/', ''] }),
+    ).rejects.toThrow(/empty/);
+    await expect(log(repo, { decorate: 'full' } as never)).rejects.toThrow(/decorate/);
+    await expect(log(repo, { source: 'yes' } as never)).rejects.toThrow(/source/);
+  });
+
+  it('drops the target when a filter hides the branch HEAD is on', async () => {
+    const [head] = await log(repo, {
+      decorate: true,
+      decorateRefsExclude: 'refs/heads/main',
+      maxCount: 1,
+    });
+    // HEAD is still attached to main; Git only names the target when it is decorated.
+    expect(head?.decorations).toEqual([{ kind: 'head' }]);
+  });
+
   it('reports a detached HEAD without a target', async () => {
     await repo.raw(['checkout', '-q', '--detach']);
     try {
@@ -162,6 +181,10 @@ describe('log decorate and source', () => {
 
     const byName = await log(repo, { source: true, ref: 'grafted' });
     expect(byName.map((c) => [c.hash, c.source])).toEqual([[first, 'grafted']]);
+
+    // Exclusions never become a source; the first positive tip wins.
+    const range = await log(repo, { source: true, ref: 'v1..main' });
+    expect(range.map((c) => [c.hash, c.source])).toEqual([[second, 'main']]);
 
     const all = await log(repo, { source: true, all: true });
     expect(all.find((c) => c.hash === second)?.source).toBe('refs/heads/main');

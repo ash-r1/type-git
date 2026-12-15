@@ -179,8 +179,10 @@ export type Commit = {
  * One decoration of a commit, parsed from `git log --decorate=full` (`%D`).
  *
  * - `head`: `HEAD` points at this commit. `target` is the full ref name HEAD is attached to
- *   (`HEAD -> refs/heads/main`), or absent while HEAD is detached. An attached HEAD's branch is
- *   also listed as its own `ref` entry.
+ *   (`HEAD -> refs/heads/main`), and is then also listed as its own `ref` entry. Git names the
+ *   target only when that branch is itself decorated, so `target` is absent both while HEAD is
+ *   detached and when a filter (`decorateRefs`, `decorateRefsExclude`, `log.excludeDecoration`)
+ *   drops the branch. Use `revParse`/`symbolic-ref` to tell those apart.
  * - `ref`: a full ref name such as `refs/heads/main`, `refs/remotes/origin/main`,
  *   `refs/tags/v1.0.0` or `refs/stash`.
  * - `grafted`: the commit is a shallow boundary (its parents are cut off).
@@ -225,19 +227,22 @@ export type LogOpts = CheckedOptions<
     useMailmap?: boolean;
     /**
      * Only decorate with refs matching these patterns (`--decorate-refs=<pattern>`, repeatable).
-     * Requires `decorate: true`. A pattern is a ref prefix or a glob, as in Git. When any pattern
-     * is given, `HEAD` is decorated only if a pattern matches it.
+     * Requires `decorate: true`. A pattern is a ref prefix or a glob, and Git prefixes a pattern
+     * that does not start with `refs/` with `refs/` (`tags/` means `refs/tags/`). When any
+     * pattern is given, `HEAD` and the `replaced` marker are kept only if a pattern matches them
+     * (`refs/replace/` for `replaced`); `grafted` is never filtered. Empty patterns are refused
+     * because Git reads them as `refs`, which matches every ref but HEAD.
      */
     decorateRefs?: string | string[];
     /**
      * Do not decorate with refs matching these patterns (`--decorate-refs-exclude=<pattern>`,
-     * repeatable). Requires `decorate: true`.
+     * repeatable). Requires `decorate: true`. Empty patterns are refused.
      */
     decorateRefsExclude?: string | string[];
     /**
      * Fill `Commit.decorations` with the refs that point at each commit. type-git always asks Git
      * for full ref names (`--decorate=full`) so a branch named like `grafted` cannot be confused
-     * with a decoration marker. The `log.excludeDecoration` config still applies.
+     * with a decoration marker. The `log.excludeDecoration` config (Git 2.27+) still applies.
      */
     decorate?: boolean;
     /** @deprecated Use raw() for this operation or output format. */

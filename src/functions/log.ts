@@ -1,7 +1,7 @@
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { Commit, LogOpts, WorktreeRepo } from '../core/repo.js';
-import type { ExecOpts } from '../core/types.js';
+import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { repoStateOf } from '../internal/repo-state.js';
 import { GIT_LOG_FORMAT, parseFullDecorations, parseGitLogWithExtras } from '../parsers/index.js';
 
@@ -108,10 +108,10 @@ export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promis
     // Full names keep `%D` unambiguous: every ref starts with `refs/`, so the markers `HEAD`,
     // `grafted` and `replaced` cannot be mistaken for a branch of the same name.
     args.push('--decorate=full');
-    for (const pattern of asList(opts?.decorateRefs)) {
+    for (const pattern of patterns('decorateRefs', opts)) {
       args.push(`--decorate-refs=${pattern}`);
     }
-    for (const pattern of asList(opts?.decorateRefsExclude)) {
+    for (const pattern of patterns('decorateRefsExclude', opts)) {
       args.push(`--decorate-refs-exclude=${pattern}`);
     }
   }
@@ -152,6 +152,12 @@ export async function log(repo: WorktreeRepo, opts?: LogOpts & ExecOpts): Promis
   }));
 }
 
-function asList(value: string | string[] | undefined): string[] {
-  return value === undefined ? [] : typeof value === 'string' ? [value] : value;
+function patterns(key: 'decorateRefs' | 'decorateRefsExclude', opts?: LogOpts): string[] {
+  const value = opts?.[key];
+  const list = value === undefined ? [] : typeof value === 'string' ? [value] : value;
+  if (list.some((pattern) => pattern === '')) {
+    // Git reads an empty pattern as the prefix `refs`, which matches every ref but HEAD.
+    throw new GitArgumentError(`log: ${key} patterns must not be empty`);
+  }
+  return list;
 }
