@@ -17,8 +17,6 @@ const REFUSALS = [
   /^fatal: option '-[^']*' must come before non-option arguments$/,
   /^fatal: bad revision '[^']*\^-[^']*'/,
   /^fatal: ambiguous argument '(?::|~2|[^']*\.\.[^']*|[^']*\^-[^']*)': unknown revision or path not in the working tree\./,
-  // On Windows a run of dots names the current directory, so Git also finds it as a path there.
-  /^fatal: ambiguous argument '\.{3,}': both revision and filename/,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
 ];
@@ -309,6 +307,13 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         continue;
       }
       const diagnostic = result.stderr.split('\n')[0] ?? '';
+      if (/^fatal: ambiguous argument '\.{3,}': both revision and filename/.test(diagnostic)) {
+        // On Windows a run of dots names the current directory, so Git finds the word as a path
+        // too; elsewhere it is only the range HEAD...HEAD. That depends on the platform, so it is
+        // left to Git.
+        expect(() => commandArguments(command, args as never), label).not.toThrow();
+        continue;
+      }
       if (
         [...LEFT_TO_GIT, ...(command === 'shortlog' ? SHORTLOG_LEFT_TO_GIT : [])].some(
           (left) => JSON.stringify(left) === JSON.stringify(words),
