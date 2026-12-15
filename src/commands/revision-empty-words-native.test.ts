@@ -16,6 +16,8 @@ const REFUSALS = [
   /^fatal: empty string is not a valid pathspec\./,
   /^fatal: option '-[^']*' must come before non-option arguments$/,
   /^fatal: ambiguous argument '(?::|~2|[^']*\.\.[^']*)': unknown revision or path not in the working tree\./,
+  // On Windows a run of dots names the current directory, so Git also finds it as a path there.
+  /^fatal: ambiguous argument '\.{3,}': both revision and filename/,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
 ];
