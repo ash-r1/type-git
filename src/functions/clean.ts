@@ -1,13 +1,20 @@
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
-import type { CleanOpts } from '../core/repo.js';
+import type { CleanOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
-export async function clean(
-  repo: WorktreeRepoHandle,
-  opts?: CleanOpts & ExecOpts,
-): Promise<string[]> {
+/**
+ * Remove untracked files from the working tree
+ *
+ * Wraps: `git clean`
+ *
+ * @example
+ * ```typescript
+ * const removed = await git.clean(repo, { force: true, directories: true });
+ * ```
+ */
+export async function clean(repo: WorktreeRepo, opts?: CleanOpts & ExecOpts): Promise<string[]> {
   const { runner, context } = repoStateOf(repo);
   validateOptions('clean', opts);
   validatePathInput('clean', opts?.paths ?? []);

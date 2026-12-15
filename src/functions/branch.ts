@@ -11,9 +11,10 @@ import type {
   BranchInfo,
   BranchOpts,
   BranchRenameOpts,
+  WorktreeRepo,
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
 
 /**
@@ -37,8 +38,13 @@ function branchObjectNameAtom(abbrev: number | undefined): string {
   return `%(objectname:short=${Math.min(Math.max(abbrev, 4), 64)})`;
 }
 
+/**
+ * List branches
+ *
+ * Wraps: `git branch --list`
+ */
 export async function branchList(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: BranchOpts & ExecOpts,
 ): Promise<BranchInfo[]> {
   const { runner, context } = repoStateOf(repo);
@@ -135,10 +141,12 @@ export async function branchList(
   return branches;
 }
 
-export async function branchCurrent(
-  repo: WorktreeRepoHandle,
-  opts?: ExecOpts,
-): Promise<string | null> {
+/**
+ * Get current branch name
+ *
+ * Wraps: `git branch --show-current`
+ */
+export async function branchCurrent(repo: WorktreeRepo, opts?: ExecOpts): Promise<string | null> {
   const { runner, context } = repoStateOf(repo);
   const args = ['symbolic-ref', '--quiet', '--short', 'HEAD'];
   const result = await runner.run(context, args, opts);
@@ -149,8 +157,13 @@ export async function branchCurrent(
   return result.stdout.trim();
 }
 
+/**
+ * Create a new branch
+ *
+ * Wraps: `git branch <name>`
+ */
 export async function branchCreate(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   name: string,
   opts?: BranchCreateOpts & ExecOpts,
 ): Promise<void> {
@@ -208,8 +221,13 @@ export async function branchCreate(
   }
 }
 
+/**
+ * Delete a branch
+ *
+ * Wraps: `git branch -d|-D <name>`
+ */
 export async function branchDelete(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   name: string,
   opts?: BranchDeleteOpts & ExecOpts,
 ): Promise<void> {
@@ -233,8 +251,13 @@ export async function branchDelete(
   });
 }
 
+/**
+ * Rename a branch
+ *
+ * Wraps: `git branch -m <old> <new>`
+ */
 export async function branchRename(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   oldName: string,
   newName: string,
   opts?: BranchRenameOpts & ExecOpts,
