@@ -52,7 +52,9 @@ describe('transport options', () => {
     };
     await writeFile(
       env.GIT_CONFIG_GLOBAL,
-      '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n',
+      // Server options need protocol v2, which Git before 2.26 does not use by default.
+      '[user]\n\tname = Test User\n\temail = test@example.com\n[maintenance]\n\tauto = false\n' +
+        '[gc]\n\tauto = 0\n[protocol]\n\tversion = 2\n',
     );
     git = await createGit({
       adapters: createNodeAdapters(),
@@ -99,7 +101,7 @@ describe('transport options', () => {
         negotiationTip: ['refs/remotes/origin/*', 'HEAD'],
         serverOption: ['a=1', 'b'],
         showForcedUpdates: true,
-        ...(atLeast(2, 29) ? { autoMaintenance: false } : {}),
+        autoMaintenance: false,
       });
       expect(await revParse(repo, 'refs/remotes/origin/main')).toBe(tip);
     });
@@ -125,8 +127,8 @@ describe('transport options', () => {
         branch: 'main',
         refmap: '',
         ff: 'only',
-        negotiationTip: 'HEAD',
-        serverOption: 'a=1',
+        // pull passes these on from Git 2.27.
+        ...(atLeast(2, 27) ? { negotiationTip: 'HEAD', serverOption: 'a=1' } : {}),
         showForcedUpdates: false,
       });
       expect(await revParse(repo, 'HEAD')).toBe(tip);
@@ -171,13 +173,14 @@ describe('transport options', () => {
     it.skipIf(!atLeast(2, 38))('downloads a bundle before fetching', async () => {
       const bundle = join(tempDir, 'upstream.bundle');
       await upstream.raw(['bundle', 'create', bundle, '--all']);
-      const repo = await clone({ bundleUri: pathToFileURL(bundle).href });
-      expect(await revParse(repo, 'refs/remotes/origin/main')).toBe(
-        await revParse(upstream, 'main'),
-      );
+      // A plain path: Git copies non-HTTP URIs as files, and a failed download only warns.
+      const repo = await clone({ bundleUri: bundle });
+      const refs = (await repo.raw(['for-each-ref', '--format=%(refname)', 'refs/bundles/']))
+        .stdout;
+      expect(refs).toMatch(/^refs\/bundles\//m);
     });
 
-    it.skipIf(!atLeast(2, 29))('sends server options', async () => {
+    it('sends server options', async () => {
       const repo = await clone({ serverOption: ['a=1', 'b'] });
       expect(await revParse(repo, 'HEAD')).toBe(await revParse(upstream, 'main'));
     });

@@ -365,8 +365,9 @@ export type FetchOpts = CheckedOptions<
     writeCommitGraph?: boolean;
     /**
      * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
-     * server as is; a line feed is refused because it would split the protocol line. Ignored by
-     * servers that speak protocol v0/v1.
+     * server as is; a line feed is refused because it would split the protocol line. Needs
+     * protocol v2 (the default since Git 2.26, or `protocol.version=2`): Git exits with an error
+     * on protocol v0/v1.
      */
     serverOption?: string | string[];
     /**
@@ -375,9 +376,9 @@ export type FetchOpts = CheckedOptions<
      */
     negotiationTip?: string | string[];
     /**
-     * Run `git maintenance --auto` after fetching (`--auto-maintenance`) or not
-     * (`--no-auto-maintenance`). Unset keeps Git's default (`fetch.auto`/`maintenance.auto`).
-     * Git 2.29+.
+     * Run `git maintenance --auto` (older Git: `git gc --auto`) after fetching or not
+     * (`--[no-]auto-gc`, which Git 2.29+ also spells `--[no-]auto-maintenance`). Unset keeps
+     * Git's default.
      */
     autoMaintenance?: boolean;
   },
@@ -1056,13 +1057,15 @@ export type PullOpts = CheckedOptions<
     showForcedUpdates?: boolean;
     /**
      * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
-     * server as is; a line feed is refused because it would split the protocol line. Ignored by
-     * servers that speak protocol v0/v1.
+     * server as is; a line feed is refused because it would split the protocol line. Needs
+     * protocol v2 (the default since Git 2.26, or `protocol.version=2`): Git exits with an error
+     * on protocol v0/v1. `pull` accepts it from Git 2.27.
      */
     serverOption?: string | string[];
     /**
      * Only report commits reachable from these refs or globs as common during negotiation
-     * (`--negotiation-tip=<revision>`, repeatable). Empty values are refused.
+     * (`--negotiation-tip=<revision>`, repeatable, Git 2.27+ for `pull`). Empty values are
+     * refused.
      */
     negotiationTip?: string | string[];
   },

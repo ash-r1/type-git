@@ -93,8 +93,9 @@ export type CloneOpts = CheckedOptions<
     refFormat?: 'files' | 'reftable';
     /**
      * Protocol v2 server options (`--server-option=<option>`, repeatable). Each is sent to the
-     * server as is; a line feed is refused because it would split the protocol line. Git 2.29+.
-     * Ignored by servers that speak protocol v0/v1.
+     * server as is; a line feed is refused because it would split the protocol line. Needs
+     * protocol v2 (the default since Git 2.26, or `protocol.version=2`): Git exits with an error
+     * on protocol v0/v1.
      */
     serverOption?: string | string[];
     /**

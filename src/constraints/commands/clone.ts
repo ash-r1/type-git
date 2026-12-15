@@ -121,7 +121,7 @@ export const cloneConstraints = [
     id: 'clone.bundleUri-shallow',
     kind: 'conflicts',
     when: present('bundleUri'),
-    others: [active('depth'), active('shallowSince'), active('shallowExclude')],
+    others: [active('depth'), active('shallowSince'), { key: 'shallowExclude', test: 'nonempty' }],
     origin: 'git',
     reason: 'Git rejects --bundle-uri together with --depth, --shallow-since or --shallow-exclude.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',

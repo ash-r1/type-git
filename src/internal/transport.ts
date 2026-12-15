@@ -1,7 +1,7 @@
-import { checkedOperand, checkedOperands, checkedOptionValue } from '../core/operands.js';
+import { checkedOperand, checkedOperands } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
 import type { FetchOpts, PushOpts } from '../core/repo.js';
-import type { ExecOpts, ExecutionContext } from '../core/types.js';
+import { type ExecOpts, type ExecutionContext, GitArgumentError } from '../core/types.js';
 import type { CliRunner } from '../runner/cli-runner.js';
 
 /** Run `git fetch` with the convenience options; remote and refspecs must not look like options. */
@@ -192,7 +192,8 @@ export async function fetch(
   args.push(...negotiationTipArgs('fetch', opts?.negotiationTip));
 
   if (opts?.autoMaintenance !== undefined) {
-    args.push(opts.autoMaintenance ? '--auto-maintenance' : '--no-auto-maintenance');
+    // `--auto-gc` is the spelling every supported Git knows; 2.29 added `--auto-maintenance`.
+    args.push(opts.autoMaintenance ? '--auto-gc' : '--no-auto-gc');
   }
 
   // Remote and refspec (must be last)
@@ -214,15 +215,19 @@ export function serverOptionArgs(value: string | string[] | undefined): string[]
   return options.map((option) => `--server-option=${option}`);
 }
 
-/** `--negotiation-tip=<revision>` for each tip; Git silently ignores an empty one. */
+/** `--negotiation-tip=<revision>` for each tip; an empty tip is refused. */
 export function negotiationTipArgs(
   command: string,
   value: string | string[] | undefined,
 ): string[] {
   const tips = value === undefined ? [] : typeof value === 'string' ? [value] : value;
-  return tips.map(
-    (tip) => `--negotiation-tip=${checkedOptionValue(command, 'negotiationTip', tip)}`,
-  );
+  return tips.map((tip) => {
+    if (tip === '') {
+      // Git 2.55 skips it and older Git dies with "is not a valid object"; neither is useful.
+      throw new GitArgumentError(`${command}: negotiationTip must not be empty`);
+    }
+    return `--negotiation-tip=${tip}`;
+  });
 }
 
 /** Run `git push` with the convenience options; remote and refspecs must not look like options. */
