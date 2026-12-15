@@ -479,8 +479,7 @@ describe('open() credential options against real Git', () => {
 
       // A rejection without a reason is still reported as a provider failure.
       const silent = await bridged.open(await client(), {
-        // biome-ignore lint/suspicious/noExplicitAny: a reason-less rejection, on purpose
-        credential: { provider: () => Promise.reject(undefined as any) },
+        credential: { provider: () => Promise.reject() },
       });
       await expect(silent.fetch({ remote: 'origin' })).rejects.toBeUndefined();
 

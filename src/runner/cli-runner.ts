@@ -1090,6 +1090,8 @@ export class CliRunner {
     const argv = executable
       ? [this.companionBinaries[executable], ...args]
       : this.buildArgv(context, args);
+    // Fixed with argv: `git credential fill` prints the credential, which the audit log omits.
+    const redactsStdout = printsCredential(args);
     const { signal, onProgress, onLfsProgress, env: envOverride } = opts ?? {};
 
     if (signal?.aborted) {
@@ -1299,7 +1301,7 @@ export class CliRunner {
         argv,
         context: { ...target },
         // `git credential fill` prints the credential: the caller gets it, the audit log does not.
-        ...(printsCredential(args)
+        ...(redactsStdout
           ? { stdout: '' }
           : {
               stdout: typeof result.stdout === 'string' ? result.stdout : '',

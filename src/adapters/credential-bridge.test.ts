@@ -1,10 +1,14 @@
 import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   currentBunRuntime,
   currentDenoRuntime,
   currentNodeRuntime,
+  isDenoStandalone,
   SocketCredentialBridge,
 } from './credential-bridge.js';
 
@@ -89,8 +93,20 @@ describe('currentDenoRuntime', () => {
 
   it('refuses a deno compile executable, also before Deno 2.3', () => {
     expect(run({ build: { standalone: true } })).toBeDefined();
-    expect(run({ build: {}, mainModule: 'file:///tmp/deno-compile-app/main.ts' })).toBeDefined();
-    expect(run({ build: {}, mainModule: 'file:///B:/deno-compile-app/main.ts' })).toBeDefined();
+    const temp = tmpdir();
+    const executable = join(temp, 'bin', 'app');
+    const compiled = pathToFileURL(join(temp, 'deno-compile-app', 'main.ts')).href;
+    expect(isDenoStandalone({ build: {}, mainModule: compiled }, executable, temp)).toBe(true);
+  });
+
+  it('accepts deno run from a folder that only looks like a compiled root', () => {
+    const temp = tmpdir();
+    const executable = join(temp, 'bin', 'deno');
+    const elsewhere = pathToFileURL(join(temp, 'work', 'deno-compile-deno', 'main.ts')).href;
+    const otherName = pathToFileURL(join(temp, 'deno-compile-client', 'main.ts')).href;
+    expect(isDenoStandalone({ build: {}, mainModule: elsewhere }, executable, temp)).toBe(false);
+    expect(isDenoStandalone({ build: {}, mainModule: otherName }, executable, temp)).toBe(false);
+    expect(isDenoStandalone({ build: {}, mainModule: 'https://x.test/main.ts' })).toBe(false);
   });
 
   it('accepts deno run', () => {

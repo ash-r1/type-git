@@ -17,8 +17,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createServer, type Server, type Socket } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join, sep } from 'node:path';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 import type {
   CredentialBridgeAdapter,
   CredentialBridgeRequest,
@@ -129,16 +130,37 @@ function nodeSeaModule(): { isSea?: () => boolean } | undefined {
 /**
  * Whether this Deno process is a `deno compile` executable. `Deno.build.standalone` exists
  * from Deno 2.3; before it, the main module of a compiled executable lives in the virtual
- * `deno-compile-<name>` directory.
+ * directory `<temporary directory>/deno-compile-<executable file name>`, so only a main module
+ * under that exact directory counts (a `deno run` script in a folder of that name elsewhere
+ * does not).
  */
-function isDenoStandalone(deno: DenoGlobal | undefined): boolean {
+export function isDenoStandalone(
+  deno: DenoGlobal | undefined,
+  executablePath?: string,
+  temporaryDirectory?: string,
+): boolean {
   if (deno?.build?.standalone !== undefined) {
     return deno.build.standalone === true;
   }
-  return typeof deno?.mainModule === 'string' && /[/\\]deno-compile-/.test(deno.mainModule);
+  const main = deno?.mainModule;
+  if (typeof main !== 'string' || !main.startsWith('file:')) {
+    return false;
+  }
+  let mainPath: string;
+  let root: string;
+  try {
+    mainPath = fileURLToPath(main);
+    const name = basename(executablePath ?? process.execPath);
+    root = join(temporaryDirectory ?? tmpdir(), `deno-compile-${name}`);
+  } catch {
+    // Without read or env permission the helper cannot start either; executable() reports it.
+    return false;
+  }
+  const fold = (path: string): string => (process.platform === 'win32' ? path.toLowerCase() : path);
+  return fold(mainPath).startsWith(fold(root) + sep);
 }
 
-type DenoGlobal = { build?: { standalone?: boolean }; mainModule?: string };
+export type DenoGlobal = { build?: { standalone?: boolean }; mainModule?: string };
 
 /** Deno, except a `deno compile` executable, which cannot run other programs. */
 export function currentDenoRuntime(): CredentialHelperRuntime {

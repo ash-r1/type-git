@@ -123,8 +123,9 @@ export function snapshotCredential(config: CredentialConfig): CredentialConfig {
   if (onAuthFailure !== undefined) {
     copy.onAuthFailure = onAuthFailure;
   }
-  if (config.fallback !== undefined) {
-    copy.fallback = config.fallback;
+  const fallback = config.fallback;
+  if (fallback !== undefined) {
+    copy.fallback = fallback;
   }
   return copy;
 }
@@ -148,6 +149,7 @@ export function planCredential(
   const usernames: { username: string; url: string | undefined }[] = [];
   const helperPaths: string[] = [];
   let current: CredentialConfig | undefined = config;
+  let configuredHelpers: CredentialConfig['configuredHelpers'];
   let path = '';
   for (let depth = 0; current !== undefined; depth++) {
     if (depth > MAX_FALLBACK_DEPTH) {
@@ -174,11 +176,14 @@ export function planCredential(
     } else if (level.helper !== undefined) {
       helpers.push({ helper: level.helper, url });
     }
-    if (current.username !== undefined && (depth === 0 || url !== undefined)) {
-      usernames.push({ username: current.username, url });
+    if (level.username !== undefined && (depth === 0 || url !== undefined)) {
+      usernames.push({ username: level.username, url });
     }
-    if (current.helperPath !== undefined) {
-      helperPaths.push(current.helperPath);
+    if (level.helperPath !== undefined) {
+      helperPaths.push(level.helperPath);
+    }
+    if (depth === 0) {
+      configuredHelpers = level.configuredHelpers;
     }
     current = level.fallback;
     path += '.fallback';
@@ -190,8 +195,7 @@ export function planCredential(
         '(the Node.js, Bun and Deno adapters do)',
     );
   }
-  const replace =
-    (config.configuredHelpers ?? (slots.length > 0 ? 'replace' : 'keep')) === 'replace';
+  const replace = (configuredHelpers ?? (slots.length > 0 ? 'replace' : 'keep')) === 'replace';
   // `credential.<url>.*` applies only to URLs that match <url>, as in a Git configuration file.
   const key = (url: string | undefined, name: string): string =>
     url === undefined ? `credential.${name}` : `credential.${url}.${name}`;

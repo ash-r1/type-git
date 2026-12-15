@@ -268,6 +268,22 @@ describe('detectErrorCategory', () => {
         "fatal: '/tmp/could not read Password for x' does not appear to be a git repository",
       ),
     ).not.toBe('auth');
+    // Also when the quoted path spans lines, or the message is not the last line.
+    expect(
+      detectErrorCategory(
+        "fatal: '/tmp/x\nfatal: could not read Password for 'https://h': y' does not appear " +
+          'to be a git repository\n',
+      ),
+    ).not.toBe('auth');
+    expect(
+      detectErrorCategory("fatal: '/tmp/x\nfatal: could not read Password for 'https://h': y'\n"),
+    ).not.toBe('auth');
+    expect(
+      detectErrorCategory(
+        "Cloning into 'repo'...\nfatal: could not read Username for 'https://h': " +
+          'terminal prompts disabled\n',
+      ),
+    ).toBe('auth');
     expect(detectErrorCategory('Permission denied (publickey).')).toBe('auth');
     expect(detectErrorCategory('HTTP 401 Unauthorized')).toBe('auth');
   });

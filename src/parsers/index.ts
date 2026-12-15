@@ -914,8 +914,13 @@ const ERROR_PATTERNS: Array<{
 }> = [
   // Auth errors
   { pattern: /fatal:\s*Authentication failed/i, category: 'auth' },
-  // Only Git's own prompt failure, not those words inside a path that a message quotes.
-  { pattern: /^fatal: could not read (?:Username|Password) for /im, category: 'auth' },
+  // Git's own prompt failure (`die`, so the last line): `fatal: could not read Username for
+  // '<url>': <reason>`. A URL and a reason without quotes, so those words inside a quoted path,
+  // even one that spans lines, do not match.
+  {
+    pattern: /(?:^|\n)fatal: could not read (?:Username|Password) for '[^'\n]*': [^'\n]*\n*$/,
+    category: 'auth',
+  },
   { pattern: /Permission denied \(publickey\)/i, category: 'auth' },
   { pattern: /HTTP\s+401/i, category: 'auth' },
   // An HTTP(S) remote that refuses the request (wrong or missing permission for the credentials).
