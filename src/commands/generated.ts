@@ -2046,6 +2046,12 @@ const sharedPredicates205 = [
 ] as const;
 const sharedPredicates206 = [
   {
+    key: 'no-rewrite',
+    test: 'inactive',
+  },
+] as const;
+const sharedPredicates207 = [
+  {
     key: 'include',
     test: 'present',
   },
@@ -2054,7 +2060,7 @@ const sharedPredicates206 = [
     test: 'present',
   },
 ] as const;
-const sharedPredicates207 = [
+const sharedPredicates208 = [
   {
     key: 'id',
     test: 'nonempty',
@@ -95437,6 +95443,93 @@ const commandSpec407 = {
       reason: 'Export requires at least one inclusion pattern.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_export.go',
     },
+    {
+      id: 'lfsMigrateExport.ref',
+      kind: 'eachScalar',
+      key: 'operands',
+      single: true,
+      parser: 'lfs-migrate-ref',
+      origin: 'git',
+      reason:
+        'includeExcludeRefs panics on an empty reference name and resolves ^ as the empty name, which never resolves; a name made only of carets never resolves either.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'lfsMigrateExport.includeRef-csv',
+      kind: 'eachScalar',
+      key: 'include-ref',
+      single: true,
+      parser: 'pflag-csv',
+      beforeHelp: true,
+      origin: 'git',
+      reason:
+        'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a stray double quote, an unclosed quoted field and a value made only of line ends.',
+      source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+    },
+    {
+      id: 'lfsMigrateExport.excludeRef-csv',
+      kind: 'eachScalar',
+      key: 'exclude-ref',
+      single: true,
+      parser: 'pflag-csv',
+      beforeHelp: true,
+      origin: 'git',
+      reason:
+        'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a stray double quote, an unclosed quoted field and a value made only of line ends.',
+      source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+    },
+    {
+      id: 'lfsMigrateExport.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'lfsMigrateExport.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'cli.lfs.migrate.export.ref-word',
+      kind: 'eachScalar',
+      key: 'operands',
+      parser: 'lfs-migrate-ref-word',
+      origin: 'type-git',
+      reason:
+        'git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'cli.lfs.migrate.export.include-ref-word',
+      kind: 'eachScalar',
+      key: 'include-ref',
+      parser: 'lfs-migrate-ref-list-word',
+      origin: 'type-git',
+      reason:
+        'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'cli.lfs.migrate.export.exclude-ref-word',
+      kind: 'eachScalar',
+      key: 'exclude-ref',
+      parser: 'lfs-migrate-ref-list-word',
+      origin: 'type-git',
+      reason:
+        'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
   ],
 } as const satisfies CommandSpec;
 const commandSpec408 = {
@@ -95469,60 +95562,21 @@ const commandSpec408 = {
   separator: true,
   rules: [
     {
-      id: 'lfsMigrateImport.above-include',
-      kind: 'forbid',
-      when: [
-        {
-          key: 'no-rewrite',
-          test: 'inactive',
-        },
-        {
-          key: 'above',
-          test: 'bytesPositive',
-        },
+      id: 'lfsMigrateImport.above-filters',
+      kind: 'conflicts',
+      guard: sharedPredicates206 as typeof sharedPredicates206,
+      when: {
+        key: 'above',
+        test: 'bytesPositive',
+      },
+      others: [
         {
           key: 'include',
           test: 'present',
         },
-      ],
-      origin: 'git',
-      reason:
-        'Positive size thresholds cannot be combined with explicit filters or fixup when rewriting history.',
-      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_import.go',
-    },
-    {
-      id: 'lfsMigrateImport.above-exclude',
-      kind: 'forbid',
-      when: [
-        {
-          key: 'no-rewrite',
-          test: 'inactive',
-        },
-        {
-          key: 'above',
-          test: 'bytesPositive',
-        },
         {
           key: 'exclude',
           test: 'present',
-        },
-      ],
-      origin: 'git',
-      reason:
-        'Positive size thresholds cannot be combined with explicit filters or fixup when rewriting history.',
-      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_import.go',
-    },
-    {
-      id: 'lfsMigrateImport.above-fixup',
-      kind: 'forbid',
-      when: [
-        {
-          key: 'no-rewrite',
-          test: 'inactive',
-        },
-        {
-          key: 'above',
-          test: 'bytesPositive',
         },
         {
           key: 'fixup',
@@ -95629,10 +95683,112 @@ const commandSpec408 = {
         key: 'fixup',
         test: 'active',
       },
-      others: sharedPredicates206 as typeof sharedPredicates206,
+      others: sharedPredicates207 as typeof sharedPredicates207,
       origin: 'git',
       reason: 'Fixup infers patterns from attributes and rejects explicit include/exclude.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_import.go',
+    },
+    {
+      id: 'lfsMigrateImport.above',
+      kind: 'scalar',
+      key: 'above',
+      parser: 'lfs-bytes',
+      guard: sharedPredicates206 as typeof sharedPredicates206,
+      origin: 'git',
+      reason:
+        'git-lfs reads --above with humanize.ParseBytes: a decimal number with optional commas and one dot, then an optional byte unit, below 2^64 bytes.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/tools/humanize/humanize.go',
+    },
+    {
+      id: 'lfsMigrateImport.ref',
+      kind: 'eachScalar',
+      key: 'operands',
+      single: true,
+      parser: 'lfs-migrate-ref',
+      guard: sharedPredicates206 as typeof sharedPredicates206,
+      origin: 'git',
+      reason:
+        'includeExcludeRefs panics on an empty reference name and resolves ^ as the empty name, which never resolves; a name made only of carets never resolves either.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'lfsMigrateImport.includeRef-csv',
+      kind: 'eachScalar',
+      key: 'include-ref',
+      single: true,
+      parser: 'pflag-csv',
+      beforeHelp: true,
+      origin: 'git',
+      reason:
+        'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a stray double quote, an unclosed quoted field and a value made only of line ends.',
+      source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+    },
+    {
+      id: 'lfsMigrateImport.excludeRef-csv',
+      kind: 'eachScalar',
+      key: 'exclude-ref',
+      single: true,
+      parser: 'pflag-csv',
+      beforeHelp: true,
+      origin: 'git',
+      reason:
+        'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a stray double quote, an unclosed quoted field and a value made only of line ends.',
+      source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+    },
+    {
+      id: 'lfsMigrateImport.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      guard: sharedPredicates206 as typeof sharedPredicates206,
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'lfsMigrateImport.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      guard: sharedPredicates206 as typeof sharedPredicates206,
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'cli.lfs.migrate.import.ref-word',
+      kind: 'eachScalar',
+      key: 'operands',
+      parser: 'lfs-migrate-ref-word',
+      guard: sharedPredicates206 as typeof sharedPredicates206,
+      origin: 'type-git',
+      reason:
+        'git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'cli.lfs.migrate.import.include-ref-word',
+      kind: 'eachScalar',
+      key: 'include-ref',
+      parser: 'lfs-migrate-ref-list-word',
+      origin: 'type-git',
+      reason:
+        'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'cli.lfs.migrate.import.exclude-ref-word',
+      kind: 'eachScalar',
+      key: 'exclude-ref',
+      parser: 'lfs-migrate-ref-list-word',
+      origin: 'type-git',
+      reason:
+        'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
     },
   ],
 } as const satisfies CommandSpec;
@@ -95700,7 +95856,7 @@ const commandSpec409 = {
         key: 'fixup',
         test: 'active',
       },
-      others: sharedPredicates206 as typeof sharedPredicates206,
+      others: sharedPredicates207 as typeof sharedPredicates207,
       origin: 'git',
       reason: 'Fixup infers patterns from attributes and rejects explicit include/exclude.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_info.go',
@@ -95729,6 +95885,82 @@ const commandSpec409 = {
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_info.go',
     },
     {
+      id: 'lfsMigrateInfo.above',
+      kind: 'scalar',
+      key: 'above',
+      parser: 'lfs-bytes',
+      origin: 'git',
+      reason:
+        'git-lfs reads --above with humanize.ParseBytes: a decimal number with optional commas and one dot, then an optional byte unit, below 2^64 bytes.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/tools/humanize/humanize.go',
+    },
+    {
+      id: 'lfsMigrateInfo.unit',
+      kind: 'scalar',
+      key: 'unit',
+      parser: 'lfs-byte-unit',
+      origin: 'git',
+      reason: 'git-lfs reads --unit with humanize.ParseByteUnit, which knows only the byte units.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/tools/humanize/humanize.go',
+    },
+    {
+      id: 'lfsMigrateInfo.ref',
+      kind: 'eachScalar',
+      key: 'operands',
+      single: true,
+      parser: 'lfs-migrate-ref',
+      origin: 'git',
+      reason:
+        'includeExcludeRefs panics on an empty reference name and resolves ^ as the empty name, which never resolves; a name made only of carets never resolves either.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'lfsMigrateInfo.includeRef-csv',
+      kind: 'eachScalar',
+      key: 'include-ref',
+      single: true,
+      parser: 'pflag-csv',
+      beforeHelp: true,
+      origin: 'git',
+      reason:
+        'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a stray double quote, an unclosed quoted field and a value made only of line ends.',
+      source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+    },
+    {
+      id: 'lfsMigrateInfo.excludeRef-csv',
+      kind: 'eachScalar',
+      key: 'exclude-ref',
+      single: true,
+      parser: 'pflag-csv',
+      beforeHelp: true,
+      origin: 'git',
+      reason:
+        'pflag reads each --include-ref and --exclude-ref value as one CSV record, which refuses a stray double quote, an unclosed quoted field and a value made only of line ends.',
+      source: 'https://github.com/spf13/pflag/blob/v1.0.9/string_slice.go',
+    },
+    {
+      id: 'lfsMigrateInfo.include-patterns',
+      kind: 'eachScalar',
+      key: 'include',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
+      id: 'lfsMigrateInfo.exclude-patterns',
+      kind: 'eachScalar',
+      key: 'exclude',
+      single: true,
+      parser: 'lfs-wildmatch-patterns',
+      origin: 'git',
+      reason:
+        'git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go',
+    },
+    {
       id: 'cli.lfs.migrate.info.pointers',
       kind: 'value',
       key: 'pointers',
@@ -95736,6 +95968,36 @@ const commandSpec409 = {
       origin: 'git',
       reason: 'Pointer reporting accepts follow, no-follow, or ignore.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_info.go',
+    },
+    {
+      id: 'cli.lfs.migrate.info.ref-word',
+      kind: 'eachScalar',
+      key: 'operands',
+      parser: 'lfs-migrate-ref-word',
+      origin: 'type-git',
+      reason:
+        'git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'cli.lfs.migrate.info.include-ref-word',
+      kind: 'eachScalar',
+      key: 'include-ref',
+      parser: 'lfs-migrate-ref-list-word',
+      origin: 'type-git',
+      reason:
+        'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
+    },
+    {
+      id: 'cli.lfs.migrate.info.exclude-ref-word',
+      kind: 'eachScalar',
+      key: 'exclude-ref',
+      parser: 'lfs-migrate-ref-list-word',
+      origin: 'type-git',
+      reason:
+        'git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go',
     },
   ],
 } as const satisfies CommandSpec;
@@ -96286,7 +96548,7 @@ const commandSpec424 = {
     {
       id: 'cli.lfs.unlock.one-input',
       kind: 'forbid',
-      when: sharedPredicates207 as typeof sharedPredicates207,
+      when: sharedPredicates208 as typeof sharedPredicates208,
       origin: 'git',
       reason: 'Specify either an ID or paths, not both.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',
@@ -96298,7 +96560,7 @@ const commandSpec424 = {
         key: 'help',
         test: 'inactive',
       },
-      choices: sharedPredicates207 as typeof sharedPredicates207,
+      choices: sharedPredicates208 as typeof sharedPredicates208,
       origin: 'git',
       reason: 'Unlock requires either an ID or a path.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_unlock.go',
