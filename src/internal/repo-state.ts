@@ -116,7 +116,9 @@ export function bindRepo<R, A extends unknown[], T>(
 
 /** Whether a command target is a context rather than a repository. */
 export function isGitContext(target: Repo | GitContext): target is GitContext {
+  // A repository type-git opened carries its registered state; anything else with a runtime is
+  // a context, whatever other keys (even `kind`) it has.
   return (
-    typeof target === 'object' && target !== null && 'runtime' in target && !('kind' in target)
+    typeof target === 'object' && target !== null && !(REPO_STATE in target) && 'runtime' in target
   );
 }

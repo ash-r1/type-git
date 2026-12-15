@@ -60,6 +60,9 @@ describe('context-level functions', () => {
 
   it('runs raw() with a context and with a repository', async () => {
     expect((await tg.raw(ctx, ['--version'])).stdout).toMatch(/^git version /);
+    // Extra keys, even `kind`, do not turn a context into a repository.
+    const tagged = { ...ctx, kind: 'worktree' } as GitContext;
+    expect((await tg.raw(tagged, ['--version'])).stdout).toMatch(/^git version /);
     expect((await tg.raw(repo, ['rev-parse', '--is-inside-work-tree'])).stdout.trim()).toBe('true');
   });
 

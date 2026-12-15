@@ -15,13 +15,13 @@ import { contextRunner } from '../../internal/repo-state.js';
  * @example
  * ```typescript
  * // Install globally (to ~/.gitconfig)
- * await lfs.lfsInstall(ctx);
+ * await lfs.globalLfsInstall(ctx);
  *
  * // Install system-wide (to /etc/gitconfig)
- * await lfs.lfsInstall(ctx, { system: true });
+ * await lfs.globalLfsInstall(ctx, { system: true });
  *
  * // Install with skip-smudge (manual LFS pull required)
- * await lfs.lfsInstall(ctx, { skipSmudge: true });
+ * await lfs.globalLfsInstall(ctx, { skipSmudge: true });
  * ```
  */
 export async function globalLfsInstall(
@@ -66,10 +66,10 @@ export async function globalLfsInstall(
  * @example
  * ```typescript
  * // Uninstall from global config
- * await lfs.lfsUninstall(ctx);
+ * await lfs.globalLfsUninstall(ctx);
  *
  * // Uninstall from system config
- * await lfs.lfsUninstall(ctx, { system: true });
+ * await lfs.globalLfsUninstall(ctx, { system: true });
  * ```
  */
 export async function globalLfsUninstall(

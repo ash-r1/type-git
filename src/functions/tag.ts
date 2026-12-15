@@ -162,7 +162,8 @@ export async function tagDelete(repo: WorktreeRepo, name: string, opts?: ExecOpt
 /**
  * Get tag info
  *
- * Wraps: `git tag -v <name>` / `git show <tag>`
+ * Wraps: `git cat-file -t <name>`, then `git cat-file tag <name>` for an annotated tag or
+ * `git rev-parse <name>` for a lightweight tag. Signatures are not verified.
  */
 export async function tagShow(repo: WorktreeRepo, name: string, opts?: ExecOpts): Promise<TagInfo> {
   const { runner, context } = repoStateOf(repo);

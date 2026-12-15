@@ -126,7 +126,7 @@ describe('command functions', () => {
   });
 
   it('refuses a value that only looks like a repository', async () => {
-    const fake = { kind: 'worktree', workdir: repo.workdir } as const;
+    const fake = { kind: 'worktree', workdir: repo.workdir } as unknown as WorktreeRepo;
     await expect(status(fake)).rejects.toThrow(GitArgumentError);
     expect(() => repoStateOf(fake)).toThrow(/created by type-git/);
   });
