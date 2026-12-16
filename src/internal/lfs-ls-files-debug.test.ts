@@ -39,6 +39,13 @@ describe('git lfs ls-files --debug (Git LFS before 3.2)', () => {
     );
   });
 
+  it('reads download: false as an object that is not downloaded', () => {
+    const notDownloaded = DEBUG.replace('download: true', 'download: false');
+    const objects = parseLfsRefObjectsDebug(notDownloaded);
+    expect(objects.map((object) => object.downloaded)).toEqual([false, true, true]);
+    expect(parseLfsFilesDebug(notDownloaded)[0]).toMatchObject({ path: 'a b.bin' });
+  });
+
   it('reads an empty listing as no files', () => {
     expect(parseLfsFilesDebug('')).toEqual([]);
   });
@@ -155,8 +162,9 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
         ['ls-tree', '-r', '-z', '--name-only', 'HEAD', '--'],
       ],
     ],
-    [{ all: true }, [['log', '--all', '-z', '--name-only', '--format=']]],
-    [{ deleted: true }, [['log', '-z', '--name-only', '--format=', 'HEAD', '--']]],
+    // -m lists the paths that only a merge commit introduces, which Git LFS also walks.
+    [{ all: true }, [['log', '--all', '-m', '-z', '--name-only', '--format=']]],
+    [{ deleted: true }, [['log', '-m', '-z', '--name-only', '--format=', 'HEAD', '--']]],
   ] as const)('checks the paths of the selected scope %j', async (opts, listings) => {
     const a = adapters([
       rejected,
@@ -196,5 +204,27 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
     const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
     expect(await repo.lfs.lsFiles()).toEqual(parseLfsFilesJson(JSON_OUTPUT));
     expect(a.exec.spawn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('lfsExtra.preDownload on Git LFS before 3.2', () => {
+  it('lists the ref through --debug and skips objects that are already downloaded', async () => {
+    const a = adapters([
+      { stdout: 'abc\n' },
+      { exitCode: 127, stderr: UNKNOWN_JSON },
+      { stdout: '/repo\n' },
+      { stdout: 'a b.bin\0sub/c.bin\0' },
+      { stdout: DEBUG },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
+    expect(await repo.lfsExtra.preDownload({ ref: 'HEAD' })).toEqual({
+      downloadedCount: 0,
+      downloadedBytes: 0,
+      skippedCount: 3,
+    });
+    expect(argvOf(a, 1).slice(-4)).toEqual(['lfs', 'ls-files', '--json', 'abc']);
+    expect(argvOf(a, 3).slice(-6)).toEqual(['ls-tree', '-r', '-z', '--name-only', 'abc', '--']);
+    expect(argvOf(a, 4).slice(-4)).toEqual(['lfs', 'ls-files', '--debug', 'abc']);
+    expect(a.exec.spawn).toHaveBeenCalledTimes(5);
   });
 });

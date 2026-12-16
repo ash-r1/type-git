@@ -38,9 +38,9 @@ export async function lfsLsFilesDebug(
   }
   const listings: string[][] = [];
   if (scope.all) {
-    listings.push(['log', '--all', '-z', '--name-only', '--format=']);
+    listings.push(['log', '--all', '-m', '-z', '--name-only', '--format=']);
   } else if (scope.deleted) {
-    listings.push(['log', '-z', '--name-only', '--format=', scope.ref ?? 'HEAD', '--']);
+    listings.push(['log', '-m', '-z', '--name-only', '--format=', scope.ref ?? 'HEAD', '--']);
   } else if (scope.ref !== undefined) {
     listings.push(['ls-tree', '-r', '-z', '--name-only', scope.ref, '--']);
   } else {
