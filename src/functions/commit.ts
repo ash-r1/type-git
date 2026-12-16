@@ -1,13 +1,24 @@
 import { checkedOptionValue } from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
-import type { CommitOpts, CommitResult } from '../core/repo.js';
+import type { CommitOpts, CommitResult, WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitError } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { branchCurrent } from './branch.js';
 
+/**
+ * Create a commit
+ *
+ * Wraps: `git commit`
+ *
+ * @example
+ * ```typescript
+ * const result = await git.commit(repo, { message: 'feat: add new feature' });
+ * console.log(result.hash);
+ * ```
+ */
 export async function commit(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: CommitOpts & ExecOpts,
 ): Promise<CommitResult> {
   const { runner, context } = repoStateOf(repo);

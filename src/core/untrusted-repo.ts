@@ -1,5 +1,5 @@
 /**
- * Checks behind `git.open(path, { untrusted: true })`.
+ * Checks behind `openRepo(ctx, path, { untrusted: true })`.
  *
  * Git reads `.git/config`, the files it includes and `.git/hooks` from the repository itself, and
  * many keys there name a program: `core.fsmonitor`, `core.sshCommand`, `diff.<driver>.textconv`,

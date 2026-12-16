@@ -4238,3 +4238,6 @@ export interface BareRepo extends RepoBase {
   revParse(opts: ExclusiveQuery<{ showRefFormat: true }> & ExecOpts): Promise<string>;
   revParse(opts: ExclusiveQuery<{ localEnvVars: true }> & ExecOpts): Promise<string[]>;
 }
+
+/** Any repository type-git opened: a worktree or a bare repository. */
+export type Repo = WorktreeRepo | BareRepo;
