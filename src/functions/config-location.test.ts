@@ -4,7 +4,7 @@
  * global file.
  */
 
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -136,6 +136,56 @@ describe('config location', () => {
       GitError,
     );
     await expect(configGet(repo, 'core.pager', { blob: 'HEAD:missing' })).rejects.toBeInstanceOf(
+      GitError,
+    );
+  });
+
+  it('applies a default for a blob only when the blob resolves', async () => {
+    await expect(
+      configGetRaw(repo, 'a.b', { blob: 'HEAD:missing', default: 'fallback' }),
+    ).rejects.toBeInstanceOf(GitError);
+    await writeFile(join(repo.workdir, 'shared.config'), '[shared]\n\tvalue = from-blob\n');
+    await add(repo, 'shared.config');
+    await commit(repo, { message: 'shared config' });
+    const blob = 'HEAD:shared.config';
+    expect(await configGetRaw(repo, 'shared.value', { blob, default: 'fallback' })).toBe(
+      'from-blob',
+    );
+    expect(await configGetRaw(repo, 'a.b', { blob, default: 'fallback' })).toBe('fallback');
+    // The default still goes through --type once Git sees it.
+    expect(await configGetRaw(repo, 'a.b', { blob, default: 'yes', type: 'bool' })).toBe('true');
+  });
+
+  it('throws for a file Git cannot read instead of reading it as unset', async () => {
+    const dir = join(tempDir, 'not-a-file');
+    await mkdir(dir);
+    await expect(configGetRaw(repo, 'a.b', { file: dir })).rejects.toBeInstanceOf(GitError);
+    await expect(configGetAll(repo, 'core.pager', { file: dir })).rejects.toBeInstanceOf(GitError);
+    // A file that does not exist holds no keys, as Git reports it.
+    expect(await configGetRaw(repo, 'a.b', { file: join(tempDir, 'absent') })).toBeUndefined();
+  });
+
+  it('reads an unset key as unset when GIT_TRACE writes to stderr', async () => {
+    const traced = await createGit({
+      adapters: createNodeAdapters(),
+      env: {
+        HOME: tempDir,
+        XDG_CONFIG_HOME: join(tempDir, 'xdg'),
+        GIT_CONFIG_GLOBAL: globalFile,
+        GIT_CONFIG_NOSYSTEM: '1',
+        GIT_TRACE: '1',
+      },
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+    });
+    const tracedRepo = (await traced.open(repo.workdir)) as WorktreeRepo;
+    await writeFile(join(repo.workdir, 'shared.config'), '[shared]\n\tvalue = from-blob\n');
+    await add(repo, 'shared.config');
+    await commit(repo, { message: 'shared config' });
+    expect(await configGetRaw(tracedRepo, 'a.b', { blob: 'HEAD:shared.config' })).toBeUndefined();
+    expect(
+      await configGetRaw(tracedRepo, 'a.b', { file: join(tempDir, 'absent') }),
+    ).toBeUndefined();
+    await expect(configGetRaw(tracedRepo, 'a.b', { blob: 'HEAD:missing' })).rejects.toBeInstanceOf(
       GitError,
     );
   });

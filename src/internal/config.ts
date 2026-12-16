@@ -11,7 +11,7 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError, GitError } from '../core/types.js';
 import { parseRecords } from '../parsers/index.js';
-import type { CliRunner } from '../runner/cli-runner.js';
+import { type CliRunner, GIT_TRACE_PATTERN } from '../runner/cli-runner.js';
 
 const CONFIG_ENUMS = {
   'core.autocrlf': ['true', 'false', 'input'],
@@ -127,8 +127,9 @@ export function configLocationArgs(
 }
 
 /**
- * Exit 1 means "no matching key", except that Git also exits 1 when `--blob` names an object it
- * cannot resolve ("unable to resolve config blob"); that must not read as an unset key.
+ * Exit 1 means "no matching key". With `blob` or `file`, Git also exits 1 when it cannot read the
+ * source ("unable to resolve config blob", "unable to access"), so there exit 1 counts as an unset
+ * key only when stderr holds nothing but trace lines (from `GIT_TRACE` in the caller's env).
  */
 function isMissingKey(
   result: { exitCode: number; aborted: boolean; stderr: string },
@@ -137,9 +138,13 @@ function isMissingKey(
   if (result.exitCode !== 1 || result.aborted) {
     return false;
   }
-  return (
-    (opts as { blob?: unknown } | undefined)?.blob === undefined || result.stderr.trim() === ''
-  );
+  const source = opts as { blob?: unknown; file?: unknown } | undefined;
+  if (source?.blob === undefined && source?.file === undefined) {
+    return true;
+  }
+  return result.stderr
+    .split(/\r?\n/)
+    .every((line) => line.trim() === '' || GIT_TRACE_PATTERN.test(line.trim()));
 }
 
 /** Read one config value (or all values with `all`), returning undefined or [] when unset. */
@@ -154,11 +159,19 @@ export async function readConfig(
   if (opts?.type) {
     args.push(`--type=${opts.type}`);
   }
-  if (opts?.default !== undefined) {
+  const lookup = [opts?.all ? '--get-all' : '--get', checkedConfigKey('config.get', 'key', key)];
+  // Git prints --default even after it fails to resolve --blob and still exits 0, so with a blob
+  // the default is requested only once a plain read has shown the blob resolves and lacks the key.
+  const deferDefault = opts?.default !== undefined && opts.blob !== undefined;
+  if (opts?.default !== undefined && !deferDefault) {
     args.push('--default', opts.default);
   }
-  args.push(opts?.all ? '--get-all' : '--get', checkedConfigKey('config.get', 'key', key));
-  const result = await runner.run(context, args, opts);
+  args.push(...lookup);
+  let result = await runner.run(context, args, opts);
+  if (deferDefault && isMissingKey(result, opts)) {
+    args.splice(args.length - lookup.length, 0, '--default', opts.default as string);
+    result = await runner.run(context, args, opts);
+  }
   // Exit 1 means no matching key. Cancellation and all other failures must propagate.
   if (isMissingKey(result, opts)) {
     return opts?.all ? [] : undefined;
