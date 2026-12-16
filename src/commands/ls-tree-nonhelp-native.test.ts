@@ -3,10 +3,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, type RawResult } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('ls-tree non-help mode families', () => {
   let root: string;
@@ -50,7 +51,7 @@ describe('ls-tree non-help mode families', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -60,7 +61,7 @@ describe('ls-tree non-help mode families', () => {
     const result = native(['ls-tree', '--long', '--name-only']);
     expect(result.status).toBe(129);
     await expect(
-      strict(repo).command('ls-tree', [['--long'], ['--name-only']] as never),
+      command(repo, 'ls-tree', [['--long'], ['--name-only']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
   it('matches native listings or rejects native-invalid mode/value combinations without changing fixture bytes', async () => {
@@ -97,7 +98,7 @@ describe('ls-tree non-help mode families', () => {
       expect(await snapshot()).toEqual(before);
       let actual: RawResult | undefined;
       try {
-        actual = await strict(repo).command('ls-tree', args as never);
+        actual = await command(repo, 'ls-tree', args as never);
       } catch (error) {
         expect(error).toBeInstanceOf(GitArgumentError);
         expect(expected.status).not.toBe(0);

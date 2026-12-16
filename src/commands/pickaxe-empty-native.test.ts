@@ -3,9 +3,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 it('matches selected native rejection or acceptance of overwritten empty pickaxe', async () => {
   const root = await mkdtemp(join(tmpdir(), 'type-git-pickaxe-empty-'));
@@ -24,10 +25,10 @@ it('matches selected native rejection or acceptance of overwritten empty pickaxe
     GIT_COMMITTER_EMAIL: 'test@example.test',
   };
   try {
-    const repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+    const repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'file'), 'one\n');
-    await repo.add('.');
-    await repo.commit({ message: 'fixture' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'fixture' });
     for (const command of ['diff', 'log', 'difftool'] as const) {
       for (const flag of ['-S', '-G'] as const) {
         const tails = command === 'log' ? ['--oneline', 'HEAD'] : ['HEAD', 'HEAD'];
@@ -45,11 +46,11 @@ it('matches selected native rejection or acceptance of overwritten empty pickaxe
           ...tails.filter((word) => word !== '--oneline').map((operand) => ({ operand })),
         ];
         if (native.status === 0) {
-          expect((await strict(repo).command(command, args as never)).exitCode).toBe(0);
+          expect((await strictCommand(repo, command, args as never)).exitCode).toBe(0);
         } else {
           expect(native.status).toBe(129);
           expect(native.stderr).toContain('requires a non-empty argument');
-          await expect(strict(repo).command(command, args as never)).rejects.toBeInstanceOf(
+          await expect(strictCommand(repo, command, args as never)).rejects.toBeInstanceOf(
             GitArgumentError,
           );
         }

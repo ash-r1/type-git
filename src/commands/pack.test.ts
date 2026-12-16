@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -62,14 +63,14 @@ describe('pack command constraints', () => {
       LC_ALL: 'C',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await writeFile(join(repo.workdir, 'second'), 'two\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
-    await repo.add('.');
-    await repo.commit({ message: 'second' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'second' });
     const object = direct(['rev-parse', 'HEAD:tracked']);
     expect(object.status).toBe(0);
     const packed = spawnSync('git', ['-C', repo.workdir, 'pack-objects', '--stdout'], {
@@ -109,21 +110,24 @@ describe('pack command constraints', () => {
   it('preserves pack bytes through public command output and input', async () => {
     const object = direct(['rev-parse', 'HEAD:tracked']).stdout.trim();
     const auditedBytes: Uint8Array[] = [];
-    const audited = await new TypeGit({
-      home: root,
-      inheritEnv: false,
-      env,
-      audit: {
-        onAudit: (event) => {
-          if (event.type === 'end' && event.stdoutBytes) {
-            expect(event.stdout).toBe('');
-            auditedBytes.push(new Uint8Array(event.stdoutBytes));
-            event.stdoutBytes.fill(0);
-          }
+    const audited = await tg.openRepo(
+      createContext({
+        home: root,
+        inheritEnv: false,
+        env,
+        audit: {
+          onAudit: (event) => {
+            if (event.type === 'end' && event.stdoutBytes) {
+              expect(event.stdout).toBe('');
+              auditedBytes.push(new Uint8Array(event.stdoutBytes));
+              event.stdoutBytes.fill(0);
+            }
+          },
         },
-      },
-    }).open(repo.workdir);
-    const created = await strict(audited).command('pack-objects', [['--stdout']], {
+      }),
+      repo.workdir,
+    );
+    const created = await strictCommand(audited, 'pack-objects', [['--stdout']], {
       stdin: `${object}\n`,
       stdout: 'bytes',
     });
@@ -135,19 +139,19 @@ describe('pack command constraints', () => {
     const framed = new Uint8Array(created.stdout.length + 16);
     framed.set(created.stdout, 8);
     const bytes = framed.subarray(8, -8);
-    const indexed = await strict(repo).command('index-pack', [['--stdin'], ['--fix-thin']], {
+    const indexed = await strictCommand(repo, 'index-pack', [['--stdin'], ['--fix-thin']], {
       stdin: bytes,
     });
     expect(indexed.exitCode, indexed.stderr).toBe(0);
     expect(indexed.aborted).toBe(false);
-    const unpacked = await strict(repo).command('unpack-objects', [['-n'], ['--strict']], {
+    const unpacked = await strictCommand(repo, 'unpack-objects', [['-n'], ['--strict']], {
       stdin: bytes,
     });
     expect(unpacked.exitCode, unpacked.stderr).toBe(0);
     expect(unpacked.aborted).toBe(false);
     const controller = new AbortController();
     controller.abort();
-    const cancelled = await strict(repo).command('pack-objects', [['--stdout']], {
+    const cancelled = await strictCommand(repo, 'pack-objects', [['--stdout']], {
       stdout: 'bytes',
       signal: controller.signal,
     });

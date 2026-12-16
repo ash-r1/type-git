@@ -1,5 +1,17 @@
 # type-git
 
+## 0.10.1
+
+### Patch Changes
+
+- [#470](https://github.com/ash-r1/type-git/pull/470) [`0481575`](https://github.com/ash-r1/type-git/commit/0481575bc430db070549b5a6a7726adb8f2f05ed) Thanks [@ash-r1](https://github.com/ash-r1)! - A credential `provider` can return `passwordExpiry` and `oauthRefreshToken`, sent to Git as `password_expiry_utc` and `oauth_refresh_token`. Git 2.40 and later skip an expired password and ask the next helper; Git 2.41 and later pass the refresh token to storage helpers. An expiry at or before 1970 is sent as 1, because Git reads 0 as "never expires".
+
+  The provider's answer is read once, so a getter cannot pass validation and then return another value, and a `Date` from another realm is accepted as `passwordExpiry`.
+
+- [#462](https://github.com/ash-r1/type-git/pull/462) [`48383c0`](https://github.com/ash-r1/type-git/commit/48383c02947099cd66087d47b9b3873e703f3b5f) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict commands that read revision options (`log`, `show`, `rev-list`, `diff-index`, `diff-files`, `diff-tree` and the others in the revision group) now refuse `--no-walk` with `--graph` even when revision or path words are given. Git dies on that pair unless an uninteresting revision clears `--no-walk`, so the check now looks only at whether a word can be uninteresting: words that start with `^` or hold `..`, `^!` or `^-`, and any word with `--not` in the arguments, are still left to Git. This also covers `show --graph <rev>`, which Git refuses because `show` starts with `--no-walk`.
+
+  The same check now follows Git more closely in three places. `cherry-pick` and `revert` start with `--no-walk`, like `show`, so `cherry-pick --graph <rev>` is refused. An even number of `--not` words cancels out, so `--not --not <rev>` keeps the conflict. `shortlog`, `blame`, `annotate` and `pickaxe` apply count options before `--no-walk`, so in those commands a count no longer clears it.
+
 ## 0.10.0
 
 ### Minor Changes
