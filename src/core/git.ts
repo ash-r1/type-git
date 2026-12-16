@@ -63,8 +63,8 @@ export type CloneOpts = CheckedOptions<
      *
      * Only data-only keys are accepted (see `CloneConfigSchema`); a key that can make Git run
      * a program, such as `protocol.ext.allow`, `include.path` or `core.sshCommand`, is refused with
-     * `GitArgumentError`. Set such keys with `configSet(repo, ...)` after cloning, or pass trusted values
-     * through `raw()` or strict `command()`.
+     * `GitArgumentError`. Set trusted values for such keys after cloning with
+     * `configSetRaw(repo, key, value)`, or pass them through `raw()` or strict `command()`.
      */
     config?: CloneConfig;
     /** Use IPv4 addresses only */

@@ -92,14 +92,14 @@ export function createWorktreeRepo(
   workdir: string,
   lfsMode: LfsMode = 'enabled',
 ): WorktreeRepo {
-  const repo: WorktreeRepo = { kind: 'worktree', workdir };
+  const repo = { kind: 'worktree', workdir } as WorktreeRepo;
   registerRepoState(repo, { runner, context: { type: 'worktree', workdir }, lfsMode });
   return Object.freeze(repo);
 }
 
 /** Create a bare repository value whose commands run through `runner`. */
 export function createBareRepo(runner: CliRunner, gitDir: string): BareRepo {
-  const repo: BareRepo = { kind: 'bare', gitDir };
+  const repo = { kind: 'bare', gitDir } as BareRepo;
   registerRepoState(repo, { runner, context: { type: 'bare', gitDir }, lfsMode: 'enabled' });
   return Object.freeze(repo);
 }

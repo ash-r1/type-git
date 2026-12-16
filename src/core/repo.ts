@@ -2759,17 +2759,26 @@ export type ConfigSchema = {
 export type ConfigKey = keyof ConfigSchema;
 
 /**
+ * Marks the handle types so that a hand-written `{ kind, workdir }` or `{ kind, gitDir }` is a type
+ * error. Only the type exists: handles carry no such property at run time, and a copy that keeps
+ * the mark (for example `{ ...repo }`) is still refused when a command runs.
+ */
+declare const repoHandle: unique symbol;
+
+/**
  * A repository with a working tree, as `openRepo`, `clone`, `init` and `worktreeAdd` return it.
  *
  * The value only names the repository; pass it to the command functions
  * (`git.status(repo)`, `git.commit(repo, { message })`, ...). It also carries, out of sight, the
  * context it was opened with and its LFS mode, so a hand-written `{ kind: 'worktree', workdir }`
- * is refused.
+ * is refused, by the type checker and when a command runs.
  */
 export type WorktreeRepo = {
   readonly kind: 'worktree';
   /** Path to the working directory, as it was opened. */
   readonly workdir: string;
+  /** Type-only mark of a handle that type-git created; it has no runtime value. */
+  readonly [repoHandle]: 'worktree';
 };
 
 /** A bare repository, as `openBareRepo`, `clone({ bare: true })` and `init({ bare: true })` return it. */
@@ -2777,6 +2786,8 @@ export type BareRepo = {
   readonly kind: 'bare';
   /** Path to the repository directory, as it was opened. */
   readonly gitDir: string;
+  /** Type-only mark of a handle that type-git created; it has no runtime value. */
+  readonly [repoHandle]: 'bare';
 };
 
 /** Either kind of repository. Commands that also run in bare repositories accept this. */

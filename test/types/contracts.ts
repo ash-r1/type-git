@@ -18,6 +18,12 @@ export async function contracts(git: GitContext, repo: WorktreeRepo, bare: BareR
   tg.status(dynamic);
   if (dynamic.kind === 'worktree') expectType<WorktreeRepo>(dynamic);
   else expectType<BareRepo>(dynamic);
+  // @ts-expect-error A hand-written handle names a path but is not a repository type-git opened.
+  tg.status({ kind: 'worktree', workdir: '/repo' });
+  // @ts-expect-error The same holds for bare repositories.
+  tg.raw({ kind: 'bare', gitDir: '/repo.git' }, ['version']);
+  // A copy keeps the type-only mark; the command still refuses it when it runs.
+  tg.status({ ...repo });
   expectType<WorktreeRepo | BareRepo>(await tg.clone(git, 'url', 'path', cloneOpts));
   expectType<BareRepo>(await tg.clone(git, 'url', 'path', { mirror: true }));
   expectType<WorktreeRepo>(await tg.clone(git, 'url', 'path', { bare: false, mirror: false }));
