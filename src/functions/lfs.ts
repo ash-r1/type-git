@@ -656,8 +656,8 @@ export async function lfsLocks(
   const cached = opts?.cached;
   const verify = opts?.verify;
   const limit = opts?.limit;
+  // Only these values reach the rules, so no getter runs a second time.
   validateOptions('lfsLocks', {
-    ...opts,
     remote,
     path,
     id,

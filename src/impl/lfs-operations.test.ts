@@ -855,7 +855,7 @@ describe('lfs lock commands', () => {
   });
 
   it('reads each unlock and locks option once, so the checked value is the one sent', async () => {
-    const adapters = createMockAdapters([{ stdout: '' }, { stdout: '[]' }]);
+    const adapters = createMockAdapters([{ stdout: '' }, { stdout: '[]' }, { stdout: '[]' }]);
     const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
     // Getters that answer differently on each read: the first answer is the one checked.
     const sequence = <T>(...values: T[]): (() => T) => {
@@ -876,9 +876,31 @@ describe('lfs lock commands', () => {
       }
     }
     await repo.lfs.locks(new ChangingLimit());
+    // Own enumerable getters are read once too: a second read would throw.
+    const once = <T>(value: T): (() => T) => {
+      let read = false;
+      return (): T => {
+        if (read) {
+          throw new Error('read twice');
+        }
+        read = true;
+        return value;
+      };
+    };
+    const ownLimit = once(2);
+    const ownLocal = once(true);
+    await repo.lfs.locks({
+      get limit(): number {
+        return ownLimit();
+      },
+      get local(): boolean {
+        return ownLocal();
+      },
+    });
     expect(argvOf(adapters)).toEqual([
       ['lfs', 'unlock', '--id=7'],
       ['lfs', 'locks', '--json', '--limit', '1'],
+      ['lfs', 'locks', '--json', '--local', '--limit', '2'],
     ]);
   });
 
