@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 describe('retained revision initial parser phases', () => {
   let root: string;
@@ -52,7 +53,7 @@ describe('retained revision initial parser phases', () => {
     await writeFile(join(root, 'file'), 'second\n');
     expect(native(['add', 'file']).status).toBe(0);
     expect(native(['commit', '-qm', 'second']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -67,7 +68,7 @@ describe('retained revision initial parser phases', () => {
       const args = first ? [['-h'], ['--date', 'invalid']] : [['--date', 'invalid'], ['-h']];
       const words = first ? ['-h', '--date=invalid'] : ['--date=invalid', '-h'];
       const expected = native([command, ...words]);
-      const actual = await strict(repo).command(command, args as never);
+      const actual = await strictCommand(repo, command, args as never);
       expect(actual.exitCode).toBe(expected.status);
       expect(actual.stdout).toBe(expected.stdout);
       expect(actual.stderr).toBe(expected.stderr);
@@ -84,12 +85,10 @@ describe('retained revision initial parser phases', () => {
         const args = first ? [['-h'], [flag, 'invalid']] : [[flag, 'invalid'], ['-h']];
         const words = first ? ['-h', `${flag}=invalid`] : [`${flag}=invalid`, '-h'];
         const expected = native([command, ...words]);
-        const outcome = await strict(repo)
-          .command(command, args as never)
-          .then(
-            (result) => ({ ok: true as const, value: result }),
-            (error: unknown) => ({ ok: false as const, error }),
-          );
+        const outcome = await strictCommand(repo, command, args as never).then(
+          (result) => ({ ok: true as const, value: result }),
+          (error: unknown) => ({ ok: false as const, error }),
+        );
         if (!outcome.ok) {
           expect(outcome.error).toBeInstanceOf(GitArgumentError);
           expect(expected.status).not.toBe(0);
@@ -110,7 +109,7 @@ describe('retained revision initial parser phases', () => {
     'replay',
   ] as const)('lets initial help preempt the unused separator for %s', async (command) => {
     const expected = native([command, '-h', '--', '--date=invalid']);
-    const actual = await strict(repo).command(command, [
+    const actual = await strictCommand(repo, command, [
       ['-h'],
       ['--'],
       ['--date', 'invalid'],
@@ -129,7 +128,7 @@ describe('retained revision initial parser phases', () => {
         ? ['-h', '--onto=HEAD', '--advance=branch']
         : ['--onto=HEAD', '--advance=branch', '-h'];
       const expected = native(['replay', ...words]);
-      const actual = await strict(repo).command('replay', args as never);
+      const actual = await strictCommand(repo, 'replay', args as never);
       expect(actual.exitCode).toBe(expected.status);
       expect(actual.stdout).toBe(expected.stdout);
       expect(actual.stderr).toBe(expected.stderr);
@@ -158,16 +157,14 @@ describe('retained revision initial parser phases', () => {
         revision,
       ]);
       if (expected.status === 128 && expected.stderr.includes('unknown date format')) {
-        await expect(strict(repo).command(command, args as never)).rejects.toBeInstanceOf(
+        await expect(strictCommand(repo, command, args as never)).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       } else {
-        const outcome = await strict(repo)
-          .command(command, args as never)
-          .then(
-            (result) => ({ ok: true as const, value: result }),
-            (error: unknown) => ({ ok: false as const, error }),
-          );
+        const outcome = await strictCommand(repo, command, args as never).then(
+          (result) => ({ ok: true as const, value: result }),
+          (error: unknown) => ({ ok: false as const, error }),
+        );
         if (!outcome.ok) {
           expect(outcome.error).toBeInstanceOf(GitArgumentError);
           expect(expected.status).not.toBe(0);
@@ -184,7 +181,7 @@ describe('retained revision initial parser phases', () => {
     const expected = native(['backfill', '--diff-merges=cc', 'HEAD']);
     expect(expected.status).not.toBe(0);
     await expect(
-      strict(repo).command('backfill', [['--diff-merges', 'cc'], { operand: 'HEAD' }] as never),
+      strictCommand(repo, 'backfill', [['--diff-merges', 'cc'], { operand: 'HEAD' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   }, 120_000);
   it('preserves integer number representation checks only before reached callbacks', async () => {
@@ -195,7 +192,7 @@ describe('retained revision initial parser phases', () => {
         ['--min-batch-size', 1],
         ...(help ? [['-h']] : []),
       ];
-      await expect(strict(repo).command('backfill', args as never)).rejects.toBeInstanceOf(
+      await expect(strictCommand(repo, 'backfill', args as never)).rejects.toBeInstanceOf(
         GitArgumentError,
       );
     }
@@ -206,7 +203,7 @@ describe('retained revision initial parser phases', () => {
         '--min-batch-size=1',
         '-h',
       ]);
-      const actual = await strict(repo).command('backfill', [
+      const actual = await strictCommand(repo, 'backfill', [
         ['--min-batch-size', value],
         ['--min-batch-size', 1],
         ['-h'],
@@ -224,7 +221,7 @@ describe('retained revision initial parser phases', () => {
         ? ['-h', `--min-batch-size=${large}`]
         : [`--min-batch-size=${large}`, '-h', `--min-batch-size=${large}`];
       const expected = native(['backfill', ...words]);
-      const actual = await strict(repo).command('backfill', args as never);
+      const actual = await strictCommand(repo, 'backfill', args as never);
       expect(actual.exitCode).toBe(expected.status);
       expect(actual.stdout).toBe(expected.stdout);
       expect(actual.stderr).toBe(expected.stderr);

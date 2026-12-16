@@ -56,7 +56,19 @@ export type Predicate =
    * An array holds at least `atLeast` words that do not end with `suffix`; a word that is the
    * suffix alone still counts.
    */
-  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number };
+  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number }
+  /**
+   * Argument tokens put no operand after an odd number of `flag` words (options or operands),
+   * such as the revisions that `--not` turns uninteresting.
+   */
+  | { key: string; test: 'noOperandAfterOddFlag'; flag: string }
+  /** An array holds only strings, none starting with a prefix or holding an infix. */
+  | {
+      key: string;
+      test: 'noneMarked';
+      prefixes: readonly string[];
+      infixes: readonly string[];
+    };
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -132,6 +144,40 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
             item === predicate.suffix ||
             !item.endsWith(predicate.suffix),
         ).length >= predicate.atLeast
+      );
+    case 'noOperandAfterOddFlag': {
+      if (!Array.isArray(value)) {
+        return false;
+      }
+      // A first parse-options pass can drop "--" and leave a later flag word to the revision
+      // parser, so "--" does not end the scan and a word equal to the flag also flips.
+      let odd = false;
+      for (const token of value) {
+        if (Array.isArray(token)) {
+          if (token[0] === predicate.flag) {
+            odd = !odd;
+          }
+        } else if (token !== null && typeof token === 'object' && 'operand' in token) {
+          if (token.operand === predicate.flag) {
+            odd = !odd;
+          } else if (odd) {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      }
+      return true;
+    }
+    case 'noneMarked':
+      return (
+        Array.isArray(value) &&
+        value.every(
+          (item) =>
+            typeof item === 'string' &&
+            !predicate.prefixes.some((prefix) => item.startsWith(prefix)) &&
+            !predicate.infixes.some((infix) => item.includes(infix)),
+        )
       );
     case 'equalsKey':
       return value === options[predicate.valueKey];

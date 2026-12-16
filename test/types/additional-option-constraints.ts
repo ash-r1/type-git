@@ -1,3 +1,4 @@
+import * as tg from '../support/api.js';
 import type { ResetOpts, StashPushOpts, TagCreateOpts, SubmoduleOpts, RemoteAddOpts, LfsCheckoutOpts, LfsLocksOpts } from '../../src/core/repo.js';
 export const reset: ResetOpts = { intentToAdd: true };
 // @ts-expect-error intent-to-add requires mixed reset
@@ -32,17 +33,17 @@ export const badFilter: LfsLocksOpts = { verify: true, path: 'file' };
 
 import type { WorktreeRepo } from '../../src/core/repo.js';
 declare const repo: WorktreeRepo;
-repo.lfs.checkout(['file'], { ours: true, to: 'out' });
+tg.lfsCheckout(repo, ['file'], { ours: true, to: 'out' });
 // @ts-expect-error conflict checkout requires one path
-repo.lfs.checkout(['a', 'b'], { ours: true, to: 'out' });
+tg.lfsCheckout(repo, ['a', 'b'], { ours: true, to: 'out' });
 // @ts-expect-error conflict checkout cannot omit the path
-repo.lfs.checkout(undefined, { ours: true, to: 'out' });
-repo.lfs.migrateImport({ noRewrite: true, files: ['file'], message: 'convert' });
+tg.lfsCheckout(repo, undefined, { ours: true, to: 'out' });
+tg.lfsMigrateImport(repo, { noRewrite: true, files: ['file'], message: 'convert' });
 // @ts-expect-error no-rewrite requires files
-repo.lfs.migrateImport({ noRewrite: true });
+tg.lfsMigrateImport(repo, { noRewrite: true });
 // @ts-expect-error import does not support top
-repo.lfs.migrateImport({ top: 1 });
+tg.lfsMigrateImport(repo, { top: 1 });
 // @ts-expect-error export requires include
-repo.lfs.migrateExport();
+tg.lfsMigrateExport(repo);
 // @ts-expect-error export does not support fixup
-repo.lfs.migrateExport({ include: '*.bin', fixup: true });
+tg.lfsMigrateExport(repo, { include: '*.bin', fixup: true });

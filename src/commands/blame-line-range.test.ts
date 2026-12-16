@@ -3,9 +3,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 describe('deferred blame line-range numeric boundaries', () => {
   let root: string;
@@ -48,7 +49,7 @@ describe('deferred blame line-range numeric boundaries', () => {
     await writeFile(join(root, 'file'), 'base\nsecond\nthird\nfourth\nfifth\n');
     expect(native(['add', 'file']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -68,7 +69,7 @@ describe('deferred blame line-range numeric boundaries', () => {
           ],
         ]) {
           await expect(
-            strict(repo).command(command, [
+            strictCommand(repo, command, [
               ...ranges,
               { operand: 'HEAD' },
               ['--'],
@@ -87,7 +88,7 @@ describe('deferred blame line-range numeric boundaries', () => {
         const expected = native([command, ...words]);
         expect([0, 129]).toContain(expected.status);
         expect(expected.stdout + expected.stderr).toContain('usage:');
-        const actual = await strict(repo).command(command, args as never);
+        const actual = await strictCommand(repo, command, args as never);
         expect(actual.exitCode).toBe(expected.status);
         expect(actual.stdout).toBe(expected.stdout);
         expect(actual.stderr).toBe(expected.stderr);
@@ -97,7 +98,7 @@ describe('deferred blame line-range numeric boundaries', () => {
       for (const value of ['', ',', '1', '3,1', '1,999', '/base/', '1,+2', '3,-2']) {
         const expected = native([command, '-L', value, 'HEAD', '--', 'file']);
         expect(expected.status).toBe(0);
-        const actual = await strict(repo).command(command, [
+        const actual = await strictCommand(repo, command, [
           ['-L', value],
           { operand: 'HEAD' },
           ['--'],

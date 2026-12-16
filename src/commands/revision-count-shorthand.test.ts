@@ -3,10 +3,11 @@ import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import type { GitCommandName } from './types.js';
 
 const commands: readonly [GitCommandName, readonly string[]][] = [
@@ -84,7 +85,7 @@ describe('revision count shorthand', () => {
     expect(native(['add', 'sidefile']).status).toBe(0);
     expect(native(['commit', '-m', 'side']).status).toBe(0);
     expect(native(['checkout', '-q', 'baseline']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -109,12 +110,12 @@ describe('revision count shorthand', () => {
         if (command === 'diff-files' && expected.status === 129) {
           // diff-files rejects a final parsed count above3 before running its diff.
           expect(expected.stderr).toContain('usage: git diff-files');
-          await expect(strict(repo).command(command, args as never)).rejects.toBeInstanceOf(
+          await expect(strictCommand(repo, command, args as never)).rejects.toBeInstanceOf(
             GitArgumentError,
           );
           continue;
         }
-        const actual = await strict(repo).command(command, args as never);
+        const actual = await strictCommand(repo, command, args as never);
         expect(actual.exitCode).toBe(expected.status);
         expect(actual.stdout).toBe(expected.stdout);
         expect(actual.stderr).toBe(expected.stderr);
@@ -142,7 +143,8 @@ describe('revision count shorthand', () => {
           expect([0, 1, 128]).toContain(expected.status);
           // Older replay can return 1 silently for an empty commit set.
           // Preserve the exact native failure and both streams below.
-          const actualRepo = await new TypeGit({ home: root, inheritEnv: false, env }).open(
+          const actualRepo = await tg.openRepo(
+            createContext({ home: root, inheritEnv: false, env }),
             actualRoot,
           );
           const args = [
@@ -151,7 +153,7 @@ describe('revision count shorthand', () => {
               ? [['--onto', 'baseline'], { operand: 'baseline..side' }]
               : suffix.map((word) => ({ operand: word }))),
           ];
-          const actual = await strict(actualRepo).command(command, args as never);
+          const actual = await strictCommand(actualRepo, command, args as never);
           expect(actual.exitCode).toBe(expected.status);
           expect(actual.stdout).toBe(expected.stdout);
           expect(actual.stderr).toBe(expected.stderr);
@@ -171,7 +173,7 @@ describe('revision count shorthand', () => {
       if (expected.status === 128) {
         expect(expected.stderr).not.toBe('');
       }
-      const actual = await strict(repo).command('whatchanged', [
+      const actual = await strictCommand(repo, 'whatchanged', [
         ...(optIn ? [['--i-still-use-this']] : []),
         { operand: 'HEAD' },
       ] as never);
@@ -189,7 +191,7 @@ describe('revision count shorthand', () => {
     const expected = native([command, ...words]);
     expect([0, 129]).toContain(expected.status);
     expect(expected.stdout + expected.stderr).toContain('usage:');
-    const actual = await strict(repo).command(command, words.map((word) => [word]) as never);
+    const actual = await strictCommand(repo, command, words.map((word) => [word]) as never);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
     expect(actual.stderr).toBe(expected.stderr);
@@ -199,7 +201,7 @@ describe('revision count shorthand', () => {
     const expected = native(['shortlog', '-2147483648', '-h']);
     expect(expected.status).toBe(128);
     await expect(
-      strict(repo).command('shortlog', [['-2147483648'], ['-h']] as never),
+      strictCommand(repo, 'shortlog', [['-2147483648'], ['-h']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 
@@ -212,7 +214,7 @@ describe('revision count shorthand', () => {
     );
     const expected = native(['log', ...words, 'HEAD']);
     expect(expected.status).toBe(0);
-    const actual = await strict(repo).command('log', [...tokens, { operand: 'HEAD' }] as never);
+    const actual = await strictCommand(repo, 'log', [...tokens, { operand: 'HEAD' }] as never);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
     expect(actual.stderr).toBe(expected.stderr);
@@ -221,7 +223,7 @@ describe('revision count shorthand', () => {
   it('keeps numeric path operands behind a separator outside the count parser', async () => {
     const expected = native(['log', 'HEAD', '--', '-2147483648']);
     expect(expected.status).toBe(0);
-    const actual = await strict(repo).command('log', [
+    const actual = await strictCommand(repo, 'log', [
       { operand: 'HEAD' },
       ['--'],
       { operand: '-2147483648' },
@@ -236,7 +238,7 @@ describe('revision count shorthand', () => {
     expect(expected.status).toBe(128);
     expect(expected.stderr).toMatch(/not (?:an integer|a non-negative integer)/);
     await expect(
-      strict(repo).command('log', [['-2147483648'], { operand: 'HEAD' }] as never),
+      strictCommand(repo, 'log', [['-2147483648'], { operand: 'HEAD' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 });
