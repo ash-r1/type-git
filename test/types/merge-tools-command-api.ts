@@ -1,119 +1,120 @@
-import type { StrictGit } from '../../src/strict/index.js';
-declare const git: StrictGit;
-git.command('merge-recursive', [['--ours'], ['--theirs'], ['--'], { operand: 'HEAD' }, { operand: 'other' }]);
-git.command('merge-subtree', [['--'], { operand: 'HEAD' }, { operand: 'other' }]);
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
+declare const git: GitContext;
+command(git, 'merge-recursive', [['--ours'], ['--theirs'], ['--'], { operand: 'HEAD' }, { operand: 'other' }]);
+command(git, 'merge-subtree', [['--'], { operand: 'HEAD' }, { operand: 'other' }]);
 // @ts-expect-error Heads must follow a separator.
-git.command('merge-recursive', [{ operand: 'HEAD' }, { operand: 'other' }]);
+command(git, 'merge-recursive', [{ operand: 'HEAD' }, { operand: 'other' }]);
 // @ts-expect-error Only two heads.
-git.command('merge-recursive-theirs', [['--'], { operand: 'HEAD' }, { operand: 'other' }, { operand: 'third' }]);
-git.command('merge-index', [['-o'], { operand: 'true' }]);
+command(git, 'merge-recursive-theirs', [['--'], { operand: 'HEAD' }, { operand: 'other' }, { operand: 'third' }]);
+command(git, 'merge-index', [['-o'], { operand: 'true' }]);
 // @ts-expect-error The native entrypoint requires two words.
-git.command('merge-index', [{ operand: 'true' }]);
-git.command('difftool', [['--extcmd', 'true'], ['--no-prompt']]);
+command(git, 'merge-index', [{ operand: 'true' }]);
+command(git, 'difftool', [['--extcmd', 'true'], ['--no-prompt']]);
 // @ts-expect-error Explicit GUI and tool selections conflict.
-git.command('difftool', [['--gui'], ['--tool', 'vimdiff']]);
+command(git, 'difftool', [['--gui'], ['--tool', 'vimdiff']]);
 // @ts-expect-error A final empty external command is invalid.
-git.command('difftool', [['--extcmd', '']]);
-git.command('difftool', [['--tool-help'], ['--gui'], ['--tool', 'unused'], ['--diff-algorithm', 'unknown']]);
-git.command('mergetool', [['--gui'], ['--tool', 'unused']]);
-git.command('request-pull', [{ operand: 'HEAD~1' }, ['-p'], { operand: 'repo' }, { operand: 'HEAD' }, { operand: 'ignored' }]);
+command(git, 'difftool', [['--extcmd', '']]);
+command(git, 'difftool', [['--tool-help'], ['--gui'], ['--tool', 'unused'], ['--diff-algorithm', 'unknown']]);
+command(git, 'mergetool', [['--gui'], ['--tool', 'unused']]);
+command(git, 'request-pull', [{ operand: 'HEAD~1' }, ['-p'], { operand: 'repo' }, { operand: 'HEAD' }, { operand: 'ignored' }]);
 // @ts-expect-error A start and URL are required.
-git.command('request-pull', [{ operand: 'HEAD' }]);
+command(git, 'request-pull', [{ operand: 'HEAD' }]);
 
-git.command('merge-recursive', [['--help']]);
-git.command('merge-recursive', [['--help'], ['--']]);
+command(git, 'merge-recursive', [['--help']]);
+command(git, 'merge-recursive', [['--help'], ['--']]);
 // @ts-expect-error Later --help is not global dispatch in the manual merge parser.
-git.command('merge-recursive', [['--ours'], ['--help']]);
+command(git, 'merge-recursive', [['--ours'], ['--help']]);
 
-git.command('merge-recursive-ours', [['--help']]);
-git.command('merge-recursive-ours', [['--help'], ['--']]);
+command(git, 'merge-recursive-ours', [['--help']]);
+command(git, 'merge-recursive-ours', [['--help'], ['--']]);
 // @ts-expect-error Later --help is not global dispatch in the manual merge parser.
-git.command('merge-recursive-ours', [['--ours'], ['--help']]);
+command(git, 'merge-recursive-ours', [['--ours'], ['--help']]);
 
-git.command('merge-recursive-theirs', [['--help']]);
-git.command('merge-recursive-theirs', [['--help'], ['--']]);
+command(git, 'merge-recursive-theirs', [['--help']]);
+command(git, 'merge-recursive-theirs', [['--help'], ['--']]);
 // @ts-expect-error Later --help is not global dispatch in the manual merge parser.
-git.command('merge-recursive-theirs', [['--ours'], ['--help']]);
+command(git, 'merge-recursive-theirs', [['--ours'], ['--help']]);
 
-git.command('merge-subtree', [['--help']]);
-git.command('merge-subtree', [['--help'], ['--']]);
+command(git, 'merge-subtree', [['--help']]);
+command(git, 'merge-subtree', [['--help'], ['--']]);
 // @ts-expect-error Later --help is not global dispatch in the manual merge parser.
-git.command('merge-subtree', [['--ours'], ['--help']]);
+command(git, 'merge-subtree', [['--ours'], ['--help']]);
 
 declare const chooseHelp: boolean;
 const helpVariants = chooseHelp ? [['--help']] as const : [['--help'], ['--']] as const;
-git.command('merge-recursive', helpVariants);
+command(git, 'merge-recursive', helpVariants);
 
-git.command('merge-recursive', [['-h']]);
+command(git, 'merge-recursive', [['-h']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive', [['-h'], ['--']]);
+command(git, 'merge-recursive', [['-h'], ['--']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive', [['--ours'], ['-h']]);
-git.command('merge-recursive', [['--help-all']]);
+command(git, 'merge-recursive', [['--ours'], ['-h']]);
+command(git, 'merge-recursive', [['--help-all']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive', [['--help-all'], ['--']]);
+command(git, 'merge-recursive', [['--help-all'], ['--']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive', [['--ours'], ['--help-all']]);
-git.command('merge-recursive-ours', [['-h']]);
+command(git, 'merge-recursive', [['--ours'], ['--help-all']]);
+command(git, 'merge-recursive-ours', [['-h']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive-ours', [['-h'], ['--']]);
+command(git, 'merge-recursive-ours', [['-h'], ['--']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive-ours', [['--ours'], ['-h']]);
-git.command('merge-recursive-ours', [['--help-all']]);
+command(git, 'merge-recursive-ours', [['--ours'], ['-h']]);
+command(git, 'merge-recursive-ours', [['--help-all']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive-ours', [['--help-all'], ['--']]);
+command(git, 'merge-recursive-ours', [['--help-all'], ['--']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive-ours', [['--ours'], ['--help-all']]);
-git.command('merge-recursive-theirs', [['-h']]);
+command(git, 'merge-recursive-ours', [['--ours'], ['--help-all']]);
+command(git, 'merge-recursive-theirs', [['-h']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive-theirs', [['-h'], ['--']]);
+command(git, 'merge-recursive-theirs', [['-h'], ['--']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive-theirs', [['--ours'], ['-h']]);
-git.command('merge-recursive-theirs', [['--help-all']]);
+command(git, 'merge-recursive-theirs', [['--ours'], ['-h']]);
+command(git, 'merge-recursive-theirs', [['--help-all']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive-theirs', [['--help-all'], ['--']]);
+command(git, 'merge-recursive-theirs', [['--help-all'], ['--']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-recursive-theirs', [['--ours'], ['--help-all']]);
-git.command('merge-subtree', [['-h']]);
+command(git, 'merge-recursive-theirs', [['--ours'], ['--help-all']]);
+command(git, 'merge-subtree', [['-h']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-subtree', [['-h'], ['--']]);
+command(git, 'merge-subtree', [['-h'], ['--']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-subtree', [['--ours'], ['-h']]);
-git.command('merge-subtree', [['--help-all']]);
+command(git, 'merge-subtree', [['--ours'], ['-h']]);
+command(git, 'merge-subtree', [['--help-all']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-subtree', [['--help-all'], ['--']]);
+command(git, 'merge-subtree', [['--help-all'], ['--']]);
 // @ts-expect-error Native short/all help requires the sole argument.
-git.command('merge-subtree', [['--ours'], ['--help-all']]);
+command(git, 'merge-subtree', [['--ours'], ['--help-all']]);
 // @ts-expect-error The required URL must not be empty.
-git.command('request-pull', [{ operand: 'HEAD' }, { operand: '' }]);
+command(git, 'request-pull', [{ operand: 'HEAD' }, { operand: '' }]);
 declare const dynamicUrl: string;
-git.command('request-pull', [{ operand: 'HEAD' }, { operand: dynamicUrl }]);
-git.command('difftool', [['-S', '--tool-help'], { operand: 'HEAD' }, { operand: 'HEAD' }]);
-git.command('difftool', [['--no-index'], { operand: 'left' }, { operand: 'right' }, ['--'], { operand: '*.ts' }]);
-git.command('difftool', [['-G', '--tool-help'], { operand: 'HEAD' }, { operand: 'HEAD' }]);
+command(git, 'request-pull', [{ operand: 'HEAD' }, { operand: dynamicUrl }]);
+command(git, 'difftool', [['-S', '--tool-help'], { operand: 'HEAD' }, { operand: 'HEAD' }]);
+command(git, 'difftool', [['--no-index'], { operand: 'left' }, { operand: 'right' }, ['--'], { operand: '*.ts' }]);
+command(git, 'difftool', [['-G', '--tool-help'], { operand: 'HEAD' }, { operand: 'HEAD' }]);
 
 // Older Git accepts an empty callback; the selected runtime may reject it.
-git.command('difftool', [['-S', ''], { operand: 'HEAD' }, { operand: 'HEAD' }]);
+command(git, 'difftool', [['-S', ''], { operand: 'HEAD' }, { operand: 'HEAD' }]);
 // Older Git accepts an empty callback; the selected runtime may reject it.
-git.command('difftool', [['-S', ''], ['-S', 'one']]);
-git.command('difftool', [['-S', ''], ['--tool-help'], { operand: 'HEAD' }]);
-git.command('difftool', [['--tool-help'], ['-S', '']]);
+command(git, 'difftool', [['-S', ''], ['-S', 'one']]);
+command(git, 'difftool', [['-S', ''], ['--tool-help'], { operand: 'HEAD' }]);
+command(git, 'difftool', [['--tool-help'], ['-S', '']]);
 // Older Git accepts an empty callback; the selected runtime may reject it.
-git.command('difftool', [['-G', ''], { operand: 'HEAD' }, { operand: 'HEAD' }]);
+command(git, 'difftool', [['-G', ''], { operand: 'HEAD' }, { operand: 'HEAD' }]);
 // Older Git accepts an empty callback; the selected runtime may reject it.
-git.command('difftool', [['-G', ''], ['-G', 'one']]);
-git.command('difftool', [['-G', ''], ['--tool-help'], { operand: 'HEAD' }]);
-git.command('difftool', [['--tool-help'], ['-G', '']]);
+command(git, 'difftool', [['-G', ''], ['-G', 'one']]);
+command(git, 'difftool', [['-G', ''], ['--tool-help'], { operand: 'HEAD' }]);
+command(git, 'difftool', [['--tool-help'], ['-G', '']]);
 // Older Git accepts an empty callback; the selected runtime may reject it.
-git.command('difftool', [['--tool-help'], ['--no-tool-help'], ['-S', '']]);
+command(git, 'difftool', [['--tool-help'], ['--no-tool-help'], ['-S', '']]);
 declare const dynamicPattern: string;
-git.command('difftool', [['-S', dynamicPattern]]);
+command(git, 'difftool', [['-S', dynamicPattern]]);
 declare const maybeEmptyPattern: '' | 'one';
 // Older Git accepts an empty callback; the selected runtime may reject it.
-git.command('difftool', [['-G', maybeEmptyPattern]]);
+command(git, 'difftool', [['-G', maybeEmptyPattern]]);
 
 const mixedEmptyPatternModes = chooseHelp ? [['-S', ''], ['--tool-help']] as const : [['-S', '']] as const;
 // Older Git accepts an empty callback; the selected runtime may reject it.
-git.command('difftool', mixedEmptyPatternModes);
+command(git, 'difftool', mixedEmptyPatternModes);
 const validEmptyPatternHelpModes = chooseHelp ? [['-S', ''], ['--tool-help']] as const : [['--tool-help'], ['-G', '']] as const;
-git.command('difftool', validEmptyPatternHelpModes);
+command(git, 'difftool', validEmptyPatternHelpModes);

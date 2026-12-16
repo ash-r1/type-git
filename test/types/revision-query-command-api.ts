@@ -1,38 +1,39 @@
-import type { StrictGit } from '../../src/strict/index.js';
-declare const git: StrictGit;
-git.command('shortlog', [['--group', 'AUTHOR'], ['-w', '76,6,9'], { operand: 'HEAD' }]);
-git.command('show-branch', [['--merge-base'], ['--independent']]);
-git.command('show-branch', [['--list'], ['--no-more'], ['--merge-base']]);
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
+declare const git: GitContext;
+command(git, 'shortlog', [['--group', 'AUTHOR'], ['-w', '76,6,9'], { operand: 'HEAD' }]);
+command(git, 'show-branch', [['--merge-base'], ['--independent']]);
+command(git, 'show-branch', [['--list'], ['--no-more'], ['--merge-base']]);
 // @ts-expect-error Extra listing and merge-base conflict.
-git.command('show-branch', [['--list'], ['--merge-base']]);
+command(git, 'show-branch', [['--list'], ['--merge-base']]);
 // @ts-expect-error Reflog accepts only one explicit branch.
-git.command('show-branch', [['--reflog'], { operand: 'one' }, { operand: 'two' }]);
-git.command('pull', [['--rebase', 'merges'], ['--dry-run'], { operand: '.' }]);
-git.command('pull', [['--squash'], ['--commit'], ['--dry-run'], { operand: '.' }]);
+command(git, 'show-branch', [['--reflog'], { operand: 'one' }, { operand: 'two' }]);
+command(git, 'pull', [['--rebase', 'merges'], ['--dry-run'], { operand: '.' }]);
+command(git, 'pull', [['--squash'], ['--commit'], ['--dry-run'], { operand: '.' }]);
 // @ts-expect-error Fetch --all excludes an explicit repository.
-git.command('pull', [['--all'], { operand: '.' }]);
+command(git, 'pull', [['--all'], { operand: '.' }]);
 // @ts-expect-error Depth and unshallow cannot be combined by fetch.
-git.command('pull', [['--depth', '1'], ['--unshallow']]);
-git.command('rev-parse', [['--git-path', 'objects']]);
-git.command('rev-parse', [['--verify'], ['--default', 'HEAD']]);
+command(git, 'pull', [['--depth', '1'], ['--unshallow']]);
+command(git, 'rev-parse', [['--git-path', 'objects']]);
+command(git, 'rev-parse', [['--verify'], ['--default', 'HEAD']]);
 // @ts-expect-error Path-format is a case-sensitive native enum.
-git.command('rev-parse', [['--path-format', 'ABSOLUTE']]);
+command(git, 'rev-parse', [['--path-format', 'ABSOLUTE']]);
 // @ts-expect-error Object-format display rejects unknown modes immediately.
-git.command('rev-parse', [['--show-object-format', 'bad']]);
-git.command('rev-parse --parseopt', [['--'], { operand: '-f' }]);
+command(git, 'rev-parse', [['--show-object-format', 'bad']]);
+command(git, 'rev-parse --parseopt', [['--'], { operand: '-f' }]);
 // @ts-expect-error Parseopt requires its separator even with no arguments.
-git.command('rev-parse --parseopt', []);
-git.command('rev-parse --sq-quote', [{ operand: '--help' }]);
-git.command('pickaxe', [{ operand: 'tracked' }]);
-git.command('whatchanged', [['--i-still-use-this']]);
+command(git, 'rev-parse --parseopt', []);
+command(git, 'rev-parse --sq-quote', [{ operand: '--help' }]);
+command(git, 'pickaxe', [{ operand: 'tracked' }]);
+command(git, 'whatchanged', [['--i-still-use-this']]);
 // Older selected Git permits this without opt-in; newer Git returns its deprecation diagnostic.
-git.command('whatchanged', []);
+command(git, 'whatchanged', []);
 // @ts-expect-error Group names use case-sensitive trailer/format prefixes.
-git.command('shortlog', [['--group', 'TRAILER:Reviewed-by']]);
+command(git, 'shortlog', [['--group', 'TRAILER:Reviewed-by']]);
 // @ts-expect-error Mode names are case-sensitive even though booleans are not.
-git.command('pull', [['--rebase', 'MERGES']]);
+command(git, 'pull', [['--rebase', 'MERGES']]);
 
 declare const opaqueGroup: string & { readonly groupBrand: unique symbol };
 declare const opaqueRebase: string & { readonly rebaseBrand: unique symbol };
-git.command('shortlog', [['--group', opaqueGroup], { operand: 'HEAD' }]);
-git.command('pull', [['--rebase', opaqueRebase]]);
+command(git, 'shortlog', [['--group', opaqueGroup], { operand: 'HEAD' }]);
+command(git, 'pull', [['--rebase', opaqueRebase]]);
