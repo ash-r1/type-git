@@ -12,7 +12,7 @@ import { commandArguments } from './build.js';
 /** Native refusals of an empty revision, an empty pathspec or a value lost to the "--" search. */
 const REFUSALS = [
   /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
-  /^fatal: bad revision '(?:\^?|\^?:|\^?[~^].*)'/,
+  /^fatal: bad revision '(?:\^?|\^?:|\^?\.|\^?[~^].*)'/,
   /^fatal: bad revision '[^':{]*\.\.[^':{]*'/,
   /^fatal: empty string is not a valid pathspec\./,
   /^fatal: option '-[^']*' must come before non-option arguments$/,
@@ -179,6 +179,16 @@ const CASES: readonly (readonly string[])[] = [
   ['--ignore-missing', 'HEAD', '..', '--all'],
   ['HEAD', '..', '--stat', '--'],
   ['HEAD', '...', '--stat'],
+  // A lone "." never resolves either: a later option is refused, and before "--" it is a bad
+  // revision.
+  ['HEAD', '.', '--oneline'],
+  ['.', '-5'],
+  ['HEAD', '.', '--stat', '--'],
+  ['HEAD', '.', '--'],
+  ['^.'],
+  ['--ignore-missing', 'HEAD', '.', '--oneline'],
+  ['--', '.'],
+  ['HEAD', '--', '.'],
   // "<rev>^-<n>" needs a positive int <n> (strtol_i); anything else never resolves.
   ['HEAD', 'HEAD^-0', '--stat'],
   ['HEAD', 'HEAD^-0', '-5'],
@@ -384,6 +394,7 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     ['HEAD', '..', '-h'],
     ['HEAD', '^', '-h'],
     ['HEAD', 'HEAD^-0', '-h'],
+    ['HEAD', '.', '-p'],
     // --end-of-options after such a word is refused like any other option.
     ['HEAD', '..', '--end-of-options'],
     ['HEAD', '^', '--end-of-options'],

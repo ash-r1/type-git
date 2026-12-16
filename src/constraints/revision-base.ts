@@ -1,6 +1,7 @@
 /**
- * A revision word whose object name is ":" or starts with "^" or "~" never resolves, whatever refs
- * exist: check_refname_format forbids those characters in every ref name
+ * A revision word whose object name is ":" or "." or starts with "^" or "~" never resolves,
+ * whatever refs exist: check_refname_format forbids "^", "~" and ":" in every ref name and a
+ * component that is "." (and "." is no object name)
  * (object-name.c:get_oid_with_context). setup_revisions then dies with "bad revision" when the
  * word starts with "^" or a "--" follows (revision.c:setup_revisions/handle_revision_arg);
  * otherwise it tries the word as a path, which depends on the work tree.
@@ -21,9 +22,12 @@
  * range or as the base of "^@", so such a word is left to Git; for "^!" Git checks the base.
  */
 
-/** No ref name may contain "^", "~" or ":", and an empty one does not exist. */
+/**
+ * No ref name may contain "^", "~" or ":", and an empty one does not exist. A lone "." is no ref
+ * name or object name either (a ref name component cannot be "." or start with one).
+ */
 function unresolvableName(name: string): boolean {
-  return name === ':' || name.startsWith('^') || name.startsWith('~');
+  return name === ':' || name === '.' || name.startsWith('^') || name.startsWith('~');
 }
 
 /** A range word with a side that never resolves; `undefined` when the word is not a range. */
@@ -93,7 +97,7 @@ export function validRevisionBase(value: unknown, separated: boolean): boolean {
 }
 
 type Base<V extends string> = V extends `^${infer R}` ? R : V;
-type UnresolvableName<N extends string> = N extends ':' | `^${string}` | `~${string}`
+type UnresolvableName<N extends string> = N extends ':' | '.' | `^${string}` | `~${string}`
   ? true
   : false;
 type UnresolvableSide<N extends string> = N extends `.${string}` ? true : UnresolvableName<N>;

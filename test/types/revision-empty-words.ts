@@ -89,6 +89,14 @@ git.command('log', [{ operand: 'HEAD' }, { operand: '..' }, ['--stat']]);
 git.command('log', [['--ignore-missing'], { operand: '..' }, ['--stat']]);
 // With "--" it means HEAD..HEAD.
 git.command('log', [{ operand: 'HEAD' }, { operand: '..' }, ['--stat'], ['--']]);
+// @ts-expect-error A lone "." is a path, never a revision, so a later option is refused.
+git.command('log', [{ operand: 'HEAD' }, { operand: '.' }, ['--oneline']]);
+// @ts-expect-error With "--" it is a bad revision.
+git.command('log', [{ operand: 'HEAD' }, { operand: '.' }, ['--']]);
+// @ts-expect-error So is "^.".
+git.command('show', [{ operand: '^.' }]);
+// After "--" it is a path.
+git.command('log', [{ operand: 'HEAD' }, ['--'], { operand: '.' }]);
 // @ts-expect-error "<rev>^-<n>" needs a positive parent number, so "HEAD^-0" never resolves.
 git.command('log', [{ operand: 'HEAD' }, { operand: 'HEAD^-0' }, ['--stat']]);
 // A positive parent number may resolve.
