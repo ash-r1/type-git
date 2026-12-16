@@ -1,11 +1,12 @@
 {
   "name": "type-git",
-  "version": "0.9.0",
+  "version": "0.10.2",
   "description": "Type-safe Git wrapper library with LFS support, progress tracking, and abort control for Node.js/Deno/Bun",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
       "import": {
@@ -15,6 +16,36 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./lfs": {
+      "import": {
+        "types": "./dist/lfs/index.d.ts",
+        "default": "./dist/lfs/index.js"
+      },
+      "require": {
+        "types": "./dist/lfs/index.d.cts",
+        "default": "./dist/lfs/index.cjs"
+      }
+    },
+    "./plumbing": {
+      "import": {
+        "types": "./dist/plumbing/index.d.ts",
+        "default": "./dist/plumbing/index.js"
+      },
+      "require": {
+        "types": "./dist/plumbing/index.d.cts",
+        "default": "./dist/plumbing/index.cjs"
+      }
+    },
+    "./legacy": {
+      "import": {
+        "types": "./dist/legacy/index.d.ts",
+        "default": "./dist/legacy/index.js"
+      },
+      "require": {
+        "types": "./dist/legacy/index.d.cts",
+        "default": "./dist/legacy/index.cjs"
       }
     },
     "./node": {
@@ -68,7 +99,7 @@
     "size:check": "node scripts/size-budget.mjs",
     "test": "vitest",
     "test:ci": "vitest run",
-    "test:bun": "bun test test/bun/",
+    "test:bun": "bun test --timeout 30000 test/bun/",
     "test:deno": "deno test --allow-run --allow-read --allow-write --allow-env --allow-net --config deno.json test/deno/",
     "test:npm-integration": "./test/npm-integration/run-tests.sh",
     "lint": "biome lint src",

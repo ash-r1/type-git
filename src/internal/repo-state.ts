@@ -1,7 +1,10 @@
-import type { RuntimeAdapters } from '../core/adapters.js';
+import type { GitContext } from '../core/context.js';
+import type { BareRepo, Repo, WorktreeRepo } from '../core/repo.js';
 import type { ExecutionContext, LfsMode } from '../core/types.js';
 import { GitArgumentError } from '../core/types.js';
-import type { CliRunner } from '../runner/cli-runner.js';
+import { BareRepoImpl } from '../impl/bare-repo-impl.js';
+import { WorktreeRepoImpl } from '../impl/worktree-repo-impl.js';
+import { CliRunner } from '../runner/cli-runner.js';
 
 /**
  * What a command function needs from an opened repository: the runner that spawns Git, the
@@ -17,21 +20,12 @@ export type RepoState = {
   lfsMode: LfsMode;
 };
 
-/** The part of a worktree repository that command functions read directly. */
-export type WorktreeRepoHandle = { readonly kind: 'worktree'; readonly workdir: string };
-
-/** The part of a bare repository that command functions read directly. */
-export type BareRepoHandle = { readonly kind: 'bare'; readonly gitDir: string };
-
-/** Any opened repository. */
-export type RepoHandle = WorktreeRepoHandle | BareRepoHandle;
-
 // A registry symbol rather than a module-local one, so the ESM and CJS builds (and separate entry
 // chunks) agree on the key even when loaded as distinct module copies.
 const REPO_STATE: unique symbol = Symbol.for('type-git.repo-state');
 
 /** Attach the state to a repository value without adding it to the value's public type. */
-export function registerRepoState(target: RepoHandle, state: RepoState): void {
+export function registerRepoState(target: Repo, state: RepoState): void {
   Object.defineProperty(target, REPO_STATE, { value: state });
 }
 
@@ -40,14 +34,14 @@ export function registerRepoState(target: RepoHandle, state: RepoState): void {
  * (for example a plain `{ kind: 'worktree', workdir }`) has none, so commands refuse it instead of
  * running Git somewhere the caller did not open.
  */
-export function repoStateOf(repo: RepoHandle): RepoState {
+export function repoStateOf(repo: Repo): RepoState {
   const state =
     typeof repo === 'object' && repo !== null
       ? (repo as { [REPO_STATE]?: RepoState })[REPO_STATE]
       : undefined;
   if (state === undefined) {
     throw new GitArgumentError(
-      'Expected a repository opened by type-git (open, openBare, openRaw, clone or init)',
+      'Expected a repository handle created by type-git (openRepo, openBareRepo, openAnyRepo, clone or init)',
     );
   }
   return state;
@@ -62,8 +56,8 @@ export function repoStateOf(repo: RepoHandle): RepoState {
  * `GIT_LFS_SKIP_SMUDGE=1`. Git then leaves LFS pointer files in place instead
  * of downloading their contents during the implicit checkout.
  *
- * The objects can be materialized later via the explicit `repo.lfs.pull()` /
- * `repo.lfs.checkout()` helpers, which use dedicated git-lfs commands and are
+ * The objects can be materialized later via the explicit `lfsPull()` /
+ * `lfsCheckout()` functions, which use dedicated git-lfs commands and are
  * not affected by `GIT_LFS_SKIP_SMUDGE`.
  *
  * Returns `undefined` for the `'enabled'` / `'disabled'` string modes so the
@@ -77,7 +71,42 @@ export function lfsModeEnv(state: RepoState): Record<string, string> | undefined
   return undefined;
 }
 
-/** Bind a command function to one repository, for the nested operation objects of the classes. */
+/**
+ * The runner a context describes. A new runner per call keeps the context a plain value: the
+ * runner only copies the settings, so building one is cheap and nothing outlives the call.
+ */
+export function contextRunner(ctx: GitContext): CliRunner {
+  if (
+    typeof ctx !== 'object' ||
+    ctx === null ||
+    typeof ctx.runtime?.exec?.spawn !== 'function' ||
+    typeof ctx.runtime.fs !== 'object' ||
+    ctx.runtime.fs === null
+  ) {
+    throw new GitArgumentError('Expected a GitContext with a runtime (see createContext())');
+  }
+  return new CliRunner(ctx.runtime, ctx);
+}
+
+/**
+ * The repository value for a worktree that type-git opened. While the classes remain, this is a
+ * class instance: it has the methods of {@link WorktreeRepo} and still works as the handle every
+ * command function takes.
+ */
+export function createWorktreeRepo(
+  runner: CliRunner,
+  workdir: string,
+  lfsMode: LfsMode = 'enabled',
+): WorktreeRepo {
+  return new WorktreeRepoImpl(runner, workdir, { lfs: lfsMode });
+}
+
+/** The repository value for a bare repository that type-git opened (a class instance for now). */
+export function createBareRepo(runner: CliRunner, gitDir: string): BareRepo {
+  return new BareRepoImpl(runner, gitDir);
+}
+
+/** Bind a command function to one target, for the nested operation objects of the classes. */
 export function bindRepo<R, A extends unknown[], T>(
   fn: (target: R, ...args: A) => T,
   repo: R,
@@ -85,36 +114,11 @@ export function bindRepo<R, A extends unknown[], T>(
   return (...args: A) => fn(repo, ...args);
 }
 
-/**
- * What repository-independent commands (`clone`, `init`, `open`, `lsRemote`, `version`, global
- * config and LFS) need from a Git client: its runner, the runtime adapters that inspect paths
- * before a repository is opened, and the Git version once it has been read.
- */
-export type GitState = {
-  readonly runner: CliRunner;
-  readonly adapters: RuntimeAdapters;
-  /** Mutable: the first `version()` call stores the answer for later calls. */
-  cachedVersion: string | null;
-};
-
-/** A Git client value whose state type-git registered. */
-export type GitHandle = object;
-
-const GIT_STATE: unique symbol = Symbol.for('type-git.git-state');
-
-/** Attach the client state to a Git client value. */
-export function registerGitState(target: GitHandle, state: GitState): void {
-  Object.defineProperty(target, GIT_STATE, { value: state });
-}
-
-/** The state of a Git client that type-git created. */
-export function gitStateOf(git: GitHandle): GitState {
-  const state =
-    typeof git === 'object' && git !== null
-      ? (git as { [GIT_STATE]?: GitState })[GIT_STATE]
-      : undefined;
-  if (state === undefined) {
-    throw new GitArgumentError('Expected a Git client created by type-git');
-  }
-  return state;
+/** Whether a command target is a context rather than a repository. */
+export function isGitContext(target: Repo | GitContext): target is GitContext {
+  // A repository type-git opened carries its registered state; anything else with a runtime is
+  // a context, whatever other keys (even `kind`) it has.
+  return (
+    typeof target === 'object' && target !== null && !(REPO_STATE in target) && 'runtime' in target
+  );
 }

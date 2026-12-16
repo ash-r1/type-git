@@ -2548,7 +2548,7 @@
       "notes": "A lfs checkout closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs checkout every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs locks": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsLocks"
       ],
@@ -2558,10 +2558,187 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-lock-closure-corpus.test.ts",
+        "test/types/lfs-lock-closure-corpus.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "locksCommand",
+        "sources": {
+          "commands/command_locks.go": [
+            "locksCommand"
+          ],
+          "commands/command_lock.go": [
+            "computeLockData",
+            "lockPath"
+          ],
+          "commands/commands.go": [
+            "newLockClient",
+            "getAPIClient"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer.",
+          "lockVerifier.Verify": "Name match only: locksCommand reads the field locksCmdFlags.Verify; it never runs a lockVerifier."
+        },
+        "obligations": [
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot read or canonicalize the current directory.",
+            "reason": "The file system decides whether the current directory can be resolved."
+          },
+          {
+            "id": "filters",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: Error building filters: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "A nonempty --path is made relative to the top of the working tree first; a path outside the working tree or a directory exits 2 with \"Error building filters\" before any rule below, so it can hide the --cached, --verify and limit refusals (the corpus reruns such cases with a.bin to witness them).",
+            "reason": "The working tree decides whether a path filter can be built."
+          },
+          {
+            "id": "lock-client",
+            "kind": "refusal",
+            "sites": [
+              "newLockClient: Unable to create lock system: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot create or open the lock cache under the LFS storage directory.",
+            "reason": "The file system decides whether the lock cache can be created."
+          },
+          {
+            "id": "cached",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: --cached option can't be combined with --limit",
+              "locksCommand: --cached option can't be combined with filters",
+              "locksCommand: --cached option can't be combined with --local"
+            ],
+            "summary": "--cached with a positive --limit, a nonempty --path or --id, or --local exits 2 (lfsLocks.cached).",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "verify",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: --verify option can't be combined with filters",
+              "locksCommand: --verify option can't be combined with --local"
+            ],
+            "summary": "--verify with a nonempty --path or --id, or with --local, exits 2 after the --cached checks (lfsLocks.verify).",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "search",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: Error while retrieving locks: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without --json, git-lfs prints the locks it found and exits 2 when the lock server cannot be reached or refuses the search, when a server search without a filter or limit gets its locks but cannot write them to the remote lock cache (the locks are still printed first), or when --cached finds no cached result for the current reference (--cached never falls back to the server, and --cached --verify reads only the verifiable cache); with --json it prints them and exits 0 whatever the search returned, including that cache write error. A negative --limit is refused by argv alone and modeled: without --local or --cached the server search panics with \"makeslice: cap out of range\" (exit 2, lfsLocks.limit-nonnegative), --verify panics the same way even with --cached (lfsLocks.verify-limit-nonnegative), and a plain --cached search exits 2 here with \"can't search cached locks when filter or limit is set\" (lfsLocks.cached-limit-nonnegative) unless --json, which prints an empty list and exits 0 without checking the error (SearchLocks returns no locks with that error, whatever the cache holds).",
+            "reason": "The remotes, the lock server and the lock cache decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs locks before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-r and --remote take a remote name; an empty value keeps the default lock remote. -j and --json are boolean switches that the typed API spells bare or with an attached true or false. -p/--path and -i/--id take one string each (empty means no filter). -l/--limit takes an integer that strconv.ParseInt reads with base 0 (so 0x10, 0o20, 0b10 and 1_6 are accepted natively; the typed API sends a number in decimal); a negative one is accepted only with --local, or with --cached and --json and without --verify (see search). pflag stores the 64-bit result in Go's int, so a 32-bit git-lfs build (such as the official linux-386 release) wraps values outside the 32-bit range before git-lfs reads them (--limit=-4294967295 becomes 1 and turns a --cached --json search into the exit-2 limit refusal); the typed rules follow the 64-bit builds. --local, --cached and --verify are boolean switches.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "lfs locks ignores its operands; any number of any spelling is accepted.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without --local or --cached, lfs locks asks the lock server of the remote and fails as above when there is none; --cached never asks the server, even when no cached result exists.",
+            "reason": "The remotes, the lock server and the lock cache decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths are made relative to the top of the working tree with the separators of the host, so what names a file outside the working tree or a directory depends on the operating system. A server or --verify search allocates its result slice with --limit as its capacity before it asks the server, so a positive limit too large to allocate exits 2: on 64-bit hosts about 4.4e12 and above panic with \"makeslice: cap out of range\", and smaller values can stop with \"runtime: out of memory\" depending on the memory available. type-git accepts every safe integer here because the threshold depends on the host.",
+            "reason": "The operating system and the memory of the host decide these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-lock-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-lock-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs locks closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-lock-closure-corpus.mjs) witness the mapping: lfs locks every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one commit holding a.bin and d/f, no remote, and cached empty remote and verifiable lock search results. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs migrate info": {
       "state": "complete",
@@ -16211,16 +16388,148 @@
       "notes": "A lfs install hooks closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs install hooks every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs lock": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-lock-closure-corpus.test.ts",
+        "test/types/lfs-lock-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "lockCommand",
+        "sources": {
+          "commands/command_lock.go": [
+            "lockCommand",
+            "computeLockData",
+            "lockPath"
+          ],
+          "commands/commands.go": [
+            "newLockClient",
+            "getAPIClient"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer."
+        },
+        "obligations": [
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "lockCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot read or canonicalize the current directory.",
+            "reason": "The file system decides whether the current directory can be resolved."
+          },
+          {
+            "id": "lock-client",
+            "kind": "refusal",
+            "sites": [
+              "newLockClient: Unable to create lock system: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot create or open the lock cache under the LFS storage directory.",
+            "reason": "The file system decides whether the lock cache can be created."
+          },
+          {
+            "id": "paths",
+            "kind": "refusal",
+            "sites": [
+              "lockCommand: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Each operand is made relative to the top of the working tree; git-lfs reports a path outside the working tree (\"unable to canonicalize path\"), a directory (\"cannot lock directory\", which the empty string names) or a lock the server refuses or cannot be reached for (\"Locking <path> failed\"), goes on with the next operand and exits 2 at the end if any failed. A lock the server has created still counts as failed when git-lfs then cannot make the file writable (adding it to the lock cache and making the path absolute never fail in 3.8.0), and git-lfs does not remove it from the server. With --json, a failure to write the JSON array to stdout also exits 2 after every lock was created, and those locks stay on the server. Without operands it locks nothing and exits 0, except that with --json a failure to write the empty array exits 2.",
+            "reason": "The working tree, the remote configuration and the lock server decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs lock before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-r and --remote take a remote name; an empty value keeps the default lock remote. -j and --json are boolean switches that the typed API spells bare or with an attached true or false.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "Any number of paths of any spelling, a dash-prefixed one after -- (a lone - is a path without it); none is accepted.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "lfs lock needs a lock server for the remote (the push remote, --remote, or the only remote); without a reachable one every operand fails as above.",
+            "reason": "The remotes and the lock server decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths are made relative to the top of the working tree with the separators of the host, so what names a file outside the working tree or a directory depends on the operating system; no flag or combination differs by platform.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-lock-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-lock-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs lock closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-lock-closure-corpus.mjs) witness the mapping: lfs lock every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one commit holding a.bin and d/f, no remote, and cached empty remote and verifiable lock search results. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs logs": {
       "state": "partial",
@@ -17096,16 +17405,168 @@
       "notes": "A lfs uninstall hooks closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs uninstall hooks every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs unlock": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-lock-closure-corpus.test.ts",
+        "test/types/lfs-lock-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "unlockCommand",
+        "sources": {
+          "commands/command_unlock.go": [
+            "unlockCommand",
+            "handleUnlockError",
+            "unlockAbortIfFileModified",
+            "unlockAbortIfFileModifiedById"
+          ],
+          "commands/command_lock.go": [
+            "computeLockData",
+            "lockPath"
+          ],
+          "commands/commands.go": [
+            "newLockClient",
+            "getAPIClient"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer."
+        },
+        "obligations": [
+          {
+            "id": "one-input",
+            "kind": "refusal",
+            "sites": [
+              "unlockCommand: Exactly one of --id or a set of paths must be provided",
+              "unlockCommand: Exactly one of --id or a set of paths must be provided #2"
+            ],
+            "summary": "A nonempty --id together with operands, or neither, exits 2 before anything else (cli.lfs.unlock.one-input, cli.lfs.unlock.input); --id= counts as no ID. The second site is unreachable once the first check passes.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "unlockCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot read or canonicalize the current directory.",
+            "reason": "The file system decides whether the current directory can be resolved."
+          },
+          {
+            "id": "lock-client",
+            "kind": "refusal",
+            "sites": [
+              "newLockClient: Unable to create lock system: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot create or open the lock cache under the LFS storage directory.",
+            "reason": "The file system decides whether the lock cache can be created."
+          },
+          {
+            "id": "unlock",
+            "kind": "refusal",
+            "sites": [
+              "unlockCommand: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Each path operand is made relative to the top of the working tree (\"Unable to determine path\" for a path outside it or a directory, which the empty string names, unless --force, which sends the operand as given); without --force a path that the modification check finds changed is refused (\"Cannot unlock file with uncommitted changes\"); the check compares the path with the names `git status --porcelain` prints, which Git quotes when they hold a space, a double quote, a backslash or a control character, so a changed file with such a name is not seen and the unlock goes on as if it were unchanged; then git-lfs looks up the lock ID of the path on the server (\"unable to get lock ID\" when the search fails or finds no lock or more than one; only a single match is unlocked) and asks the server to remove it. git-lfs goes on with the next operand and exits 2 at the end if any failed. With --id it looks up the path of the lock and runs the same modification check, but ignores its result (unlockAbortIfFileModifiedById returns an error that unlockCommand drops), so a file with uncommitted changes does not stop the server from removing that ID (\"Unable to unlock\" when that fails). For a path or an ID, a lock the server has removed still counts as failed when git-lfs then cannot make a lockable file read-only under lfs.setlockablereadonly (removing it from the lock cache and making the path absolute never fail in 3.8.0); the removal on the server is not undone.",
+            "reason": "The working tree, the remote configuration and the lock server decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs unlock before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-r and --remote take a remote name; an empty value keeps the default lock remote. -j and --json are boolean switches that the typed API spells bare or with an attached true or false. -i/--id takes the lock ID as one string, attached or as the next word (the typed API attaches it, so a following flag is never read as the ID). -f/--force is a boolean switch.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "Without a nonempty --id, one or more paths of any spelling, a dash-prefixed one after -- (a lone - is a path without it); with one, none.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "lfs unlock needs a lock server for the remote and a lock to remove; the working tree decides the uncommitted-changes check.",
+            "reason": "The working tree, the remotes and the lock server decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths are made relative to the top of the working tree with the separators of the host, so what names a file outside the working tree or a directory depends on the operating system; no flag or combination differs by platform.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-lock-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-lock-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs unlock closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-lock-closure-corpus.mjs) witness the mapping: lfs unlock every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one commit holding a.bin and d/f, no remote, and cached empty remote and verifiable lock search results. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs untrack": {
       "state": "complete",

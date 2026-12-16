@@ -3,9 +3,10 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 const continuing = ['diff', 'diff-files', 'diff-index', 'diff-tree', 'rev-list'] as const;
@@ -102,7 +103,7 @@ describe('native dirstat parameter grammar and help placement', () => {
     await writeFile(join(root, 'file'), 'base\n');
     expect(native(['add', 'file']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
     const before = await snapshot();
     const unknown = '--type-git-invalid-diff-dirstat-usage-profile';
     const result = native(['diff', unknown]);
@@ -160,7 +161,7 @@ describe('native dirstat parameter grammar and help placement', () => {
         value === undefined ? flag : flag.startsWith('--') ? `${flag}=${value}` : `${flag}${value}`;
       const expected = native(['diff', token]);
       const execute = async () =>
-        strict(repo).command('diff', [value === undefined ? [flag] : [flag, value]] as never, {
+        strictCommand(repo, 'diff', [value === undefined ? [flag] : [flag, value]] as never, {
           stdin: '',
         });
       if (expected.status === 0) {
@@ -251,7 +252,7 @@ describe('native dirstat parameter grammar and help placement', () => {
                 }
                 expect(() => commandArguments(command, args)).toThrow();
               } else {
-                const actual = await strict(repo).command(command, args as never, { stdin: '' });
+                const actual = await strictCommand(repo, command, args as never, { stdin: '' });
                 expect(actual.exitCode).toBe(expected.status ?? -1);
                 expect(actual.signal ?? null).toBe(expected.signal);
                 expect(actual.stdout).toBe(expected.stdout);

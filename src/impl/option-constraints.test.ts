@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { COMMAND_CONSTRAINTS } from '../constraints/commands.js';
 import { assignments } from '../constraints/explore.js';
@@ -19,9 +20,9 @@ const supportsSubmoduleFilter = spawnSync('git', ['clone', '-h'], {
 }).stdout.includes('also-filter-submodules');
 // The rebase backend comparison runs every option the audit covers, the newest being
 // --update-refs (Git 2.38); older Git refuses it as unknown, which is not the rule under test.
-const supportsRebaseUpdateRefs = spawnSync('git', ['rebase', '-h'], {
-  encoding: 'utf8',
-}).stdout.includes('update-refs');
+// Git 2.38 and 2.39 also let --update-refs pass with apply-backend options such as
+// --whitespace=fix (observed); Git 2.40 refuses that pair, as the pinned grammar does.
+const supportsRebaseUpdateRefs = gitAtLeast(2, 40);
 // Git that knows --empty but not its stop value (for example 2.43) refuses the value in the option
 // callback (exit 128); Git without --empty (2.25) reports an unknown option. Both happen before a
 // later -h, so only a release that accepts --empty=stop reaches the plain usage exit.
@@ -249,7 +250,8 @@ describe('option constraints against independent Git executions', () => {
       }
       const result = raw(args);
       expect(result.status === 0, `${JSON.stringify(options)}: ${result.stderr}`).toBe(
-        violations(COMMAND_CONSTRAINTS.lfsLocks, options).length === 0,
+        // The command line carries --json, which lets a cached search with a negative limit exit 0.
+        violations(COMMAND_CONSTRAINTS.lfsLocks, { ...options, json: true }).length === 0,
       );
     }
     expect(await repo.lfs.locks({ cached: true })).toEqual([]);
@@ -1452,7 +1454,12 @@ describe('option constraints against independent Git executions', () => {
         continue;
       }
       expect(result.status, args.join(' ')).toBe(128);
-      expect(result.stderr, args.join(' ')).toMatch(/No pathspec was given/);
+      // Git before 2.47 opens the empty --pathspec-from-file= name instead of reading no file.
+      expect(result.stderr, args.join(' ')).toMatch(
+        args.includes('--pathspec-from-file=') && !gitAtLeast(2, 47)
+          ? /could not open '' for reading/
+          : /No pathspec was given/,
+      );
     }
     const below = raw(['-C', join(repo.workdir, 'sub'), 'rm', '-r', '-n']);
     const nested = await git.open(join(repo.workdir, 'sub'));
@@ -1743,7 +1750,9 @@ describe('option constraints against independent Git executions', () => {
       force: true,
       forceWithLease: { refname: 'refs/heads/main', expect: '' },
     });
-    await repo.fetch({ remote: 'origin', tags: true, noTags: true, jobs: 0, deepen: 0 });
+    // Git 2.39 hits BUG() for `fetch --jobs=0` (observed; fixed in 2.40, RelNotes 2.40.0).
+    const jobs = gitAtLeast(2, 39) && !gitAtLeast(2, 40) ? 1 : 0;
+    await repo.fetch({ remote: 'origin', tags: true, noTags: true, jobs, deepen: 0 });
     expect((await remote.raw(['rev-parse', 'main'])).stdout.trim()).toBe(
       (await repo.raw(['rev-parse', 'HEAD'])).stdout.trim(),
     );

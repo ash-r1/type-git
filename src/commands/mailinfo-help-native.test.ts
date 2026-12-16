@@ -3,10 +3,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('mailinfo internal help and callback order', () => {
   let root: string;
@@ -50,7 +51,7 @@ describe('mailinfo internal help and callback order', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -62,7 +63,7 @@ describe('mailinfo internal help and callback order', () => {
     const before = await snapshot();
     const expected = native(['mailinfo', ...words]);
     expect(await snapshot()).toEqual(before);
-    const actual = await strict(repo).command('mailinfo', args as never);
+    const actual = await command(repo, 'mailinfo', args as never);
     expect(await snapshot()).toEqual(before);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
@@ -86,10 +87,7 @@ describe('mailinfo internal help and callback order', () => {
   });
   it('retains reached quoted-CR failures and skips later values after actual help', async () => {
     await expect(
-      strict(repo).command('mailinfo', [
-        ['--quoted-cr', 'invalid-action'],
-        ['--help-all'],
-      ] as never),
+      command(repo, 'mailinfo', [['--quoted-cr', 'invalid-action'], ['--help-all']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(native(['mailinfo', '--quoted-cr=invalid-action', '--help-all']).status).not.toBe(0);
     await compare(
@@ -105,7 +103,7 @@ describe('mailinfo internal help and callback order', () => {
   });
   it('keeps required encoding values and final-arity usage separate', async () => {
     await expect(
-      strict(repo).command('mailinfo', [['--encoding', '--help-all']] as never),
+      command(repo, 'mailinfo', [['--encoding', '--help-all']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(native(['mailinfo', '--encoding=--help-all']).status).not.toBe(0);
     await compare(
@@ -113,17 +111,17 @@ describe('mailinfo internal help and callback order', () => {
       ['--encoding=--help-all', '--help-all'],
     );
     await expect(
-      strict(repo).command('mailinfo', [['--'], { operand: '--help-all' }] as never),
+      command(repo, 'mailinfo', [['--'], { operand: '--help-all' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(native(['mailinfo', '--', '--help-all']).status).not.toBe(0);
   });
   it('preserves reached completion and parser-boundary errors', async () => {
     await expect(
-      strict(repo).command('mailinfo', [['--git-completion-helper'], ['--help-all']] as never),
+      command(repo, 'mailinfo', [['--git-completion-helper'], ['--help-all']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(native(['mailinfo', '--git-completion-helper', '--help-all']).status).not.toBe(0);
     await expect(
-      strict(repo).command('mailinfo', [['--'], ['--help-all']] as never),
+      command(repo, 'mailinfo', [['--'], ['--help-all']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
   });
 });
