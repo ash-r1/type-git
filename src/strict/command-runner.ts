@@ -57,7 +57,7 @@ import {
 import { PICKAXE_EMPTY_PROBE, pickaxeEmptyRejected } from '../constraints/pickaxe-profile.js';
 import type { ExecutionContext, RawResult } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { splitRawOpts } from '../impl/raw-opts.js';
+import { splitRawOpts } from '../internal/raw-opts.js';
 import {
   type CliRunner,
   type CommandRunOptions,
@@ -67,7 +67,7 @@ import {
 } from '../runner/cli-runner.js';
 
 /**
- * Grammar-checked execution behind `strict(...).command()`.
+ * Grammar-checked execution behind `command()` from `type-git/strict`.
  *
  * Validates typed argv against the generated command catalogue, observes only the native
  * parser traits that affect validity, and then executes the original ordered words through

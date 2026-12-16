@@ -1,10 +1,26 @@
-import type { CheckIgnoreOpts } from '../core/repo.js';
+import type { CheckIgnoreOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { checkedPathList } from './shared.js';
 
+/**
+ * Return the paths that `.gitignore` rules (and `info/exclude`, `core.excludesFile`) ignore
+ *
+ * Wraps: `git check-ignore -v -z --stdin [--no-index]`, sending `paths` on standard input
+ *
+ * Returns the ignored paths in input order, or an empty array when none is ignored (Git exits
+ * with 1). A path that a negated pattern (`!keep.log`) re-includes is not ignored, on every
+ * supported Git version. Tracked files are never reported as ignored unless `noIndex` is set.
+ * Each path is matched literally: a leading `:` is not read as pathspec magic. A path outside
+ * the repository, an empty path, or a cancelled call throws `GitError`.
+ *
+ * @example
+ * ```typescript
+ * const ignored = await plumbing.checkIgnore(repo, ['dist/app.js', 'src/app.ts']); // ['dist/app.js']
+ * ```
+ */
 export async function checkIgnore(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: readonly string[],
   opts?: CheckIgnoreOpts & ExecOpts,
 ): Promise<string[]> {

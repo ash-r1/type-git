@@ -1,12 +1,13 @@
+import type { WorktreeRepo } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
 /**
  * Run a command whose exit code is the answer: `whenZero` on exit 0, `!whenZero` on exit 1.
  * Any other exit, an abort, or a native signal throws the usual `GitError`.
  */
 export async function exitCodeAnswer(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   args: string[],
   whenZero: boolean,
   opts?: ExecOpts,

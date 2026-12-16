@@ -1,31 +1,61 @@
 import { checkedRevision } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { DiffEntry, DiffOpts, DiffResult, HasDiffOpts } from '../core/repo.js';
-import { type ExecOpts, GitArgumentError, GitError } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import type {
+  DiffEntry,
+  DiffOpts,
+  DiffOptsWithoutTarget,
+  DiffResult,
+  HasDiffOpts,
+  WorktreeRepo,
+} from '../core/repo.js';
+import { type ExecOpts, GitArgumentError, GitError, type NonEmptyOperand } from '../core/types.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseRecords } from '../parsers/index.js';
 import { checkedPathList, exitCodeAnswer } from './shared.js';
 
-export function diff(
-  repo: WorktreeRepoHandle,
-  target: string | undefined,
+/**
+ * Show changes between commits, commit and working tree, etc.
+ *
+ * Wraps: `git diff`
+ *
+ * @example
+ * ```typescript
+ * const diff = await git.diff(repo, 'HEAD~1');
+ * const staged = await git.diff(repo, undefined, { staged: true });
+ * ```
+ */
+export function diff<T extends string>(
+  repo: WorktreeRepo,
+  target: NonEmptyOperand<T>,
   opts: DiffOpts & { nameOnly: true } & ExecOpts,
 ): Promise<string[]>;
-
-export function diff(
-  repo: WorktreeRepoHandle,
-  target?: string,
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: WorktreeRepo,
+  target: NonEmptyOperand<T> | undefined,
+  opts: DiffOptsWithoutTarget<M> & { nameOnly: true } & ExecOpts,
+): Promise<string[]>;
+export function diff<T extends string>(
+  repo: WorktreeRepo,
+  target: NonEmptyOperand<T>,
   opts?: DiffOpts & { nameOnly?: false } & ExecOpts,
 ): Promise<DiffResult>;
-
-export function diff(
-  repo: WorktreeRepoHandle,
-  target?: string,
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: WorktreeRepo,
+  target?: NonEmptyOperand<T>,
+  opts?: DiffOptsWithoutTarget<M> & { nameOnly?: false } & ExecOpts,
+): Promise<DiffResult>;
+export function diff<T extends string>(
+  repo: WorktreeRepo,
+  target: NonEmptyOperand<T>,
   opts?: DiffOpts & ExecOpts,
 ): Promise<DiffResult | string[]>;
-
+export function diff<T extends string, const M extends boolean | undefined = boolean | undefined>(
+  repo: WorktreeRepo,
+  target?: NonEmptyOperand<T>,
+  opts?: DiffOptsWithoutTarget<M> & ExecOpts,
+): Promise<DiffResult | string[]>;
 export async function diff(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   target?: string,
   opts?: DiffOpts & ExecOpts,
 ): Promise<DiffResult | string[]> {
@@ -192,8 +222,34 @@ export async function diff(
   return { files: [], raw: result.stdout };
 }
 
+/**
+ * Whether `git diff` finds any difference
+ *
+ * Wraps: `git diff --quiet --no-ext-diff --no-textconv --no-renames [--staged] [-w] [<target>]
+ * -- [<paths>]`
+ *
+ * Compares the working tree with the index by default, the index with `target` (or `HEAD`)
+ * with `staged`, and the working tree with `target` when `target` is given without `staged`.
+ * A range target such as `A..B` compares those two commits (with `staged`, Git refuses it and
+ * this throws). `target` is always a revision, never a path: `--` follows it.
+ * Untracked files are not differences. Renames are not detected (`--no-renames`), so a renamed
+ * file always counts as a difference, even with `ignoreWhitespace`. Git answers with its exit code: 1 is `true` and 0 is
+ * `false`. Any other failure, such as an unknown revision (exit 128) or a cancelled call,
+ * throws `GitError`.
+ *
+ * @example
+ * ```typescript
+ * const dirty = await git.hasDiff(repo);
+ * const stagedChanges = await git.hasDiff(repo, undefined, { staged: true });
+ * ```
+ */
+export function hasDiff<T extends string>(
+  repo: WorktreeRepo,
+  target?: NonEmptyOperand<T>,
+  opts?: HasDiffOpts & ExecOpts,
+): Promise<boolean>;
 export async function hasDiff(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   target?: string,
   opts?: HasDiffOpts & ExecOpts,
 ): Promise<boolean> {

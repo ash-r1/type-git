@@ -1,10 +1,20 @@
 import { checkedOperand } from '../core/operands.js';
-import type { MvOpts } from '../core/repo.js';
+import type { MvOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Move or rename files
+ *
+ * Wraps: `git mv`
+ *
+ * @example
+ * ```typescript
+ * await git.mv(repo, 'old-name.txt', 'new-name.txt');
+ * ```
+ */
 export async function mv(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   source: string,
   destination: string,
   opts?: MvOpts & ExecOpts,
