@@ -110,14 +110,6 @@ export const cloneConstraints = [
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
   },
   {
-    id: 'clone.revision-empty',
-    kind: 'forbid',
-    when: [{ key: 'revision', test: 'equals', value: '' }],
-    origin: 'type-git',
-    reason: 'Git does not reject an empty revision, so it is refused as a likely mistake.',
-    source: contract,
-  },
-  {
     id: 'clone.bundleUri-shallow',
     kind: 'conflicts',
     when: present('bundleUri'),
@@ -125,14 +117,6 @@ export const cloneConstraints = [
     origin: 'git',
     reason: 'Git rejects --bundle-uri together with --depth, --shallow-since or --shallow-exclude.',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/clone.c',
-  },
-  {
-    id: 'clone.bundleUri-empty',
-    kind: 'forbid',
-    when: [{ key: 'bundleUri', test: 'equals', value: '' }],
-    origin: 'type-git',
-    reason: 'Git ignores an empty bundle URI, so it is refused as a likely mistake.',
-    source: contract,
   },
   {
     id: 'clone.refFormat',

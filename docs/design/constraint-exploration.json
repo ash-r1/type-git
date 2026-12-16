@@ -292,8 +292,8 @@
       ]
     },
     "total": "43583034841795300320",
-    "accepted": "162614907501637500",
-    "nodes": 1863,
+    "accepted": "202460136244065000",
+    "nodes": 1624,
     "isolatedRuleWitnesses": {
       "clone.filter-grammar": "{\"filter\":\"\"}",
       "clone.bare-separateGitDir": "{\"bare\":true,\"separateGitDir\":\"\"}",
@@ -305,11 +305,9 @@
       "clone.depth-range": "{\"depth\":-1}",
       "clone.jobs": "{\"jobs\":1.5}",
       "clone.server-option-newline": "{\"serverOption\":\"a\\nb\"}",
-      "clone.revision-branch": "{\"branch\":\"\",\"revision\":\"value\"}",
-      "clone.revision-mirror": "{\"mirror\":true,\"revision\":\"value\"}",
-      "clone.revision-empty": "{\"revision\":\"\"}",
-      "clone.bundleUri-shallow": "{\"bundleUri\":\"value\",\"shallowSince\":\"\"}",
-      "clone.bundleUri-empty": "{\"bundleUri\":\"\"}",
+      "clone.revision-branch": "{\"branch\":\"\",\"revision\":\"\"}",
+      "clone.revision-mirror": "{\"mirror\":true,\"revision\":\"\"}",
+      "clone.bundleUri-shallow": "{\"bundleUri\":\"\",\"shallowSince\":\"\"}",
       "clone.refFormat": null
     }
   },

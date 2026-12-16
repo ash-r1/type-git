@@ -3,7 +3,7 @@ import type { GitContext } from '../../core/context.js';
 import type { CloneOpts } from '../../core/git.js';
 import { checkedOperand } from '../../core/operands.js';
 import type { BareRepo, WorktreeRepo } from '../../core/repo.js';
-import { type ExecOpts, GitError } from '../../core/types.js';
+import { type ExecOpts, GitArgumentError, GitError } from '../../core/types.js';
 import { contextRunner, createBareRepo, createWorktreeRepo } from '../../internal/repo-state.js';
 import { serverOptionArgs } from '../../internal/transport.js';
 
@@ -15,6 +15,14 @@ function buildCloneArgs(opts?: CloneOpts): string[] {
 
   if (!opts) {
     return args;
+  }
+
+  // Git accepts an empty --revision or --bundle-uri without complaint; refuse both as likely
+  // mistakes. A plain string type cannot exclude '', so this check stays at runtime.
+  for (const key of ['revision', 'bundleUri'] as const) {
+    if (opts[key] === '') {
+      throw new GitArgumentError(`clone: ${key} must not be empty`);
+    }
   }
 
   // Boolean flags that just add a flag
