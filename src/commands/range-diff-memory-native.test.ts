@@ -3,10 +3,11 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 const unknownMemory: RegExp = /unknown option.*max-memory/;
 
@@ -41,7 +42,7 @@ describe('native range-diff maximum memory callback', () => {
       GIT_CONFIG_GLOBAL: join(root, 'none'),
       LC_ALL: 'C',
     };
-    repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
     registered = !unknownMemory.test(native(['--max-memory=0', '-h']).stderr);
   });
   afterAll(async () => {
@@ -85,11 +86,11 @@ describe('native range-diff maximum memory callback', () => {
             ? [[help], ['--max-memory', value]]
             : [['--max-memory', value], [help]];
           if (expected.stderr.includes('invalid max-memory value')) {
-            await expect(strict(repo).command('range-diff', args as never)).rejects.toBeInstanceOf(
+            await expect(command(repo, 'range-diff', args as never)).rejects.toBeInstanceOf(
               GitArgumentError,
             );
           } else {
-            const actual = await strict(repo).command('range-diff', args as never);
+            const actual = await command(repo, 'range-diff', args as never);
             expect(actual.exitCode).toBe(expected.status);
             expect(actual.stdout).toBe(expected.stdout);
             expect(actual.stderr).toBe(expected.stderr);
@@ -99,7 +100,7 @@ describe('native range-diff maximum memory callback', () => {
     }
     for (const help of ['-h', '--help-all']) {
       const expected = native([help, '--type-git-unknown-tail', 'raw']);
-      const actual = await strict(repo).command('range-diff', [
+      const actual = await command(repo, 'range-diff', [
         [help],
         ['--type-git-unknown-tail', 'raw'],
       ] as never);
@@ -108,7 +109,7 @@ describe('native range-diff maximum memory callback', () => {
       expect(actual.stderr).toBe(expected.stderr);
     }
     const expected = native(['--no-max-memory', '-h']);
-    const actual = await strict(repo).command('range-diff', [['--no-max-memory'], ['-h']]);
+    const actual = await command(repo, 'range-diff', [['--no-max-memory'], ['-h']]);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
     expect(actual.stderr).toBe(expected.stderr);

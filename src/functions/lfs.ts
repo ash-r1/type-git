@@ -32,7 +32,10 @@ import type {
 } from '../core/repo.js';
 import type { ExecOpts, LfsMode } from '../core/types.js';
 import { GitArgumentError, GitError } from '../core/types.js';
+import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
 import {
+  lfsRejectedJsonFlag,
+  parseLfsFilesDebug,
   parseLfsFilesJson,
   parseLfsStatusJson,
   parseLfsTrackList,
@@ -402,6 +405,9 @@ export async function lfsLsFiles(
     args.push('--size');
   }
 
+  // The selection options and the reference follow the text-only flags (--long, --size).
+  const textOnly = args.length;
+
   if (opts?.all) {
     args.push('--all');
   }
@@ -429,11 +435,25 @@ export async function lfsLsFiles(
     args.push(checkedRevision('lfs.lsFiles', 'ref', opts.ref));
   }
 
-  const result = await runner.runOrThrow(context, args, {
-    signal: opts?.signal,
-  });
-
-  return parseLfsFilesJson(result.stdout);
+  // `--json` arrived in Git LFS 3.2; older releases refuse it as an unknown flag, and their
+  // `--debug` listing carries the same fields. `--long` and `--size` only shape the text listing.
+  const json = await runner.run(context, args, { signal: opts?.signal });
+  if (lfsRejectedJsonFlag(json)) {
+    const stdout = await lfsLsFilesDebug(
+      runner,
+      context,
+      ['--debug', ...args.slice(textOnly)],
+      {
+        ...(opts?.ref !== undefined ? { ref: opts.ref } : {}),
+        all: opts?.all === true,
+        deleted: opts?.deleted === true,
+      },
+      opts?.signal,
+    );
+    return parseLfsFilesDebug(stdout);
+  }
+  runner.checkResult(context, args, json);
+  return parseLfsFilesJson(json.stdout);
 }
 
 /**

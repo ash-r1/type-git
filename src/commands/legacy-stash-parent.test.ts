@@ -3,8 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
-import { strict } from '../strict/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
+import { command } from '../strict/index.js';
 import { commandHasLegacyStashHelp } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -21,8 +22,8 @@ describe('source-dependent stash parent help', () => {
         GIT_CONFIG_COUNT: '0',
         LC_ALL: 'C',
       };
-      const git = new TypeGit({ inheritEnv: false, env });
-      const repo = await git.init(join(root, 'repo'));
+      const git = createContext({ inheritEnv: false, env });
+      const repo = await tg.init(git, join(root, 'repo'));
       const cases = [
         {
           command: 'stash export',
@@ -67,7 +68,7 @@ describe('source-dependent stash parent help', () => {
         });
         expect(native.error, JSON.stringify(row.words)).toBeUndefined();
         expect(native.signal).toBeNull();
-        const actual = await strict(repo).command(row.command as GitCommandName, row.args as never);
+        const actual = await command(repo, row.command as GitCommandName, row.args as never);
         expect(actual.exitCode, JSON.stringify(row.words)).toBe(native.status);
         expect(actual.stdout).toBe(native.stdout);
         expect(actual.stderr).toBe(native.stderr);

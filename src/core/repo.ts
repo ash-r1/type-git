@@ -1934,7 +1934,10 @@ export type LfsPruneOpts = {
   dryRun?: boolean;
   /** Verify remote copies before pruning */
   verifyRemote?: boolean;
-  /** With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`) */
+  /**
+   * With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`,
+   * Git LFS 3.5.0+)
+   */
   verifyUnreachable?: boolean;
   /**
    * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
@@ -1970,11 +1973,11 @@ export type LfsFetchOpts = CheckedOptions<
     recent?: boolean;
     /** Prune old objects after fetch */
     prune?: boolean;
-    /** Refetch objects even if already local */
+    /** Refetch objects even if already local (`--refetch`, Git LFS 3.7.0+) */
     refetch?: boolean;
-    /** Dry run - show what would be fetched */
+    /** Dry run - show what would be fetched (`--dry-run`, Git LFS 3.7.0+) */
     dryRun?: boolean;
-    /** Output in JSON format */
+    /** Output in JSON format (`--json`, Git LFS 3.7.0+) */
     json?: boolean;
     /** Remote to fetch from */
     remote?: string;
@@ -2748,7 +2751,8 @@ export interface LfsOperations {
   /**
    * List LFS files in the repository
    *
-   * Wraps: `git lfs ls-files`
+   * Wraps: `git lfs ls-files --json` (Git LFS 3.2.0+). Earlier Git LFS releases refuse `--json`,
+   * so the same entries are then read from `git lfs ls-files --debug`.
    */
   lsFiles(opts?: LfsLsFilesOpts & ExecOpts): Promise<LfsFileEntry[]>;
 

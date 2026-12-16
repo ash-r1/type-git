@@ -3,13 +3,16 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// `git reflog list` arrived in Git 2.45, `drop` in 2.50 and `write` in 2.52.
+const reflogWrite = gitAtLeast(2, 52);
 // Git 2.55's revision parser frees argv storage retained by pickaxe.
 const nativePickaxeBug = (
   status: number | null,
@@ -38,12 +41,12 @@ describe('reflog operations and stash diff delegation', () => {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'two\n');
-    expect((await strict(repo).command('stash push', [['--message', 'saved']])).exitCode).toBe(0);
+    expect((await command(repo, 'stash push', [['--message', 'saved']])).exitCode).toBe(0);
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -63,31 +66,26 @@ describe('reflog operations and stash diff delegation', () => {
   };
 
   it('initializes reflog traversal before user options and preserves XOR ordering', async () => {
-    expect(
-      (await strict(repo).command('reflog show', [['--grep-reflog', 'initial']])).stdout,
-    ).toContain('initial');
-    expect(
-      (await strict(repo).command('reflog show', [['--reverse'], ['--reverse']])).exitCode,
-    ).toBe(0);
+    expect((await command(repo, 'reflog show', [['--grep-reflog', 'initial']])).stdout).toContain(
+      'initial',
+    );
+    expect((await command(repo, 'reflog show', [['--reverse'], ['--reverse']])).exitCode).toBe(0);
     for (const flag of ['--graph', '--reverse', '--children']) {
       expect(direct(['reflog', 'show', flag]).status).not.toBe(0);
       expect(() => commandArguments('reflog show', [[flag]])).toThrow(GitArgumentError);
     }
   });
   it('accepts ignored extra exists operands and independent expire selections', async () => {
-    expect((await strict(repo).command('reflog exists', [{ operand: 'HEAD' }])).exitCode).toBe(0);
+    expect((await command(repo, 'reflog exists', [{ operand: 'HEAD' }])).exitCode).toBe(0);
     const extra = direct(['reflog', 'exists', 'HEAD', 'ignored-extra']);
-    if (legacy) {
+    // Git 2.36 ignores extra `reflog exists` operands; earlier Git prints the usage.
+    if (!gitAtLeast(2, 36)) {
       expect(extra.status).not.toBe(0);
     } else {
       expect(extra.status).toBe(0);
       expect(
-        (
-          await strict(repo).command('reflog exists', [
-            { operand: 'HEAD' },
-            { operand: 'ignored-extra' },
-          ])
-        ).exitCode,
+        (await command(repo, 'reflog exists', [{ operand: 'HEAD' }, { operand: 'ignored-extra' }]))
+          .exitCode,
       ).toBe(0);
     }
     expect(() => commandArguments('reflog exists', [])).toThrow(GitArgumentError);
@@ -96,50 +94,53 @@ describe('reflog operations and stash diff delegation', () => {
       expect(direct(['reflog', 'expire', '--dry-run', ...args]).status).toBe(0);
     }
     expect(
-      (await strict(repo).command('reflog expire', [['--dry-run'], ['--single-worktree']]))
+      (await command(repo, 'reflog expire', [['--dry-run'], ['--single-worktree']])).exitCode,
+    ).toBe(0);
+    expect(
+      (await command(repo, 'reflog expire', [['--dry-run'], ['--all'], { operand: 'HEAD' }]))
         .exitCode,
     ).toBe(0);
     expect(
-      (await strict(repo).command('reflog expire', [['--dry-run'], ['--all'], { operand: 'HEAD' }]))
-        .exitCode,
-    ).toBe(0);
-    expect(
-      (await strict(repo).command('reflog delete', [['--dry-run'], { operand: 'HEAD@{0}' }]))
-        .exitCode,
+      (await command(repo, 'reflog delete', [['--dry-run'], { operand: 'HEAD@{0}' }])).exitCode,
     ).toBe(0);
     expect(() => commandArguments('reflog delete', [])).toThrow(GitArgumentError);
   });
-  it.skipIf(legacy)('executes list, write and drop and checks their distinct arities', async () => {
-    const oid = direct(['rev-parse', 'HEAD']).stdout.trim();
-    expect(direct(['update-ref', '--create-reflog', 'refs/heads/temporary', oid]).status).toBe(0);
-    expect((await strict(repo).command('reflog list', [])).stdout).toContain(
-      'refs/heads/temporary',
-    );
-    expect(
-      (
-        await strict(repo).command('reflog write', [
-          { operand: 'refs/heads/temporary' },
-          { operand: oid },
-          { operand: oid },
-          { operand: 'recorded' },
-        ])
-      ).exitCode,
-    ).toBe(0);
-    expect(direct(['reflog', 'show', 'refs/heads/temporary']).stdout).toContain('recorded');
-    expect(() => commandArguments('reflog list', [{ operand: 'HEAD' }])).toThrow(GitArgumentError);
-    expect(direct(['reflog', 'list', 'HEAD']).status).not.toBe(0);
-    expect(() => commandArguments('reflog write', [{ operand: 'HEAD' }])).toThrow(GitArgumentError);
-    expect(direct(['reflog', 'write', 'HEAD']).status).not.toBe(0);
-    expect(() =>
-      commandArguments('reflog drop', [['--all'], { operand: 'refs/heads/temporary' }]),
-    ).toThrow(GitArgumentError);
-    expect(direct(['reflog', 'drop', '--all', 'refs/heads/temporary']).status).not.toBe(0);
-    expect((await strict(repo).command('reflog drop', [])).exitCode).toBe(0);
-    expect(
-      (await strict(repo).command('reflog drop', [{ operand: 'refs/heads/temporary' }])).exitCode,
-    ).toBe(0);
-    expect(direct(['reflog', 'exists', 'refs/heads/temporary']).status).toBe(1);
-  });
+  it.skipIf(!reflogWrite)(
+    'executes list, write and drop and checks their distinct arities',
+    async () => {
+      const oid = direct(['rev-parse', 'HEAD']).stdout.trim();
+      expect(direct(['update-ref', '--create-reflog', 'refs/heads/temporary', oid]).status).toBe(0);
+      expect((await command(repo, 'reflog list', [])).stdout).toContain('refs/heads/temporary');
+      expect(
+        (
+          await command(repo, 'reflog write', [
+            { operand: 'refs/heads/temporary' },
+            { operand: oid },
+            { operand: oid },
+            { operand: 'recorded' },
+          ])
+        ).exitCode,
+      ).toBe(0);
+      expect(direct(['reflog', 'show', 'refs/heads/temporary']).stdout).toContain('recorded');
+      expect(() => commandArguments('reflog list', [{ operand: 'HEAD' }])).toThrow(
+        GitArgumentError,
+      );
+      expect(direct(['reflog', 'list', 'HEAD']).status).not.toBe(0);
+      expect(() => commandArguments('reflog write', [{ operand: 'HEAD' }])).toThrow(
+        GitArgumentError,
+      );
+      expect(direct(['reflog', 'write', 'HEAD']).status).not.toBe(0);
+      expect(() =>
+        commandArguments('reflog drop', [['--all'], { operand: 'refs/heads/temporary' }]),
+      ).toThrow(GitArgumentError);
+      expect(direct(['reflog', 'drop', '--all', 'refs/heads/temporary']).status).not.toBe(0);
+      expect((await command(repo, 'reflog drop', [])).exitCode).toBe(0);
+      expect(
+        (await command(repo, 'reflog drop', [{ operand: 'refs/heads/temporary' }])).exitCode,
+      ).toBe(0);
+      expect(direct(['reflog', 'exists', 'refs/heads/temporary']).status).toBe(1);
+    },
+  );
   it('attaches short option values before stash separates revision options and operands', async () => {
     expect(commandArguments('stash show', [['-S', 'two'], ['-n', 1], ['-p']])).toEqual([
       'stash',
@@ -148,7 +149,7 @@ describe('reflog operations and stash diff delegation', () => {
       '-n1',
       '-p',
     ]);
-    expect((await strict(repo).command('stash show', [['-p']])).stdout).toContain('+two');
+    expect((await command(repo, 'stash show', [['-p']])).stdout).toContain('+two');
     expect(direct(['stash', 'show', '-S', 'two', '-p']).status).not.toBe(0);
     expect(() =>
       commandArguments('stash show', [{ operand: 'stash@{0}' }, { operand: 'stash@{0}' }]),
@@ -160,7 +161,7 @@ describe('reflog operations and stash diff delegation', () => {
     expect(direct(['stash', 'show', '--default', 'stash@{0}']).status).not.toBe(0);
   });
   it('compares native output for an attached stash pickaxe value', async (context) => {
-    const result = await strict(repo).command('stash show', [['-S', 'two'], ['-n', 1], ['-p']]);
+    const result = await command(repo, 'stash show', [['-S', 'two'], ['-n', 1], ['-p']]);
     const actual = direct(['stash', 'show', '-Stwo', '-n1', '-p'], true);
     const wrapperBug = nativePickaxeBug(result.exitCode, result.stderr);
     const directBug = nativePickaxeBug(actual.status, actual.stderr, actual.signal);
@@ -183,17 +184,14 @@ describe('reflog operations and stash diff delegation', () => {
       expect(direct(['stash', 'show', flag, '', '-p']).status).not.toBe(0);
     }
   });
-  it.skipIf(legacy)('retains valid empty long regex values', async () => {
+  it.skipIf(!gitAtLeast(2, 30))('retains valid empty long regex values', async () => {
     // The option parser accepts the empty value everywhere. Whether the empty pattern compiles is
     // up to the C library: glibc and the Windows build accept it, while macOS regcomp() rejects
     // it and Git exits 129. The grammar check must pass it to Git either way.
     const regcompRejectsEmpty = process.platform === 'darwin';
     const actual = direct(['stash', 'show', '--ignore-matching-lines=', '-p']);
     expect(actual.status, actual.stderr).toBe(regcompRejectsEmpty ? 129 : 0);
-    const result = await strict(repo).command('stash show', [
-      ['--ignore-matching-lines', ''],
-      ['-p'],
-    ]);
+    const result = await command(repo, 'stash show', [['--ignore-matching-lines', ''], ['-p']]);
     expect(result.exitCode, result.stderr).toBe(actual.status);
     expect(result.stdout).toBe(actual.stdout);
     expect(result.stdout).toBe('');

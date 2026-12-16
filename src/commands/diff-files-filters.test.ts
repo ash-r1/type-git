@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('diff-files final revision filters', () => {
   let root: string;
@@ -25,7 +26,7 @@ describe('diff-files final revision filters', () => {
   };
   const compare = async (args: readonly unknown[], words: string[]) => {
     const expected = native(['diff-files', ...words]);
-    const actual = await strict(repo).command('diff-files', args as never);
+    const actual = await command(repo, 'diff-files', args as never);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
     expect(actual.stderr).toBe(expected.stderr);
@@ -57,7 +58,7 @@ describe('diff-files final revision filters', () => {
     await writeFile(join(root, 'file'), 'base\n');
     expect(native(['add', 'file']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -70,7 +71,7 @@ describe('diff-files final revision filters', () => {
     for (const value of ['4', '2147483647']) {
       expect(native(['diff-files', `--max-count=${value}`]).status).toBe(129);
       await expect(
-        strict(repo).command('diff-files', [['--max-count', value]] as never),
+        command(repo, 'diff-files', [['--max-count', value]] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
     }
     expect(
@@ -86,13 +87,13 @@ describe('diff-files final revision filters', () => {
     ).toBe(0);
     expect(native(['diff-files', '--max-count=3', '--max-count=4']).status).toBe(129);
     await expect(
-      strict(repo).command('diff-files', [
+      command(repo, 'diff-files', [
         ['--max-count', '3'],
         ['--max-count', '4'],
       ] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(native(['diff-files', '-4']).status).toBe(129);
-    await expect(strict(repo).command('diff-files', [['-4']] as never)).rejects.toBeInstanceOf(
+    await expect(command(repo, 'diff-files', [['-4']] as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
   }, 120_000);
@@ -114,7 +115,7 @@ describe('diff-files final revision filters', () => {
         const expected = native(['diff-files', ...words]);
         if (expected.status === 128) {
           expect(expected.stderr).toContain('not an integer');
-          await expect(strict(repo).command('diff-files', args as never)).rejects.toBeInstanceOf(
+          await expect(command(repo, 'diff-files', args as never)).rejects.toBeInstanceOf(
             GitArgumentError,
           );
         } else {
@@ -131,7 +132,7 @@ describe('diff-files final revision filters', () => {
     for (const value of ['0', '1', '-2147483648']) {
       expect(native(['diff-files', '--base', `${flag}=${value}`]).status).toBe(129);
       await expect(
-        strict(repo).command('diff-files', [['--base'], [flag, value]] as never),
+        command(repo, 'diff-files', [['--base'], [flag, value]] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
     }
     for (const sentinel of ['-1', '18446744073709551615']) {
@@ -197,7 +198,7 @@ describe('diff-files final revision filters', () => {
         const expected = native(['diff-files', ...words]);
         if (expected.status === 128) {
           expect(expected.stderr).toMatch(/not (?:an integer|a number of seconds since epoch)/);
-          await expect(strict(repo).command('diff-files', args as never)).rejects.toBeInstanceOf(
+          await expect(command(repo, 'diff-files', args as never)).rejects.toBeInstanceOf(
             GitArgumentError,
           );
         } else {

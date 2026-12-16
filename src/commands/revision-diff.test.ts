@@ -3,14 +3,21 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Releases (observed on every Git from 2.43 to 2.55) whose native parser these comparisons need:
+// --max-count-oldest (2.55), the empty-pickaxe refusal (2.49), and a --file= that survives
+// --no-file as a conflicting commit message source (2.52; earlier --no-file dropped it).
+const maxCountOldest = gitAtLeast(2, 55);
+const emptyPickaxe = gitAtLeast(2, 49);
+const filenameConflict = gitAtLeast(2, 52);
 describe('revision and diff parser constraints', () => {
   let root: string;
   let repo: WorktreeRepo;
@@ -30,13 +37,13 @@ describe('revision and diff parser constraints', () => {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'two\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'second' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'second' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -89,7 +96,8 @@ describe('revision and diff parser constraints', () => {
     }
   });
 
-  it.skipIf(legacy)(
+  // Releases (observed from Git 2.26 on) whose native parser the next comparisons need.
+  it.skipIf(!gitAtLeast(2, 42))(
     'matches all ordered output-format pairs and selected resetting triples',
     () => {
       const outputFlags = ['--name-only', '--name-status', '--check', '-s', '-p', '--no-no-patch'];
@@ -117,38 +125,41 @@ describe('revision and diff parser constraints', () => {
       }
     },
   );
-  it.skipIf(legacy)('matches traversal toggles and immediate, asymmetric cherry selection', () => {
-    for (const flags of [
-      ['--graph', '--reverse'],
-      ['--graph', '--reverse', '--reverse'],
-      ['--graph', '--reverse', '--no-graph'],
-      ['--walk-reflogs', '--reverse'],
-      ['--graph', '--children'],
-      ['--graph', '--no-graph', '--children'],
-      ['--parents', '--children'],
-      ['--walk-reflogs', '--ancestry-path'],
-      ['--cherry-mark', '--cherry-pick'],
-      ['--cherry-pick', '--cherry'],
-      ['--cherry', '--cherry-pick'],
-      ['--cherry', '--left-only'],
-      ['--left-only', '--right-only'],
-      ['--graph', '--show-linear-break'],
-      ['--stdin', '--stdin'],
-    ]) {
+  it.skipIf(!gitAtLeast(2, 36))(
+    'matches traversal toggles and immediate, asymmetric cherry selection',
+    () => {
+      for (const flags of [
+        ['--graph', '--reverse'],
+        ['--graph', '--reverse', '--reverse'],
+        ['--graph', '--reverse', '--no-graph'],
+        ['--walk-reflogs', '--reverse'],
+        ['--graph', '--children'],
+        ['--graph', '--no-graph', '--children'],
+        ['--parents', '--children'],
+        ['--walk-reflogs', '--ancestry-path'],
+        ['--cherry-mark', '--cherry-pick'],
+        ['--cherry-pick', '--cherry'],
+        ['--cherry', '--cherry-pick'],
+        ['--cherry', '--left-only'],
+        ['--left-only', '--right-only'],
+        ['--graph', '--show-linear-break'],
+        ['--stdin', '--stdin'],
+      ]) {
+        compare(
+          'log',
+          flags.map((f) => [f]),
+          flags,
+        );
+      }
+      compare('log', [['--grep-reflog', 'initial']], ['--grep-reflog=initial']);
       compare(
         'log',
-        flags.map((f) => [f]),
-        flags,
+        [['--walk-reflogs'], ['--grep-reflog', 'initial']],
+        ['--walk-reflogs', '--grep-reflog=initial'],
       );
-    }
-    compare('log', [['--grep-reflog', 'initial']], ['--grep-reflog=initial']);
-    compare(
-      'log',
-      [['--walk-reflogs'], ['--grep-reflog', 'initial']],
-      ['--walk-reflogs', '--grep-reflog=initial'],
-    );
-  });
-  it.skipIf(legacy)(
+    },
+  );
+  it.skipIf(!maxCountOldest)(
     'retains the max-count-oldest transition rules instead of a final-state exclusion',
     () => {
       const options: [string, number][] = [
@@ -185,58 +196,64 @@ describe('revision and diff parser constraints', () => {
       );
     },
   );
-  it.skipIf(legacy)('checks pickaxe and callback enums before later values can mask errors', () => {
-    for (const [args, argv] of [
-      [
+  it.skipIf(!emptyPickaxe)(
+    'checks pickaxe and callback enums before later values can mask errors',
+    () => {
+      for (const [args, argv] of [
         [
-          ['-S', 'one'],
-          ['-G', 'two'],
+          [
+            ['-S', 'one'],
+            ['-G', 'two'],
+          ],
+          ['-S', 'one', '-G', 'two'],
         ],
-        ['-S', 'one', '-G', 'two'],
-      ],
-      [
-        [['-G', 'one'], ['--pickaxe-regex']],
-        ['-G', 'one', '--pickaxe-regex'],
-      ],
-      [
-        [['-S', 'one'], ['--pickaxe-regex']],
-        ['-S', 'one', '--pickaxe-regex'],
-      ],
-      [
         [
-          ['-S', ''],
-          ['-S', 'one'],
+          [['-G', 'one'], ['--pickaxe-regex']],
+          ['-G', 'one', '--pickaxe-regex'],
         ],
-        ['-S', '', '-S', 'one'],
-      ],
-      [
         [
-          ['--diff-algorithm', 'invalid'],
-          ['--diff-algorithm', 'myers'],
+          [['-S', 'one'], ['--pickaxe-regex']],
+          ['-S', 'one', '--pickaxe-regex'],
         ],
-        ['--diff-algorithm=invalid', '--diff-algorithm=myers'],
-      ],
-      [[['--word-diff', 'invalid']], ['--word-diff=invalid']],
-      [[['--ignore-submodules', 'invalid']], ['--ignore-submodules=invalid']],
-    ] as const) {
-      compare('diff', args, [...argv]);
-    }
-  });
-  it.skipIf(legacy)('resets combined-all-paths when a later merge-diff mode replaces it', () => {
-    for (const flags of [
-      ['--combined-all-paths'],
-      ['-c', '--combined-all-paths'],
-      ['--combined-all-paths', '--dd'],
-      ['--dd', '--combined-all-paths'],
-      ['-c', '--combined-all-paths', '--no-diff-merges'],
-      ['--no-diff-merges', '--combined-all-paths'],
-    ]) {
-      for (const name of ['log', 'show', 'diff-tree'] as const) {
-        compare(name, [...flags.map((f) => [f]), { operand: 'HEAD' }], [...flags, 'HEAD']);
+        [
+          [
+            ['-S', ''],
+            ['-S', 'one'],
+          ],
+          ['-S', '', '-S', 'one'],
+        ],
+        [
+          [
+            ['--diff-algorithm', 'invalid'],
+            ['--diff-algorithm', 'myers'],
+          ],
+          ['--diff-algorithm=invalid', '--diff-algorithm=myers'],
+        ],
+        [[['--word-diff', 'invalid']], ['--word-diff=invalid']],
+        [[['--ignore-submodules', 'invalid']], ['--ignore-submodules=invalid']],
+      ] as const) {
+        compare('diff', args, [...argv]);
       }
-    }
-  });
-  it.skipIf(legacy)(
+    },
+  );
+  it.skipIf(!gitAtLeast(2, 43))(
+    'resets combined-all-paths when a later merge-diff mode replaces it',
+    () => {
+      for (const flags of [
+        ['--combined-all-paths'],
+        ['-c', '--combined-all-paths'],
+        ['--combined-all-paths', '--dd'],
+        ['--dd', '--combined-all-paths'],
+        ['-c', '--combined-all-paths', '--no-diff-merges'],
+        ['--no-diff-merges', '--combined-all-paths'],
+      ]) {
+        for (const name of ['log', 'show', 'diff-tree'] as const) {
+          compare(name, [...flags.map((f) => [f]), { operand: 'HEAD' }], [...flags, 'HEAD']);
+        }
+      }
+    },
+  );
+  it.skipIf(!gitAtLeast(2, 36))(
     'requires object enumeration for active filters and permits clearing the filter',
     () => {
       compare('log', [['--filter', 'blob:none']], ['--filter=blob:none']);
@@ -255,26 +272,26 @@ describe('revision and diff parser constraints', () => {
   it('executes each new command and preserves detached --default values', async () => {
     expect(
       (
-        await strict(repo).command('log', [
+        await strictCommand(repo, 'log', [
           ['--default', 'HEAD'],
           ['--format', '%s'],
         ])
       ).stdout,
     ).toBe('second\ninitial\n');
-    expect((await strict(repo).command('show', [['--no-patch'], ['--format', '%s']])).stdout).toBe(
+    expect((await strictCommand(repo, 'show', [['--no-patch'], ['--format', '%s']])).stdout).toBe(
       'second\n',
     );
-    expect((await strict(repo).command('diff', [])).exitCode).toBe(0);
-    expect((await strict(repo).command('diff-files', [])).exitCode).toBe(0);
-    expect((await strict(repo).command('diff-index', [{ operand: 'HEAD' }])).exitCode).toBe(0);
-    expect((await strict(repo).command('diff-tree', [{ operand: 'HEAD' }])).exitCode).toBe(0);
+    expect((await strictCommand(repo, 'diff', [])).exitCode).toBe(0);
+    expect((await strictCommand(repo, 'diff-files', [])).exitCode).toBe(0);
+    expect((await strictCommand(repo, 'diff-index', [{ operand: 'HEAD' }])).exitCode).toBe(0);
+    expect((await strictCommand(repo, 'diff-tree', [{ operand: 'HEAD' }])).exitCode).toBe(0);
     expect(() => commandArguments('log', [['--max-count', 2147483648]])).toThrow(GitArgumentError);
     expect(() => commandArguments('log', [['--expand-tabs', -1]])).toThrow(GitArgumentError);
   });
   it('uses a separate no-index grammar and enforces its two required paths', async () => {
     expect(
       (
-        await strict(repo).command('diff --no-index', [
+        await strictCommand(repo, 'diff --no-index', [
           { operand: 'tracked' },
           { operand: 'tracked' },
         ])
@@ -292,7 +309,7 @@ describe('revision and diff parser constraints', () => {
       ]),
     ).toThrow(GitArgumentError);
   });
-  it.skipIf(legacy)(
+  it.skipIf(!filenameConflict)(
     'preserves filename state across negation but clears it with an empty filename',
     async () => {
       // Commit file/message exclusivity exposes the underlying OPTION_FILENAME state.

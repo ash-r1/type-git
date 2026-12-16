@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -47,10 +48,10 @@ describe('maintenance, storage and ref command grammars', () => {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     branch = direct(['symbolic-ref', 'HEAD']).stdout.trim();
   });
   afterAll(async () => {
@@ -261,7 +262,7 @@ describe('maintenance, storage and ref command grammars', () => {
       ['--all', '--include=refs/heads/*'],
       true,
     );
-    const result = await strict(repo).command('refs list', [['--format', '%(refname)']]);
+    const result = await strictCommand(repo, 'refs list', [['--format', '%(refname)']]);
     expect(result.stdout).toContain(branch);
   });
 
@@ -283,7 +284,7 @@ describe('maintenance, storage and ref command grammars', () => {
     compare('update-server-info', [{ operand: 'extra' }], ['extra'], false);
     compare('stage', [['--dry-run'], { operand: 'tracked' }], ['--dry-run', 'tracked'], true);
     compare('stage', [['--pathspec-file-nul']], ['--pathspec-file-nul'], false);
-    const result = await strict(repo).command('fsck', [['--connectivity-only']]);
+    const result = await strictCommand(repo, 'fsck', [['--connectivity-only']]);
     expect(result.exitCode).toBe(0);
   });
 });

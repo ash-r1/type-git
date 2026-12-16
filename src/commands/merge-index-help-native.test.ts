@@ -3,10 +3,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 describe('merge-index sole usage and clean-index controls', () => {
   let root: string;
@@ -50,7 +51,7 @@ describe('merge-index sole usage and clean-index controls', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -65,7 +66,7 @@ describe('merge-index sole usage and clean-index controls', () => {
     const before = await snapshot();
     const expected = native(['merge-index', ...words]);
     expect(await snapshot()).toEqual(before);
-    const actual = await strict(repo).command('merge-index', args as never);
+    const actual = await command(repo, 'merge-index', args as never);
     expect(await snapshot()).toEqual(before);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
@@ -88,15 +89,15 @@ describe('merge-index sole usage and clean-index controls', () => {
     }
   });
   it('preserves rejection and tagged native program/path behavior', async () => {
-    await expect(strict(repo).command('merge-index', [] as never)).rejects.toBeInstanceOf(
+    await expect(command(repo, 'merge-index', [] as never)).rejects.toBeInstanceOf(
       GitArgumentError,
     );
     await expect(
-      strict(repo).command('merge-index', [{ operand: 'program' }] as never),
+      command(repo, 'merge-index', [{ operand: 'program' }] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     for (const flag of ['-h', '--help-all']) {
       await expect(
-        strict(repo).command('merge-index', [[flag], { operand: 'missing' }] as never),
+        command(repo, 'merge-index', [[flag], { operand: 'missing' }] as never),
       ).rejects.toBeInstanceOf(GitArgumentError);
       await compare([{ operand: flag }, { operand: 'missing' }], [flag, 'missing']);
     }

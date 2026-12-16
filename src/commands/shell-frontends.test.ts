@@ -3,10 +3,11 @@ import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -34,10 +35,10 @@ describe('native shell frontends', () => {
       GIT_INTERNAL_GETTEXT_TEST_FALLBACKS: '1',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     for (const [key, value] of [
       ['help.format', 'man'],
       ['man.viewer', 'man'],
@@ -179,7 +180,7 @@ describe('native shell frontends', () => {
       // Actual older parsers report usage with 129; others use 0. Neither is rewritten.
       expect([0, 129]).toContain(native.status);
       expect(native.stdout + native.stderr).toContain('usage: git help');
-      const actual = await strict(repo).command(command, [['--help'], ['--help']]);
+      const actual = await strictCommand(repo, command, [['--help'], ['--help']]);
       expect(actual.exitCode).toBe(native.status);
       expect(actual.stdout).toBe(native.stdout);
       expect(actual.stderr).toBe(native.stderr);
@@ -216,7 +217,7 @@ describe('native shell frontends', () => {
       // Usage exits vary between actual Git parsers; do not turn 129 into success.
       expect([0, 129]).toContain(native.status);
       expect(native.stdout + native.stderr).toContain('usage: git help');
-      const actual = await strict(repo).command(command, [['--help'], [selector]]);
+      const actual = await strictCommand(repo, command, [['--help'], [selector]]);
       expect(actual.exitCode).toBe(native.status);
       expect(actual.stdout).toBe(native.stdout);
       expect(actual.stderr).toBe(native.stderr);
@@ -261,7 +262,7 @@ describe('native shell frontends', () => {
       } else {
         expect(native.stdout + native.stderr).toContain('usage: git help');
       }
-      const actual = await strict(repo).command(command, [['--help'], [selector]]);
+      const actual = await strictCommand(repo, command, [['--help'], [selector]]);
       expect(actual.exitCode).toBe(native.status);
       expect(actual.stdout).toBe(native.stdout);
       expect(actual.stderr).toBe(native.stderr);
@@ -305,7 +306,7 @@ describe('native shell frontends', () => {
         expect(native.status, native.stderr).toBe(0);
         expect(native.stdout).toContain('native-doc-viewer');
       }
-      const actual = await strict(repo).command(command, [['--help'], [selector]]);
+      const actual = await strictCommand(repo, command, [['--help'], [selector]]);
       expect(actual.exitCode).toBe(native.status);
       expect(actual.stdout).toBe(native.stdout);
       expect(actual.stderr).toBe(native.stderr);

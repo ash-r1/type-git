@@ -4,7 +4,8 @@ import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
@@ -81,7 +82,7 @@ sys.exit('Unexpected P4 command: ' + repr(args))
       env.TYPE_GIT_P4_TEXT_KEYS = (await readFile(p4Script, 'utf8')).includes('key = key.decode()')
         ? '0'
         : '1';
-      repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+      repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
       const result = spawnSync(
         'git',
         [
