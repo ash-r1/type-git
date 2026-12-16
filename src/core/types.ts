@@ -633,6 +633,22 @@ export type CredentialRequest = {
 export type Credential = {
   username: string;
   password: string;
+  /**
+   * When `password` stops being valid, such as an OAuth access token's expiry. Sent to Git as
+   * `password_expiry_utc` (Unix seconds, rounded down, and at least 1 so that a date at or before
+   * 1970 still counts as expired). Git 2.40 and later read it; older Git ignores it. Git does not
+   * use a password that has already expired and asks the next helper; it keeps this answer's
+   * `username` and `oauthRefreshToken`, and sends them to that helper. Git does not ask storage
+   * helpers to store an expired password. `cache` keeps the expiry and stops returning the password
+   * once it passes; `store` saves the password without its expiry, so it can return it later.
+   */
+  passwordExpiry?: Date;
+  /**
+   * OAuth refresh token, sent to Git as `oauth_refresh_token` (Git 2.41 and later read it, older
+   * Git ignores it). Git passes it to the storage helpers it asks to store the credential, which
+   * only happens when {@link CredentialConfig.configuredHelpers} is `'keep'` or a `helper` is set.
+   */
+  oauthRefreshToken?: string;
 };
 
 /** Context passed to a {@link CredentialConfig.provider} call */
