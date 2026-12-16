@@ -45,6 +45,20 @@ describe('someFails predicate', () => {
     for (const word of [':/a^-0..HEAD', ':/a^-0^@', 'HEAD@{1}^-^!']) {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
+    // Git reads only the first "^@" or "^!", so an earlier one leaves the whole word to "^-".
+    for (const word of [
+      ':/a^@b^-0^@',
+      ':/a^!b^-1^!',
+      ':/a^!b^-0',
+      'HEAD@{1}^@^-x^@',
+      ':/a^-0^@^!',
+      ':/a^-0^^!',
+    ]) {
+      expect(matches(some, { words: [word] }), word).toBe(true);
+    }
+    for (const word of [':/a^@b^-1', ':/a^-0^!^@', ':/a^-0^^@']) {
+      expect(matches(some, { words: [word] }), word).toBe(false);
+    }
     // Git checks the base of "^!" for "^-" when that base resolves.
     for (const word of [':/a^-0', 'HEAD@{1}^-0^!', 'HEAD^-4294967297']) {
       expect(matches(some, { words: [word] }), word).toBe(true);

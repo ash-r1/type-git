@@ -20,6 +20,7 @@
  * must be a positive int for strtol_i (leading blanks, an optional "+"), so "HEAD^-0" or
  * "HEAD^-1x" never resolves. Only a word with ":" or "{" can resolve before that check, as a
  * range or as the base of "^@", so such a word is left to Git; for "^!" Git checks the base.
+ * Git reads only the first "^@" or "^!" (strstr), and only when it ends the word.
  */
 
 /**
@@ -53,14 +54,20 @@ function unresolvableSide(side: string): boolean {
   return unresolvableName(side) || side.startsWith('.');
 }
 
+/** The first `mark` in the word is the one that ends it (strstr, then `!mark[2]`). */
+function firstMarkEnds(word: string, mark: string): boolean {
+  return word.endsWith(mark) && word.indexOf(mark) === word.length - mark.length;
+}
+
 /** A "^-" with a parent number that strtol_i rejects or that is below 1. */
 function malformedExcludeParent(word: string): boolean {
   if (/[:{]/.test(word)) {
-    if (word.includes('..') || word.endsWith('^@')) {
+    // Git only reads the first "^@" or "^!" (strstr), and only when it ends the word.
+    if (word.includes('..') || firstMarkEnds(word, '^@')) {
       return false;
     }
     // When the base of "^!" resolves, Git checks that base for "^-" instead.
-    if (word.endsWith('^!')) {
+    if (firstMarkEnds(word, '^!')) {
       word = word.slice(0, -2);
     }
   }
@@ -165,11 +172,17 @@ type PositiveDigits<D extends string> =
     : false;
 /** Literal form of malformedExcludeParent. */
 type MalformedExcludeParent<V extends string> = V extends `${string}${':' | '{'}${string}`
-  ? V extends `${string}..${string}` | `${string}^@`
+  ? V extends `${string}..${string}`
     ? false
-    : V extends `${infer B}^!`
-      ? ExcludeParentTail<B>
-      : ExcludeParentTail<V>
+    : V extends `${infer A}^@`
+      ? A extends `${string}^@${string}`
+        ? ExcludeParentTail<V>
+        : false
+      : V extends `${infer B}^!`
+        ? B extends `${string}^!${string}`
+          ? ExcludeParentTail<V>
+          : ExcludeParentTail<B>
+        : ExcludeParentTail<V>
   : ExcludeParentTail<V>;
 type ExcludeParentTail<V extends string> = V extends `${string}^-${infer T}`
   ? T extends ''

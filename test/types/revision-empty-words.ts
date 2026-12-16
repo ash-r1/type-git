@@ -116,6 +116,17 @@ command(git, 'show', [{ operand: '^HEAD^-00' }]);
 // A word with ":" or "{" can resolve as a range or as the base of "^@" first, so it stays with Git.
 command(git, 'log', [{ operand: ':/msg^-0^@' }, ['--']]);
 command(git, 'log', [{ operand: 'HEAD^{/msg^-0}..HEAD' }, ['--']]);
+// @ts-expect-error Git reads only the first "^@", which here does not end the word.
+command(git, 'log', [{ operand: ':/a^@b^-0^@' }, ['--']]);
+// @ts-expect-error The same for the first "^!".
+command(git, 'log', [{ operand: ':/a^!b^-1^!' }, ['--']]);
+// @ts-expect-error The first "^@" decides before the "^!" that ends the word.
+command(git, 'log', [{ operand: ':/a^-0^@^!' }, ['--']]);
+// @ts-expect-error A "^!" that does not end the word leaves the whole word to "^-".
+command(git, 'log', [{ operand: ':/a^!b^-0' }, ['--']]);
+command(git, 'log', [{ operand: ':/a^@b^-1' }, ['--']]);
+command(git, 'log', [{ operand: ':/a^-0^!^@' }, ['--']]);
+command(git, 'log', [{ operand: ':/a^-0^^@' }, ['--']]);
 // The base of "^!" may resolve too, and Git then checks that base.
 command(git, 'log', [{ operand: ':/msg^-^!' }, ['--']]);
 // @ts-expect-error A malformed parent number in that base is still refused.
