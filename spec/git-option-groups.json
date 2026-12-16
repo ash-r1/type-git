@@ -1002,6 +1002,94 @@
         "reason": "setup_revisions dies when --no-walk is still in effect together with --graph; a later count option re-enables walking. An uninteresting revision (^A, A..B, or one after --not) also clears no_walk while pending objects are added, so revision operands and pending-object options are delegated; a bare --not adds nothing and keeps the rule."
       },
       {
+        "id": "revision.no-walk-graph-revisions",
+        "kind": "forbid",
+        "guard": [
+          {
+            "key": "operandsBeforeSeparator",
+            "test": "nonempty"
+          },
+          {
+            "key": "operandsBeforeSeparator",
+            "test": "noneMarked",
+            "prefixes": [
+              "^"
+            ],
+            "infixes": [
+              "..",
+              "^!",
+              "^-"
+            ]
+          },
+          {
+            "key": "argumentTokens",
+            "test": "noOperandAfterOddFlag",
+            "flag": "--not"
+          },
+          {
+            "key": "all",
+            "test": "inactive"
+          },
+          {
+            "key": "branches",
+            "test": "inactive"
+          },
+          {
+            "key": "bisect",
+            "test": "inactive"
+          },
+          {
+            "key": "tags",
+            "test": "inactive"
+          },
+          {
+            "key": "remotes",
+            "test": "inactive"
+          },
+          {
+            "key": "glob",
+            "test": "inactive"
+          },
+          {
+            "key": "reflog",
+            "test": "inactive"
+          },
+          {
+            "key": "indexed-objects",
+            "test": "inactive"
+          },
+          {
+            "key": "alternate-refs",
+            "test": "inactive"
+          },
+          {
+            "key": "stdin",
+            "test": "inactive"
+          },
+          {
+            "key": "default",
+            "test": "inactive"
+          },
+          {
+            "key": "merge",
+            "test": "inactive"
+          }
+        ],
+        "when": [
+          {
+            "key": "no-walk",
+            "test": "active"
+          },
+          {
+            "key": "graph",
+            "test": "active"
+          }
+        ],
+        "origin": "git",
+        "source": "Git 2.55.0 revision.c:setup_revisions (no_walk with revs->graph: die); handle_revision_arg (an UNINTERESTING revision clears no_walk)",
+        "reason": "setup_revisions dies when --no-walk is still in effect together with --graph, and only an uninteresting revision clears no_walk while words are read. A word that does not start with \"^\" and holds no \"..\", \"^!\" or \"^-\" cannot be one unless an odd number of --not words precede it (each --not flips the next words), and a path does not clear no_walk either, so such words keep the rule. Words that may be uninteresting, words after an odd number of --not, and the pending-object options are left to Git."
+      },
+      {
         "id": "revision.graph-lanes",
         "kind": "requires",
         "origin": "git",
