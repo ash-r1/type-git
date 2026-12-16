@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -30,13 +31,13 @@ describe('revision and diff parser constraints', () => {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'two\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'second' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'second' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -255,26 +256,26 @@ describe('revision and diff parser constraints', () => {
   it('executes each new command and preserves detached --default values', async () => {
     expect(
       (
-        await strict(repo).command('log', [
+        await strictCommand(repo, 'log', [
           ['--default', 'HEAD'],
           ['--format', '%s'],
         ])
       ).stdout,
     ).toBe('second\ninitial\n');
-    expect((await strict(repo).command('show', [['--no-patch'], ['--format', '%s']])).stdout).toBe(
+    expect((await strictCommand(repo, 'show', [['--no-patch'], ['--format', '%s']])).stdout).toBe(
       'second\n',
     );
-    expect((await strict(repo).command('diff', [])).exitCode).toBe(0);
-    expect((await strict(repo).command('diff-files', [])).exitCode).toBe(0);
-    expect((await strict(repo).command('diff-index', [{ operand: 'HEAD' }])).exitCode).toBe(0);
-    expect((await strict(repo).command('diff-tree', [{ operand: 'HEAD' }])).exitCode).toBe(0);
+    expect((await strictCommand(repo, 'diff', [])).exitCode).toBe(0);
+    expect((await strictCommand(repo, 'diff-files', [])).exitCode).toBe(0);
+    expect((await strictCommand(repo, 'diff-index', [{ operand: 'HEAD' }])).exitCode).toBe(0);
+    expect((await strictCommand(repo, 'diff-tree', [{ operand: 'HEAD' }])).exitCode).toBe(0);
     expect(() => commandArguments('log', [['--max-count', 2147483648]])).toThrow(GitArgumentError);
     expect(() => commandArguments('log', [['--expand-tabs', -1]])).toThrow(GitArgumentError);
   });
   it('uses a separate no-index grammar and enforces its two required paths', async () => {
     expect(
       (
-        await strict(repo).command('diff --no-index', [
+        await strictCommand(repo, 'diff --no-index', [
           { operand: 'tracked' },
           { operand: 'tracked' },
         ])

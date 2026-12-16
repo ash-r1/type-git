@@ -3,11 +3,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NodeExecAdapter, NodeFsAdapter, TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, NodeExecAdapter, NodeFsAdapter } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 
 const packetLengthHeader = /^[0-9a-f]{4}$/;
 const decodeSideband = (stdout: string): { ack: boolean; flushes: number; bands: string[] } => {
@@ -99,7 +99,7 @@ describe('archive frontend sole usage and sideband protocol controls', () => {
     expect(archived.status).toBe(0);
     expectedArchive = archived.stdout;
     expect(expectedArchive).toContain('base\n');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -132,16 +132,14 @@ describe('archive frontend sole usage and sideband protocol controls', () => {
       const spawn = exec.spawn.bind(exec);
       exec.spawn = (options) => spawn({ ...options, cwd });
       const git = outside
-        ? new TypeGit(
-            createGitSync({
-              adapters: { exec, fs: new NodeFsAdapter() },
-              home: root,
-              inheritEnv: false,
-              env,
-            }),
-          )
+        ? {
+            runtime: { exec, fs: new NodeFsAdapter() },
+            home: root,
+            inheritEnv: false,
+            env,
+          }
         : repo;
-      const actual = await strict(git).command('upload-archive', args as never, { stdin: input });
+      const actual = await command(git, 'upload-archive', args as never, { stdin: input });
       expect(await snapshot()).toEqual(before);
       expect(actual.exitCode).toBe(expected.status);
       if (input) {
@@ -193,7 +191,7 @@ describe('archive frontend sole usage and sideband protocol controls', () => {
       [['--help-all'], { operand: root }],
       [{ operand: root }, ['--help']],
     ]) {
-      await expect(strict(repo).command('upload-archive', args as never)).rejects.toBeInstanceOf(
+      await expect(command(repo, 'upload-archive', args as never)).rejects.toBeInstanceOf(
         GitArgumentError,
       );
     }

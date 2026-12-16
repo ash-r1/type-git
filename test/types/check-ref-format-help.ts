@@ -1,9 +1,10 @@
-import type { StrictGit } from '../../src/strict/index.js';
-declare const git: StrictGit;
-git.command('check-ref-format', [['--help-all']]);
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
+declare const git: GitContext;
+command(git, 'check-ref-format', [['--help-all']]);
 // @ts-expect-error Full usage tuples must be sole words.
-git.command('check-ref-format', [['--help-all'], { operand: 'ignored' }]);
+command(git, 'check-ref-format', [['--help-all'], { operand: 'ignored' }]);
 // @ts-expect-error Full usage does not bypass ordinary options in a multiword call.
-git.command('check-ref-format', [['--normalize'], ['--help-all']]);
+command(git, 'check-ref-format', [['--normalize'], ['--help-all']]);
 // @ts-expect-error Flag values remain invalid.
-git.command('check-ref-format', [['--help-all', true]]);
+command(git, 'check-ref-format', [['--help-all', true]]);

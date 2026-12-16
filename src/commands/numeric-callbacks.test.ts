@@ -4,7 +4,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { GitScalarParser } from '../constraints/git-scalars.js';
 import { parseGitScalar } from '../constraints/git-scalars.js';
 import { GitArgumentError } from '../core/types.js';
@@ -308,14 +309,19 @@ describe('source-audited numeric callback stages', () => {
     run('commit', '-m', 'delta');
     const delta = run('rev-parse', 'HEAD');
     run('reset', '--hard', 'HEAD^');
-    const git = new TypeGit({ home: root, inheritEnv: false, env });
-    const repo = await git.open(directory);
-    await repo.cherryPick(delta, { noCommit: true, mainline: cLongBits === 64 ? -4294967295 : 1 });
+    const git = createContext({ home: root, inheritEnv: false, env });
+    const repo = await tg.openRepo(git, directory);
+    await tg.cherryPick(repo, delta, {
+      noCommit: true,
+      mainline: cLongBits === 64 ? -4294967295 : 1,
+    });
     expect(run('diff', '--cached', '--name-only')).toBe('file');
     run('reset', '--hard', delta);
-    await repo.revert('HEAD', { noCommit: true, mainline: cLongBits === 64 ? -4294967295 : 1 });
+    await tg.revert(repo, 'HEAD', { noCommit: true, mainline: cLongBits === 64 ? -4294967295 : 1 });
     expect(run('diff', '--cached', '--name-only')).toBe('file');
-    await expect(repo.cherryPick(delta, { mainline: 0 })).rejects.toBeInstanceOf(GitArgumentError);
-    await expect(repo.revert('HEAD', { mainline: 0 })).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.cherryPick(repo, delta, { mainline: 0 })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    await expect(tg.revert(repo, 'HEAD', { mainline: 0 })).rejects.toBeInstanceOf(GitArgumentError);
   });
 });
