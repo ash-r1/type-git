@@ -502,7 +502,8 @@ function answerLines(answer: ProviderAnswer): string[] {
       'capability[]=authtype',
       `authtype=${answer.authtype}`,
       `credential=${answer.credential}`,
-      ...(answer.ephemeral ? ['ephemeral=1'] : []),
+      // Always sent: Git keeps an `ephemeral=1` from an earlier helper whose credential expired.
+      `ephemeral=${answer.ephemeral ? 1 : 0}`,
       ...extraLines(answer),
     ];
   }

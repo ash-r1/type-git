@@ -596,11 +596,13 @@ describe('open() credential options against real Git', () => {
         );
         expect(filled.stdout).toContain('oauth_refresh_token=refresh-me\n');
         expect(filled.stdout).toContain('password_expiry_utc=4102444800\n');
-        // An expired scheme credential is skipped like an expired password.
+        // An expired scheme credential is skipped like an expired password, and its
+        // `ephemeral` does not carry over to the next answer.
         const expired = await bridgedGit({
           provider: () => ({
             authtype: 'Bearer',
             credential: 'expired',
+            ephemeral: true,
             passwordExpiry: new Date(-1000),
           }),
           fallback: { provider: () => ({ authtype: 'Bearer', credential: BEARER_TOKEN }) },
@@ -609,6 +611,7 @@ describe('open() credential options against real Git', () => {
           stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
         });
         expect(refilled.stdout).toContain(`credential=${BEARER_TOKEN}\n`);
+        expect(refilled.stdout).not.toContain('ephemeral=1');
       }
       // Without the capability, a scheme answer is refused instead of being dropped by Git.
       await expect(

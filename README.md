@@ -284,7 +284,9 @@ await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
   like one that returns `undefined`; if the command then fails, it rejects with that error (a
   later helper that answers makes it succeed).
 - Git sends `store` to every helper after a credential works, so a `helper` such as `store`
-  also saves what `provider` returned (in plain text for `store`).
+  also saves a user name and password that `provider` returned (in plain text for `store`).
+  `store` does not save an `{ authtype, credential }` answer; `cache` keeps one unless it is
+  `ephemeral`.
 - A `provider` may also return `passwordExpiry` (a `Date`, sent as `password_expiry_utc`) and
   `oauthRefreshToken` (sent as `oauth_refresh_token`). Git 2.40 and later skip a password that
   has expired and ask the next helper (keeping that answer's user name and refresh token); Git
