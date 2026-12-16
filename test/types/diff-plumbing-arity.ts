@@ -45,10 +45,25 @@ git.command('diff-files', [{ operand: 'f' }, ['-p']]);
 // @ts-expect-error "^@" alone is a revision, and diff-files takes none.
 git.command('diff-files', [{ operand: '^@' }, ['-p']]);
 git.command('diff-index', [{ operand: '^@' }, ['-p']]);
-// A help word anywhere is left to Git, and so are --ignore-missing and -g after the words.
+// A help word anywhere is left to Git.
 git.command('diff-files', [{ operand: 'f' }, ['-p'], ['-h']]);
-git.command('diff-files', [{ operand: 'f' }, ['--ignore-missing']]);
 git.command('diff-files', [{ operand: 'f' }, ['-h']]);
+// --ignore-missing and -g after a word are option words like any other.
+// @ts-expect-error --ignore-missing after a word that is a revision or a path.
+git.command('diff-files', [{ operand: 'f' }, ['--ignore-missing']]);
+// @ts-expect-error -g after a word that is a revision or a path.
+git.command('diff-files', [{ operand: 'f' }, ['-g'], ['-p']]);
+// @ts-expect-error A lone "-" is an option word to setup_revisions.
+git.command('diff-files', [{ operand: 'f' }, { operand: '-' }]);
+// @ts-expect-error A lone "-" after two words that are two revisions or include a path.
+git.command('diff-index', [{ operand: 'HEAD' }, { operand: 'f' }, { operand: '-' }]);
+// Words after --ignore-missing or -g may not become paths, so they are left to Git.
+git.command('diff-files', [['--ignore-missing'], { operand: 'f' }, { operand: '-' }]);
+git.command('diff-index', [{ operand: 'HEAD' }, ['--ignore-missing'], { operand: 'x' }, ['-p']]);
+// A lone "-" with nothing before it, after "--", or as a broad word is left to Git.
+git.command('diff-files', [{ operand: '-' }]);
+git.command('diff-files', [['--'], { operand: 'f' }, { operand: '-' }]);
+git.command('diff-files', [{ operand: 'f' }, { operand: word }]);
 // @ts-expect-error An option after two words that are two revisions or include a path.
 git.command('diff-index', [{ operand: 'HEAD' }, { operand: 'f' }, ['-p']]);
 git.command('diff-index', [{ operand: 'HEAD' }, ['-p'], { operand: 'f' }]);
