@@ -611,16 +611,18 @@ export async function lfsUnlock(
     args.push(`--remote=${opts.remote}`);
   }
 
-  if (opts?.id) {
+  // Read the ID once: the branch, the match check and the argv must all see the same value.
+  const id = opts?.id;
+  if (id) {
     // --id takes the lock ID as its own value, and git-lfs refuses an ID together with paths,
     // so the ID travels attached to the flag and no path operand follows.
-    if (pathOrId !== '' && pathOrId !== opts.id) {
+    if (pathOrId !== '' && pathOrId !== id) {
       throw new GitArgumentError(
         `lfs.unlock: pathOrId ${JSON.stringify(pathOrId)} differs from id ` +
-          `${JSON.stringify(opts.id)}; git-lfs unlocks either one ID or a set of paths.`,
+          `${JSON.stringify(id)}; git-lfs unlocks either one ID or a set of paths.`,
       );
     }
-    args.push(`--id=${opts.id}`);
+    args.push(`--id=${id}`);
   } else {
     args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
   }
@@ -645,46 +647,53 @@ export async function lfsLocks(
     return [];
   }
 
-  // The rules see the values the argv below reads (getters included) and the --json this method
-  // always sends.
+  // Read each option once so the rules and the argv see the same values (getters included), and
+  // the rules see the --json this method always sends.
+  const remote = opts?.remote;
+  const path = opts?.path;
+  const id = opts?.id;
+  const local = opts?.local;
+  const cached = opts?.cached;
+  const verify = opts?.verify;
+  const limit = opts?.limit;
   validateOptions('lfsLocks', {
     ...opts,
-    remote: opts?.remote,
-    path: opts?.path,
-    id: opts?.id,
-    local: opts?.local,
-    cached: opts?.cached,
-    verify: opts?.verify,
-    limit: opts?.limit,
+    remote,
+    path,
+    id,
+    local,
+    cached,
+    verify,
+    limit,
     json: true,
   });
   const args = ['lfs', 'locks', '--json'];
-  if (opts?.verify) {
+  if (verify) {
     args.push('--verify');
   }
 
-  if (opts?.remote) {
-    args.push(`--remote=${opts.remote}`);
+  if (remote) {
+    args.push(`--remote=${remote}`);
   }
 
-  if (opts?.path) {
-    args.push(`--path=${opts.path}`);
+  if (path) {
+    args.push(`--path=${path}`);
   }
 
-  if (opts?.id) {
-    args.push(`--id=${opts.id}`);
+  if (id) {
+    args.push(`--id=${id}`);
   }
 
-  if (opts?.local) {
+  if (local) {
     args.push('--local');
   }
 
-  if (opts?.cached) {
+  if (cached) {
     args.push('--cached');
   }
 
-  if (opts?.limit !== undefined) {
-    args.push('--limit', String(opts.limit));
+  if (limit !== undefined) {
+    args.push('--limit', String(limit));
   }
 
   const result = await runner.runOrThrow(context, args, {

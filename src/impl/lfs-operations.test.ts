@@ -854,6 +854,34 @@ describe('lfs lock commands', () => {
     ]);
   });
 
+  it('reads each unlock and locks option once, so the checked value is the one sent', async () => {
+    const adapters = createMockAdapters([{ stdout: '' }, { stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    // Getters that answer differently on each read: the first answer is the one checked.
+    const sequence = <T>(...values: T[]): (() => T) => {
+      let index = 0;
+      return (): T => values[Math.min(index++, values.length - 1)] as T;
+    };
+    const nextId = sequence('7', '7', '8');
+    class ChangingId {
+      public get id(): string {
+        return nextId();
+      }
+    }
+    await repo.lfs.unlock('7', new ChangingId());
+    const nextLimit = sequence(1, -1);
+    class ChangingLimit {
+      public get limit(): number {
+        return nextLimit();
+      }
+    }
+    await repo.lfs.locks(new ChangingLimit());
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'unlock', '--id=7'],
+      ['lfs', 'locks', '--json', '--limit', '1'],
+    ]);
+  });
+
   it('reads the lock from the array git-lfs 3 prints and from a legacy object', async () => {
     const adapters = createMockAdapters([
       { stdout: lockJson },
