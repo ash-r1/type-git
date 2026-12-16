@@ -8,9 +8,12 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, GitArgumentError } from '../core/types.js';
 import { runWithConcurrency } from '../internal/concurrency.js';
+import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
 import {
   type LfsRefObject,
   lfsIncludePattern,
+  lfsRejectedJsonFlag,
+  parseLfsRefObjectsDebug,
   parseLfsRefObjectsJson,
 } from '../internal/lfs-output.js';
 import { repoStateOf } from '../internal/repo-state.js';
@@ -243,11 +246,25 @@ export async function lfsPreDownload(
   ).stdout.trim();
 
   const listObjects = async (): Promise<Map<string, LfsRefObject>> => {
-    const result = await runner.runOrThrow(context, ['lfs', 'ls-files', '--json', ref], {
-      signal: opts?.signal,
-    });
+    const args = ['lfs', 'ls-files', '--json', ref];
+    const json = await runner.run(context, args, { signal: opts?.signal });
+    let listed: LfsRefObject[];
+    if (lfsRejectedJsonFlag(json)) {
+      // Git LFS before 3.2 has no --json; its --debug listing carries the same fields.
+      const stdout = await lfsLsFilesDebug(
+        runner,
+        context,
+        ['--debug', ref],
+        { ref },
+        opts?.signal,
+      );
+      listed = parseLfsRefObjectsDebug(stdout);
+    } else {
+      runner.checkResult(context, args, json);
+      listed = parseLfsRefObjectsJson(json.stdout);
+    }
     const objects = new Map<string, LfsRefObject>();
-    for (const object of parseLfsRefObjectsJson(result.stdout)) {
+    for (const object of listed) {
       // One object can sit at several paths; prefer one without a comma (see lfsIncludePattern).
       const known = objects.get(object.oid);
       if (known === undefined || (known.path.includes(',') && !object.path.includes(','))) {
