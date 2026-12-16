@@ -1,36 +1,37 @@
-import type { StrictGit } from '../../src/strict/index.js';
-declare const git: StrictGit;
-git.command('bundle', [{ operand: 'verify' }, { operand: '--quiet' }, { operand: 'file.bundle' }]);
-git.command('commit-graph', [['--object-dir', '.git/objects'], { operand: 'verify' }]);
-git.command('multi-pack-index', [['--no-progress'], { operand: 'verify' }]);
-git.command('history', [{ operand: 'reword' }, { operand: '--dry-run' }, { operand: 'HEAD' }]);
-git.command('hook', [{ operand: 'run' }, { operand: '--ignore-missing' }, { operand: 'pre-commit' }]);
-git.command('maintenance', [{ operand: 'run' }]);
-git.command('refs', [{ operand: 'verify' }]);
-git.command('repo', [{ operand: 'info' }]);
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
+declare const git: GitContext;
+command(git, 'bundle', [{ operand: 'verify' }, { operand: '--quiet' }, { operand: 'file.bundle' }]);
+command(git, 'commit-graph', [['--object-dir', '.git/objects'], { operand: 'verify' }]);
+command(git, 'multi-pack-index', [['--no-progress'], { operand: 'verify' }]);
+command(git, 'history', [{ operand: 'reword' }, { operand: '--dry-run' }, { operand: 'HEAD' }]);
+command(git, 'hook', [{ operand: 'run' }, { operand: '--ignore-missing' }, { operand: 'pre-commit' }]);
+command(git, 'maintenance', [{ operand: 'run' }]);
+command(git, 'refs', [{ operand: 'verify' }]);
+command(git, 'repo', [{ operand: 'info' }]);
 // @ts-expect-error Bundle requires an operation.
-git.command('bundle', []);
+command(git, 'bundle', []);
 // @ts-expect-error The dispatcher does not accept unknown operations.
-git.command('refs', [{ operand: 'unknown' }]);
+command(git, 'refs', [{ operand: 'unknown' }]);
 // @ts-expect-error Subcommand flags must follow the operation as delegated words.
-git.command('bundle', [['--quiet'], { operand: 'verify' }, { operand: 'file.bundle' }]);
+command(git, 'bundle', [['--quiet'], { operand: 'verify' }, { operand: 'file.bundle' }]);
 // @ts-expect-error Parsed parent options cannot follow the operation.
-git.command('commit-graph', [{ operand: 'verify' }, ['--object-dir', '.git/objects']]);
+command(git, 'commit-graph', [{ operand: 'verify' }, ['--object-dir', '.git/objects']]);
 
-git.command('bundle', [{ operand: 'verify' }, { operand: '--' }, { operand: 'file.bundle' }]);
+command(git, 'bundle', [{ operand: 'verify' }, { operand: '--' }, { operand: 'file.bundle' }]);
 // @ts-expect-error Native root dispatch cannot select an operation after a parsed separator.
-git.command('bundle', [['--'], { operand: 'verify' }]);
+command(git, 'bundle', [['--'], { operand: 'verify' }]);
 // @ts-expect-error Native root dispatch cannot select an operation after a parsed separator.
-git.command('commit-graph', [['--'], { operand: 'verify' }]);
+command(git, 'commit-graph', [['--'], { operand: 'verify' }]);
 // @ts-expect-error Native root dispatch cannot select an operation after a parsed separator.
-git.command('history', [['--'], { operand: 'reword' }]);
+command(git, 'history', [['--'], { operand: 'reword' }]);
 // @ts-expect-error Native root dispatch cannot select an operation after a parsed separator.
-git.command('hook', [['--'], { operand: 'run' }]);
+command(git, 'hook', [['--'], { operand: 'run' }]);
 // @ts-expect-error Native root dispatch cannot select an operation after a parsed separator.
-git.command('maintenance', [['--'], { operand: 'run' }]);
+command(git, 'maintenance', [['--'], { operand: 'run' }]);
 // @ts-expect-error Native root dispatch cannot select an operation after a parsed separator.
-git.command('multi-pack-index', [['--'], { operand: 'verify' }]);
+command(git, 'multi-pack-index', [['--'], { operand: 'verify' }]);
 // @ts-expect-error Native root dispatch cannot select an operation after a parsed separator.
-git.command('refs', [['--'], { operand: 'verify' }]);
+command(git, 'refs', [['--'], { operand: 'verify' }]);
 // @ts-expect-error Native root dispatch cannot select an operation after a parsed separator.
-git.command('repo', [['--'], { operand: 'info' }]);
+command(git, 'repo', [['--'], { operand: 'info' }]);
