@@ -163,8 +163,25 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
       ],
     ],
     // -m lists the paths that only a merge commit introduces, which Git LFS also walks.
-    [{ all: true }, [['log', '--all', '-m', '-z', '--name-only', '--format=']]],
-    [{ deleted: true }, [['log', '-m', '-z', '--name-only', '--format=', 'HEAD', '--']]],
+    // Without a ref, Git LFS 3.1.4 also lists the index for --all and --deleted.
+    [
+      { all: true },
+      [
+        ['log', '--all', '-m', '-z', '--name-only', '--format='],
+        ['ls-files', '-z'],
+      ],
+    ],
+    [
+      { deleted: true },
+      [
+        ['log', '-m', '-z', '--name-only', '--format=', 'HEAD', '--'],
+        ['ls-files', '-z'],
+      ],
+    ],
+    [
+      { deleted: true, ref: 'main' },
+      [['log', '-m', '-z', '--name-only', '--format=', 'main', '--']],
+    ],
   ] as const)('checks the paths of the selected scope %j', async (opts, listings) => {
     const a = adapters([
       rejected,

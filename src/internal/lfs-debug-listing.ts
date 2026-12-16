@@ -37,10 +37,16 @@ export async function lfsLsFilesDebug(
     target = { type: 'worktree', workdir: top };
   }
   const listings: string[][] = [];
-  if (scope.all) {
-    listings.push(['log', '--all', '-m', '-z', '--name-only', '--format=']);
-  } else if (scope.deleted) {
-    listings.push(['log', '-m', '-z', '--name-only', '--format=', scope.ref ?? 'HEAD', '--']);
+  if (scope.all || scope.deleted) {
+    listings.push(
+      scope.all
+        ? ['log', '--all', '-m', '-z', '--name-only', '--format=']
+        : ['log', '-m', '-z', '--name-only', '--format=', scope.ref ?? 'HEAD', '--'],
+    );
+    // Without a ref, Git LFS also lists what is staged in the index.
+    if (scope.ref === undefined) {
+      listings.push(['ls-files', '-z']);
+    }
   } else if (scope.ref !== undefined) {
     listings.push(['ls-tree', '-r', '-z', '--name-only', scope.ref, '--']);
   } else {
