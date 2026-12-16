@@ -442,8 +442,8 @@ describe('open() credential options against real Git', () => {
       )
         .slice(0, 2)
         .map(Number);
-      const readsExpiry = major > 2 || (major === 2 && minor >= 41);
-      const readsRefreshToken = major > 2 || (major === 2 && minor >= 40);
+      const readsExpiry = major > 2 || (major === 2 && minor >= 40);
+      const readsRefreshToken = major > 2 || (major === 2 && minor >= 41);
       const expiry = new Date(Date.UTC(2100, 0, 1, 0, 0, 0, 999));
       const fresh = await bridgedGit({
         provider: () => ({
