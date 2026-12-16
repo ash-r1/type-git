@@ -46,7 +46,9 @@ describe('status and commit path operands', () => {
     await tg.commit(repo, { message: 'tracked' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
     await writeFile(join(repo.workdir, 'paths'), 'tracked\n');
-    const help = direct('commit', ['-h']).stdout ?? '';
+    // Git 2.49 moved `-h` usage to stdout; earlier releases print it on stderr.
+    const usage = direct('commit', ['-h']);
+    const help = `${usage.stdout ?? ''}${usage.stderr ?? ''}`;
     // --pathspec-from-file arrived in Git 2.26 and amend:/reword: fixups in Git 2.32, so the
     // legacy Git 2.25.1 job checks only the cases that do not use them.
     fileOption = help.includes('--pathspec-from-file');
