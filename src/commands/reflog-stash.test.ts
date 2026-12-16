@@ -4,13 +4,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// `git reflog list` arrived in Git 2.45, `drop` in 2.50 and `write` in 2.52.
+const reflogWrite = gitAtLeast(2, 52);
 // Git 2.55's revision parser frees argv storage retained by pickaxe.
 const nativePickaxeBug = (
   status: number | null,
@@ -76,7 +78,8 @@ describe('reflog operations and stash diff delegation', () => {
   it('accepts ignored extra exists operands and independent expire selections', async () => {
     expect((await command(repo, 'reflog exists', [{ operand: 'HEAD' }])).exitCode).toBe(0);
     const extra = direct(['reflog', 'exists', 'HEAD', 'ignored-extra']);
-    if (legacy) {
+    // Git 2.36 ignores extra `reflog exists` operands; earlier Git prints the usage.
+    if (!gitAtLeast(2, 36)) {
       expect(extra.status).not.toBe(0);
     } else {
       expect(extra.status).toBe(0);
@@ -102,35 +105,42 @@ describe('reflog operations and stash diff delegation', () => {
     ).toBe(0);
     expect(() => commandArguments('reflog delete', [])).toThrow(GitArgumentError);
   });
-  it.skipIf(legacy)('executes list, write and drop and checks their distinct arities', async () => {
-    const oid = direct(['rev-parse', 'HEAD']).stdout.trim();
-    expect(direct(['update-ref', '--create-reflog', 'refs/heads/temporary', oid]).status).toBe(0);
-    expect((await command(repo, 'reflog list', [])).stdout).toContain('refs/heads/temporary');
-    expect(
-      (
-        await command(repo, 'reflog write', [
-          { operand: 'refs/heads/temporary' },
-          { operand: oid },
-          { operand: oid },
-          { operand: 'recorded' },
-        ])
-      ).exitCode,
-    ).toBe(0);
-    expect(direct(['reflog', 'show', 'refs/heads/temporary']).stdout).toContain('recorded');
-    expect(() => commandArguments('reflog list', [{ operand: 'HEAD' }])).toThrow(GitArgumentError);
-    expect(direct(['reflog', 'list', 'HEAD']).status).not.toBe(0);
-    expect(() => commandArguments('reflog write', [{ operand: 'HEAD' }])).toThrow(GitArgumentError);
-    expect(direct(['reflog', 'write', 'HEAD']).status).not.toBe(0);
-    expect(() =>
-      commandArguments('reflog drop', [['--all'], { operand: 'refs/heads/temporary' }]),
-    ).toThrow(GitArgumentError);
-    expect(direct(['reflog', 'drop', '--all', 'refs/heads/temporary']).status).not.toBe(0);
-    expect((await command(repo, 'reflog drop', [])).exitCode).toBe(0);
-    expect(
-      (await command(repo, 'reflog drop', [{ operand: 'refs/heads/temporary' }])).exitCode,
-    ).toBe(0);
-    expect(direct(['reflog', 'exists', 'refs/heads/temporary']).status).toBe(1);
-  });
+  it.skipIf(!reflogWrite)(
+    'executes list, write and drop and checks their distinct arities',
+    async () => {
+      const oid = direct(['rev-parse', 'HEAD']).stdout.trim();
+      expect(direct(['update-ref', '--create-reflog', 'refs/heads/temporary', oid]).status).toBe(0);
+      expect((await command(repo, 'reflog list', [])).stdout).toContain('refs/heads/temporary');
+      expect(
+        (
+          await command(repo, 'reflog write', [
+            { operand: 'refs/heads/temporary' },
+            { operand: oid },
+            { operand: oid },
+            { operand: 'recorded' },
+          ])
+        ).exitCode,
+      ).toBe(0);
+      expect(direct(['reflog', 'show', 'refs/heads/temporary']).stdout).toContain('recorded');
+      expect(() => commandArguments('reflog list', [{ operand: 'HEAD' }])).toThrow(
+        GitArgumentError,
+      );
+      expect(direct(['reflog', 'list', 'HEAD']).status).not.toBe(0);
+      expect(() => commandArguments('reflog write', [{ operand: 'HEAD' }])).toThrow(
+        GitArgumentError,
+      );
+      expect(direct(['reflog', 'write', 'HEAD']).status).not.toBe(0);
+      expect(() =>
+        commandArguments('reflog drop', [['--all'], { operand: 'refs/heads/temporary' }]),
+      ).toThrow(GitArgumentError);
+      expect(direct(['reflog', 'drop', '--all', 'refs/heads/temporary']).status).not.toBe(0);
+      expect((await command(repo, 'reflog drop', [])).exitCode).toBe(0);
+      expect(
+        (await command(repo, 'reflog drop', [{ operand: 'refs/heads/temporary' }])).exitCode,
+      ).toBe(0);
+      expect(direct(['reflog', 'exists', 'refs/heads/temporary']).status).toBe(1);
+    },
+  );
   it('attaches short option values before stash separates revision options and operands', async () => {
     expect(commandArguments('stash show', [['-S', 'two'], ['-n', 1], ['-p']])).toEqual([
       'stash',
@@ -174,7 +184,7 @@ describe('reflog operations and stash diff delegation', () => {
       expect(direct(['stash', 'show', flag, '', '-p']).status).not.toBe(0);
     }
   });
-  it.skipIf(legacy)('retains valid empty long regex values', async () => {
+  it.skipIf(!gitAtLeast(2, 30))('retains valid empty long regex values', async () => {
     // The option parser accepts the empty value everywhere. Whether the empty pattern compiles is
     // up to the C library: glibc and the Windows build accept it, while macOS regcomp() rejects
     // it and Git exits 129. The grammar check must pass it to Git either way.

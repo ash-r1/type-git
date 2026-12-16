@@ -109,7 +109,11 @@ describe('ls-tree internal help and callback order', () => {
     ]) {
       const words = [...flags, '-h'];
       const expected = native(['ls-tree', ...words]);
-      if (expected.stderr.startsWith('error: options ')) {
+      // Git 2.44 reworded the command-mode conflict; earlier releases say "is incompatible with".
+      if (
+        expected.stderr.startsWith('error: options ') ||
+        / is incompatible with /.test(expected.stderr.split('\n')[0] ?? '')
+      ) {
         await expect(
           command(repo, 'ls-tree', words.map((flag) => [flag]) as never),
         ).rejects.toBeInstanceOf(GitArgumentError);

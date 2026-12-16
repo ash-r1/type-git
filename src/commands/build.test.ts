@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -321,10 +322,12 @@ describe('typed commands against Git LFS', () => {
       [['--unified', -1]],
       [['--interactive'], ['--chmod', 'ignored']],
     ]) {
-      if (
-        process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' &&
-        args.some((arg) => arg[0] === '--unified')
-      ) {
+      // Git before 2.37 refuses --chmod with --interactive (exit 128) instead of ignoring it.
+      if (!gitAtLeast(2, 37) && args.some((arg) => arg[0] === '--interactive')) {
+        continue;
+      }
+      // `git add -U<n>` (honoured by the interactive patch modes) arrived in Git 2.51.
+      if (!gitAtLeast(2, 51) && args.some((arg) => arg[0] === '--unified')) {
         continue;
       }
       const argv = commandArguments('add', args);
