@@ -793,6 +793,143 @@ describe('lfs.trackList', () => {
   });
 });
 
+describe('lfs lock commands', () => {
+  const argvOf = (adapters: RuntimeAdapters) =>
+    vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
+  const lock = {
+    id: '7',
+    path: 'a.bin',
+    owner: { name: 'A' },
+    // biome-ignore lint/style/useNamingConvention: Git LFS JSON field
+    locked_at: '2026-01-01T00:00:00Z',
+  };
+  // git-lfs 3 prints an array with one entry per locked path.
+  const lockJson = JSON.stringify([lock]);
+
+  it('sends the unlock ID attached to --id so later flags are not taken as its value', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.unlock('7', { id: '7', force: true, remote: 'origin' });
+    await repo.lfs.unlock('', { id: '-7' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'unlock', '--force', '--remote=origin', '--id=7'],
+      ['lfs', 'unlock', '--id=-7'],
+    ]);
+  });
+
+  it('unlocks a path as an operand after the flags', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.unlock('a.bin', { force: true, remote: 'origin' });
+    expect(argvOf(adapters)).toEqual([['lfs', 'unlock', '--force', '--remote=origin', 'a.bin']]);
+  });
+
+  it('refuses an unlock whose path differs from its ID', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.unlock('a.bin', { id: '7' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.unlock('-a', {})).rejects.toThrow(GitArgumentError);
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
+
+  it('refuses a negative locks limit unless the search is local or cached', async () => {
+    const adapters = createMockAdapters([{ stdout: '[]' }, { stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.locks({ limit: -1 })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.locks({ cached: true, verify: true, limit: -1 })).rejects.toThrow(
+      GitArgumentError,
+    );
+    // A limit a getter provides is checked as well as sent.
+    class LimitGetter {
+      public get limit(): number {
+        return -1;
+      }
+    }
+    await expect(repo.lfs.locks(new LimitGetter())).rejects.toThrow(GitArgumentError);
+    await repo.lfs.locks({ local: true, limit: -1 });
+    // The --json this method sends makes git-lfs answer a cached search with an empty list.
+    await repo.lfs.locks({ cached: true, limit: -1 });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'locks', '--json', '--local', '--limit', '-1'],
+      ['lfs', 'locks', '--json', '--cached', '--limit', '-1'],
+    ]);
+  });
+
+  it('reads each unlock and locks option once, so the checked value is the one sent', async () => {
+    const adapters = createMockAdapters([{ stdout: '' }, { stdout: '[]' }, { stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    // Getters that answer differently on each read: the first answer is the one checked.
+    const sequence = <T>(...values: T[]): (() => T) => {
+      let index = 0;
+      return (): T => values[Math.min(index++, values.length - 1)] as T;
+    };
+    const nextId = sequence('7', '7', '8');
+    class ChangingId {
+      public get id(): string {
+        return nextId();
+      }
+    }
+    await repo.lfs.unlock('7', new ChangingId());
+    const nextLimit = sequence(1, -1);
+    class ChangingLimit {
+      public get limit(): number {
+        return nextLimit();
+      }
+    }
+    await repo.lfs.locks(new ChangingLimit());
+    // Own enumerable getters are read once too: a second read would throw.
+    const once = <T>(value: T): (() => T) => {
+      let read = false;
+      return (): T => {
+        if (read) {
+          throw new Error('read twice');
+        }
+        read = true;
+        return value;
+      };
+    };
+    const ownLimit = once(2);
+    const ownLocal = once(true);
+    await repo.lfs.locks({
+      get limit(): number {
+        return ownLimit();
+      },
+      get local(): boolean {
+        return ownLocal();
+      },
+    });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'unlock', '--id=7'],
+      ['lfs', 'locks', '--json', '--limit', '1'],
+      ['lfs', 'locks', '--json', '--local', '--limit', '2'],
+    ]);
+  });
+
+  it('reads the lock from the array git-lfs 3 prints and from a legacy object', async () => {
+    const adapters = createMockAdapters([
+      { stdout: lockJson },
+      { stdout: JSON.stringify({ ...lock, owner: null }) },
+      { stdout: '[]' },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const expected = { id: '7', path: 'a.bin', lockedAt: new Date('2026-01-01T00:00:00Z') };
+    expect(await repo.lfs.lock('a.bin')).toEqual({ ...expected, owner: { name: 'A' } });
+    expect(await repo.lfs.lock('a.bin')).toEqual({ ...expected, owner: { name: '' } });
+    await expect(repo.lfs.lock('a.bin')).rejects.toThrow(GitError);
+  });
+
+  it('attaches lock and locks values to their flags', async () => {
+    const adapters = createMockAdapters([{ stdout: lockJson }, { stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.lock('a.bin', { remote: '-r' });
+    await repo.lfs.locks({ remote: 'origin', path: '-p', id: '-i' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'lock', '--json', '--remote=-r', 'a.bin'],
+      ['lfs', 'locks', '--json', '--remote=origin', '--path=-p', '--id=-i'],
+    ]);
+  });
+});
+
 describe('lfs migrate values', () => {
   const argvOf = (adapters: RuntimeAdapters) =>
     vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));

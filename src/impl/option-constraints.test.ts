@@ -251,7 +251,8 @@ describe('option constraints against independent Git executions', () => {
       }
       const result = raw(args);
       expect(result.status === 0, `${JSON.stringify(options)}: ${result.stderr}`).toBe(
-        violations(COMMAND_CONSTRAINTS.lfsLocks, options).length === 0,
+        // The command line carries --json, which lets a cached search with a negative limit exit 0.
+        violations(COMMAND_CONSTRAINTS.lfsLocks, { ...options, json: true }).length === 0,
       );
     }
     expect(await tg.lfsLocks(repo, { cached: true })).toEqual([]);
