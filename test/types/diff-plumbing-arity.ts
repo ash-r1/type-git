@@ -64,6 +64,10 @@ git.command('diff-index', [{ operand: 'HEAD' }, ['--ignore-missing'], { operand:
 git.command('diff-files', [{ operand: '-' }]);
 git.command('diff-files', [['--'], { operand: 'f' }, { operand: '-' }]);
 git.command('diff-files', [{ operand: 'f' }, { operand: word }]);
+declare const dashOrPath: '-' | 'x';
+git.command('diff-files', [{ operand: 'f' }, { operand: dashOrPath }]);
+// @ts-expect-error Either option word after a word that is a revision or a path.
+git.command('diff-files', [{ operand: 'f' }, ['--walk-reflogs']]);
 // @ts-expect-error An option after two words that are two revisions or include a path.
 git.command('diff-index', [{ operand: 'HEAD' }, { operand: 'f' }, ['-p']]);
 git.command('diff-index', [{ operand: 'HEAD' }, ['-p'], { operand: 'f' }]);

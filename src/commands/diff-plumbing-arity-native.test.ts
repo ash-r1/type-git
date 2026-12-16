@@ -80,6 +80,8 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['HEAD', 'f', '-g'], false],
     [['HEAD', 'f', '-'], false],
     [['HEAD', 'f', '--ignore-missing', 'nope', '-p'], false],
+    [['HEAD', 'f', '--walk-reflogs'], false],
+    [['--end-of-options', 'HEAD', 'f', '-'], false],
     // Left to Git: a help word anywhere (after a path Git dies), words after --ignore-missing or
     // -g, which may be dropped or walked instead of becoming paths, and a lone "-" after a
     // single word (a usage error).
@@ -87,6 +89,9 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['HEAD', '--ignore-missing', 'nope', '-p'], true],
     [['HEAD', '-g', 'f', '-p'], true],
     [['HEAD', '-'], true],
+    [['--end-of-options', 'HEAD', '-'], true],
+    [['HEAD', '--ignore-missing', 'nope', '-'], true],
+    [['HEAD', '-g', 'HEAD', '-p'], true],
     [['HEAD', '--', 'f', '-'], true],
   ],
   'diff-files': [
@@ -150,6 +155,8 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['f', '-g', '-p'], false],
     [['f', '-'], false],
     [['f', '-', '-p'], false],
+    [['f', '--walk-reflogs'], false],
+    [['f', '-g', '--ignore-missing', '-p'], false],
     [['nope', '--ignore-missing', '-p'], false],
     // Left to Git: a help word anywhere (after a path Git dies), words after --ignore-missing or
     // -g, which may be dropped or walked instead of becoming paths, and a lone "-" with no word
@@ -160,6 +167,9 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['--ignore-missing', 'nope', '-p'], true],
     [['--ignore-missing', 'f', '-'], true],
     [['-g', 'f', '-p'], true],
+    [['--ignore-missing', 'nope', '--ignore-missing', '-p'], true],
+    [['-g', '-g', 'HEAD', '-p'], true],
+    [['--walk-reflogs', 'HEAD', '-p'], true],
     [['-'], true],
     [['--', 'f', '-'], true],
   ],

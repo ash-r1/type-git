@@ -176,6 +176,8 @@ describe('diff-tree, diff-index and diff-files checks that precede a later -h', 
         expect(() => commandArguments(command, args as never), label).toThrow(
           /\[diff-files\.option-after-operand\]/,
         );
+        const plain = words.map((word) => (typeof word === 'string' ? word : word.operand));
+        expect(native([command, '--end-of-options', ...plain]).status, label).not.toBe(0);
         continue;
       }
       expect(() => commandArguments(command, args as never), label).not.toThrow();
