@@ -3,10 +3,11 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
 describe('ls-files internal help and callback order', () => {
@@ -51,7 +52,7 @@ describe('ls-files internal help and callback order', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -63,7 +64,7 @@ describe('ls-files internal help and callback order', () => {
     const before = await snapshot();
     const expected = native(['ls-files', ...words]);
     expect(await snapshot()).toEqual(before);
-    const actual = await strict(repo).command('ls-files', args as never);
+    const actual = await command(repo, 'ls-files', args as never);
     expect(await snapshot()).toEqual(before);
     expect(actual.exitCode).toBe(expected.status);
     expect(actual.stdout).toBe(expected.stdout);
@@ -86,7 +87,7 @@ describe('ls-files internal help and callback order', () => {
       );
     }
     await expect(
-      strict(repo).command('ls-files', [['--git-completion-helper'], ['--help-all']] as never),
+      command(repo, 'ls-files', [['--git-completion-helper'], ['--help-all']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     const failed = native(['ls-files', '--git-completion-helper', '--help-all']);
     expect(failed.status).toBe(129);
@@ -95,7 +96,7 @@ describe('ls-files internal help and callback order', () => {
   it('retains reached numeric callbacks but bypasses later ones', async () => {
     await compare([['-h'], ['--abbrev', 'bad']], ['-h', '--abbrev=bad']);
     await expect(
-      strict(repo).command('ls-files', [['--abbrev', 'bad'], ['-h']] as never),
+      command(repo, 'ls-files', [['--abbrev', 'bad'], ['-h']] as never),
     ).rejects.toBeInstanceOf(GitArgumentError);
     const failed = native(['ls-files', '--abbrev=bad', '-h']);
     expect(failed.status).toBe(129);

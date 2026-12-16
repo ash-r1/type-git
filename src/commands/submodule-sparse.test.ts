@@ -3,11 +3,12 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import { nativeCLongBits, nativeSizeTBits } from '../constraints/c-abi.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -50,14 +51,14 @@ describe('submodule frontends, helpers and sparse checkout grammars', () => {
       GIT_ALLOW_PROTOCOL: 'file',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await writeFile(join(repo.workdir, 'second'), 'two\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
-    await repo.add('.');
-    await repo.commit({ message: 'second' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'second' });
     const alias = direct(['submodule--helper', 'update', '-i', '-h']);
     expect(alias.error).toBeUndefined();
     submoduleInitAlias =
@@ -297,12 +298,13 @@ describe('submodule frontends, helpers and sparse checkout grammars', () => {
     },
   );
   it('executes public submodule operations against a local fixture', async () => {
-    const child = await new TypeGit({ home: root, inheritEnv: false, env }).init(
+    const child = await tg.init(
+      createContext({ home: root, inheritEnv: false, env }),
       join(root, 'child'),
     );
     await writeFile(join(child.workdir, 'content'), 'child\n');
-    await child.add('.');
-    await child.commit({ message: 'child' });
+    await tg.add(child, '.');
+    await tg.commit(child, { message: 'child' });
     const addArgs = [{ operand: child.workdir }, { operand: 'module' }] as const;
     expect(commandArguments('submodule add', addArgs, true)).toEqual([
       'submodule',
@@ -310,7 +312,7 @@ describe('submodule frontends, helpers and sparse checkout grammars', () => {
       child.workdir,
       'module',
     ]);
-    const added = await strict(repo).command('submodule add', addArgs);
+    const added = await strictCommand(repo, 'submodule add', addArgs);
     expect(added.exitCode).toBe(0);
     expect(added.aborted).toBe(false);
     expect(await readFile(join(repo.workdir, 'module', 'content'), 'utf8')).toBe('child\n');

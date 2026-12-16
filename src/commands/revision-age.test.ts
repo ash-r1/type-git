@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 const VALUES = [
   '',
@@ -74,7 +75,7 @@ describe('selected native revision timestamp callback', () => {
     await writeFile(join(root, 'file'), 'base\n');
     expect(native(['add', 'file']).status).toBe(0);
     expect(native(['commit', '-qm', 'fixture']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -95,17 +96,17 @@ describe('selected native revision timestamp callback', () => {
           expected.status === 128 &&
           expected.stderr.includes('not a number of seconds since epoch')
         ) {
-          await expect(strict(repo).command(command, args as never)).rejects.toBeInstanceOf(
+          await expect(strictCommand(repo, command, args as never)).rejects.toBeInstanceOf(
             GitArgumentError,
           );
         } else if (command === 'diff-index' && expected.status === 129) {
           // Parsed non-default age filters are forbidden by diff-index's final state check.
           expect(expected.stderr).toContain('usage: git diff-index');
-          await expect(strict(repo).command(command, args as never)).rejects.toBeInstanceOf(
+          await expect(strictCommand(repo, command, args as never)).rejects.toBeInstanceOf(
             GitArgumentError,
           );
         } else {
-          const actual = await strict(repo).command(command, args as never);
+          const actual = await strictCommand(repo, command, args as never);
           expect(actual.exitCode, `${flag}=${JSON.stringify(value)}`).toBe(expected.status);
           expect(actual.stdout).toBe(expected.stdout);
           expect(actual.stderr).toBe(expected.stderr);
@@ -132,11 +133,11 @@ describe('selected native revision timestamp callback', () => {
         expected.status === 128 &&
         expected.stderr.includes('not a number of seconds since epoch')
       ) {
-        await expect(strict(repo).command(command, args as never)).rejects.toBeInstanceOf(
+        await expect(strictCommand(repo, command, args as never)).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       } else {
-        const actual = await strict(repo).command(command, args as never);
+        const actual = await strictCommand(repo, command, args as never);
         expect(actual.exitCode).toBe(expected.status);
         expect(actual.stdout).toBe(expected.stdout);
         expect(actual.stderr).toBe(expected.stderr);
