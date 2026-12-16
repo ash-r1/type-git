@@ -2147,7 +2147,10 @@ export type LfsUnlockOpts = {
   remote?: string;
   /** Force unlock (even if owned by another user) */
   force?: boolean;
-  /** Unlock by ID instead of path */
+  /**
+   * Unlock the lock with this ID instead of a path. It is sent as `--id=<id>`; `pathOrId` must
+   * then be the same ID or empty.
+   */
   id?: string;
   /** Output in JSON format */
   json?: boolean;
@@ -2170,7 +2173,12 @@ export type LfsLocksOpts = CheckedOptions<
     cached?: boolean;
     /** Verify locks with server */
     verify?: boolean;
-    /** Limit number of results */
+    /**
+     * Limit number of results. A negative limit is refused unless `local` or `cached` is set:
+     * git-lfs panics on it for a server or verifiable search. This method always sends `--json`,
+     * under which git-lfs hides its refusal of a limit for a cached search and returns an empty
+     * list, so `cached` with a negative limit (and without `verify`) resolves to no locks.
+     */
     limit?: number;
     /** Output in JSON format */
     json?: boolean;
