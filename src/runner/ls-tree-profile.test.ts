@@ -92,8 +92,40 @@ describe('selected ls-tree mode observation', () => {
     ).rejects.toBeInstanceOf(GitArgumentError);
     expect(spawn).toHaveBeenCalledTimes(3);
   });
+  it.each([
+    // Git 2.43.0 (observed): "error: --name-only is incompatible with --long", exit 129.
+    ['2.43', (second: string, first: string) => `error: ${second} is incompatible with ${first}\n`],
+    // Git 2.36 to 2.42 (observed): "error: option `name-only' is incompatible with --long".
+    [
+      '2.36 to 2.42',
+      (second: string, first: string) =>
+        `error: option \`${second.slice(2)}' is incompatible with ${first}\n`,
+    ],
+  ] as const)('retains reached mode conflicts reported with the Git %s wording', async (_, text) => {
+    const older = pairs.map(([second, first]) => result(129, '', text(second!, first!)));
+    const a = createNodeAdapters();
+    const spawn = vi.fn();
+    for (const r of older) {
+      spawn.mockResolvedValueOnce(r);
+    }
+    a.exec.spawn = spawn;
+    await expect(
+      new StrictCommandRunner(new CliRunner(a)).runCommand(
+        { type: 'global' },
+        'ls-tree',
+        args,
+        true,
+      ),
+    ).rejects.toBeInstanceOf(GitArgumentError);
+    expect(spawn).toHaveBeenCalledTimes(3);
+  });
   for (const observations of [
     [usage, usage, modern[2]],
+    [
+      result(129, '', 'error: --name-only is incompatible with --long\n'),
+      result(129, '', 'error: --name-only is incompatible with --long\n'),
+      modern[2],
+    ],
     [result(128, '', 'fatal: not a git repository'), usage, usage],
     [result(129, '', 'erreur: modes'), usage, usage],
   ]) {
