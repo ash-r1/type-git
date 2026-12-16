@@ -3,7 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { commandArguments } from './build.js';
 
@@ -218,13 +219,13 @@ describe('diff-index and diff-files revision counts', () => {
       GIT_COMMITTER_NAME: 'Test',
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'f'), 'one\n');
-    await repo.add('f');
-    await repo.commit({ message: 'one' });
+    await tg.add(repo, 'f');
+    await tg.commit(repo, { message: 'one' });
     await writeFile(join(repo.workdir, 'f'), 'two\n');
-    await repo.add('f');
-    await repo.commit({ message: 'two' });
+    await tg.add(repo, 'f');
+    await tg.commit(repo, { message: 'two' });
     await writeFile(join(repo.workdir, 'f'), 'three\n');
     rootCommit = native(['rev-list', '--max-parents=0', 'HEAD']).stdout.trim();
   });

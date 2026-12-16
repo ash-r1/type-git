@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -41,7 +42,7 @@ describe('help and daemon entrypoint grammars', () => {
       LC_ALL: 'C',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     const version = direct(['version']);
     expect(version.error).toBeUndefined();
     expect(version.signal).toBe(null);
@@ -77,11 +78,11 @@ describe('help and daemon entrypoint grammars', () => {
     }
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await writeFile(join(repo.workdir, 'second'), 'two\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
-    await repo.add('.');
-    await repo.commit({ message: 'second' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'second' });
     for (let i = 0; i < 4; i++) {
       expect(direct(['commit', '--allow-empty', '-m', `step ${i}`]).status).toBe(0);
     }
@@ -174,7 +175,8 @@ describe('help and daemon entrypoint grammars', () => {
       true,
       packet,
     );
-    const publicResult = await strict(repo).command(
+    const publicResult = await strictCommand(
+      repo,
       'daemon',
       [['--serve'], ['--export-all'], ['--base-path', basePath], ['--log-destination', 'stderr']],
       { stdin: new Uint8Array(Buffer.from(packet)), stdout: 'bytes' },
