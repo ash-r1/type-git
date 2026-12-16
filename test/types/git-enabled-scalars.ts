@@ -2,8 +2,8 @@
 // The pinned C23 profile includes binary integers; on-demand is the fetch callback mode.
 import type { GitEnabledLiteral } from '../../src/constraints/git-enabled-types.js';
 import type { CheckedCommandArguments } from '../../src/commands/types.js';
-import type { TypeGit } from '../../src/adapters/node/index.js';
-import type { Strict } from '../../src/strict/index.js';
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
 type Check<T extends true> = T;
 export type NativeEnabledCases = readonly [
   Check<GitEnabledLiteral<""> extends false ? true : false>,
@@ -490,15 +490,15 @@ export type NativeFetchConstraints = readonly [
   Check<([CheckedCommandArguments<'fetch', readonly [readonly ['--porcelain'], readonly ['--recurse-submodules', "-0x1g"]]>] extends [never] ? false : true) extends false ? true : false>,
   Check<([CheckedCommandArguments<'fetch', readonly [readonly ['--porcelain'], readonly ['--recurse-submodules', "-0x2g"]]>] extends [never] ? false : true) extends false ? true : false>,
  ];
-declare const git: Strict<TypeGit>;
+declare const git: GitContext;
 declare const dynamic: string;
-git.command('fetch', [['--porcelain'], ['--recurse-submodules', dynamic]]);
-git.command('fetch', [['--porcelain'], ['--recurse-submodules', '-0x0k']]);
+command(git, 'fetch', [['--porcelain'], ['--recurse-submodules', dynamic]]);
+command(git, 'fetch', [['--porcelain'], ['--recurse-submodules', '-0x0k']]);
 // @ts-expect-error Nonzero decimal Git boolean enables recursive fetch.
-git.command('fetch', [['--porcelain'], ['--recurse-submodules', '2']]);
+command(git, 'fetch', [['--porcelain'], ['--recurse-submodules', '2']]);
 // @ts-expect-error Negative Git boolean enables recursive fetch.
-git.command('fetch', [['--porcelain'], ['--recurse-submodules', '-1']]);
+command(git, 'fetch', [['--porcelain'], ['--recurse-submodules', '-1']]);
 // @ts-expect-error Hexadecimal Git boolean enables recursive fetch.
-git.command('fetch', [['--porcelain'], ['--recurse-submodules', '0x1']]);
+command(git, 'fetch', [['--porcelain'], ['--recurse-submodules', '0x1']]);
 // @ts-expect-error A Git integer unit suffix also enables recursive fetch.
-git.command('fetch', [['--porcelain'], ['--recurse-submodules', '1k']]);
+command(git, 'fetch', [['--porcelain'], ['--recurse-submodules', '1k']]);

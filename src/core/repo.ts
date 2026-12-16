@@ -1934,7 +1934,10 @@ export type LfsPruneOpts = {
   dryRun?: boolean;
   /** Verify remote copies before pruning */
   verifyRemote?: boolean;
-  /** With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`) */
+  /**
+   * With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`,
+   * Git LFS 3.5.0+)
+   */
   verifyUnreachable?: boolean;
   /**
    * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
@@ -1970,11 +1973,11 @@ export type LfsFetchOpts = CheckedOptions<
     recent?: boolean;
     /** Prune old objects after fetch */
     prune?: boolean;
-    /** Refetch objects even if already local */
+    /** Refetch objects even if already local (`--refetch`, Git LFS 3.7.0+) */
     refetch?: boolean;
-    /** Dry run - show what would be fetched */
+    /** Dry run - show what would be fetched (`--dry-run`, Git LFS 3.7.0+) */
     dryRun?: boolean;
-    /** Output in JSON format */
+    /** Output in JSON format (`--json`, Git LFS 3.7.0+) */
     json?: boolean;
     /** Remote to fetch from */
     remote?: string;
@@ -2204,7 +2207,12 @@ export type LfsMigrateInfoOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2227,7 +2235,12 @@ export type LfsMigrateImportOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2260,7 +2273,12 @@ export type LfsMigrateExportOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2725,7 +2743,8 @@ export interface LfsOperations {
   /**
    * List LFS files in the repository
    *
-   * Wraps: `git lfs ls-files`
+   * Wraps: `git lfs ls-files --json` (Git LFS 3.2.0+). Earlier Git LFS releases refuse `--json`,
+   * so the same entries are then read from `git lfs ls-files --debug`.
    */
   lsFiles(opts?: LfsLsFilesOpts & ExecOpts): Promise<LfsFileEntry[]>;
 
@@ -4220,3 +4239,6 @@ export interface BareRepo extends RepoBase {
   revParse(opts: ExclusiveQuery<{ showRefFormat: true }> & ExecOpts): Promise<string>;
   revParse(opts: ExclusiveQuery<{ localEnvVars: true }> & ExecOpts): Promise<string[]>;
 }
+
+/** Any repository type-git opened: a worktree or a bare repository. */
+export type Repo = WorktreeRepo | BareRepo;

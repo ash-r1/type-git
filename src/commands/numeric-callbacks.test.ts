@@ -4,7 +4,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
+import { createContext } from '../adapters/node/index.js';
 import type { GitScalarParser } from '../constraints/git-scalars.js';
 import { parseGitScalar } from '../constraints/git-scalars.js';
 import { GitArgumentError } from '../core/types.js';
@@ -13,7 +15,6 @@ import { COMMAND_SPECS } from './generated.js';
 import type { CommandSpec } from './spec.js';
 import type { GitCommandName } from './types.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 const registry = JSON.parse(
   readFileSync(new URL('../../spec/git-numeric-callbacks.json', import.meta.url), 'utf8'),
 ) as { profiles: Record<string, { parser: GitScalarParser }> };
@@ -100,12 +101,16 @@ describe('source-audited numeric callback stages', () => {
     { command: 'apply', flag: '-p', profile: 'strip-count', tail: ['-h'] },
   ] as const;
   for (const profile of profiles) {
-    // Git 2.25.1 narrows unified context before validation, and uses atoi for
-    // revision/strip counts. Those callbacks cannot validate the pinned 2.55.0 profile.
-    const modernOnly = ['unified-context', 'revision-count', 'strip-count'].includes(
-      profile.profile,
-    );
-    it.skipIf(legacy && modernOnly)(
+    // Older Git narrows unified context before validation, and uses atoi for revision/strip
+    // counts. Those callbacks match the pinned 2.55.0 profile only from the release (observed on
+    // every Git from 2.43 to 2.55) where the checked parser arrived.
+    const since: Partial<Record<(typeof profiles)[number]['profile'], [number, number]>> = {
+      'unified-context': [2, 55],
+      'revision-count': [2, 44],
+      'strip-count': [2, 54],
+    };
+    const required = since[profile.profile];
+    it.skipIf(required !== undefined && !gitAtLeast(...required))(
       `compares decimal syntax, C narrowing and overflow in ${profile.command}`,
       () => {
         for (const value of samples) {
@@ -308,14 +313,19 @@ describe('source-audited numeric callback stages', () => {
     run('commit', '-m', 'delta');
     const delta = run('rev-parse', 'HEAD');
     run('reset', '--hard', 'HEAD^');
-    const git = new TypeGit({ home: root, inheritEnv: false, env });
-    const repo = await git.open(directory);
-    await repo.cherryPick(delta, { noCommit: true, mainline: cLongBits === 64 ? -4294967295 : 1 });
+    const git = createContext({ home: root, inheritEnv: false, env });
+    const repo = await tg.openRepo(git, directory);
+    await tg.cherryPick(repo, delta, {
+      noCommit: true,
+      mainline: cLongBits === 64 ? -4294967295 : 1,
+    });
     expect(run('diff', '--cached', '--name-only')).toBe('file');
     run('reset', '--hard', delta);
-    await repo.revert('HEAD', { noCommit: true, mainline: cLongBits === 64 ? -4294967295 : 1 });
+    await tg.revert(repo, 'HEAD', { noCommit: true, mainline: cLongBits === 64 ? -4294967295 : 1 });
     expect(run('diff', '--cached', '--name-only')).toBe('file');
-    await expect(repo.cherryPick(delta, { mainline: 0 })).rejects.toBeInstanceOf(GitArgumentError);
-    await expect(repo.revert('HEAD', { mainline: 0 })).rejects.toBeInstanceOf(GitArgumentError);
+    await expect(tg.cherryPick(repo, delta, { mainline: 0 })).rejects.toBeInstanceOf(
+      GitArgumentError,
+    );
+    await expect(tg.revert(repo, 'HEAD', { mainline: 0 })).rejects.toBeInstanceOf(GitArgumentError);
   });
 });

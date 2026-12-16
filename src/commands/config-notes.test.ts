@@ -3,13 +3,16 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// The `git config` subcommands (get, set, unset, list, edit, ...) arrived in Git 2.46.
+const configSubcommands = gitAtLeast(2, 46);
 describe('config and notes command grammars', () => {
   let root: string;
   let repo: WorktreeRepo;
@@ -29,8 +32,8 @@ describe('config and notes command grammars', () => {
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
-    await repo.commit({ message: 'initial', allowEmpty: true });
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
+    await tg.commit(repo, { message: 'initial', allowEmpty: true });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -43,27 +46,21 @@ describe('config and notes command grammars', () => {
       timeout: 10000,
     });
 
-  it.skipIf(legacy)(
+  it.skipIf(!configSubcommands)(
     'round-trips dash-prefixed config values after option parsing has stopped',
     async () => {
       expect(
-        (
-          await strict(repo).command('config set', [
-            { operand: 'test.value' },
-            { operand: '--literal' },
-          ])
-        ).exitCode,
+        (await command(repo, 'config set', [{ operand: 'test.value' }, { operand: '--literal' }]))
+          .exitCode,
       ).toBe(0);
-      expect((await strict(repo).command('config get', [{ operand: 'test.value' }])).stdout).toBe(
+      expect((await command(repo, 'config get', [{ operand: 'test.value' }])).stdout).toBe(
         '--literal\n',
       );
       expect(
-        (await strict(repo).command('config set', [{ operand: 'test.value' }, { operand: '--' }]))
+        (await command(repo, 'config set', [{ operand: 'test.value' }, { operand: '--' }]))
           .exitCode,
       ).toBe(0);
-      expect((await strict(repo).command('config get', [{ operand: 'test.value' }])).stdout).toBe(
-        '--\n',
-      );
+      expect((await command(repo, 'config get', [{ operand: 'test.value' }])).stdout).toBe('--\n');
       expect(() => commandArguments('config get', [{ operand: 'test.value' }, ['--all']])).toThrow(
         GitArgumentError,
       );
@@ -72,72 +69,77 @@ describe('config and notes command grammars', () => {
       ).toThrow(GitArgumentError);
       expect(
         (
-          await strict(repo).command('config rename-section', [
+          await command(repo, 'config rename-section', [
             { operand: 'test' },
             { operand: 'renamed' },
           ])
         ).exitCode,
       ).toBe(0);
+      expect((await command(repo, 'config unset', [{ operand: 'renamed.value' }])).exitCode).toBe(
+        0,
+      );
       expect(
-        (await strict(repo).command('config unset', [{ operand: 'renamed.value' }])).exitCode,
-      ).toBe(0);
-      expect(
-        (await strict(repo).command('config set', [{ operand: 'renamed.value' }, { operand: '1' }]))
+        (await command(repo, 'config set', [{ operand: 'renamed.value' }, { operand: '1' }]))
           .exitCode,
       ).toBe(0);
       expect(
-        (await strict(repo).command('config remove-section', [{ operand: 'renamed' }])).exitCode,
+        (await command(repo, 'config remove-section', [{ operand: 'renamed' }])).exitCode,
       ).toBe(0);
-      expect((await strict(repo).command('config list', [])).exitCode).toBe(0);
-      expect((await strict(repo).command('config edit', [])).exitCode).toBe(0);
+      expect((await command(repo, 'config list', [])).exitCode).toBe(0);
+      expect((await command(repo, 'config edit', [])).exitCode).toBe(0);
     },
   );
 
-  it.skipIf(legacy)('matches config type transitions and filter restrictions against Git', () => {
-    for (const flags of [
-      ['--type=int', '--int'],
-      ['--type=int', '--type=bool'],
-      ['--type=int', '--no-type', '--type=bool'],
-      ['--type=wrong', '--type=int'],
-      ['--fixed-value'],
-      ['--default=1', '--all'],
-      ['--url=https://example.com', '--regexp'],
-      ['--local', '--global'],
-    ]) {
-      const args = [
-        ...flags.map((flag) =>
-          flag.includes('=')
-            ? [flag.slice(0, flag.indexOf('=')), flag.slice(flag.indexOf('=') + 1)]
-            : [flag],
-        ),
-        { operand: 'test.value' },
-      ];
-      const actual = direct(['-c', 'test.value=1', 'config', 'get', ...flags, 'test.value']);
-      if (actual.status === 0) {
-        expect(commandArguments('config get', args)).toEqual([
-          'config',
-          'get',
-          ...flags,
-          'test.value',
-        ]);
-      } else {
-        expect(() => commandArguments('config get', args), flags.join(' ')).toThrow(
-          GitArgumentError,
-        );
+  it.skipIf(!configSubcommands)(
+    'matches config type transitions and filter restrictions against Git',
+    () => {
+      for (const flags of [
+        ['--type=int', '--int'],
+        ['--type=int', '--type=bool'],
+        ['--type=int', '--no-type', '--type=bool'],
+        ['--type=wrong', '--type=int'],
+        ['--fixed-value'],
+        ['--default=1', '--all'],
+        ['--url=https://example.com', '--regexp'],
+        ['--local', '--global'],
+      ]) {
+        const args = [
+          ...flags.map((flag) =>
+            flag.includes('=')
+              ? [flag.slice(0, flag.indexOf('=')), flag.slice(flag.indexOf('=') + 1)]
+              : [flag],
+          ),
+          { operand: 'test.value' },
+        ];
+        const actual = direct(['-c', 'test.value=1', 'config', 'get', ...flags, 'test.value']);
+        if (actual.status === 0) {
+          expect(commandArguments('config get', args)).toEqual([
+            'config',
+            'get',
+            ...flags,
+            'test.value',
+          ]);
+        } else {
+          expect(() => commandArguments('config get', args), flags.join(' ')).toThrow(
+            GitArgumentError,
+          );
+        }
       }
-    }
-    expect(() =>
-      commandArguments('config set', [
-        ['--append'],
-        ['--value', ''],
-        { operand: 'test.value' },
-        { operand: '1' },
-      ]),
-    ).toThrow(GitArgumentError);
-    expect(direct(['config', 'set', '--append', '--value=', 'test.value', '1']).status).not.toBe(0);
-    expect(() => commandArguments('config edit', [['--file', '-']])).toThrow(GitArgumentError);
-    expect(direct(['config', 'edit', '--file=-']).status).not.toBe(0);
-  });
+      expect(() =>
+        commandArguments('config set', [
+          ['--append'],
+          ['--value', ''],
+          { operand: 'test.value' },
+          { operand: '1' },
+        ]),
+      ).toThrow(GitArgumentError);
+      expect(direct(['config', 'set', '--append', '--value=', 'test.value', '1']).status).not.toBe(
+        0,
+      );
+      expect(() => commandArguments('config edit', [['--file', '-']])).toThrow(GitArgumentError);
+      expect(direct(['config', 'edit', '--file=-']).status).not.toBe(0);
+    },
+  );
 
   it('keeps parent notes options before subcommands and allows concatenated message sources', async () => {
     expect(
@@ -149,19 +151,17 @@ describe('config and notes command grammars', () => {
     ).toEqual(['notes', '--ref=custom', 'add', '-m', 'one', '-m', 'two']);
     expect(
       (
-        await strict(repo).command('notes add', [
+        await command(repo, 'notes add', [
           ['--ref', 'custom'],
           ['-m', 'one'],
           ['-m', 'two'],
         ])
       ).exitCode,
     ).toBe(0);
-    expect((await strict(repo).command('notes show', [['--ref', 'custom']])).stdout).toBe(
-      'one\n\ntwo\n',
-    );
+    expect((await command(repo, 'notes show', [['--ref', 'custom']])).stdout).toBe('one\n\ntwo\n');
     expect(
       (
-        await strict(repo).command('notes append', [
+        await command(repo, 'notes append', [
           ['--ref', 'custom'],
           ['-m', 'three'],
         ])
@@ -169,32 +169,29 @@ describe('config and notes command grammars', () => {
     ).toBe(0);
     expect(
       (
-        await strict(repo).command('notes edit', [
+        await command(repo, 'notes edit', [
           ['--ref', 'custom'],
           ['-m', 'replacement'],
         ])
       ).exitCode,
     ).toBe(0);
-    expect((await strict(repo).command('notes list', [['--ref', 'custom']])).exitCode).toBe(0);
-    expect((await strict(repo).command('notes', [['--ref', 'custom']])).exitCode).toBe(0);
-    expect((await strict(repo).command('notes get-ref', [['--ref', 'custom']])).stdout).toBe(
+    expect((await command(repo, 'notes list', [['--ref', 'custom']])).exitCode).toBe(0);
+    expect((await command(repo, 'notes', [['--ref', 'custom']])).exitCode).toBe(0);
+    expect((await command(repo, 'notes get-ref', [['--ref', 'custom']])).stdout).toBe(
       'refs/notes/custom\n',
     );
-    await repo.commit({ message: 'second', allowEmpty: true });
+    await tg.commit(repo, { message: 'second', allowEmpty: true });
     expect(
-      (await strict(repo).command('notes copy', [['--ref', 'custom'], { operand: 'HEAD~1' }]))
-        .exitCode,
+      (await command(repo, 'notes copy', [['--ref', 'custom'], { operand: 'HEAD~1' }])).exitCode,
     ).toBe(0);
     expect(
-      (await strict(repo).command('notes remove', [['--ref', 'custom'], { operand: 'HEAD' }]))
-        .exitCode,
+      (await command(repo, 'notes remove', [['--ref', 'custom'], { operand: 'HEAD' }])).exitCode,
     ).toBe(0);
     expect(
-      (await strict(repo).command('notes prune', [['--ref', 'custom'], ['--dry-run']])).exitCode,
+      (await command(repo, 'notes prune', [['--ref', 'custom'], ['--dry-run']])).exitCode,
     ).toBe(0);
     expect(
-      (await strict(repo).command('notes merge', [['--ref', 'merged'], { operand: 'custom' }]))
-        .exitCode,
+      (await command(repo, 'notes merge', [['--ref', 'merged'], { operand: 'custom' }])).exitCode,
     ).toBe(0);
     for (const flags of [
       ['--commit', '--abort'],
@@ -216,16 +213,18 @@ describe('config and notes command grammars', () => {
 
   it('treats every stash create argument as message text, including --help and --', async () => {
     await writeFile(join(repo.workdir, 'tracked'), 'initial\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'tracked' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'tracked' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
     let words = ['--help', '--', 'message'];
-    let created = await strict(repo).command(
+    let created = await command(
+      repo,
       'stash create',
       words.map((operand) => ({ operand })),
     );
-    if (legacy) {
-      // Git 2.25's parent parser handles help before dispatching to create.
+    if (!gitAtLeast(2, 38)) {
+      // Git before 2.38 (2.25 in the legacy job) runs a parent parser that handles help before
+      // dispatching to create.
       expect(created.exitCode).toBe(129);
       const native = direct(['stash', 'create', ...words]);
       expect(native.status).toBe(129);
@@ -233,7 +232,8 @@ describe('config and notes command grammars', () => {
       expect(created.stdout).toContain('usage: git stash');
       // A leading separator ends that parent pass and is kept as message text.
       words = ['--', '--help', 'message'];
-      created = await strict(repo).command(
+      created = await command(
+        repo,
         'stash create',
         words.map((operand) => ({ operand })),
       );

@@ -11,6 +11,7 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import type { AddressInfo, Socket } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { currentNodeRuntime, SocketCredentialBridge } from '../adapters/credential-bridge.js';
 import { NodeExecAdapter } from '../adapters/node/exec.js';
@@ -435,6 +436,78 @@ describe('open() credential options against real Git', () => {
       expect(anonymous.stdout).toContain(`username=token\npassword=${PASSWORD}\n`);
     });
 
+    it('sends the expiry and refresh token a provider returns', async () => {
+      const [major = 0, minor = 0] = (
+        execFileSync('git', ['--version']).toString().match(/\d+/g) ?? []
+      )
+        .slice(0, 2)
+        .map(Number);
+      const readsExpiry = major > 2 || (major === 2 && minor >= 40);
+      const readsRefreshToken = major > 2 || (major === 2 && minor >= 41);
+      const expiry = new Date(Date.UTC(2100, 0, 1, 0, 0, 0, 999));
+      const fresh = await bridgedGit({
+        provider: () => ({
+          username: USER,
+          password: PASSWORD,
+          passwordExpiry: expiry,
+          oauthRefreshToken: 'refresh-me',
+        }),
+      });
+      const filled = await fresh.raw(['credential', 'fill'], {
+        stdin: 'protocol=http\nhost=example.com\n\n',
+      });
+      expect(filled.stdout).toContain(`username=${USER}\npassword=${PASSWORD}\n`);
+      expect(filled.stdout.includes('password_expiry_utc=4102444800\n')).toBe(readsExpiry);
+      expect(filled.stdout.includes('oauth_refresh_token=refresh-me\n')).toBe(readsRefreshToken);
+
+      // Git does not use a password that has already expired: it asks the next helper.
+      const expired = await bridgedGit({
+        provider: () => ({ username: USER, password: 'expired', passwordExpiry: new Date(-1000) }),
+        fallback: { provider: () => ({ username: USER, password: PASSWORD }) },
+      });
+      const refilled = await expired.raw(['credential', 'fill'], {
+        stdin: 'protocol=http\nhost=example.com\n\n',
+      });
+      expect(refilled.stdout).toContain(`password=${readsExpiry ? PASSWORD : 'expired'}\n`);
+
+      for (const invalid of [
+        { username: USER, password: PASSWORD, passwordExpiry: new Date(Number.NaN) },
+        { username: USER, password: PASSWORD, passwordExpiry: 0 as unknown as Date },
+        { username: USER, password: PASSWORD, oauthRefreshToken: 'a\nhost=evil' },
+        { username: USER, password: PASSWORD, passwordExpiry: Object.create(Date.prototype) },
+      ]) {
+        const repo = await bridged.open(await client(), {
+          credential: { provider: () => invalid },
+        });
+        await expect(repo.fetch({ remote: 'origin' })).rejects.toBeInstanceOf(GitArgumentError);
+      }
+
+      // The answer is read once, so a getter cannot pass the check and then return a
+      // protocol-breaking value; a Date from another realm is accepted.
+      let reads = 0;
+      const answer = Object.defineProperty(
+        { username: USER, password: PASSWORD },
+        'oauthRefreshToken',
+        {
+          get: () => (++reads > 1 ? 'a\nhost=evil' : 'fine'),
+          enumerable: true,
+        },
+      );
+      const once = await bridged.open(await client(), { credential: { provider: () => answer } });
+      await once.fetch({ remote: 'origin' });
+      expect(reads).toBe(1);
+      const foreign = runInNewContext('new Date(Date.UTC(2100, 0, 1))') as Date;
+      expect(foreign instanceof Date).toBe(false);
+      const otherRealm = await bridgedGit({
+        provider: () => ({ username: USER, password: PASSWORD, passwordExpiry: foreign }),
+      });
+      const realmFilled = await otherRealm.raw(['credential', 'fill'], {
+        stdin: 'protocol=http\nhost=example.com\n\n',
+      });
+      expect(realmFilled.stdout).toContain(`password=${PASSWORD}\n`);
+      expect(realmFilled.stdout.includes('password_expiry_utc=4102444800\n')).toBe(readsExpiry);
+    });
+
     it('reports a rejected credential to onAuthFailure', async () => {
       const failures: [Error, CredentialRequest][] = [];
       const repo = await bridged.open(await client(), {
@@ -570,6 +643,17 @@ describe('open() credential options against real Git', () => {
       const scoped = await bridgedGit(config);
       config.url = 'https://b.example';
       config.token = 'second';
+      const filled = await scoped.raw(['credential', 'fill'], {
+        stdin: 'protocol=https\nhost=a.example\n\n',
+      });
+      expect(filled.stdout).toContain('password=first\n');
+    });
+
+    it('keeps every fallback level as it was when the runner was created', async () => {
+      const fallback: CredentialConfig = { url: 'https://a.example', token: 'first' };
+      const scoped = await bridgedGit({ fallback });
+      fallback.url = 'https://b.example';
+      fallback.token = 'second';
       const filled = await scoped.raw(['credential', 'fill'], {
         stdin: 'protocol=https\nhost=a.example\n\n',
       });

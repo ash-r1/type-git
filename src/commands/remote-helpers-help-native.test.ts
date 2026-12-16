@@ -3,11 +3,11 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { NodeExecAdapter, NodeFsAdapter, TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext, NodeExecAdapter, NodeFsAdapter } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { createGitSync } from '../impl/git-impl.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 describe('remote helper sole usage and capabilities controls', () => {
   let root: string;
@@ -53,7 +53,7 @@ describe('remote helper sole usage and capabilities controls', () => {
     await writeFile(join(root, '--help'), 'base\n');
     expect(native(['add', '--', 'file', '--help']).status).toBe(0);
     expect(native(['commit', '-qm', 'base']).status).toBe(0);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).open(root);
+    repo = await tg.openRepo(createContext({ home: root, inheritEnv: false, env }), root);
   }, 120_000);
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -87,16 +87,14 @@ describe('remote helper sole usage and capabilities controls', () => {
       const spawn = exec.spawn.bind(exec);
       exec.spawn = (options) => spawn({ ...options, cwd });
       const git = outside
-        ? new TypeGit(
-            createGitSync({
-              adapters: { exec, fs: new NodeFsAdapter() },
-              home: root,
-              inheritEnv: false,
-              env,
-            }),
-          )
+        ? {
+            runtime: { exec, fs: new NodeFsAdapter() },
+            home: root,
+            inheritEnv: false,
+            env,
+          }
         : repo;
-      const actual = await strict(git).command(command, args as never, { stdin: input });
+      const actual = await strictCommand(git, command, args as never, { stdin: input });
       expect(await snapshot()).toEqual(before);
       expect(actual.exitCode).toBe(expected.status);
       expect(actual.stdout).toBe(expected.stdout);
@@ -163,7 +161,7 @@ describe('remote helper sole usage and capabilities controls', () => {
         [['--help-all'], { operand: target() }],
         [{ operand: 'fixture' }, ['--help']],
       ]) {
-        await expect(strict(repo).command(command, args as never)).rejects.toBeInstanceOf(
+        await expect(strictCommand(repo, command, args as never)).rejects.toBeInstanceOf(
           GitArgumentError,
         );
       }
