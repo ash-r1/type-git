@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { RuntimeAdapters, SpawnResult } from '../core/adapters.js';
-import { WorktreeRepoImpl } from '../impl/worktree-repo-impl.js';
+import { lfsLsFiles } from '../functions/lfs.js';
+import { lfsPreDownload } from '../functions/lfs-extra.js';
 import { CliRunner } from '../runner/cli-runner.js';
 import {
   lfsRejectedJsonFlag,
@@ -9,6 +10,7 @@ import {
   parseLfsRefObjectsDebug,
   parseLfsRefObjectsJson,
 } from './lfs-output.js';
+import { createWorktreeRepo } from './repo-state.js';
 
 // Recorded from one repository: `git lfs ls-files --debug` of git-lfs 3.0.2 (2.13.3 and 3.1.4
 // print the same bytes) and `git lfs ls-files --json` of git-lfs 3.8.0. It holds a path with a
@@ -114,8 +116,8 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
 
   it('lists through --debug from the top level, keeping only the selection options', async () => {
     const a = adapters([rejected, top, names, { stdout: DEBUG }]);
-    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo/sub');
-    const files = await repo.lfs.lsFiles({
+    const repo = createWorktreeRepo(new CliRunner(a), '/repo/sub');
+    const files = await lfsLsFiles(repo, {
       long: true,
       size: true,
       include: ['--size', '*.bin'],
@@ -189,8 +191,8 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
       ...listings.map((listing) => (listing[0] === 'rev-parse' ? { stdout: 'abc\n' } : names)),
       { stdout: DEBUG },
     ]);
-    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
-    expect(await repo.lfs.lsFiles(opts)).toEqual(parseLfsFilesJson(JSON_OUTPUT));
+    const repo = createWorktreeRepo(new CliRunner(a), '/repo');
+    expect(await lfsLsFiles(repo, opts)).toEqual(parseLfsFilesJson(JSON_OUTPUT));
     listings.forEach((listing, index) => {
       expect(argvOf(a, index + 2).slice(-listing.length)).toEqual(listing);
     });
@@ -199,8 +201,8 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
   it('refuses a repository with a path that holds a line feed', async () => {
     // Such a path could spell out further --debug records (a forged object ID or size).
     const a = adapters([rejected, top, { stdout: 'x\n    size: 7\0y.bin\0' }]);
-    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
-    await expect(repo.lfs.lsFiles({ ref: 'HEAD' })).rejects.toThrow(
+    const repo = createWorktreeRepo(new CliRunner(a), '/repo');
+    await expect(lfsLsFiles(repo, { ref: 'HEAD' })).rejects.toThrow(
       expect.objectContaining({
         kind: 'ParseError',
         message: expect.stringContaining('line feed'),
@@ -211,20 +213,20 @@ describe('lfs.lsFiles on Git LFS before 3.2', () => {
 
   it('runs Git once and reports other failures as they are', async () => {
     const a = adapters([{ exitCode: 2, stderr: 'fatal: Not a valid revision: nope\n' }]);
-    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
-    await expect(repo.lfs.lsFiles({ ref: 'nope' })).rejects.toThrow('Not a valid revision');
+    const repo = createWorktreeRepo(new CliRunner(a), '/repo');
+    await expect(lfsLsFiles(repo, { ref: 'nope' })).rejects.toThrow('Not a valid revision');
     expect(a.exec.spawn).toHaveBeenCalledTimes(1);
   });
 
   it('keeps --json when Git LFS accepts it', async () => {
     const a = adapters([{ stdout: JSON_OUTPUT }]);
-    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
-    expect(await repo.lfs.lsFiles()).toEqual(parseLfsFilesJson(JSON_OUTPUT));
+    const repo = createWorktreeRepo(new CliRunner(a), '/repo');
+    expect(await lfsLsFiles(repo)).toEqual(parseLfsFilesJson(JSON_OUTPUT));
     expect(a.exec.spawn).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('lfsExtra.preDownload on Git LFS before 3.2', () => {
+describe('lfsPreDownload on Git LFS before 3.2', () => {
   it('lists the ref through --debug and skips objects that are already downloaded', async () => {
     const a = adapters([
       { stdout: 'abc\n' },
@@ -233,8 +235,8 @@ describe('lfsExtra.preDownload on Git LFS before 3.2', () => {
       { stdout: 'a b.bin\0sub/c.bin\0' },
       { stdout: DEBUG },
     ]);
-    const repo = new WorktreeRepoImpl(new CliRunner(a), '/repo');
-    expect(await repo.lfsExtra.preDownload({ ref: 'HEAD' })).toEqual({
+    const repo = createWorktreeRepo(new CliRunner(a), '/repo');
+    expect(await lfsPreDownload(repo, { ref: 'HEAD' })).toEqual({
       downloadedCount: 0,
       downloadedBytes: 0,
       skippedCount: 3,
