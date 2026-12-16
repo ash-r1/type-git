@@ -4,13 +4,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Git 2.47 treats an empty --file= as no file (commit and tag); earlier Git refuses it.
+const emptyFilename = gitAtLeast(2, 47);
+// `git stash export` and `git stash import` arrived in Git 2.51.
+const stashExport = gitAtLeast(2, 51);
 
 describe('native CLI scopes', () => {
   let root: string;
@@ -105,8 +109,8 @@ describe('native CLI scopes', () => {
             ...(nul ? ['-z'] : []),
           ];
           const actual = direct(['worktree', 'list', ...argv]);
-          // Git 2.25 predates worktree list --verbose and -z.
-          if (legacy && (nul || verbose)) {
+          // Git 2.36 added worktree list --verbose and -z.
+          if (!gitAtLeast(2, 36) && (nul || verbose)) {
             continue;
           }
           if (actual.status === 0) {
@@ -182,7 +186,7 @@ describe('native CLI scopes', () => {
     const emptyFileArgs = [['--file', ''], ['-m', 'empty filename'], ['--allow-empty']] as const;
     const nativeEmpty = direct(['commit', '--file=', '-m', 'empty filename', '--allow-empty']);
     // An observed legacy empty filename remains a conflicting message source.
-    if (legacy) {
+    if (!emptyFilename) {
       expect(nativeEmpty.status).not.toBe(0);
       await expect(command(repo, 'commit', emptyFileArgs)).rejects.toBeInstanceOf(GitArgumentError);
     } else {
@@ -291,7 +295,7 @@ describe('native CLI scopes', () => {
       ];
       // Older restore accepted/ignored tree-stage and staged-merge combinations.
       if (
-        legacy &&
+        !gitAtLeast(2, 43) &&
         (flags.includes('--source=HEAD') ||
           (flags.includes('--staged') &&
             flags.some((flag) => flag === '--merge' || flag.startsWith('--conflict='))))
@@ -376,7 +380,7 @@ describe('native CLI scopes', () => {
       direct(
         commandArguments('tag', [
           ['--message', 'tag message'],
-          ...(legacy ? [] : [['--file', '']]),
+          ...(emptyFilename ? [['--file', '']] : []),
           { operand: 'test-tag' },
         ]),
       ).status,
@@ -399,7 +403,8 @@ describe('native CLI scopes', () => {
       ['--all', '--no-include-untracked', '--staged'],
       ['--no-include-untracked', '--all', '--staged'],
     ]) {
-      if (process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true') {
+      // stash push --staged arrived in Git 2.35.
+      if (!gitAtLeast(2, 35)) {
         continue;
       }
       const actual = direct(['stash', 'push', ...flags]);
@@ -419,7 +424,7 @@ describe('native CLI scopes', () => {
         ).toThrow(GitArgumentError);
       }
     }
-    if (process.env.TYPE_GIT_USE_LEGACY_VERSION !== 'true') {
+    if (stashExport) {
       const exported = await command(repo, 'stash export', [['--print']]);
       expect(exported.exitCode).toBe(0);
       expect(
