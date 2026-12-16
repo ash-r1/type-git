@@ -1,19 +1,22 @@
+import type { GitContext } from '../../core/context.js';
 import type { LsRemoteOpts, LsRemoteResult } from '../../core/git.js';
 import { checkedOperand, checkedRefSortKey } from '../../core/operands.js';
 import { validateOptions } from '../../core/option-rules.js';
 import type { ExecOpts } from '../../core/types.js';
-import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
+import { contextRunner } from '../../internal/repo-state.js';
 import { parseLsRemote } from '../../parsers/index.js';
 
 /**
  * List references in a remote repository
+ *
+ * Wraps: `git ls-remote <url>`
  */
-export async function lsRemote(
-  git: GitHandle,
+export async function lsRemoteUrl(
+  ctx: GitContext,
   url: string,
   opts?: LsRemoteOpts & ExecOpts,
 ): Promise<LsRemoteResult> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   validateOptions('lsRemote', opts);
   const args = ['ls-remote'];
 

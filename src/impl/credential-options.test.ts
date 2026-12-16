@@ -649,6 +649,17 @@ describe('open() credential options against real Git', () => {
       expect(filled.stdout).toContain('password=first\n');
     });
 
+    it('keeps every fallback level as it was when the runner was created', async () => {
+      const fallback: CredentialConfig = { url: 'https://a.example', token: 'first' };
+      const scoped = await bridgedGit({ fallback });
+      fallback.url = 'https://b.example';
+      fallback.token = 'second';
+      const filled = await scoped.raw(['credential', 'fill'], {
+        stdin: 'protocol=https\nhost=a.example\n\n',
+      });
+      expect(filled.stdout).toContain('password=first\n');
+    });
+
     it('keeps the credential that credential fill prints out of the audit end event', async () => {
       const ends: string[] = [];
       const auditing = await createGit({

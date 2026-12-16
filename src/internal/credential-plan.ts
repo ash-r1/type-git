@@ -17,7 +17,7 @@ import {
 } from '../core/types.js';
 
 /** Nesting limit for `fallback`; a deeper chain is almost certainly a cycle. */
-const MAX_FALLBACK_DEPTH: number = 16;
+export const MAX_FALLBACK_DEPTH: number = 16;
 /** NUL, CR and LF would break Git's `key=value` credential protocol. */
 const PROTOCOL_BREAKING: RegExp = /[\0\n\r]/;
 
