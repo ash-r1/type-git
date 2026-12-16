@@ -3,10 +3,11 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
@@ -45,14 +46,14 @@ describe('merge strategies and tool frontends', () => {
       LC_ALL: 'C',
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
     await writeFile(join(repo.workdir, 'second'), 'two\n');
-    await repo.add('.');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'initial' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
-    await repo.add('.');
-    await repo.commit({ message: 'second' });
+    await tg.add(repo, '.');
+    await tg.commit(repo, { message: 'second' });
     for (const [key, value] of [
       ['help.format', 'man'],
       ['man.viewer', 'man'],
@@ -109,7 +110,7 @@ describe('merge strategies and tool frontends', () => {
       compare(command, [['--help']], ['--help'], true);
       compare(command, [['--help'], ['--']], ['--help', '--'], true);
       compare(command, [['--ours'], ['--help']], ['--ours', '--help'], false);
-      const actual = await strict(repo).command(command, [['--help']]);
+      const actual = await strictCommand(repo, command, [['--help']]);
       expect(actual.exitCode, actual.stderr).toBe(0);
       expect(actual.aborted).toBe(false);
     }
@@ -366,7 +367,7 @@ describe('merge strategies and tool frontends', () => {
       return;
     }
     expect(actual.status, actual.stderr).toBe(0);
-    const result = await strict(repo).command('difftool', args);
+    const result = await strictCommand(repo, 'difftool', args);
     expect(result.exitCode, result.stderr).toBe(0);
   });
   it('preserves mergetool selection and ignored request-pull tail arguments', () => {

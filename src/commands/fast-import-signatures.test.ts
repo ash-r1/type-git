@@ -3,8 +3,9 @@ import { mkdir, mkdtemp, readdir, readFile, realpath, rm, writeFile } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
-import { strict } from '../strict/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
+import { command } from '../strict/index.js';
 
 type Format = 'sha1' | 'sha256';
 type SignatureFormat = 'ssh' | 'openpgp';
@@ -461,14 +462,10 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
           context.skip(detectedReason);
           return;
         }
-        const repo = await new TypeGit({ inheritEnv: false, env }).open(actualDir);
-        const actual = await strict(repo).command(
-          'fast-import',
-          [['--quiet'], [flag, value]] as never,
-          {
-            stdin,
-          },
-        );
+        const repo = await tg.openRepo(createContext({ inheritEnv: false, env }), actualDir);
+        const actual = await command(repo, 'fast-import', [['--quiet'], [flag, value]] as never, {
+          stdin,
+        });
         expect(actual.exitCode).toBe(native.exitCode);
         expect(actual.stdout).toBe(native.stdout);
         // Preserve all other diagnostics; only the crash-report PID varies between executions.
