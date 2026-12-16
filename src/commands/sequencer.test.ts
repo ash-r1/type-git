@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -12,6 +13,12 @@ import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Releases (observed on every Git from 2.43 to 2.55) whose native parser these comparisons need:
+// rebase --empty=stop (2.45), --strategy accepted alongside cherry-pick/revert --quit (2.48),
+// and tag listings that accept a cleared --trailer vector (2.54).
+const rebaseEmptyStop = gitAtLeast(2, 45);
+const quitIgnoresStrategy = gitAtLeast(2, 48);
+const tagListTrailers = gitAtLeast(2, 54);
 describe('merge, rebase and sequencer parser grammars', () => {
   let root: string;
   let repo: WorktreeRepo;
@@ -83,7 +90,7 @@ describe('merge, rebase and sequencer parser grammars', () => {
     );
     compare('merge', [['--cleanup', 'bad'], { operand: 'HEAD' }], ['--cleanup=bad', 'HEAD']);
   });
-  it.skipIf(legacy)(
+  it.skipIf(!rebaseEmptyStop)(
     'checks immediate backend changes, implied backends and case-insensitive rebase enums',
     () => {
       for (const flags of [
@@ -153,24 +160,27 @@ describe('merge, rebase and sequencer parser grammars', () => {
       expect(result.status).not.toBe(0);
     }
   });
-  it.skipIf(legacy)('allows cleared trailer vectors in explicit and implicit tag listings', () => {
-    for (const flags of [
-      ['--list', '--no-trailer'],
-      ['--no-trailer'],
-      ['--list', '--trailer=Reviewed-by: Test', '--no-trailer'],
-      ['--contains=HEAD', '--no-trailer'],
-      ['--no-trailer', '--contains=HEAD'],
-      ['--list', '--trailer=Reviewed-by: Test'],
-      ['--list', '--no-trailer', '--trailer=Reviewed-by: Test'],
-    ]) {
-      const tokens = flags.map((flag) =>
-        flag.includes('=')
-          ? [flag.slice(0, flag.indexOf('=')), flag.slice(flag.indexOf('=') + 1)]
-          : [flag],
-      );
-      compare('tag', tokens, flags);
-    }
-  });
+  it.skipIf(!tagListTrailers)(
+    'allows cleared trailer vectors in explicit and implicit tag listings',
+    () => {
+      for (const flags of [
+        ['--list', '--no-trailer'],
+        ['--no-trailer'],
+        ['--list', '--trailer=Reviewed-by: Test', '--no-trailer'],
+        ['--contains=HEAD', '--no-trailer'],
+        ['--no-trailer', '--contains=HEAD'],
+        ['--list', '--trailer=Reviewed-by: Test'],
+        ['--list', '--no-trailer', '--trailer=Reviewed-by: Test'],
+      ]) {
+        const tokens = flags.map((flag) =>
+          flag.includes('=')
+            ? [flag.slice(0, flag.indexOf('=')), flag.slice(flag.indexOf('=') + 1)]
+            : [flag],
+        );
+        compare('tag', tokens, flags);
+      }
+    },
+  );
   it('distinguishes sequencer continuation options from merge continuation options', async () => {
     for (const name of ['cherry-pick', 'revert'] as const) {
       for (const flags of [
@@ -188,13 +198,14 @@ describe('merge, rebase and sequencer parser grammars', () => {
           flags,
         );
       }
-      if (legacy) {
+      if (!quitIgnoresStrategy) {
         expect(direct([name, '--quit', '--strategy=unused']).status).not.toBe(0);
       } else {
         compare(name, [['--quit'], ['--strategy', 'unused']], ['--quit', '--strategy=unused']);
       }
       compare(name, [['--quit'], ['--strategy-option', '']], ['--quit', '--strategy-option=']);
-      if (legacy) {
+      // Git 2.41 accepts a cleared --strategy-option vector with --quit; earlier Git refuses it.
+      if (!gitAtLeast(2, 41)) {
         expect(
           direct([name, '--quit', '--strategy-option=unused', '--no-strategy-option']).status,
         ).not.toBe(0);

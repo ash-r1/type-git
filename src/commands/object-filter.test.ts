@@ -4,11 +4,15 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { gitAtLeast } from '../../test/support/git-version.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Git 2.54 revamped combined-filter parsing and added the clone/fetch "auto" filter; the lexical
+// corpus records that grammar, so earlier Git answers it differently.
+const autoFilter = gitAtLeast(2, 54);
 const valid = [
   'blob:none',
   'blob:limit=0',
@@ -191,7 +195,7 @@ describe.skipIf(legacy)('Git 2.55 object-filter callbacks', () => {
     }
   });
 
-  it.each(scopes)('matches the independent lexical corpus in %s', (command) => {
+  it.skipIf(!autoFilter).each(scopes)('matches the independent lexical corpus in %s', (command) => {
     const maximum = (1n << BigInt(abi.longBits)) - 1n;
     compare(command, [`blob:limit=${maximum}`], true);
     compare(command, [`blob:limit=${maximum + 1n}`], false);
@@ -206,20 +210,21 @@ describe.skipIf(legacy)('Git 2.55 object-filter callbacks', () => {
     compare(command, ['BAD', null, 'blob:none'], false);
   });
 
-  it.each([
-    'clone',
-    'fetch',
-  ] as const)('exhausts all filter/reset sequences of length up to four in %s', (command) => {
-    const alphabet = ['blob:none', 'combine:blob:none+tree:1', 'auto', null];
-    let frontier: (string | null)[][] = [[]];
-    for (let depth = 0; depth < 4; depth++) {
-      frontier = frontier.flatMap((prefix) => alphabet.map((value) => [...prefix, value]));
-      for (const sequence of frontier) {
-        compare(command, sequence);
+  it.skipIf(!autoFilter).each(['clone', 'fetch'] as const)(
+    'exhausts all filter/reset sequences of length up to four in %s',
+    (command) => {
+      const alphabet = ['blob:none', 'combine:blob:none+tree:1', 'auto', null];
+      let frontier: (string | null)[][] = [[]];
+      for (let depth = 0; depth < 4; depth++) {
+        frontier = frontier.flatMap((prefix) => alphabet.map((value) => [...prefix, value]));
+        for (const sequence of frontier) {
+          compare(command, sequence);
+        }
       }
-    }
-    compare(command, ['blob:none', 'tree:1', null, 'auto'], false);
-    compare(command, ['combine:blob:none', 'tree:1', null, 'auto'], true);
-    compare(command, ['blob:none', null, 'tree:1', null, 'auto'], true);
-  }, 30000);
+      compare(command, ['blob:none', 'tree:1', null, 'auto'], false);
+      compare(command, ['combine:blob:none', 'tree:1', null, 'auto'], true);
+      compare(command, ['blob:none', null, 'tree:1', null, 'auto'], true);
+    },
+    30000,
+  );
 });

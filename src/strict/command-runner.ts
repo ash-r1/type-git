@@ -77,6 +77,22 @@ import {
 /** The argv a `command()` call spawned, recorded for the error `throwOnNonZero` throws. */
 type ExecutedCommand = { argv?: string[] };
 
+/**
+ * True when stderr starts with parse-options' command-mode conflict for `--second` after
+ * `--first`, in the wording of every release with command-mode ls-tree (observed on each Git from
+ * 2.36 to 2.55):
+ * - 2.44 and later: error: options '--second' and '--first' cannot be used together
+ * - 2.43: error: --second is incompatible with --first
+ * - 2.36 to 2.42: error: option `second' is incompatible with --first
+ */
+function lsTreeModeConflict(stderr: string, second: string, first: string): boolean {
+  return [
+    `error: options '${second}' and '${first}' cannot be used together`,
+    `error: ${second} is incompatible with ${first}`,
+    `error: option \`${second.replace(/^--/, '')}' is incompatible with ${first}`,
+  ].some((message) => stderr.startsWith(message));
+}
+
 export class StrictCommandRunner {
   private readonly runner: ReturnType<typeof cliRunnerInternals>;
 
@@ -546,9 +562,7 @@ export class StrictCommandRunner {
         observations.every(
           (r, i) =>
             r.exitCode === 129 &&
-            r.stderr.startsWith(
-              `error: options '${pairs[i]?.[0]}' and '${pairs[i]?.[1]}' cannot be used together`,
-            ),
+            lsTreeModeConflict(r.stderr, pairs[i]?.[0] ?? '', pairs[i]?.[1] ?? ''),
         )
       ) {
         lsTreeModes = 'cmdmode';
