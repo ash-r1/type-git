@@ -5317,6 +5317,19 @@
             }
           ]
         }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-exclude-parent-separated"
+            }
+          ]
+        }
       }
     ],
     "beforeHelpGroups": [
@@ -5486,6 +5499,19 @@
               "key": "operandsBeforeSeparator",
               "test": "includes",
               "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-exclude-parent-separated"
             }
           ]
         }

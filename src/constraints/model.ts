@@ -71,13 +71,24 @@ export type Predicate =
       infixes: readonly string[];
     }
   /** A list holds a revision word that the parser refuses, one Git rejects as "bad revision". */
-  | { key: string; test: 'someFails'; parser: RevisionBaseParser };
+  | { key: string; test: 'someFails'; parser: RevisionBaseParser }
+  /**
+   * A list holds a revision word that the parser refuses and, after it, a word that starts with
+   * '-' (not a lone '-'): setup_revisions reads the rest as paths and refuses that word.
+   */
+  | { key: string; test: 'failsBeforeOptionWord'; parser: RevisionBaseParser };
 /** Scalar parsers a list predicate can apply; each reads a word without platform context. */
 export type RevisionBaseParser =
   | 'revision-base'
   | 'revision-base-separated'
   | 'revision-exclude-parent'
   | 'revision-exclude-parent-separated';
+
+function revisionWordValid(item: unknown, parser: RevisionBaseParser): boolean {
+  return parser === 'revision-exclude-parent' || parser === 'revision-exclude-parent-separated'
+    ? validExcludeParent(item, parser === 'revision-exclude-parent-separated')
+    : validRevisionBase(item, parser === 'revision-base-separated');
+}
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -227,15 +238,21 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
         Array.isArray(value) &&
         value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
       );
+    case 'failsBeforeOptionWord': {
+      if (!Array.isArray(value)) {
+        return false;
+      }
+      const failed = value.findIndex((item) => !revisionWordValid(item, predicate.parser));
+      return (
+        failed >= 0 &&
+        value
+          .slice(failed + 1)
+          .some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
+      );
+    }
     case 'someFails':
       return (
-        Array.isArray(value) &&
-        value.some((item) =>
-          predicate.parser === 'revision-exclude-parent' ||
-          predicate.parser === 'revision-exclude-parent-separated'
-            ? !validExcludeParent(item, predicate.parser === 'revision-exclude-parent-separated')
-            : !validRevisionBase(item, predicate.parser === 'revision-base-separated'),
-        )
+        Array.isArray(value) && value.some((item) => !revisionWordValid(item, predicate.parser))
       );
     case 'tailIncludesNonObjectId':
       return (

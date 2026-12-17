@@ -30,3 +30,25 @@ command(git, 'log', [{ operand: '~1' }, ['--end-of-options']]);
 command(git, 'shortlog', [['--end-of-options'], { operand: 'HEAD' }, ['--'], { operand: 'f' }]);
 // @ts-expect-error Git 2.55 shortlog reads a later dash word as an option again.
 command(git, 'shortlog', [['--end-of-options'], { operand: '--summary' }]);
+// A word that never resolves starts the paths, and a dash word there is not a path.
+// @ts-expect-error The dash word after "~1" is refused.
+command(git, 'log', [['--end-of-options'], { operand: '~1' }, { operand: '-p' }]);
+// @ts-expect-error The same holds for diff-index.
+command(git, 'diff-index', [
+  ['--end-of-options'],
+  { operand: 'HEAD' },
+  { operand: '~1' },
+  { operand: '-p' },
+]);
+// A ref named "-p" may exist, so after a word that may resolve it is left to Git.
+command(git, 'log', [['--end-of-options'], { operand: 'HEAD' }, { operand: '-p' }]);
+// @ts-expect-error A word that starts with "^" and never resolves leaves diff-index no tree.
+command(git, 'diff-index', [{ operand: 'HEAD' }, { operand: '^^' }]);
+// @ts-expect-error diff-tree likewise.
+command(git, 'diff-tree', [{ operand: 'HEAD' }, { operand: '^^' }]);
+// After a tree and a word that is not a revision, a file named "^^" may exist.
+command(git, 'diff-index', [{ operand: 'HEAD' }, { operand: 'f' }, { operand: '^^' }]);
+// A file named "^^" may exist, so log leaves it to Git.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '^^' }]);
+// @ts-expect-error --ignore-missing does not skip a malformed parent number.
+command(git, 'diff-files', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]);

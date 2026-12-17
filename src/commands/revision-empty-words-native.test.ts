@@ -376,7 +376,9 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         command === 'diff-tree' &&
         result.status === 129 &&
         diagnostic.startsWith('usage:') &&
-        (words.includes('--ignore-missing') || words[0] === 'f')
+        (words.includes('--ignore-missing') || words[0] === 'f') &&
+        // "^^HEAD" never resolves: as a revision it is a bad one, as a path it leaves no tree.
+        !(words[0] === 'f' && words.includes('^^HEAD'))
       ) {
         // --ignore-missing skipped every revision, or the words were paths because "f" names no
         // revision, so no tree is left; whether a word names a revision is decided at runtime.
@@ -445,6 +447,52 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     expect(() =>
       commandArguments('log', [['-h'], ['--end-of-options'], { operand: 'HEAD' }, ['--stat']]),
     ).not.toThrow();
+  });
+
+  it('refuses a dash word after --end-of-options once an earlier word never resolves', () => {
+    const marker = ['--end-of-options'];
+    const refused: readonly (readonly [string, readonly unknown[]])[] = [
+      ...(['log', 'show', 'diff-tree', 'diff-index', 'diff-files'] as const).flatMap(
+        (command) =>
+          [
+            // The failing word starts the paths, and verify_filename refuses the dash word.
+            [command, [marker, { operand: 'HEAD' }, { operand: '~1' }, { operand: '-p' }]],
+            [command, [marker, { operand: '~1' }, { operand: '-p' }]],
+          ] as const,
+      ),
+      // A word that starts with "^" and never resolves is a bad revision; where it would be a
+      // path instead, diff-index and diff-tree are left without a tree.
+      ['diff-index', [{ operand: 'HEAD' }, { operand: '^^' }]],
+      ['diff-tree', [{ operand: 'HEAD' }, { operand: '^^' }]],
+      // --ignore-missing does not skip a malformed parent number.
+      ['diff-index', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]],
+      ['diff-files', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]],
+    ];
+    // A ref named "-p" or a file named "^^" may exist, so these depend on the repository.
+    const leftToGit: readonly (readonly [string, readonly unknown[]])[] = [
+      ['log', [marker, { operand: 'HEAD' }, { operand: '-p' }]],
+      ['diff-index', [marker, { operand: 'HEAD' }, { operand: '-p' }]],
+      ['log', [{ operand: 'HEAD' }, { operand: '^^' }]],
+      ['diff-files', [{ operand: 'HEAD' }, { operand: '^^' }]],
+    ];
+    // After a tree, "f" names no revision and starts the paths, so a later "^^" is a path; Git
+    // accepts it once a file of that name exists.
+    const afterPath = [{ operand: 'HEAD' }, { operand: 'f' }, { operand: '^^' }];
+    for (const command of ['diff-index', 'diff-tree'] as const) {
+      expect(() => commandArguments(command, afterPath as never), command).not.toThrow();
+    }
+    const words = (args: readonly unknown[]) =>
+      args.flatMap((arg) => (Array.isArray(arg) ? arg : [(arg as { operand: string }).operand]));
+    for (const [command, args] of [...refused, ...leftToGit]) {
+      const label = JSON.stringify([command, ...words(args)]);
+      expect(native([command, ...words(args)]).status, label).not.toBe(0);
+      const check = expect(() => commandArguments(command as never, args as never), label);
+      if (refused.some(([name, list]) => name === command && list === args)) {
+        check.toThrow(GitArgumentError);
+      } else {
+        check.not.toThrow();
+      }
+    }
   });
 
   /** diff-tree reads -h only after setup_revisions, and without --stdin it needs a tree. */
