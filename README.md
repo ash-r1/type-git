@@ -140,9 +140,9 @@ helpers such as `revParse` and `lsTree` in `type-git/plumbing`, and `checkout` i
 ### Checking the Git version
 
 type-git does not check the Git version at startup: commands simply run, and an older Git
-fails with its own error. The one exception is `openRepo(ctx, path, { untrusted: true })`, which
-checks for Git 2.38.0 or later itself and throws a `GitError` of kind `UnsupportedGitVersion`
-on an older Git. Call `checkVersion()` once at startup for a clear error elsewhere:
+fails with its own error. The one exception is `{ untrusted: true }`: `openRepo`, `openBareRepo` and
+`openAnyRepo` then check for Git 2.38.0 or later themselves and throw a `GitError` of kind
+`UnsupportedGitVersion` on an older Git. Call `checkVersion()` once at startup for a clear error elsewhere:
 
 ```typescript
 import { checkVersion } from 'type-git';
