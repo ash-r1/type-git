@@ -52,6 +52,26 @@ function git(args, cwd = directory) {
 }
 const operand = (value) => ({ operand: value });
 /**
+ * Pattern lists that wildmatch v2.0.1 parses or panics on (see lfs-transfer-closure-corpus.mjs),
+ * each run with -I and --exclude and with no operand or one reference.
+ */
+const PATTERNS = [
+  '[[:bogus:]]',
+  '[[:alpha',
+  'x[a-',
+  'x[a-\\\\\\',
+  'a/[a-/b',
+  '[a-,b',
+  'ok,[[:x:]]',
+  'x/[^[:nope:]]',
+  '[[:ALPHA:]]',
+  '[[:d\u0130git:]]',
+  '\\[[:x:]]',
+  'x[a\\',
+  'a[',
+  ' , ',
+];
+/**
  * A boolean value attaches with '=' (pflag reads `-j=false` too); a string value attaches to
  * a long flag and follows a short one as its own word, as the strict builder spells them.
  */
@@ -136,24 +156,7 @@ const COMMANDS = {
       [operand('HEAD\n--branches')],
       [operand('HEAD'), operand('HEAD\n--not')],
     ],
-    // Pattern lists that wildmatch v2.0.1 parses or panics on (see lfs-transfer-closure-corpus.mjs),
-    // each with -I and --exclude and with no operand or one reference.
-    extra: [
-      '[[:bogus:]]',
-      '[[:alpha',
-      'x[a-',
-  'x[a-\\\\\\',
-      'a/[a-/b',
-      '[a-,b',
-      'ok,[[:x:]]',
-      'x/[^[:nope:]]',
-      '[[:ALPHA:]]',
-      '[[:d\u0130git:]]',
-      '\\[[:x:]]',
-      'x[a\\',
-      'a[',
-      ' , ',
-    ].flatMap((pattern) =>
+    extra: PATTERNS.flatMap((pattern) =>
       [['-I', pattern], ['--exclude', pattern]].flatMap((word) => [[word], [word, operand('HEAD')]]),
     ),
   },
@@ -369,14 +372,22 @@ try {
         token[1] !== false,
     );
   for (const row of cases.filter((candidate) => !candidate.delegated && !repositoryOnly(candidate))) {
+    // The rows of the wildmatch pattern list take their own families, so they add checks
+    // rather than displace the rows of the plainer shapes.
+    const wildmatch = row.tokens.some(
+      (token) =>
+        Array.isArray(token) &&
+        ['-I', '--include', '-X', '--exclude'].includes(token[0]) &&
+        PATTERNS.includes(token[1]),
+    );
     const families = [
-      `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${row.tokens.length}`,
+      `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${wildmatch}:${row.tokens.length}`,
       ...(row.site && row.site !== 'parser'
         ? [`${row.command}:${row.site}:${JSON.stringify(row.tokens.filter(Array.isArray))}`]
         : []),
       // Each operand shape with and without --deleted, which decides the empty-reference rule.
       // The separator keeps the accepted rows after -- apart from the refused rows before it.
-      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--deleted' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
+      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--deleted' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${wildmatch}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
     ];
     const family = families.find((name) => (taken.get(name) ?? 0) < (name === families[0] ? 2 : 1));
     if (family !== undefined) {

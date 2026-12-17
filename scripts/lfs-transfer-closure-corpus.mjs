@@ -441,20 +441,26 @@ try {
   )}\n`;
   // Literal checks keep two decisive rows per command, diagnostic family and length, and one
   // row per refusal site and word; the runtime test replays every case.
+  const FILTER_FLAGS = new Set(['-I', '--include', '-X', '--exclude']);
   const typeRows = [];
   const taken = new Map();
   for (const row of cases.filter(
     // Rows that type-git refuses although git-lfs leaves them to the repository stay checked.
     (candidate) => !candidate.delegated || candidate.restricted || candidate.masked,
   )) {
+    // The rows of the wildmatch pattern list take their own families, so they add checks
+    // rather than displace the rows of the plainer shapes.
+    const wildmatch = row.tokens.some(
+      (token) => Array.isArray(token) && FILTER_FLAGS.has(token[0]) && PATTERNS.includes(token[1]),
+    );
     const families = [
-      `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${row.tokens.length}`,
+      `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${wildmatch}:${row.tokens.length}`,
       ...(row.site && row.site !== 'parser'
         ? [`${row.command}:${row.site}:${JSON.stringify(row.tokens.filter(Array.isArray))}`]
         : []),
       // Each operand shape with and without --stdin, which decides the operand counts. The
       // separator keeps the accepted rows after -- apart from the refused rows before it.
-      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--stdin' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
+      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--stdin' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${wildmatch}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
     ];
     const family = families.find((name) => (taken.get(name) ?? 0) < (name === families[0] ? 2 : 1));
     if (family !== undefined) {
