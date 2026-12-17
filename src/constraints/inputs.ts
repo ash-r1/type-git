@@ -14,6 +14,34 @@ export const INPUT_CONSTRAINTS = {
       reason: 'Conflict checkout requires exactly one object path.',
       source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
     },
+    {
+      id: 'lfsCheckout.patterns',
+      kind: 'eachScalar',
+      key: 'patterns',
+      single: true,
+      parser: 'lfs-checkout-pattern',
+      guard: [{ key: 'to', test: 'inactive' }],
+      origin: 'git',
+      reason:
+        'git-lfs hands each operand to wildmatch as a path pattern, which panics on an unknown or ' +
+        'unclosed character class or on a range or escape that ends a path component; such an ' +
+        'operand fails in every directory.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
+    },
+    {
+      id: 'lfsCheckout.patterns-empty-destination',
+      kind: 'eachScalar',
+      key: 'patterns',
+      single: true,
+      parser: 'lfs-checkout-pattern',
+      guard: [{ key: 'to', test: 'equals', value: '' }],
+      origin: 'git',
+      reason:
+        'git-lfs hands each operand to wildmatch as a path pattern, which panics on an unknown or ' +
+        'unclosed character class or on a range or escape that ends a path component; such an ' +
+        'operand fails in every directory.',
+      source: 'https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go',
+    },
   ],
   // repo.commit emits no paths, and its fixup is a free string. These stay runtime checks:
   // modeling them in CommitOpts multiplies the compiler's work on every caller of the type.

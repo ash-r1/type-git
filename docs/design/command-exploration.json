@@ -169866,7 +169866,7 @@
     },
     {
       "command": "lfs checkout",
-      "rules": 6,
+      "rules": 10,
       "domains": {
         "base": [
           "undefined",
@@ -169914,14 +169914,18 @@
       },
       "total": "12150",
       "accepted": "2088",
-      "nodes": 86,
+      "nodes": 90,
       "isolatedRuleWitnesses": {
         "lfsCheckout.stage": "{\"operands\":[\"value\"],\"ours\":true,\"theirs\":true,\"to\":\"value\"}",
         "lfsCheckout.destination-stage": "{\"operands\":[\"value\"],\"to\":\"value\"}",
         "lfsCheckout.base-destination": "{\"base\":true,\"operands\":[]}",
         "lfsCheckout.ours-destination": "{\"operands\":[],\"ours\":true}",
         "lfsCheckout.theirs-destination": "{\"operands\":[],\"theirs\":true}",
-        "lfsCheckout.conflict-path": "{\"operands\":[],\"theirs\":true,\"to\":\"value\"}"
+        "lfsCheckout.conflict-path": "{\"operands\":[],\"theirs\":true,\"to\":\"value\"}",
+        "lfsCheckout.patterns": null,
+        "lfsCheckout.patterns-empty-destination": null,
+        "cli.lfs.checkout.patterns": null,
+        "cli.lfs.checkout.patterns-empty-destination": null
       }
     },
     {

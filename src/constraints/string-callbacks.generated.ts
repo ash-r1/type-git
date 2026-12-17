@@ -220,6 +220,11 @@ export const STRING_CALLBACKS = {
     source:
       'git-lfs 3.8.0 tools.CleanPaths and filepathfilter.NewPattern over github.com/git-lfs/wildmatch v2.0.1 NewWildmatch (slashEscape, parseTokensSimple, parseComponent); each comma-separated pattern, trimmed and without one trailing slash or backslash, must not hold an unknown or unclosed character class or a range or escape at the end of a path component, which panic (exit 2).',
   },
+  'lfs-checkout-pattern': {
+    kind: 'lfs-checkout-pattern',
+    source:
+      'git-lfs 3.8.0 commands/command_checkout.go rootedPathPatterns and filepathfilter.NewPattern over github.com/git-lfs/wildmatch v2.0.1 NewWildmatch; an operand without a backslash, a leading slash, a volume name or a .. that climbs above where it starts, whose components after filepath.Clean drops each one a .. follows still hold an unknown or unclosed character class or a range or escape at the end of a component, panics (exit 2) in every directory of the working tree.',
+  },
   'lfs-migrate-ref-list-word': {
     kind: 'lfs-migrate-ref-list-word',
     source:
