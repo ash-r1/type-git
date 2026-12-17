@@ -102,10 +102,37 @@ const RULES = [
   [/^Could not checkout \(are you not in the middle of a merge\?\)/, 'conflict'],
   [/^Cannot specify both --verify-remote and --no-verify-remote$/, 'verify'],
   [/^Invalid value for --when-unverified: /, 'when-unverified'],
+  // wildmatch v2.0.1 panics while git-lfs builds the --include/--exclude filter.
+  [/^panic: (wildmatch: unknown class: |unclosed character class$|wildmatch: unclosed escape$|runtime error: index out of range )/, 'patterns'],
 ];
 const DELEGATED = new Set(['remote', 'reference', 'scan', 'dash-reference', 'object-path', 'conflict']);
 const HELP = [['-h'], ['--help'], ['--help', false]];
 const FILTERS = [['-I', 'x'], ['--include', 'x'], ['--include', ''], ['-X', 'y'], ['--exclude', 'y'], ['--exclude', '']];
+/**
+ * Pattern lists that wildmatch v2.0.1 parses or panics on, each run with -I and -X and with no
+ * operand or the origin remote: an unknown, unclosed or upper-case class, a range or escape that
+ * ends a component, a backslash that becomes a slash, and a bad pattern after a good one.
+ */
+const PATTERNS = [
+  '[[:bogus:]]',
+  '[[:alpha',
+  'x[a-',
+  'x[a-\\\\\\',
+  'x[a\\',
+  'a/[a-/b',
+  '[a-,b',
+  'ok,[[:x:]]',
+  'x/[^[:nope:]]',
+  '[[:ALPHA:]]',
+  '[[:d\u0130git:]]',
+  '\\[[:x:]]',
+  'a\\',
+  'a[',
+  ' , ',
+];
+const patternRows = PATTERNS.flatMap((pattern) =>
+  [['-I', pattern], ['--exclude', pattern]].flatMap((word) => [[word], [word, operand('origin')]]),
+);
 /** The SHA-256 of empty content, which git-lfs maps to the null device. */
 const EMPTY_OID = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
 const COMMANDS = {
@@ -154,10 +181,14 @@ const COMMANDS = {
     extra: [
       [['--json'], ['--prune'], ['--prune', false]],
       [['--prune'], ['--json'], ['--json', false]],
+      ...patternRows,
+      // --all refuses any filter before git-lfs builds it.
+      [['--all'], ['-I', '[[:bogus:]]']],
     ],
   },
   'lfs pull': {
     words: [...HELP, ['--'], ...FILTERS],
+    extra: patternRows,
     operands: [
       [],
       [operand('origin')],
@@ -410,20 +441,26 @@ try {
   )}\n`;
   // Literal checks keep two decisive rows per command, diagnostic family and length, and one
   // row per refusal site and word; the runtime test replays every case.
+  const FILTER_FLAGS = new Set(['-I', '--include', '-X', '--exclude']);
   const typeRows = [];
   const taken = new Map();
   for (const row of cases.filter(
     // Rows that type-git refuses although git-lfs leaves them to the repository stay checked.
     (candidate) => !candidate.delegated || candidate.restricted || candidate.masked,
   )) {
+    // The rows of the wildmatch pattern list take their own families, so they add checks
+    // rather than displace the rows of the plainer shapes.
+    const wildmatch = row.tokens.some(
+      (token) => Array.isArray(token) && FILTER_FLAGS.has(token[0]) && PATTERNS.includes(token[1]),
+    );
     const families = [
-      `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${row.tokens.length}`,
+      `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${wildmatch}:${row.tokens.length}`,
       ...(row.site && row.site !== 'parser'
         ? [`${row.command}:${row.site}:${JSON.stringify(row.tokens.filter(Array.isArray))}`]
         : []),
       // Each operand shape with and without --stdin, which decides the operand counts. The
       // separator keeps the accepted rows after -- apart from the refused rows before it.
-      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--stdin' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
+      `${row.command}:${row.valid}:${row.tokens.some((token) => token[0] === '--stdin' && token[1] !== false)}:${row.tokens.some((token) => Array.isArray(token) && token[0] === '--')}:${wildmatch}:${JSON.stringify(row.tokens.filter((token) => !Array.isArray(token)))}`,
     ];
     const family = families.find((name) => (taken.get(name) ?? 0) < (name === families[0] ? 2 : 1));
     if (family !== undefined) {
