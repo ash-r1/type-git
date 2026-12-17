@@ -3,7 +3,8 @@ import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
@@ -122,13 +123,13 @@ describe('diff-tree, diff-index and diff-files checks that precede a later -h', 
       GIT_COMMITTER_NAME: 'Test',
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'f'), 'one\n');
-    await repo.add('f');
-    await repo.commit({ message: 'one' });
+    await tg.add(repo, 'f');
+    await tg.commit(repo, { message: 'one' });
     await writeFile(join(repo.workdir, 'f'), 'two\n');
-    await repo.add('f');
-    await repo.commit({ message: 'two' });
+    await tg.add(repo, 'f');
+    await tg.commit(repo, { message: 'two' });
     await writeFile(join(repo.workdir, 'f'), 'three\n');
   });
   afterAll(async () => {
@@ -170,6 +171,16 @@ describe('diff-tree, diff-index and diff-files checks that precede a later -h', 
     for (const words of REF_DEPENDENT) {
       const args = [['--end-of-options'], ...tokens(words)];
       const label = JSON.stringify([command, '--end-of-options', ...words]);
+      if (command === 'diff-files' && words.length > 1) {
+        // A word before the "-" is a revision, which diff-files refuses, or a path, after which
+        // setup_revisions dies on the "-"; either way Git fails.
+        expect(() => commandArguments(command, args as never), label).toThrow(
+          /\[diff-files\.option-after-operand\]/,
+        );
+        const plain = words.map((word) => (typeof word === 'string' ? word : word.operand));
+        expect(native([command, '--end-of-options', ...plain]).status, label).not.toBe(0);
+        continue;
+      }
       expect(() => commandArguments(command, args as never), label).not.toThrow();
     }
     // A raw "--" operand would become the separator, so it is refused; use ["--"] instead.

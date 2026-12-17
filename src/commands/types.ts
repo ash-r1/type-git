@@ -33,7 +33,13 @@ import type {
   StringCallbackLiteral,
   StringCallbackValue,
 } from '../constraints/string-callback-types.js';
-import type { Constrained, ConstraintRequirement } from '../constraints/types.js';
+import type {
+  Constrained,
+  ConstraintRequirement,
+  RevisionListStatus,
+} from '../constraints/types.js';
+import type { GitContext } from '../core/context.js';
+import type { Repo } from '../core/repo.js';
 import type { GitOutputMode, RawExecOpts, RawResult } from '../core/types.js';
 import type { ArgumentsHaveLiteralNul } from './argument-string-types.js';
 import type { COMMAND_SPECS } from './generated.js';
@@ -201,6 +207,7 @@ type Empty<C extends GitCommandName> = {
     | 'operand0'
     | 'operand1'
     | 'operandLast'
+    | 'operandsBeforeLastOption'
     | 'inRepository']?: undefined;
 } & {
   operands: readonly [];
@@ -314,14 +321,25 @@ type EffectCondition<
 type EffectReadKeys<P> = P extends { key: infer K extends string }
   ? K | (P extends { valueKey: infer V extends string } ? V : never)
   : never;
-/** Membership in a list of runtime strings stays a runtime decision: the effect is not assumed. */
+/**
+ * Membership in a list of runtime strings, or a revision check on a runtime word, stays a runtime
+ * decision: the effect is not assumed.
+ */
 type WideMembership<S, P> = P extends { test: 'includes'; key: infer K extends keyof S }
   ? S[K] extends readonly (infer E)[]
     ? string extends E
       ? true
       : false
     : false
-  : false;
+  : P extends {
+        test: 'someFails';
+        key: infer K extends keyof S;
+        parser: infer Q;
+      }
+    ? RevisionListStatus<S[K], Q> extends 'unknown'
+      ? true
+      : false
+    : false;
 type Effects<S, E extends NonNullable<OptionSpec['effects']>> = [S] extends [never]
   ? never
   : E extends readonly [
@@ -1302,7 +1320,11 @@ type State<
                   Rest,
                   ApplyToken<
                     C,
-                    '$remaining' extends ReadStateKeys<C> ? Put<S, '$remaining', Rest> : S,
+                    MarkOption<
+                      C,
+                      '$remaining' extends ReadStateKeys<C> ? Put<S, '$remaining', Rest> : S,
+                      H
+                    >,
                     H,
                     Rest,
                     First,
@@ -1312,6 +1334,49 @@ type State<
                   O
                 >
             : S;
+/**
+ * Record the operands before an option word, or a lone "-" operand, that precedes "--":
+ * setup_revisions takes every word after the first non-revision word as a path and dies on a
+ * later option word. After --ignore-missing or --walk-reflogs a later word may not become a
+ * path, so the record stops there; a state that may hold either option also keeps its record.
+ */
+type MarkOption<
+  C extends GitCommandName,
+  S,
+  H,
+> = 'operandsBeforeLastOption' extends ReadStateKeys<C>
+  ? S extends { ended: true }
+    ? S
+    : MayStopMarking<S> extends true
+      ? S
+      : [H] extends [{ operand: infer V }]
+        ? [V] extends ['-']
+          ? MarkedOperands<S>
+          : S
+        : H extends readonly ['--']
+          ? S
+          : H extends readonly [string, ...unknown[]]
+            ? MarkedOperands<S>
+            : S
+  : S;
+type MarkedOperands<S> = Put<
+  S,
+  'operandsBeforeLastOption',
+  S extends { operandsBeforeSeparator: infer P } ? P : readonly []
+>;
+type MayStopMarking<S> = S extends { 'ignore-missing': infer V }
+  ? true extends V
+    ? true
+    : S extends { 'walk-reflogs': infer W }
+      ? true extends W
+        ? true
+        : false
+      : false
+  : S extends { 'walk-reflogs': infer W }
+    ? true extends W
+      ? true
+      : false
+    : false;
 /** A bad reached callback stays invalid even when another input-union arm exits. */
 type InvalidPass = { invalidParserPass: true };
 type RemainingOptions<C extends GitCommandName> =
@@ -3030,6 +3095,68 @@ export interface GitCommandClient {
     opts?: GitCommandExecOpts,
   ): Promise<RawResult>;
   command<C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+    command: C,
+    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    opts: GitCommandExecOpts<GitOutputMode> | undefined,
+  ): Promise<RawResult<string | Uint8Array>>;
+}
+
+/** Where a grammar-checked command runs: in a repository, or with no repository selected. */
+export type GitCommandTarget = Repo | GitContext;
+
+/** Signature of `command()` from `type-git/strict`. */
+export interface GitCommandFunction {
+  <C extends UsageCommand, const A extends readonly unknown[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
+  ): Promise<RawResult<Uint8Array>>;
+  <C extends UsageCommand, const A extends readonly unknown[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
+  <C extends UsageCommand, const A extends readonly unknown[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedUsageArguments<C, A>>,
+    opts: GitCommandExecOpts<GitOutputMode> | undefined,
+  ): Promise<RawResult<string | Uint8Array>>;
+
+  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
+  ): Promise<RawResult<Uint8Array>>;
+  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
+  <C extends DocumentationCommand, const A extends DocumentationPrefix>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
+    opts: GitCommandExecOpts<GitOutputMode> | undefined,
+  ): Promise<RawResult<string | Uint8Array>>;
+  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
+  ): Promise<RawResult<Uint8Array>>;
+  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+    target: GitCommandTarget,
+    command: C,
+    args: A & NoInfer<CheckedCommandArguments<C, A>>,
+    opts?: GitCommandExecOpts,
+  ): Promise<RawResult>;
+  <C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
+    target: GitCommandTarget,
     command: C,
     args: A & NoInfer<CheckedCommandArguments<C, A>>,
     opts: GitCommandExecOpts<GitOutputMode> | undefined,

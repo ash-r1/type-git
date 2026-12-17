@@ -49,6 +49,31 @@ export function checkedOperands(
   return [...values];
 }
 
+/** A Git LFS object ID: the SHA-256 of the content, as a pointer file spells it. */
+const LFS_OBJECT_ID = /^[0-9a-f]{64}$/;
+
+/**
+ * Return Git LFS object IDs unchanged, or throw when one is not 64 lowercase hexadecimal
+ * digits. `git lfs push --object-id` joins each ID into a path below `.git/lfs/objects`
+ * without checking its form, so an ID such as `../../../file` names a file outside the
+ * object store, which it then uploads.
+ */
+export function checkedLfsObjectIds(
+  command: string,
+  name: string,
+  values: readonly string[],
+): string[] {
+  for (const value of values) {
+    if (!LFS_OBJECT_ID.test(value)) {
+      throw new GitArgumentError(
+        `${command}: ${name} must be a SHA-256 object ID of 64 lowercase hexadecimal digits ` +
+          `(got ${JSON.stringify(value)}).`,
+      );
+    }
+  }
+  return [...values];
+}
+
 /** Return a new branch name unchanged, or throw when Git refuses it in every repository. */
 export function checkedNewBranchName(command: string, name: string, value: string): string {
   if (branchNameSyntax(value) === false) {

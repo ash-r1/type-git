@@ -32,6 +32,7 @@ import { remoteSetHeadConstraints } from './commands/remote-set-head.js';
 import { resetConstraints } from './commands/reset.js';
 import { restoreConstraints } from './commands/restore.js';
 import { revertConstraints } from './commands/revert.js';
+import { rmConstraints } from './commands/rm.js';
 import { showConstraints } from './commands/show.js';
 import { stashPushConstraints } from './commands/stash-push.js';
 import { statusConstraints } from './commands/status.js';
@@ -47,6 +48,7 @@ export const COMMAND_CONSTRAINTS = {
   lfsMigrateImport: lfsMigrateImportConstraints,
   lfsMigrateExport: lfsMigrateExportConstraints,
   reset: resetConstraints,
+  rm: rmConstraints,
   stashPush: stashPushConstraints,
   tagCreate: tagCreateConstraints,
   submoduleUpdate: submoduleUpdateConstraints,

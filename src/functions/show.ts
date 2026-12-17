@@ -1,11 +1,22 @@
 import { checkedOperand } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { ShowOpts } from '../core/repo.js';
+import type { ShowOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Show various types of objects
+ *
+ * Wraps: `git show`
+ *
+ * @example
+ * ```typescript
+ * const content = await git.show(repo, 'HEAD:README.md');
+ * const commitInfo = await git.show(repo, 'abc123');
+ * ```
+ */
 export async function show(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   object: string,
   opts?: ShowOpts & ExecOpts,
 ): Promise<string> {

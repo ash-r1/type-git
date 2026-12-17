@@ -4332,8 +4332,58 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ]
   },
   "show": {
     "source": "builtin/log.c; revision.c; diff.c; diff-merges.c",
@@ -4713,8 +4763,58 @@
     "initial": {
       "no-walk": true,
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ]
   },
   "diff": {
     "source": "builtin/diff.c; revision.c; diff.c; diff-merges.c",
@@ -5129,8 +5229,58 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^",
-      "separator-operand": "--"
+      "separator-operand": "--",
+      "dotdot-operand": ".."
     },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ],
     "beforeHelpGroups": [
       "diff",
       "revision"
@@ -5251,8 +5401,58 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^",
-      "separator-operand": "--"
+      "separator-operand": "--",
+      "dotdot-operand": ".."
     },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ],
     "beforeHelpGroups": [
       "diff",
       "revision"
@@ -5386,8 +5586,58 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^",
-      "separator-operand": "--"
+      "separator-operand": "--",
+      "dotdot-operand": ".."
     },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ],
     "beforeHelpGroups": [
       "diff",
       "revision"
@@ -6475,7 +6725,8 @@
     },
     "initial": {
       "S": false,
-      "empty-operand": ""
+      "empty-operand": "",
+      "no-walk": true
     },
     "inheritedOptionMarker": "revision-argument",
     "parserExit": {
@@ -6577,7 +6828,8 @@
     },
     "initial": {
       "S": false,
-      "empty-operand": ""
+      "empty-operand": "",
+      "no-walk": true
     },
     "inheritedOptionMarker": "revision-argument",
     "parserExit": {
@@ -12192,6 +12444,82 @@
           "reason": "Git 2.55.0 blame stops its option pass at --end-of-options but passes the next word to setup_revisions, which still reads it as an option (even --output=<file>), and a later --help-all or -h is not a help request there. Use [\"--\"] to end the options. Help given before the marker still exits.",
           "source": "Git 2.55.0 builtin/blame.c:cmd_blame (parse_options_step PARSE_OPT_END_OF_OPTIONS, then setup_revisions on the remaining words)"
         }
+      },
+      "--max-count": {
+        "key": "max-count",
+        "value": "integer",
+        "parser": "revision-count",
+        "effects": [
+          {
+            "key": "max-count-mode",
+            "set": "newest"
+          }
+        ],
+        "checks": [
+          {
+            "id": "revision.count-after-oldest",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count cannot follow --max-count-oldest.",
+            "when": [
+              {
+                "key": "max-count-mode",
+                "test": "equals",
+                "value": "oldest"
+              }
+            ]
+          }
+        ]
+      },
+      "--max-count-oldest": {
+        "key": "max-count",
+        "value": "integer",
+        "parser": "revision-count",
+        "effects": [
+          {
+            "key": "max-count-mode",
+            "set": "oldest"
+          }
+        ],
+        "checks": [
+          {
+            "id": "revision.oldest-after-count",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count-oldest rejects a preceding count other than -1 unless oldest mode is already selected.",
+            "when": [
+              {
+                "key": "max-count-mode",
+                "test": "notEquals",
+                "value": "oldest"
+              },
+              {
+                "key": "max-count",
+                "test": "present"
+              },
+              {
+                "key": "max-count",
+                "test": "notEquals",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "id": "revision.oldest-after-skip",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count-oldest rejects a preceding positive skip count.",
+            "when": [
+              {
+                "key": "skip",
+                "test": "positive"
+              }
+            ]
+          }
+        ]
       }
     },
     "numericOption": {
@@ -12203,13 +12531,7 @@
         "bits": 32,
         "signed": true,
         "conversion": "checked"
-      },
-      "effects": [
-        {
-          "key": "no-walk",
-          "set": false
-        }
-      ]
+      }
     },
     "parserExit": {
       "flags": [
@@ -12302,6 +12624,82 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--max-count": {
+        "key": "max-count",
+        "value": "integer",
+        "parser": "revision-count",
+        "effects": [
+          {
+            "key": "max-count-mode",
+            "set": "newest"
+          }
+        ],
+        "checks": [
+          {
+            "id": "revision.count-after-oldest",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count cannot follow --max-count-oldest.",
+            "when": [
+              {
+                "key": "max-count-mode",
+                "test": "equals",
+                "value": "oldest"
+              }
+            ]
+          }
+        ]
+      },
+      "--max-count-oldest": {
+        "key": "max-count",
+        "value": "integer",
+        "parser": "revision-count",
+        "effects": [
+          {
+            "key": "max-count-mode",
+            "set": "oldest"
+          }
+        ],
+        "checks": [
+          {
+            "id": "revision.oldest-after-count",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count-oldest rejects a preceding count other than -1 unless oldest mode is already selected.",
+            "when": [
+              {
+                "key": "max-count-mode",
+                "test": "notEquals",
+                "value": "oldest"
+              },
+              {
+                "key": "max-count",
+                "test": "present"
+              },
+              {
+                "key": "max-count",
+                "test": "notEquals",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "id": "revision.oldest-after-skip",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count-oldest rejects a preceding positive skip count.",
+            "when": [
+              {
+                "key": "skip",
+                "test": "positive"
+              }
+            ]
+          }
+        ]
       }
     },
     "numericOption": {
@@ -12313,13 +12711,7 @@
         "bits": 32,
         "signed": true,
         "conversion": "checked"
-      },
-      "effects": [
-        {
-          "key": "no-walk",
-          "set": false
-        }
-      ]
+      }
     },
     "parserExit": {
       "flags": [
@@ -12800,6 +13192,82 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--max-count": {
+        "key": "max-count",
+        "value": "integer",
+        "parser": "revision-count",
+        "effects": [
+          {
+            "key": "max-count-mode",
+            "set": "newest"
+          }
+        ],
+        "checks": [
+          {
+            "id": "revision.count-after-oldest",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count cannot follow --max-count-oldest.",
+            "when": [
+              {
+                "key": "max-count-mode",
+                "test": "equals",
+                "value": "oldest"
+              }
+            ]
+          }
+        ]
+      },
+      "--max-count-oldest": {
+        "key": "max-count",
+        "value": "integer",
+        "parser": "revision-count",
+        "effects": [
+          {
+            "key": "max-count-mode",
+            "set": "oldest"
+          }
+        ],
+        "checks": [
+          {
+            "id": "revision.oldest-after-count",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count-oldest rejects a preceding count other than -1 unless oldest mode is already selected.",
+            "when": [
+              {
+                "key": "max-count-mode",
+                "test": "notEquals",
+                "value": "oldest"
+              },
+              {
+                "key": "max-count",
+                "test": "present"
+              },
+              {
+                "key": "max-count",
+                "test": "notEquals",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "id": "revision.oldest-after-skip",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count-oldest rejects a preceding positive skip count.",
+            "when": [
+              {
+                "key": "skip",
+                "test": "positive"
+              }
+            ]
+          }
+        ]
       }
     },
     "numericOption": {
@@ -12811,13 +13279,7 @@
         "bits": 32,
         "signed": true,
         "conversion": "checked"
-      },
-      "effects": [
-        {
-          "key": "no-walk",
-          "set": false
-        }
-      ]
+      }
     },
     "parserExit": {
       "flags": [
@@ -12961,8 +13423,58 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ]
   },
   "shortlog": {
     "tables": [
@@ -12998,6 +13510,119 @@
       "--help-all": {
         "key": "help",
         "value": "flag"
+      },
+      "--filter": {
+        "key": "filter",
+        "value": "string",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --filter as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        }
+      },
+      "--no-filter": {
+        "key": "filter",
+        "value": "flag",
+        "clear": true,
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --no-filter as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        }
+      },
+      "--single-worktree": {
+        "key": "single-worktree",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --single-worktree as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        }
+      },
+      "--stdin": {
+        "key": "stdin",
+        "value": "flag",
+        "rejectedWhenReached": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --stdin as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        }
+      },
+      "--max-count": {
+        "key": "max-count",
+        "value": "integer",
+        "parser": "revision-count",
+        "effects": [
+          {
+            "key": "max-count-mode",
+            "set": "newest"
+          }
+        ],
+        "checks": [
+          {
+            "id": "revision.count-after-oldest",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count cannot follow --max-count-oldest.",
+            "when": [
+              {
+                "key": "max-count-mode",
+                "test": "equals",
+                "value": "oldest"
+              }
+            ]
+          }
+        ]
+      },
+      "--max-count-oldest": {
+        "key": "max-count",
+        "value": "integer",
+        "parser": "revision-count",
+        "effects": [
+          {
+            "key": "max-count-mode",
+            "set": "oldest"
+          }
+        ],
+        "checks": [
+          {
+            "id": "revision.oldest-after-count",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count-oldest rejects a preceding count other than -1 unless oldest mode is already selected.",
+            "when": [
+              {
+                "key": "max-count-mode",
+                "test": "notEquals",
+                "value": "oldest"
+              },
+              {
+                "key": "max-count",
+                "test": "present"
+              },
+              {
+                "key": "max-count",
+                "test": "notEquals",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "id": "revision.oldest-after-skip",
+            "kind": "forbid",
+            "origin": "git",
+            "source": "Git 2.55.0 revision.c:handle_revision_opt/setup_revisions",
+            "reason": "--max-count-oldest rejects a preceding positive skip count.",
+            "when": [
+              {
+                "key": "skip",
+                "test": "positive"
+              }
+            ]
+          }
+        ]
       }
     },
     "parserExit": {
@@ -13022,18 +13647,70 @@
         "bits": 32,
         "signed": true,
         "conversion": "checked"
-      },
-      "effects": [
-        {
-          "key": "no-walk",
-          "set": false
-        }
-      ]
+      }
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ],
+    "setupRevisionsOptionFlags": [
+      "--all",
+      "--alternate-refs",
+      "--bisect",
+      "--branches",
+      "--do-walk",
+      "--exclude",
+      "--exclude-hidden",
+      "--glob",
+      "--indexed-objects",
+      "--no-walk",
+      "--not",
+      "--reflog",
+      "--remotes",
+      "--tags"
+    ]
   },
   "show-branch": {
     "tables": [

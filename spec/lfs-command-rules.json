@@ -267,6 +267,61 @@
       "origin": "git",
       "reason": "Git LFS requires this operand count in the selected mode.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go"
+    },
+    {
+      "id": "cli.lfs.fetch.option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includesOptionWord"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: git-lfs resolves each reference operand with git rev-parse <ref> --symbolic-full-name <ref>, which reads a dash-prefixed reference such as --all or --branches as an option, so lfs fetch fetches for the refs it lists instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory. Such operands are refused, even after --.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go"
+    },
+    {
+      "id": "cli.lfs.fetch.include-patterns",
+      "kind": "eachScalar",
+      "key": "include",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
+    },
+    {
+      "id": "cli.lfs.fetch.exclude-patterns",
+      "kind": "eachScalar",
+      "key": "exclude",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
+    }
+  ],
+  "lfs pull": [
+    {
+      "id": "cli.lfs.pull.include-patterns",
+      "kind": "eachScalar",
+      "key": "include",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
+    },
+    {
+      "id": "cli.lfs.pull.exclude-patterns",
+      "kind": "eachScalar",
+      "key": "exclude",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
     }
   ],
   "lfs push": [
@@ -330,6 +385,69 @@
       "origin": "git",
       "reason": "Git LFS requires this operand count in the selected mode.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go"
+    },
+    {
+      "id": "cli.lfs.push.option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includesOptionWord"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: git-lfs resolves a reference operand with git rev-parse <ref> --symbolic-full-name <ref> and passes it to git rev-list --stdin as a line, which read a dash-prefixed reference such as --all or --branches as an option or pseudo-option, so lfs push uploads the objects of every ref instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory, and no object ID starts with a dash. Such operands are refused, even after --.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go"
+    },
+    {
+      "id": "cli.lfs.push.object-id-form",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "object-id",
+          "test": "active"
+        },
+        {
+          "key": "operands",
+          "test": "tailIncludesNonObjectId"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "type-git restriction: with --object-id, git-lfs refuses an object ID shorter than four characters but otherwise joins it into a path below .git/lfs/objects without checking its form, so an ID such as ../../../file names a file outside the object store, which lfs push then uploads. Object IDs other than 64 lowercase hexadecimal digits (SHA-256) are refused.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/fs/fs.go"
+    }
+  ],
+  "lfs checkout": [
+    {
+      "id": "cli.lfs.checkout.patterns",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-checkout-pattern",
+      "guard": [
+        {
+          "key": "to",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "git-lfs hands each operand to wildmatch as a path pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component; such an operand fails in every directory.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go"
+    },
+    {
+      "id": "cli.lfs.checkout.patterns-empty-destination",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-checkout-pattern",
+      "guard": [
+        {
+          "key": "to",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "git-lfs hands each operand to wildmatch as a path pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component; such an operand fails in every directory.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go"
     }
   ],
   "lfs pre-push": [
@@ -553,6 +671,26 @@
       "origin": "type-git",
       "reason": "type-git restriction: git-lfs joins the references with line feeds for git rev-list --stdin, so a line feed inside a reference starts another line, which rev-list reads as a revision or a pseudo-option such as --branches. Such references are refused.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/rev_list_scanner.go"
+    },
+    {
+      "id": "cli.lfs.ls-files.include-patterns",
+      "kind": "eachScalar",
+      "key": "include",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
+    },
+    {
+      "id": "cli.lfs.ls-files.exclude-patterns",
+      "kind": "eachScalar",
+      "key": "exclude",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
     }
   ],
   "lfs unlock": [
@@ -750,6 +888,97 @@
       "origin": "git",
       "reason": "Pointer reporting accepts follow, no-follow, or ignore.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate_info.go"
+    },
+    {
+      "id": "cli.lfs.migrate.info.ref-word",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-migrate-ref-word",
+      "origin": "type-git",
+      "reason": "git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.info.include-ref-word",
+      "kind": "eachScalar",
+      "key": "include-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.info.exclude-ref-word",
+      "kind": "eachScalar",
+      "key": "exclude-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    }
+  ],
+  "lfs migrate import": [
+    {
+      "id": "cli.lfs.migrate.import.ref-word",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-migrate-ref-word",
+      "guard": [
+        {
+          "key": "no-rewrite",
+          "test": "inactive"
+        }
+      ],
+      "origin": "type-git",
+      "reason": "git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.import.include-ref-word",
+      "kind": "eachScalar",
+      "key": "include-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.import.exclude-ref-word",
+      "kind": "eachScalar",
+      "key": "exclude-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    }
+  ],
+  "lfs migrate export": [
+    {
+      "id": "cli.lfs.migrate.export.ref-word",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-migrate-ref-word",
+      "origin": "type-git",
+      "reason": "git-lfs passes each reference name to git rev-parse and git rev-list --stdin, which read a leading dash as an option.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.export.include-ref-word",
+      "kind": "eachScalar",
+      "key": "include-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
+    },
+    {
+      "id": "cli.lfs.migrate.export.exclude-ref-word",
+      "kind": "eachScalar",
+      "key": "exclude-ref",
+      "parser": "lfs-migrate-ref-list-word",
+      "origin": "type-git",
+      "reason": "git-lfs writes each --include-ref and --exclude-ref field to git rev-list --stdin without resolving it, where a leading dash is read as an option and a line end starts another line.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_migrate.go"
     }
   ]
 }

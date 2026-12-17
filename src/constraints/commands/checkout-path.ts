@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { git } from './helpers.js';
+import { git, pathspecFileNulRequiresFile } from './helpers.js';
 
 export const checkoutPathConstraints = [
   {
@@ -34,4 +34,5 @@ export const checkoutPathConstraints = [
     reason: 'Git rejects --theirs with --force when checking out paths.',
     source: git('builtin/checkout.c'),
   },
+  pathspecFileNulRequiresFile('checkoutPath', 'builtin/checkout.c'),
 ] as const satisfies readonly Constraint[];

@@ -39,8 +39,63 @@ describe('finite constraint exploration', () => {
     expect(violations([rule], { words: ['a', 'b^@', 'c'] })).toHaveLength(1);
     expect(violations([rule], { words: ['a', 'b^@'] })).toEqual([]);
     expect(violations([rule], { words: ['a^@', 'b^@'] })).toEqual([]);
+    // The suffix alone is a word of its own ("^@" is ^HEAD), so it counts.
+    expect(violations([rule], { words: ['a', '^@'] })).toHaveLength(1);
+    expect(violations([rule], { words: ['^@', 'b^@'] })).toEqual([]);
+    const one: Constraint = {
+      ...evidence,
+      id: 'one-revision',
+      kind: 'forbid',
+      when: [{ key: 'words', test: 'countWithoutSuffix', suffix: '^@', atLeast: 1 }],
+    };
+    expect(violations([one], { words: ['^@'] })).toHaveLength(1);
+    expect(violations([one], { words: ['x^@'] })).toEqual([]);
     expect(violations([rule], { words: ['a'] })).toEqual([]);
     expect(violations([rule], { words: 'ab' })).toEqual([]);
+    expect(violations([rule], {})).toEqual([]);
+  });
+
+  it('checks that no operand follows an odd number of flag words', () => {
+    const rule: Constraint = {
+      ...evidence,
+      id: 'interesting-words',
+      kind: 'forbid',
+      when: [{ key: 'tokens', test: 'noOperandAfterOddFlag', flag: '--not' }],
+    };
+    expect(violations([rule], { tokens: [] })).toHaveLength(1);
+    expect(violations([rule], { tokens: [{ operand: 'a' }, ['--not']] })).toHaveLength(1);
+    expect(violations([rule], { tokens: [['--not'], ['--not'], { operand: 'a' }] })).toHaveLength(
+      1,
+    );
+    expect(violations([rule], { tokens: [['--not'], { operand: 'a' }] })).toEqual([]);
+    // A first pass can drop "--", so a later --not word still flips.
+    expect(violations([rule], { tokens: [['--not'], ['--'], { operand: 'a' }] })).toEqual([]);
+    expect(
+      violations([rule], {
+        tokens: [{ operand: 'a' }, ['--'], { operand: '--not' }, { operand: 'b' }],
+      }),
+    ).toEqual([]);
+    expect(
+      violations([rule], { tokens: [{ operand: 'a' }, ['--'], { operand: '--not' }] }),
+    ).toHaveLength(1);
+    expect(violations([rule], { tokens: ['a'] })).toEqual([]);
+    expect(violations([rule], { tokens: 'a' })).toEqual([]);
+  });
+
+  it('checks that no word starts with a prefix or holds an infix', () => {
+    const rule: Constraint = {
+      ...evidence,
+      id: 'positive-words',
+      kind: 'forbid',
+      when: [{ key: 'words', test: 'noneMarked', prefixes: ['^'], infixes: ['..', '^!'] }],
+    };
+    expect(violations([rule], { words: [] })).toHaveLength(1);
+    expect(violations([rule], { words: ['a', 'b^@'] })).toHaveLength(1);
+    expect(violations([rule], { words: ['a', '^b'] })).toEqual([]);
+    expect(violations([rule], { words: ['a..b'] })).toEqual([]);
+    expect(violations([rule], { words: ['a^!'] })).toEqual([]);
+    expect(violations([rule], { words: [1] })).toEqual([]);
+    expect(violations([rule], { words: 'a' })).toEqual([]);
     expect(violations([rule], {})).toEqual([]);
   });
 

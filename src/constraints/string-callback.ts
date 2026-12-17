@@ -1,3 +1,10 @@
+import {
+  lfsBytes,
+  lfsByteUnit,
+  lfsCheckoutPattern,
+  lfsWildmatchPatterns,
+  pflagCsv,
+} from './scalars.js';
 import { STRING_CALLBACKS } from './string-callbacks.generated.js';
 
 export type StringCallbackProfile = { source: string } & (
@@ -32,6 +39,12 @@ export type StringCallbackProfile = { source: string } & (
     }
   | { kind: 'first-separator'; separator: string; allowUnseparated: boolean }
   | { kind: 'alpha-prefix'; separator: string; allowed: readonly string[] }
+  | { kind: 'lfs-bytes' }
+  | { kind: 'lfs-byte-unit' }
+  | { kind: 'pflag-csv' }
+  | { kind: 'lfs-migrate-ref-list-word' }
+  | { kind: 'lfs-wildmatch-patterns' }
+  | { kind: 'lfs-checkout-pattern' }
 );
 export type StringCallbackParser = keyof typeof STRING_CALLBACKS;
 /** Recognize only profiles declared by the source-audited callback registry. */
@@ -52,6 +65,10 @@ export function parseStringCallback(
   const profile: StringCallbackProfile = STRING_CALLBACKS[parser];
   if (value === true && (profile.kind === 'rename-score' || profile.kind === 'dirstat-params')) {
     return { valid: true, value };
+  }
+  if (profile.kind === 'lfs-bytes' && typeof value === 'number') {
+    // A number is sent as its JavaScript text, which ParseBytes then reads.
+    return { valid: lfsBytes(value) !== undefined, value };
   }
   if (typeof value !== 'string') {
     return { valid: false };
@@ -160,6 +177,28 @@ export function parseStringCallback(
         profile.exact.includes(value) ||
         profile.prefixes.some((prefix) => value.startsWith(prefix)) ||
         (value === '' && 'allowEmpty' in profile && profile.allowEmpty === true),
+      value,
+    };
+  }
+  if (profile.kind === 'lfs-bytes') {
+    return { valid: lfsBytes(value) !== undefined, value };
+  }
+  if (profile.kind === 'lfs-byte-unit') {
+    return { valid: lfsByteUnit(value) !== undefined, value };
+  }
+  if (profile.kind === 'lfs-wildmatch-patterns') {
+    return { valid: lfsWildmatchPatterns(value), value };
+  }
+  if (profile.kind === 'lfs-checkout-pattern') {
+    return { valid: lfsCheckoutPattern(value), value };
+  }
+  if (profile.kind === 'pflag-csv') {
+    return { valid: pflagCsv(value) !== undefined, value };
+  }
+  if (profile.kind === 'lfs-migrate-ref-list-word') {
+    const fields = /[\r\n]/.test(value) ? undefined : pflagCsv(value);
+    return {
+      valid: fields !== undefined && !fields.some((field) => field.startsWith('-')),
       value,
     };
   }

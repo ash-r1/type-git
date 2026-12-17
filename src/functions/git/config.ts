@@ -1,3 +1,4 @@
+import type { GitContext } from '../../core/context.js';
 import type { GlobalConfigListOpts } from '../../core/git.js';
 import { checkedConfigKey } from '../../core/operands.js';
 import type {
@@ -9,43 +10,51 @@ import type {
 } from '../../core/repo.js';
 import type { ExecOpts } from '../../core/types.js';
 import { listConfig, readConfig, readTypedConfig } from '../../internal/config.js';
-import { type GitHandle, gitStateOf } from '../../internal/repo-state.js';
+import { contextRunner } from '../../internal/repo-state.js';
 
 /**
  * Get a typed global config value
+ *
+ * Wraps: `git config --global --get <key>`
+ *
+ * @returns Config value or undefined if not set
  */
-export async function configGet<K extends ConfigKey>(
-  git: GitHandle,
+export async function globalConfigGet<K extends ConfigKey>(
+  ctx: GitContext,
   key: K,
   opts?: ExecOpts,
 ): Promise<ConfigSchema[K] | undefined> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   const values = await readTypedConfig(runner, { type: 'global' }, key, opts);
   return values.at(-1);
 }
 
 /**
  * Get all values for a typed multi-valued global config key
+ *
+ * Wraps: `git config --global --get-all <key>`
  */
-export async function configGetAll<K extends ConfigKey>(
-  git: GitHandle,
+export async function globalConfigGetAll<K extends ConfigKey>(
+  ctx: GitContext,
   key: K,
   opts?: ExecOpts,
 ): Promise<ConfigSchema[K][]> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   return readTypedConfig(runner, { type: 'global' }, key, opts, true);
 }
 
 /**
  * Set a typed global config value
+ *
+ * Wraps: `git config --global <key> <value>`
  */
-export async function configSet<K extends ConfigKey>(
-  git: GitHandle,
+export async function globalConfigSet<K extends ConfigKey>(
+  ctx: GitContext,
   key: K,
   value: ConfigSchema[K],
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   await runner.runOrThrow(
     { type: 'global' },
     ['config', '--global', '--', checkedConfigKey('config.set', 'key', key), String(value)],
@@ -57,14 +66,16 @@ export async function configSet<K extends ConfigKey>(
 
 /**
  * Add a value to a typed multi-valued global config key
+ *
+ * Wraps: `git config --global --add <key> <value>`
  */
-export async function configAdd<K extends ConfigKey>(
-  git: GitHandle,
+export async function globalConfigAdd<K extends ConfigKey>(
+  ctx: GitContext,
   key: K,
   value: ConfigSchema[K],
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   await runner.runOrThrow(
     { type: 'global' },
     [
@@ -81,13 +92,15 @@ export async function configAdd<K extends ConfigKey>(
 
 /**
  * Unset a typed global config value
+ *
+ * Wraps: `git config --global --unset <key>`
  */
-export async function configUnset<K extends ConfigKey>(
-  git: GitHandle,
+export async function globalConfigUnset<K extends ConfigKey>(
+  ctx: GitContext,
   key: K,
   opts?: ExecOpts,
 ): Promise<void> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   await runner.runOrThrow(
     { type: 'global' },
     ['config', '--global', '--unset', checkedConfigKey('config.unset', 'key', key)],
@@ -99,44 +112,50 @@ export async function configUnset<K extends ConfigKey>(
 
 /**
  * Get a raw global config value (for arbitrary keys)
+ *
+ * Wraps: `git config --global --get <key>`
+ *
+ * @returns Config value or undefined if not set
  */
-export function configGetRaw(
-  git: GitHandle,
+export function globalConfigGetRaw(
+  ctx: GitContext,
   key: string,
   opts: ConfigGetOpts & { all: true } & ExecOpts,
 ): Promise<string[]>;
 
-export function configGetRaw(
-  git: GitHandle,
+export function globalConfigGetRaw(
+  ctx: GitContext,
   key: string,
   opts?: ConfigGetOpts & { all?: false } & ExecOpts,
 ): Promise<string | undefined>;
 
-export function configGetRaw(
-  git: GitHandle,
+export function globalConfigGetRaw(
+  ctx: GitContext,
   key: string,
   opts?: ConfigGetOpts & ExecOpts,
 ): Promise<string | string[] | undefined>;
 
-export async function configGetRaw(
-  git: GitHandle,
+export async function globalConfigGetRaw(
+  ctx: GitContext,
   key: string,
   opts?: ConfigGetOpts & ExecOpts,
 ): Promise<string | string[] | undefined> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   return readConfig(runner, { type: 'global' }, key, opts);
 }
 
 /**
  * Set a raw global config value (for arbitrary keys)
+ *
+ * Wraps: `git config --global <key> <value>`
  */
-export async function configSetRaw(
-  git: GitHandle,
+export async function globalConfigSetRaw(
+  ctx: GitContext,
   key: string,
   value: string,
   opts?: ConfigSetOpts & ExecOpts,
 ): Promise<void> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   const args = ['config', '--global'];
 
   if (opts?.add) {
@@ -152,9 +171,15 @@ export async function configSetRaw(
 
 /**
  * Unset a raw global config value (for arbitrary keys)
+ *
+ * Wraps: `git config --global --unset <key>`
  */
-export async function configUnsetRaw(git: GitHandle, key: string, opts?: ExecOpts): Promise<void> {
-  const { runner } = gitStateOf(git);
+export async function globalConfigUnsetRaw(
+  ctx: GitContext,
+  key: string,
+  opts?: ExecOpts,
+): Promise<void> {
+  const runner = contextRunner(ctx);
   await runner.runOrThrow(
     { type: 'global' },
     ['config', '--global', '--unset', checkedConfigKey('config.unsetRaw', 'key', key)],
@@ -166,11 +191,13 @@ export async function configUnsetRaw(git: GitHandle, key: string, opts?: ExecOpt
 
 /**
  * List all global config values
+ *
+ * Wraps: `git config --global --list`
  */
-export async function configList(
-  git: GitHandle,
+export async function globalConfigList(
+  ctx: GitContext,
   opts?: GlobalConfigListOpts & ExecOpts,
 ): Promise<ConfigEntry[]> {
-  const { runner } = gitStateOf(git);
+  const runner = contextRunner(ctx);
   return listConfig(runner, { type: 'global' }, opts);
 }

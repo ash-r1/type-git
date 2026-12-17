@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 150.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 161.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -148,7 +148,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `lfs` | reviewed-scope | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs __complete` | lfs-framework-helper | partial | yes |  | Pinned Cobra registration and MinimumNArgs grammar, aliases and literal flag handling are verified against native Git LFS. Completion callbacks and repository/config-dependent suggestions remain under audit. |
 | `lfs __completeNoDesc` | lfs-framework-helper | partial | yes |  | Pinned Cobra registration and MinimumNArgs grammar, aliases and literal flag handling are verified against native Git LFS. Completion callbacks and repository/config-dependent suggestions remain under audit. |
-| `lfs checkout` | lfs-registered | partial | yes | lfsCheckout | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `lfs checkout` | lfs-registered | complete | yes | lfsCheckout | None; the audit closure is complete. |
 | `lfs clean` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs clone` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs completion` | lfs-dispatcher | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
@@ -156,14 +156,14 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `lfs env` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs ext` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs ext list` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs fetch` | lfs-registered | partial | yes | lfsFetch | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `lfs fetch` | lfs-registered | complete | yes | lfsFetch | None; the audit closure is complete. |
 | `lfs filter-process` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs fsck` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs help` | lfs-dispatcher | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs install` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `lfs install hooks` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
-| `lfs lock` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs locks` | lfs-registered | partial | yes | lfsLocks | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `lfs lock` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
+| `lfs locks` | lfs-registered | complete | yes | lfsLocks | None; the audit closure is complete. |
 | `lfs logs` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs logs boomtown` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs logs clear` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
@@ -172,24 +172,24 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `lfs ls-files` | lfs-registered | complete | yes | lfsLsFiles | None; the audit closure is complete. |
 | `lfs merge-driver` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs migrate` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs migrate export` | lfs-registered | partial | yes | lfsMigrateExport | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs migrate import` | lfs-registered | partial | yes | lfsMigrateImport | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs migrate info` | lfs-registered | partial | yes | lfsMigrateInfo | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `lfs migrate export` | lfs-registered | complete | yes | lfsMigrateExport | None; the audit closure is complete. |
+| `lfs migrate import` | lfs-registered | complete | yes | lfsMigrateImport | None; the audit closure is complete. |
+| `lfs migrate info` | lfs-registered | complete | yes | lfsMigrateInfo | None; the audit closure is complete. |
 | `lfs pointer` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs post-checkout` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs post-commit` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs post-merge` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs pre-push` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs prune` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs pull` | lfs-registered | partial | yes | lfsPull | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs push` | lfs-registered | partial | yes | lfsPush | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `lfs prune` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
+| `lfs pull` | lfs-registered | complete | yes | lfsPull | None; the audit closure is complete. |
+| `lfs push` | lfs-registered | complete | yes | lfsPush | None; the audit closure is complete. |
 | `lfs smudge` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs standalone-file` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs status` | lfs-registered | complete | yes | lfsStatus | None; the audit closure is complete. |
 | `lfs track` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `lfs uninstall` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `lfs uninstall hooks` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
-| `lfs unlock` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `lfs unlock` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `lfs untrack` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `lfs update` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs version` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |

@@ -3,7 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
 import { commandArguments } from './build.js';
@@ -11,17 +12,48 @@ import { commandArguments } from './build.js';
 /** Native refusals of an empty revision, an empty pathspec or a value lost to the "--" search. */
 const REFUSALS = [
   /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
-  /^fatal: bad revision '(?:\^?|\^?:|\^?[~^].*)'/,
+  /^fatal: bad revision '(?:\^?|\^?:|\^?\.|\^?[~^].*)'/,
+  /^fatal: bad revision '[^':{]*\.\.[^':{]*'/,
   /^fatal: empty string is not a valid pathspec\./,
+  /^fatal: option '-[^']*' must come before non-option arguments$/,
+  /^fatal: bad revision '[^']*\^-[^']*'/,
+  /^fatal: ambiguous argument '(?::|~2|[^']*\.\.[^']*|[^']*\^-[^']*)': unknown revision or path not in the working tree\./,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
 ];
 
 /**
- * Refused by Git in this repository, but only because the earlier word resolved: without "--"
- * a later word could be a path instead, so type-git leaves it to Git.
+ * Refused by Git in this repository, but left to Git by type-git: without "--" a later word could
+ * be a path instead (it is one only because the earlier word resolved), a range word with ":" or
+ * "{" may still name one object as a whole (an index path or a "^{/...}" search with ".."), or the
+ * word names a ref that another repository may have.
  */
-const LEFT_TO_GIT: readonly (readonly string[])[] = [['HEAD', '^']];
+const LEFT_TO_GIT: readonly (readonly string[])[] = [
+  ['HEAD', '^'],
+  [':..HEAD', '--'],
+  ['HEAD..^{tree}', '--'],
+  // Split at the first "..": the right side "HEAD..HEAD" is not a name type-git can rule out.
+  ['HEAD..HEAD..HEAD', '--'],
+  // "^!" negates a ref named "!", which a repository may have; this one does not.
+  ['^!'],
+  // --ignore-missing does not skip a "^-" parent number that strtol_i rejects.
+  ['--ignore-missing', 'HEAD^-0', '--'],
+  ['--ignore-missing', 'HEAD', 'HEAD^-0', '--stat'],
+];
+/** shortlog reads these options first, so the word is only a path that this repository lacks. */
+const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
+  [':', '--stat'],
+  ['~2', '--stat'],
+  ['HEAD..~1', '--stat'],
+  ['HEAD...^', '-5'],
+  ['HEAD', '..', '--stat'],
+  ['..', '-5'],
+  ['HEAD', 'HEAD^-0', '--stat'],
+  ['HEAD', 'HEAD^-0', '-5'],
+  // shortlog reads these options itself, so this is the bare "^" after a resolved word, as above.
+  ['HEAD', '^', '--oneline'],
+  ['HEAD', '^', '-5'],
+];
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
@@ -55,6 +87,35 @@ const CASES: readonly (readonly string[])[] = [
   ['f', '~1'],
   ['HEAD', 'f', '^'],
   ['--ignore-missing', '^', 'HEAD'],
+  // Ranges: an empty side means HEAD; a side that is ":" or starts with "^", "~" or "." never
+  // resolves.
+  ['^..'],
+  ['^..', '--'],
+  ['^..HEAD'],
+  ['^...HEAD'],
+  ['^HEAD~1..HEAD', '--'],
+  ['..^', '--'],
+  ['HEAD..^', '--'],
+  ['HEAD...^', '--'],
+  ['HEAD..~1', '--'],
+  ['~1..HEAD', '--'],
+  ['HEAD..^^', '--'],
+  ['HEAD^..'],
+  ['HEAD^..', '--'],
+  ['HEAD..', '--'],
+  ['..HEAD', '--'],
+  ['..', '--'],
+  ['...', '--'],
+  ['....', '--'],
+  ['.....', '--'],
+  ['HEAD....', '--'],
+  ['....HEAD', '--'],
+  ['.x..HEAD', '--'],
+  ['--ignore-missing', '^..'],
+  ['--ignore-missing', 'HEAD..^', '--'],
+  ['HEAD', '--', '^..'],
+  ['HEAD..^!', '--'],
+  ['^-1..HEAD'],
   ['^', '--ignore-missing', 'HEAD'],
   ['HEAD', '--', '^'],
   ['^^'],
@@ -69,6 +130,100 @@ const CASES: readonly (readonly string[])[] = [
   ['@'],
   ['HEAD', '^HEAD~1'],
   ['--ignore-missing', '~', 'HEAD', '--'],
+  // A word that never resolves is refused when it is reached, as a bad revision with "--" or
+  // as the start of the paths without one, so a later option word fails; a later
+  // --ignore-missing does not reach back to it.
+  ['^^', '--ignore-missing'],
+  ['^^HEAD', '--ignore-missing'],
+  ['^^', '--ignore-missing', '--ignore-missing'],
+  ['--ignore-missing', '^^'],
+  ['~1', '--ignore-missing', '--'],
+  ['~1', '--ignore-missing'],
+  ['HEAD', '~1', '--ignore-missing'],
+  ['HEAD', '^^', '--ignore-missing'],
+  [':', '--ignore-missing'],
+  ['--ignore-missing', '~1', '--ignore-missing'],
+  // Without "--" a word that never resolves starts the paths, so any later option word that
+  // setup_revisions reads is refused. The first option pass of log, show and whatchanged reads
+  // its own options before that, and shortlog reads all of its options except the pseudo
+  // revision arguments (--all, --not, ...).
+  ['~1', '--stat'],
+  ['~1', '--oneline'],
+  ['~1', '-5'],
+  ['~1', '-O', 'x'],
+  ['~1', '--default', 'HEAD'],
+  ['~1', '--stdin'],
+  ['~2', '--stat'],
+  ['~1', '--all'],
+  ['~1', '--not'],
+  ['~1', '--decorate'],
+  ['~1', '--quiet'],
+  ['~1', '--no-decorate'],
+  ['HEAD', '~1', '--stat'],
+  ['HEAD', '~1', '-p'],
+  [':', '--stat'],
+  ['^:', '--stat'],
+  // A range with a side that never resolves fails as a whole word in the same way.
+  ['HEAD..~1', '--stat'],
+  ['HEAD...^', '-5'],
+  ['HEAD....', '--all'],
+  ['^..HEAD', '--stat'],
+  ['HEAD..HEAD', '--stat'],
+  // A bare "^" is always a bad revision, also before a later option.
+  ['HEAD', '^', '--oneline'],
+  ['HEAD', '^', '-5'],
+  ['--ignore-missing', 'HEAD', '^', '--stat'],
+  // Without "--" a bare ".." is a path, so a later option is refused, even after --ignore-missing.
+  ['HEAD', '..', '--stat'],
+  ['..', '-5'],
+  ['--ignore-missing', 'HEAD', '..', '--all'],
+  ['HEAD', '..', '--stat', '--'],
+  ['HEAD', '...', '--stat'],
+  // A lone "." never resolves either: a later option is refused, and before "--" it is a bad
+  // revision.
+  ['HEAD', '.', '--oneline'],
+  ['.', '-5'],
+  ['HEAD', '.', '--stat', '--'],
+  ['HEAD', '.', '--'],
+  ['^.'],
+  ['--ignore-missing', 'HEAD', '.', '--oneline'],
+  ['--', '.'],
+  ['HEAD', '--', '.'],
+  // "<rev>^-<n>" needs a positive int <n> (strtol_i); anything else never resolves.
+  ['HEAD', 'HEAD^-0', '--stat'],
+  ['HEAD', 'HEAD^-0', '-5'],
+  ['HEAD', 'HEAD^-1', '--stat'],
+  ['HEAD^-0', '--'],
+  ['^HEAD^-0'],
+  ['HEAD^-00', '--'],
+  ['HEAD^-1x', '--'],
+  ['HEAD^-+1', '--'],
+  ['HEAD^- 1', '--'],
+  ['HEAD^-01', '--'],
+  ['HEAD^-', '--'],
+  ['HEAD^-1..HEAD', '--'],
+  ['HEAD^-2147483648', '--'],
+  ['--ignore-missing', 'HEAD..~1', '--stat'],
+  ['--stat', '~1'],
+  ['--stat', 'HEAD', '~1'],
+  ['--ignore-missing', '~1', '--stat'],
+  ['~1', '--glob=refs/heads/*'],
+  ['~1', '--branches'],
+  ['~1', '--no-walk'],
+  ['HEAD', ':', '--tags'],
+  ['~1', '--all', '--ignore-missing'],
+  ['~1', '--ignore-missing', '--all'],
+  ['~1', '--stat', '--', 'f'],
+  ['~1', '--', 'f'],
+  ['HEAD', '~', '--ignore-missing', '--'],
+  ['HEAD', '--ignore-missing', '~', '--'],
+  [':', '--ignore-missing', '--'],
+  ['^:', '--ignore-missing', '--'],
+  // ":^" names the index entry "^", which this repository tracks.
+  [':^', '--'],
+  [':^', '--stat', '--'],
+  ['^~', '--ignore-missing', 'HEAD'],
+  ['HEAD', '--ignore-missing', '^^'],
   ['HEAD', '--', '~'],
   ['--all', ''],
   ['--not', ''],
@@ -115,16 +270,16 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       GIT_COMMITTER_NAME: 'Test',
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'f'), 'one\n');
-    await repo.add('f');
-    await repo.commit({ message: 'one' });
+    await tg.add(repo, 'f');
+    await tg.commit(repo, { message: 'one' });
     await writeFile(join(repo.workdir, 'f'), 'two\n');
     for (const name of ['^', '^^HEAD', '~1']) {
       await writeFile(join(repo.workdir, name), 'path\n');
     }
-    await repo.add(['f', '^', '^^HEAD', '~1']);
-    await repo.commit({ message: 'two' });
+    await tg.add(repo, ['f', '^', '^^HEAD', '~1']);
+    await tg.commit(repo, { message: 'two' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -148,8 +303,11 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       }
     }
     for (const words of CASES) {
-      if (command === 'shortlog' && words.includes('--stdin')) {
-        // shortlog has no --stdin option.
+      if (
+        command === 'shortlog' &&
+        words.some((word) => ['--stdin', '--decorate', '--no-decorate'].includes(word))
+      ) {
+        // shortlog has no --stdin or --decorate option.
         continue;
       }
       const label = JSON.stringify([command, ...prefix, ...words]);
@@ -160,7 +318,18 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         continue;
       }
       const diagnostic = result.stderr.split('\n')[0] ?? '';
-      if (LEFT_TO_GIT.some((left) => JSON.stringify(left) === JSON.stringify(words))) {
+      if (/^fatal: ambiguous argument '\.{3,}': both revision and filename/.test(diagnostic)) {
+        // On Windows a run of dots names the current directory, so Git finds the word as a path
+        // too; elsewhere it is only the range HEAD...HEAD. That depends on the platform, so it is
+        // left to Git.
+        expect(() => commandArguments(command, args as never), label).not.toThrow();
+        continue;
+      }
+      if (
+        [...LEFT_TO_GIT, ...(command === 'shortlog' ? SHORTLOG_LEFT_TO_GIT : [])].some(
+          (left) => JSON.stringify(left) === JSON.stringify(words),
+        )
+      ) {
         expect(result.status, label).toBe(128);
         expect(() => commandArguments(command, args as never), label).not.toThrow();
         continue;
@@ -169,10 +338,12 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         command === 'diff-tree' &&
         result.status === 129 &&
         diagnostic.startsWith('usage:') &&
-        (words.includes('--ignore-missing') || words[0] === 'f')
+        (words.includes('--ignore-missing') || words[0] === 'f' || words.includes('~1'))
       ) {
         // --ignore-missing skipped every revision, or the words were paths because "f" names no
-        // revision, so no tree is left. Whether a word names a revision is decided at runtime.
+        // revision, so no tree is left; whether a word names a revision is decided at runtime.
+        // "~1" never resolves, so it always leaves no tree here (or is an ambiguous argument when
+        // no such file exists); type-git does not model that and leaves it to Git.
         expect(() => commandArguments(command, args as never), label).not.toThrow();
         continue;
       }
@@ -214,6 +385,24 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     ['-h', '^^HEAD', '--'],
     ['HEAD', '--', '', '-h'],
     ['--stdin', '-h'],
+    // setup_revisions reads -h too, after a word that never resolves.
+    ['~1', '--stat', '-h'],
+    [':', '-h'],
+    ['~1', '-h'],
+    ['HEAD..~1', '-h'],
+    ['--ignore-missing', '~1', '-h'],
+    ['HEAD', '..', '-h'],
+    ['HEAD', '^', '-h'],
+    ['HEAD', 'HEAD^-0', '-h'],
+    ['HEAD', '.', '-p'],
+    // --end-of-options after such a word is refused like any other option.
+    ['HEAD', '..', '--end-of-options'],
+    ['HEAD', '^', '--end-of-options'],
+    ['HEAD', ':', '--end-of-options'],
+    ['HEAD', 'HEAD^-0', '--end-of-options'],
+    ['--ignore-missing', 'HEAD', '..', '--end-of-options'],
+    ['HEAD', '..', '--end-of-options', '--'],
+    ['HEAD', '--end-of-options'],
   ];
   it('diff-tree refuses a missing tree, and the revision errors that precede a later -h', () => {
     for (const words of DIFF_TREE_CASES) {

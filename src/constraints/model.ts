@@ -8,7 +8,11 @@ import {
   parseGitScalar,
 } from './git-scalars.js';
 import { TIMESTAMP_DEFAULT } from './git-timestamp.js';
-import { lfsBytes } from './scalars.js';
+import { validRevisionBase } from './revision-base.js';
+import { goTrimSpace, lfsBytes } from './scalars.js';
+
+/** A Git LFS object ID: the SHA-256 of the content, as git-lfs writes it in a pointer. */
+const SHA256_OBJECT_ID = /^[0-9a-f]{64}$/;
 /** Declarative constraints: no Git processes, TypeScript compiler, or repository state. */
 export type Evidence = {
   /** Git restrictions and wrapper exceptions must remain distinguishable. */
@@ -35,7 +39,12 @@ export type Predicate =
         /** An array names some value more than once. */
         | 'repeated'
         /** An array holds a word that starts with '-', other than a lone '-'. */
-        | 'includesOptionWord';
+        | 'includesOptionWord'
+        /**
+         * An array holds, after its first element, a value that is not a SHA-256 object ID
+         * (64 lowercase hexadecimal digits).
+         */
+        | 'tailIncludesNonObjectId';
     }
   | { key: string; test: 'equals' | 'notEquals'; value: string | number | boolean }
   | { key: string; test: 'startsWith'; value: string }
@@ -44,8 +53,27 @@ export type Predicate =
   | { key: string; test: 'optionValuesNonempty'; value: string }
   | { key: string; test: 'includes' | 'equalsKey'; valueKey: string }
   | { key: string; test: 'lengthEquals'; value: number }
-  /** An array holds at least `atLeast` words that do not end with `suffix`. */
-  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number };
+  /**
+   * An array holds at least `atLeast` words that do not end with `suffix`; a word that is the
+   * suffix alone still counts.
+   */
+  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number }
+  /**
+   * Argument tokens put no operand after an odd number of `flag` words (options or operands),
+   * such as the revisions that `--not` turns uninteresting.
+   */
+  | { key: string; test: 'noOperandAfterOddFlag'; flag: string }
+  /** An array holds only strings, none starting with a prefix or holding an infix. */
+  | {
+      key: string;
+      test: 'noneMarked';
+      prefixes: readonly string[];
+      infixes: readonly string[];
+    }
+  /** A list holds a revision word that the parser refuses, one Git rejects as "bad revision". */
+  | { key: string; test: 'someFails'; parser: RevisionBaseParser };
+/** Scalar parsers a list predicate can apply; each reads a word without platform context. */
+export type RevisionBaseParser = 'revision-base' | 'revision-base-separated';
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -84,7 +112,13 @@ export type Constraint = Evidence & {
         withKey?: string;
       }
     | { kind: 'scalar'; key: string; parser: GitScalarParser }
-    | { kind: 'eachScalar'; key: string; parser: GitScalarParser }
+    | {
+        kind: 'eachScalar';
+        key: string;
+        parser: GitScalarParser;
+        /** A light option that also takes one item outside a list checks it as that item. */
+        single?: true;
+      }
     | { kind: 'range'; key: string; min: number; max?: number; when?: Predicate }
     | { kind: 'eachInteger'; key: string; min: number }
     | { kind: 'integer'; key: string; min: number; allowBoolean?: boolean }
@@ -109,8 +143,46 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
     case 'countWithoutSuffix':
       return (
         Array.isArray(value) &&
-        value.filter((item) => typeof item !== 'string' || !item.endsWith(predicate.suffix))
-          .length >= predicate.atLeast
+        value.filter(
+          (item) =>
+            typeof item !== 'string' ||
+            item === predicate.suffix ||
+            !item.endsWith(predicate.suffix),
+        ).length >= predicate.atLeast
+      );
+    case 'noOperandAfterOddFlag': {
+      if (!Array.isArray(value)) {
+        return false;
+      }
+      // A first parse-options pass can drop "--" and leave a later flag word to the revision
+      // parser, so "--" does not end the scan and a word equal to the flag also flips.
+      let odd = false;
+      for (const token of value) {
+        if (Array.isArray(token)) {
+          if (token[0] === predicate.flag) {
+            odd = !odd;
+          }
+        } else if (token !== null && typeof token === 'object' && 'operand' in token) {
+          if (token.operand === predicate.flag) {
+            odd = !odd;
+          } else if (odd) {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      }
+      return true;
+    }
+    case 'noneMarked':
+      return (
+        Array.isArray(value) &&
+        value.every(
+          (item) =>
+            typeof item === 'string' &&
+            !predicate.prefixes.some((prefix) => item.startsWith(prefix)) &&
+            !predicate.infixes.some((infix) => item.includes(infix)),
+        )
       );
     case 'equalsKey':
       return value === options[predicate.valueKey];
@@ -127,8 +199,9 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
     case 'nonzero':
       return value !== undefined && value !== false && value !== 0 && value !== 0n;
     case 'nonblank':
+      // git-lfs tools.CleanPaths drops a pattern list that Go's strings.TrimSpace empties.
       return (
-        (typeof value === 'string' ? value : Array.isArray(value) ? value.join(',') : '').trim()
+        goTrimSpace(typeof value === 'string' ? value : Array.isArray(value) ? value.join(',') : '')
           .length > 0
       );
     case 'nonempty':
@@ -149,6 +222,18 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return (
         Array.isArray(value) &&
         value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
+      );
+    case 'someFails':
+      return (
+        Array.isArray(value) &&
+        value.some(
+          (item) => !validRevisionBase(item, predicate.parser === 'revision-base-separated'),
+        )
+      );
+    case 'tailIncludesNonObjectId':
+      return (
+        Array.isArray(value) &&
+        value.slice(1).some((item) => typeof item !== 'string' || !SHA256_OBJECT_ID.test(item))
       );
     case 'equals':
       return value === predicate.value;
@@ -312,7 +397,8 @@ function violates(
       );
     }
     case 'eachScalar': {
-      const items = options[rule.key];
+      const stored = options[rule.key];
+      const items = rule.single === true && typeof stored === 'string' ? [stored] : stored;
       return (
         items !== undefined &&
         (!Array.isArray(items) ||

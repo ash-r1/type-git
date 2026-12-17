@@ -1,5 +1,5 @@
 import type { Constraint } from '../model.js';
-import { active, equal } from './helpers.js';
+import { active, equal, pathspecFileNulRequiresFile } from './helpers.js';
 
 export const resetConstraints = [
   {
@@ -16,4 +16,5 @@ export const resetConstraints = [
     reason: 'Intent-to-add requires mixed reset (the default mode).',
     source: 'https://github.com/git/git/blob/v2.55.0/builtin/reset.c',
   },
+  pathspecFileNulRequiresFile('reset', 'builtin/reset.c'),
 ] as const satisfies readonly Constraint[];

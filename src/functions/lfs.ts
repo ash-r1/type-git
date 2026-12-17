@@ -1,4 +1,10 @@
-import { checkedOperand, checkedOperands, checkedRevision } from '../core/operands.js';
+import type { GitContext } from '../core/context.js';
+import {
+  checkedLfsObjectIds,
+  checkedOperand,
+  checkedOperands,
+  checkedRevision,
+} from '../core/operands.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type {
   LfsCheckoutOpts,
@@ -22,31 +28,38 @@ import type {
   LfsUnlockOpts,
   RepoLfsInstallOpts,
   RepoLfsUninstallOpts,
+  WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts, LfsMode } from '../core/types.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
+import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
 import {
+  lfsRejectedJsonFlag,
+  parseLfsFilesDebug,
   parseLfsFilesJson,
   parseLfsStatusJson,
   parseLfsTrackList,
   parseLfsTrackListJson,
   parseLfsVersion,
 } from '../internal/lfs-output.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { isGitContext, repoStateOf } from '../internal/repo-state.js';
 import { parseLines } from '../parsers/index.js';
+import { lfsVersionInContext } from './git/lfs.js';
 
 /**
  * Configure LFS mode for this repository
  */
-export function setLfsMode(repo: WorktreeRepoHandle, mode: LfsMode): void {
+export function setLfsMode(repo: WorktreeRepo, mode: LfsMode): void {
   const state = repoStateOf(repo);
   state.lfsMode = mode;
 }
 
-export async function lfsPull(
-  repo: WorktreeRepoHandle,
-  opts?: LfsPullOpts & ExecOpts,
-): Promise<void> {
+/**
+ * Pull LFS objects
+ *
+ * Wraps: `git lfs pull`
+ */
+export async function lfsPull(repo: WorktreeRepo, opts?: LfsPullOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('lfsPull', opts);
@@ -75,10 +88,12 @@ export async function lfsPull(
   });
 }
 
-export async function lfsPush(
-  repo: WorktreeRepoHandle,
-  opts?: LfsPushOpts & ExecOpts,
-): Promise<void> {
+/**
+ * Push LFS objects
+ *
+ * Wraps: `git lfs push`
+ */
+export async function lfsPush(repo: WorktreeRepo, opts?: LfsPushOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('lfsPush', opts);
@@ -98,9 +113,11 @@ export async function lfsPush(
 
   const oids =
     opts?.objectId !== undefined
-      ? Array.isArray(opts.objectId)
-        ? opts.objectId
-        : [opts.objectId]
+      ? checkedLfsObjectIds(
+          'lfs.push',
+          'objectId',
+          Array.isArray(opts.objectId) ? opts.objectId : [opts.objectId],
+        )
       : undefined;
   if (oids?.length === 0 && !opts?.stdin) {
     throw new TypeError('lfs.push with objectId requires at least one OID unless stdin is enabled');
@@ -109,6 +126,16 @@ export async function lfsPush(
   args.push(checkedOperand('lfs.push', 'remote', opts?.remote ?? 'origin'));
 
   const values = oids ?? (opts?.ref ? [opts.ref] : []);
+  if (opts?.stdin && oids === undefined && opts.ref) {
+    // git-lfs resolves each stdin line with git rev-parse, which reads --all as an option,
+    // and a line feed inside the ref would start another line.
+    checkedOperand('lfs.push', 'ref', opts.ref);
+    if (opts.ref.includes('\n')) {
+      throw new GitArgumentError(
+        `lfs.push: ref must not contain a line feed with stdin (got ${JSON.stringify(opts.ref)}).`,
+      );
+    }
+  }
   if (opts?.stdin) {
     args.push('--stdin');
   } else {
@@ -125,8 +152,13 @@ export async function lfsPush(
   });
 }
 
+/**
+ * Get LFS status
+ *
+ * Wraps: `git lfs status`
+ */
 export async function lfsStatus(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsStatusOpts & ExecOpts,
 ): Promise<LfsStatus> {
   const { runner, context } = repoStateOf(repo);
@@ -135,13 +167,20 @@ export async function lfsStatus(
   return parseLfsStatusJson(result.stdout);
 }
 
+/** The --when-unverified values git-lfs accepts, by option value (panic and ignore are aliases). */
+const WHEN_UNVERIFIED: ReadonlyMap<string, 'halt' | 'continue'> = new Map([
+  ['halt', 'halt'],
+  ['continue', 'continue'],
+  ['panic', 'halt'],
+  ['ignore', 'continue'],
+]);
+
 /**
  * Prune old and unreferenced LFS objects from local storage
+ *
+ * Wraps: `git lfs prune`
  */
-export async function lfsPrune(
-  repo: WorktreeRepoHandle,
-  opts?: LfsPruneOpts & ExecOpts,
-): Promise<void> {
+export async function lfsPrune(repo: WorktreeRepo, opts?: LfsPruneOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   if (state.lfsMode === 'disabled') {
@@ -162,8 +201,9 @@ export async function lfsPrune(
     args.push('--verify-remote');
   }
 
-  if (opts?.verifyUnreferenced) {
-    args.push('--verify-unreferenced');
+  // Git LFS names the flag --verify-unreachable; verifyUnreferenced is its deprecated alias.
+  if (opts?.verifyUnreachable || opts?.verifyUnreferenced) {
+    args.push('--verify-unreachable');
   }
 
   if (opts?.recent) {
@@ -174,8 +214,15 @@ export async function lfsPrune(
     args.push('--verbose');
   }
 
-  if (opts?.whenUnverified) {
-    args.push(`--when-unverified=${opts.whenUnverified}`);
+  if (opts?.whenUnverified !== undefined) {
+    // Git LFS accepts only halt and continue; panic and ignore are deprecated aliases.
+    const mode = WHEN_UNVERIFIED.get(opts.whenUnverified);
+    if (mode === undefined) {
+      throw new GitArgumentError(
+        `lfs.prune: whenUnverified must be 'halt' or 'continue' (got ${JSON.stringify(opts.whenUnverified)}).`,
+      );
+    }
+    args.push(`--when-unverified=${mode}`);
   }
 
   await runner.runOrThrow(context, args, {
@@ -184,10 +231,12 @@ export async function lfsPrune(
   });
 }
 
-export async function lfsFetch(
-  repo: WorktreeRepoHandle,
-  opts?: LfsFetchOpts & ExecOpts,
-): Promise<void> {
+/**
+ * Fetch LFS objects from remote
+ *
+ * Wraps: `git lfs fetch`
+ */
+export async function lfsFetch(repo: WorktreeRepo, opts?: LfsFetchOpts & ExecOpts): Promise<void> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   validateOptions('lfsFetch', opts);
@@ -245,8 +294,29 @@ export async function lfsFetch(
   });
 }
 
+/**
+ * Install Git LFS hooks for this repository
+ *
+ * Wraps: `git lfs install --local`
+ *
+ * Installs LFS hooks to the repository's .git/config file.
+ * This ensures LFS configuration is scoped to this repository only.
+ *
+ * @remarks
+ * Internally always adds `--local` flag (or `--worktree` if specified).
+ * For global or system-wide installation, use `globalLfsInstall(ctx)` from `type-git/lfs` instead.
+ *
+ * @example
+ * ```typescript
+ * // Install LFS locally for this repository
+ * await lfs.lfsInstall(repo);
+ *
+ * // Install for worktree only (Git 2.20.0+)
+ * await lfs.lfsInstall(repo, { worktree: true });
+ * ```
+ */
 export async function lfsInstall(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: RepoLfsInstallOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
@@ -272,8 +342,25 @@ export async function lfsInstall(
   });
 }
 
+/**
+ * Uninstall Git LFS hooks from this repository
+ *
+ * Wraps: `git lfs uninstall --local`
+ *
+ * Removes LFS hooks from the repository's .git/config file.
+ *
+ * @remarks
+ * Internally always adds `--local` flag (or `--worktree` if specified).
+ * For global or system-wide uninstallation, use `globalLfsUninstall(ctx)` from `type-git/lfs` instead.
+ *
+ * @example
+ * ```typescript
+ * // Uninstall LFS from this repository
+ * await lfs.lfsUninstall(repo);
+ * ```
+ */
 export async function lfsUninstall(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: RepoLfsUninstallOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
@@ -291,8 +378,13 @@ export async function lfsUninstall(
   });
 }
 
+/**
+ * List LFS files in the repository
+ *
+ * Wraps: `git lfs ls-files`
+ */
 export async function lfsLsFiles(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsLsFilesOpts & ExecOpts,
 ): Promise<LfsFileEntry[]> {
   const state = repoStateOf(repo);
@@ -312,6 +404,9 @@ export async function lfsLsFiles(
   if (opts?.size) {
     args.push('--size');
   }
+
+  // The selection options and the reference follow the text-only flags (--long, --size).
+  const textOnly = args.length;
 
   if (opts?.all) {
     args.push('--all');
@@ -340,15 +435,34 @@ export async function lfsLsFiles(
     args.push(checkedRevision('lfs.lsFiles', 'ref', opts.ref));
   }
 
-  const result = await runner.runOrThrow(context, args, {
-    signal: opts?.signal,
-  });
-
-  return parseLfsFilesJson(result.stdout);
+  // `--json` arrived in Git LFS 3.2; older releases refuse it as an unknown flag, and their
+  // `--debug` listing carries the same fields. `--long` and `--size` only shape the text listing.
+  const json = await runner.run(context, args, { signal: opts?.signal });
+  if (lfsRejectedJsonFlag(json)) {
+    const stdout = await lfsLsFilesDebug(
+      runner,
+      context,
+      ['--debug', ...args.slice(textOnly)],
+      {
+        ...(opts?.ref !== undefined ? { ref: opts.ref } : {}),
+        all: opts?.all === true,
+        deleted: opts?.deleted === true,
+      },
+      opts?.signal,
+    );
+    return parseLfsFilesDebug(stdout);
+  }
+  runner.checkResult(context, args, json);
+  return parseLfsFilesJson(json.stdout);
 }
 
+/**
+ * Track files with LFS
+ *
+ * Wraps: `git lfs track <pattern>...`
+ */
 export async function lfsTrack(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns: string | string[],
   opts?: LfsTrackOpts & ExecOpts,
 ): Promise<void> {
@@ -383,10 +497,12 @@ export async function lfsTrack(
   });
 }
 
-export async function lfsTrackList(
-  repo: WorktreeRepoHandle,
-  opts?: ExecOpts,
-): Promise<LfsTrackEntry[]> {
+/**
+ * List tracked patterns
+ *
+ * Wraps: `git lfs track` (without arguments)
+ */
+export async function lfsTrackList(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsTrackEntry[]> {
   const state = repoStateOf(repo);
   const { runner, context } = state;
   if (state.lfsMode === 'disabled') {
@@ -408,8 +524,13 @@ export async function lfsTrackList(
   return parseLfsTrackList(result.stdout);
 }
 
+/**
+ * Untrack files from LFS
+ *
+ * Wraps: `git lfs untrack <pattern>...`
+ */
 export async function lfsUntrack(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns: string | string[],
   opts?: ExecOpts,
 ): Promise<void> {
@@ -424,8 +545,13 @@ export async function lfsUntrack(
   });
 }
 
+/**
+ * Lock a file
+ *
+ * Wraps: `git lfs lock <path>`
+ */
 export async function lfsLock(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   path: string,
   opts?: LfsLockOpts & ExecOpts,
 ): Promise<LfsLockEntry> {
@@ -438,7 +564,7 @@ export async function lfsLock(
   const args = ['lfs', 'lock', '--json'];
 
   if (opts?.remote) {
-    args.push('--remote', opts.remote);
+    args.push(`--remote=${opts.remote}`);
   }
 
   args.push(checkedOperand('lfs.lock', 'path', path));
@@ -447,24 +573,45 @@ export async function lfsLock(
     signal: opts?.signal,
   });
 
-  const data = JSON.parse(result.stdout) as {
+  type LockJson = {
     id: string;
     path: string;
-    owner: { name: string };
+    owner?: { name: string } | null;
     // biome-ignore lint/style/useNamingConvention: locked_at is from git-lfs JSON output
     locked_at: string;
   };
+  // git-lfs 3 prints an array with one entry per path it locked; older releases printed the
+  // lock itself.
+  const parsed = JSON.parse(result.stdout) as LockJson | LockJson[];
+  const data = Array.isArray(parsed) ? parsed[0] : parsed;
+  if (data === undefined) {
+    throw new GitError(
+      'ParseError',
+      `lfs.lock: git-lfs reported no lock for ${JSON.stringify(path)}`,
+      {
+        argv: args,
+        stdout: result.stdout,
+        stderr: result.stderr,
+        exitCode: result.exitCode,
+      },
+    );
+  }
 
   return {
     id: data.id,
     path: data.path,
-    owner: { name: data.owner.name },
+    owner: { name: data.owner?.name ?? '' },
     lockedAt: new Date(data.locked_at),
   };
 }
 
+/**
+ * Unlock a file
+ *
+ * Wraps: `git lfs unlock <path>`
+ */
 export async function lfsUnlock(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   pathOrId: string,
   opts?: LfsUnlockOpts & ExecOpts,
 ): Promise<void> {
@@ -476,27 +623,42 @@ export async function lfsUnlock(
 
   const args = ['lfs', 'unlock'];
 
-  if (opts?.id) {
-    args.push('--id');
-  }
-
   if (opts?.force) {
     args.push('--force');
   }
 
   if (opts?.remote) {
-    args.push('--remote', opts.remote);
+    args.push(`--remote=${opts.remote}`);
   }
 
-  args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
+  // Read the ID once: the branch, the match check and the argv must all see the same value.
+  const id = opts?.id;
+  if (id) {
+    // --id takes the lock ID as its own value, and git-lfs refuses an ID together with paths,
+    // so the ID travels attached to the flag and no path operand follows.
+    if (pathOrId !== '' && pathOrId !== id) {
+      throw new GitArgumentError(
+        `lfs.unlock: pathOrId ${JSON.stringify(pathOrId)} differs from id ` +
+          `${JSON.stringify(id)}; git-lfs unlocks either one ID or a set of paths.`,
+      );
+    }
+    args.push(`--id=${id}`);
+  } else {
+    args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
+  }
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
   });
 }
 
+/**
+ * List locked files
+ *
+ * Wraps: `git lfs locks`
+ */
 export async function lfsLocks(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsLocksOpts & ExecOpts,
 ): Promise<LfsLockEntry[]> {
   const state = repoStateOf(repo);
@@ -505,34 +667,53 @@ export async function lfsLocks(
     return [];
   }
 
-  validateOptions('lfsLocks', opts);
+  // Read each option once so the rules and the argv see the same values (getters included), and
+  // the rules see the --json this method always sends.
+  const remote = opts?.remote;
+  const path = opts?.path;
+  const id = opts?.id;
+  const local = opts?.local;
+  const cached = opts?.cached;
+  const verify = opts?.verify;
+  const limit = opts?.limit;
+  // Only these values reach the rules, so no getter runs a second time.
+  validateOptions('lfsLocks', {
+    remote,
+    path,
+    id,
+    local,
+    cached,
+    verify,
+    limit,
+    json: true,
+  });
   const args = ['lfs', 'locks', '--json'];
-  if (opts?.verify) {
+  if (verify) {
     args.push('--verify');
   }
 
-  if (opts?.remote) {
-    args.push('--remote', opts.remote);
+  if (remote) {
+    args.push(`--remote=${remote}`);
   }
 
-  if (opts?.path) {
-    args.push('--path', opts.path);
+  if (path) {
+    args.push(`--path=${path}`);
   }
 
-  if (opts?.id) {
-    args.push('--id', opts.id);
+  if (id) {
+    args.push(`--id=${id}`);
   }
 
-  if (opts?.local) {
+  if (local) {
     args.push('--local');
   }
 
-  if (opts?.cached) {
+  if (cached) {
     args.push('--cached');
   }
 
-  if (opts?.limit !== undefined) {
-    args.push('--limit', String(opts.limit));
+  if (limit !== undefined) {
+    args.push('--limit', String(limit));
   }
 
   const result = await runner.runOrThrow(context, args, {
@@ -568,20 +749,25 @@ export async function lfsLocks(
       ];
 }
 
+/**
+ * Checkout LFS files (replace pointer files with actual content)
+ *
+ * Wraps: `git lfs checkout`
+ */
 export function lfsCheckout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns: string | [string],
   opts: LfsCheckoutOpts & { to: string } & ExecOpts,
 ): Promise<void>;
 
 export function lfsCheckout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns?: string | string[],
   opts?: LfsCheckoutOpts & { to?: '' } & ExecOpts,
 ): Promise<void>;
 
 export async function lfsCheckout(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   patterns?: string | string[],
   opts?: LfsCheckoutOpts & ExecOpts,
 ): Promise<void> {
@@ -616,8 +802,13 @@ export async function lfsCheckout(
   });
 }
 
+/**
+ * Show information about LFS files that would be migrated
+ *
+ * Wraps: `git lfs migrate info`
+ */
 export async function lfsMigrateInfo(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsMigrateInfoOpts & ExecOpts,
 ): Promise<string> {
   const state = repoStateOf(repo);
@@ -636,15 +827,20 @@ export async function lfsMigrateInfo(
   if (opts?.fixup) {
     args.push('--fixup');
   }
-  if (opts?.refs) {
+  if (opts?.refs !== undefined) {
     args.push('--', ...(Array.isArray(opts.refs) ? opts.refs : [opts.refs]));
   }
   const result = await runner.runOrThrow(context, args, { signal: opts?.signal });
   return result.stdout;
 }
 
+/**
+ * Import files into LFS
+ *
+ * Wraps: `git lfs migrate import`
+ */
 export async function lfsMigrateImport(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts?: LfsMigrateImportOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo);
@@ -674,7 +870,7 @@ export async function lfsMigrateImport(
     args.push(`--message=${opts.message}`);
   }
   const operands = opts?.noRewrite ? opts.files : opts?.refs;
-  if (operands) {
+  if (operands !== undefined) {
     args.push('--', ...(Array.isArray(operands) ? operands : [operands]));
   }
   await runner.runOrThrow(context, args, {
@@ -683,8 +879,13 @@ export async function lfsMigrateImport(
   });
 }
 
+/**
+ * Export files from LFS
+ *
+ * Wraps: `git lfs migrate export`
+ */
 export async function lfsMigrateExport(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   opts: LfsMigrateExportOpts & ExecOpts,
 ): Promise<void> {
   const state = repoStateOf(repo);
@@ -704,7 +905,7 @@ export async function lfsMigrateExport(
   if (opts.objectMap !== undefined) {
     args.push(`--object-map=${opts.objectMap}`);
   }
-  if (opts.refs) {
+  if (opts.refs !== undefined) {
     args.push('--', ...(Array.isArray(opts.refs) ? opts.refs : [opts.refs]));
   }
   await runner.runOrThrow(context, args, {
@@ -749,7 +950,12 @@ function appendMigrateArgs(
   }
 }
 
-export async function lfsEnv(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<LfsEnvInfo> {
+/**
+ * Get LFS environment information
+ *
+ * Wraps: `git lfs env`
+ */
+export async function lfsEnv(repo: WorktreeRepo, opts?: ExecOpts): Promise<LfsEnvInfo> {
   const { runner, context } = repoStateOf(repo);
   const result = await runner.runOrThrow(context, ['lfs', 'env'], {
     signal: opts?.signal,
@@ -824,8 +1030,22 @@ export async function lfsEnv(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise
   return info;
 }
 
-export async function lfsVersion(repo: WorktreeRepoHandle, opts?: ExecOpts): Promise<string> {
-  const { runner, context } = repoStateOf(repo);
+/**
+ * Get Git LFS version
+ *
+ * Wraps: `git lfs version`
+ *
+ * @returns The version number (e.g. "3.4.0" for "git-lfs/3.4.0 (GitHub; linux amd64; go 1.21.1)"),
+ *   with a repository or a context alike
+ */
+export async function lfsVersion(
+  target: WorktreeRepo | GitContext,
+  opts?: ExecOpts,
+): Promise<string> {
+  if (isGitContext(target)) {
+    return await lfsVersionInContext(target, opts);
+  }
+  const { runner, context } = repoStateOf(target);
   const result = await runner.runOrThrow(context, ['lfs', 'version'], {
     signal: opts?.signal,
   });

@@ -1,26 +1,38 @@
-import { validatePathInput } from '../core/option-rules.js';
-import type { RmOpts } from '../core/repo.js';
+import { validateOptions, validatePathInput } from '../core/option-rules.js';
+import type { RmOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Remove files from the working tree and from the index
+ *
+ * Wraps: `git rm`
+ *
+ * @example
+ * ```typescript
+ * await git.rm(repo, 'file.txt');
+ * await git.rm(repo, 'dir/', { recursive: true });
+ * ```
+ */
 export function rm(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: [],
   opts: RmOpts & { pathspecFromFile: string } & ExecOpts,
 ): Promise<void>;
 
 export function rm(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string | string[],
   opts?: RmOpts & { pathspecFromFile?: never } & ExecOpts,
 ): Promise<void>;
 
 export async function rm(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string | string[],
   opts?: RmOpts & ExecOpts,
 ): Promise<void> {
   const { runner, context } = repoStateOf(repo);
+  validateOptions('rm', opts);
   validatePathInput('rm', paths, opts);
   const args = ['rm'];
 
@@ -56,6 +68,9 @@ export async function rm(
 
   if (opts?.pathspecFromFile !== undefined) {
     args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts.pathspecFileNul) {
+      args.push('--pathspec-file-nul');
+    }
   }
 
   const pathList = Array.isArray(paths) ? paths : [paths];

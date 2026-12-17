@@ -32,10 +32,10 @@ declare const NonEmptyBrand: unique symbol;
  * ```typescript
  * // Using helper function (recommended for variables)
  * const branch = nonEmpty(userInput);
- * await repo.branch.create(branch);
+ * await git.branchCreate(repo, branch);
  *
  * // Casting literals (safe for known values)
- * await repo.checkout('main' as NonEmptyString);
+ * await checkout(repo, 'main' as NonEmptyString);
  * ```
  */
 export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
@@ -48,13 +48,13 @@ export type NonEmptyString = string & { readonly [NonEmptyBrand]: never };
  * type to reject `''` written in the source. A value typed as plain `string` still compiles and is
  * refused at runtime with `GitArgumentError`; to leave the revision out, pass `undefined`.
  * A caller generic over the operand (`<S extends string>(s: S)`) cannot be proven nonempty, so it
- * passes the type argument explicitly, as in `repo.reset<string>(s)`.
+ * passes the type argument explicitly, as in `reset<string>(repo, s)`.
  *
  * @example
  * ```typescript
- * await repo.reset('HEAD~1'); // OK
- * await repo.reset(); // OK: same as `git reset`
- * await repo.reset(''); // type error
+ * await git.reset(repo, 'HEAD~1'); // OK
+ * await git.reset(repo); // OK: same as `git reset`
+ * await git.reset(repo, ''); // type error
  * ```
  */
 export type NonEmptyOperand<T extends string> = T extends '' ? never : T;
@@ -89,7 +89,7 @@ export function nonEmpty(s: string): NonEmptyString {
  * ```typescript
  * const input = getUserInput();
  * if (isNonEmpty(input)) {
- *   await repo.branch.create(input); // input is NonEmptyString here
+ *   await git.branchCreate(repo, input); // input is NonEmptyString here
  * }
  * ```
  */
@@ -165,7 +165,7 @@ export type ExecOpts = {
 };
 
 /**
- * Options for `raw()` and `strict(...).command()` calls.
+ * Options for `raw()` and `command()` from `type-git/strict` calls.
  *
  * Extends {@link ExecOpts} with standard input and a per-call environment overlay.
  */
@@ -176,7 +176,7 @@ export type CommandExecOpts = ExecOpts & {
    *
    * @example
    * ```ts
-   * const { stdout } = await repo.raw(['hash-object', '-w', '--stdin'], { stdin: 'hello\n' });
+   * const { stdout } = await git.raw(repo, ['hash-object', '-w', '--stdin'], { stdin: 'hello\n' });
    * ```
    */
   stdin?: string | Uint8Array;
@@ -196,20 +196,20 @@ export type CommandExecOpts = ExecOpts & {
    *
    * @example
    * ```ts
-   * await repo.raw(['lfs', 'push', '--stdin', 'origin'], { stdin: oidList, failOnStdinError: true });
+   * await git.raw(repo, ['lfs', 'push', '--stdin', 'origin'], { stdin: oidList, failOnStdinError: true });
    * ```
    */
   failOnStdinError?: boolean;
   /**
    * Extra environment variables for this call only, applied on top of the environment
-   * resolved from `createGit` / `open` options (`env`, `inheritEnv`, `home`, `pathPrefix`).
+   * resolved from context and open options (`env`, `inheritEnv`, `home`, `pathPrefix`).
    * Values here win over those settings, apply to any internal probe the call starts, and do
    * not persist to later calls. Names must be non-empty, not `__proto__`, and contain neither `=` nor NUL;
    * values must be strings without NUL.
    *
    * @example
    * ```ts
-   * await repo.raw(['checkout', 'main'], { env: { GIT_LFS_SKIP_SMUDGE: '1' } });
+   * await git.raw(repo, ['checkout', 'main'], { env: { GIT_LFS_SKIP_SMUDGE: '1' } });
    * ```
    */
   env?: Record<string, string>;
@@ -232,7 +232,7 @@ export type RawExecOpts = CommandExecOpts & {
    *
    * @example
    * ```ts
-   * const { stdout } = await repo.raw(['rev-parse', 'HEAD'], { throwOnNonZero: true });
+   * const { stdout } = await git.raw(repo, ['rev-parse', 'HEAD'], { throwOnNonZero: true });
    * ```
    */
   throwOnNonZero?: boolean;
@@ -340,7 +340,7 @@ export class GitError extends Error {
       stdout?: string;
       stderr?: string;
       /**
-       * Set when `open` / `openRaw` / `openBare` fail: the result of the first probe
+       * Set when `openRepo` / `openAnyRepo` / `openBareRepo` fail: the result of the first probe
        * (`git -C <path> rev-parse ...`), whose stderr usually names the cause, such as
        * `detected dubious ownership`. The top-level `exitCode` and `stderr` are the second
        * probe's (`git --git-dir <path> rev-parse ...`) when it ran and failed, and otherwise
@@ -380,7 +380,7 @@ export class GitError extends Error {
  * @example
  * ```typescript
  * try {
- *   await repo.branch.create(nonEmpty('')); // throws GitArgumentError
+ *   await git.branchCreate(repo, nonEmpty('')); // throws GitArgumentError
  * } catch (e) {
  *   if (e instanceof GitArgumentError) {
  *     console.log('Invalid argument:', e.message);
@@ -436,12 +436,12 @@ export type Capabilities = {
  * LFS mode configuration.
  *
  * - `'enabled'` (default): LFS behaves normally.
- * - `'disabled'`: the `repo.lfs.*` / `repo.lfsExtra.*` helpers become no-ops.
+ * - `'disabled'`: the repository LFS functions (`lfsPull()`, `lfsPreUpload()`, ...) become no-ops.
  * - object form: working-tree-populating operations (`checkout`, `switch`,
  *   `reset`, `merge`, `pull`, `rebase`, `restore`) run with
  *   `GIT_LFS_SKIP_SMUDGE=1` so Git leaves LFS pointer files in place instead of
  *   downloading their contents. The objects can be materialized later via the
- *   explicit `repo.lfs.pull()` / `repo.lfs.checkout()` helpers.
+ *   explicit `lfsPull()` / `lfsCheckout()` functions.
  */
 export type LfsMode =
   | 'enabled'
@@ -518,9 +518,18 @@ export type ExecutionContext =
 export type GitOpenOptions = {
   /** Custom HOME directory (~/.gitconfig source) */
   home?: string;
-  /** Ignore system config (--config-env=GIT_CONFIG_GLOBAL=/dev/null equivalent) */
+  /**
+   * Skip the system configuration file (`$(prefix)/etc/gitconfig`) when Git reads its
+   * configuration: sets `GIT_CONFIG_NOSYSTEM=1` for the repository's commands. `false` only does
+   * not set it; an inherited `GIT_CONFIG_NOSYSTEM` still applies. A value other than a boolean
+   * throws `GitArgumentError`.
+   */
   ignoreSystemConfig?: boolean;
-  /** Custom credential helper */
+  /**
+   * Credential helper, passed as `-c credential.helper=<helper>`; the same setting as
+   * `credential.helper` (so it also replaces the `createGit` credential configuration). Setting
+   * both to different values throws `GitArgumentError`.
+   */
   credentialHelper?: string;
   /** Additional environment variables */
   env?: Record<string, string>;
@@ -538,8 +547,8 @@ export type GitOpenOptions = {
   inheritEnv?: EnvInheritance;
   /**
    * Let Git print its own messages in the language of `LANG` / `LC_*` for this repository.
-   * Defaults to the value given to `createGit()` (`false` unless set there). Translated
-   * messages leave `GitError.category` `unknown`; see `localizedMessages` on `createGit()`.
+   * Defaults to the context's `localizedMessages` (`false` unless set there). Translated
+   * messages leave `GitError.category` `unknown`; see `localizedMessages` on the context.
    */
   localizedMessages?: boolean;
   /** Directories to prepend to PATH */
@@ -576,7 +585,7 @@ export type GitOpenOptions = {
    */
   untrusted?: boolean;
   /**
-   * Whether `open` / `openRaw` / `openBare` may fall back to opening `path` as a Git directory.
+   * Whether `openRepo` / `openAnyRepo` / `openBareRepo` may fall back to opening `path` as a Git directory.
    *
    * Opening first runs `git -C <path> rev-parse --is-bare-repository`, where Git discovers the
    * repository and applies `safe.directory` and `safe.bareRepository`. When that fails, it runs
@@ -603,12 +612,19 @@ export type GitOpenOptions = {
 // =============================================================================
 
 /**
- * Credential request information
+ * What Git asks a credential provider for: the fields Git sends to a credential helper.
  */
 export type CredentialRequest = {
-  protocol: 'https' | 'ssh';
+  /** URL scheme, such as `https` or `http`. Git asks helpers only for HTTP(S), not for SSH. */
+  protocol: string;
+  /** Host name, with `:<port>` when the URL names one */
   host: string;
+  /** Repository path; Git sends it only with `credential.useHttpPath` */
   path?: string;
+  /** User name from the URL or from `credential.username`, when Git knows one */
+  username?: string;
+  /** The server's `WWW-Authenticate` headers (Git 2.41 and later) */
+  wwwAuth?: string[];
 };
 
 /**
@@ -617,37 +633,106 @@ export type CredentialRequest = {
 export type Credential = {
   username: string;
   password: string;
+  /**
+   * When `password` stops being valid, such as an OAuth access token's expiry. Sent to Git as
+   * `password_expiry_utc` (Unix seconds, rounded down, and at least 1 so that a date at or before
+   * 1970 still counts as expired). Git 2.40 and later read it; older Git ignores it. Git does not
+   * use a password that has already expired and asks the next helper; it keeps this answer's
+   * `username` and `oauthRefreshToken`, and sends them to that helper. Git does not ask storage
+   * helpers to store an expired password. `cache` keeps the expiry and stops returning the password
+   * once it passes; `store` saves the password without its expiry, so it can return it later.
+   */
+  passwordExpiry?: Date;
+  /**
+   * OAuth refresh token, sent to Git as `oauth_refresh_token` (Git 2.41 and later read it, older
+   * Git ignores it). Git passes it to the storage helpers it asks to store the credential, which
+   * only happens when {@link CredentialConfig.configuredHelpers} is `'keep'` or a `helper` is set.
+   */
+  oauthRefreshToken?: string;
+};
+
+/** Context passed to a {@link CredentialConfig.provider} call */
+export type CredentialProviderContext = {
+  /** Aborted when the Git command that asked is aborted or ends */
+  signal: AbortSignal;
 };
 
 /**
  * Credential configuration for Git authentication (§6.4)
  *
- * Supports multiple authentication methods:
- * 1. Built-in helper (store, cache, manager-core)
- * 2. Custom helper binary
- * 3. Programmatic authentication (recommended)
- * 4. Static credentials (dev/test only)
+ * Accepted by `createGit` (every command, including `clone` and `lsRemote`) and by `open`,
+ * `openRaw` and `openBare` (that repository; it replaces the `createGit` configuration as a
+ * whole, so a secret meant for one remote is not sent to another repository's remotes).
+ *
+ * Git asks credential helpers for user names and passwords over HTTP(S), one after another, until
+ * one answers with both. type-git puts its helpers in this order:
+ *
+ * 1. `provider`, then the static `password` / `token`: type-git answers these itself through a
+ *    helper it passes to Git. Git LFS asks Git for credentials, so its transfers use them too.
+ * 2. `helper`, a Git credential helper.
+ * 3. The same for `fallback`.
+ *
+ * When `provider`, `password` or `token` is set anywhere, the helpers from your Git configuration
+ * are not asked (see {@link CredentialConfig.configuredHelpers}). Git does not use credential
+ * helpers for SSH; use SSH keys, `ssh-agent` or `GIT_SSH_COMMAND` in `env` for SSH remotes.
+ * Running a `provider` needs an adapter that implements {@link CredentialBridgeAdapter} (the
+ * Node.js, Bun and Deno adapters do).
  */
 export type CredentialConfig = {
-  /** Method 1: Built-in helper name */
+  /** Git credential helper, such as `store`, `cache`, `manager` or `!<shell command>` */
   helper?: 'store' | 'cache' | 'manager-core' | string;
 
-  /** Method 2: Custom helper binary path */
+  /** Path to a custom helper binary; its directory is prepended to `PATH` */
   helperPath?: string;
 
-  /** Method 3: Programmatic authentication provider (recommended) */
-  provider?: (request: CredentialRequest) => Promise<Credential>;
+  /**
+   * Answer Git's credential requests from JavaScript. Return `undefined` to let Git ask the next
+   * helper. A rejection is reported when the command fails: the call rejects with that error.
+   */
+  provider?: (
+    request: CredentialRequest,
+    context: CredentialProviderContext,
+  ) => Promise<Credential | undefined> | Credential | undefined;
 
-  /** Method 4: Static credentials (dev/test only) */
+  /**
+   * User name. Passed as `-c credential.username=<name>` (the default user name Git sends), and
+   * used with `password` or `token`.
+   */
   username?: string;
+  /** Static password, sent with `username` (or the user name in the URL) */
   password?: string;
+  /**
+   * Static access token, sent as the password. The user name is `username`, else the one in
+   * the URL, else `token` (accepted by servers that ignore it for token authentication).
+   */
   token?: string;
 
-  /** Fallback credential configuration */
+  /**
+   * Limit this configuration (its `provider`, static credentials, `helper` and `username`) to
+   * remotes that match this URL, the way Git matches `credential.<url>.*` keys: for example
+   * `https://example.com` or `https://example.com/org/`. Without it, the configuration answers
+   * for every HTTP(S) host Git asks about, including hosts that a repository names itself (an
+   * LFS endpoint in a committed `.lfsconfig`, a submodule URL, a redirect). Set it whenever
+   * `password` or `token` is meant for one server. Must not contain `=`.
+   */
+  url?: string;
+
+  /** Asked after this configuration's provider, static credentials and helper */
   fallback?: CredentialConfig;
 
-  /** Callback when authentication fails */
+  /**
+   * Called when Git rejects a credential that `provider`, `password` or `token` gave (Git asks
+   * the helper to `erase` it, for example after HTTP 401).
+   */
   onAuthFailure?: (error: Error, request: CredentialRequest) => void;
+
+  /**
+   * Whether the credential helpers from Git's configuration files are asked first (`'keep'`) or
+   * not at all (`'replace'`, passed as `-c credential.helper=` before type-git's helpers).
+   * Defaults to `'replace'` when `provider`, `password` or `token` is set anywhere in this
+   * configuration, else `'keep'`.
+   */
+  configuredHelpers?: 'keep' | 'replace';
 };
 
 // =============================================================================
@@ -694,6 +779,11 @@ export type AuditEventEnd = {
   aborted: boolean;
   /** Duration in milliseconds */
   duration: number;
+  /**
+   * Set when cleaning up after the command failed, such as removing the temporary directory of
+   * type-git's credential endpoint. It does not change the command's result or error.
+   */
+  cleanupError?: unknown;
 };
 
 /**
@@ -703,8 +793,7 @@ export type AuditEventEnd = {
  *
  * @example
  * ```typescript
- * const git = await createGit({
- *   adapters: createNodeAdapters(),
+ * const ctx = createContext({
  *   audit: {
  *     onAudit: (event) => {
  *       if (event.type === 'start') {
@@ -727,8 +816,7 @@ export type AuditEvent = AuditEventStart | AuditEventEnd;
  *
  * @example
  * ```typescript
- * const git = await createGit({
- *   adapters: createNodeAdapters(),
+ * const ctx = createContext({
  *   audit: {
  *     onTrace: (trace) => {
  *       console.log(`[GIT_TRACE] ${trace.line}`);
@@ -752,8 +840,7 @@ export type TraceEvent = {
  *
  * @example
  * ```typescript
- * const git = await createGit({
- *   adapters: createNodeAdapters(),
+ * const ctx = createContext({
  *   audit: {
  *     onAudit: (event) => {
  *       if (event.type === 'start') {
@@ -786,5 +873,5 @@ export type AuditConfig = {
   onTrace?: (trace: TraceEvent) => void;
 };
 
-/** Standalone upstream programs that `strict(...).command()` can launch next to Git. */
+/** Standalone upstream programs that `command()` from `type-git/strict` can launch next to Git. */
 export type CompanionExecutable = 'scalar' | 'gitk' | 'gitweb';

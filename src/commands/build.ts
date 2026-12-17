@@ -7,7 +7,7 @@ import {
 import type { GitDecimalCallback, GitDecimalCallbacks } from '../constraints/git-decimal.js';
 import type { GitIntegerProfile } from '../constraints/git-integer.js';
 import { asciiLower, parseGitScalar } from '../constraints/git-scalars.js';
-import { matches, violations } from '../constraints/model.js';
+import { matches, referencedKeys, violations } from '../constraints/model.js';
 import {
   objectFilterUsesBinary,
   objectFilterUsesEmptyComponent,
@@ -50,6 +50,34 @@ function documentationOptions(): Readonly<Record<string, OptionSpec>> {
     ...GLOBAL_HELP_DISPATCH_OPTIONS,
   };
   return documentationOptionTable;
+}
+
+/** Whether a spec's rules or option checks read the operands before the last option word. */
+const readsOperandsBeforeLastOption = new WeakMap<CommandSpec, boolean>();
+
+/**
+ * setup_revisions takes every word after the first non-revision word as a path, so an option
+ * word there dies; rules read the operands that came before the last option word. After
+ * --ignore-missing or --walk-reflogs (-g) a later word may be dropped or walked instead of
+ * becoming a path, so only the words before those options are kept.
+ */
+function markOptionWord(
+  spec: CommandSpec,
+  state: Record<string, unknown>,
+  operandsBeforeSeparator: readonly string[],
+): void {
+  let reads = readsOperandsBeforeLastOption.get(spec);
+  if (reads === undefined) {
+    reads = [
+      ...spec.rules,
+      ...Object.values(spec.options).flatMap((option) => option.checks ?? []),
+      ...(spec.numericOption?.checks ?? []),
+    ].some((rule) => referencedKeys(rule).includes('operandsBeforeLastOption'));
+    readsOperandsBeforeLastOption.set(spec, reads);
+  }
+  if (reads && state['ignore-missing'] !== true && state['walk-reflogs'] !== true) {
+    state.operandsBeforeLastOption = [...operandsBeforeSeparator];
+  }
 }
 
 /** Native words a parent parser forwards to a child; they carry no operand-object provenance. */
@@ -741,6 +769,10 @@ function buildArguments(
       if (!retainedWords.has(arg as object)) {
         operandIndexes?.push(argv.length);
       }
+      if (!ended && operand === '-') {
+        // setup_revisions reads a lone "-" as an option word, so it ends the words before it too.
+        markOptionWord(spec, state, operandsBeforeSeparator);
+      }
       argv.push(operand);
       operands.push(operand);
       (ended ? pathsAfterSeparator : operandsBeforeSeparator).push(operand);
@@ -780,6 +812,9 @@ function buildArguments(
     const flag = arg[0];
     if (typeof flag !== 'string') {
       throw new GitArgumentError(`${command}: option names must be strings`);
+    }
+    if (!ended) {
+      markOptionWord(spec, state, operandsBeforeSeparator);
     }
     const activeOptions =
       evaluationMode === 'shape' && spec.parserExit?.argumentOptions

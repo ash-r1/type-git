@@ -1,33 +1,52 @@
 import { checkedOperand } from '../core/operands.js';
 import { validateOptions } from '../core/option-rules.js';
-import type { LsTreeEntry, LsTreeOpts } from '../core/repo.js';
+import type { LsTreeEntry, LsTreeOpts, Repo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { type RepoHandle, repoStateOf } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 import { parseLsTree } from '../parsers/index.js';
 
 /**
  * List contents of a tree object
+ *
+ * Wraps: `git ls-tree <tree-ish> [<path>...]`
+ *
+ * Lists the contents of a given tree object (commit, tag, or tree hash).
+ *
+ * @example
+ * ```typescript
+ * // List all files in HEAD
+ * const entries = await plumbing.lsTree(repo, 'HEAD');
+ *
+ * // List files recursively with names only
+ * const names = await plumbing.lsTree(repo, 'HEAD', { recursive: true, nameOnly: true });
+ *
+ * // List files in a specific directory
+ * const entries = await plumbing.lsTree(repo, 'main', { paths: ['src/'] });
+ *
+ * // Get file sizes
+ * const entries = await plumbing.lsTree(repo, 'HEAD', { long: true });
+ * ```
  */
 export function lsTree(
-  repo: RepoHandle,
+  repo: Repo,
   treeish: string,
   opts: LsTreeOpts & ({ nameOnly: true } | { objectOnly: true }) & ExecOpts,
 ): Promise<string[]>;
 
 export function lsTree(
-  repo: RepoHandle,
+  repo: Repo,
   treeish: string,
   opts?: LsTreeOpts & { nameOnly?: false; objectOnly?: false } & ExecOpts,
 ): Promise<LsTreeEntry[]>;
 
 export function lsTree(
-  repo: RepoHandle,
+  repo: Repo,
   treeish: string,
   opts?: LsTreeOpts & ExecOpts,
 ): Promise<LsTreeEntry[] | string[]>;
 
 export async function lsTree(
-  repo: RepoHandle,
+  repo: Repo,
   treeish: string,
   opts?: LsTreeOpts & ExecOpts,
 ): Promise<LsTreeEntry[] | string[]> {

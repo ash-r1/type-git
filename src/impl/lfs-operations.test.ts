@@ -153,6 +153,16 @@ describe('lfs.push', () => {
     expect(adapters.exec.spawn).not.toHaveBeenCalled();
   });
 
+  it.each([
+    '--all',
+    'main\n--all',
+  ])('refuses a stdin ref that git rev-parse would read as an option: %j', async (ref) => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.push({ ref, stdin: true })).rejects.toThrow(GitArgumentError);
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
+
   it('preserves the default all-refs push', async () => {
     const adapters = createMockAdapters();
     const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
@@ -164,6 +174,28 @@ describe('lfs.push', () => {
       }),
       undefined,
     );
+  });
+
+  it.each([
+    false,
+    true,
+  ])('refuses an object ID that is not a SHA-256 digest with stdin=%s', async (stdin) => {
+    // git lfs push --object-id joins the ID into a path below .git/lfs/objects, so ../ would
+    // name a file outside the object store and upload it.
+    for (const objectId of [
+      '../../../secret',
+      'A'.repeat(64),
+      'a'.repeat(63),
+      'a'.repeat(65),
+      '',
+    ]) {
+      const adapters = createMockAdapters();
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      await expect(repo.lfs.push({ objectId: ['a'.repeat(64), objectId], stdin })).rejects.toThrow(
+        GitArgumentError,
+      );
+      expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    }
   });
 
   it('does not spawn when LFS is disabled', async () => {
@@ -354,6 +386,15 @@ describe('WorktreeRepoImpl LFS Extra Operations', () => {
       // Batches 0, 2, 3, 4 uploaded; batch 1 failed and batch 5 never started
       expect(result.uploadedCount).toBe(40);
       expect(result.skippedCount).toBe(20);
+    });
+
+    it('should reject an object ID that is not a SHA-256 digest before running anything', async () => {
+      const adapters = createMockAdapters();
+      const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+      for (const oid of ['../../../secret', 'A'.repeat(64), 'a'.repeat(63)]) {
+        await expect(repo.lfsExtra.preUpload({ oids: [oid] })).rejects.toThrow(GitArgumentError);
+      }
+      expect(adapters.exec.spawn).not.toHaveBeenCalled();
     });
 
     it('should reject a non-positive batchSize before running anything', async () => {
@@ -747,6 +788,340 @@ describe('lfs.trackList', () => {
     expect(argvOf(adapters)).toEqual([
       ['lfs', 'track', '--json'],
       ['lfs', 'track'],
+    ]);
+  });
+});
+
+describe('lfs lock commands', () => {
+  const argvOf = (adapters: RuntimeAdapters) =>
+    vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
+  const lock = {
+    id: '7',
+    path: 'a.bin',
+    owner: { name: 'A' },
+    // biome-ignore lint/style/useNamingConvention: Git LFS JSON field
+    locked_at: '2026-01-01T00:00:00Z',
+  };
+  // git-lfs 3 prints an array with one entry per locked path.
+  const lockJson = JSON.stringify([lock]);
+
+  it('sends the unlock ID attached to --id so later flags are not taken as its value', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.unlock('7', { id: '7', force: true, remote: 'origin' });
+    await repo.lfs.unlock('', { id: '-7' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'unlock', '--force', '--remote=origin', '--id=7'],
+      ['lfs', 'unlock', '--id=-7'],
+    ]);
+  });
+
+  it('unlocks a path as an operand after the flags', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.unlock('a.bin', { force: true, remote: 'origin' });
+    expect(argvOf(adapters)).toEqual([['lfs', 'unlock', '--force', '--remote=origin', 'a.bin']]);
+  });
+
+  it('refuses an unlock whose path differs from its ID', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.unlock('a.bin', { id: '7' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.unlock('-a', {})).rejects.toThrow(GitArgumentError);
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
+
+  it('refuses a negative locks limit unless the search is local or cached', async () => {
+    const adapters = createMockAdapters([{ stdout: '[]' }, { stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.locks({ limit: -1 })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.locks({ cached: true, verify: true, limit: -1 })).rejects.toThrow(
+      GitArgumentError,
+    );
+    // A limit a getter provides is checked as well as sent.
+    class LimitGetter {
+      public get limit(): number {
+        return -1;
+      }
+    }
+    await expect(repo.lfs.locks(new LimitGetter())).rejects.toThrow(GitArgumentError);
+    await repo.lfs.locks({ local: true, limit: -1 });
+    // The --json this method sends makes git-lfs answer a cached search with an empty list.
+    await repo.lfs.locks({ cached: true, limit: -1 });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'locks', '--json', '--local', '--limit', '-1'],
+      ['lfs', 'locks', '--json', '--cached', '--limit', '-1'],
+    ]);
+  });
+
+  it('reads each unlock and locks option once, so the checked value is the one sent', async () => {
+    const adapters = createMockAdapters([{ stdout: '' }, { stdout: '[]' }, { stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    // Getters that answer differently on each read: the first answer is the one checked.
+    const sequence = <T>(...values: T[]): (() => T) => {
+      let index = 0;
+      return (): T => values[Math.min(index++, values.length - 1)] as T;
+    };
+    const nextId = sequence('7', '7', '8');
+    class ChangingId {
+      public get id(): string {
+        return nextId();
+      }
+    }
+    await repo.lfs.unlock('7', new ChangingId());
+    const nextLimit = sequence(1, -1);
+    class ChangingLimit {
+      public get limit(): number {
+        return nextLimit();
+      }
+    }
+    await repo.lfs.locks(new ChangingLimit());
+    // Own enumerable getters are read once too: a second read would throw.
+    const once = <T>(value: T): (() => T) => {
+      let read = false;
+      return (): T => {
+        if (read) {
+          throw new Error('read twice');
+        }
+        read = true;
+        return value;
+      };
+    };
+    const ownLimit = once(2);
+    const ownLocal = once(true);
+    await repo.lfs.locks({
+      get limit(): number {
+        return ownLimit();
+      },
+      get local(): boolean {
+        return ownLocal();
+      },
+    });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'unlock', '--id=7'],
+      ['lfs', 'locks', '--json', '--limit', '1'],
+      ['lfs', 'locks', '--json', '--local', '--limit', '2'],
+    ]);
+  });
+
+  it('reads the lock from the array git-lfs 3 prints and from a legacy object', async () => {
+    const adapters = createMockAdapters([
+      { stdout: lockJson },
+      { stdout: JSON.stringify({ ...lock, owner: null }) },
+      { stdout: '[]' },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const expected = { id: '7', path: 'a.bin', lockedAt: new Date('2026-01-01T00:00:00Z') };
+    expect(await repo.lfs.lock('a.bin')).toEqual({ ...expected, owner: { name: 'A' } });
+    expect(await repo.lfs.lock('a.bin')).toEqual({ ...expected, owner: { name: '' } });
+    await expect(repo.lfs.lock('a.bin')).rejects.toThrow(GitError);
+  });
+
+  it('attaches lock and locks values to their flags', async () => {
+    const adapters = createMockAdapters([{ stdout: lockJson }, { stdout: '[]' }]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.lock('a.bin', { remote: '-r' });
+    await repo.lfs.locks({ remote: 'origin', path: '-p', id: '-i' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'lock', '--json', '--remote=-r', 'a.bin'],
+      ['lfs', 'locks', '--json', '--remote=origin', '--path=-p', '--id=-i'],
+    ]);
+  });
+});
+
+describe('lfs migrate values', () => {
+  const argvOf = (adapters: RuntimeAdapters) =>
+    vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3));
+
+  it('refuses byte sizes and units that git-lfs cannot parse and keeps the ones it reads', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.migrateInfo({ above: 'x' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.migrateInfo({ above: '16384pib' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.migrateInfo({ unit: 'k' })).rejects.toThrow(GitArgumentError);
+    await expect(repo.lfs.migrateImport({ above: '1e5' })).rejects.toThrow(GitArgumentError);
+    await repo.lfs.migrateInfo({ above: '1,000 KiB', unit: ' mb ' });
+    await repo.lfs.migrateInfo({ above: 1024 });
+    // --no-rewrite returns before git-lfs reads --above.
+    await repo.lfs.migrateImport({ noRewrite: true, above: 'x', files: ['a.bin'] });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'info', '--above=1,000 KiB', '--unit= mb '],
+      ['lfs', 'migrate', 'info', '--above=1024'],
+      ['lfs', 'migrate', 'import', '--above=x', '--no-rewrite', '--', 'a.bin'],
+    ]);
+  });
+
+  it('refuses empty, caret-only and dash-leading references', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const refs of ['', '^', '^^', '--all', ['main', '-x']]) {
+      await expect(repo.lfs.migrateInfo({ refs })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateImport({ refs })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateExport({ include: '*.bin', refs })).rejects.toThrow(
+        GitArgumentError,
+      );
+    }
+    await repo.lfs.migrateInfo({ refs: ['main', '^v1'] });
+    // One reference may be given outside a list.
+    await repo.lfs.migrateExport({ include: '*.bin', refs: 'main' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'info', '--', 'main', '^v1'],
+      ['lfs', 'migrate', 'export', '--include=*.bin', '--', 'main'],
+    ]);
+  });
+
+  it('refuses reference lists that pflag cannot read and dash-led or multi-line fields', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const includeRef of ['"', 'a"b', '"main', '--all', 'main,-x', '"-x"', 'main\n--all']) {
+      await expect(repo.lfs.migrateInfo({ includeRef })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateInfo({ excludeRef: [includeRef] })).rejects.toThrow(
+        GitArgumentError,
+      );
+    }
+    // --no-rewrite never reads the references, but pflag still parses the flag.
+    await expect(
+      repo.lfs.migrateImport({ noRewrite: true, includeRef: '"', files: ['a.bin'] }),
+    ).rejects.toThrow(GitArgumentError);
+    // The dash policy holds with noRewrite too, where git-lfs never reads the references.
+    await expect(
+      repo.lfs.migrateImport({ noRewrite: true, includeRef: '--all', files: ['a.bin'] }),
+    ).rejects.toThrow(GitArgumentError);
+    await repo.lfs.migrateInfo({ includeRef: ['"main","v1"'], excludeRef: 'refs/tags/v0' });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'info', '--include-ref="main","v1"', '--exclude-ref=refs/tags/v0'],
+    ]);
+  });
+
+  it('refuses filter patterns that wildmatch panics on', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const pattern of ['[[:bogus:]]', '[[:a', '[a-', 'x/[^[:nope:]]']) {
+      await expect(repo.lfs.migrateInfo({ include: pattern })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.migrateImport({ exclude: ['*.bin', pattern] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      await expect(repo.lfs.migrateExport({ include: pattern })).rejects.toThrow(GitArgumentError);
+    }
+    // --no-rewrite returns before git-lfs builds the filter; Go lowers U+0130 to a plain i.
+    await repo.lfs.migrateImport({ noRewrite: true, include: '[[:bogus:]]', files: ['a.bin'] });
+    await repo.lfs.migrateInfo({ include: ['[[:ALPHA:]]', '[[:d\u0130git:]]', '\\[[:x:]]'] });
+    expect(argvOf(adapters)).toEqual([
+      ['lfs', 'migrate', 'import', '--include=[[:bogus:]]', '--no-rewrite', '--', 'a.bin'],
+      ['lfs', 'migrate', 'info', '--include=[[:ALPHA:]],[[:d\u0130git:]],\\[[:x:]]'],
+    ]);
+  });
+
+  it('refuses an export whose include list holds only white space', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.migrateExport({ include: ' \u0085' })).rejects.toThrow(GitArgumentError);
+    await repo.lfs.migrateExport({ include: ',' });
+    expect(argvOf(adapters)).toEqual([['lfs', 'migrate', 'export', '--include=,']]);
+  });
+});
+
+describe('lfs.prune', () => {
+  it('refuses a whenUnverified value git-lfs does not know before spawning', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const value of ['', 'constructor', 'HALT']) {
+      await expect(repo.lfs.prune({ whenUnverified: value as 'halt' })).rejects.toThrow(
+        GitArgumentError,
+      );
+    }
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+  });
+
+  it('spells the Git LFS 3.8.0 flags and values', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.prune({
+      verifyRemote: true,
+      verifyUnreachable: true,
+      whenUnverified: 'continue',
+    });
+    expect(adapters.exec.spawn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        argv: [
+          'git',
+          '-C',
+          '/repo',
+          'lfs',
+          'prune',
+          '--verify-remote',
+          '--verify-unreachable',
+          '--when-unverified=continue',
+        ],
+      }),
+      undefined,
+    );
+  });
+
+  it.each([
+    ['panic', 'halt'],
+    ['ignore', 'continue'],
+  ] as const)('maps the deprecated %s to %s and verifyUnreferenced to --verify-unreachable', async (alias, mode) => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await repo.lfs.prune({ verifyUnreferenced: true, whenUnverified: alias });
+    expect(adapters.exec.spawn).toHaveBeenCalledWith(
+      expect.objectContaining({
+        argv: [
+          'git',
+          '-C',
+          '/repo',
+          'lfs',
+          'prune',
+          '--verify-unreachable',
+          `--when-unverified=${mode}`,
+        ],
+      }),
+      undefined,
+    );
+  });
+});
+
+describe('lfs.fetch', () => {
+  it('refuses --json with --prune, which git lfs fetch rejects, before spawning', async () => {
+    const adapters = createMockAdapters();
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    await expect(repo.lfs.fetch({ json: true, prune: true } as never)).rejects.toThrow();
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    await repo.lfs.fetch({ json: true });
+    expect(adapters.exec.spawn).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses filter patterns that wildmatch panics on in fetch, pull and ls-files', async () => {
+    const adapters = createMockAdapters([
+      { stdout: '' },
+      { stdout: '' },
+      { stdout: '{"files":[]}' },
+    ]);
+    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    for (const pattern of ['[[:bogus:]]', '[[:a', 'x[a-', '[a-,b', 'x/[^[:nope:]]']) {
+      await expect(repo.lfs.fetch({ include: pattern })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.fetch({ exclude: ['*.bin', pattern] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      await expect(repo.lfs.pull({ include: [pattern] })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.pull({ exclude: ['*.bin', pattern] })).rejects.toThrow(
+        GitArgumentError,
+      );
+      await expect(repo.lfs.lsFiles({ include: pattern })).rejects.toThrow(GitArgumentError);
+      await expect(repo.lfs.lsFiles({ exclude: [pattern] })).rejects.toThrow(GitArgumentError);
+    }
+    expect(adapters.exec.spawn).not.toHaveBeenCalled();
+    // CleanPaths drops a trailing backslash; Go lowers U+0130 to a plain i.
+    await repo.lfs.fetch({ include: ['[[:ALPHA:]]', '[[:d\u0130git:]]', 'x[a\\', 'a['] });
+    await repo.lfs.pull({ exclude: ['\\[[:x:]]'] });
+    await repo.lfs.lsFiles({ include: 'x[a\\' });
+    expect(
+      vi.mocked(adapters.exec.spawn).mock.calls.map(([options]) => options.argv.slice(3)),
+    ).toEqual([
+      ['lfs', 'fetch', '--include', '[[:ALPHA:]],[[:d\u0130git:]],x[a\\,a['],
+      ['lfs', 'pull', '--exclude', '\\[[:x:]]'],
+      ['lfs', 'ls-files', '--json', '--include', 'x[a\\'],
     ]);
   });
 });

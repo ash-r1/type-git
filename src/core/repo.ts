@@ -385,7 +385,13 @@ export type FetchOpts = CheckedOptions<
     multiple?: boolean;
     /** Do not fetch any tags */
     noTags?: boolean;
-    /** Number of parallel children for fetching submodules */
+    /**
+     * Number of parallel children for fetching submodules
+     *
+     * `0` lets Git choose the number. Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40) unless
+     * it fetches one remote with submodule fetching off (`recurseSubmodules: false` or `'no'`),
+     * so pass a positive number when the installed Git can be 2.39.
+     */
     jobs?: number;
     /** Modify the configured refspec to place all refs into refs/prefetch/ */
     prefetch?: boolean;
@@ -553,6 +559,11 @@ export type AddOpts = CheckedOptions<
     chmod?: '+x' | '-x';
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'add'
 >;
@@ -645,6 +656,18 @@ export type BranchDeleteOpts = {
 };
 
 /**
+ * Options for git branch -m / -M
+ */
+export type BranchRenameOpts = {
+  /**
+   * Rename even if `newName` already exists, replacing that branch (`-M`). The replaced branch
+   * and its reflog are deleted, so commits only it reached become unreachable. Git still refuses
+   * to replace a branch checked out in any worktree.
+   */
+  force?: boolean;
+};
+
+/**
  * Options for git checkout (branch switching mode)
  *
  * Used for: `git checkout <branch>`
@@ -706,6 +729,11 @@ export type CheckoutPathOpts = CheckedOptions<
     theirs?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'checkoutPath'
 >;
@@ -776,6 +804,11 @@ export type CommitOpts = CheckedOptions<
     untrackedFiles?: 'no' | 'normal' | 'all';
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
     /** Allow commit with empty message */
     allowEmptyMessage?: boolean;
   },
@@ -1035,7 +1068,13 @@ export type PullOpts = CheckedOptions<
     append?: boolean;
     /** Force update of local branches */
     force?: boolean;
-    /** Number of parallel children for fetching submodules */
+    /**
+     * Number of parallel children for fetching submodules
+     *
+     * `0` lets Git choose the number. Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40) unless
+     * it fetches one remote with submodule fetching off (`recurseSubmodules: false` or `'no'`),
+     * so pass a positive number when the installed Git can be 2.39.
+     */
     jobs?: number;
     /** Dry run */
     dryRun?: boolean;
@@ -1083,6 +1122,11 @@ export type ResetOpts = CheckedOptions<
     intentToAdd?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'reset'
 >;
@@ -1090,27 +1134,35 @@ export type ResetOpts = CheckedOptions<
 /**
  * Options for git rm
  */
-export type RmOpts = {
-  // Existing options
-  /** Force removal */
-  force?: boolean;
-  /** Remove from index only (keep in working tree) */
-  cached?: boolean;
-  /** Allow recursive removal */
-  recursive?: boolean;
-  /** Dry run */
-  dryRun?: boolean;
+export type RmOpts = CheckedOptions<
+  {
+    // Existing options
+    /** Force removal */
+    force?: boolean;
+    /** Remove from index only (keep in working tree) */
+    cached?: boolean;
+    /** Allow recursive removal */
+    recursive?: boolean;
+    /** Dry run */
+    dryRun?: boolean;
 
-  // New options
-  /** Suppress output */
-  quiet?: boolean;
-  /** Exit with zero status even if no files matched */
-  ignoreUnmatch?: boolean;
-  /** Allow removing files outside of sparse-checkout cone */
-  sparse?: boolean;
-  /** Read pathspecs from file instead of command line */
-  pathspecFromFile?: string;
-};
+    // New options
+    /** Suppress output */
+    quiet?: boolean;
+    /** Exit with zero status even if no files matched */
+    ignoreUnmatch?: boolean;
+    /** Allow removing files outside of sparse-checkout cone */
+    sparse?: boolean;
+    /** Read pathspecs from file instead of command line */
+    pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
+  },
+  'rm'
+>;
 
 /**
  * Stash entry
@@ -1146,6 +1198,11 @@ export type StashPushOpts = CheckedOptions<
     all?: boolean;
     /** Read pathspecs from file instead of command line */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'stashPush'
 >;
@@ -1489,6 +1546,11 @@ export type RestoreOpts = CheckedOptions<
     ignoreSkipWorktreeBits?: boolean;
     /** Read pathspecs from file */
     pathspecFromFile?: string;
+    /**
+     * Pathspecs in `pathspecFromFile` are separated by NUL instead of newlines, and are taken
+     * literally (no quoting). Requires a nonempty `pathspecFromFile`.
+     */
+    pathspecFileNul?: boolean;
   },
   'restore'
 >;
@@ -1884,7 +1946,15 @@ export type LfsPruneOpts = {
   dryRun?: boolean;
   /** Verify remote copies before pruning */
   verifyRemote?: boolean;
-  /** Verify unreferenced copies */
+  /**
+   * With verifyRemote, also verify unreachable objects on the remote (`--verify-unreachable`,
+   * Git LFS 3.5.0+)
+   */
+  verifyUnreachable?: boolean;
+  /**
+   * @deprecated Use `verifyUnreachable`. Git LFS has no `--verify-unreferenced` flag; this
+   * option now sends `--verify-unreachable`.
+   */
   verifyUnreferenced?: boolean;
 
   // New options
@@ -1892,8 +1962,12 @@ export type LfsPruneOpts = {
   recent?: boolean;
   /** Show verbose output */
   verbose?: boolean;
-  /** When unverified behavior: panic or ignore */
-  whenUnverified?: 'panic' | 'ignore';
+  /**
+   * What to do when objects are not found on the remote during verification
+   * (`--when-unverified`): `halt` stops, `continue` goes on without pruning them. The
+   * deprecated `panic` and `ignore`, which Git LFS refuses, now send `halt` and `continue`.
+   */
+  whenUnverified?: 'halt' | 'continue' | 'panic' | 'ignore';
 };
 
 /**
@@ -1911,11 +1985,15 @@ export type LfsFetchOpts = CheckedOptions<
     recent?: boolean;
     /** Prune old objects after fetch */
     prune?: boolean;
-    /** Refetch objects even if already local */
+    /** Refetch objects even if already local (`--refetch`, Git LFS 3.7.0+) */
     refetch?: boolean;
-    /** Dry run - show what would be fetched */
+    /** Dry run - show what would be fetched (`--dry-run`, Git LFS 3.7.0+) */
     dryRun?: boolean;
-    /** Output in JSON format */
+    /**
+     * @deprecated Omit it. `lfs.fetch()` returns nothing, so the JSON that `--json` prints is
+     * discarded and the option changes no result. It only makes the call need Git LFS 3.7.0, since
+     * older releases refuse `--json` as an unknown flag. Use `raw()` to read the JSON.
+     */
     json?: boolean;
     /** Remote to fetch from */
     remote?: string;
@@ -2085,7 +2163,10 @@ export type LfsUnlockOpts = {
   remote?: string;
   /** Force unlock (even if owned by another user) */
   force?: boolean;
-  /** Unlock by ID instead of path */
+  /**
+   * Unlock the lock with this ID instead of a path. It is sent as `--id=<id>`; `pathOrId` must
+   * then be the same ID or empty.
+   */
   id?: string;
   /** Output in JSON format */
   json?: boolean;
@@ -2108,7 +2189,12 @@ export type LfsLocksOpts = CheckedOptions<
     cached?: boolean;
     /** Verify locks with server */
     verify?: boolean;
-    /** Limit number of results */
+    /**
+     * Limit number of results. A negative limit is refused unless `local` or `cached` is set:
+     * git-lfs panics on it for a server or verifiable search. This method always sends `--json`,
+     * under which git-lfs hides its refusal of a limit for a cached search and returns an empty
+     * list, so `cached` with a negative limit (and without `verify`) resolves to no locks.
+     */
     limit?: number;
     /** Output in JSON format */
     json?: boolean;
@@ -2145,7 +2231,12 @@ export type LfsMigrateInfoOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2168,7 +2259,12 @@ export type LfsMigrateImportOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2201,7 +2297,12 @@ export type LfsMigrateExportOpts = CheckedOptions<
     /** Include patterns (combined as a comma-separated LFS filter). */
     include?: string | string[];
     exclude?: string | string[];
+    /**
+     * References to include, each sent as its own --include-ref. git-lfs reads every value as
+     * one CSV record, so a comma separates references and double quotes quote a field.
+     */
     includeRef?: string | string[];
+    /** References to exclude, read like includeRef. */
     excludeRef?: string | string[];
     skipFetch?: boolean;
     everything?: boolean;
@@ -2666,7 +2767,8 @@ export interface LfsOperations {
   /**
    * List LFS files in the repository
    *
-   * Wraps: `git lfs ls-files`
+   * Wraps: `git lfs ls-files --json` (Git LFS 3.2.0+). Earlier Git LFS releases refuse `--json`,
+   * so the same entries are then read from `git lfs ls-files --debug`.
    */
   lsFiles(opts?: LfsLsFilesOpts & ExecOpts): Promise<LfsFileEntry[]>;
 
@@ -2838,9 +2940,9 @@ export interface BranchOperations {
   /**
    * Rename a branch
    *
-   * Wraps: `git branch -m <old> <new>`
+   * Wraps: `git branch -m <old> <new>` (`-M` with `force`)
    */
-  rename(oldName: string, newName: string, opts?: ExecOpts): Promise<void>;
+  rename(oldName: string, newName: string, opts?: BranchRenameOpts & ExecOpts): Promise<void>;
 }
 
 /**
@@ -4161,3 +4263,6 @@ export interface BareRepo extends RepoBase {
   revParse(opts: ExclusiveQuery<{ showRefFormat: true }> & ExecOpts): Promise<string>;
   revParse(opts: ExclusiveQuery<{ localEnvVars: true }> & ExecOpts): Promise<string[]>;
 }
+
+/** Any repository type-git opened: a worktree or a bare repository. */
+export type Repo = WorktreeRepo | BareRepo;

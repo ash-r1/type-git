@@ -1,22 +1,33 @@
 import { validateOptions, validatePathInput } from '../core/option-rules.js';
-import type { AddOpts } from '../core/repo.js';
+import type { AddOpts, WorktreeRepo } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
-import { repoStateOf, type WorktreeRepoHandle } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
+/**
+ * Add files to the index
+ *
+ * Wraps: `git add`
+ *
+ * @example
+ * ```typescript
+ * await git.add(repo, ['file1.txt', 'file2.txt']);
+ * await git.add(repo, '.', { all: true });
+ * ```
+ */
 export function add(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: [],
   opts: AddOpts & { pathspecFromFile: string } & ExecOpts,
 ): Promise<void>;
 
 export function add(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string | string[],
   opts?: AddOpts & { pathspecFromFile?: never } & ExecOpts,
 ): Promise<void>;
 
 export async function add(
-  repo: WorktreeRepoHandle,
+  repo: WorktreeRepo,
   paths: string | string[],
   opts?: AddOpts & ExecOpts,
 ): Promise<void> {
@@ -83,6 +94,9 @@ export async function add(
 
   if (opts?.pathspecFromFile !== undefined) {
     args.push(`--pathspec-from-file=${opts.pathspecFromFile}`);
+    if (opts.pathspecFileNul) {
+      args.push('--pathspec-file-nul');
+    }
   }
 
   const pathList = Array.isArray(paths) ? paths : [paths];

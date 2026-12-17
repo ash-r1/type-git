@@ -3,7 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { commandArguments } from './build.js';
 
@@ -57,6 +58,42 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['--indexed-objects', '--', 'f'], true],
     [['--bisect', '--', 'f'], true],
     [['--stdin'], true],
+    // "^@" alone is ^HEAD, one revision.
+    [['HEAD', '^@', '--'], false],
+    [['^@', '--', 'f'], true],
+    // Without "--", two words before an option are two revisions or a revision and a path; a
+    // path makes every later word a path, so the option dies.
+    [['HEAD', 'f', '-p'], false],
+    [['HEAD', 'HEAD~1', '-p'], false],
+    [['HEAD', 'f', '--', 'f'], false],
+    [['HEAD', '-p', 'f'], true],
+    [['-p', 'HEAD', 'f'], true],
+    [['HEAD', 'ROOT^@', '-p'], true],
+    [['--ignore-missing', 'HEAD', 'nope', '-p'], true],
+    [['-g', 'HEAD', 'HEAD', '-p', '--'], true],
+    [['HEAD', '^@', '-p'], false],
+    [['HEAD', 'f', '--cached'], false],
+    [['HEAD', 'f', '--end-of-options'], false],
+    [['^@', '-p'], true],
+    [['HEAD', '--end-of-options', 'f'], true],
+    // --ignore-missing, -g and a lone "-" after the words are option words like any other.
+    [['HEAD', 'f', '--ignore-missing'], false],
+    [['HEAD', 'f', '-g'], false],
+    [['HEAD', 'f', '-'], false],
+    [['HEAD', 'f', '--ignore-missing', 'nope', '-p'], false],
+    [['HEAD', 'f', '--walk-reflogs'], false],
+    [['--end-of-options', 'HEAD', 'f', '-'], false],
+    // Left to Git: a help word anywhere (after a path Git dies), words after --ignore-missing or
+    // -g, which may be dropped or walked instead of becoming paths, and a lone "-" after a
+    // single word (a usage error).
+    [['HEAD', 'f', '-h'], true],
+    [['HEAD', '--ignore-missing', 'nope', '-p'], true],
+    [['HEAD', '-g', 'f', '-p'], true],
+    [['HEAD', '-'], true],
+    [['--end-of-options', 'HEAD', '-'], true],
+    [['HEAD', '--ignore-missing', 'nope', '-'], true],
+    [['HEAD', '-g', 'HEAD', '-p'], true],
+    [['HEAD', '--', 'f', '-'], true],
   ],
   'diff-files': [
     [[], true],
@@ -93,6 +130,49 @@ const CASES: Readonly<Record<'diff-index' | 'diff-files', readonly Case[]>> = {
     [['HEAD'], true],
     [['--all'], true],
     [['--default', 'HEAD', '--stdin'], true],
+    [['^@', '--'], false],
+    [['^@'], true],
+    // Without "--", a word before an option is a revision or a path; a path makes every later
+    // word a path, so the option dies.
+    [['f', '-p'], false],
+    [['f', '-q'], false],
+    [['f', '--base'], false],
+    [['f', '--all'], false],
+    [['HEAD', '-p'], false],
+    [['-p', 'f'], true],
+    [['ROOT^@', '-p'], true],
+    [['--ignore-missing', 'f', '-p'], true],
+    [['-g', 'HEAD', '-p'], true],
+    [['^@', '-p'], false],
+    [['f', '-1'], false],
+    [['HEAD', '-1'], false],
+    [['f', '--default', 'HEAD'], false],
+    [['f', '--end-of-options'], false],
+    [['--end-of-options', 'f'], true],
+    // --ignore-missing, -g and a lone "-" after a word are option words like any other.
+    [['f', '--ignore-missing'], false],
+    [['f', '--ignore-missing', '-p'], false],
+    [['HEAD', '-g'], false],
+    [['f', '-g', '-p'], false],
+    [['f', '-'], false],
+    [['f', '-', '-p'], false],
+    [['f', '--walk-reflogs'], false],
+    [['f', '-g', '--ignore-missing', '-p'], false],
+    [['nope', '--ignore-missing', '-p'], false],
+    // Left to Git: a help word anywhere (after a path Git dies), words after --ignore-missing or
+    // -g, which may be dropped or walked instead of becoming paths, and a lone "-" with no word
+    // before it (a usage error) or after "--" (a path).
+    [['HEAD', '-h'], true],
+    [['f', '-h'], true],
+    [['-h', 'f', '-p'], true],
+    [['--ignore-missing', 'nope', '-p'], true],
+    [['--ignore-missing', 'f', '-'], true],
+    [['-g', 'f', '-p'], true],
+    [['--ignore-missing', 'nope', '--ignore-missing', '-p'], true],
+    [['-g', '-g', 'HEAD', '-p'], true],
+    [['--walk-reflogs', 'HEAD', '-p'], true],
+    [['-'], true],
+    [['--', 'f', '-'], true],
   ],
 };
 
@@ -110,7 +190,7 @@ function tokens(words: readonly string[]): unknown[] {
       result.push([word.slice(0, at), word.slice(at + 1)]);
     } else if (VALUED.has(word)) {
       pending = word;
-    } else if (word === '--' || word.startsWith('-')) {
+    } else if (word === '--' || (word.startsWith('-') && word !== '-')) {
       result.push([word]);
     } else {
       result.push({ operand: word });
@@ -139,13 +219,13 @@ describe('diff-index and diff-files revision counts', () => {
       GIT_COMMITTER_NAME: 'Test',
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'f'), 'one\n');
-    await repo.add('f');
-    await repo.commit({ message: 'one' });
+    await tg.add(repo, 'f');
+    await tg.commit(repo, { message: 'one' });
     await writeFile(join(repo.workdir, 'f'), 'two\n');
-    await repo.add('f');
-    await repo.commit({ message: 'two' });
+    await tg.add(repo, 'f');
+    await tg.commit(repo, { message: 'two' });
     await writeFile(join(repo.workdir, 'f'), 'three\n');
     rootCommit = native(['rev-list', '--max-parents=0', 'HEAD']).stdout.trim();
   });

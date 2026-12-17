@@ -2,11 +2,351 @@
   "baseline": "3.8.0",
   "extractor": "scripts/refusal-sites.mjs",
   "files": {
+    "commands/command_checkout.go": {
+      "sha256": "ff9db8611e349d00eac2e7257e1a7610db26b6eb4d952e5388f80d697977bd14",
+      "functions": {
+        "checkoutCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Error parsing args: %v",
+              "line": 40
+            },
+            {
+              "call": "Exit",
+              "text": "--to requires exactly one Git LFS object file path",
+              "line": 45
+            },
+            {
+              "call": "Exit",
+              "text": "--to and exactly one of --theirs, --ours, and --base must be used together",
+              "line": 50
+            },
+            {
+              "call": "Panic",
+              "text": "Could not checkout",
+              "line": 55
+            },
+            {
+              "call": "LoggedError",
+              "text": "Scanner error: %s",
+              "line": 78
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 91
+            }
+          ],
+          "references": [
+            "checkoutConflict",
+            "gitIndexer.Close",
+            "newSingleCheckout",
+            "rootedPathPatterns",
+            "setupRepository",
+            "singleCheckout.Close",
+            "singleCheckout.Run",
+            "whichCheckout"
+          ]
+        },
+        "checkoutConflict": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Could not convert %q to absolute path: %v",
+              "line": 111
+            },
+            {
+              "call": "Exit",
+              "text": "Could not create path %q: %v",
+              "line": 116
+            },
+            {
+              "call": "Panic",
+              "text": "Could not checkout",
+              "line": 121
+            },
+            {
+              "call": "Exit",
+              "text": "Could not checkout (are you not in the middle of a merge?): %v",
+              "line": 135
+            },
+            {
+              "call": "Exit",
+              "text": "Could not create object scanner: %v",
+              "line": 140
+            },
+            {
+              "call": "Exit",
+              "text": "Could not find object %q",
+              "line": 144
+            },
+            {
+              "call": "Exit",
+              "text": "Could not find decoder pointer for object %q: %v",
+              "line": 149
+            },
+            {
+              "call": "Exit",
+              "text": "Error checking out %v to %q: %v",
+              "line": 155
+            }
+          ],
+          "references": [
+            "gitIndexer.Close",
+            "newSingleCheckout",
+            "singleCheckout.Close"
+          ]
+        },
+        "rootedPathPatterns": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not checkout",
+              "line": 189
+            }
+          ],
+          "references": []
+        },
+        "whichCheckout": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "commands/command_clean.go": {
+      "sha256": "40cd5fcab44284af10cfe6375751b7fd1352804185e83d82455582862526a173",
+      "functions": {
+        "clean": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "Error cleaning Git LFS object",
+              "line": 50
+            },
+            {
+              "call": "Panic",
+              "text": "Unable to get local media path.",
+              "line": 56
+            },
+            {
+              "call": "Exit",
+              "text": "%s\n%s\n%s",
+              "line": 61
+            },
+            {
+              "call": "Panic",
+              "text": "Unable to move %s to %s",
+              "line": 66
+            }
+          ],
+          "references": [
+            "gitIndexer.Close",
+            "singleCheckout.Close"
+          ]
+        }
+      }
+    },
     "commands/command_fetch.go": {
       "sha256": "838733e37911422fbc7062516cfaabf108a2b46c2485af2dfed0038b26e154a2",
       "functions": {
+        "fetch": {
+          "sites": [
+            {
+              "call": "FullError",
+              "text": "<err>",
+              "line": 432
+            }
+          ],
+          "references": [
+            "downloadTransfer",
+            "getTransferManifestOperationRemote",
+            "newDownloadQueue",
+            "pointersToFetch"
+          ]
+        },
+        "fetchAll": {
+          "sites": [],
+          "references": [
+            "fetch",
+            "printProgress",
+            "scanAll"
+          ]
+        },
+        "fetchCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Invalid remote name %q: %s",
+              "line": 100
+            },
+            {
+              "call": "Exit",
+              "text": "Further command line arguments are ignored with --stdin",
+              "line": 106
+            },
+            {
+              "call": "Panic",
+              "text": "Invalid ref argument: %v",
+              "line": 115
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Error reading from stdin:",
+              "line": 121
+            },
+            {
+              "call": "Panic",
+              "text": "Invalid ref argument: %v #2",
+              "line": 126
+            },
+            {
+              "call": "Panic",
+              "text": "Could not fetch",
+              "line": 132
+            },
+            {
+              "call": "Exit",
+              "text": "Cannot combine --json with --prune",
+              "line": 139
+            },
+            {
+              "call": "Exit",
+              "text": "Cannot combine --all with --recent",
+              "line": 150
+            },
+            {
+              "call": "Exit",
+              "text": "Cannot combine --all with --include or --exclude",
+              "line": 153
+            },
+            {
+              "call": "Exit",
+              "text": "error: failed to fetch some objects from '%s'",
+              "line": 196
+            }
+          ],
+          "references": [
+            "buildFilepathFilter",
+            "fetchAll",
+            "fetchRecent",
+            "fetchRef",
+            "fetchRefs",
+            "fetchWatcher.dumpJson",
+            "getAPIClient",
+            "getIncludeExcludeArgs",
+            "printProgress",
+            "prune",
+            "setupRepository"
+          ]
+        },
+        "fetchPreviousVersions": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not scan for Git LFS previous versions",
+              "line": 278
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 288
+            }
+          ],
+          "references": [
+            "fetch"
+          ]
+        },
+        "fetchRecent": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not scan for recent refs",
+              "line": 317
+            }
+          ],
+          "references": [
+            "fetchPreviousVersions",
+            "fetchRef",
+            "printProgress"
+          ]
+        },
+        "fetchRef": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not scan for Git LFS files",
+              "line": 228
+            }
+          ],
+          "references": [
+            "fetch",
+            "pointersToFetchForRef"
+          ]
+        },
+        "fetchRefs": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not scan for Git LFS files",
+              "line": 266
+            }
+          ],
+          "references": [
+            "fetch",
+            "pointersToFetchForRefs"
+          ]
+        },
+        "fetchWatcher.dumpJson": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 61
+            }
+          ],
+          "references": []
+        },
         "getIncludeExcludeArgs": {
           "sites": [],
+          "references": []
+        },
+        "hasToPrintTransfers": {
+          "sites": [],
+          "references": []
+        },
+        "pointersToFetch": {
+          "sites": [],
+          "references": [
+            "buildProgressMeter",
+            "hasToPrintTransfers"
+          ]
+        },
+        "pointersToFetchForRef": {
+          "sites": [],
+          "references": []
+        },
+        "pointersToFetchForRefs": {
+          "sites": [],
+          "references": []
+        },
+        "printProgress": {
+          "sites": [],
+          "references": []
+        },
+        "scanAll": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not scan for Git LFS files",
+              "line": 388
+            },
+            {
+              "call": "Panic",
+              "text": "Could not scan for Git LFS files #2",
+              "line": 392
+            }
+          ],
           "references": []
         }
       }
@@ -53,6 +393,97 @@
           "sites": [],
           "references": [
             "updateCommand"
+          ]
+        }
+      }
+    },
+    "commands/command_lock.go": {
+      "sha256": "f933bcfd60baf1e5c6e40d65133fa279eb1b031778b03de913fa51507cd7bef5",
+      "functions": {
+        "computeLockData": {
+          "sites": [],
+          "references": []
+        },
+        "lockCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 29
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 2",
+              "line": 72
+            }
+          ],
+          "references": [
+            "computeLockData",
+            "gitIndexer.Close",
+            "lockPath",
+            "newLockClient",
+            "singleCheckout.Close"
+          ]
+        },
+        "lockPath": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "commands/command_locks.go": {
+      "sha256": "823be474c5f207d84494fc99de125f71a8803653dab08e747fa6c91cd5bdb76d",
+      "functions": {
+        "locksCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 23
+            },
+            {
+              "call": "Exit",
+              "text": "Error building filters: %v",
+              "line": 27
+            },
+            {
+              "call": "Exit",
+              "text": "--cached option can't be combined with --limit",
+              "line": 42
+            },
+            {
+              "call": "Exit",
+              "text": "--cached option can't be combined with filters",
+              "line": 45
+            },
+            {
+              "call": "Exit",
+              "text": "--cached option can't be combined with --local",
+              "line": 48
+            },
+            {
+              "call": "Exit",
+              "text": "--verify option can't be combined with filters",
+              "line": 54
+            },
+            {
+              "call": "Exit",
+              "text": "--verify option can't be combined with --local",
+              "line": 57
+            },
+            {
+              "call": "Exit",
+              "text": "Error while retrieving locks: %v",
+              "line": 131
+            }
+          ],
+          "references": [
+            "computeLockData",
+            "gitIndexer.Close",
+            "lockPath",
+            "lockVerifier.Verify",
+            "newLockClient",
+            "singleCheckout.Close"
           ]
         }
       }
@@ -131,6 +562,664 @@
           "sites": [],
           "references": [
             "fileExistsOfSize"
+          ]
+        }
+      }
+    },
+    "commands/command_migrate.go": {
+      "sha256": "64f29006352d8c0447ba42424900b7ea2ebb203b7e0f1d9ca05e242265a0529c",
+      "functions": {
+        "currentRefToMigrate": {
+          "sites": [],
+          "references": []
+        },
+        "ensureWorkingCopyClean": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "Could not determine if working copy is dirty",
+              "line": 340
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not read answer",
+              "line": 361
+            },
+            {
+              "call": "Exit",
+              "text": "working copy must not be dirty",
+              "line": 385
+            }
+          ],
+          "references": []
+        },
+        "fetchRemoteRefs": {
+          "sites": [],
+          "references": []
+        },
+        "formatRefName": {
+          "sites": [],
+          "references": []
+        },
+        "getHistoryRewriter": {
+          "sites": [],
+          "references": [
+            "buildFilepathFilterWithPatternType",
+            "getIncludeExcludeArgs"
+          ]
+        },
+        "getObjectDatabase": {
+          "sites": [],
+          "references": []
+        },
+        "getRemoteRefs": {
+          "sites": [],
+          "references": [
+            "fetchRemoteRefs"
+          ]
+        },
+        "includeExcludeRefs": {
+          "sites": [],
+          "references": [
+            "currentRefToMigrate",
+            "formatRefName",
+            "getRemoteRefs",
+            "isSpecialGitRef"
+          ]
+        },
+        "isSpecialGitRef": {
+          "sites": [],
+          "references": []
+        },
+        "migrate": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 75
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #2",
+              "line": 80
+            }
+          ],
+          "references": [
+            "rewriteOptions",
+            "setupRepository"
+          ]
+        },
+        "rewriteOptions": {
+          "sites": [],
+          "references": [
+            "includeExcludeRefs"
+          ]
+        }
+      }
+    },
+    "commands/command_migrate_export.go": {
+      "sha256": "b65dd5a287fdf6ddd8d844aed7b9e49eada6944cb781c53cbf19468818bb018e",
+      "functions": {
+        "migrateExportCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 30
+            },
+            {
+              "call": "ExitWithError",
+              "text": "One or more files must be specified with --include",
+              "line": 38
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #2",
+              "line": 110
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Invalid remote %s provided",
+              "line": 119
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #3",
+              "line": 149
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #4",
+              "line": 156
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err> #5",
+              "line": 162
+            }
+          ],
+          "references": [
+            "ensureWorkingCopyClean",
+            "getAPIClient",
+            "getHistoryRewriter",
+            "getObjectDatabase",
+            "getTransferManifestOperationRemote",
+            "gitIndexer.Close",
+            "newDownloadQueue",
+            "performForceCheckout",
+            "prune",
+            "rewriteOptions",
+            "setupRepository",
+            "singleCheckout.Close",
+            "trackedFromAttrs",
+            "trackedFromExportFilter",
+            "trackedToBlob"
+          ]
+        },
+        "performForceCheckout": {
+          "sites": [],
+          "references": []
+        },
+        "trackedFromExportFilter": {
+          "sites": [],
+          "references": [
+            "escapeAttrPattern"
+          ]
+        }
+      }
+    },
+    "commands/command_migrate_import.go": {
+      "sha256": "e4e46646d0ed7cba61070610fa7b10dbbe58d6b2f3abead2c394044fb404f07f",
+      "functions": {
+        "checkoutNonBare": {
+          "sites": [],
+          "references": []
+        },
+        "findEntry": {
+          "sites": [],
+          "references": []
+        },
+        "generateMigrateCommitMessage": {
+          "sites": [],
+          "references": []
+        },
+        "migrateImportCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 36
+            },
+            {
+              "call": "ExitWithError",
+              "text": "--no-rewrite and --fixup cannot be combined",
+              "line": 47
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Expected one or more files with --no-rewrite",
+              "line": 51
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to find current reference",
+              "line": 56
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to load commit",
+              "line": 62
+            },
+            {
+              "call": "ExitWithError",
+              "text": "No Git LFS filters found in '.gitattributes'",
+              "line": 69
+            },
+            {
+              "call": "ExitWithError",
+              "text": "File %s did not match any Git LFS filters in '.gitattributes'",
+              "line": 76
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not rewrite %q",
+              "line": 83
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to write commit",
+              "line": 110
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to update ref",
+              "line": 114
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not checkout",
+              "line": 118
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot use --fixup with --include, --exclude",
+              "line": 127
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot parse --above=<n>",
+              "line": 140
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot use --above with --include, --exclude, --fixup",
+              "line": 145
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Could not checkout #2",
+              "line": 266
+            }
+          ],
+          "references": [
+            "checkoutNonBare",
+            "clean",
+            "ensureWorkingCopyClean",
+            "escapeGlobCharacters",
+            "generateMigrateCommitMessage",
+            "getHistoryRewriter",
+            "getIncludeExcludeArgs",
+            "getObjectDatabase",
+            "gitIndexer.Close",
+            "installHooks",
+            "migrate",
+            "rewriteTree",
+            "singleCheckout.Close",
+            "trackedFromAttrs",
+            "trackedFromFilter",
+            "trackedToBlob"
+          ]
+        },
+        "rewriteTree": {
+          "sites": [],
+          "references": [
+            "clean",
+            "findEntry"
+          ]
+        },
+        "trackedFromAttrs": {
+          "sites": [],
+          "references": []
+        },
+        "trackedFromFilter": {
+          "sites": [],
+          "references": [
+            "escapeAttrPattern"
+          ]
+        },
+        "trackedToBlob": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "commands/command_migrate_info.go": {
+      "sha256": "818b80cfb1755860d89473aff1665bc77dcc7067bebab299584513eb6a8d990d",
+      "functions": {
+        "MapToEntries": {
+          "sites": [],
+          "references": []
+        },
+        "findEntryByExtension": {
+          "sites": [],
+          "references": []
+        },
+        "migrateInfoCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 67
+            },
+            {
+              "call": "ExitWithError",
+              "text": "cannot parse --above=<n>",
+              "line": 77
+            },
+            {
+              "call": "ExitWithError",
+              "text": "cannot parse --unit=<unit>",
+              "line": 83
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unsupported --pointers option value",
+              "line": 99
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot use --fixup with --include, --exclude",
+              "line": 106
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Cannot use --fixup with --pointers=%s",
+              "line": 109
+            }
+          ],
+          "references": [
+            "MapToEntries",
+            "findEntryByExtension",
+            "getHistoryRewriter",
+            "getIncludeExcludeArgs",
+            "getObjectDatabase",
+            "gitIndexer.Close",
+            "migrate",
+            "removeEmptyEntries",
+            "singleCheckout.Close"
+          ]
+        },
+        "removeEmptyEntries": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "commands/command_prune.go": {
+      "sha256": "edc9632c74fbac6d1089f1a5d58cfe43818a9b938eb34b6519ff0644544b4f16",
+      "functions": {
+        "logVerboseOutput": {
+          "sites": [],
+          "references": []
+        },
+        "prune": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "%s\n%v",
+              "line": 213
+            }
+          ],
+          "references": [
+            "downloadTransfer",
+            "getTransferManifestOperationRemote",
+            "gitIndexer.Close",
+            "logVerboseOutput",
+            "newDownloadCheckQueue",
+            "pruneCheckErrors",
+            "pruneDeleteFiles",
+            "pruneGetVerifiedPrunableObjects",
+            "pruneTaskCollectErrors",
+            "pruneTaskCollectRetained",
+            "pruneTaskDisplayProgress",
+            "pruneTaskGetLocalObjects",
+            "pruneTaskGetReachableObjects",
+            "pruneTaskGetRetainedCurrentAndRecentRefs",
+            "pruneTaskGetRetainedStashed",
+            "pruneTaskGetRetainedUnpushed",
+            "pruneTaskGetRetainedWorktree",
+            "singleCheckout.Close"
+          ]
+        },
+        "pruneCheckErrors": {
+          "sites": [
+            {
+              "call": "LoggedError",
+              "text": "Prune error: %v",
+              "line": 282
+            },
+            {
+              "call": "Exit",
+              "text": "Prune sub-tasks failed, cannot continue",
+              "line": 284
+            }
+          ],
+          "references": []
+        },
+        "pruneCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Cannot specify both --verify-remote and --no-verify-remote",
+              "line": 42
+            },
+            {
+              "call": "Exit",
+              "text": "Invalid value for --when-unverified: %s",
+              "line": 57
+            }
+          ],
+          "references": [
+            "prune"
+          ]
+        },
+        "pruneDeleteFiles": {
+          "sites": [
+            {
+              "call": "LoggedError",
+              "text": "<problems.String()>",
+              "line": 371
+            },
+            {
+              "call": "Exit",
+              "text": "Prune failed, see errors above",
+              "line": 372
+            }
+          ],
+          "references": []
+        },
+        "pruneGetVerifiedPrunableObjects": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskCollectErrors": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskCollectRetained": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskDisplayProgress": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskGetLocalObjects": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskGetPreviousVersionsOfRef": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskGetReachableObjects": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskGetRetainedAtRef": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskGetRetainedCurrentAndRecentRefs": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not scan for recent refs",
+              "line": 457
+            }
+          ],
+          "references": [
+            "pruneTaskGetPreviousVersionsOfRef",
+            "pruneTaskGetRetainedAtRef"
+          ]
+        },
+        "pruneTaskGetRetainedIndex": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskGetRetainedStashed": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskGetRetainedUnpushed": {
+          "sites": [],
+          "references": []
+        },
+        "pruneTaskGetRetainedWorktree": {
+          "sites": [],
+          "references": [
+            "pruneTaskGetRetainedAtRef",
+            "pruneTaskGetRetainedIndex"
+          ]
+        }
+      }
+    },
+    "commands/command_pull.go": {
+      "sha256": "7489d0865ecb29babc1699ed7147ee05c6ed09713d11ab5d8fcfb89ca071088a",
+      "functions": {
+        "newPointerMap": {
+          "sites": [],
+          "references": []
+        },
+        "pull": {
+          "sites": [
+            {
+              "call": "Panic",
+              "text": "Could not pull",
+              "line": 38
+            },
+            {
+              "call": "LoggedError",
+              "text": "Scanner error: %s",
+              "line": 55
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 94
+            },
+            {
+              "call": "FullError",
+              "text": "<err> #2",
+              "line": 107
+            },
+            {
+              "call": "Exit",
+              "text": "Failed to fetch some objects from '%s'",
+              "line": 113
+            }
+          ],
+          "references": [
+            "downloadTransfer",
+            "getAPIClient",
+            "gitIndexer.Close",
+            "newDownloadQueue",
+            "newPointerMap",
+            "newSingleCheckout",
+            "singleCheckout.Close",
+            "singleCheckout.Run"
+          ]
+        },
+        "pullCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Invalid remote name %q: %s",
+              "line": 26
+            }
+          ],
+          "references": [
+            "buildFilepathFilter",
+            "getIncludeExcludeArgs",
+            "pull",
+            "requireGitVersion",
+            "setupRepository"
+          ]
+        }
+      }
+    },
+    "commands/command_push.go": {
+      "sha256": "cd0617246babc309fba8997517676d3168ef96f0528bbdad068bd6bb83a84c71",
+      "functions": {
+        "lfsPushRefs": {
+          "sites": [],
+          "references": []
+        },
+        "pushCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Specify a remote and a remote branch name (`git lfs push origin main`)",
+              "line": 39
+            },
+            {
+              "call": "Exit",
+              "text": "Invalid remote name %q: %s",
+              "line": 46
+            },
+            {
+              "call": "Exit",
+              "text": "Further command line arguments are ignored with --stdin",
+              "line": 54
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Error reading from stdin:",
+              "line": 65
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 1 after At least one object ID must be supplied with --object-id",
+              "line": 76
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 1 after At least one ref must be supplied without --all",
+              "line": 82
+            }
+          ],
+          "references": [
+            "newUploadContext",
+            "requireGitVersion",
+            "uploadsBetweenRefAndRemote",
+            "uploadsWithObjectIDs"
+          ]
+        },
+        "uploadsBetweenRefAndRemote": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Error getting local refs.",
+              "line": 94
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 98
+            }
+          ],
+          "references": [
+            "lfsPushRefs",
+            "uploadForRefUpdates"
+          ]
+        },
+        "uploadsWithObjectIDs": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "Unable to find local media path:",
+              "line": 107
+            },
+            {
+              "call": "ExitWithError",
+              "text": "Unable to stat local media path",
+              "line": 112
+            }
+          ],
+          "references": [
+            "pushRemoteRef",
+            "uploadContext.ReportErrors",
+            "uploadContext.UploadPointers"
           ]
         }
       }
@@ -429,6 +1518,59 @@
         }
       }
     },
+    "commands/command_unlock.go": {
+      "sha256": "307a6c8a66c48a8e74d0e214414aff1e42758a7d08d5300736c239a4dc31682d",
+      "functions": {
+        "handleUnlockError": {
+          "sites": [],
+          "references": []
+        },
+        "unlockAbortIfFileModified": {
+          "sites": [],
+          "references": []
+        },
+        "unlockAbortIfFileModifiedById": {
+          "sites": [],
+          "references": [
+            "unlockAbortIfFileModified"
+          ]
+        },
+        "unlockCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Exactly one of --id or a set of paths must be provided",
+              "line": 54
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 64
+            },
+            {
+              "call": "Exit",
+              "text": "Exactly one of --id or a set of paths must be provided #2",
+              "line": 125
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 2",
+              "line": 135
+            }
+          ],
+          "references": [
+            "computeLockData",
+            "gitIndexer.Close",
+            "handleUnlockError",
+            "lockPath",
+            "newLockClient",
+            "singleCheckout.Close",
+            "unlockAbortIfFileModified",
+            "unlockAbortIfFileModifiedById"
+          ]
+        }
+      }
+    },
     "commands/command_untrack.go": {
       "sha256": "f48d4c4f39757fcf620db5bd61477e25adccb3e6deb6bc21273c551ebcff9242",
       "functions": {
@@ -499,6 +1641,10 @@
             "determineIncludeExcludePaths"
           ]
         },
+        "buildProgressMeter": {
+          "sites": [],
+          "references": []
+        },
         "changeToWorkingCopy": {
           "sites": [
             {
@@ -522,6 +1668,14 @@
           "sites": [],
           "references": []
         },
+        "downloadTransfer": {
+          "sites": [],
+          "references": []
+        },
+        "fetchRemoteRef": {
+          "sites": [],
+          "references": []
+        },
         "getAPIClient": {
           "sites": [],
           "references": []
@@ -536,9 +1690,27 @@
           ],
           "references": []
         },
+        "getTransferManifestOperationRemote": {
+          "sites": [],
+          "references": [
+            "getAPIClient"
+          ]
+        },
         "installHooks": {
           "sites": [],
           "references": []
+        },
+        "newDownloadCheckQueue": {
+          "sites": [],
+          "references": [
+            "newDownloadQueue"
+          ]
+        },
+        "newDownloadQueue": {
+          "sites": [],
+          "references": [
+            "fetchRemoteRef"
+          ]
         },
         "newLockClient": {
           "sites": [
@@ -551,6 +1723,10 @@
           "references": [
             "getAPIClient"
           ]
+        },
+        "pushRemoteRef": {
+          "sites": [],
+          "references": []
         },
         "requireGitVersion": {
           "sites": [
@@ -626,6 +1802,53 @@
         }
       }
     },
+    "commands/lockverifier.go": {
+      "sha256": "2b01822600f61f155bef5d954bdb82e918f95837ddfbe6f7c23e1dead7796ba9",
+      "functions": {
+        "getVerifyStateFor": {
+          "sites": [],
+          "references": [
+            "supportsLockingAPI"
+          ]
+        },
+        "lockVerifier.Verify": {
+          "sites": [
+            {
+              "call": "panic",
+              "text": "no ref specified for verification",
+              "line": 52
+            },
+            {
+              "call": "Exit",
+              "text": "error: Authentication error: %s",
+              "line": 72
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 78
+            }
+          ],
+          "references": [
+            "disableFor",
+            "newLockClient"
+          ]
+        },
+        "newLockVerifier": {
+          "sites": [],
+          "references": [
+            "getAPIClient",
+            "getVerifyStateFor"
+          ]
+        },
+        "verifyLocksForUpdates": {
+          "sites": [],
+          "references": [
+            "lockVerifier.Verify"
+          ]
+        }
+      }
+    },
     "commands/path.go": {
       "sha256": "bb6cb7e165c9fba61292e3eeffdfe998b1c50df2220ea48a53ea6ff0b5dbadcf",
       "functions": {
@@ -647,6 +1870,152 @@
         "osLineEnding": {
           "sites": [],
           "references": []
+        }
+      }
+    },
+    "commands/pull.go": {
+      "sha256": "a50c3e7dcb5cb1c83d1cb803c2cbca59d462b8cda95e1e4bc97eba8074d88df4",
+      "functions": {
+        "gitIndexer.Close": {
+          "sites": [],
+          "references": [
+            "singleCheckout.Close"
+          ]
+        },
+        "newSingleCheckout": {
+          "sites": [
+            {
+              "call": "FullError",
+              "text": "Checkout error trying to change directory: %s",
+              "line": 35
+            }
+          ],
+          "references": [
+            "clean"
+          ]
+        },
+        "singleCheckout.Close": {
+          "sites": [
+            {
+              "call": "LoggedError",
+              "text": "%s\n%s",
+              "line": 154
+            }
+          ],
+          "references": [
+            "gitIndexer.Close"
+          ]
+        },
+        "singleCheckout.Run": {
+          "sites": [
+            {
+              "call": "LoggedError",
+              "text": "Checkout error trying to check path for %q: %s",
+              "line": 85
+            },
+            {
+              "call": "LoggedError",
+              "text": "Checkout error trying to run diff-index: %s",
+              "line": 97
+            },
+            {
+              "call": "LoggedError",
+              "text": "Checkout error for %q: %s",
+              "line": 111
+            },
+            {
+              "call": "LoggedError",
+              "text": "Checkout error trying to create path for %q: %s",
+              "line": 124
+            },
+            {
+              "call": "FullError",
+              "text": "could not check out %q",
+              "line": 134
+            },
+            {
+              "call": "Panic",
+              "text": "Could not update the index",
+              "line": 141
+            }
+          ],
+          "references": []
+        }
+      }
+    },
+    "commands/uploader.go": {
+      "sha256": "5acddd142a8f4bdaa3fe9f4ca49281dee03c9c2532de77ef866c7b264ebf59ab",
+      "functions": {
+        "disableFor": {
+          "sites": [],
+          "references": []
+        },
+        "newUploadContext": {
+          "sites": [],
+          "references": [
+            "buildProgressMeter",
+            "getTransferManifestOperationRemote",
+            "newLockVerifier"
+          ]
+        },
+        "supportsLockingAPI": {
+          "sites": [],
+          "references": []
+        },
+        "uploadContext.ReportErrors": {
+          "sites": [
+            {
+              "call": "FullError",
+              "text": "<err>",
+              "line": 266
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 2 after \n",
+              "line": 293
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 2",
+              "line": 298
+            },
+            {
+              "call": "Exit",
+              "text": "Cannot update locked files.",
+              "line": 308
+            }
+          ],
+          "references": []
+        },
+        "uploadContext.UploadPointers": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 238
+            }
+          ],
+          "references": []
+        },
+        "uploadContext.gitScannerCallback": {
+          "sites": [],
+          "references": [
+            "uploadContext.UploadPointers"
+          ]
+        },
+        "uploadForRefUpdates": {
+          "sites": [],
+          "references": [
+            "uploadContext.ReportErrors",
+            "uploadRangeOrAll",
+            "verifyLocksForUpdates"
+          ]
+        },
+        "uploadRangeOrAll": {
+          "sites": [],
+          "references": [
+            "uploadContext.gitScannerCallback"
+          ]
         }
       }
     }

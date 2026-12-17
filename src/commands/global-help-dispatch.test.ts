@@ -3,10 +3,11 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 import { commandArguments } from './build.js';
 import { COMMAND_SPECS } from './generated.js';
 import type { GitCommandName } from './types.js';
@@ -39,7 +40,7 @@ describe('global first-word documentation dispatch', () => {
       NODE_OPTIONS: `--require "${viewer.replaceAll('\\', '/')}"`,
     };
     await writeFile(join(root, 'global'), '');
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     for (const [key, value] of [
       ['help.format', 'man'],
       ['man.viewer', 'man'],
@@ -84,7 +85,7 @@ describe('global first-word documentation dispatch', () => {
       }
       const args = [['--help'], [selector]];
       // Runtime corpus inputs are checked separately from the literal compiler contracts.
-      const actual = await strict(repo).command(command, args as never);
+      const actual = await strictCommand(repo, command, args as never);
       expect(actual.exitCode, label).toBe(native.status);
       expect(actual.stdout, label).toBe(native.stdout);
       expect(actual.stderr, label).toBe(native.stderr);
@@ -106,7 +107,7 @@ describe('global first-word documentation dispatch', () => {
     expect(native.stderr).toContain('count=bad');
     const args = [['--help'], { operand: 'list' }, ['--count', 'bad']];
     expect(() => commandArguments('refs', args)).toThrow('unknown option --count');
-    await expect(strict(repo).command('refs', args as never)).rejects.toThrow(GitArgumentError);
+    await expect(strictCommand(repo, 'refs', args as never)).rejects.toThrow(GitArgumentError);
   });
 
   it.each([
@@ -156,7 +157,7 @@ describe('global first-word documentation dispatch', () => {
     expect(native.stdout + native.stderr).toContain(
       words.some((word) => word === '--') ? 'native-doc-viewer' : 'usage: git help',
     );
-    const actual = await strict(repo).command(command, args as never);
+    const actual = await strictCommand(repo, command, args as never);
     expect(actual.exitCode).toBe(native.status);
     expect(actual.stdout).toBe(native.stdout);
     expect(actual.stderr).toBe(native.stderr);
