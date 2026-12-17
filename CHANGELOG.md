@@ -1,5 +1,26 @@
 # type-git
 
+## 0.10.5
+
+### Patch Changes
+
+- [#482](https://github.com/ash-r1/type-git/pull/482) [`4b80f16`](https://github.com/ash-r1/type-git/commit/4b80f16b17b416fbccbd8e367a0076eff3deeb46) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `diff-index` and `diff-files` now follow where `--ignore-missing` and `-g` are given. Git applies them only to the words after them, so a path word before either option still makes Git die on that option word, and type-git now refuses it. Only words that come after one of these options are left to Git. A lone `-` operand before `--` is now treated like an option word too: Git reads it as one, so `diff-files <path> -` and `diff-index <tree-ish> <path> -` are refused. The record of the words before the last option word is now kept only for commands whose rules read it.
+
+- [#490](https://github.com/ash-r1/type-git/pull/490) [`d733f07`](https://github.com/ash-r1/type-git/commit/d733f076f3f43b1b79916f4a1c1911bca624d086) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `command()` now refuses, for `diff-index` and `diff-files`, an option word that follows a revision word that never resolves (`~1`, `:`, `^^`, a range with such a side) or a bare `..` without `--`, as `log`, `show` and `diff-tree` already do. Both commands hand every word, their own options included, to `setup_revisions` first, so Git dies there: with `--` as a bad revision, and without it because the word starts the paths and a later option must come before them. An `--ignore-missing` before the word still skips it.
+
+- [#478](https://github.com/ash-r1/type-git/pull/478) [`c7b5cfa`](https://github.com/ash-r1/type-git/commit/c7b5cfa4bc085486fd1596f02222c0ace3623a73) Thanks [@ash-r1](https://github.com/ash-r1)! - Refuse `lfs checkout` path patterns that make git-lfs 3.8.0 panic in every directory. git-lfs hands each operand, unsplit and untrimmed, to wildmatch, which panics on an unknown or unclosed character class (`[[:bogus:]]`, `[[:alpha`) or on a range dash at the end of a path component (`x[a-`). `repo.lfs.checkout()` and the strict `lfs checkout` grammar now refuse such an operand before running Git when no nonempty `--to` is given. Operands whose outcome depends on the directory or the platform (a `..` after the bad component, a `..` that climbs above where the operand starts, a backslash, a leading slash or a volume name such as `C:`) are still left to git-lfs. Only an ASCII character before the colon makes a volume name, as in Go, so `é:[[:bogus:]]` is refused.
+
+- [#472](https://github.com/ash-r1/type-git/pull/472) [`b930b4d`](https://github.com/ash-r1/type-git/commit/b930b4db5b35cba1cbcc7a2206116a8ab4111141) Thanks [@ash-r1](https://github.com/ash-r1)! - Refuse `--include`/`--exclude` pattern lists that make git-lfs 3.8.0 panic in `lfs fetch`, `lfs pull` and `lfs ls-files`, as `lfs migrate` already did. git-lfs hands each comma-separated pattern to wildmatch, which panics on an unknown or unclosed character class (`[[:bogus:]]`, `[[:alpha`) or on a range or escape that ends a path component (`x[a-`). `repo.lfs.fetch()`, `repo.lfs.pull()`, `repo.lfs.lsFiles()` and the strict `lfs fetch`, `lfs pull` and `lfs ls-files` grammars now refuse such a pattern before running Git. The audit records for these commands no longer say that any pattern is accepted.
+
+- [#488](https://github.com/ash-r1/type-git/pull/488) [`9f2490c`](https://github.com/ash-r1/type-git/commit/9f2490cf0fb2cdb626f36520454e20216cf0e33c) Thanks [@ash-r1](https://github.com/ash-r1)! - Follow-ups for older Git and Git LFS releases:
+
+  - `lfs.fetch({ json })` is deprecated. `lfs.fetch()` returns nothing, so the JSON that `--json` prints is discarded, and the option only makes the call need Git LFS 3.7.0 (older releases refuse `--json` as an unknown flag). Omit it, or use `raw()` to read the JSON. The option still sends `--json`.
+  - `jobs` of `clone`, `fetch` and `pull` now documents that Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40). Observed with `fetch` and `pull` unless they fetch one remote with submodule fetching off (`all: true` with several remotes aborts too), and with `clone` when it recurses into submodules; pass a positive number when the installed Git can be 2.39.
+  - On Git LFS before 3.2, `lfs.lsFiles()` and `lfsExtra.preDownload()` read the `--debug` listing; they now refuse a size with a leading zero, such as `size: 01`, as a ParseError. Git LFS prints the size with `%d`, so such a line is not its output.
+  - The 0.10.2 changelog entry for `strict(...).command('ls-tree', ...)` now states that strict refuses the mode conflicts before running the command only when it recognizes the wording that its `ls-tree -h` probe gets from Git, and otherwise passes the command on to Git.
+
+- [#445](https://github.com/ash-r1/type-git/pull/445) [`b26e2f2`](https://github.com/ash-r1/type-git/commit/b26e2f2f6ec38a9a1a08edb60fd13b85a62f0519) Thanks [@ash-r1](https://github.com/ash-r1)! - `strict(repo).command('shortlog', ...)` now refuses `--single-worktree`, `--stdin`, `--filter` and `--no-filter`, as Git does. shortlog reads its options with `parse_revision_opt`, which passes only the pseudo revision arguments (such as `--all` and `--not`) on to `setup_revisions`, so Git rejects these setup_revisions-only options as unknown.
+
 ## 0.10.4
 
 ### Patch Changes
