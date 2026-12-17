@@ -170351,7 +170351,7 @@
     },
     {
       "command": "lfs fetch",
-      "rules": 4,
+      "rules": 6,
       "domains": {
         "all": [
           "undefined",
@@ -170368,7 +170368,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "help": [
           "undefined",
@@ -170380,7 +170381,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "json": [
           "undefined",
@@ -170424,14 +170426,16 @@
           "true"
         ]
       },
-      "total": "4920750",
-      "accepted": "2363904",
+      "total": "7085880",
+      "accepted": "3390336",
       "nodes": 77,
       "isolatedRuleWitnesses": {
         "cli.lfs.fetch.all-filters": "{\"all\":true,\"operands\":[],\"recent\":true}",
         "cli.lfs.fetch.json-prune": "{\"json\":true,\"operands\":[],\"prune\":true}",
         "cli.lfs.fetch.operands-2": "{\"operands\":[\"value\",\"value\"],\"stdin\":true}",
-        "cli.lfs.fetch.option-word": null
+        "cli.lfs.fetch.option-word": null,
+        "cli.lfs.fetch.include-patterns": null,
+        "cli.lfs.fetch.exclude-patterns": null
       }
     },
     {
@@ -170945,7 +170949,7 @@
     },
     {
       "command": "lfs ls-files",
-      "rules": 8,
+      "rules": 10,
       "domains": {
         "all": [
           "undefined",
@@ -170967,7 +170971,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "help": [
           "undefined",
@@ -170979,7 +170984,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "json": [
           "undefined",
@@ -171033,8 +171039,8 @@
           "true"
         ]
       },
-      "total": "137781000",
-      "accepted": "12083175",
+      "total": "198404640",
+      "accepted": "17399772",
       "nodes": 149,
       "isolatedRuleWitnesses": {
         "cli.lfs.ls-files.operands-0": "{\"all\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
@@ -171044,7 +171050,9 @@
         "cli.lfs.ls-files.dash-reference-0": "{\"operand0\":\"-\",\"operand1\":\"\",\"operands\":[]}",
         "cli.lfs.ls-files.dash-reference-1": "{\"operand0\":\"\",\"operand1\":\"-\",\"operands\":[]}",
         "cli.lfs.ls-files.newline-reference-0": "{\"operand0\":\"\\n\",\"operand1\":\"\",\"operands\":[]}",
-        "cli.lfs.ls-files.newline-reference-1": "{\"operand0\":\"\",\"operand1\":\"\\n\",\"operands\":[]}"
+        "cli.lfs.ls-files.newline-reference-1": "{\"operand0\":\"\",\"operand1\":\"\\n\",\"operands\":[]}",
+        "cli.lfs.ls-files.include-patterns": null,
+        "cli.lfs.ls-files.exclude-patterns": null
       }
     },
     {
@@ -171884,14 +171892,15 @@
     },
     {
       "command": "lfs pull",
-      "rules": 0,
+      "rules": 2,
       "domains": {
         "exclude": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "help": [
           "undefined",
@@ -171903,7 +171912,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "operands": [
           "[]",
@@ -171922,10 +171932,13 @@
           "true"
         ]
       },
-      "total": "2250",
-      "accepted": "2250",
+      "total": "3240",
+      "accepted": "3240",
       "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "isolatedRuleWitnesses": {
+        "cli.lfs.pull.include-patterns": null,
+        "cli.lfs.pull.exclude-patterns": null
+      }
     },
     {
       "command": "lfs push",
