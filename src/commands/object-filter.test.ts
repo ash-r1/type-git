@@ -10,8 +10,7 @@ import { commandArguments } from './build.js';
 import type { GitCommandName } from './types.js';
 
 const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
-// Git 2.54 revamped combined-filter parsing and added the clone/fetch "auto" filter; the lexical
-// corpus records that grammar, so earlier Git answers it differently.
+// Git 2.54 added the clone/fetch "auto" filter, which the reset sequences below are built around.
 const autoFilter = gitAtLeast(2, 54);
 const valid = [
   'blob:none',
@@ -85,6 +84,35 @@ const scopes: GitCommandName[] = [
   'rev-list',
   'fetch-pack',
 ];
+
+/**
+ * Older Git answers part of the lexical corpus differently. Each entry names the first release
+ * observed to match it, measured on Git 2.30 and every release from 2.36 to 2.55 (a gate at 2.36
+ * may hold earlier, since 2.31 to 2.35 were not run). Scopes: cat-file --filter arrived in 2.50,
+ * repack --filter in 2.43, and the submodule--helper filters by 2.36. Values: object:type= by 2.36;
+ * blob:limit=-1 and tree:-0, which older releases accepted, are refused from 2.39; the empty
+ * combine:+ terms and the clone/fetch "auto" filter arrived in 2.54.
+ */
+const SCOPE_SINCE: Partial<Record<GitCommandName, readonly [number, number]>> = {
+  'cat-file': [2, 50],
+  repack: [2, 43],
+  'submodule--helper clone': [2, 36],
+  'submodule--helper update': [2, 36],
+};
+const VALUE_SINCE: Readonly<Record<string, readonly [number, number]>> = {
+  'object:type=commit': [2, 36],
+  'object:type=tree': [2, 36],
+  'object:type=blob': [2, 36],
+  'object:type=tag': [2, 36],
+  'blob:limit=-1': [2, 39],
+  'tree:-0': [2, 39],
+  'combine:+': [2, 54],
+  'combine:++': [2, 54],
+  'combine:blob:none+': [2, 54],
+  'combine:+blob:none++tree:1': [2, 54],
+};
+const since = (version: readonly [number, number] | undefined) =>
+  version === undefined || gitAtLeast(...version);
 
 const byteCorpus = JSON.parse(
   readFileSync(new URL('../../test/fixtures/object-filter-corpus.json', import.meta.url), 'utf8'),
@@ -195,17 +223,22 @@ describe.skipIf(legacy)('Git 2.55 object-filter callbacks', () => {
     }
   });
 
-  it.skipIf(!autoFilter).each(scopes)('matches the independent lexical corpus in %s', (command) => {
+  it.each(scopes)('matches the independent lexical corpus in %s', (command) => {
+    if (!since(SCOPE_SINCE[command])) {
+      return;
+    }
     const maximum = (1n << BigInt(abi.longBits)) - 1n;
     compare(command, [`blob:limit=${maximum}`], true);
     compare(command, [`blob:limit=${maximum + 1n}`], false);
-    for (const value of valid) {
+    for (const value of valid.filter((v) => since(VALUE_SINCE[v]))) {
       compare(command, [value], value === 'blob:limit=0b10' ? abi.binaryIntegers : true);
     }
-    for (const value of invalid) {
+    for (const value of invalid.filter((v) => since(VALUE_SINCE[v]))) {
       compare(command, [value], false);
     }
-    compare(command, ['auto'], command === 'clone' || command === 'fetch');
+    if (autoFilter || (command !== 'clone' && command !== 'fetch')) {
+      compare(command, ['auto'], command === 'clone' || command === 'fetch');
+    }
     // A later overwrite or reset cannot rescue a callback failure.
     compare(command, ['BAD', null, 'blob:none'], false);
   });
