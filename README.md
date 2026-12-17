@@ -311,13 +311,38 @@ await ci.clone('https://example.com/org/repo.git', '/tmp/repo');
   like one that returns `undefined`; if the command then fails, it rejects with that error (a
   later helper that answers makes it succeed).
 - Git sends `store` to every helper after a credential works, so a `helper` such as `store`
-  also saves what `provider` returned (in plain text for `store`).
+  also saves a user name and password that `provider` returned (in plain text for `store`).
+  `store` does not save an `{ authtype, credential }` answer; `cache` keeps one unless it is
+  `ephemeral`.
 - A `provider` may also return `passwordExpiry` (a `Date`, sent as `password_expiry_utc`) and
   `oauthRefreshToken` (sent as `oauth_refresh_token`). Git 2.40 and later skip a password that
   has expired and ask the next helper (keeping that answer's user name and refresh token); Git
   2.41 and later pass the refresh token to the storage helpers it asks to `store` the
   credential. Older Git ignores them. `cache` honours the expiry; `store` saves the password
   without it, so it can return the password after it expires.
+- `request.oauthRefreshToken` is the refresh token an earlier helper returned with a password
+  that has expired (for example one `cache` kept, with `configuredHelpers: 'keep'`), so a
+  `provider` can get a new access token from it (Git 2.41 and later).
+- When `request.capabilities` includes `'authtype'` (Git 2.46 and later, for Git's own HTTP
+  requests), a `provider` may return `{ authtype: 'Bearer', credential: accessToken }`
+  (optionally with `ephemeral: true`, `passwordExpiry` and `oauthRefreshToken`), and Git sends
+  `Authorization: Bearer <accessToken>`. Answer a request without the capability (older Git, or
+  a Git LFS that does not offer it) with a user name and password; a scheme answer there fails
+  the command with `GitArgumentError`.
+
+```typescript
+const repo = await git.open('/path/to/repo', {
+  credential: {
+    url: 'https://git.example.com',
+    provider: async (request) => {
+      const token = await getAccessToken(request.oauthRefreshToken);
+      return request.capabilities?.includes('authtype')
+        ? { authtype: 'Bearer', credential: token }
+        : { username: 'oauth2', password: token };
+    },
+  },
+});
+```
 - Git does not use credential helpers for SSH: use keys, `ssh-agent` or `GIT_SSH_COMMAND`.
 
 ### Push LFS objects through standard input
