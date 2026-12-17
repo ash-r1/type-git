@@ -46,6 +46,12 @@ describe('git lfs ls-files --debug (Git LFS before 3.2)', () => {
     expect(parseLfsFilesDebug(notDownloaded)[0]).toMatchObject({ path: 'a b.bin' });
   });
 
+  it('reads a size of 0', () => {
+    expect(parseLfsFilesDebug(DEBUG.replace('size: 4\n', 'size: 0\n'))[0]).toMatchObject({
+      size: 0,
+    });
+  });
+
   it('reads an empty listing as no files', () => {
     expect(parseLfsFilesDebug('')).toEqual([]);
   });
@@ -57,6 +63,8 @@ describe('git lfs ls-files --debug (Git LFS before 3.2)', () => {
     ['an unknown checkout value', DEBUG.replace('checkout: false', 'checkout: maybe')],
     ['leading text', `Listing\n${DEBUG}`],
     ['an unsafe size', DEBUG.replace('size: 4\n', 'size: 9007199254740993\n')],
+    ['a size with a leading zero', DEBUG.replace('size: 4\n', 'size: 04\n')],
+    ['a size of 00', DEBUG.replace('size: 4\n', 'size: 00\n')],
   ])('refuses %s as a ParseError', (_name, stdout) => {
     expect(() => parseLfsFilesDebug(stdout)).toThrow(
       expect.objectContaining({ kind: 'ParseError' }),

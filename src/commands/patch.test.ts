@@ -11,13 +11,26 @@ import { GitArgumentError } from '../core/types.js';
 import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-// Releases (observed on every Git from 2.43 to 2.55) where the pinned 2.55.0 apply/am parsers
-// arrived: apply --ours/--theirs/--union (2.47), checked -C (2.50) and -p (2.54) counts, and the
-// am mode table of docs/design/command-exploration.json (2.46).
+// Releases (observed on every Git from 2.43 to 2.55) where the pinned 2.55.0 apply parsers
+// arrived: apply --ours/--theirs/--union (2.47), checked -C (2.50) and -p (2.54) counts.
 const applyMergeSides = gitAtLeast(2, 47);
 const checkedContext = gitAtLeast(2, 50);
 const checkedStrip = gitAtLeast(2, 54);
-const amModes = gitAtLeast(2, 46);
+/**
+ * am modes that the mode table of docs/design/command-exploration.json (Git 2.55) holds and an
+ * older Git does not, with the first release observed to know them (measured on Git 2.25, 2.26,
+ * 2.30 and every release from 2.36 to 2.55): --show-current-patch=<mode> (2.26), --allow-empty
+ * (2.36; 2.31 to 2.35 were not run) and --retry (2.46).
+ */
+const AM_MODES_SINCE: readonly (readonly [string, number, number])[] = [
+  ['--show-current-patch=', 2, 26],
+  ['--allow-empty', 2, 36],
+  ['--retry', 2, 46],
+];
+const amModeKnown = (word: string) =>
+  AM_MODES_SINCE.every(
+    ([prefix, major, minor]) => !word.startsWith(prefix) || gitAtLeast(major, minor),
+  );
 const patch =
   'diff --git a/tracked b/tracked\n--- a/tracked\n+++ b/tracked\n@@ -1 +1 @@\n-one\n+two\n';
 
@@ -191,19 +204,21 @@ describe('patch application parser grammars', () => {
     }
   });
 
-  // Git 2.43 reports "invalid value for '--show-current-patch'"; earlier releases word it
-  // differently.
-  it.skipIf(!gitAtLeast(2, 43))('validates callback enums before comparing command modes', () => {
+  it('validates callback enums before comparing command modes', () => {
     const actual = direct(['am', '--continue', '--show-current-patch=invalid']);
     expect(actual.error).toBeUndefined();
     expect(actual.status).not.toBe(0);
-    expect(actual.stderr).toContain("invalid value for '--show-current-patch': 'invalid'");
+    // Git 2.43 reports "invalid value for '--show-current-patch'"; earlier releases word it
+    // differently, but refuse the value too.
+    if (gitAtLeast(2, 43)) {
+      expect(actual.stderr).toContain("invalid value for '--show-current-patch': 'invalid'");
+    }
     expect(() =>
       commandArguments('am', [['--continue'], ['--show-current-patch', 'invalid']]),
     ).toThrow('--show-current-patch: unsupported option value invalid');
   });
 
-  it.skipIf(!amModes)('verifies every generated am mode transition against Git', async () => {
+  it('verifies every generated am mode transition against Git', async () => {
     type Token = { flag: string; value?: string; mode: string | false };
     type Machine = {
       tokens: Token[];
@@ -227,6 +242,9 @@ describe('patch application parser grammars', () => {
         row.from === null ? undefined : machine.tokens.find((t) => t.mode === row.from);
       for (const [index, incoming] of machine.tokens.entries()) {
         const tokens = [...(previous ? [previous] : []), incoming];
+        if (!tokens.map(argv).every(amModeKnown)) {
+          continue;
+        }
         const actual = direct(['am', ...tokens.map(argv)]);
         const accepted = row.acceptedTokens.includes(index);
         expect(actual.stderr.includes('not in progress'), tokens.map(argv).join(' ')).toBe(
