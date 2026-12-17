@@ -1,5 +1,13 @@
 # type-git
 
+## 0.10.6
+
+### Patch Changes
+
+- [#484](https://github.com/ash-r1/type-git/pull/484) [`3263b53`](https://github.com/ash-r1/type-git/commit/3263b53d1c9a443308766c7699df3166172b6270) Thanks [@ash-r1](https://github.com/ash-r1)! - A credential `provider` now gets `request.oauthRefreshToken`, the refresh token that an earlier helper returned with an expired password (Git 2.41 and later), and `request.capabilities`, what Git can accept in the answer (Git 2.46 and later). When the capabilities include `'authtype'`, the provider may return `{ authtype, credential }`, such as `{ authtype: 'Bearer', credential: accessToken }`, with an optional `ephemeral` flag, `passwordExpiry` and `oauthRefreshToken`, and Git sends `Authorization: <authtype> <credential>`. A scheme answer for a request without that capability (older Git, or a Git LFS that does not offer it) or with an invalid scheme name or credential fails the command with `GitArgumentError`. `onAuthFailure` is also called when Git rejects a scheme credential. The new answer shape is exported as `SchemeCredential`, and the user name and password shape as `PasswordCredential`.
+
+- [#492](https://github.com/ash-r1/type-git/pull/492) [`2f32b25`](https://github.com/ash-r1/type-git/commit/2f32b2517e307d9c1784337adb575d7843f7105c) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `lfs env` and `lfs version` against git-lfs 3.8.0. Neither command reaches a refusal site in git-lfs: both accept and ignore any operands, `lfs env` registers only the help flag, and `lfs version` also takes `-c`/`--comics`. The strict grammar already matched this, and independent git-lfs runs now witness it, so both scopes are recorded as audited. `lfs version -h` prints a line saying git-lfs has no usage text for the command, and the native corpus now records that output as help.
+
 ## 0.10.5
 
 ### Patch Changes
