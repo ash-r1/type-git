@@ -424,12 +424,27 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     }
   });
 
-  it('keeps a raw "--" out of the words after --end-of-options', () => {
-    // setup_revisions would take it as the path separator; ["--"] spells that.
+  it('keeps option tokens and a raw "--" out of the words after --end-of-options', () => {
     for (const command of ['log', 'show', 'diff-tree', 'shortlog'] as const) {
-      const args = [['--end-of-options'], { operand: 'HEAD' }, { operand: '--' }];
-      expect(() => commandArguments(command, args as never), command).toThrow(GitArgumentError);
+      for (const args of [
+        // setup_revisions would take it as the path separator; ["--"] spells that.
+        [['--end-of-options'], { operand: 'HEAD' }, { operand: '--' }],
+        // Git reads a later option word as a revision, not as the option.
+        [['--end-of-options'], { operand: 'HEAD' }, ['--stat']],
+        [['--end-of-options'], { operand: 'HEAD' }, ['-n', '1']],
+      ]) {
+        expect(() => commandArguments(command, args as never), JSON.stringify(args)).toThrow(
+          GitArgumentError,
+        );
+      }
+      // "--" still ends the revisions there, and help given before the marker still exits.
+      expect(() =>
+        commandArguments(command, [['--end-of-options'], { operand: 'HEAD' }, ['--']] as never),
+      ).not.toThrow();
     }
+    expect(() =>
+      commandArguments('log', [['-h'], ['--end-of-options'], { operand: 'HEAD' }, ['--stat']]),
+    ).not.toThrow();
   });
 
   /** diff-tree reads -h only after setup_revisions, and without --stdin it needs a tree. */
