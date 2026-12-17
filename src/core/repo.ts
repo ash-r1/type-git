@@ -388,9 +388,9 @@ export type FetchOpts = CheckedOptions<
     /**
      * Number of parallel children for fetching submodules
      *
-     * `0` lets Git choose the number. Unless submodule fetching is off (`recurseSubmodules:
-     * false` or `'no'`), Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40), so pass a
-     * positive number when the installed Git can be 2.39.
+     * `0` lets Git choose the number. Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40) unless
+     * it fetches one remote with submodule fetching off (`recurseSubmodules: false` or `'no'`),
+     * so pass a positive number when the installed Git can be 2.39.
      */
     jobs?: number;
     /** Modify the configured refspec to place all refs into refs/prefetch/ */
@@ -1071,9 +1071,9 @@ export type PullOpts = CheckedOptions<
     /**
      * Number of parallel children for fetching submodules
      *
-     * `0` lets Git choose the number. Unless submodule fetching is off (`recurseSubmodules:
-     * false` or `'no'`), Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40), so pass a
-     * positive number when the installed Git can be 2.39.
+     * `0` lets Git choose the number. Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40) unless
+     * it fetches one remote with submodule fetching off (`recurseSubmodules: false` or `'no'`),
+     * so pass a positive number when the installed Git can be 2.39.
      */
     jobs?: number;
     /** Dry run */
