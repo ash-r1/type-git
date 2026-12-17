@@ -4332,8 +4332,58 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ]
   },
   "show": {
     "source": "builtin/log.c; revision.c; diff.c; diff-merges.c",
@@ -4713,8 +4763,58 @@
     "initial": {
       "no-walk": true,
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ]
   },
   "diff": {
     "source": "builtin/diff.c; revision.c; diff.c; diff-merges.c",
@@ -5386,8 +5486,58 @@
     "initial": {
       "empty-operand": "",
       "bare-caret-operand": "^",
-      "separator-operand": "--"
+      "separator-operand": "--",
+      "dotdot-operand": ".."
     },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ],
     "beforeHelpGroups": [
       "diff",
       "revision"
@@ -13173,8 +13323,58 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "ignore-missing-seen",
+              "test": "inactive"
+            },
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ]
   },
   "shortlog": {
     "tables": [
@@ -13314,8 +13514,66 @@
     },
     "initial": {
       "empty-operand": "",
-      "bare-caret-operand": "^"
-    }
+      "bare-caret-operand": "^",
+      "dotdot-operand": ".."
+    },
+    "setupRevisionsOptionEffects": [
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "someFails",
+              "parser": "revision-base-separated"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-unresolvable-revision",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "bare-caret-operand"
+            }
+          ]
+        }
+      },
+      {
+        "key": "option-after-dotdot",
+        "set": true,
+        "when": {
+          "all": [
+            {
+              "key": "operandsBeforeSeparator",
+              "test": "includes",
+              "valueKey": "dotdot-operand"
+            }
+          ]
+        }
+      }
+    ],
+    "setupRevisionsOptionFlags": [
+      "--all",
+      "--alternate-refs",
+      "--bisect",
+      "--branches",
+      "--do-walk",
+      "--exclude",
+      "--exclude-hidden",
+      "--glob",
+      "--indexed-objects",
+      "--no-walk",
+      "--not",
+      "--reflog",
+      "--remotes",
+      "--tags"
+    ]
   },
   "show-branch": {
     "tables": [
