@@ -44,8 +44,15 @@ describe('someFails predicate', () => {
     ]) {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
-    // A range side can be describe output, so such a range is looked up before "^-".
-    expect(matches(some, { words: ['v1-1-gabcd..HEAD^-0'] })).toBe(false);
+    // A range resolves before the "^-" check only when both sides can: get_oid reads "^-" in a
+    // side only after ":" or inside "{...}".
+    expect(matches(some, { words: ['v1-1-gabcd..HEAD^-0'] })).toBe(true);
+    for (const word of ['.x..HEAD:f^-0', 'HEAD^-0..HEAD:f', 'HEAD:a..b^-0', '~1..HEAD:f^-0']) {
+      expect(matches(some, { words: [word] }), word).toBe(true);
+    }
+    for (const word of ['HEAD:f^-0..HEAD', 'HEAD..HEAD:f^-0', 'HEAD..HEAD^{/^-0}']) {
+      expect(matches(some, { words: [word] }), word).toBe(false);
+    }
   });
   it('leaves a range to Git only when a ":" or "{" comes before its first ".."', () => {
     for (const word of [':..HEAD', 'HEAD:a..b', 'HEAD@{1}..~1', ':/fix..~1']) {

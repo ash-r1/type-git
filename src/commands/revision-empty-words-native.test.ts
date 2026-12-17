@@ -366,7 +366,9 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       if (
         [...LEFT_TO_GIT, ...(command === 'shortlog' ? SHORTLOG_LEFT_TO_GIT : [])].some(
           (left) => JSON.stringify(left) === JSON.stringify(words),
-        )
+        ) &&
+        // diff-tree needs a tree, so a second "^" fails whether or not "HEAD" resolves.
+        !(command === 'diff-tree' && JSON.stringify(words) === '["HEAD","^"]')
       ) {
         expect(result.status, label).toBe(128);
         expect(() => commandArguments(command, args as never), label).not.toThrow();
@@ -377,8 +379,8 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         result.status === 129 &&
         diagnostic.startsWith('usage:') &&
         (words.includes('--ignore-missing') || words[0] === 'f') &&
-        // "^^HEAD" never resolves: as a revision it is a bad one, as a path it leaves no tree.
-        !(words[0] === 'f' && words.includes('^^HEAD'))
+        // A second "^^HEAD" or "^" is a bad revision, or a path that leaves no tree.
+        !(words[0] === 'f' && (words[1] === '^^HEAD' || words[1] === '^'))
       ) {
         // --ignore-missing skipped every revision, or the words were paths because "f" names no
         // revision, so no tree is left; whether a word names a revision is decided at runtime.
@@ -467,6 +469,33 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       // --ignore-missing does not skip a malformed parent number.
       ['diff-index', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]],
       ['diff-files', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]],
+      // A lone "^" as the second word is a bad revision, or a path that leaves no tree.
+      ['diff-index', [{ operand: 'HEAD' }, { operand: '^' }]],
+      ['diff-tree', [{ operand: 'HEAD' }, { operand: '^' }]],
+      // A malformed parent number starts the paths even after --ignore-missing, and so does a
+      // bare "..", which is the parent directory without "--".
+      [
+        'diff-tree',
+        [
+          ['--ignore-missing'],
+          { operand: 'HEAD' },
+          marker,
+          { operand: 'HEAD^-0' },
+          { operand: '-x' },
+        ],
+      ],
+      ['log', [marker, { operand: 'HEAD' }, { operand: '..' }, { operand: '-x' }]],
+      [
+        'log',
+        [['--ignore-missing'], marker, { operand: 'HEAD' }, { operand: '..' }, { operand: '-x' }],
+      ],
+      ['shortlog', [['--ignore-missing'], { operand: 'HEAD' }, { operand: 'HEAD^-0' }, ['--all']]],
+      // Git reads the revisions before a later -h.
+      ['diff-files', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['-h'], ['--']]],
+      ['diff-index', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['-h'], ['--']]],
+      // A range whose side cannot resolve falls back to the "^-" check of the whole word.
+      ['log', [{ operand: '.x..HEAD:f^-0' }, ['--']]],
+      ['log', [['--ignore-missing'], { operand: 'HEAD^-0..HEAD:f' }, ['--']]],
     ];
     // A ref named "-p" or a file named "^^" may exist, so these depend on the repository.
     const leftToGit: readonly (readonly [string, readonly unknown[]])[] = [
@@ -483,6 +512,25 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     }
     const words = (args: readonly unknown[]) =>
       args.flatMap((arg) => (Array.isArray(arg) ? arg : [(arg as { operand: string }).operand]));
+    // --ignore-missing skips a word that only fails the lookup.
+    const accepted: readonly (readonly [string, readonly unknown[]])[] = [
+      ['shortlog', [['--ignore-missing'], { operand: 'HEAD' }, { operand: '.x' }, ['--all']]],
+      [
+        'diff-tree',
+        [
+          ['--ignore-missing'],
+          { operand: 'HEAD' },
+          marker,
+          { operand: 'HEAD^-1' },
+          { operand: '-x' },
+        ],
+      ],
+    ];
+    for (const [command, args] of accepted) {
+      const label = JSON.stringify([command, ...words(args)]);
+      expect(native([command, ...words(args)]).status, label).toBe(0);
+      expect(() => commandArguments(command as never, args as never), label).not.toThrow();
+    }
     for (const [command, args] of [...refused, ...leftToGit]) {
       const label = JSON.stringify([command, ...words(args)]);
       expect(native([command, ...words(args)]).status, label).not.toBe(0);

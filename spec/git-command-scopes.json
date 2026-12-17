@@ -13797,7 +13797,7 @@
         }
       },
       {
-        "key": "option-after-unresolvable-revision",
+        "key": "option-after-malformed-parent",
         "set": true,
         "when": {
           "all": [

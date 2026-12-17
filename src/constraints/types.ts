@@ -165,13 +165,16 @@ type KnownOptionWord<V> = V extends readonly [infer H, ...infer R]
   : false;
 type OptionWordMember<H> = H extends `-${infer Rest}` ? (Rest extends '' ? false : true) : false;
 type OptionWordMatch<V, Included extends boolean> = KnownOptionWord<V> extends Included ? V : never;
-// A known failing revision word followed by a known option word; broad words stay runtime checks.
+// A known failing revision word (or a bare "..", a path without "--") followed by a known option
+// word; broad words stay runtime checks.
 type FailBeforeOptionWord<V, P> = V extends readonly [infer H, ...infer R]
-  ? RevisionWordStatus<H, P> extends 'fail'
-    ? KnownOptionWord<R> extends true
-      ? true
+  ? [H] extends ['..']
+    ? KnownOptionWord<R>
+    : RevisionWordStatus<H, P> extends 'fail'
+      ? KnownOptionWord<R> extends true
+        ? true
+        : FailBeforeOptionWord<R, P>
       : FailBeforeOptionWord<R, P>
-    : FailBeforeOptionWord<R, P>
   : false;
 type FailBeforeOptionMatch<V, P, Included extends boolean> = FailBeforeOptionWord<
   V,

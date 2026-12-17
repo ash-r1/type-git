@@ -74,7 +74,9 @@ export type Predicate =
   | { key: string; test: 'someFails'; parser: RevisionBaseParser }
   /**
    * A list holds a revision word that the parser refuses and, after it, a word that starts with
-   * '-' (not a lone '-'): setup_revisions reads the rest as paths and refuses that word.
+   * '-' (not a lone '-'): setup_revisions reads the rest as paths and refuses that word. A bare
+   * '..' counts as such a word too, because without "--" Git reads it as the parent directory.
+   * Use it only where no "--" follows.
    */
   | { key: string; test: 'failsBeforeOptionWord'; parser: RevisionBaseParser };
 /** Scalar parsers a list predicate can apply; each reads a word without platform context. */
@@ -242,7 +244,9 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       if (!Array.isArray(value)) {
         return false;
       }
-      const failed = value.findIndex((item) => !revisionWordValid(item, predicate.parser));
+      const failed = value.findIndex(
+        (item) => item === '..' || !revisionWordValid(item, predicate.parser),
+      );
       return (
         failed >= 0 &&
         value

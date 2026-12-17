@@ -52,3 +52,28 @@ command(git, 'diff-index', [{ operand: 'HEAD' }, { operand: 'f' }, { operand: '^
 command(git, 'log', [{ operand: 'HEAD' }, { operand: '^^' }]);
 // @ts-expect-error --ignore-missing does not skip a malformed parent number.
 command(git, 'diff-files', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]);
+// @ts-expect-error A lone "^" as the second word leaves diff-index no tree or is a bad revision.
+command(git, 'diff-index', [{ operand: 'HEAD' }, { operand: '^' }]);
+// @ts-expect-error A bare ".." is a path without "--", even after --ignore-missing.
+command(git, 'log', [
+  ['--ignore-missing'],
+  ['--end-of-options'],
+  { operand: 'HEAD' },
+  { operand: '..' },
+  { operand: '-x' },
+]);
+// @ts-expect-error --ignore-missing does not skip a malformed parent number after the marker.
+command(git, 'diff-tree', [
+  ['--ignore-missing'],
+  { operand: 'HEAD' },
+  ['--end-of-options'],
+  { operand: 'HEAD^-0' },
+  { operand: '-x' },
+]);
+// @ts-expect-error A range with a side that cannot resolve gets the "^-" check of the whole word.
+command(git, 'log', [{ operand: '.x..HEAD:f^-0' }, ['--']]);
+// A "^-" inside a path can resolve as part of a range.
+command(git, 'log', [{ operand: 'HEAD:f^-0..HEAD' }, ['--']]);
+declare const parent: `HEAD^-${number}`;
+// A template parent number stays a runtime check.
+command(git, 'log', [['--ignore-missing'], { operand: parent }, ['--']]);

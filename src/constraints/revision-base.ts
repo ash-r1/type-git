@@ -18,15 +18,15 @@
  *
  * Describe output ("<tag>-<n>-g<hex>") resolves only with a valid ref name before "-<n>-g" in
  * Git 2.49 and later (object-name.c:get_describe_name), so it never makes such a name resolve.
- * Older Git reads any "-g<hex>" there; type-git follows recent Git. A range side can still be
- * describe output, so a range word with one is left to Git before the "^-" check.
+ * Older Git reads any "-g<hex>" there; type-git follows recent Git.
  *
  * Before the lookup, handle_revision_arg reads the first "^-" as "<rev>^-<n>": anything after it
  * must be a positive int for strtol_i (leading blanks, an optional "+"; Git 2.39 and later), so
- * "HEAD^-0" or "HEAD^-1x" never resolves. A range resolves before that check, which a word with ":", "{" or a
- * describe name may do, and so does the base of a final "^@" (any ref name, even "-1"); for a
- * final "^!" Git checks the base when it resolves. Git reads only the first "^@" or "^!"
- * (strstr), and only when it ends the word. A word with "@{" names a branch's upstream or push
+ * "HEAD^-0" or "HEAD^-1x" never resolves. A range resolves before that check, but only when both
+ * sides can resolve, and get_oid reads "^-" in a side only inside a path (after ":") or a "{...}"
+ * suffix. The base of a final "^@" is looked up first too (any ref name, even "-1"); for a final
+ * "^!" Git checks the base when it resolves. Git reads only the first "^@" or "^!" (strstr), and
+ * only when it ends the word. A word with "@{" names a branch's upstream or push
  * target through the configuration, whatever the branch name is, so it is left to Git.
  */
 
@@ -38,11 +38,6 @@
  */
 function unresolvableName(name: string): boolean {
   return name === ':' || name.startsWith('.') || name.startsWith('^') || name.startsWith('~');
-}
-
-/** A word that may hold describe output, which a range side can resolve as. */
-function describeName(word: string): boolean {
-  return /-g[0-9A-Fa-f]{4}/.test(word);
 }
 
 /** A range word with a side that never resolves; `undefined` when the word is not a range. */
@@ -84,9 +79,23 @@ function malformedParentTail(word: string): boolean {
   return digits === '' || digits.length > 10 || (digits.length === 10 && digits > '2147483647');
 }
 
+/**
+ * Whether handle_dotdot may resolve the range before Git checks "^-" on the whole word: each side
+ * must be a name that can resolve, and get_oid reads "^-" only inside a path (after ":") or a
+ * "{...}" suffix.
+ */
+function rangeMayResolve(word: string): boolean {
+  const at = word.indexOf('..');
+  const left = word.slice(0, at);
+  const right = word.slice(word[at + 2] === '.' ? at + 3 : at + 2);
+  return [left, right].every((side) => {
+    const mark = side.indexOf('^-');
+    return !unresolvableSide(side) && (mark === -1 || /[:{]/.test(side.slice(0, mark)));
+  });
+}
+
 function malformedExcludeParent(word: string): boolean {
-  // A range can resolve first when a ":", "{" or describe name lets a side or the word resolve.
-  if (word.includes('..') && (/[:{]/.test(word) || describeName(word))) {
+  if (word.includes('..') && rangeMayResolve(word)) {
     return false;
   }
   // Git reads only the first "^@" or "^!" (strstr), and only when it ends the word, and looks
@@ -164,15 +173,6 @@ type UnresolvableRange<V extends string> = V extends `${infer Before}..${string}
           : UnresolvableSide<R>
         : undefined
   : undefined;
-type HexDigit = Digit | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
-/** Literal form of describeName: "-g" and four hex digits anywhere in the word. */
-type DescribeName<V extends string> = V extends `${string}-g${infer R}`
-  ? R extends `${HexDigit}${HexDigit}${infer T}`
-    ? T extends `${HexDigit}${HexDigit}${string}`
-      ? true
-      : DescribeName<R>
-    : DescribeName<R>
-  : false;
 type Blank = ' ' | '\t' | '\n' | '\v' | '\f' | '\r';
 type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
 type TrimBlanks<S extends string> = S extends `${Blank}${infer R}` ? TrimBlanks<R> : S;
@@ -222,10 +222,21 @@ type PositiveDigits<D extends string> =
     : false;
 /** Literal form of malformedExcludeParent. */
 type MalformedExcludeParent<V extends string> = V extends `${string}..${string}`
-  ? (V extends `${string}${':' | '{'}${string}` ? true : DescribeName<V>) extends true
-    ? false
+  ? RangeSides<V> extends [infer L extends string, infer R extends string]
+    ? [SideMayResolve<L>, SideMayResolve<R>] extends [true, true]
+      ? false
+      : MarkedExcludeParent<V>
     : MarkedExcludeParent<V>
   : MarkedExcludeParent<V>;
+/** Literal form of one side in rangeMayResolve. */
+type SideMayResolve<S extends string> =
+  UnresolvableSide<S> extends true
+    ? false
+    : S extends `${infer P}^-${string}`
+      ? P extends `${string}${':' | '{'}${string}`
+        ? true
+        : false
+      : true;
 type MarkedExcludeParent<V extends string> = V extends `${infer A}^@`
   ? A extends `${string}^@${string}`
     ? ExcludeParentTail<V>
@@ -240,9 +251,11 @@ type MarkedExcludeParent<V extends string> = V extends `${infer A}^@`
 type ExcludeParentTail<V extends string> = V extends `${string}^-${infer T}`
   ? T extends ''
     ? false
-    : PositiveInt<T> extends true
-      ? false
-      : true
+    : {} extends Record<T, unknown>
+      ? false // A template number such as `${number}` stays a runtime check.
+      : PositiveInt<T> extends true
+        ? false
+        : true
   : false;
 type ValidWord<V extends string> =
   MalformedExcludeParent<V> extends true
