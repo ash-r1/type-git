@@ -185,7 +185,13 @@ describe('config location', () => {
     ).toBe('fallback');
   });
 
-  it('reads through GIT_TRACE and GIT_TRACE2 output on stderr', async () => {
+  it.each([
+    ['GIT_TRACE and the GIT_TRACE2 formats', { GIT_TRACE2: '1', GIT_TRACE2_PERF: '1' }],
+    [
+      'the GIT_TRACE2 brief formats',
+      { GIT_TRACE2: '1', GIT_TRACE2_BRIEF: '1', GIT_TRACE2_PERF: '1', GIT_TRACE2_PERF_BRIEF: '1' },
+    ],
+  ])('reads through %s on stderr', async (_name, trace2) => {
     const traced = await createGit({
       adapters: createNodeAdapters(),
       env: {
@@ -194,9 +200,8 @@ describe('config location', () => {
         GIT_CONFIG_GLOBAL: globalFile,
         GIT_CONFIG_NOSYSTEM: '1',
         GIT_TRACE: '1',
-        GIT_TRACE2: '1',
-        GIT_TRACE2_PERF: '1',
         GIT_TRACE2_EVENT: '1',
+        ...trace2,
       },
       useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
     });
@@ -215,6 +220,11 @@ describe('config location', () => {
     await expect(configGetRaw(tracedRepo, 'a.b', { blob: 'HEAD:missing' })).rejects.toBeInstanceOf(
       GitError,
     );
+    const dir = join(tempDir, 'not-a-file');
+    await mkdir(dir, { recursive: true });
+    await expect(
+      configGetRaw(tracedRepo, 'a.b', { file: dir, default: 'fallback' }),
+    ).rejects.toBeInstanceOf(GitError);
   });
 
   it('refuses before Git runs what Git refuses', async () => {

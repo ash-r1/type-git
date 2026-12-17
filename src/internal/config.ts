@@ -127,18 +127,19 @@ export function configLocationArgs(
 }
 
 /**
- * Trace output a caller's `env` can send to stderr: GIT_TRACE* and the GIT_TRACE2 normal and perf
- * formats (`HH:MM:SS.micros <source>.c:<line>`, where the source may sit in a subdirectory such as
- * `compat/linux/procinfo.c`), and GIT_TRACE2_EVENT JSON records.
+ * Git's own diagnostics on stderr. Config reading reports through error(), warning() and die(),
+ * whose untranslated prefixes (type-git leaves Git's messages untranslated by default) set them
+ * apart from trace output a caller's `env` can add in any of its formats (GIT_TRACE*, and
+ * GIT_TRACE2 normal, perf, brief and event).
  */
-const TRACE_LINE = /^(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[\w./-]+\.c:\d+\s)|\{"event":")/;
+const DIAGNOSTIC_LINE = /^(?:error|warning|fatal): /;
 
-/** Lines of stderr other than trace lines. */
+/** Git's diagnostics on stderr, without trace output. */
 function diagnostics(stderr: string): string[] {
   return stderr
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line !== '' && !TRACE_LINE.test(line));
+    .filter((line) => DIAGNOSTIC_LINE.test(line));
 }
 
 function readsOneSource(opts?: object): boolean {
