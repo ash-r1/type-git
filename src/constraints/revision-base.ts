@@ -1,7 +1,7 @@
 /**
- * A revision word whose object name is ":" or "." or starts with "^" or "~" never resolves,
+ * A revision word whose object name is ":" or starts with "^", "~" or "." never resolves,
  * whatever refs exist: check_refname_format forbids "^", "~" and ":" in every ref name and a
- * component that is "." (and "." is no object name)
+ * component that starts with "." (and no object name starts with ".")
  * (object-name.c:get_oid_with_context). setup_revisions then dies with "bad revision" when the
  * word starts with "^" or a "--" follows (revision.c:setup_revisions/handle_revision_arg);
  * otherwise it tries the word as a path, which depends on the work tree.
@@ -13,31 +13,43 @@
  * A range ("A..B" or "A...B", split at the first "..") fails the same way when one side is such a
  * name or starts with "." (no ref name component starts with "."); an empty side means HEAD
  * (revision.c:handle_dotdot). Git then tries the whole word as one object name, and a name with
- * ".." can only resolve where ":" (a path or message search) or "{" (a "@{...}" or "^{...}"
- * suffix) can hold it, so a word with either is left to Git.
+ * ".." can only resolve where a ":" (a path or message search) or a "{" (a "@{...}" or "^{...}"
+ * suffix) before it can hold it, so a word with either before its first ".." is left to Git.
+ *
+ * Git before 2.49 reads any name with "-g" and hex digits as describe output ("<tag>-<n>-g<hex>")
+ * and looks the digits up as an abbreviated commit name, whatever comes before them
+ * (object-name.c:get_describe_name); 2.49 and later also need a valid ref name before them. So a
+ * word with "-g" and four hex digits is left to Git.
  *
  * Before the lookup, handle_revision_arg reads the first "^-" as "<rev>^-<n>": anything after it
- * must be a positive int for strtol_i (leading blanks, an optional "+"), so "HEAD^-0" or
- * "HEAD^-1x" never resolves. Only a word with ":" or "{" can resolve before that check, as a
- * range or as the base of "^@", so such a word is left to Git; for "^!" Git checks the base.
- * Git reads only the first "^@" or "^!" (strstr), and only when it ends the word.
+ * must be a number (leading blanks and a sign allowed) other than 0, so "HEAD^-0" or "HEAD^-1x"
+ * never resolves (Git 2.39 and later also refuse a sign or a number below 1, which is left to
+ * Git for older versions). A range resolves before that check, which a word with ":", "{" or a
+ * describe name may do, and so does the base of a final "^@" (any ref name, even "-1"); for a
+ * final "^!" Git checks the base when it resolves. Git reads only the first "^@" or "^!"
+ * (strstr), and only when it ends the word. A word with "@{" names a branch's upstream or push
+ * target through the configuration, whatever the branch name is, so it is left to Git.
  */
 
 /**
- * No ref name may contain "^", "~" or ":", and an empty one does not exist. A lone "." is no ref
- * name or object name either (a ref name component cannot be "." or start with one).
+ * No ref name may contain "^", "~" or ":", and an empty one does not exist. A name that starts
+ * with "." is no ref name or object name either (a ref name component cannot start with "."), and
+ * a ":" or "{" after it does not help, because the part before them must resolve first (a word
+ * with "@{" is left to Git before this check).
  */
 function unresolvableName(name: string): boolean {
-  return name === ':' || name === '.' || name.startsWith('^') || name.startsWith('~');
+  return name === ':' || name.startsWith('.') || name.startsWith('^') || name.startsWith('~');
+}
+
+/** A name Git before 2.49 may read as describe output with an abbreviated commit name. */
+function describeName(word: string): boolean {
+  return /-g[0-9A-Fa-f]{4}/.test(word);
 }
 
 /** A range word with a side that never resolves; `undefined` when the word is not a range. */
 function unresolvableRange(word: string): boolean | undefined {
-  if (word.includes(':') || word.includes('{')) {
-    return undefined;
-  }
   const at = word.indexOf('..');
-  if (at === -1) {
+  if (at === -1 || /[:{]/.test(word.slice(0, at))) {
     return undefined;
   }
   const left = word.slice(0, at);
@@ -59,28 +71,43 @@ function firstMarkEnds(word: string, mark: string): boolean {
   return word.endsWith(mark) && word.indexOf(mark) === word.length - mark.length;
 }
 
-/** A "^-" with a parent number that strtol_i rejects or that is below 1. */
-function malformedExcludeParent(word: string): boolean {
-  if (/[:{]/.test(word)) {
-    // Git only reads the first "^@" or "^!" (strstr), and only when it ends the word.
-    if (word.includes('..') || firstMarkEnds(word, '^@')) {
-      return false;
-    }
-    // When the base of "^!" resolves, Git checks that base for "^-" instead.
-    if (firstMarkEnds(word, '^!')) {
-      word = word.slice(0, -2);
-    }
-  }
+/**
+ * A "^-" with a parent number that no supported Git reads. Git 2.39 and later read it with
+ * strtol_i and need at least 1; Git 2.38 and earlier read it with strtoul and need it to be
+ * nonzero, so a sign or a number past the int range is left to Git.
+ */
+function malformedParentTail(word: string): boolean {
   const at = word.indexOf('^-');
   if (at === -1 || at + 2 === word.length) {
     return false;
   }
-  const number = /^[\t\n\v\f\r ]*(\+?)(\d+)$/.exec(word.slice(at + 2));
-  if (!number) {
-    return true;
+  const number = /^[\t\n\v\f\r ]*[+-]?(\d+)$/.exec(word.slice(at + 2));
+  return !number || /^0+$/.test(number[1] ?? '');
+}
+
+function malformedExcludeParent(word: string): boolean {
+  // A range can resolve first when a ":", "{" or describe name lets a side or the word resolve.
+  if (word.includes('..') && (/[:{]/.test(word) || describeName(word))) {
+    return false;
   }
-  const digits = (number[2] ?? '').replace(/^0+/, '');
-  return digits === '' || digits.length > 10 || (digits.length === 10 && digits > '2147483647');
+  // Git reads only the first "^@" or "^!" (strstr), and only when it ends the word, and looks
+  // up its base first: a ref name such as "-1" (for "^-1^@") can resolve there.
+  if (firstMarkEnds(word, '^@')) {
+    return false;
+  }
+  // When the base of "^!" resolves, Git checks that base for "^-" instead of the whole word.
+  if (firstMarkEnds(word, '^!')) {
+    return malformedParentTail(word.slice(0, -2)) && malformedParentTail(word);
+  }
+  return malformedParentTail(word);
+}
+
+/**
+ * "<name>@{upstream}", "@{u}" and "@{push}" read the branch.<name>.* configuration, whatever
+ * the name is, so a word with "@{" is left to Git.
+ */
+function branchMark(word: string): boolean {
+  return word.includes('@{');
 }
 
 export function validRevisionBase(value: unknown, separated: boolean): boolean {
@@ -93,28 +120,42 @@ export function validRevisionBase(value: unknown, separated: boolean): boolean {
   if (malformedExcludeParent(value)) {
     return false;
   }
+  if (describeName(value) || branchMark(value)) {
+    return true;
+  }
   // handle_revision_arg tries the whole word as a range first, then the name after one "^".
   const range = unresolvableRange(value);
   if (range === undefined) {
     return !unresolvableName(value.startsWith('^') ? value.slice(1) : value);
   }
   // After a failed range, the name left still holds "..", which no ref name, abbreviated object
-  // name or ancestry suffix can (":" and "{" are excluded above).
+  // name or ancestry suffix can (":" and "{" before it are excluded above).
   return !range;
 }
 
+/**
+ * Git checks the "^-" parent number before it looks the name up, so --ignore-missing does not skip
+ * a word that fails it ('revision-exclude-parent' for words that start with "^",
+ * 'revision-exclude-parent-separated' for revisions followed by "--").
+ */
+export function validExcludeParent(value: unknown, separated: boolean): boolean {
+  if (typeof value !== 'string' || !(separated || value.startsWith('^'))) {
+    return true;
+  }
+  return !malformedExcludeParent(value);
+}
+
 type Base<V extends string> = V extends `^${infer R}` ? R : V;
-type UnresolvableName<N extends string> = N extends ':' | '.' | `^${string}` | `~${string}`
+type UnresolvableName<N extends string> = N extends ':' | `.${string}` | `^${string}` | `~${string}`
   ? true
   : false;
-type UnresolvableSide<N extends string> = N extends `.${string}` ? true : UnresolvableName<N>;
+type UnresolvableSide<N extends string> = UnresolvableName<N>;
 type RangeSides<V extends string> = V extends `${infer L}..${infer R}`
   ? [L, R extends `.${infer S}` ? S : R]
   : never;
 /** Literal form of unresolvableRange: `undefined` when the word is not a range. */
-type UnresolvableRange<V extends string> = V extends `${string}${':' | '{'}${string}`
-  ? undefined
-  : [RangeSides<V>] extends [never]
+type UnresolvableRange<V extends string> = V extends `${infer Before}..${string}`
+  ? Before extends `${string}${':' | '{'}${string}`
     ? undefined
     : RangeSides<V> extends ['', '']
       ? false
@@ -122,7 +163,17 @@ type UnresolvableRange<V extends string> = V extends `${string}${':' | '{'}${str
         ? UnresolvableSide<L> extends true
           ? true
           : UnresolvableSide<R>
-        : undefined;
+        : undefined
+  : undefined;
+type HexDigit = Digit | 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'A' | 'B' | 'C' | 'D' | 'E' | 'F';
+/** Literal form of describeName: "-g" and four hex digits anywhere in the word. */
+type DescribeName<V extends string> = V extends `${string}-g${infer R}`
+  ? R extends `${HexDigit}${HexDigit}${infer T}`
+    ? T extends `${HexDigit}${HexDigit}${string}`
+      ? true
+      : DescribeName<R>
+    : DescribeName<R>
+  : false;
 type Blank = ' ' | '\t' | '\n' | '\v' | '\f' | '\r';
 type Digit = '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9';
 type TrimBlanks<S extends string> = S extends `${Blank}${infer R}` ? TrimBlanks<R> : S;
@@ -132,67 +183,43 @@ type AllDigits<S extends string> = S extends `${Digit}${infer R}`
     : AllDigits<R>
   : false;
 type TrimZeros<S extends string> = S extends `0${infer R}` ? TrimZeros<R> : S;
-type Length<S extends string, A extends unknown[] = []> = S extends `${string}${infer R}`
-  ? Length<R, [...A, 0]>
-  : A['length'];
-type DigitsBelow = {
-  '0': never;
-  '1': '0';
-  '2': '0' | '1';
-  '3': '0' | '1' | '2';
-  '4': '0' | '1' | '2' | '3';
-  '5': '0' | '1' | '2' | '3' | '4';
-  '6': '0' | '1' | '2' | '3' | '4' | '5';
-  '7': '0' | '1' | '2' | '3' | '4' | '5' | '6';
-  '8': '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7';
-  '9': '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8';
-};
-/** Whether digits A are at most digits B of the same length. */
-type AtMost<A extends string, B extends string> = A extends `${infer X}${infer Ra}`
-  ? B extends `${infer Y extends keyof DigitsBelow}${infer Rb}`
-    ? X extends Y
-      ? AtMost<Ra, Rb>
-      : X extends DigitsBelow[Y]
-        ? true
-        : false
-    : false
-  : true;
-/** Literal form of strtol_i accepting a value of at least 1. */
-type PositiveInt<T extends string> =
-  TrimBlanks<T> extends `+${infer D}` ? PositiveDigits<D> : PositiveDigits<TrimBlanks<T>>;
-type PositiveDigits<D extends string> =
-  AllDigits<D> extends true
-    ? TrimZeros<D> extends ''
-      ? false
-      : Length<TrimZeros<D>> extends 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
-        ? true
-        : Length<TrimZeros<D>> extends 10
-          ? AtMost<TrimZeros<D>, '2147483647'>
-          : false
-    : false;
+/** Literal form of a parent number that strtol_i (at least 1) or strtoul (nonzero) reads. */
+type ParentNumber<T extends string> =
+  TrimBlanks<T> extends `${'+' | '-'}${infer D}` ? NonzeroDigits<D> : NonzeroDigits<TrimBlanks<T>>;
+type NonzeroDigits<D extends string> =
+  AllDigits<D> extends true ? (TrimZeros<D> extends '' ? false : true) : false;
 /** Literal form of malformedExcludeParent. */
-type MalformedExcludeParent<V extends string> = V extends `${string}${':' | '{'}${string}`
-  ? V extends `${string}..${string}`
+type MalformedExcludeParent<V extends string> = V extends `${string}..${string}`
+  ? (V extends `${string}${':' | '{'}${string}` ? true : DescribeName<V>) extends true
     ? false
-    : V extends `${infer A}^@`
-      ? A extends `${string}^@${string}`
+    : MarkedExcludeParent<V>
+  : MarkedExcludeParent<V>;
+type MarkedExcludeParent<V extends string> = V extends `${infer A}^@`
+  ? A extends `${string}^@${string}`
+    ? ExcludeParentTail<V>
+    : false
+  : V extends `${infer B}^!`
+    ? B extends `${string}^!${string}`
+      ? ExcludeParentTail<V>
+      : ExcludeParentTail<B> extends true
         ? ExcludeParentTail<V>
         : false
-      : V extends `${infer B}^!`
-        ? B extends `${string}^!${string}`
-          ? ExcludeParentTail<V>
-          : ExcludeParentTail<B>
-        : ExcludeParentTail<V>
-  : ExcludeParentTail<V>;
+    : ExcludeParentTail<V>;
 type ExcludeParentTail<V extends string> = V extends `${string}^-${infer T}`
   ? T extends ''
     ? false
-    : PositiveInt<T> extends true
+    : ParentNumber<T> extends true
       ? false
       : true
   : false;
 type ValidWord<V extends string> =
-  MalformedExcludeParent<V> extends true ? false : ValidRangeOrName<V>;
+  MalformedExcludeParent<V> extends true
+    ? false
+    : DescribeName<V> extends true
+      ? true
+      : V extends `${string}@{${string}`
+        ? true
+        : ValidRangeOrName<V>;
 type ValidRangeOrName<V extends string> =
   UnresolvableRange<V> extends undefined
     ? UnresolvableName<Base<V>> extends true
@@ -213,4 +240,19 @@ export type RevisionBaseLiteral<V, Separated extends boolean> = [V] extends [str
         : Separated extends true
           ? ValidWord<V>
           : true
+  : true;
+
+/** Literal form of validExcludeParent; a wide string stays a runtime check. */
+export type ExcludeParentLiteral<V, Separated extends boolean> = [V] extends [string]
+  ? string extends V
+    ? true
+    : V extends `^${string}`
+      ? MalformedExcludeParent<V> extends true
+        ? false
+        : true
+      : Separated extends true
+        ? MalformedExcludeParent<V> extends true
+          ? false
+          : true
+        : true
   : true;

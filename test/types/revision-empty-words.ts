@@ -165,9 +165,37 @@ command(git, 'log', [{ operand: 'HEAD..~1' }]);
 // An empty side means HEAD.
 command(git, 'log', [{ operand: 'HEAD^..' }, ['--']]);
 command(git, 'log', [{ operand: '..HEAD' }, ['--']]);
-// A range word with ":" or "{" may still name one object as a whole; left to Git.
+// A range word with ":" or "{" before its first ".." may still name one object; left to Git.
 command(git, 'log', [{ operand: ':/fix..x' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD:a..b' }, ['--']]);
+// @ts-expect-error After the "..", "{" cannot hold it: "HEAD.." has no "^{tree}".
 command(git, 'log', [{ operand: 'HEAD..^{tree}' }, ['--']]);
+// @ts-expect-error Nor can ":": the tree "~1..HEAD" before it never resolves.
+command(git, 'log', [{ operand: '~1..HEAD:f' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD..HEAD:f' }, ['--']]);
+// @ts-expect-error A name that starts with "." never resolves.
+command(git, 'log', [{ operand: './' }, ['--']]);
+// @ts-expect-error Neither with an ancestry suffix or a path.
+command(git, 'show', [{ operand: '.x:f' }, ['--']]);
+// @ts-expect-error A first word that starts with "^" is a revision even without "--".
+command(git, 'log', [{ operand: '^.~1' }]);
+// Without "--" Git tries "./" as a path.
+command(git, 'log', [{ operand: './' }]);
+// Git before 2.49 reads "-g<hex>" as describe output, so such a word is left to Git.
+command(git, 'log', [{ operand: '~x-1-gabcd' }, ['--']]);
+command(git, 'log', [{ operand: '^.x-1-gabcd' }]);
+// "<name>@{u}" reads branch.<name>.merge whatever the name is, so it is left to Git.
+command(git, 'log', [{ operand: '.x@{u}' }, ['--']]);
+command(git, 'diff-tree', [{ operand: 'HEAD..~y@{u}' }]);
+// The base of a final "^@" is looked up first, and a ref may be named "-1".
+command(git, 'log', [['--ignore-missing'], { operand: '^-1^@' }, ['--']]);
+// @ts-expect-error --ignore-missing does not skip a "^-" parent number that strtol_i rejects.
+command(git, 'log', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]);
+// @ts-expect-error Nor a first word that starts with "^".
+command(git, 'show', [['--ignore-missing'], { operand: '^HEAD^-1x' }]);
+// @ts-expect-error Nor before a later option word.
+command(git, 'log', [['--ignore-missing'], { operand: 'HEAD' }, { operand: 'HEAD^-0' }, ['--stat']]);
+command(git, 'log', [['--ignore-missing'], { operand: 'HEAD^-1' }, ['--']]);
 // An earlier --ignore-missing skips it.
 command(git, 'log', [['--ignore-missing'], { operand: '^..' }]);
 // "..." has two empty sides, which mean HEAD.
@@ -189,6 +217,13 @@ command(git, 'diff-tree', [['-h'], { operand: '' }]);
 command(git, 'diff-tree', [['-p']]);
 // @ts-expect-error Words after "--" are paths, not trees.
 command(git, 'diff-tree', [['-r'], ['--'], { operand: 'f' }]);
+// @ts-expect-error A first word that never resolves makes every word a path, so no tree is left.
+command(git, 'diff-tree', [['--stat'], { operand: '~1' }]);
+// @ts-expect-error Later words are paths too.
+command(git, 'diff-tree', [{ operand: '.x' }, { operand: 'HEAD' }]);
+// A ref-listing option before it or --stdin can still give a tree.
+command(git, 'diff-tree', [['--all'], { operand: '~1' }]);
+command(git, 'diff-tree', [['--stdin'], { operand: '~1' }], { stdin: '' });
 command(git, 'diff-tree', [['--stdin']], { stdin: '' });
 command(git, 'diff-tree', [['--all']]);
 command(git, 'diff-tree', [['--default', 'HEAD']]);

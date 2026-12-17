@@ -8,7 +8,7 @@ import {
   parseGitScalar,
 } from './git-scalars.js';
 import { TIMESTAMP_DEFAULT } from './git-timestamp.js';
-import { validRevisionBase } from './revision-base.js';
+import { validExcludeParent, validRevisionBase } from './revision-base.js';
 import { goTrimSpace, lfsBytes } from './scalars.js';
 
 /** A Git LFS object ID: the SHA-256 of the content, as git-lfs writes it in a pointer. */
@@ -73,7 +73,11 @@ export type Predicate =
   /** A list holds a revision word that the parser refuses, one Git rejects as "bad revision". */
   | { key: string; test: 'someFails'; parser: RevisionBaseParser };
 /** Scalar parsers a list predicate can apply; each reads a word without platform context. */
-export type RevisionBaseParser = 'revision-base' | 'revision-base-separated';
+export type RevisionBaseParser =
+  | 'revision-base'
+  | 'revision-base-separated'
+  | 'revision-exclude-parent'
+  | 'revision-exclude-parent-separated';
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -226,8 +230,11 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
     case 'someFails':
       return (
         Array.isArray(value) &&
-        value.some(
-          (item) => !validRevisionBase(item, predicate.parser === 'revision-base-separated'),
+        value.some((item) =>
+          predicate.parser === 'revision-exclude-parent' ||
+          predicate.parser === 'revision-exclude-parent-separated'
+            ? !validExcludeParent(item, predicate.parser === 'revision-exclude-parent-separated')
+            : !validRevisionBase(item, predicate.parser === 'revision-base-separated'),
         )
       );
     case 'tailIncludesNonObjectId':

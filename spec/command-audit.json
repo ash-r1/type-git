@@ -4846,11 +4846,13 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The typed API has no --end-of-options spelling, and an operand starting with \"-\" must follow an explicit \"--\". Git accepts --end-of-options before revisions; the typed API refuses it (a restriction). Raw --default/--end-of-options residual words are witnessed in the residual argv corpus.",
+            "summary": "The first option pass stops at --end-of-options and retains it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it, an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]). The marker is an option word that setup_revisions reads, so it is refused after a revision word that never resolves. Raw --default/--end-of-options residual words are witnessed in the residual argv corpus.",
             "evidence": [
               "src/commands/literal-operand.test.ts",
+              "src/commands/residual-argv.test.ts",
+              "src/commands/revision-empty-words-native.test.ts",
               "test/fixtures/residual-argv-corpus.json",
-              "src/commands/residual-argv.test.ts"
+              "test/types/revision-end-of-options.ts"
             ]
           },
           {
@@ -25441,11 +25443,13 @@
             "id": "end-of-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "The typed API has no --end-of-options spelling, and an operand starting with \"-\" must follow an explicit \"--\". Git accepts --end-of-options before revisions; the typed API refuses it (a restriction). Raw --default/--end-of-options residual words are witnessed in the residual argv corpus.",
+            "summary": "The first option pass stops at --end-of-options and retains it, and setup_revisions then reads every later word before \"--\" as a revision. The typed API spells it as [\"--end-of-options\"] (or as an operand word): an operand starting with \"-\" may follow it, an option word may not, and an operand \"--\" after it is refused because setup_revisions would take it as the path separator (use [\"--\"]). The marker is an option word that setup_revisions reads, so it is refused after a revision word that never resolves. Raw --default/--end-of-options residual words are witnessed in the residual argv corpus.",
             "evidence": [
               "src/commands/literal-operand.test.ts",
+              "src/commands/residual-argv.test.ts",
+              "src/commands/revision-empty-words-native.test.ts",
               "test/fixtures/residual-argv-corpus.json",
-              "src/commands/residual-argv.test.ts"
+              "test/types/revision-end-of-options.ts"
             ]
           },
           {

@@ -40,7 +40,7 @@ import type {
   TagRefnameLiteral,
   WorktreeDefaultBranchLiteral,
 } from './refname-types.js';
-import type { RevisionBaseLiteral } from './revision-base.js';
+import type { ExcludeParentLiteral, RevisionBaseLiteral } from './revision-base.js';
 import type { SparseConeDirectoryLiteral } from './sparse-checkout-types.js';
 import type { StringCallbackParser } from './string-callback.js';
 import type { LfsBytesPositive, StringCallbackLiteral, TrimGo } from './string-callback-types.js';
@@ -385,12 +385,17 @@ type NonblankMatch<V, Nonblank extends boolean> = V extends unknown
 type RevisionWordStatus<V, P> = [V] extends [string]
   ? string extends V
     ? 'unknown'
-    : RevisionBaseLiteral<V, P extends 'revision-base-separated' ? true : false> extends true
+    : RevisionWordLiteral<V, P> extends true
       ? 'pass'
-      : RevisionBaseLiteral<V, P extends 'revision-base-separated' ? true : false> extends false
+      : RevisionWordLiteral<V, P> extends false
         ? 'fail'
         : 'unknown'
   : 'unknown';
+type RevisionWordLiteral<V, P> = P extends
+  | 'revision-exclude-parent'
+  | 'revision-exclude-parent-separated'
+  ? ExcludeParentLiteral<V, P extends 'revision-exclude-parent-separated' ? true : false>
+  : RevisionBaseLiteral<V, P extends 'revision-base-separated' ? true : false>;
 /** Whether a someFails predicate holds for a list type: 'fail' means it holds. */
 export type RevisionListStatus<A, P> = A extends readonly [infer H, ...infer R]
   ? RevisionWordStatus<H, P> extends 'fail'
@@ -783,8 +788,12 @@ type ScalarValue<V, P, Negative extends boolean = false> = V extends undefined
         ? LogLineRangeLiteral<V> extends true
           ? V
           : never
-        : P extends 'revision-base' | 'revision-base-separated'
-          ? RevisionBaseLiteral<V, P extends 'revision-base-separated' ? true : false> extends true
+        : P extends
+              | 'revision-base'
+              | 'revision-base-separated'
+              | 'revision-exclude-parent'
+              | 'revision-exclude-parent-separated'
+          ? RevisionWordLiteral<V, P> extends true
             ? V
             : never
           : P extends 'track-start-point'
