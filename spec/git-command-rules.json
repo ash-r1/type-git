@@ -12868,19 +12868,11 @@
           "test": "countWithoutSuffix",
           "suffix": "^@",
           "atLeast": 1
-        },
-        {
-          "key": "ignore-missing",
-          "test": "inactive"
-        },
-        {
-          "key": "walk-reflogs",
-          "test": "inactive"
         }
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (verify_filename on every word after the first non-revision word); builtin/diff-files.c:cmd_diff_files (rev.pending.nr: usage)",
-      "reason": "Without \"--\", a word before an option word is either a revision, which diff-files refuses with its usage (129), or a path; setup_revisions then takes every later word as a path and dies on an option word (\"must come before non-option arguments\", 128). Put options before the paths or the paths after \"--\". \"<rev>^@\" adds nothing for a root commit, --ignore-missing drops a word that does not resolve, and --walk-reflogs (-g) sends a revision to the reflog walk, so those are left to Git. These exemptions apply wherever the option is given, although Git applies them only to later words. A help word anywhere is also left to Git: after revisions it prints the usage, which type-git treats as help, and after a path Git dies (128)."
+      "reason": "Without \"--\", a word before an option word is either a revision, which diff-files refuses with its usage (129), or a path; setup_revisions then takes every later word as a path and dies on an option word (\"must come before non-option arguments\", 128). Put options before the paths or the paths after \"--\". \"<rev>^@\" adds nothing for a root commit, so it is left to Git. After --ignore-missing, which drops a word that does not resolve, or --walk-reflogs (-g), which sends a revision to the reflog walk, only the words before that option count; later words are left to Git. A lone \"-\" is an option word to setup_revisions, so it ends the words before it like any other option. A help word anywhere is also left to Git: after revisions it prints the usage, which type-git treats as help, and after a path Git dies (128)."
     },
     {
       "id": "diff-files.default-revision",
@@ -13359,19 +13351,11 @@
           "test": "countWithoutSuffix",
           "suffix": "^@",
           "atLeast": 2
-        },
-        {
-          "key": "ignore-missing",
-          "test": "inactive"
-        },
-        {
-          "key": "walk-reflogs",
-          "test": "inactive"
         }
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (verify_filename on every word after the first non-revision word); builtin/diff-index.c:cmd_diff_index (rev.pending.nr != 1: usage)",
-      "reason": "Without \"--\", two words before an option word are either two revisions, which diff-index refuses with its usage (129), or include a path; setup_revisions then takes every later word as a path and dies on an option word (\"must come before non-option arguments\", 128). Put options before the tree-ish and paths, or the paths after \"--\". \"<rev>^@\" adds nothing for a root commit, --ignore-missing drops a word that does not resolve, and --walk-reflogs (-g) sends a revision to the reflog walk, so those are left to Git. These exemptions apply wherever the option is given, although Git applies them only to later words. A help word anywhere is also left to Git: after revisions it prints the usage, which type-git treats as help, and after a path Git dies (128)."
+      "reason": "Without \"--\", two words before an option word are either two revisions, which diff-index refuses with its usage (129), or include a path; setup_revisions then takes every later word as a path and dies on an option word (\"must come before non-option arguments\", 128). Put options before the tree-ish and paths, or the paths after \"--\". \"<rev>^@\" adds nothing for a root commit, so it is left to Git. After --ignore-missing, which drops a word that does not resolve, or --walk-reflogs (-g), which sends a revision to the reflog walk, only the words before that option count; later words are left to Git. A lone \"-\" is an option word to setup_revisions, so it ends the words before it like any other option. A help word anywhere is also left to Git: after revisions it prints the usage, which type-git treats as help, and after a path Git dies (128)."
     },
     {
       "id": "diff-index.merge",

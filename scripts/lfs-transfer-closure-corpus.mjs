@@ -102,10 +102,12 @@ const RULES = [
   [/^Could not checkout \(are you not in the middle of a merge\?\)/, 'conflict'],
   [/^Cannot specify both --verify-remote and --no-verify-remote$/, 'verify'],
   [/^Invalid value for --when-unverified: /, 'when-unverified'],
-  // wildmatch v2.0.1 panics while git-lfs builds the --include/--exclude filter.
+  // wildmatch v2.0.1 panics while git-lfs builds the --include/--exclude or checkout path filter.
   [/^panic: (wildmatch: unknown class: |unclosed character class$|wildmatch: unclosed escape$|runtime error: index out of range )/, 'patterns'],
 ];
-const DELEGATED = new Set(['remote', 'reference', 'scan', 'dash-reference', 'object-path', 'conflict']);
+// patterns-location: an lfs checkout operand panics at the top of the working tree but not two
+// directories below it, where filepath.Rel cleans the operand.
+const DELEGATED = new Set(['remote', 'reference', 'scan', 'dash-reference', 'object-path', 'conflict', 'patterns-location']);
 const HELP = [['-h'], ['--help'], ['--help', false]];
 const FILTERS = [['-I', 'x'], ['--include', 'x'], ['--include', ''], ['-X', 'y'], ['--exclude', 'y'], ['--exclude', '']];
 /**
@@ -129,6 +131,29 @@ const PATTERNS = [
   'a\\',
   'a[',
   ' , ',
+];
+/**
+ * Operands that wildmatch v2.0.1 parses or panics on as path patterns: lfs checkout neither
+ * splits nor trims them, keeps a trailing slash or backslash, and cleans them only below the
+ * top of the working tree.
+ */
+const CHECKOUT_PATTERNS = [
+  '[[:bogus:]]',
+  '[[:alpha',
+  'x[a-',
+  './x[a-',
+  'a//[[:x:]]',
+  'x[a-/',
+  'a/../[[:x:]]',
+  '[[:x:]]/..',
+  'x[a-/../y',
+  ' [[:x:]]',
+  '[a-,b',
+  'ok,[[:x:]]',
+  'x\\[a-',
+  '[[:ALPHA:]]',
+  '[[:d\u0130git:]]',
+  'a[',
 ];
 const patternRows = PATTERNS.flatMap((pattern) =>
   [['-I', pattern], ['--exclude', pattern]].flatMap((word) => [[word], [word, operand('origin')]]),
@@ -263,6 +288,11 @@ const COMMANDS = {
       [operand('-x')],
       [operand('-')],
     ],
+    extra: CHECKOUT_PATTERNS.flatMap((pattern) => [
+      [operand(pattern)],
+      [operand('ok'), operand(pattern)],
+      [['--to', ''], operand(pattern)],
+    ]),
   },
   'lfs prune': {
     words: [
@@ -328,18 +358,19 @@ try {
     if (git(args, cwd).status !== 0) throw new Error(`Cannot set up: git ${args.join(' ')}`);
   }
   await cp(join(caseRoot, 'remote.git'), join(template, 'remote.git'), { recursive: true });
+  await mkdir(join(template, 'work', 'sub', 'deeper'), { recursive: true });
   await writeFile(join(template, 'outside'), 'outside the object store\n');
   await cp(env.GIT_CONFIG_GLOBAL, join(base, 'template-global-config'));
   const cases = [];
   const unexpected = [];
   const seen = new Set();
   /** Run argv in a fresh copy of the template with fresh global and system configuration. */
-  const run = async (argv) => {
+  const run = async (argv, cwd = directory) => {
     await rm(caseRoot, { recursive: true, force: true });
     await rm(env.GIT_CONFIG_SYSTEM, { force: true });
     await cp(template, caseRoot, { recursive: true });
     await cp(join(base, 'template-global-config'), env.GIT_CONFIG_GLOBAL);
-    const result = git(argv);
+    const result = git(argv, cwd);
     if (![0, 1, 2, 127, 128].includes(result.status)) {
       throw new Error(`Unclassified ${JSON.stringify(argv)}: ${result.status}: ${result.stderr}`);
     }
@@ -366,7 +397,15 @@ try {
     const key = JSON.stringify([command, tokens]);
     if (seen.has(key)) return;
     seen.add(key);
-    const { result, diagnostic, site } = await run(argv);
+    const first = await run(argv);
+    const { result, diagnostic } = first;
+    let { site } = first;
+    // lfs checkout cleans its operands with filepath.Rel below the top of the working tree, so a
+    // panic that a `..` removes there depends on the directory git-lfs runs in.
+    if (command === 'lfs checkout' && site === 'patterns') {
+      const below = await run(argv, join(directory, 'sub', 'deeper'));
+      if (below.site !== 'patterns') site = 'patterns-location';
+    }
     // git-lfs validates the remote before it checks the operand counts and the object IDs, so
     // a refused remote hides a refusal that argv alone decides; run the case again with origin
     // in its place to find it.
@@ -433,7 +472,7 @@ try {
   const fixture = `${JSON.stringify(
     {
       profile:
-        'Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin and -dash remotes both name a local bare repository holding it, and a file named outside next to the repository; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin',
+        'Git 2.55.0 and git-lfs 3.8.0; for every case a fresh copy of a repository with one empty commit on main whose origin and -dash remotes both name a local bare repository holding it, an untracked directory sub/deeper in its working tree (lfs checkout cases that panic run again there), and a file named outside next to the repository; fresh global configuration with the LFS filters installed and fresh system configuration; empty file-backed stdin',
       cases,
     },
     null,
@@ -448,10 +487,12 @@ try {
     // Rows that type-git refuses although git-lfs leaves them to the repository stay checked.
     (candidate) => !candidate.delegated || candidate.restricted || candidate.masked,
   )) {
-    // The rows of the wildmatch pattern list take their own families, so they add checks
+    // The rows of the wildmatch pattern lists take their own families, so they add checks
     // rather than displace the rows of the plainer shapes.
-    const wildmatch = row.tokens.some(
-      (token) => Array.isArray(token) && FILTER_FLAGS.has(token[0]) && PATTERNS.includes(token[1]),
+    const wildmatch = row.tokens.some((token) =>
+      Array.isArray(token)
+        ? FILTER_FLAGS.has(token[0]) && PATTERNS.includes(token[1])
+        : row.command === 'lfs checkout' && CHECKOUT_PATTERNS.includes(token.operand),
     );
     const families = [
       `${row.command}:${row.site ?? row.exit ?? 'ok'}${row.restricted ? ':restricted' : ''}:${wildmatch}:${row.tokens.length}`,
