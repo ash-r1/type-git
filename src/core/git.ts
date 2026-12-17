@@ -49,7 +49,12 @@ export type CloneOpts = CheckedOptions<
     noHardlinks?: boolean;
     /** Share objects with a reference repository */
     shared?: boolean;
-    /** Number of submodules to clone in parallel */
+    /**
+     * Number of submodules to clone in parallel
+     *
+     * `0` lets Git choose the number. Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40), so
+     * pass a positive number when the installed Git can be 2.39.
+     */
     jobs?: number;
     /** Directory with templates for the new repository */
     template?: string;
