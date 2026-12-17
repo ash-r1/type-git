@@ -165,6 +165,26 @@ describe('config location', () => {
     expect(await configGetRaw(repo, 'a.b', { file: join(tempDir, 'absent') })).toBeUndefined();
   });
 
+  it('throws when Git reports an unreadable source but exits 0', async () => {
+    const dir = join(tempDir, 'not-a-file');
+    await mkdir(dir);
+    // Git prints the default after "unable to access" and exits 0.
+    await expect(
+      configGetRaw(repo, 'a.b', { file: dir, default: 'fallback' }),
+    ).rejects.toBeInstanceOf(GitError);
+    // Git prints the values before a syntax error in a blob and exits 0.
+    await writeFile(join(repo.workdir, 'broken.config'), '[core]\n\tpager = partial\n[broken\n');
+    await add(repo, 'broken.config');
+    await commit(repo, { message: 'broken config' });
+    const blob = 'HEAD:broken.config';
+    await expect(configGetRaw(repo, 'core.pager', { blob })).rejects.toBeInstanceOf(GitError);
+    await expect(configGet(repo, 'core.pager', { blob })).rejects.toBeInstanceOf(GitError);
+    // A file that does not exist still takes the default.
+    expect(
+      await configGetRaw(repo, 'a.b', { file: join(tempDir, 'absent'), default: 'fallback' }),
+    ).toBe('fallback');
+  });
+
   it('reads an unset key as unset when GIT_TRACE writes to stderr', async () => {
     const traced = await createGit({
       adapters: createNodeAdapters(),

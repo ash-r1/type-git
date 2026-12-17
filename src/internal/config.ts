@@ -126,10 +126,23 @@ export function configLocationArgs(
   return [`--blob=${blob}`];
 }
 
+/** Lines of stderr other than trace lines (from `GIT_TRACE` in the caller's env). */
+function diagnostics(stderr: string): string[] {
+  return stderr
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && !GIT_TRACE_PATTERN.test(line));
+}
+
+function readsOneSource(opts?: object): boolean {
+  const source = opts as { blob?: unknown; file?: unknown } | undefined;
+  return source?.blob !== undefined || source?.file !== undefined;
+}
+
 /**
  * Exit 1 means "no matching key". With `blob` or `file`, Git also exits 1 when it cannot read the
  * source ("unable to resolve config blob", "unable to access"), so there exit 1 counts as an unset
- * key only when stderr holds nothing but trace lines (from `GIT_TRACE` in the caller's env).
+ * key only when stderr holds nothing but trace lines.
  */
 function isMissingKey(
   result: { exitCode: number; aborted: boolean; stderr: string },
@@ -138,13 +151,31 @@ function isMissingKey(
   if (result.exitCode !== 1 || result.aborted) {
     return false;
   }
-  const source = opts as { blob?: unknown; file?: unknown } | undefined;
-  if (source?.blob === undefined && source?.file === undefined) {
-    return true;
+  return !readsOneSource(opts) || diagnostics(result.stderr).length === 0;
+}
+
+/**
+ * With `blob` or `file`, Git can report a source it could not read and still exit 0: `--default`
+ * after an unreadable file, or the values before a syntax error in a blob. Such output is refused.
+ */
+function checkSourceRead(
+  command: string,
+  args: string[],
+  result: { exitCode: number; stdout: string; stderr: string },
+  opts?: object,
+): void {
+  if (result.exitCode !== 0 || !readsOneSource(opts)) {
+    return;
   }
-  return result.stderr
-    .split(/\r?\n/)
-    .every((line) => line.trim() === '' || GIT_TRACE_PATTERN.test(line.trim()));
+  const [first] = diagnostics(result.stderr);
+  if (first !== undefined) {
+    throw new GitError('ParseError', `${command}: Git could not read the config source: ${first}`, {
+      argv: ['git', ...args],
+      exitCode: result.exitCode,
+      stdout: result.stdout,
+      stderr: result.stderr,
+    });
+  }
 }
 
 /** Read one config value (or all values with `all`), returning undefined or [] when unset. */
@@ -159,24 +190,17 @@ export async function readConfig(
   if (opts?.type) {
     args.push(`--type=${opts.type}`);
   }
-  const lookup = [opts?.all ? '--get-all' : '--get', checkedConfigKey('config.get', 'key', key)];
-  // Git prints --default even after it fails to resolve --blob and still exits 0, so with a blob
-  // the default is requested only once a plain read has shown the blob resolves and lacks the key.
-  const deferDefault = opts?.default !== undefined && opts.blob !== undefined;
-  if (opts?.default !== undefined && !deferDefault) {
+  if (opts?.default !== undefined) {
     args.push('--default', opts.default);
   }
-  args.push(...lookup);
-  let result = await runner.run(context, args, opts);
-  if (deferDefault && isMissingKey(result, opts)) {
-    args.splice(args.length - lookup.length, 0, '--default', opts.default as string);
-    result = await runner.run(context, args, opts);
-  }
+  args.push(opts?.all ? '--get-all' : '--get', checkedConfigKey('config.get', 'key', key));
+  const result = await runner.run(context, args, opts);
   // Exit 1 means no matching key. Cancellation and all other failures must propagate.
   if (isMissingKey(result, opts)) {
     return opts?.all ? [] : undefined;
   }
   runner.checkResult(context, args, result);
+  checkSourceRead('config.get', args, result, opts);
   const values = parseRecords(result.stdout);
   return opts?.all ? values : values[0];
 }
@@ -244,6 +268,7 @@ export async function readTypedConfig<K extends ConfigKey>(
     return [];
   }
   runner.checkResult(context, args, result);
+  checkSourceRead('config.get', args, result, opts);
   const records = parseRecords(result.stdout);
   return (all ? records : records.slice(-1)).map((record) => {
     const separator = record.indexOf('\n');
