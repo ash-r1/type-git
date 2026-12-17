@@ -1,5 +1,31 @@
 # type-git
 
+## 0.10.3
+
+### Patch Changes
+
+- [#463](https://github.com/ash-r1/type-git/pull/463) [`73a6a9e`](https://github.com/ash-r1/type-git/commit/73a6a9eea94ab3762ad46872cab3051a9d709640) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.lfs.unlock(pathOrId, { id })` now sends the lock ID attached to its flag (`--id=<id>`) and no path operand. It used to send a bare `--id` before `--force` or `--remote`, so git-lfs read the next flag as the ID and refused the call with "Exactly one of --id or a set of paths must be provided". With `id` set, `pathOrId` must be the same ID or empty; a different value throws `GitArgumentError`, since git-lfs unlocks either one ID or a set of paths. `repo.lfs.lock()` now reads the array that `git lfs lock --json` prints in git-lfs 3 (it used to parse the output as one lock and failed on it), and still reads the single object older releases print. `repo.lfs.lock()` and `repo.lfs.locks()` now attach their `--remote`, `--path` and `--id` values as well. `repo.lfs.unlock()` and `repo.lfs.locks()` read each option once, so an option a getter provides is sent with the value that was checked.
+
+  A negative `limit` for `lfs locks` is now refused where git-lfs 3.8.0 refuses it: a server search and a `--verify` search panic on it (`--verify --local` is refused before that), and a plain `--cached` search exits 2 with "can't search cached locks when filter or limit is set". `--local` accepts it, and so does `--cached --json`, which git-lfs answers with exit 0 and an empty list, hiding that refusal. `repo.lfs.locks()` always sends `--json` and checks its options with it, so it accepts a negative limit with `local`, or with `cached` (and no `verify`), which resolves to no locks.
+
+  `lfs lock`, `lfs locks` and `lfs unlock` are now audited against git-lfs 3.8.0 with a closure over every refusal site and an independent native corpus.
+
+- [#475](https://github.com/ash-r1/type-git/pull/475) [`f8f6e3d`](https://github.com/ash-r1/type-git/commit/f8f6e3d18b43be19d94e12ae191d59a2efc78dc2) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.lfs.lsFiles()` and `repo.lfsExtra.preDownload({ ref })` now work with Git LFS releases before 3.2. Those releases reject `git lfs ls-files --json` as an unknown flag. When that happens, type-git reads the same fields (path, object ID, exact size, checkout and download state) from `git lfs ls-files --debug`. Any other failure is reported as before.
+
+  The fallback differs from `--json` in two ways:
+
+  - **It runs from the top-level directory.** Before 3.2, Git LFS checked the checkout state relative to the current directory.
+  - **It refuses some repositories with a ParseError.** The `--debug` listing does not quote paths, so a path that contains a line feed could spell out made-up records. If the selected scope (the index and `HEAD`, a ref, `deleted`, or `all`) holds such a path, type-git raises a ParseError that asks for Git LFS 3.2 or later.
+
+  Results were checked against git-lfs 2.13.3, 3.0.2, 3.1.4 and 3.8.0. They matched in every scope, including when the repository is opened from a subdirectory.
+
+- [#476](https://github.com/ash-r1/type-git/pull/476) [`36b04bd`](https://github.com/ash-r1/type-git/commit/36b04bdf9016f692f17c0f4d0a72d20662002c3b) Thanks [@ash-r1](https://github.com/ash-r1)! - The README now describes how `type-git/strict` behaves on Git releases older than its pinned Git 2.55.0 grammar:
+
+  - For many parser changes, strict probes the installed Git and follows its behaviour.
+  - Where no probe exists and an older Git refuses an argv that 2.55 accepts, the result carries
+    Git's own refusal.
+  - Where no probe exists and an older Git accepts an argv that 2.55 refuses, strict refuses it before running Git. The README lists the cases observed on Git 2.26 to 2.55 and suggests `raw()` for them.
+
 ## 0.10.2
 
 ### Patch Changes
