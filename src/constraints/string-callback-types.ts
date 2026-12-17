@@ -520,13 +520,11 @@ type WildmatchList<K extends string[]> = K extends [
 /** git-lfs lfs checkout operand: see lfsCheckoutPattern in scalars.ts. */
 type LfsCheckoutPattern<V extends string> = V extends `${string}\\${string}` | `/${string}`
   ? true
-  : V extends `${infer _C}${infer R}`
-    ? R extends `:${string}`
-      ? true
-      : CleanParts<V> extends infer K extends string[]
-        ? WildmatchList<K>
-        : true
-    : true;
+  : (V extends `${infer C}:${string}` ? (C extends AsciiByte ? true : false) : false) extends true
+    ? true
+    : CleanParts<V> extends infer K extends string[]
+      ? WildmatchList<K>
+      : true;
 /** A field of a pflag CSV value outside quotes: it must not hold a double quote. */
 type CsvUnquoted<S extends string, Word extends boolean> = S extends `${infer F},${infer Rest}`
   ? F extends `${string}"${string}`

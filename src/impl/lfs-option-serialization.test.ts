@@ -37,6 +37,8 @@ describe('LFS option serialization and output contracts', () => {
       'a/../[[:x:]]',
       ' [[:x:]]',
       'ok,[[:x:]]',
+      // Not a volume name: Go reads the second UTF-8 byte, which a non-ASCII first character fills.
+      '\u00e9:[[:bogus:]]',
     ]) {
       await expect(repo.lfs.checkout(pattern)).rejects.toBeInstanceOf(GitArgumentError);
       await expect(repo.lfs.checkout(['ok', pattern], { to: '' })).rejects.toBeInstanceOf(
@@ -53,6 +55,7 @@ describe('LFS option serialization and output contracts', () => {
       'x\\[a-',
       '/[[:x:]]',
       'C:[[:x:]]',
+      '\u00e9:ok',
       '[a-,b',
       '[[:ALPHA:]]',
       'a[',

@@ -218,11 +218,14 @@ function wildmatchComponent(component: string): boolean {
  * is; below it, filepath.Rel cleans the path, so a `..` drops the component before it. Returns
  * false only when the cleaned operand still holds such a component, so the panic happens in every
  * directory. An operand with a backslash (a separator on Windows, an escape elsewhere), an
- * absolute one, one with a volume name and one whose `..` climbs above where it starts depend on
- * the platform or the location and are accepted.
+ * absolute one, one with a volume name (an ASCII character and a colon) and one whose `..` climbs
+ * above where it starts depend on the platform or the location and are accepted.
  */
 export function lfsCheckoutPattern(value: string): boolean {
-  if (value.includes('\\') || value.startsWith('/') || value[1] === ':') {
+  // Go's Windows volume test reads the second byte, so only an ASCII first character can start
+  // a volume name: any other one is two or more UTF-8 bytes.
+  const volume = value.charCodeAt(0) < 0x80 && value[1] === ':';
+  if (value.includes('\\') || value.startsWith('/') || volume) {
     return true;
   }
   const kept: string[] = [];

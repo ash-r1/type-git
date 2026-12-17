@@ -114,6 +114,8 @@ export type Cases = [
   T<L<'x\\[a-', 'lfs-checkout-pattern'>>,
   T<L<'/[[:x:]]', 'lfs-checkout-pattern'>>,
   T<L<'C:[[:x:]]', 'lfs-checkout-pattern'>>,
+  F<L<'\u00e9:[[:bogus:]]', 'lfs-checkout-pattern'>>,
+  T<L<'\u00e9:ok', 'lfs-checkout-pattern'>>,
   T<L<'[a-,b', 'lfs-checkout-pattern'>>,
   T<L<'[[:ALPHA:]]', 'lfs-checkout-pattern'>>,
   T<L<'[[:d\u0130git:]]', 'lfs-checkout-pattern'>>,
