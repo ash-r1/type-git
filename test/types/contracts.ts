@@ -148,6 +148,11 @@ export async function runtimeEntrypoints(flag: boolean): Promise<void> {
     const dynamic = await tg.init(ctx, 'path', { bare: flag });
     // @ts-expect-error All entrypoints must preserve the dynamic union.
     expectType<WorktreeRepo>(dynamic);
+    // @ts-expect-error The union also holds a worktree.
+    expectType<BareRepo>(dynamic);
+    if (dynamic.kind === 'worktree') expectType<WorktreeRepo>(dynamic);
+    else expectType<BareRepo>(dynamic);
+    expectType<WorktreeRepo>(await tg.init(ctx, 'path', { bare: false }));
   }
   // @ts-expect-error A context needs a runtime.
   await tg.version({ env: {} });

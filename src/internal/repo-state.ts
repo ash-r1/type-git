@@ -28,13 +28,22 @@ export function registerRepoState(target: Repo, state: RepoState): void {
 }
 
 /**
+ * Whether `value` itself carries registered state. Only the value's own property counts: an object
+ * that inherits a handle through its prototype was not created by type-git.
+ */
+function hasOwnRepoState(value: object): boolean {
+  return Object.prototype.hasOwnProperty.call(value, REPO_STATE);
+}
+
+/**
  * The state of a repository that type-git opened. A value that only looks like a repository
- * (for example a plain `{ kind: 'worktree', workdir }`) has none, so commands refuse it instead of
- * running Git somewhere the caller did not open.
+ * (for example a plain `{ kind: 'worktree', workdir }`, a spread copy, or an object whose prototype
+ * is a handle) has none of its own, so commands refuse it instead of running Git somewhere the
+ * caller did not open.
  */
 export function repoStateOf(repo: Repo): RepoState {
   const state =
-    typeof repo === 'object' && repo !== null
+    typeof repo === 'object' && repo !== null && hasOwnRepoState(repo)
       ? (repo as { [REPO_STATE]?: RepoState })[REPO_STATE]
       : undefined;
   if (state === undefined) {
@@ -109,6 +118,6 @@ export function isGitContext(target: Repo | GitContext): target is GitContext {
   // A repository type-git opened carries its registered state; anything else with a runtime is
   // a context, whatever other keys (even `kind`) it has.
   return (
-    typeof target === 'object' && target !== null && !(REPO_STATE in target) && 'runtime' in target
+    typeof target === 'object' && target !== null && !hasOwnRepoState(target) && 'runtime' in target
   );
 }

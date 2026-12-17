@@ -48,7 +48,7 @@ This library wraps Git CLI with a focus on:
 
 ### `type-git/strict` on older Git
 
-`strict(...).command()` checks argv against the option grammar of the pinned Git 2.55.0. Several
+`command(target, name, args)` from `type-git/strict` checks argv against the option grammar of the pinned Git 2.55.0. Several
 Git releases changed how they parse their options. For many of those changes, the runner probes
 the installed Git first and follows its behaviour. Examples include:
 
@@ -139,8 +139,10 @@ helpers such as `revParse` and `lsTree` in `type-git/plumbing`, and `checkout` i
 
 ### Checking the Git version
 
-type-git does not check the Git version on its own: commands simply run, and an older Git
-fails with its own error. Call `checkVersion()` once at startup for a clear error instead:
+type-git does not check the Git version at startup: commands simply run, and an older Git
+fails with its own error. The one exception is `openRepo(ctx, path, { untrusted: true })`, which
+checks for Git 2.38.0 or later itself and throws a `GitError` of kind `UnsupportedGitVersion`
+on an older Git. Call `checkVersion()` once at startup for a clear error elsewhere:
 
 ```typescript
 import { checkVersion } from 'type-git';
