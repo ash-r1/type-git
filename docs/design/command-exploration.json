@@ -59119,8 +59119,8 @@
         ]
       },
       "total": "67303523238754730135355553601057827601898768937791631571928308955606480322560000000000000000000000000000000000",
-      "accepted": "973715469432841155704904701203961610009878262824250571041293105355848819933184000000000000000000000000000",
-      "nodes": 3932067,
+      "accepted": "512694684990846431597098622114375871827263687512689382178944677068442670465024000000000000000000000000000",
+      "nodes": 4139225,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -60819,8 +60819,8 @@
         ]
       },
       "total": "88005852304722872530664173450947346179319685410561909278362047824890167296000000000000000000000000000000000000",
-      "accepted": "478559980997017820494452045275599953786080397850765363948424321427783312369254400000000000000000000000000",
-      "nodes": 3265256,
+      "accepted": "288685205437294968342664097187215838995413253237676629922485842878630315058790400000000000000000000000000",
+      "nodes": 3469263,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -138657,6 +138657,28 @@
     },
     {
       "command": "shortlog",
+      "rejectedOptions": {
+        "--single-worktree": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --single-worktree as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        },
+        "--stdin": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --stdin as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        },
+        "--filter": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --filter as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        },
+        "--no-filter": {
+          "origin": "git",
+          "reason": "shortlog parses its options with parse_revision_opt, which only calls handle_revision_opt and hands nothing but the pseudo revision arguments (--all, --not, ...) on to setup_revisions, so Git refuses --no-filter as an unknown option at its position.",
+          "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog; revision.c:parse_revision_opt/handle_revision_opt (only the pseudo revision arguments are left for setup_revisions)"
+        }
+      },
       "parserExit": {
         "flags": [
           "-h",
@@ -138888,23 +138910,6 @@
           "accepted": "2",
           "isolatedRuleWitnesses": {
             "revision.skip-after-oldest": "{\"max-count-mode\":\"oldest\"}"
-          }
-        },
-        {
-          "flag": "--stdin",
-          "rules": [
-            "revision.stdin-repeated"
-          ],
-          "domains": {
-            "stdin": [
-              "undefined",
-              "true"
-            ]
-          },
-          "total": "2",
-          "accepted": "1",
-          "isolatedRuleWitnesses": {
-            "revision.stdin-repeated": "{\"stdin\":true}"
           }
         }
       ],
@@ -169889,7 +169894,7 @@
     },
     {
       "command": "lfs checkout",
-      "rules": 6,
+      "rules": 10,
       "domains": {
         "base": [
           "undefined",
@@ -169937,14 +169942,18 @@
       },
       "total": "12150",
       "accepted": "2088",
-      "nodes": 86,
+      "nodes": 90,
       "isolatedRuleWitnesses": {
         "lfsCheckout.stage": "{\"operands\":[\"value\"],\"ours\":true,\"theirs\":true,\"to\":\"value\"}",
         "lfsCheckout.destination-stage": "{\"operands\":[\"value\"],\"to\":\"value\"}",
         "lfsCheckout.base-destination": "{\"base\":true,\"operands\":[]}",
         "lfsCheckout.ours-destination": "{\"operands\":[],\"ours\":true}",
         "lfsCheckout.theirs-destination": "{\"operands\":[],\"theirs\":true}",
-        "lfsCheckout.conflict-path": "{\"operands\":[],\"theirs\":true,\"to\":\"value\"}"
+        "lfsCheckout.conflict-path": "{\"operands\":[],\"theirs\":true,\"to\":\"value\"}",
+        "lfsCheckout.patterns": null,
+        "lfsCheckout.patterns-empty-destination": null,
+        "cli.lfs.checkout.patterns": null,
+        "cli.lfs.checkout.patterns-empty-destination": null
       }
     },
     {
@@ -170374,7 +170383,7 @@
     },
     {
       "command": "lfs fetch",
-      "rules": 4,
+      "rules": 6,
       "domains": {
         "all": [
           "undefined",
@@ -170391,7 +170400,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "help": [
           "undefined",
@@ -170403,7 +170413,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "json": [
           "undefined",
@@ -170447,14 +170458,16 @@
           "true"
         ]
       },
-      "total": "4920750",
-      "accepted": "2363904",
+      "total": "7085880",
+      "accepted": "3390336",
       "nodes": 77,
       "isolatedRuleWitnesses": {
         "cli.lfs.fetch.all-filters": "{\"all\":true,\"operands\":[],\"recent\":true}",
         "cli.lfs.fetch.json-prune": "{\"json\":true,\"operands\":[],\"prune\":true}",
         "cli.lfs.fetch.operands-2": "{\"operands\":[\"value\",\"value\"],\"stdin\":true}",
-        "cli.lfs.fetch.option-word": null
+        "cli.lfs.fetch.option-word": null,
+        "cli.lfs.fetch.include-patterns": null,
+        "cli.lfs.fetch.exclude-patterns": null
       }
     },
     {
@@ -170968,7 +170981,7 @@
     },
     {
       "command": "lfs ls-files",
-      "rules": 8,
+      "rules": 10,
       "domains": {
         "all": [
           "undefined",
@@ -170990,7 +171003,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "help": [
           "undefined",
@@ -171002,7 +171016,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "json": [
           "undefined",
@@ -171056,8 +171071,8 @@
           "true"
         ]
       },
-      "total": "137781000",
-      "accepted": "12083175",
+      "total": "198404640",
+      "accepted": "17399772",
       "nodes": 149,
       "isolatedRuleWitnesses": {
         "cli.lfs.ls-files.operands-0": "{\"all\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[\"value\"]}",
@@ -171067,7 +171082,9 @@
         "cli.lfs.ls-files.dash-reference-0": "{\"operand0\":\"-\",\"operand1\":\"\",\"operands\":[]}",
         "cli.lfs.ls-files.dash-reference-1": "{\"operand0\":\"\",\"operand1\":\"-\",\"operands\":[]}",
         "cli.lfs.ls-files.newline-reference-0": "{\"operand0\":\"\\n\",\"operand1\":\"\",\"operands\":[]}",
-        "cli.lfs.ls-files.newline-reference-1": "{\"operand0\":\"\",\"operand1\":\"\\n\",\"operands\":[]}"
+        "cli.lfs.ls-files.newline-reference-1": "{\"operand0\":\"\",\"operand1\":\"\\n\",\"operands\":[]}",
+        "cli.lfs.ls-files.include-patterns": null,
+        "cli.lfs.ls-files.exclude-patterns": null
       }
     },
     {
@@ -171907,14 +171924,15 @@
     },
     {
       "command": "lfs pull",
-      "rules": 0,
+      "rules": 2,
       "domains": {
         "exclude": [
           "undefined",
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "help": [
           "undefined",
@@ -171926,7 +171944,8 @@
           "\"\"",
           "\"value\"",
           "\"0b\"",
-          "\"1kb\""
+          "\"1kb\"",
+          "[]"
         ],
         "operands": [
           "[]",
@@ -171945,10 +171964,13 @@
           "true"
         ]
       },
-      "total": "2250",
-      "accepted": "2250",
+      "total": "3240",
+      "accepted": "3240",
       "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "isolatedRuleWitnesses": {
+        "cli.lfs.pull.include-patterns": null,
+        "cli.lfs.pull.exclude-patterns": null
+      }
     },
     {
       "command": "lfs push",

@@ -102,7 +102,7 @@ const RULES = [
   // empty ref operand (the only one with that prefix besides ^) is sliced past its end.
   [/^panic: runtime error: slice bounds out of range \[1:0\]$/, 'empty-ref'],
   // wildmatch v2.0.1 panics while git-lfs builds the --include/--exclude filter.
-  [/^panic: (wildmatch: unknown class: |unclosed character class$|runtime error: index out of range )/, 'patterns'],
+  [/^panic: (wildmatch: unknown class: |unclosed character class$|wildmatch: unclosed escape$|runtime error: index out of range )/, 'patterns'],
   // An --exclude-ref field reaches git rev-list --stdin after ^, and no field is resolved first.
   [/fatal: bad revision '\^-/, 'dash-ref'],
   [/fatal: bad revision /, 'ref'],

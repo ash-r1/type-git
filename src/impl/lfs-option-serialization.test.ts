@@ -28,6 +28,46 @@ describe('LFS option serialization and output contracts', () => {
     expect(spawn).toHaveBeenCalledTimes(1);
   });
 
+  it('refuses checkout patterns that wildmatch panics on in every directory', async () => {
+    const { repo, spawn } = fixture();
+    for (const pattern of [
+      '[[:bogus:]]',
+      'x[a-',
+      './x[a-/',
+      'a/../[[:x:]]',
+      ' [[:x:]]',
+      'ok,[[:x:]]',
+      // Not a volume name: Go reads the second UTF-8 byte, which a non-ASCII first character fills.
+      '\u00e9:[[:bogus:]]',
+    ]) {
+      await expect(repo.lfs.checkout(pattern)).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(repo.lfs.checkout(['ok', pattern], { to: '' })).rejects.toBeInstanceOf(
+        GitArgumentError,
+      );
+    }
+    expect(spawn).not.toHaveBeenCalled();
+    // A `..` below the top removes the bad component, or climbs out and back in through a
+    // directory that filepath.Rel absorbs; a backslash, a leading slash and a volume name depend
+    // on the platform; with --to the operand is the conflicted file, not a pattern.
+    const accepted = [
+      '[[:x:]]/..',
+      '../[[:x:]]',
+      'x\\[a-',
+      '/[[:x:]]',
+      'C:[[:x:]]',
+      '\u00e9:ok',
+      '[a-,b',
+      '[[:ALPHA:]]',
+      'a[',
+    ];
+    await repo.lfs.checkout(accepted);
+    await repo.lfs.checkout('[[:x:]]', { ours: true, to: 'out' });
+    expect(spawn.mock.calls.map(([options]) => options.argv.slice(3))).toEqual([
+      ['lfs', 'checkout', ...accepted],
+      ['lfs', 'checkout', '--ours', '--to', 'out', '[[:x:]]'],
+    ]);
+  });
+
   it('forwards verify and preserves verified ownership including absent owners', async () => {
     const { repo, spawn } = fixture(
       JSON.stringify({

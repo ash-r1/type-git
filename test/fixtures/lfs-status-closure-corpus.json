@@ -4182,6 +4182,1162 @@
     },
     {
       "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:bogus:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:bogus:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:bogus:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:bogus:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"bogus\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:alpha"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:alpha",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:alpha"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:alpha"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:alpha"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:alpha",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: unclosed character class",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a-"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a-",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a-"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a-",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a-\\\\\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a-\\\\\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a-\\\\\\"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a-\\\\\\",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-\\\\\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a-\\\\\\"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a-\\\\\\"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a-\\\\\\",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unclosed escape",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "a/[a-/b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "a/[a-/b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "a/[a-/b"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "a/[a-/b",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "a/[a-/b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=a/[a-/b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "a/[a-/b"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=a/[a-/b",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[a-,b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[a-,b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[a-,b"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[a-,b",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-,b"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[a-,b"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[a-,b"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[a-,b",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: runtime error: index out of range [3] with length 3",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "ok,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "ok,[[:x:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "ok,[[:x:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "ok,[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=ok,[[:x:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "ok,[[:x:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=ok,[[:x:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"x\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x/[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x/[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x/[^[:nope:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x/[^[:nope:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x/[^[:nope:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x/[^[:nope:]]"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x/[^[:nope:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x/[^[:nope:]]",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 2,
+      "diagnostic": "panic: wildmatch: unknown class: \"nope\"",
+      "site": "patterns",
+      "delegated": false
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:ALPHA:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:ALPHA:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:ALPHA:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:ALPHA:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:ALPHA:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:ALPHA:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:ALPHA:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "[[:dİgit:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "[[:dİgit:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:dİgit:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:dİgit:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "[[:dİgit:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=[[:dİgit:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "\\[[:x:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "\\[[:x:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "\\[[:x:]]"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=\\[[:x:]]"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "\\[[:x:]]"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=\\[[:x:]]",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "x[a\\"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "x[a\\",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a\\"
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a\\"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "x[a\\"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=x[a\\",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "a["
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          "a["
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        "a[",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "a["
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=a["
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          "a["
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude=a[",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          " , "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        " , "
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "-I",
+          " , "
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "-I",
+        " , ",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          " , "
+        ]
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude= , "
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
+      "tokens": [
+        [
+          "--exclude",
+          " , "
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "lfs",
+        "ls-files",
+        "--exclude= , ",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "lfs ls-files",
       "tokens": [],
       "argv": [
         "lfs",
