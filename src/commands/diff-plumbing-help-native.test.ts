@@ -171,6 +171,16 @@ describe('diff-tree, diff-index and diff-files checks that precede a later -h', 
     for (const words of REF_DEPENDENT) {
       const args = [['--end-of-options'], ...tokens(words)];
       const label = JSON.stringify([command, '--end-of-options', ...words]);
+      if (command === 'diff-files' && words.length > 1) {
+        // A word before the "-" is a revision, which diff-files refuses, or a path, after which
+        // setup_revisions dies on the "-"; either way Git fails.
+        expect(() => commandArguments(command, args as never), label).toThrow(
+          /\[diff-files\.option-after-operand\]/,
+        );
+        const plain = words.map((word) => (typeof word === 'string' ? word : word.operand));
+        expect(native([command, '--end-of-options', ...plain]).status, label).not.toBe(0);
+        continue;
+      }
       expect(() => commandArguments(command, args as never), label).not.toThrow();
     }
     // A raw "--" operand would become the separator, so it is refused; use ["--"] instead.
