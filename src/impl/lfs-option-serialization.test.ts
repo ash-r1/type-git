@@ -41,8 +41,8 @@ describe('LFS option serialization and output contracts', () => {
       // Not a volume name: Go reads the second UTF-8 byte, which a non-ASCII first character fills.
       '\u00e9:[[:bogus:]]',
     ]) {
-      await expect(repo.lfs.checkout(pattern)).rejects.toBeInstanceOf(GitArgumentError);
-      await expect(repo.lfs.checkout(['ok', pattern], { to: '' })).rejects.toBeInstanceOf(
+      await expect(tg.lfsCheckout(repo, pattern)).rejects.toBeInstanceOf(GitArgumentError);
+      await expect(tg.lfsCheckout(repo, ['ok', pattern], { to: '' })).rejects.toBeInstanceOf(
         GitArgumentError,
       );
     }
@@ -61,8 +61,8 @@ describe('LFS option serialization and output contracts', () => {
       '[[:ALPHA:]]',
       'a[',
     ];
-    await repo.lfs.checkout(accepted);
-    await repo.lfs.checkout('[[:x:]]', { ours: true, to: 'out' });
+    await tg.lfsCheckout(repo, accepted);
+    await tg.lfsCheckout(repo, '[[:x:]]', { ours: true, to: 'out' });
     expect(spawn.mock.calls.map(([options]) => options.argv.slice(3))).toEqual([
       ['lfs', 'checkout', ...accepted],
       ['lfs', 'checkout', '--ours', '--to', 'out', '[[:x:]]'],
