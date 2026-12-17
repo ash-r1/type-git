@@ -31,7 +31,7 @@ import type {
   WorktreeRepo,
 } from '../core/repo.js';
 import type { ExecOpts, LfsMode } from '../core/types.js';
-import { GitArgumentError } from '../core/types.js';
+import { GitArgumentError, GitError } from '../core/types.js';
 import { lfsLsFilesDebug } from '../internal/lfs-debug-listing.js';
 import {
   lfsRejectedJsonFlag,
@@ -564,7 +564,7 @@ export async function lfsLock(
   const args = ['lfs', 'lock', '--json'];
 
   if (opts?.remote) {
-    args.push('--remote', opts.remote);
+    args.push(`--remote=${opts.remote}`);
   }
 
   args.push(checkedOperand('lfs.lock', 'path', path));
@@ -573,18 +573,34 @@ export async function lfsLock(
     signal: opts?.signal,
   });
 
-  const data = JSON.parse(result.stdout) as {
+  type LockJson = {
     id: string;
     path: string;
-    owner: { name: string };
+    owner?: { name: string } | null;
     // biome-ignore lint/style/useNamingConvention: locked_at is from git-lfs JSON output
     locked_at: string;
   };
+  // git-lfs 3 prints an array with one entry per path it locked; older releases printed the
+  // lock itself.
+  const parsed = JSON.parse(result.stdout) as LockJson | LockJson[];
+  const data = Array.isArray(parsed) ? parsed[0] : parsed;
+  if (data === undefined) {
+    throw new GitError(
+      'ParseError',
+      `lfs.lock: git-lfs reported no lock for ${JSON.stringify(path)}`,
+      {
+        argv: args,
+        stdout: result.stdout,
+        stderr: result.stderr,
+        exitCode: result.exitCode,
+      },
+    );
+  }
 
   return {
     id: data.id,
     path: data.path,
-    owner: { name: data.owner.name },
+    owner: { name: data.owner?.name ?? '' },
     lockedAt: new Date(data.locked_at),
   };
 }
@@ -607,19 +623,29 @@ export async function lfsUnlock(
 
   const args = ['lfs', 'unlock'];
 
-  if (opts?.id) {
-    args.push('--id');
-  }
-
   if (opts?.force) {
     args.push('--force');
   }
 
   if (opts?.remote) {
-    args.push('--remote', opts.remote);
+    args.push(`--remote=${opts.remote}`);
   }
 
-  args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
+  // Read the ID once: the branch, the match check and the argv must all see the same value.
+  const id = opts?.id;
+  if (id) {
+    // --id takes the lock ID as its own value, and git-lfs refuses an ID together with paths,
+    // so the ID travels attached to the flag and no path operand follows.
+    if (pathOrId !== '' && pathOrId !== id) {
+      throw new GitArgumentError(
+        `lfs.unlock: pathOrId ${JSON.stringify(pathOrId)} differs from id ` +
+          `${JSON.stringify(id)}; git-lfs unlocks either one ID or a set of paths.`,
+      );
+    }
+    args.push(`--id=${id}`);
+  } else {
+    args.push(checkedOperand('lfs.unlock', 'pathOrId', pathOrId));
+  }
 
   await runner.runOrThrow(context, args, {
     signal: opts?.signal,
@@ -641,34 +667,53 @@ export async function lfsLocks(
     return [];
   }
 
-  validateOptions('lfsLocks', opts);
+  // Read each option once so the rules and the argv see the same values (getters included), and
+  // the rules see the --json this method always sends.
+  const remote = opts?.remote;
+  const path = opts?.path;
+  const id = opts?.id;
+  const local = opts?.local;
+  const cached = opts?.cached;
+  const verify = opts?.verify;
+  const limit = opts?.limit;
+  // Only these values reach the rules, so no getter runs a second time.
+  validateOptions('lfsLocks', {
+    remote,
+    path,
+    id,
+    local,
+    cached,
+    verify,
+    limit,
+    json: true,
+  });
   const args = ['lfs', 'locks', '--json'];
-  if (opts?.verify) {
+  if (verify) {
     args.push('--verify');
   }
 
-  if (opts?.remote) {
-    args.push('--remote', opts.remote);
+  if (remote) {
+    args.push(`--remote=${remote}`);
   }
 
-  if (opts?.path) {
-    args.push('--path', opts.path);
+  if (path) {
+    args.push(`--path=${path}`);
   }
 
-  if (opts?.id) {
-    args.push('--id', opts.id);
+  if (id) {
+    args.push(`--id=${id}`);
   }
 
-  if (opts?.local) {
+  if (local) {
     args.push('--local');
   }
 
-  if (opts?.cached) {
+  if (cached) {
     args.push('--cached');
   }
 
-  if (opts?.limit !== undefined) {
-    args.push('--limit', String(opts.limit));
+  if (limit !== undefined) {
+    args.push('--limit', String(limit));
   }
 
   const result = await runner.runOrThrow(context, args, {
