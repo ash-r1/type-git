@@ -50,6 +50,110 @@ command(git, 'log', [{ operand: 'f' }, { operand: '^^HEAD' }]);
 command(git, 'log', [{ operand: 'f' }, { operand: '^' }, ['--']]);
 // @ts-expect-error A lone "^" first, before a later --ignore-missing.
 command(git, 'log', [{ operand: '^' }, ['--ignore-missing']]);
+// @ts-expect-error A first "^" word that never resolves, before a later --ignore-missing.
+command(git, 'log', [{ operand: '^^' }, ['--ignore-missing']]);
+// @ts-expect-error The same word, with a repeated later --ignore-missing.
+command(git, 'show', [{ operand: '^~1' }, ['--ignore-missing'], ['--ignore-missing']]);
+// @ts-expect-error With "--" every earlier word is a revision; "~1" never resolves.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '~1' }, ['--ignore-missing'], ['--']]);
+// @ts-expect-error With "--", ":" never resolves either.
+command(git, 'diff-tree', [{ operand: ':' }, ['--ignore-missing'], ['--']]);
+// @ts-expect-error whatchanged reads its words in the same order.
+command(git, 'whatchanged', [['--i-still-use-this'], { operand: '^:' }, ['--ignore-missing']]);
+// An earlier --ignore-missing skips them.
+command(git, 'log', [['--ignore-missing'], { operand: '^^' }]);
+command(git, 'log', [{ operand: 'HEAD' }, ['--ignore-missing'], { operand: '~1' }, ['--']]);
+// @ts-expect-error Without "--" "~1" starts the paths, so a later option word is refused.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '~1' }, ['--ignore-missing']]);
+// @ts-expect-error The same for a first word.
+command(git, 'log', [{ operand: '~1' }, ['--ignore-missing']]);
+// Without "--" and without a later option, "~1" may be a path, so it stays with Git.
+command(git, 'log', [{ operand: '~1' }]);
+// shortlog parses every option before the revision words.
+command(git, 'shortlog', [{ operand: '^^' }, ['--ignore-missing']]);
+command(git, 'shortlog', [{ operand: '~1' }, ['--ignore-missing'], ['--']]);
+// A runtime word stays a runtime check.
+declare const word: string;
+command(git, 'log', [{ operand: word }, ['--ignore-missing'], ['--']]);
+// @ts-expect-error Without "--", an option word that setup_revisions reads after "~1" is refused.
+command(git, 'log', [{ operand: '~1' }, ['--stat']]);
+// @ts-expect-error A range with a side that never resolves is refused the same way.
+command(git, 'log', [{ operand: 'HEAD..~1' }, ['--stat']]);
+// A range whose sides may resolve is not.
+command(git, 'log', [{ operand: 'HEAD..HEAD' }, ['--stat']]);
+// @ts-expect-error A bare "^" is a bad revision, also before a later option.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '^' }, ['--oneline']]);
+command(git, 'log', [['--ignore-missing'], { operand: 'HEAD' }, { operand: '^' }, ['--oneline']]);
+// @ts-expect-error Without "--" a bare ".." is a path, so a later option is refused.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '..' }, ['--stat']]);
+// @ts-expect-error --ignore-missing does not change that.
+command(git, 'log', [['--ignore-missing'], { operand: '..' }, ['--stat']]);
+// With "--" it means HEAD..HEAD.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '..' }, ['--stat'], ['--']]);
+// @ts-expect-error A lone "." is a path, never a revision, so a later option is refused.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '.' }, ['--oneline']]);
+// @ts-expect-error With "--" it is a bad revision.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '.' }, ['--']]);
+// @ts-expect-error So is "^.".
+command(git, 'show', [{ operand: '^.' }]);
+// After "--" it is a path.
+command(git, 'log', [{ operand: 'HEAD' }, ['--'], { operand: '.' }]);
+// @ts-expect-error "<rev>^-<n>" needs a positive parent number, so "HEAD^-0" never resolves.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: 'HEAD^-0' }, ['--stat']]);
+// A positive parent number may resolve.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: 'HEAD^-1' }, ['--stat']]);
+command(git, 'log', [{ operand: 'HEAD' }, { operand: 'HEAD^-' }, ['--stat']]);
+command(git, 'log', [{ operand: 'HEAD^-+01' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD^- 2147483647' }, ['--']]);
+// @ts-expect-error With "--", a malformed parent number is a bad revision.
+command(git, 'log', [{ operand: 'HEAD^-1x' }, ['--']]);
+// @ts-expect-error The same for a number past INT_MAX.
+command(git, 'log', [{ operand: 'HEAD^-2147483648' }, ['--']]);
+// @ts-expect-error The same for a range, which Git then tries as one word.
+command(git, 'log', [{ operand: 'HEAD^-1..HEAD' }, ['--']]);
+// @ts-expect-error The same after a leading "^", even without "--".
+command(git, 'show', [{ operand: '^HEAD^-00' }]);
+// A word with ":" or "{" can resolve as a range or as the base of "^@" first, so it stays with Git.
+command(git, 'log', [{ operand: ':/msg^-0^@' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD^{/msg^-0}..HEAD' }, ['--']]);
+// @ts-expect-error Git reads only the first "^@", which here does not end the word.
+command(git, 'log', [{ operand: ':/a^@b^-0^@' }, ['--']]);
+// @ts-expect-error The same for the first "^!".
+command(git, 'log', [{ operand: ':/a^!b^-1^!' }, ['--']]);
+// @ts-expect-error The first "^@" decides before the "^!" that ends the word.
+command(git, 'log', [{ operand: ':/a^-0^@^!' }, ['--']]);
+// @ts-expect-error A "^!" that does not end the word leaves the whole word to "^-".
+command(git, 'log', [{ operand: ':/a^!b^-0' }, ['--']]);
+command(git, 'log', [{ operand: ':/a^@b^-1' }, ['--']]);
+command(git, 'log', [{ operand: ':/a^-0^!^@' }, ['--']]);
+command(git, 'log', [{ operand: ':/a^-0^^@' }, ['--']]);
+// The base of "^!" may resolve too, and Git then checks that base.
+command(git, 'log', [{ operand: ':/msg^-^!' }, ['--']]);
+// @ts-expect-error A malformed parent number in that base is still refused.
+command(git, 'log', [{ operand: ':/msg^-0^!' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD^-2147483647' }, ['--']]);
+// @ts-expect-error A 10-digit number past INT_MAX.
+command(git, 'log', [{ operand: 'HEAD^-4294967297' }, ['--']]);
+// @ts-expect-error Without "^!", "^@" or "..", the "^-" check still comes first.
+command(git, 'log', [{ operand: ':/msg^-0' }, ['--']]);
+// @ts-expect-error The same for a numeric count.
+command(git, 'log', [{ operand: 'HEAD' }, { operand: '~1' }, ['-5']]);
+// @ts-expect-error diff-tree reads -h only after setup_revisions, so -h is refused there too.
+command(git, 'diff-tree', [{ operand: '~1' }, ['-h']]);
+// @ts-expect-error The same for an option before the -h.
+command(git, 'diff-tree', [{ operand: ':' }, ['--stat'], ['-h']]);
+// @ts-expect-error diff-tree hands every option to setup_revisions.
+command(git, 'diff-tree', [{ operand: ':' }, ['-p']]);
+// @ts-expect-error shortlog leaves the pseudo revision arguments to setup_revisions.
+command(git, 'shortlog', [{ operand: '~1' }, ['--all']]);
+// The first option pass of log reads --decorate before setup_revisions.
+command(git, 'log', [{ operand: '~1' }, ['--decorate']]);
+// An option before the word, an earlier --ignore-missing, or shortlog's own options are fine.
+command(git, 'log', [['--stat'], { operand: '~1' }]);
+command(git, 'log', [['--ignore-missing'], { operand: '~1' }, ['--stat']]);
+command(git, 'shortlog', [{ operand: '~1' }, ['--all'], ['--ignore-missing']]);
+command(git, 'shortlog', [{ operand: '~1' }, ['--stat']]);
+command(git, 'log', [{ operand: word }, ['--stat']]);
 // @ts-expect-error A range whose side starts with "^" never resolves, and the word starts with "^".
 command(git, 'log', [{ operand: '^..HEAD' }]);
 // @ts-expect-error With "--", a range with a "~" side is a bad revision.

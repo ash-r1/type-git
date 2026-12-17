@@ -8,6 +8,7 @@ import {
   parseGitScalar,
 } from './git-scalars.js';
 import { TIMESTAMP_DEFAULT } from './git-timestamp.js';
+import { validRevisionBase } from './revision-base.js';
 import { goTrimSpace, lfsBytes } from './scalars.js';
 
 /** A Git LFS object ID: the SHA-256 of the content, as git-lfs writes it in a pointer. */
@@ -68,7 +69,11 @@ export type Predicate =
       test: 'noneMarked';
       prefixes: readonly string[];
       infixes: readonly string[];
-    };
+    }
+  /** A list holds a revision word that the parser refuses, one Git rejects as "bad revision". */
+  | { key: string; test: 'someFails'; parser: RevisionBaseParser };
+/** Scalar parsers a list predicate can apply; each reads a word without platform context. */
+export type RevisionBaseParser = 'revision-base' | 'revision-base-separated';
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -217,6 +222,13 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
       return (
         Array.isArray(value) &&
         value.some((item) => typeof item === 'string' && item.startsWith('-') && item !== '-')
+      );
+    case 'someFails':
+      return (
+        Array.isArray(value) &&
+        value.some(
+          (item) => !validRevisionBase(item, predicate.parser === 'revision-base-separated'),
+        )
       );
     case 'tailIncludesNonObjectId':
       return (
