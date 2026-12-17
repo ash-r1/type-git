@@ -147,6 +147,25 @@
         }
       }
     },
+    "commands/command_env.go": {
+      "sha256": "1b863a6e803712563f0054189eb47adbb63b9a63c5721296e9c2808c384c7aa6",
+      "functions": {
+        "envCommand": {
+          "sites": [],
+          "references": [
+            "getAPIClient",
+            "getTransferManifest"
+          ]
+        },
+        "init": {
+          "sites": [],
+          "references": [
+            "RegisterCommand",
+            "envCommand"
+          ]
+        }
+      }
+    },
     "commands/command_fetch.go": {
       "sha256": "838733e37911422fbc7062516cfaabf108a2b46c2485af2dfed0038b26e154a2",
       "functions": {
@@ -1625,9 +1644,29 @@
         }
       }
     },
+    "commands/command_version.go": {
+      "sha256": "921557e63fbd824fe766b42ead8a820bc87839dad3daab4abda8f83bcab1d5ec",
+      "functions": {
+        "init": {
+          "sites": [],
+          "references": [
+            "RegisterCommand",
+            "versionCommand"
+          ]
+        },
+        "versionCommand": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "commands/commands.go": {
       "sha256": "ad060f7aa94a05b2f3bccf491d407713ea7642a57af198b979050f54b73f289c",
       "functions": {
+        "Print": {
+          "sites": [],
+          "references": []
+        },
         "buildFilepathFilter": {
           "sites": [],
           "references": [
@@ -1689,6 +1728,12 @@
             }
           ],
           "references": []
+        },
+        "getTransferManifest": {
+          "sites": [],
+          "references": [
+            "getTransferManifestOperationRemote"
+          ]
         },
         "getTransferManifestOperationRemote": {
           "sites": [],
