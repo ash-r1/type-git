@@ -1,44 +1,45 @@
+import type { GitContext } from '../../src/core/context.js';
+import { command } from '../../src/strict/index.js';
 import type { CheckedCommandArguments } from '../../src/commands/types.js';
-import type { StrictGit } from '../../src/strict/index.js';
-declare const git: StrictGit;
-git.command('ls-tree', [['--help-all']]);
-git.command('ls-tree', [['--git-completion-helper']]);
-git.command('ls-tree', [['--git-completion-helper-all']]);
-git.command('ls-tree', [['-h'], ['--abbrev', 'bad']]);
-git.command('ls-tree', [['--long'], ['--name-only'], ['-h']]);
-git.command('ls-tree', [['--name-only'], ['--name-status'], ['--help-all']]);
-git.command('ls-tree', [['-h'], ['--long'], ['--name-only'], ['--object-only']]);
-git.command('ls-tree', [['--full-tree'], ['--help']]);
-git.command('ls-tree', [['--help-all'], ['--'], { operand: '-h' }]);
+declare const git: GitContext;
+command(git, 'ls-tree', [['--help-all']]);
+command(git, 'ls-tree', [['--git-completion-helper']]);
+command(git, 'ls-tree', [['--git-completion-helper-all']]);
+command(git, 'ls-tree', [['-h'], ['--abbrev', 'bad']]);
+command(git, 'ls-tree', [['--long'], ['--name-only'], ['-h']]);
+command(git, 'ls-tree', [['--name-only'], ['--name-status'], ['--help-all']]);
+command(git, 'ls-tree', [['-h'], ['--long'], ['--name-only'], ['--object-only']]);
+command(git, 'ls-tree', [['--full-tree'], ['--help']]);
+command(git, 'ls-tree', [['--help-all'], ['--'], { operand: '-h' }]);
 // @ts-expect-error A reached malformed abbreviation remains invalid.
-git.command('ls-tree', [['--abbrev', 'bad'], ['-h']]);
+command(git, 'ls-tree', [['--abbrev', 'bad'], ['-h']]);
 // The legacy bit family also permits this ordinary tree listing.
-git.command('ls-tree', [['--long'], ['--name-only'], { operand: 'HEAD' }]);
+command(git, 'ls-tree', [['--long'], ['--name-only'], { operand: 'HEAD' }]);
 // @ts-expect-error Modern-only object mode cannot borrow the old bit-mode family.
-git.command('ls-tree', [['--long'], ['--object-only'], ['-h']]);
+command(git, 'ls-tree', [['--long'], ['--object-only'], ['-h']]);
 // @ts-expect-error A newer-only format cannot be mixed with legacy-only mode acceptance.
-git.command('ls-tree', [['--long'], ['--name-only'], ['--format', '%(path)'], ['-h']]);
+command(git, 'ls-tree', [['--long'], ['--name-only'], ['--format', '%(path)'], ['-h']]);
 // @ts-expect-error Required help-looking values do not create an exit.
-git.command('ls-tree', [['--format', '-h'], ['--abbrev', 'bad']]);
+command(git, 'ls-tree', [['--format', '-h'], ['--abbrev', 'bad']]);
 // @ts-expect-error Reached multiword completion remains invalid.
-git.command('ls-tree', [['--git-completion-helper'], ['--help-all']]);
+command(git, 'ls-tree', [['--git-completion-helper'], ['--help-all']]);
 // @ts-expect-error Shape constraints remain after help.
-git.command('ls-tree', [['-h'], ['--long', true]]);
+command(git, 'ls-tree', [['-h'], ['--long', true]]);
 // @ts-expect-error NUL remains impossible after help.
-git.command('ls-tree', [['-h'], { operand: '\0' }]);
+command(git, 'ls-tree', [['-h'], { operand: '\0' }]);
 declare const lsTreeMaybeHelp: '-h' | '--full-tree';
 // @ts-expect-error The non-help union arm still reaches the malformed callback.
-git.command('ls-tree', [[lsTreeMaybeHelp], ['--abbrev', 'bad']]);
+command(git, 'ls-tree', [[lsTreeMaybeHelp], ['--abbrev', 'bad']]);
 declare const lsTreeMixedMode: '--long' | '--object-only';
 // @ts-expect-error Both modern mode arms conflict; the old alternative cannot lose the newer-only arm.
-git.command('ls-tree', [[lsTreeMixedMode], ['--name-only'], ['-h']]);
-git.command('ls-tree', [['--long'], { operand: 'HEAD' }]);
+command(git, 'ls-tree', [[lsTreeMixedMode], ['--name-only'], ['-h']]);
+command(git, 'ls-tree', [['--long'], { operand: 'HEAD' }]);
 // @ts-expect-error Neither family permits a listing without its tree operand.
-git.command('ls-tree', [['--long'], ['--name-only']]);
+command(git, 'ls-tree', [['--long'], ['--name-only']]);
 // @ts-expect-error Native abbreviation parsing still rejects a reached malformed value.
-git.command('ls-tree', [['--long'], ['--name-only'], ['--abbrev', 'bad'], { operand: 'HEAD' }]);
+command(git, 'ls-tree', [['--long'], ['--name-only'], ['--abbrev', 'bad'], { operand: 'HEAD' }]);
 // @ts-expect-error Neither family permits this combination: new object-only conflicts in modern and is absent in old Git.
-git.command('ls-tree', [['--long'], ['--name-only'], ['--object-only'], { operand: 'HEAD' }]);
+command(git, 'ls-tree', [['--long'], ['--name-only'], ['--object-only'], { operand: 'HEAD' }]);
 type Assert<T extends true> = T;
 type Equal<A,B> = [A] extends [B] ? [B] extends [A] ? true : false : false;
 type OldModes = readonly [readonly ['--long'], readonly ['--name-only'], readonly ['-h']];

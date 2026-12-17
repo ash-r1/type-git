@@ -8,7 +8,7 @@ import {
   parseGitScalar,
 } from './git-scalars.js';
 import { TIMESTAMP_DEFAULT } from './git-timestamp.js';
-import { lfsBytes } from './scalars.js';
+import { goTrimSpace, lfsBytes } from './scalars.js';
 
 /** A Git LFS object ID: the SHA-256 of the content, as git-lfs writes it in a pointer. */
 const SHA256_OBJECT_ID = /^[0-9a-f]{64}$/;
@@ -56,7 +56,19 @@ export type Predicate =
    * An array holds at least `atLeast` words that do not end with `suffix`; a word that is the
    * suffix alone still counts.
    */
-  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number };
+  | { key: string; test: 'countWithoutSuffix'; suffix: string; atLeast: number }
+  /**
+   * Argument tokens put no operand after an odd number of `flag` words (options or operands),
+   * such as the revisions that `--not` turns uninteresting.
+   */
+  | { key: string; test: 'noOperandAfterOddFlag'; flag: string }
+  /** An array holds only strings, none starting with a prefix or holding an infix. */
+  | {
+      key: string;
+      test: 'noneMarked';
+      prefixes: readonly string[];
+      infixes: readonly string[];
+    };
 export type Constraint = Evidence & {
   id: string;
   guard?: readonly Predicate[];
@@ -95,7 +107,13 @@ export type Constraint = Evidence & {
         withKey?: string;
       }
     | { kind: 'scalar'; key: string; parser: GitScalarParser }
-    | { kind: 'eachScalar'; key: string; parser: GitScalarParser }
+    | {
+        kind: 'eachScalar';
+        key: string;
+        parser: GitScalarParser;
+        /** A light option that also takes one item outside a list checks it as that item. */
+        single?: true;
+      }
     | { kind: 'range'; key: string; min: number; max?: number; when?: Predicate }
     | { kind: 'eachInteger'; key: string; min: number }
     | { kind: 'integer'; key: string; min: number; allowBoolean?: boolean }
@@ -127,6 +145,40 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
             !item.endsWith(predicate.suffix),
         ).length >= predicate.atLeast
       );
+    case 'noOperandAfterOddFlag': {
+      if (!Array.isArray(value)) {
+        return false;
+      }
+      // A first parse-options pass can drop "--" and leave a later flag word to the revision
+      // parser, so "--" does not end the scan and a word equal to the flag also flips.
+      let odd = false;
+      for (const token of value) {
+        if (Array.isArray(token)) {
+          if (token[0] === predicate.flag) {
+            odd = !odd;
+          }
+        } else if (token !== null && typeof token === 'object' && 'operand' in token) {
+          if (token.operand === predicate.flag) {
+            odd = !odd;
+          } else if (odd) {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      }
+      return true;
+    }
+    case 'noneMarked':
+      return (
+        Array.isArray(value) &&
+        value.every(
+          (item) =>
+            typeof item === 'string' &&
+            !predicate.prefixes.some((prefix) => item.startsWith(prefix)) &&
+            !predicate.infixes.some((infix) => item.includes(infix)),
+        )
+      );
     case 'equalsKey':
       return value === options[predicate.valueKey];
     case 'includes':
@@ -142,8 +194,9 @@ export function matches(predicate: Predicate, options: Readonly<Record<string, u
     case 'nonzero':
       return value !== undefined && value !== false && value !== 0 && value !== 0n;
     case 'nonblank':
+      // git-lfs tools.CleanPaths drops a pattern list that Go's strings.TrimSpace empties.
       return (
-        (typeof value === 'string' ? value : Array.isArray(value) ? value.join(',') : '').trim()
+        goTrimSpace(typeof value === 'string' ? value : Array.isArray(value) ? value.join(',') : '')
           .length > 0
       );
     case 'nonempty':
@@ -332,7 +385,8 @@ function violates(
       );
     }
     case 'eachScalar': {
-      const items = options[rule.key];
+      const stored = options[rule.key];
+      const items = rule.single === true && typeof stored === 'string' ? [stored] : stored;
       return (
         items !== undefined &&
         (!Array.isArray(items) ||

@@ -1,5 +1,120 @@
 # type-git
 
+## 0.10.3
+
+### Patch Changes
+
+- [#463](https://github.com/ash-r1/type-git/pull/463) [`73a6a9e`](https://github.com/ash-r1/type-git/commit/73a6a9eea94ab3762ad46872cab3051a9d709640) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.lfs.unlock(pathOrId, { id })` now sends the lock ID attached to its flag (`--id=<id>`) and no path operand. It used to send a bare `--id` before `--force` or `--remote`, so git-lfs read the next flag as the ID and refused the call with "Exactly one of --id or a set of paths must be provided". With `id` set, `pathOrId` must be the same ID or empty; a different value throws `GitArgumentError`, since git-lfs unlocks either one ID or a set of paths. `repo.lfs.lock()` now reads the array that `git lfs lock --json` prints in git-lfs 3 (it used to parse the output as one lock and failed on it), and still reads the single object older releases print. `repo.lfs.lock()` and `repo.lfs.locks()` now attach their `--remote`, `--path` and `--id` values as well. `repo.lfs.unlock()` and `repo.lfs.locks()` read each option once, so an option a getter provides is sent with the value that was checked.
+
+  A negative `limit` for `lfs locks` is now refused where git-lfs 3.8.0 refuses it: a server search and a `--verify` search panic on it (`--verify --local` is refused before that), and a plain `--cached` search exits 2 with "can't search cached locks when filter or limit is set". `--local` accepts it, and so does `--cached --json`, which git-lfs answers with exit 0 and an empty list, hiding that refusal. `repo.lfs.locks()` always sends `--json` and checks its options with it, so it accepts a negative limit with `local`, or with `cached` (and no `verify`), which resolves to no locks.
+
+  `lfs lock`, `lfs locks` and `lfs unlock` are now audited against git-lfs 3.8.0 with a closure over every refusal site and an independent native corpus.
+
+- [#475](https://github.com/ash-r1/type-git/pull/475) [`f8f6e3d`](https://github.com/ash-r1/type-git/commit/f8f6e3d18b43be19d94e12ae191d59a2efc78dc2) Thanks [@ash-r1](https://github.com/ash-r1)! - `repo.lfs.lsFiles()` and `repo.lfsExtra.preDownload({ ref })` now work with Git LFS releases before 3.2. Those releases reject `git lfs ls-files --json` as an unknown flag. When that happens, type-git reads the same fields (path, object ID, exact size, checkout and download state) from `git lfs ls-files --debug`. Any other failure is reported as before.
+
+  The fallback differs from `--json` in two ways:
+
+  - **It runs from the top-level directory.** Before 3.2, Git LFS checked the checkout state relative to the current directory.
+  - **It refuses some repositories with a ParseError.** The `--debug` listing does not quote paths, so a path that contains a line feed could spell out made-up records. If the selected scope (the index and `HEAD`, a ref, `deleted`, or `all`) holds such a path, type-git raises a ParseError that asks for Git LFS 3.2 or later.
+
+  Results were checked against git-lfs 2.13.3, 3.0.2, 3.1.4 and 3.8.0. They matched in every scope, including when the repository is opened from a subdirectory.
+
+- [#476](https://github.com/ash-r1/type-git/pull/476) [`36b04bd`](https://github.com/ash-r1/type-git/commit/36b04bdf9016f692f17c0f4d0a72d20662002c3b) Thanks [@ash-r1](https://github.com/ash-r1)! - The README now describes how `type-git/strict` behaves on Git releases older than its pinned Git 2.55.0 grammar:
+
+  - For many parser changes, strict probes the installed Git and follows its behaviour.
+  - Where no probe exists and an older Git refuses an argv that 2.55 accepts, the result carries
+    Git's own refusal.
+  - Where no probe exists and an older Git accepts an argv that 2.55 refuses, strict refuses it before running Git. The README lists the cases observed on Git 2.26 to 2.55 and suggests `raw()` for them.
+
+## 0.10.2
+
+### Patch Changes
+
+- [#474](https://github.com/ash-r1/type-git/pull/474) [`59e3481`](https://github.com/ash-r1/type-git/commit/59e34814e42fd912f304f70a7572fbd88c9f7ab5) Thanks [@ash-r1](https://github.com/ash-r1)! - `strict(...).command('ls-tree', ...)` now recognizes the command-mode conflict wording of Git
+  2.36 to 2.43 (`` error: option `name-only' is incompatible with --long `` on 2.36 to 2.42,
+  `error: --name-only is incompatible with --long` on 2.43), so on those releases it refuses
+  conflicting `--long`/`--name-only`/`--name-status`/`--object-only` combinations before running
+  Git, as it already did on Git 2.44 and later, instead of leaving them to Git. The Git LFS options
+  `lfs.fetch({ refetch, dryRun, json })` (Git LFS 3.7.0+) and `lfs.prune({ verifyUnreachable })` (Git
+  LFS 3.5.0+) now document the Git LFS release they need.
+
+## 0.10.1
+
+### Patch Changes
+
+- [#470](https://github.com/ash-r1/type-git/pull/470) [`0481575`](https://github.com/ash-r1/type-git/commit/0481575bc430db070549b5a6a7726adb8f2f05ed) Thanks [@ash-r1](https://github.com/ash-r1)! - A credential `provider` can return `passwordExpiry` and `oauthRefreshToken`, sent to Git as `password_expiry_utc` and `oauth_refresh_token`. Git 2.40 and later skip an expired password and ask the next helper; Git 2.41 and later pass the refresh token to storage helpers. An expiry at or before 1970 is sent as 1, because Git reads 0 as "never expires".
+
+  The provider's answer is read once, so a getter cannot pass validation and then return another value, and a `Date` from another realm is accepted as `passwordExpiry`.
+
+- [#462](https://github.com/ash-r1/type-git/pull/462) [`48383c0`](https://github.com/ash-r1/type-git/commit/48383c02947099cd66087d47b9b3873e703f3b5f) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict commands that read revision options (`log`, `show`, `rev-list`, `diff-index`, `diff-files`, `diff-tree` and the others in the revision group) now refuse `--no-walk` with `--graph` even when revision or path words are given. Git dies on that pair unless an uninteresting revision clears `--no-walk`, so the check now looks only at whether a word can be uninteresting: words that start with `^` or hold `..`, `^!` or `^-`, and any word with `--not` in the arguments, are still left to Git. This also covers `show --graph <rev>`, which Git refuses because `show` starts with `--no-walk`.
+
+  The same check now follows Git more closely in three places. `cherry-pick` and `revert` start with `--no-walk`, like `show`, so `cherry-pick --graph <rev>` is refused. An even number of `--not` words cancels out, so `--not --not <rev>` keeps the conflict. `shortlog`, `blame`, `annotate` and `pickaxe` apply count options before `--no-walk`, so in those commands a count no longer clears it.
+
+## 0.10.0
+
+### Minor Changes
+
+- [#458](https://github.com/ash-r1/type-git/pull/458) [`131e78e`](https://github.com/ash-r1/type-git/commit/131e78ed007679efcc89dc1f5059c1b992a2ed39) Thanks [@ash-r1](https://github.com/ash-r1)! - Add the function API alongside the classes. Every command is now also a function that takes a repository or a context as its first argument: `status(repo)`, `branchCreate(repo, name)`, `clone(ctx, url, path)`.
+
+  - A context is a plain object holding the runtime adapters and the execution settings (`{ runtime: node, env }`). `createContext()` from `type-git/node`, `type-git/bun` or `type-git/deno` builds one without running anything, and `node` / `bun` / `deno` are the runtimes themselves.
+  - `openRepo()`, `openBareRepo()`, `openAnyRepo()`, `init()` and `clone()` take a context. `checkVersion(ctx)` checks the Git version only when you call it (`legacy` or `minimum` change the required version).
+  - Repository-independent global configuration and Git LFS installation are `globalConfigGet()`, `globalConfigSet()`, ... and `globalLfsInstall()` / `globalLfsUninstall()`.
+  - New entry points: `type-git/lfs` (Git LFS), `type-git/plumbing` (`revParse`, `lsTree`, ...) and `type-git/legacy` (`checkout`).
+  - `type-git/strict` adds `command(target, name, args)`, which takes a repository or a context.
+
+  The classes (`createGit()`, `TypeGit`, `strict()`) keep working and now run the same functions. A repository the functions open is still a class instance for now, so it can be passed to both APIs.
+
+### Patch Changes
+
+- [#467](https://github.com/ash-r1/type-git/pull/467) [`8ee378c`](https://github.com/ash-r1/type-git/commit/8ee378c5fe24d83464222fb76c2b2c5aa47a66e4) Thanks [@ash-r1](https://github.com/ash-r1)! - `lfs migrate info`, `lfs migrate import` and `lfs migrate export` are now audited against git-lfs 3.8.0, with a closure over every refusal site and an independent native corpus. The audit adds these checks to both the light API (`repo.lfs.migrateInfo()`, `migrateImport()`, `migrateExport()`) and the strict API:
+
+  - `above` (and `--above`) must be a byte size that git-lfs's `humanize.ParseBytes` reads: an optional number with commas and one dot, then an optional unit (`b`, `kb`, `mb`, `gb`, `tb`, `pb`, `kib`, `mib`, `gib`, `tib`, `pib`, any case, surrounding spaces allowed), below 2^64 bytes. git-lfs exits with "cannot parse --above=<n>" for anything else. `migrateImport()` with `noRewrite` does not check it, because git-lfs never reads `--above` then.
+  - `unit` (`--unit`) must be one of those units.
+  - A reference to migrate must not be empty, which makes git-lfs 3.8.0 panic (`includeExcludeRefs` checks the `^` prefix with its arguments swapped), and must not consist only of carets, which never resolves. type-git also refuses a reference that starts with a dash, even after `--`: git-lfs hands it to `git rev-parse` and `git rev-list --stdin`, which read it as an option. The light API used to pass such references through.
+  - `migrateExport()` (and `lfs migrate export`) refuses an `include` pattern that is blank after the trimming git-lfs applies, which covers the Unicode spaces Go's `strings.TrimSpace` removes (for example U+0085 and U+3000), not only ASCII whitespace.
+  - In `migrateImport()`, a positive `above` together with `include`, `exclude` or `fixup` is now one conflict rule (git-lfs refuses each pair with the same message), which keeps the option type small enough for TypeScript to check.
+  - `includeRef` and `excludeRef` (`--include-ref`, `--exclude-ref`) are read by git-lfs as one CSV record per value, so a value with a stray double quote or an unclosed quoted field is now refused. A comma separates references and double quotes quote a field, as before. type-git also refuses a field that starts with a dash and a value that holds a line end, because git-lfs writes these fields to `git rev-list --stdin` without resolving them, where `--all` or `--not` would be read as options.
+  - A byte unit is lowered the way Go does, so U+0130 (İ) becomes a plain `i` and `1kİb` is read as `1kib`.
+  - `include` and `exclude` (`--include`, `--exclude`) refuse a pattern that git-lfs's wildmatch library panics on while it builds the path filter: an unknown character class such as `[[:bogus:]]`, a `[:` without `:]`, or a range dash at the end of a path component such as `[a-`. `migrateImport()` with `noRewrite` builds no filter and is not checked.
+
+## 0.9.0
+
+### Minor Changes
+
+- [#438](https://github.com/ash-r1/type-git/pull/438) [`2024a50`](https://github.com/ash-r1/type-git/commit/2024a50c670fbdcb1b92add8aefc687f659b9826) Thanks [@ash-r1](https://github.com/ash-r1)! - Credential configuration is supported in full, on `createGit` (every command, including `clone` and `lsRemote`) and on `open()` / `openRaw()` / `openBare()`, with the same `CredentialConfig` type. Every field used to be ignored except `helper` and `helperPath`.
+
+  - `provider`, `password` and `token` are answered by type-git itself: it passes Git a credential helper that runs the current runtime (Node.js, Bun or Deno) and forwards Git's request to the calling process over a private per-command socket (a Unix socket in a `0700` directory, or loopback TCP on Windows, with a random token). Secrets are not put on the command line or in audit events. Git LFS asks Git for credentials, so its transfers use them too. Electron main processes run the helper with `ELECTRON_RUN_AS_NODE=1`, and `bun build --compile` executables with `BUN_BE_BUN=1`; `SocketCredentialBridge` is exported from the runtime entries to run it with another program.
+  - `url` limits a configuration to the remotes that match it, as Git matches `credential.<url>.*` keys. Without it, `provider`, `password` and `token` answer every HTTP(S) host Git asks about, including hosts a repository names itself (a committed `.lfsconfig`, submodule URLs, redirects), so set it whenever a secret belongs to one server.
+  - A Node.js single executable application or a `deno compile` executable cannot run the helper; `provider`, `password` and `token` then throw `GitError` kind `CapabilityMissing` (pass a `SocketCredentialBridge` with a runtime executable instead). The Node.js helper runs with `NODE_OPTIONS` cleared. Under Deno, these fields need `--allow-net`.
+  - `provider` receives `{ protocol, host, path?, username?, wwwAuth? }` and an `AbortSignal` that aborts with the command. It may return `undefined` to let Git ask the next helper; a provider that throws is passed over the same way, and if the command then fails it rejects with that error (a later helper that answers makes it succeed). `CredentialRequest.protocol` is now the string Git sends (Git never asks credential helpers for SSH).
+  - Helpers are asked in the order `provider`, `password` / `token`, `helper`, then the same for `fallback`. `onAuthFailure` is called when Git rejects (`erase`s) a credential that type-git gave.
+  - When `provider`, `password` or `token` is set, the helpers from your Git configuration files are not asked (`-c credential.helper=` comes first), so a system helper such as Git Credential Manager cannot answer or prompt first. `configuredHelpers: 'keep'` asks them first again.
+  - `helper` and `helperPath` keep working as before for a helper you provide yourself; several `helperPath` directories (through `fallback`) are all put on `PATH`. An empty `helper` is now passed as `credential.helper=`, which clears the configured helpers; it used to be dropped.
+  - `username` is passed as `-c credential.username=<name>`, the default user name Git sends.
+  - `credentialHelper` on `open()` now sets the credential helper, the same as `credential.helper`; two different values throw `GitArgumentError`.
+  - `ignoreSystemConfig: true` now sets `GIT_CONFIG_NOSYSTEM=1` for the repository's commands. A value other than a boolean throws `GitArgumentError`.
+  - A `credential` (or `credentialHelper`) given to `open()` replaces the `createGit` configuration as a whole, so a secret meant for one remote is not sent to another repository's remotes. Without one, the repository keeps the `createGit` configuration.
+  - Values that are not strings, hold NUL (or, for user names, secrets and `url`, line breaks), an empty `password` or `token`, a `url` with `=`, or a provider without a runtime that supports it are refused before any process starts (`GitArgumentError`, or `GitError` kind `CapabilityMissing` for an adapter without `credential`).
+  - `fatal: could not read Password for '…': terminal prompts disabled` is now categorized as an authentication error, like the user name variant.
+  - If removing a command's credential endpoint fails, the command's result or error stands and the audit `end` event carries the failure as `cleanupError`.
+
+  `CredentialHelperConfig` (the runner's type) is now an alias of `CredentialConfig`.
+
+### Patch Changes
+
+- [#456](https://github.com/ash-r1/type-git/pull/456) [`c29fac3`](https://github.com/ash-r1/type-git/commit/c29fac3ffeba4c80749cd7e90e3021c3f35c570f) Thanks [@ash-r1](https://github.com/ash-r1)! - Audit `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout` and `lfs prune` against git-lfs 3.8.0, and fix the convenience API for `lfs push`, `lfs fetch` and `lfs prune`.
+
+  - `repo.lfs.push({ objectId })` and `repo.lfsExtra.preUpload({ oids })` now refuse an object ID that is not 64 lowercase hexadecimal digits. `git lfs push --object-id` joins the ID into a path below `.git/lfs/objects` without checking its form. An ID such as `../../../file` therefore named a file outside the object store, which lfs push uploaded; to a `file://` remote it also wrote the file outside that remote's object store. The strict `lfs push` command refuses the same operands under `--object-id`.
+  - `repo.lfs.push({ ref, stdin: true })` now refuses a dash-prefixed ref or one with a line feed. It already did so without `stdin`.
+  - `repo.lfs.fetch()` now refuses `json` together with `prune`, which git-lfs rejects.
+  - `repo.lfs.prune()` sent `--verify-unreferenced` and `--when-unverified=panic|ignore`, which git-lfs refuses. It now sends `--verify-unreachable` for the new `verifyUnreachable` option and accepts `whenUnverified: 'halt' | 'continue'`. The old `verifyUnreferenced`, `'panic'` and `'ignore'` are deprecated aliases that send `--verify-unreachable`, `halt` and `continue`, and any other `whenUnverified` value is refused before git-lfs runs.
+  - The strict `lfs fetch` and `lfs push` commands refuse a dash-prefixed remote or reference operand, even after `--`. git-lfs resolves a reference with `git rev-parse <ref>`, which reads `--all` or `--branches` as an option and runs the command for every ref.
+  - The audit ledger closes these five scopes. The evidence is a corpus of git-lfs runs, each against a local bare remote.
+
+- [#460](https://github.com/ash-r1/type-git/pull/460) [`466d43d`](https://github.com/ash-r1/type-git/commit/466d43da66d386bd3781cf1c16d5421cd8f3f25f) Thanks [@ash-r1](https://github.com/ash-r1)! - Add `pathspecFileNul` to `add`, `commit`, `reset`, `restore`, `rm`, `stash.push` and path `checkout`, so `pathspecFromFile` can list NUL-separated, literal pathspecs (`--pathspec-file-nul`). It is refused before Git runs unless `pathspecFromFile` is a nonempty string, as Git requires. Add `force` to `branch.rename` (`git branch -M`) to replace an existing branch.
+
+- [#443](https://github.com/ash-r1/type-git/pull/443) [`7502c5c`](https://github.com/ash-r1/type-git/commit/7502c5c256bb82534d89f20fbc9cb5dc60a5ba3b) Thanks [@ash-r1](https://github.com/ash-r1)! - Strict `log`, `show`, `whatchanged`, `diff-tree` and `shortlog` now refuse a revision range with a side that can never resolve, as Git 2.55.0 does (`bad revision`). Such a side is `:` or starts with `^`, `~` or `.`: `^..`, `..^`, `^..HEAD`, `HEAD...^`, `HEAD..~1`, `^HEAD~1..HEAD`, `....` (split into an empty side and `.`). An empty side still means `HEAD` (`HEAD^..`, `..HEAD`, `..`, `...`). The same rules as for other unresolvable names apply: the first word is checked when it starts with `^`, and every word before a `--` is checked; `--ignore-missing` skips them. A range word that contains `:` or `{` is left to Git, because the whole word may still name one object (an index path or a `^{/<text>}` search can hold `..`).
+
 ## 0.8.18
 
 ### Patch Changes

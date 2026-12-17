@@ -8,16 +8,21 @@ import type {
   ConfigSchema,
   ConfigSetOpts,
   ConfigWriteLocationOpts,
+  Repo,
 } from '../core/repo.js';
 import type { ExecOpts } from '../core/types.js';
 import { configLocationArgs, listConfig, readConfig, readTypedConfig } from '../internal/config.js';
-import { type RepoHandle, repoStateOf } from '../internal/repo-state.js';
+import { repoStateOf } from '../internal/repo-state.js';
 
 /**
  * Get a typed config value
+ *
+ * Wraps: `git config --get <key>`
+ *
+ * @returns Config value or undefined if not set
  */
 export async function configGet<K extends ConfigKey>(
-  repo: RepoHandle,
+  repo: Repo,
   key: K,
   opts?: ConfigReadLocationOpts & ExecOpts,
 ): Promise<ConfigSchema[K] | undefined> {
@@ -27,10 +32,12 @@ export async function configGet<K extends ConfigKey>(
 }
 
 /**
- * Get all values for a typed multi-valued config key
+ * Get all values for a multi-valued config key
+ *
+ * Wraps: `git config --get-all <key>`
  */
 export async function configGetAll<K extends ConfigKey>(
-  repo: RepoHandle,
+  repo: Repo,
   key: K,
   opts?: ConfigReadLocationOpts & ExecOpts,
 ): Promise<ConfigSchema[K][]> {
@@ -40,9 +47,11 @@ export async function configGetAll<K extends ConfigKey>(
 
 /**
  * Set a typed config value
+ *
+ * Wraps: `git config <key> <value>`
  */
 export async function configSet<K extends ConfigKey>(
-  repo: RepoHandle,
+  repo: Repo,
   key: K,
   value: ConfigSchema[K],
   opts?: ConfigWriteLocationOpts & ExecOpts,
@@ -64,10 +73,12 @@ export async function configSet<K extends ConfigKey>(
 }
 
 /**
- * Add a value to a typed multi-valued config key
+ * Add a value to a multi-valued config key
+ *
+ * Wraps: `git config --add <key> <value>`
  */
 export async function configAdd<K extends ConfigKey>(
-  repo: RepoHandle,
+  repo: Repo,
   key: K,
   value: ConfigSchema[K],
   opts?: ConfigWriteLocationOpts & ExecOpts,
@@ -91,9 +102,11 @@ export async function configAdd<K extends ConfigKey>(
 
 /**
  * Unset a typed config value
+ *
+ * Wraps: `git config --unset <key>`
  */
 export async function configUnset<K extends ConfigKey>(
-  repo: RepoHandle,
+  repo: Repo,
   key: K,
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
@@ -114,27 +127,31 @@ export async function configUnset<K extends ConfigKey>(
 
 /**
  * Get a raw config value (for arbitrary keys)
+ *
+ * Wraps: `git config --get <key>`
+ *
+ * @returns Config value or undefined if not set
  */
 export function configGetRaw(
-  repo: RepoHandle,
+  repo: Repo,
   key: string,
   opts: ConfigGetOpts & ConfigReadLocationOpts & { all: true } & ExecOpts,
 ): Promise<string[]>;
 
 export function configGetRaw(
-  repo: RepoHandle,
+  repo: Repo,
   key: string,
   opts?: ConfigGetOpts & ConfigReadLocationOpts & { all?: false } & ExecOpts,
 ): Promise<string | undefined>;
 
 export function configGetRaw(
-  repo: RepoHandle,
+  repo: Repo,
   key: string,
   opts?: ConfigGetOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<string | string[] | undefined>;
 
 export async function configGetRaw(
-  repo: RepoHandle,
+  repo: Repo,
   key: string,
   opts?: ConfigGetOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<string | string[] | undefined> {
@@ -144,9 +161,11 @@ export async function configGetRaw(
 
 /**
  * Set a raw config value (for arbitrary keys)
+ *
+ * Wraps: `git config <key> <value>`
  */
 export async function configSetRaw(
-  repo: RepoHandle,
+  repo: Repo,
   key: string,
   value: string,
   opts?: ConfigSetOpts & ConfigWriteLocationOpts & ExecOpts,
@@ -167,9 +186,11 @@ export async function configSetRaw(
 
 /**
  * Unset a raw config value (for arbitrary keys)
+ *
+ * Wraps: `git config --unset <key>`
  */
 export async function configUnsetRaw(
-  repo: RepoHandle,
+  repo: Repo,
   key: string,
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {
@@ -190,17 +211,24 @@ export async function configUnsetRaw(
 
 /**
  * List all config values
+ *
+ * Wraps: `git config --list`
  */
 export async function configList(
-  repo: RepoHandle,
+  repo: Repo,
   opts?: ConfigListOpts & ConfigReadLocationOpts & ExecOpts,
 ): Promise<ConfigEntry[]> {
   const { runner, context } = repoStateOf(repo);
   return listConfig(runner, context, opts);
 }
 
+/**
+ * Rename a config section
+ *
+ * Wraps: `git config --rename-section <old> <new>`
+ */
 export async function configRenameSection(
-  repo: RepoHandle,
+  repo: Repo,
   oldName: string,
   newName: string,
   opts?: ConfigWriteLocationOpts & ExecOpts,
@@ -221,8 +249,13 @@ export async function configRenameSection(
   );
 }
 
+/**
+ * Remove a config section
+ *
+ * Wraps: `git config --remove-section <name>`
+ */
 export async function configRemoveSection(
-  repo: RepoHandle,
+  repo: Repo,
   name: string,
   opts?: ConfigWriteLocationOpts & ExecOpts,
 ): Promise<void> {

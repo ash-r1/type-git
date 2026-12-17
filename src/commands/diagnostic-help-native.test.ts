@@ -4,10 +4,11 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command as strictCommand } from '../strict/index.js';
 
 const unknownCommand: RegExp = /not a git command/;
 const invalidMode: RegExp = /invalid --(?:mode|diagnose) value/;
@@ -67,7 +68,7 @@ for (const [command, mode] of [
         GIT_CONFIG_GLOBAL: join(root, 'none'),
         LC_ALL: 'C',
       };
-      repo = await new TypeGit({ inheritEnv: false, env }).init(join(root, 'repo'));
+      repo = await tg.init(createContext({ inheritEnv: false, env }), join(root, 'repo'));
       supported = !unknownCommand.test(native(['-h']).stderr);
     });
     afterAll(async () => {
@@ -81,7 +82,7 @@ for (const [command, mode] of [
       const before = await snapshot();
       const parity = async (args: readonly unknown[], words: string[]): Promise<void> => {
         const expected = native(words);
-        const actual = await strict(repo).command(command, args as never, { stdin: '' });
+        const actual = await strictCommand(repo, command, args as never, { stdin: '' });
         expect(actual.exitCode).toBe(expected.status);
         expect(actual.stdout).toBe(expected.stdout);
         expect(actual.stderr).toBe(expected.stderr);
@@ -92,7 +93,7 @@ for (const [command, mode] of [
           const expected = native([`${mode}=${value}`, help]);
           if (invalidMode.test(expected.stderr)) {
             await expect(
-              strict(repo).command(command, [[mode, value], [help]] as never),
+              strictCommand(repo, command, [[mode, value], [help]] as never),
             ).rejects.toBeInstanceOf(GitArgumentError);
           } else {
             await parity([[mode, value], [help]], [`${mode}=${value}`, help]);
@@ -111,7 +112,7 @@ for (const [command, mode] of [
         await parity([[helper]], [helper]);
         expect(native([helper, '-h']).stderr).toMatch(unknownOption);
         await expect(
-          strict(repo).command(command, [[helper], ['-h']] as never),
+          strictCommand(repo, command, [[helper], ['-h']] as never),
         ).rejects.toBeInstanceOf(GitArgumentError);
         await parity([['-h'], [helper]], ['-h', helper]);
       }

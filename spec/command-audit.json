@@ -2548,7 +2548,7 @@
       "notes": "A lfs checkout closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-transfer-closure-corpus.mjs) witness the mapping: lfs checkout every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one empty commit whose origin is a local bare repository. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs locks": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsLocks"
       ],
@@ -2558,13 +2558,190 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-lock-closure-corpus.test.ts",
+        "test/types/lfs-lock-closure-corpus.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "locksCommand",
+        "sources": {
+          "commands/command_locks.go": [
+            "locksCommand"
+          ],
+          "commands/command_lock.go": [
+            "computeLockData",
+            "lockPath"
+          ],
+          "commands/commands.go": [
+            "newLockClient",
+            "getAPIClient"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer.",
+          "lockVerifier.Verify": "Name match only: locksCommand reads the field locksCmdFlags.Verify; it never runs a lockVerifier."
+        },
+        "obligations": [
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot read or canonicalize the current directory.",
+            "reason": "The file system decides whether the current directory can be resolved."
+          },
+          {
+            "id": "filters",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: Error building filters: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "A nonempty --path is made relative to the top of the working tree first; a path outside the working tree or a directory exits 2 with \"Error building filters\" before any rule below, so it can hide the --cached, --verify and limit refusals (the corpus reruns such cases with a.bin to witness them).",
+            "reason": "The working tree decides whether a path filter can be built."
+          },
+          {
+            "id": "lock-client",
+            "kind": "refusal",
+            "sites": [
+              "newLockClient: Unable to create lock system: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot create or open the lock cache under the LFS storage directory.",
+            "reason": "The file system decides whether the lock cache can be created."
+          },
+          {
+            "id": "cached",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: --cached option can't be combined with --limit",
+              "locksCommand: --cached option can't be combined with filters",
+              "locksCommand: --cached option can't be combined with --local"
+            ],
+            "summary": "--cached with a positive --limit, a nonempty --path or --id, or --local exits 2 (lfsLocks.cached).",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "verify",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: --verify option can't be combined with filters",
+              "locksCommand: --verify option can't be combined with --local"
+            ],
+            "summary": "--verify with a nonempty --path or --id, or with --local, exits 2 after the --cached checks (lfsLocks.verify).",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "search",
+            "kind": "refusal",
+            "sites": [
+              "locksCommand: Error while retrieving locks: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without --json, git-lfs prints the locks it found and exits 2 when the lock server cannot be reached or refuses the search, when a server search without a filter or limit gets its locks but cannot write them to the remote lock cache (the locks are still printed first), or when --cached finds no cached result for the current reference (--cached never falls back to the server, and --cached --verify reads only the verifiable cache); with --json it prints them and exits 0 whatever the search returned, including that cache write error. A negative --limit is refused by argv alone and modeled: without --local or --cached the server search panics with \"makeslice: cap out of range\" (exit 2, lfsLocks.limit-nonnegative), --verify panics the same way even with --cached (lfsLocks.verify-limit-nonnegative), and a plain --cached search exits 2 here with \"can't search cached locks when filter or limit is set\" (lfsLocks.cached-limit-nonnegative) unless --json, which prints an empty list and exits 0 without checking the error (SearchLocks returns no locks with that error, whatever the cache holds).",
+            "reason": "The remotes, the lock server and the lock cache decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs locks before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-r and --remote take a remote name; an empty value keeps the default lock remote. -j and --json are boolean switches that the typed API spells bare or with an attached true or false. -p/--path and -i/--id take one string each (empty means no filter). -l/--limit takes an integer that strconv.ParseInt reads with base 0 (so 0x10, 0o20, 0b10 and 1_6 are accepted natively; the typed API sends a number in decimal); a negative one is accepted only with --local, or with --cached and --json and without --verify (see search). pflag stores the 64-bit result in Go's int, so a 32-bit git-lfs build (such as the official linux-386 release) wraps values outside the 32-bit range before git-lfs reads them (--limit=-4294967295 becomes 1 and turns a --cached --json search into the exit-2 limit refusal); the typed rules follow the 64-bit builds. --local, --cached and --verify are boolean switches.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "lfs locks ignores its operands; any number of any spelling is accepted.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Without --local or --cached, lfs locks asks the lock server of the remote and fails as above when there is none; --cached never asks the server, even when no cached result exists.",
+            "reason": "The remotes, the lock server and the lock cache decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths are made relative to the top of the working tree with the separators of the host, so what names a file outside the working tree or a directory depends on the operating system. A server or --verify search allocates its result slice with --limit as its capacity before it asks the server, so a positive limit too large to allocate exits 2: on 64-bit hosts about 4.4e12 and above panic with \"makeslice: cap out of range\", and smaller values can stop with \"runtime: out of memory\" depending on the memory available. type-git accepts every safe integer here because the threshold depends on the host.",
+            "reason": "The operating system and the memory of the host decide these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-lock-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-lock-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs locks closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-lock-closure-corpus.mjs) witness the mapping: lfs locks every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one commit holding a.bin and d/f, no remote, and cached empty remote and verifiable lock search results. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs migrate info": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsMigrateInfo"
       ],
@@ -2574,13 +2751,253 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-migrate-closure-corpus.test.ts",
+        "test/types/lfs-migrate-closure-corpus.ts",
+        "test/types/lfs-byte-callbacks.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "migrateInfoCommand",
+        "sources": {
+          "commands/command_migrate_info.go": [
+            "migrateInfoCommand",
+            "MapToEntries",
+            "findEntryByExtension",
+            "removeEmptyEntries"
+          ],
+          "commands/command_migrate.go": [
+            "getHistoryRewriter",
+            "getObjectDatabase",
+            "migrate",
+            "rewriteOptions",
+            "includeExcludeRefs",
+            "currentRefToMigrate",
+            "formatRefName",
+            "getRemoteRefs",
+            "isSpecialGitRef",
+            "fetchRemoteRefs"
+          ],
+          "commands/command_fetch.go": [
+            "getIncludeExcludeArgs"
+          ],
+          "commands/commands.go": [
+            "buildFilepathFilterWithPatternType",
+            "setupRepository",
+            "determineFilepathFilterCache",
+            "determineIncludeExcludePaths",
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "verifyRepositoryVersion"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the migrate commands call Close on their tasklog.Logger and object database, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the migrate commands call Close on their tasklog.Logger and object database, not on a singleCheckout or gitIndexer."
+        },
+        "obligations": [
+          {
+            "id": "object-database",
+            "kind": "refusal",
+            "sites": [
+              "migrateInfoCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs opens the object database of the common Git directory first and exits 2 (\"cannot open root\") when there is none, outside a repository for one.",
+            "reason": "The repository decides whether its object database can be opened."
+          },
+          {
+            "id": "above",
+            "kind": "refusal",
+            "sites": [
+              "migrateInfoCommand: cannot parse --above=<n>"
+            ],
+            "summary": "--above takes a byte size that humanize.ParseBytes reads: an optional run of ASCII digits, commas and one dot that strconv.ParseFloat reads once the commas are dropped (empty is 0; a non-ASCII digit in the run fails), then a unit that strings.TrimSpace and strings.ToLower turn into empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib, with a product below 2^64; otherwise lfs migrate info exits 2 (\"cannot parse --above=<n>\", lfsMigrateInfo.above). strings.ToLower uses Go's simple case mapping, which lowers U+0130 to a plain i.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "unit",
+            "kind": "refusal",
+            "sites": [
+              "migrateInfoCommand: cannot parse --unit=<unit>"
+            ],
+            "summary": "A --unit that ParseByteUnit does not know exits 2 (lfsMigrateInfo.unit); the empty unit means bytes.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "pointers",
+            "kind": "refusal",
+            "sites": [
+              "migrateInfoCommand: Unsupported --pointers option value"
+            ],
+            "summary": "A --pointers other than follow, no-follow or ignore exits 2, the empty value included (cli.lfs.migrate.info.pointers).",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "fixup",
+            "kind": "refusal",
+            "sites": [
+              "migrateInfoCommand: Cannot use --fixup with --include, --exclude",
+              "migrateInfoCommand: Cannot use --fixup with --pointers=%s"
+            ],
+            "summary": "--fixup with -I/--include or -X/--exclude given at all (even empty), or with --pointers=follow or --pointers=no-follow, exits 2 (lfsMigrateInfo.fixup-patterns, lfsMigrateInfo.fixup-pointers).",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "repository",
+            "kind": "refusal",
+            "sites": [
+              "setupRepository: Could not determine bareness",
+              "requireInRepo: exit 128 after Not in a Git repository.",
+              "verifyRepositoryVersion: exit 128 after Unknown repository format version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Outside a repository, or with lfs.repositoryformatversion set to a nonempty value other than 0, git-lfs exits 128 when the migration sets up the repository, after the checks below that come before it; it exits 2 when it cannot tell whether the repository is bare.",
+            "reason": "The repository the command runs in decides these refusals; the argv does not."
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "changeToWorkingCopy: Could not determine current working directory",
+              "changeToWorkingCopy: Could not canonicalize current working directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs reads and canonicalizes the current directory and stops when it cannot.",
+            "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
+          },
+          {
+            "id": "refs",
+            "kind": "refusal",
+            "sites": [
+              "migrate: <err>"
+            ],
+            "summary": "Once the repository is set up, git-lfs resolves the references to migrate: --everything with a reference operand exits 2 (\"Cannot use --everything with explicit reference arguments\", everything-refs) and --everything with a nonempty --include-ref or --exclude-ref exits 2 after the operands resolve (everything-includeRef, everything-excludeRef; --include-ref= adds nothing). An empty operand panics with a slice out of range, because includeExcludeRefs tests strings.HasPrefix(\"^\", name) with its arguments swapped, and ^ or any other name made only of carets never resolves (ref). type-git also refuses an operand that starts with a dash, even after --, because git rev-parse and git rev-list --stdin read it as an option (ref-word); git-lfs resolves --all and --branches that way and refuses most others. The --include-ref and --exclude-ref fields are not resolved: git-lfs writes them (an excluded one after ^) to git rev-list --stdin, which reads --all or --not as options and refuses -x (\"invalid option\") or ^-x (\"bad revision\"), so type-git refuses a field that starts with a dash or a value that holds a line end, which would split it into more lines (includeRef-word, excludeRef-word). The other refusals this site reports are decided by the repository, and type-git accepts their arguments: a name git rev-parse cannot resolve (\"Git can't resolve ref\"), a current reference that is detached or a remote branch when no operand, --include-ref or --everything selects one (\"Cannot migrate non-local ref\"), and a failure to fetch the remote references without --skip-fetch.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "rewrite",
+            "kind": "refusal",
+            "sites": [
+              "migrate: <err> #2"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The rewrite itself exits 2 when git rev-list, reading or writing objects, writing the --object-map file or updating references fails.",
+            "reason": "The repository and the file system decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs migrate info (its own and the persistent flags of lfs migrate) before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, --include-ref and --exclude-ref are string slices that add up and read each value (the empty value is no field) as the first record Go's encoding/csv reads with its defaults, so a double quote inside an unquoted field, a quoted field not closed before a comma or the end of its line, or a value made only of line ends exits 127 (\"invalid argument\", includeRef-csv and excludeRef-csv; quoted fields may hold commas and newlines, and lines after the first record are ignored), an operand that starts with a dash is read as a flag unless -- precedes it, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash or escape at the end of a component (\"index out of range\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --above takes a byte size that humanize.ParseBytes reads: an optional run of ASCII digits, commas and one dot that strconv.ParseFloat reads once the commas are dropped (empty is 0; a non-ASCII digit in the run fails), then a unit that strings.TrimSpace and strings.ToLower turn into empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib, with a product below 2^64; otherwise git-lfs exits 2 (\"cannot parse --above=<n>\", lfsMigrateInfo.above). strings.ToLower uses Go's simple case mapping, which lowers U+0130 to a plain i. --unit takes a byte unit; --pointers takes follow, no-follow or ignore; --top takes a decimal int that strconv reads (any value, negative included, is accepted); --fixup is a boolean switch.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "The operands are references to migrate, any number; see refs.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "lfs migrate info reads history only; what it reports depends on the references and objects in the repository.",
+            "reason": "The repository decides these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No branch of the migration differs by platform in what it refuses.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-migrate-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-migrate-closure-corpus.ts",
+          "test/types/lfs-byte-callbacks.ts"
+        ]
+      },
+      "notes": "A lfs migrate info closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-migrate-closure-corpus.mjs) witness the mapping: lfs migrate info every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, plus byte sizes, byte units and reference names alone, each in a fresh copy of a clean clone of a local bare origin. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs migrate import": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsMigrateImport"
       ],
@@ -2590,13 +3007,309 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-migrate-closure-corpus.test.ts",
+        "test/types/lfs-migrate-closure-corpus.ts",
+        "test/types/lfs-byte-callbacks.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "migrateImportCommand",
+        "sources": {
+          "commands/command_migrate_import.go": [
+            "migrateImportCommand",
+            "checkoutNonBare",
+            "generateMigrateCommitMessage",
+            "rewriteTree",
+            "trackedFromAttrs",
+            "trackedFromFilter",
+            "trackedToBlob",
+            "findEntry"
+          ],
+          "commands/command_clean.go": [
+            "clean"
+          ],
+          "commands/command_migrate.go": [
+            "ensureWorkingCopyClean",
+            "getHistoryRewriter",
+            "getObjectDatabase",
+            "migrate",
+            "rewriteOptions",
+            "includeExcludeRefs",
+            "currentRefToMigrate",
+            "formatRefName",
+            "getRemoteRefs",
+            "isSpecialGitRef",
+            "fetchRemoteRefs"
+          ],
+          "commands/command_track.go": [
+            "escapeGlobCharacters",
+            "escapeAttrPattern"
+          ],
+          "commands/command_fetch.go": [
+            "getIncludeExcludeArgs"
+          ],
+          "commands/commands.go": [
+            "installHooks",
+            "buildFilepathFilterWithPatternType",
+            "setupRepository",
+            "determineFilepathFilterCache",
+            "determineIncludeExcludePaths",
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "verifyRepositoryVersion"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the migrate commands call Close on their tasklog.Logger and object database, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the migrate commands call Close on their tasklog.Logger and object database, not on a singleCheckout or gitIndexer."
+        },
+        "obligations": [
+          {
+            "id": "clean-working-copy",
+            "kind": "refusal",
+            "sites": [
+              "ensureWorkingCopyClean: Could not determine if working copy is dirty",
+              "ensureWorkingCopyClean: Could not read answer",
+              "ensureWorkingCopyClean: working copy must not be dirty"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Before anything else, a working copy with uncommitted changes makes git-lfs ask on standard input whether to override them; without --yes (or -y) and a y answer it exits 2 with \"working copy must not be dirty\". It also exits 2 when git status fails (outside a repository, for one) or standard input cannot be read.",
+            "reason": "The working tree and standard input decide these refusals."
+          },
+          {
+            "id": "object-database",
+            "kind": "refusal",
+            "sites": [
+              "migrateImportCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs opens the object database of the common Git directory first and exits 2 (\"cannot open root\") when there is none, outside a repository for one.",
+            "reason": "The repository decides whether its object database can be opened."
+          },
+          {
+            "id": "no-rewrite",
+            "kind": "refusal",
+            "sites": [
+              "migrateImportCommand: --no-rewrite and --fixup cannot be combined",
+              "migrateImportCommand: Expected one or more files with --no-rewrite"
+            ],
+            "summary": "After it installs the hooks, --no-rewrite with --fixup exits 2, and --no-rewrite without operands exits 2 (lfsMigrateImport.no-rewrite-fixup, lfsMigrateImport.files). With --no-rewrite git-lfs then returns before it reads --above or checks --fixup, -I/--include and -X/--exclude, so none of the rules below apply.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "no-rewrite-files",
+            "kind": "refusal",
+            "sites": [
+              "migrateImportCommand: Unable to find current reference",
+              "migrateImportCommand: Unable to load commit",
+              "migrateImportCommand: No Git LFS filters found in '.gitattributes'",
+              "migrateImportCommand: File %s did not match any Git LFS filters in '.gitattributes'",
+              "migrateImportCommand: Could not rewrite %q",
+              "migrateImportCommand: Unable to write commit",
+              "migrateImportCommand: Unable to update ref",
+              "migrateImportCommand: Could not checkout"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "With --no-rewrite the operands are files: git-lfs exits 2 when HEAD or its commit cannot be read, when the attributes name no LFS filter, when an operand does not match one, when a file cannot be found in the tree or cleaned, or when the new commit, the reference update or the checkout fails.",
+            "reason": "The attributes, the tree of HEAD and the repository decide these failures."
+          },
+          {
+            "id": "fixup-patterns",
+            "kind": "refusal",
+            "sites": [
+              "migrateImportCommand: Cannot use --fixup with --include, --exclude"
+            ],
+            "summary": "--fixup with -I/--include or -X/--exclude given at all exits 2 (lfsMigrateImport.fixup-patterns).",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "above",
+            "kind": "refusal",
+            "sites": [
+              "migrateImportCommand: Cannot parse --above=<n>",
+              "migrateImportCommand: Cannot use --above with --include, --exclude, --fixup"
+            ],
+            "summary": "--above takes a byte size that humanize.ParseBytes reads: an optional run of ASCII digits, commas and one dot that strconv.ParseFloat reads once the commas are dropped (empty is 0; a non-ASCII digit in the run fails), then a unit that strings.TrimSpace and strings.ToLower turn into empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib, with a product below 2^64; otherwise lfs migrate import exits 2 (\"cannot parse --above=<n>\", lfsMigrateImport.above). strings.ToLower uses Go's simple case mapping, which lowers U+0130 to a plain i. A positive --above with -I/--include or -X/--exclude given at all, or with --fixup, exits 2 (lfsMigrateImport.above-filters); --above=0 and the empty value are no threshold.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "repository",
+            "kind": "refusal",
+            "sites": [
+              "setupRepository: Could not determine bareness",
+              "requireInRepo: exit 128 after Not in a Git repository.",
+              "verifyRepositoryVersion: exit 128 after Unknown repository format version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Outside a repository, or with lfs.repositoryformatversion set to a nonempty value other than 0, git-lfs exits 128 when the migration sets up the repository, after the checks below that come before it; it exits 2 when it cannot tell whether the repository is bare.",
+            "reason": "The repository the command runs in decides these refusals; the argv does not."
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "changeToWorkingCopy: Could not determine current working directory",
+              "changeToWorkingCopy: Could not canonicalize current working directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs reads and canonicalizes the current directory and stops when it cannot.",
+            "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
+          },
+          {
+            "id": "refs",
+            "kind": "refusal",
+            "sites": [
+              "migrate: <err>"
+            ],
+            "summary": "Once the repository is set up, git-lfs resolves the references to migrate: --everything with a reference operand exits 2 (\"Cannot use --everything with explicit reference arguments\", everything-refs) and --everything with a nonempty --include-ref or --exclude-ref exits 2 after the operands resolve (everything-includeRef, everything-excludeRef; --include-ref= adds nothing). An empty operand panics with a slice out of range, because includeExcludeRefs tests strings.HasPrefix(\"^\", name) with its arguments swapped, and ^ or any other name made only of carets never resolves (ref). type-git also refuses an operand that starts with a dash, even after --, because git rev-parse and git rev-list --stdin read it as an option (ref-word); git-lfs resolves --all and --branches that way and refuses most others. The --include-ref and --exclude-ref fields are not resolved: git-lfs writes them (an excluded one after ^) to git rev-list --stdin, which reads --all or --not as options and refuses -x (\"invalid option\") or ^-x (\"bad revision\"), so type-git refuses a field that starts with a dash or a value that holds a line end, which would split it into more lines (includeRef-word, excludeRef-word). The other refusals this site reports are decided by the repository, and type-git accepts their arguments: a name git rev-parse cannot resolve (\"Git can't resolve ref\"), a current reference that is detached or a remote branch when no operand, --include-ref or --everything selects one (\"Cannot migrate non-local ref\"), and a failure to fetch the remote references without --skip-fetch.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "rewrite",
+            "kind": "refusal",
+            "sites": [
+              "migrate: <err> #2"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "The rewrite itself exits 2 when git rev-list, reading or writing objects, writing the --object-map file or updating references fails.",
+            "reason": "The repository and the file system decide these failures."
+          },
+          {
+            "id": "clean",
+            "kind": "refusal",
+            "sites": [
+              "clean: Error cleaning Git LFS object",
+              "clean: Unable to get local media path.",
+              "clean: %s\n%s\n%s",
+              "clean: Unable to move %s to %s"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot clean a blob into the local object store.",
+            "reason": "The file system and the object store decide these failures."
+          },
+          {
+            "id": "checkout",
+            "kind": "refusal",
+            "sites": [
+              "migrateImportCommand: Could not checkout #2"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "After the rewrite git-lfs checks out the working tree of a non-bare repository and exits 2 when that fails.",
+            "reason": "The repository and the working tree decide this failure."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs migrate import (its own and the persistent flags of lfs migrate) before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, --include-ref and --exclude-ref are string slices that add up and read each value (the empty value is no field) as the first record Go's encoding/csv reads with its defaults, so a double quote inside an unquoted field, a quoted field not closed before a comma or the end of its line, or a value made only of line ends exits 127 (\"invalid argument\", includeRef-csv and excludeRef-csv; quoted fields may hold commas and newlines, and lines after the first record are ignored), an operand that starts with a dash is read as a flag unless -- precedes it, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash or escape at the end of a component (\"index out of range\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --above takes a byte size that humanize.ParseBytes reads: an optional run of ASCII digits, commas and one dot that strconv.ParseFloat reads once the commas are dropped (empty is 0; a non-ASCII digit in the run fails), then a unit that strings.TrimSpace and strings.ToLower turn into empty, b, kb, mb, gb, tb, pb, kib, mib, gib, tib or pib, with a product below 2^64; otherwise git-lfs exits 2 (\"cannot parse --above=<n>\", lfsMigrateImport.above). strings.ToLower uses Go's simple case mapping, which lowers U+0130 to a plain i. --object-map and -m/--message take any string; --verbose, --no-rewrite and --fixup are boolean switches.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "Without --no-rewrite the operands are references to migrate, any number (see refs); with it they are one or more files that must match an LFS filter (see no-rewrite-files), and type-git takes them from files rather than refs.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "lfs migrate import rewrites the selected references and installs the LFS hooks; which blobs it converts depends on the history, the attributes and --above.",
+            "reason": "The repository decides these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No branch of the migration differs by platform in what it refuses.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-migrate-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-migrate-closure-corpus.ts",
+          "test/types/lfs-byte-callbacks.ts"
+        ]
+      },
+      "notes": "A lfs migrate import closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-migrate-closure-corpus.mjs) witness the mapping: lfs migrate import every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, plus byte sizes, byte units and reference names alone, each in a fresh copy of a clean clone of a local bare origin. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs migrate export": {
-      "state": "partial",
+      "state": "complete",
       "models": [
         "lfsMigrateExport"
       ],
@@ -2606,10 +3319,280 @@
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-migrate-closure-corpus.test.ts",
+        "test/types/lfs-migrate-closure-corpus.ts",
+        "test/types/lfs-byte-callbacks.ts"
       ],
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "migrateExportCommand",
+        "sources": {
+          "commands/command_migrate_export.go": [
+            "migrateExportCommand",
+            "performForceCheckout",
+            "trackedFromExportFilter"
+          ],
+          "commands/command_migrate.go": [
+            "ensureWorkingCopyClean",
+            "getHistoryRewriter",
+            "getObjectDatabase",
+            "rewriteOptions",
+            "includeExcludeRefs",
+            "currentRefToMigrate",
+            "formatRefName",
+            "getRemoteRefs",
+            "isSpecialGitRef",
+            "fetchRemoteRefs"
+          ],
+          "commands/commands.go": [
+            "getAPIClient",
+            "getTransferManifestOperationRemote",
+            "newDownloadQueue",
+            "setupRepository",
+            "buildFilepathFilterWithPatternType",
+            "fetchRemoteRef",
+            "downloadTransfer",
+            "newDownloadCheckQueue",
+            "changeToWorkingCopy",
+            "requireInRepo",
+            "verifyRepositoryVersion",
+            "determineFilepathFilterCache",
+            "determineIncludeExcludePaths"
+          ],
+          "commands/command_prune.go": [
+            "prune",
+            "logVerboseOutput",
+            "pruneCheckErrors",
+            "pruneDeleteFiles",
+            "pruneGetVerifiedPrunableObjects",
+            "pruneTaskCollectErrors",
+            "pruneTaskCollectRetained",
+            "pruneTaskDisplayProgress",
+            "pruneTaskGetLocalObjects",
+            "pruneTaskGetReachableObjects",
+            "pruneTaskGetRetainedCurrentAndRecentRefs",
+            "pruneTaskGetRetainedStashed",
+            "pruneTaskGetRetainedUnpushed",
+            "pruneTaskGetRetainedWorktree",
+            "pruneTaskGetPreviousVersionsOfRef",
+            "pruneTaskGetRetainedAtRef",
+            "pruneTaskGetRetainedIndex"
+          ],
+          "commands/command_migrate_import.go": [
+            "trackedFromAttrs",
+            "trackedToBlob"
+          ],
+          "commands/command_fetch.go": [
+            "getIncludeExcludeArgs"
+          ],
+          "commands/command_track.go": [
+            "escapeAttrPattern"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the migrate commands call Close on their tasklog.Logger and object database, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the migrate commands call Close on their tasklog.Logger and object database, not on a singleCheckout or gitIndexer."
+        },
+        "obligations": [
+          {
+            "id": "clean-working-copy",
+            "kind": "refusal",
+            "sites": [
+              "ensureWorkingCopyClean: Could not determine if working copy is dirty",
+              "ensureWorkingCopyClean: Could not read answer",
+              "ensureWorkingCopyClean: working copy must not be dirty"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Before anything else, a working copy with uncommitted changes makes git-lfs ask on standard input whether to override them; without --yes (or -y) and a y answer it exits 2 with \"working copy must not be dirty\". It also exits 2 when git status fails (outside a repository, for one) or standard input cannot be read.",
+            "reason": "The working tree and standard input decide these refusals."
+          },
+          {
+            "id": "object-database",
+            "kind": "refusal",
+            "sites": [
+              "migrateExportCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs opens the object database of the common Git directory first and exits 2 (\"cannot open root\") when there is none, outside a repository for one.",
+            "reason": "The repository decides whether its object database can be opened."
+          },
+          {
+            "id": "include",
+            "kind": "refusal",
+            "sites": [
+              "migrateExportCommand: One or more files must be specified with --include"
+            ],
+            "summary": "Before it sets up the repository, lfs migrate export without a -I/--include that names at least one pattern exits 2 (lfsMigrateExport.include); --include= names none.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "repository",
+            "kind": "refusal",
+            "sites": [
+              "setupRepository: Could not determine bareness",
+              "requireInRepo: exit 128 after Not in a Git repository.",
+              "verifyRepositoryVersion: exit 128 after Unknown repository format version: %s"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Outside a repository, or with lfs.repositoryformatversion set to a nonempty value other than 0, git-lfs exits 128 when the migration sets up the repository, after the checks below that come before it; it exits 2 when it cannot tell whether the repository is bare.",
+            "reason": "The repository the command runs in decides these refusals; the argv does not."
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "changeToWorkingCopy: Could not determine current working directory",
+              "changeToWorkingCopy: Could not canonicalize current working directory"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs reads and canonicalizes the current directory and stops when it cannot.",
+            "reason": "Whether the current directory can be read and resolved is decided by the file system at run time."
+          },
+          {
+            "id": "refs",
+            "kind": "refusal",
+            "sites": [
+              "migrateExportCommand: <err> #2"
+            ],
+            "summary": "Once the repository is set up, git-lfs resolves the references to migrate: --everything with a reference operand exits 2 (\"Cannot use --everything with explicit reference arguments\", everything-refs) and --everything with a nonempty --include-ref or --exclude-ref exits 2 after the operands resolve (everything-includeRef, everything-excludeRef; --include-ref= adds nothing). An empty operand panics with a slice out of range, because includeExcludeRefs tests strings.HasPrefix(\"^\", name) with its arguments swapped, and ^ or any other name made only of carets never resolves (ref). type-git also refuses an operand that starts with a dash, even after --, because git rev-parse and git rev-list --stdin read it as an option (ref-word); git-lfs resolves --all and --branches that way and refuses most others. The --include-ref and --exclude-ref fields are not resolved: git-lfs writes them (an excluded one after ^) to git rev-list --stdin, which reads --all or --not as options and refuses -x (\"invalid option\") or ^-x (\"bad revision\"), so type-git refuses a field that starts with a dash or a value that holds a line end, which would split it into more lines (includeRef-word, excludeRef-word). The other refusals this site reports are decided by the repository, and type-git accepts their arguments: a name git rev-parse cannot resolve (\"Git can't resolve ref\"), a current reference that is detached or a remote branch when no operand, --include-ref or --everything selects one (\"Cannot migrate non-local ref\"), and a failure to fetch the remote references without --skip-fetch.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "remote",
+            "kind": "refusal",
+            "sites": [
+              "migrateExportCommand: Invalid remote %s provided"
+            ],
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "A --remote (the empty value included) that has no LFS download endpoint exits 2; without --remote git-lfs uses the default remote and skips the download when it has no endpoint.",
+            "reason": "The configured remotes decide whether --remote names one."
+          },
+          {
+            "id": "transfer",
+            "kind": "refusal",
+            "sites": [
+              "migrateExportCommand: <err> #3",
+              "migrateExportCommand: <err> #4",
+              "migrateExportCommand: <err> #5"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "git-lfs exits 2 when it cannot download a missing object, when the rewrite fails (git rev-list, objects, the --object-map file, reference updates) or when the forced checkout of a non-bare repository fails.",
+            "reason": "The remote, the repository and the file system decide these failures."
+          },
+          {
+            "id": "prune",
+            "kind": "refusal",
+            "sites": [
+              "prune: %s\n%v",
+              "pruneCheckErrors: Prune error: %v",
+              "pruneCheckErrors: Prune sub-tasks failed, cannot continue",
+              "pruneDeleteFiles: <problems.String()>",
+              "pruneDeleteFiles: Prune failed, see errors above",
+              "pruneTaskGetRetainedCurrentAndRecentRefs: Could not scan for recent refs"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "After the rewrite git-lfs prunes the local object store with a zero recent-refs window and exits 2 when a prune task fails.",
+            "reason": "The repository and the object store decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs migrate export (its own and the persistent flags of lfs migrate) before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, --include-ref and --exclude-ref are string slices that add up and read each value (the empty value is no field) as the first record Go's encoding/csv reads with its defaults, so a double quote inside an unquoted field, a quoted field not closed before a comma or the end of its line, or a value made only of line ends exits 127 (\"invalid argument\", includeRef-csv and excludeRef-csv; quoted fields may hold commas and newlines, and lines after the first record are ignored), an operand that starts with a dash is read as a flag unless -- precedes it, and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-I/--include and -X/--exclude take one comma-separated pattern list each (present even when empty). Before it reads any history (and, for import, unless --no-rewrite returns first), git-lfs builds a filter from them: tools.CleanPaths trims each pattern and drops one trailing slash or backslash, and filepathfilter.NewPattern hands it to wildmatch v2.0.1 NewWildmatch, which turns a backslash before anything but \\[]*?# into a slash, splits at slashes and panics (exit 2) on an unknown character class (\"wildmatch: unknown class\"), a [: without :] (\"unclosed character class\") or a range dash or escape at the end of a component (\"index out of range\"); the class name is lowered with Go's simple case mapping (include-patterns, exclude-patterns); --include-ref and --exclude-ref take reference names; --everything, --skip-fetch and -y/--yes are boolean switches. --object-map and --remote take any string; --verbose is a boolean switch.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "The operands are references to migrate, any number; see refs.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-migrate-closure-corpus.json",
+              "src/commands/lfs-migrate-closure-corpus.test.ts",
+              "test/types/lfs-migrate-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "lfs migrate export rewrites the selected references, replacing LFS pointers that match --include with their objects, which must be in the local store or downloadable.",
+            "reason": "The repository and its remotes decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "No branch of the migration differs by platform in what it refuses.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts",
+          "test/types/lfs-migrate-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-migrate-closure-corpus.json",
+          "src/commands/lfs-migrate-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-migrate-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-migrate-closure-corpus.ts",
+          "test/types/lfs-byte-callbacks.ts"
+        ]
+      },
+      "notes": "A lfs migrate export closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-migrate-closure-corpus.mjs) witness the mapping: lfs migrate export every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, plus byte sizes, byte units and reference names alone, each in a fresh copy of a clean clone of a local bare origin. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "init": {
       "state": "complete",
@@ -15405,16 +16388,148 @@
       "notes": "A lfs install hooks closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs install hooks every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs lock": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-lock-closure-corpus.test.ts",
+        "test/types/lfs-lock-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "lockCommand",
+        "sources": {
+          "commands/command_lock.go": [
+            "lockCommand",
+            "computeLockData",
+            "lockPath"
+          ],
+          "commands/commands.go": [
+            "newLockClient",
+            "getAPIClient"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer."
+        },
+        "obligations": [
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "lockCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot read or canonicalize the current directory.",
+            "reason": "The file system decides whether the current directory can be resolved."
+          },
+          {
+            "id": "lock-client",
+            "kind": "refusal",
+            "sites": [
+              "newLockClient: Unable to create lock system: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot create or open the lock cache under the LFS storage directory.",
+            "reason": "The file system decides whether the lock cache can be created."
+          },
+          {
+            "id": "paths",
+            "kind": "refusal",
+            "sites": [
+              "lockCommand: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Each operand is made relative to the top of the working tree; git-lfs reports a path outside the working tree (\"unable to canonicalize path\"), a directory (\"cannot lock directory\", which the empty string names) or a lock the server refuses or cannot be reached for (\"Locking <path> failed\"), goes on with the next operand and exits 2 at the end if any failed. A lock the server has created still counts as failed when git-lfs then cannot make the file writable (adding it to the lock cache and making the path absolute never fail in 3.8.0), and git-lfs does not remove it from the server. With --json, a failure to write the JSON array to stdout also exits 2 after every lock was created, and those locks stay on the server. Without operands it locks nothing and exits 0, except that with --json a failure to write the empty array exits 2.",
+            "reason": "The working tree, the remote configuration and the lock server decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs lock before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-r and --remote take a remote name; an empty value keeps the default lock remote. -j and --json are boolean switches that the typed API spells bare or with an attached true or false.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "Any number of paths of any spelling, a dash-prefixed one after -- (a lone - is a path without it); none is accepted.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "lfs lock needs a lock server for the remote (the push remote, --remote, or the only remote); without a reachable one every operand fails as above.",
+            "reason": "The remotes and the lock server decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths are made relative to the top of the working tree with the separators of the host, so what names a file outside the working tree or a directory depends on the operating system; no flag or combination differs by platform.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-lock-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-lock-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs lock closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-lock-closure-corpus.mjs) witness the mapping: lfs lock every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one commit holding a.bin and d/f, no remote, and cached empty remote and verifiable lock search results. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs logs": {
       "state": "partial",
@@ -16290,16 +17405,168 @@
       "notes": "A lfs uninstall hooks closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-status-closure-corpus.mjs) witness the mapping: lfs uninstall hooks every typed word alone with each operand shape and every ordered pair of distinct words with the first two operand shapes, each in a fresh repository with one empty commit. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs unlock": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/build.test.ts",
         "test/types/argv-strings.ts",
         "test/types/argument-string-predicate.ts",
-        "src/commands/argv-string-boundary.test.ts"
+        "src/commands/argv-string-boundary.test.ts",
+        "src/commands/lfs-lock-closure-corpus.test.ts",
+        "test/types/lfs-lock-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "remaining": "Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses."
+      "closure": {
+        "lfs": "3.8.0",
+        "entry": "unlockCommand",
+        "sources": {
+          "commands/command_unlock.go": [
+            "unlockCommand",
+            "handleUnlockError",
+            "unlockAbortIfFileModified",
+            "unlockAbortIfFileModifiedById"
+          ],
+          "commands/command_lock.go": [
+            "computeLockData",
+            "lockPath"
+          ],
+          "commands/commands.go": [
+            "newLockClient",
+            "getAPIClient"
+          ]
+        },
+        "waived": {
+          "gitIndexer.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer.",
+          "singleCheckout.Close": "Name match only: the lock commands call Close on their locking.Client, not on a singleCheckout or gitIndexer."
+        },
+        "obligations": [
+          {
+            "id": "one-input",
+            "kind": "refusal",
+            "sites": [
+              "unlockCommand: Exactly one of --id or a set of paths must be provided",
+              "unlockCommand: Exactly one of --id or a set of paths must be provided #2"
+            ],
+            "summary": "A nonempty --id together with operands, or neither, exits 2 before anything else (cli.lfs.unlock.one-input, cli.lfs.unlock.input); --id= counts as no ID. The second site is unreachable once the first check passes.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "working-directory",
+            "kind": "refusal",
+            "sites": [
+              "unlockCommand: <err>"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot read or canonicalize the current directory.",
+            "reason": "The file system decides whether the current directory can be resolved."
+          },
+          {
+            "id": "lock-client",
+            "kind": "refusal",
+            "sites": [
+              "newLockClient: Unable to create lock system: %v"
+            ],
+            "disposition": "delegated",
+            "basis": "filesystem",
+            "summary": "git-lfs exits 2 when it cannot create or open the lock cache under the LFS storage directory.",
+            "reason": "The file system decides whether the lock cache can be created."
+          },
+          {
+            "id": "unlock",
+            "kind": "refusal",
+            "sites": [
+              "unlockCommand: exit 2"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Each path operand is made relative to the top of the working tree (\"Unable to determine path\" for a path outside it or a directory, which the empty string names, unless --force, which sends the operand as given); without --force a path that the modification check finds changed is refused (\"Cannot unlock file with uncommitted changes\"); the check compares the path with the names `git status --porcelain` prints, which Git quotes when they hold a space, a double quote, a backslash or a control character, so a changed file with such a name is not seen and the unlock goes on as if it were unchanged; then git-lfs looks up the lock ID of the path on the server (\"unable to get lock ID\" when the search fails or finds no lock or more than one; only a single match is unlocked) and asks the server to remove it. git-lfs goes on with the next operand and exits 2 at the end if any failed. With --id it looks up the path of the lock and runs the same modification check, but ignores its result (unlockAbortIfFileModifiedById returns an error that unlockCommand drops), so a file with uncommitted changes does not stop the server from removing that ID (\"Unable to unlock\" when that fails). For a path or an ID, a lock the server has removed still counts as failed when git-lfs then cannot make a lockable file read-only under lfs.setlockablereadonly (removing it from the lock cache and making the path absolute never fail in 3.8.0); the removal on the server is not undone.",
+            "reason": "The working tree, the remote configuration and the lock server decide these failures."
+          },
+          {
+            "id": "parser",
+            "kind": "parser",
+            "summary": "cobra and pflag parse every flag of lfs unlock before it runs or prints help: only the registered flags are accepted (unknown flags exit 127 and cannot be spelled), a boolean flag takes only an attached value that strconv.ParseBool reads (the typed API spells true and false) and the last spelling wins, a string flag takes its value attached or as the next word, an operand that starts with a dash is read as a flag unless -- precedes it (a lone - is an operand without it), and -h or --help prints usage and exits 0 once parsing succeeds, before any rule below.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "values",
+            "kind": "values",
+            "summary": "-r and --remote take a remote name; an empty value keeps the default lock remote. -j and --json are boolean switches that the typed API spells bare or with an attached true or false. -i/--id takes the lock ID as one string, attached or as the next word (the typed API attaches it, so a following flag is never read as the ID). -f/--force is a boolean switch.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "operands",
+            "kind": "operands",
+            "summary": "Without a nonempty --id, one or more paths of any spelling, a dash-prefixed one after -- (a lone - is a path without it); with one, none.",
+            "disposition": "modeled",
+            "evidence": [
+              "test/fixtures/lfs-lock-closure-corpus.json",
+              "src/commands/lfs-lock-closure-corpus.test.ts",
+              "test/types/lfs-lock-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "state",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "lfs unlock needs a lock server for the remote and a lock to remove; the working tree decides the uncommitted-changes check.",
+            "reason": "The working tree, the remotes and the lock server decide these outcomes."
+          },
+          {
+            "id": "platform",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Paths are made relative to the top of the working tree with the separators of the host, so what names a file outside the working tree or a directory depends on the operating system; no flag or combination differs by platform.",
+            "reason": "The operating system git-lfs runs on decides these differences; the argv does not."
+          }
+        ]
+      },
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts",
+          "test/types/lfs-lock-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/lfs-lock-closure-corpus.json",
+          "src/commands/lfs-lock-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/lfs-lock-closure-corpus.mjs"
+        ],
+        "compiler-tests": [
+          "test/types/lfs-lock-closure-corpus.ts"
+        ]
+      },
+      "notes": "A lfs unlock closure over the git-lfs 3.8.0 commands package records every refusal site. Independent git-lfs 3.8.0 outcomes with Git 2.55.0 (scripts/lfs-lock-closure-corpus.mjs) witness the mapping: lfs unlock every typed word alone with each operand shape and every ordered pair of distinct words other than -- with the first two operand shapes, each in a fresh copy of a repository with one commit holding a.bin and d/f, no remote, and cached empty remote and verifiable lock search results. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size."
     },
     "lfs untrack": {
       "state": "complete",

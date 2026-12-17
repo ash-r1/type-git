@@ -3484,10 +3484,12 @@
       ]
     },
     "total": "15309",
-    "accepted": "6012",
-    "nodes": 73,
+    "accepted": "5268",
+    "nodes": 126,
     "isolatedRuleWitnesses": {
-      "lfsLocks.verify-limit": "{\"limit\":-1,\"verify\":true}",
+      "lfsLocks.limit-nonnegative": "{\"limit\":-1}",
+      "lfsLocks.verify-limit-nonnegative": "{\"cached\":true,\"json\":true,\"limit\":-1,\"verify\":true}",
+      "lfsLocks.cached-limit-nonnegative": "{\"cached\":true,\"limit\":-1}",
       "lfsLocks.limit-integer": "{\"limit\":1.5}",
       "lfsLocks.cached": "{\"cached\":true,\"path\":\"value\"}",
       "lfsLocks.verify": "{\"path\":\"value\",\"verify\":true}"
@@ -3643,14 +3645,24 @@
       ]
     },
     "total": "476171136",
-    "accepted": "226420110",
-    "nodes": 121,
+    "accepted": "78268680",
+    "nodes": 225,
     "isolatedRuleWitnesses": {
       "lfsMigrateInfo.everything-includeRef": "{\"everything\":true,\"includeRef\":\"value\"}",
       "lfsMigrateInfo.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\"}",
       "lfsMigrateInfo.everything-refs": "{\"everything\":true,\"refs\":\"value\"}",
       "lfsMigrateInfo.fixup-patterns": "{\"fixup\":true,\"include\":\"\"}",
-      "lfsMigrateInfo.fixup-pointers": "{\"fixup\":true,\"pointers\":\"follow\"}"
+      "lfsMigrateInfo.fixup-pointers": "{\"fixup\":true,\"pointers\":\"follow\"}",
+      "lfsMigrateInfo.above": "{\"above\":\"value\"}",
+      "lfsMigrateInfo.unit": "{\"unit\":\"value\"}",
+      "lfsMigrateInfo.ref": null,
+      "lfsMigrateInfo.ref-word": null,
+      "lfsMigrateInfo.includeRef-csv": null,
+      "lfsMigrateInfo.includeRef-word": null,
+      "lfsMigrateInfo.excludeRef-csv": null,
+      "lfsMigrateInfo.excludeRef-word": null,
+      "lfsMigrateInfo.include-patterns": null,
+      "lfsMigrateInfo.exclude-patterns": null
     }
   },
   {
@@ -3781,12 +3793,10 @@
       ]
     },
     "total": "347128758144",
-    "accepted": "134224938",
-    "nodes": 490,
+    "accepted": "84776868",
+    "nodes": 554,
     "isolatedRuleWitnesses": {
-      "lfsMigrateImport.above-include": "{\"above\":1,\"include\":\"\"}",
-      "lfsMigrateImport.above-exclude": "{\"above\":1,\"exclude\":\"\"}",
-      "lfsMigrateImport.above-fixup": "{\"above\":1,\"fixup\":true}",
+      "lfsMigrateImport.above-filters": "{\"above\":1,\"include\":\"\"}",
       "lfsMigrateImport.everything-includeRef": "{\"everything\":true,\"includeRef\":\"value\"}",
       "lfsMigrateImport.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\"}",
       "lfsMigrateImport.everything-refs": "{\"everything\":true,\"refs\":\"value\"}",
@@ -3795,7 +3805,16 @@
       "lfsMigrateImport.files": "{\"noRewrite\":true}",
       "lfsMigrateImport.file-mode": "{\"files\":[\"\"]}",
       "lfsMigrateImport.refs-mode": "{\"files\":[\"\"],\"noRewrite\":true,\"refs\":\"value\"}",
-      "lfsMigrateImport.fixup-patterns": "{\"fixup\":true,\"include\":\"\"}"
+      "lfsMigrateImport.fixup-patterns": "{\"fixup\":true,\"include\":\"\"}",
+      "lfsMigrateImport.above": "{\"above\":\"value\"}",
+      "lfsMigrateImport.ref": null,
+      "lfsMigrateImport.ref-word": null,
+      "lfsMigrateImport.includeRef-csv": null,
+      "lfsMigrateImport.includeRef-word": null,
+      "lfsMigrateImport.excludeRef-csv": null,
+      "lfsMigrateImport.excludeRef-word": null,
+      "lfsMigrateImport.include-patterns": null,
+      "lfsMigrateImport.exclude-patterns": null
     }
   },
   {
@@ -3909,14 +3928,22 @@
       ]
     },
     "total": "9642465504",
-    "accepted": "1338444",
-    "nodes": 111,
+    "accepted": "892296",
+    "nodes": 135,
     "isolatedRuleWitnesses": {
       "lfsMigrateExport.everything-includeRef": "{\"everything\":true,\"include\":\"value\",\"includeRef\":\"value\"}",
       "lfsMigrateExport.everything-excludeRef": "{\"everything\":true,\"excludeRef\":\"value\",\"include\":\"value\"}",
       "lfsMigrateExport.everything-refs": "{\"everything\":true,\"include\":\"value\",\"refs\":\"value\"}",
       "lfsMigrateExport.include": "{}",
-      "lfsMigrateExport.unknown-options": "{\"include\":\"value\",\"unit\":\"\"}"
+      "lfsMigrateExport.unknown-options": "{\"include\":\"value\",\"unit\":\"\"}",
+      "lfsMigrateExport.ref": null,
+      "lfsMigrateExport.ref-word": null,
+      "lfsMigrateExport.includeRef-csv": null,
+      "lfsMigrateExport.includeRef-word": null,
+      "lfsMigrateExport.excludeRef-csv": null,
+      "lfsMigrateExport.excludeRef-word": null,
+      "lfsMigrateExport.include-patterns": null,
+      "lfsMigrateExport.exclude-patterns": null
     }
   },
   {

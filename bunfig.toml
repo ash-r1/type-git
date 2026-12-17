@@ -4,5 +4,5 @@
 # Coverage is optional
 coverage = false
 
-# Timeout for tests (in milliseconds)
-timeout = 30000
+# Bun does not read `[test] timeout` from bunfig (checked with bun 1.4.4); the per-test timeout
+# is passed as `bun test --timeout` instead (package.json test:bun and the CI workflow).
