@@ -112,8 +112,11 @@ try {
       if (flag.startsWith('--') || !option.emptyValueFlag.startsWith('--') || !option.value.startsWith('optional-') || !target || target.key !== option.key || target.value !== option.value) throw new Error(`${name} ${flag}: invalid empty-value alias`);
     }
     // Operands read so far are also live state: an effect may test the words that precede its option.
-    const keys = new Set(['operandsBeforeSeparator', ...Object.keys(entry.initial ?? {}), ...Object.values(entry.options).flatMap(option => [option.key, ...(option.effects ?? []).map(effect => effect.key)])]);
-    for (const [flag, option] of Object.entries(entry.options)) for (const effect of option.effects ?? []) for (const predicate of effect.when?.all ?? []) {
+    // The retained pass of a two-pass parser and the numeric option carry effects too.
+    const effectOwners = [...Object.entries(entry.options), ...Object.entries(entry.parserExit?.remainingOptions ?? {}), ...(entry.numericOption ? [['-<digits>', entry.numericOption]] : [])];
+    const keys = new Set(['operandsBeforeSeparator', ...Object.keys(entry.initial ?? {}), ...effectOwners.flatMap(([, option]) => [option.key, ...(option.effects ?? []).map(effect => effect.key)])]);
+    for (const [flag, option] of effectOwners) for (const effect of option.effects ?? []) for (const predicate of effect.when?.all ?? []) {
+      if (predicate.test === 'someFails' && !['revision-base', 'revision-base-separated'].includes(predicate.parser)) throw new Error(`${name} ${flag}: ${predicate.test} needs a revision-base parser`);
       for (const key of [predicate.key, ...(predicate.valueKey ? [predicate.valueKey] : [])]) if (!keys.has(key)) throw new Error(`${name} ${flag}: effect refers to unknown input ${key}`);
     }
   }
