@@ -162,7 +162,7 @@ function callerRelativeProgram(program: string, cwd: string | undefined): string
  * Format: "HH:MM:SS.microseconds trace: ..." or "HH:MM:SS.microseconds git.c:..."
  * Must match the trace: prefix or a source file pattern (e.g., git.c:, run-command.c:)
  */
-export const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.c:)/;
+const GIT_TRACE_PATTERN = /^\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[A-Za-z0-9_.-]+\.c:)/;
 
 /** Variables that make Git (or curl) write diagnostics into stderr alongside its own messages. */
 const TRACE_ENV_PATTERN = /^(?:GIT_TRACE\w*|GIT_CURL_VERBOSE)$/i;

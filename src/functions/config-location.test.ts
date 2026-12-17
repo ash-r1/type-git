@@ -185,7 +185,7 @@ describe('config location', () => {
     ).toBe('fallback');
   });
 
-  it('reads an unset key as unset when GIT_TRACE writes to stderr', async () => {
+  it('reads through GIT_TRACE and GIT_TRACE2 output on stderr', async () => {
     const traced = await createGit({
       adapters: createNodeAdapters(),
       env: {
@@ -194,6 +194,9 @@ describe('config location', () => {
         GIT_CONFIG_GLOBAL: globalFile,
         GIT_CONFIG_NOSYSTEM: '1',
         GIT_TRACE: '1',
+        GIT_TRACE2: '1',
+        GIT_TRACE2_PERF: '1',
+        GIT_TRACE2_EVENT: '1',
       },
       useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
     });
@@ -202,6 +205,10 @@ describe('config location', () => {
     await add(repo, 'shared.config');
     await commit(repo, { message: 'shared config' });
     expect(await configGetRaw(tracedRepo, 'a.b', { blob: 'HEAD:shared.config' })).toBeUndefined();
+    expect(await configGetRaw(tracedRepo, 'shared.value', { blob: 'HEAD:shared.config' })).toBe(
+      'from-blob',
+    );
+    expect(await configGet(tracedRepo, 'core.pager', { file: globalFile })).toBe('global-pager');
     expect(
       await configGetRaw(tracedRepo, 'a.b', { file: join(tempDir, 'absent') }),
     ).toBeUndefined();

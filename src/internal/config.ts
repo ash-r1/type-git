@@ -11,7 +11,7 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError, GitError } from '../core/types.js';
 import { parseRecords } from '../parsers/index.js';
-import { type CliRunner, GIT_TRACE_PATTERN } from '../runner/cli-runner.js';
+import type { CliRunner } from '../runner/cli-runner.js';
 
 const CONFIG_ENUMS = {
   'core.autocrlf': ['true', 'false', 'input'],
@@ -126,12 +126,19 @@ export function configLocationArgs(
   return [`--blob=${blob}`];
 }
 
-/** Lines of stderr other than trace lines (from `GIT_TRACE` in the caller's env). */
+/**
+ * Trace output a caller's `env` can send to stderr: GIT_TRACE* and the GIT_TRACE2 normal and perf
+ * formats (`HH:MM:SS.micros <source>.c:<line>`, where the source may sit in a subdirectory such as
+ * `compat/linux/procinfo.c`), and GIT_TRACE2_EVENT JSON records.
+ */
+const TRACE_LINE = /^(?:\d{2}:\d{2}:\d{2}\.\d+\s+(?:trace:|[\w./-]+\.c:\d+\s)|\{"event":")/;
+
+/** Lines of stderr other than trace lines. */
 function diagnostics(stderr: string): string[] {
   return stderr
     .split(/\r?\n/)
     .map((line) => line.trim())
-    .filter((line) => line !== '' && !GIT_TRACE_PATTERN.test(line));
+    .filter((line) => line !== '' && !TRACE_LINE.test(line));
 }
 
 function readsOneSource(opts?: object): boolean {
