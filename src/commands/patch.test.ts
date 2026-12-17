@@ -3,13 +3,21 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { gitAtLeast } from '../../test/support/git-version.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
-import { strict } from '../strict/index.js';
+import { command } from '../strict/index.js';
 import { commandArguments } from './build.js';
 
-const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
+// Releases (observed on every Git from 2.43 to 2.55) where the pinned 2.55.0 apply/am parsers
+// arrived: apply --ours/--theirs/--union (2.47), checked -C (2.50) and -p (2.54) counts, and the
+// am mode table of docs/design/command-exploration.json (2.46).
+const applyMergeSides = gitAtLeast(2, 47);
+const checkedContext = gitAtLeast(2, 50);
+const checkedStrip = gitAtLeast(2, 54);
+const amModes = gitAtLeast(2, 46);
 const patch =
   'diff --git a/tracked b/tracked\n--- a/tracked\n+++ b/tracked\n@@ -1 +1 @@\n-one\n+two\n';
 
@@ -34,10 +42,10 @@ describe('patch application parser grammars', () => {
     };
     await writeFile(join(root, 'global'), '');
     await writeFile(join(root, 'context.patch'), patch);
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'one\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'initial' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'initial' });
   });
   afterAll(async () => {
     await rm(root, { recursive: true, force: true });
@@ -56,7 +64,7 @@ describe('patch application parser grammars', () => {
       '--no-3way',
       '--reject',
       '--no-reject',
-      ...(legacy ? [] : ['--ours', '--theirs', '--union']),
+      ...(applyMergeSides ? ['--ours', '--theirs', '--union'] : []),
     ];
     const cases: string[][] = [[]];
     for (let length = 1; length <= 3; length++) {
@@ -105,8 +113,9 @@ describe('patch application parser grammars', () => {
     for (const value of [-1, 0, 1, 2147483647, 2147483648]) {
       const actual = direct(['apply', '-p', String(value), '-p1', '--stat'], patch);
       const build = () => commandArguments('apply', [['-p', value], ['-p', 1], ['--stat']]);
-      if (legacy && (value < 0 || value > 2147483647)) {
-        expect(actual.status, actual.stderr).toBe(0); // Git 2.25 used atoi without this validation.
+      if (!checkedStrip && (value < 0 || value > 2147483647)) {
+        // Git before 2.54 used atoi without this validation.
+        expect(actual.status, actual.stderr).toBe(0);
         expect(build).toThrow(GitArgumentError);
       } else if (actual.status === 0) {
         expect(build()).toEqual(['apply', '-p', String(value), '-p', '1', '--stat']);
@@ -134,8 +143,8 @@ describe('patch application parser grammars', () => {
       expect(actual.error).toBeUndefined();
       const build = () =>
         commandArguments('apply', [['-C', value], ['-C', 1], ['--stat'], { operand: file }]);
-      if (legacy && (value < 0 || value > 4294967295)) {
-        // Git 2.25 uses unchecked strtol followed by unsigned narrowing.
+      if (!checkedContext && (value < 0 || value > 4294967295)) {
+        // Git before 2.50 uses unchecked strtol followed by unsigned narrowing.
         expect(actual.status, actual.stderr).toBe(0);
         expect(build).toThrow(GitArgumentError);
       } else if (actual.status === 0) {
@@ -156,7 +165,8 @@ describe('patch application parser grammars', () => {
       ['--show-current-patch=raw', '--continue'],
       ['--continue', '--patch-format=mbox', '--no-patch-format'],
       ['--continue', '--patch-format=invalid', '--patch-format=mbox'],
-      ...(legacy
+      // am --empty and --quoted-cr arrived in Git 2.32.
+      ...(!gitAtLeast(2, 32)
         ? []
         : [
             ['--continue', '--empty=KEEP', '--empty=keep'],
@@ -165,7 +175,8 @@ describe('patch application parser grammars', () => {
           ]),
     ];
     for (const flags of cases) {
-      if (legacy && flags.some((flag) => flag.startsWith('--show-current-patch='))) {
+      // --show-current-patch=<mode> arrived in Git 2.26.
+      if (!gitAtLeast(2, 26) && flags.some((flag) => flag.startsWith('--show-current-patch='))) {
         expect(direct(['am', ...flags]).stderr).toContain('takes no value');
         continue;
       }
@@ -180,7 +191,9 @@ describe('patch application parser grammars', () => {
     }
   });
 
-  it.skipIf(legacy)('validates callback enums before comparing command modes', () => {
+  // Git 2.43 reports "invalid value for '--show-current-patch'"; earlier releases word it
+  // differently.
+  it.skipIf(!gitAtLeast(2, 43))('validates callback enums before comparing command modes', () => {
     const actual = direct(['am', '--continue', '--show-current-patch=invalid']);
     expect(actual.error).toBeUndefined();
     expect(actual.status).not.toBe(0);
@@ -190,7 +203,7 @@ describe('patch application parser grammars', () => {
     ).toThrow('--show-current-patch: unsupported option value invalid');
   });
 
-  it.skipIf(legacy)('verifies every generated am mode transition against Git', async () => {
+  it.skipIf(!amModes)('verifies every generated am mode transition against Git', async () => {
     type Token = { flag: string; value?: string; mode: string | false };
     type Machine = {
       tokens: Token[];
@@ -235,7 +248,7 @@ describe('patch application parser grammars', () => {
     const actual = direct(['am', '--quit', '--whitespace=invalid', 'ignored-file']);
     expect(actual.status, actual.stderr).toBe(0);
     await mkdir(stray);
-    const wrapped = await strict(repo).command('am', [
+    const wrapped = await command(repo, 'am', [
       ['--quit'],
       ['--whitespace', 'invalid'],
       { operand: 'ignored-file' },
@@ -274,24 +287,24 @@ describe('patch application parser grammars', () => {
         expect(native.signal).toBe(null);
         expect(native.status, native.stderr).toBe(0);
         await mkdir(stray);
-        const wrapped = await strict(repo).command('am', flags.map((f) => [f]) as never);
+        const wrapped = await command(repo, 'am', flags.map((f) => [f]) as never);
         expect(wrapped.exitCode, wrapped.stderr).toBe(0);
       }
     }
   });
 
   it('applies a patch and a mail series through the public API', async () => {
-    const checked = await strict(repo).command('apply', [['--check']], { stdin: patch });
+    const checked = await command(repo, 'apply', [['--check']], { stdin: patch });
     expect(checked.exitCode, checked.stderr).toBe(0);
-    const applied = await strict(repo).command('apply', [], { stdin: patch });
+    const applied = await command(repo, 'apply', [], { stdin: patch });
     expect(applied.exitCode, applied.stderr).toBe(0);
     expect(await readFile(join(repo.workdir, 'tracked'), 'utf8')).toBe('two\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'patch commit' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'patch commit' });
     const mail = direct(['format-patch', '-1', '--stdout']);
     expect(mail.status, mail.stderr).toBe(0);
     expect(direct(['reset', '--hard', 'HEAD~1']).status).toBe(0);
-    const result = await strict(repo).command('am', [['--patch-format', 'mbox']], {
+    const result = await command(repo, 'am', [['--patch-format', 'mbox']], {
       stdin: mail.stdout,
     });
     expect(result.exitCode, result.stderr).toBe(0);

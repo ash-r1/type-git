@@ -3,7 +3,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { TypeGit } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import { validateInput, validateOptions } from '../core/option-rules.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -39,13 +40,15 @@ describe('status and commit path operands', () => {
       GIT_COMMITTER_NAME: 'Test',
       GIT_COMMITTER_EMAIL: 'test@example.com',
     };
-    repo = await new TypeGit({ home: root, inheritEnv: false, env }).init(join(root, 'repo'));
+    repo = await tg.init(createContext({ home: root, inheritEnv: false, env }), join(root, 'repo'));
     await writeFile(join(repo.workdir, 'tracked'), 'initial\n');
-    await repo.add('tracked');
-    await repo.commit({ message: 'tracked' });
+    await tg.add(repo, 'tracked');
+    await tg.commit(repo, { message: 'tracked' });
     await writeFile(join(repo.workdir, 'tracked'), 'changed\n');
     await writeFile(join(repo.workdir, 'paths'), 'tracked\n');
-    const help = direct('commit', ['-h']).stdout ?? '';
+    // Git 2.49 moved `-h` usage to stdout; earlier releases print it on stderr.
+    const usage = direct('commit', ['-h']);
+    const help = `${usage.stdout ?? ''}${usage.stderr ?? ''}`;
     // --pathspec-from-file arrived in Git 2.26 and amend:/reword: fixups in Git 2.32, so the
     // legacy Git 2.25.1 job checks only the cases that do not use them.
     fileOption = help.includes('--pathspec-from-file');
@@ -280,8 +283,10 @@ describe('status and commit path operands', () => {
     const native = direct('commit', ['-m', 'message', '--only']);
     expect(native.status).toBe(128);
     expect(native.stderr).toContain(NO_PATHS);
-    await expect(repo.commit({ message: 'message', only: true })).rejects.toThrow(GitArgumentError);
-    await expect(repo.commit({ message: 'message', include: true })).rejects.toThrow(
+    await expect(tg.commit(repo, { message: 'message', only: true })).rejects.toThrow(
+      GitArgumentError,
+    );
+    await expect(tg.commit(repo, { message: 'message', include: true })).rejects.toThrow(
       GitArgumentError,
     );
   });
@@ -321,8 +326,8 @@ describe('status and commit path operands', () => {
     expect(native.stderr).toContain(
       fixupPrefixes ? 'unknown option: --fixup=x:HEAD' : 'could not lookup commit',
     );
-    await expect(repo.commit({ fixup: 'x:HEAD' })).rejects.toThrow(GitArgumentError);
-    await expect(repo.commit({ fixup: '', amend: true, resetAuthor: true })).rejects.toThrow(
+    await expect(tg.commit(repo, { fixup: 'x:HEAD' })).rejects.toThrow(GitArgumentError);
+    await expect(tg.commit(repo, { fixup: '', amend: true, resetAuthor: true })).rejects.toThrow(
       GitArgumentError,
     );
   });

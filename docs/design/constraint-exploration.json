@@ -3225,7 +3225,9 @@
     "accepted": "48",
     "nodes": 2,
     "isolatedRuleWitnesses": {
-      "lfsPull.unsupported": "{\"ref\":\"\"}"
+      "lfsPull.unsupported": "{\"ref\":\"\"}",
+      "lfsPull.include-patterns": null,
+      "lfsPull.exclude-patterns": null
     }
   },
   {
@@ -3362,7 +3364,9 @@
       "lfsFetch.all-include": "{\"all\":true,\"include\":\"\"}",
       "lfsFetch.all-exclude": "{\"all\":true,\"exclude\":\"\"}",
       "lfsFetch.all-recent": "{\"all\":true,\"recent\":true}",
-      "lfsFetch.json-prune": "{\"json\":true,\"prune\":true}"
+      "lfsFetch.json-prune": "{\"json\":true,\"prune\":true}",
+      "lfsFetch.include-patterns": null,
+      "lfsFetch.exclude-patterns": null
     }
   },
   {
@@ -3431,7 +3435,9 @@
     "nodes": 14,
     "isolatedRuleWitnesses": {
       "lfsLsFiles.unsupported": "{\"nameOnly\":false}",
-      "lfsLsFiles.json": "{\"json\":false}"
+      "lfsLsFiles.json": "{\"json\":false}",
+      "lfsLsFiles.include-patterns": null,
+      "lfsLsFiles.exclude-patterns": null
     }
   },
   {
@@ -3484,10 +3490,12 @@
       ]
     },
     "total": "15309",
-    "accepted": "6012",
-    "nodes": 73,
+    "accepted": "5268",
+    "nodes": 126,
     "isolatedRuleWitnesses": {
-      "lfsLocks.verify-limit": "{\"limit\":-1,\"verify\":true}",
+      "lfsLocks.limit-nonnegative": "{\"limit\":-1}",
+      "lfsLocks.verify-limit-nonnegative": "{\"cached\":true,\"json\":true,\"limit\":-1,\"verify\":true}",
+      "lfsLocks.cached-limit-nonnegative": "{\"cached\":true,\"limit\":-1}",
       "lfsLocks.limit-integer": "{\"limit\":1.5}",
       "lfsLocks.cached": "{\"cached\":true,\"path\":\"value\"}",
       "lfsLocks.verify": "{\"path\":\"value\",\"verify\":true}"

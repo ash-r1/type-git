@@ -65,9 +65,35 @@ jobs:
         env:
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
 
+      # With no changesets left, changesets/action runs `changeset publish`, which publishes
+      # package.json's version if `npm info` does not list it. npm 12 prints `npm info --json` as an
+      # array, which @changesets/cli before 2.31.1 read as "no versions", so a commit without a
+      # changeset after a release tried to publish the same version again and failed. The cli is
+      # now past that, but the check stays as a guard against another change to that output: ask
+      # npm directly, without the workflow's auth token, and skip the step when the version is
+      # already there. A failed lookup leaves the step to run, as before.
+      - name: Check whether this version is already on npm
+        id: npm
+        if: steps.tip.outputs.current == 'true'
+        shell: bash
+        run: |
+          if [ -n "$(find .changeset -maxdepth 1 -name '*.md' ! -name 'README.md' 2>/dev/null)" ]; then
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          VERSION=$(node -p "require('./package.json').version")
+          FOUND=$(npm view "type-git@$VERSION" version --userconfig /dev/null \
+            --registry https://registry.npmjs.org 2>/dev/null || true)
+          if [ "$FOUND" = "$VERSION" ]; then
+            echo "type-git@$VERSION is already on npm and no changesets remain; nothing to release"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create Release Pull Request or Publish
         id: changesets
-        if: steps.tip.outputs.current == 'true'
+        if: steps.tip.outputs.current == 'true' && steps.npm.outputs.published != 'true'
         uses: changesets/action@v1
         with:
           version: pnpm version-packages

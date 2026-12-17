@@ -77,8 +77,7 @@ export async function startLfsServer(): Promise<LfsTestServer> {
       if (stored !== undefined && req.method === 'GET') {
         res.writeHead(200, {
           'content-type': 'application/octet-stream',
-          'content-length': stored.length,
-        });
+          'content-length': stored.length });
         res.end(stored);
         return;
       }

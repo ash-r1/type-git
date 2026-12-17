@@ -397,6 +397,97 @@
         }
       }
     },
+    "commands/command_lock.go": {
+      "sha256": "f933bcfd60baf1e5c6e40d65133fa279eb1b031778b03de913fa51507cd7bef5",
+      "functions": {
+        "computeLockData": {
+          "sites": [],
+          "references": []
+        },
+        "lockCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 29
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 2",
+              "line": 72
+            }
+          ],
+          "references": [
+            "computeLockData",
+            "gitIndexer.Close",
+            "lockPath",
+            "newLockClient",
+            "singleCheckout.Close"
+          ]
+        },
+        "lockPath": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "commands/command_locks.go": {
+      "sha256": "823be474c5f207d84494fc99de125f71a8803653dab08e747fa6c91cd5bdb76d",
+      "functions": {
+        "locksCommand": {
+          "sites": [
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 23
+            },
+            {
+              "call": "Exit",
+              "text": "Error building filters: %v",
+              "line": 27
+            },
+            {
+              "call": "Exit",
+              "text": "--cached option can't be combined with --limit",
+              "line": 42
+            },
+            {
+              "call": "Exit",
+              "text": "--cached option can't be combined with filters",
+              "line": 45
+            },
+            {
+              "call": "Exit",
+              "text": "--cached option can't be combined with --local",
+              "line": 48
+            },
+            {
+              "call": "Exit",
+              "text": "--verify option can't be combined with filters",
+              "line": 54
+            },
+            {
+              "call": "Exit",
+              "text": "--verify option can't be combined with --local",
+              "line": 57
+            },
+            {
+              "call": "Exit",
+              "text": "Error while retrieving locks: %v",
+              "line": 131
+            }
+          ],
+          "references": [
+            "computeLockData",
+            "gitIndexer.Close",
+            "lockPath",
+            "lockVerifier.Verify",
+            "newLockClient",
+            "singleCheckout.Close"
+          ]
+        }
+      }
+    },
     "commands/command_ls_files.go": {
       "sha256": "669ea90f6feaa471e75a120902cb97cf941f0237efde87162e8a308164a4faeb",
       "functions": {
@@ -1423,6 +1514,59 @@
           "sites": [],
           "references": [
             "uninstallHooks"
+          ]
+        }
+      }
+    },
+    "commands/command_unlock.go": {
+      "sha256": "307a6c8a66c48a8e74d0e214414aff1e42758a7d08d5300736c239a4dc31682d",
+      "functions": {
+        "handleUnlockError": {
+          "sites": [],
+          "references": []
+        },
+        "unlockAbortIfFileModified": {
+          "sites": [],
+          "references": []
+        },
+        "unlockAbortIfFileModifiedById": {
+          "sites": [],
+          "references": [
+            "unlockAbortIfFileModified"
+          ]
+        },
+        "unlockCommand": {
+          "sites": [
+            {
+              "call": "Exit",
+              "text": "Exactly one of --id or a set of paths must be provided",
+              "line": 54
+            },
+            {
+              "call": "ExitWithError",
+              "text": "<err>",
+              "line": 64
+            },
+            {
+              "call": "Exit",
+              "text": "Exactly one of --id or a set of paths must be provided #2",
+              "line": 125
+            },
+            {
+              "call": "ExitWithCode",
+              "text": "exit 2",
+              "line": 135
+            }
+          ],
+          "references": [
+            "computeLockData",
+            "gitIndexer.Close",
+            "handleUnlockError",
+            "lockPath",
+            "newLockClient",
+            "singleCheckout.Close",
+            "unlockAbortIfFileModified",
+            "unlockAbortIfFileModifiedById"
           ]
         }
       }
