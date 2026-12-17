@@ -45,6 +45,33 @@ This library wraps Git CLI with a focus on:
 | Sparse checkout (`--sparse`) | 2.25.0 |
 | SHA-256 repositories | 2.29.0 |
 
+### `type-git/strict` on older Git
+
+`strict(...).command()` checks argv against the option grammar of the pinned Git 2.55.0. Several
+Git releases changed how they parse their options. For many of those changes, the runner probes
+the installed Git first and follows its behaviour. Examples include:
+
+- an empty `--file=`
+- the `ls-tree` mode conflicts
+- empty pickaxe patterns
+- integer callbacks that older Git reads with `atoi`/`strtol`: `apply -p`/`-C` and `diff -U`
+- object-filter spellings
+- the C `long` width
+
+Where no probe exists, an older Git can differ from the grammar in two ways:
+
+- **Older Git refuses an argv that 2.55 accepts**, for example an option that did not exist yet.
+  strict passes the argv on, and the result carries Git's own nonzero exit and message.
+- **Older Git accepts an argv that 2.55 refuses.** strict refuses it with `GitArgumentError`
+  before Git starts. Use `raw()` when you need the older behaviour. The following cases were
+  observed by running Git 2.26 to 2.55. The list is not exhaustive.
+
+| Argv | Git releases that accept it |
+|------|-----------------------------|
+| `config --no-get <key>` | before 2.46 |
+| `format-patch --rfc -k` | 2.43 to 2.45 |
+| `rebase --update-refs --whitespace=fix` | 2.38 and 2.39 |
+
 ## Installation
 
 ```bash
@@ -447,7 +474,7 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (158 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (161 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `ls-remote`,
   `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`,
   `describe`, `blame`, `grep`, `gc`, `archive`, `apply`, `am`, `format-patch`, `remote` with its 11
@@ -473,9 +500,9 @@ coverage.
   set-branch`, `submodule set-url`, `submodule summary`, `submodule status`, `submodule sync` and
   `submodule absorbgitdirs`), and, checked against git-lfs 3.8.0, `lfs track`, `lfs untrack`,
   `lfs status`, `lfs ls-files`, `lfs install`, `lfs install hooks`, `lfs uninstall`,
-  `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs prune`,
-  `lfs migrate info`, `lfs migrate import` and `lfs migrate export`.
-- **Typed but not yet audited:** the other 270 scopes, including plumbing and the rest of Git LFS. Their
+  `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs prune`, `lfs lock`,
+  `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate import` and `lfs migrate export`.
+- **Typed but not yet audited:** the other 267 scopes, including plumbing and the rest of Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 
