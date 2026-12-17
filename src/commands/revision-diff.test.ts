@@ -273,8 +273,8 @@ describe('revision and diff parser constraints', () => {
       ['--no-diff-merges', '--combined-all-paths'],
     ]) {
       for (const name of ['log', 'show', 'diff-tree'] as const) {
-        // --dd arrived in Git 2.43: earlier releases refuse the --dd case that 2.43 accepts.
-        if (flags.join(' ') === '--combined-all-paths --dd' && !gitAtLeast(2, 43)) {
+        // --dd arrived in Git 2.43; earlier releases refuse it as an unknown word.
+        if (flags.includes('--dd') && !gitAtLeast(2, 43)) {
           continue;
         }
         // --no-diff-merges arrived between Git 2.26 and 2.30.
@@ -289,19 +289,23 @@ describe('revision and diff parser constraints', () => {
       }
     }
   });
-  it('requires object enumeration for active filters and permits clearing the filter', () => {
-    compare('log', [['--filter', 'blob:none']], ['--filter=blob:none']);
-    // Git 2.30 log did not know --filter yet.
-    if (!gitAtLeast(2, 36)) {
-      return;
-    }
-    compare('log', [['--filter', 'blob:none'], ['--objects']], ['--filter=blob:none', '--objects']);
-    compare(
-      'log',
-      [['--filter', 'blob:none'], ['--no-filter']],
-      ['--filter=blob:none', '--no-filter'],
-    );
-  });
+  // Git 2.30 log did not know --filter yet, so every case would be refused for another reason.
+  it.skipIf(!gitAtLeast(2, 36))(
+    'requires object enumeration for active filters and permits clearing the filter',
+    () => {
+      compare('log', [['--filter', 'blob:none']], ['--filter=blob:none']);
+      compare(
+        'log',
+        [['--filter', 'blob:none'], ['--objects']],
+        ['--filter=blob:none', '--objects'],
+      );
+      compare(
+        'log',
+        [['--filter', 'blob:none'], ['--no-filter']],
+        ['--filter=blob:none', '--no-filter'],
+      );
+    },
+  );
   it('executes each new command and preserves detached --default values', async () => {
     expect(
       (
