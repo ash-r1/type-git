@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 161.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 163.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -153,7 +153,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `lfs clone` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs completion` | lfs-dispatcher | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs dedup` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs env` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `lfs env` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `lfs ext` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs ext list` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
 | `lfs fetch` | lfs-registered | complete | yes | lfsFetch | None; the audit closure is complete. |
@@ -192,7 +192,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `lfs unlock` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `lfs untrack` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `lfs update` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
-| `lfs version` | lfs-registered | partial | yes |  | Complete callback value grammars, aliases/abbreviations, repository/configuration-dependent behavior, and per-scope independent/compiler witnesses. |
+| `lfs version` | lfs-registered | complete | yes |  | None; the audit closure is complete. |
 | `log` | documented | complete | yes | log | None; the audit closure is complete. |
 | `ls-files` | documented | partial | yes |  | Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Native ignored operands are deliberately retained; conditional delegated parsers require further audit. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Finite internal-help/sole-completion controls preserve reached abbreviation and exclude-file callbacks while bypassing later callbacks and final-mode checks. Native index read precedes option parsing; repository/index corruption and full payload/platform grammar remain unverified. |
 | `ls-remote` | documented | complete | yes | lsRemote | None; the audit closure is complete. |

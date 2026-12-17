@@ -13,7 +13,9 @@ type Command =
   | 'lfs install'
   | 'lfs install hooks'
   | 'lfs uninstall'
-  | 'lfs uninstall hooks';
+  | 'lfs uninstall hooks'
+  | 'lfs env'
+  | 'lfs version';
 
 /** Run the strict builder and report acceptance, keeping serialization in the comparison. */
 function accepts(command: Command, tokens: unknown[], argv: string[]): boolean | string {
@@ -28,7 +30,7 @@ function accepts(command: Command, tokens: unknown[], argv: string[]): boolean |
   }
 }
 
-describe('lfs status, ls-files, install and uninstall completion closure corpus', () => {
+describe('lfs status, ls-files, install, uninstall, env and version completion closure corpus', () => {
   it('matches every git-lfs 3.8.0 outcome decided by argv and preserves serialized argv', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases) {
