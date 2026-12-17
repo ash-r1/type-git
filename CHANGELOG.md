@@ -1,5 +1,25 @@
 # type-git
 
+## 0.10.4
+
+### Patch Changes
+
+- [#444](https://github.com/ash-r1/type-git/pull/444) [`10ca9a6`](https://github.com/ash-r1/type-git/commit/10ca9a67471b9d0dc7f04e821b8d1efd31462aa0) Thanks [@ash-r1](https://github.com/ash-r1)! - `strict(repo).command()` now refuses an option word that follows a revision word that never resolves (such as `^^`, `^:`, `:`, `~1`, or a range such as `HEAD..~1` with a side that never resolves), as Git does. In `log`, `show`, `whatchanged` and `diff-tree` this covers every option that `setup_revisions` reads, including `--ignore-missing`, `--stat` and `-5` (and, in `diff-tree`, a later `-h`, which Git reads only after the revision words). In `shortlog` it covers the pseudo revision arguments, such as `--all` and `--not`.
+
+  The same holds for a bare `^`, and for a bare `..` when the arguments hold no `--` (Git then reads `..` as a path, even after `--ignore-missing`).
+
+  A lone `.` (or `^.`) never resolves either, because no ref or object name is `.`. For example, `log HEAD . --oneline` and `log HEAD . --` are now refused, while `log HEAD -- .` is still accepted.
+
+  A word whose first `^-` is followed by anything other than a positive parent number, such as `HEAD^-0` or `HEAD^-1x`, also never resolves. It is now refused wherever such words are refused (before an option word, with `--`, and after a leading `^`), in `diff-files` and `diff-index` too. Git refuses it even after `--ignore-missing`; type-git still leaves that case to Git.
+
+  Git reads these words in order. With `--` it refuses such a word with "bad revision" as soon as it reaches it. Without `--` it reads the word and everything after it as paths, so a later option is refused as an option after a non-option argument.
+
+  The following are still accepted:
+
+  - options that come before the word;
+  - words that come after an earlier `--ignore-missing` (or after any `--ignore-missing` in `shortlog`, which reads it first);
+  - the options that the first option pass of `log`, `show` and `whatchanged` reads, such as `--decorate`.
+
 ## 0.10.3
 
 ### Patch Changes
@@ -32,9 +52,11 @@
 
 - [#474](https://github.com/ash-r1/type-git/pull/474) [`59e3481`](https://github.com/ash-r1/type-git/commit/59e34814e42fd912f304f70a7572fbd88c9f7ab5) Thanks [@ash-r1](https://github.com/ash-r1)! - `strict(...).command('ls-tree', ...)` now recognizes the command-mode conflict wording of Git
   2.36 to 2.43 (`` error: option `name-only' is incompatible with --long `` on 2.36 to 2.42,
-  `error: --name-only is incompatible with --long` on 2.43), so on those releases it refuses
+  `error: --name-only is incompatible with --long` on 2.43). It reads that wording from a probe that
+  runs `git ls-tree ... -h` first. When the probe's wording is recognized, strict refuses
   conflicting `--long`/`--name-only`/`--name-status`/`--object-only` combinations before running
-  Git, as it already did on Git 2.44 and later, instead of leaving them to Git. The Git LFS options
+  the command, as it already did on Git 2.44 and later. When the wording is not recognized (for
+  example, a localized message), strict passes the command on to Git unchanged. The Git LFS options
   `lfs.fetch({ refetch, dryRun, json })` (Git LFS 3.7.0+) and `lfs.prune({ verifyUnreachable })` (Git
   LFS 3.5.0+) now document the Git LFS release they need.
 

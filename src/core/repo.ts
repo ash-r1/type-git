@@ -261,7 +261,13 @@ export type FetchOpts = CheckedOptions<
     multiple?: boolean;
     /** Do not fetch any tags */
     noTags?: boolean;
-    /** Number of parallel children for fetching submodules */
+    /**
+     * Number of parallel children for fetching submodules
+     *
+     * `0` lets Git choose the number. Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40) unless
+     * it fetches one remote with submodule fetching off (`recurseSubmodules: false` or `'no'`),
+     * so pass a positive number when the installed Git can be 2.39.
+     */
     jobs?: number;
     /** Modify the configured refspec to place all refs into refs/prefetch/ */
     prefetch?: boolean;
@@ -938,7 +944,13 @@ export type PullOpts = CheckedOptions<
     append?: boolean;
     /** Force update of local branches */
     force?: boolean;
-    /** Number of parallel children for fetching submodules */
+    /**
+     * Number of parallel children for fetching submodules
+     *
+     * `0` lets Git choose the number. Git 2.39 aborts with `BUG()` on `0` (fixed in 2.40) unless
+     * it fetches one remote with submodule fetching off (`recurseSubmodules: false` or `'no'`),
+     * so pass a positive number when the installed Git can be 2.39.
+     */
     jobs?: number;
     /** Dry run */
     dryRun?: boolean;
@@ -1853,7 +1865,11 @@ export type LfsFetchOpts = CheckedOptions<
     refetch?: boolean;
     /** Dry run - show what would be fetched (`--dry-run`, Git LFS 3.7.0+) */
     dryRun?: boolean;
-    /** Output in JSON format (`--json`, Git LFS 3.7.0+) */
+    /**
+     * @deprecated Omit it. `lfs.fetch()` returns nothing, so the JSON that `--json` prints is
+     * discarded and the option changes no result. It only makes the call need Git LFS 3.7.0, since
+     * older releases refuse `--json` as an unknown flag. Use `raw()` to read the JSON.
+     */
     json?: boolean;
     /** Remote to fetch from */
     remote?: string;

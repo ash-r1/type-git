@@ -280,6 +280,48 @@
       "origin": "type-git",
       "reason": "type-git restriction: git-lfs resolves each reference operand with git rev-parse <ref> --symbolic-full-name <ref>, which reads a dash-prefixed reference such as --all or --branches as an option, so lfs fetch fetches for the refs it lists instead and exits 0. A dash-prefixed remote is refused too, although git-lfs accepts one that is configured or names a local directory. Such operands are refused, even after --.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_fetch.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/git.go"
+    },
+    {
+      "id": "cli.lfs.fetch.include-patterns",
+      "kind": "eachScalar",
+      "key": "include",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
+    },
+    {
+      "id": "cli.lfs.fetch.exclude-patterns",
+      "kind": "eachScalar",
+      "key": "exclude",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
+    }
+  ],
+  "lfs pull": [
+    {
+      "id": "cli.lfs.pull.include-patterns",
+      "kind": "eachScalar",
+      "key": "include",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
+    },
+    {
+      "id": "cli.lfs.pull.exclude-patterns",
+      "kind": "eachScalar",
+      "key": "exclude",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
     }
   ],
   "lfs push": [
@@ -373,6 +415,39 @@
       "origin": "type-git",
       "reason": "type-git restriction: with --object-id, git-lfs refuses an object ID shorter than four characters but otherwise joins it into a path below .git/lfs/objects without checking its form, so an ID such as ../../../file names a file outside the object store, which lfs push then uploads. Object IDs other than 64 lowercase hexadecimal digits (SHA-256) are refused.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_push.go; https://github.com/git-lfs/git-lfs/blob/v3.8.0/fs/fs.go"
+    }
+  ],
+  "lfs checkout": [
+    {
+      "id": "cli.lfs.checkout.patterns",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-checkout-pattern",
+      "guard": [
+        {
+          "key": "to",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "git-lfs hands each operand to wildmatch as a path pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component; such an operand fails in every directory.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go"
+    },
+    {
+      "id": "cli.lfs.checkout.patterns-empty-destination",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "lfs-checkout-pattern",
+      "guard": [
+        {
+          "key": "to",
+          "test": "equals",
+          "value": ""
+        }
+      ],
+      "origin": "git",
+      "reason": "git-lfs hands each operand to wildmatch as a path pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component; such an operand fails in every directory.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/commands/command_checkout.go"
     }
   ],
   "lfs pre-push": [
@@ -596,6 +671,26 @@
       "origin": "type-git",
       "reason": "type-git restriction: git-lfs joins the references with line feeds for git rev-list --stdin, so a line feed inside a reference starts another line, which rev-list reads as a revision or a pseudo-option such as --branches. Such references are refused.",
       "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/git/rev_list_scanner.go"
+    },
+    {
+      "id": "cli.lfs.ls-files.include-patterns",
+      "kind": "eachScalar",
+      "key": "include",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
+    },
+    {
+      "id": "cli.lfs.ls-files.exclude-patterns",
+      "kind": "eachScalar",
+      "key": "exclude",
+      "single": true,
+      "parser": "lfs-wildmatch-patterns",
+      "origin": "git",
+      "reason": "git-lfs builds a wildmatch pattern from each comma-separated pattern, which panics on an unknown or unclosed character class or on a range or escape that ends a path component.",
+      "source": "https://github.com/git-lfs/git-lfs/blob/v3.8.0/filepathfilter/filepathfilter.go"
     }
   ],
   "lfs unlock": [
