@@ -495,6 +495,12 @@ async function credentialFor(
   return undefined;
 }
 
+/**
+ * Sent with every answer: Git keeps an `ephemeral=1` from an earlier helper whose credential
+ * expired, and `credential-cache` then refuses to store the answer that replaced it.
+ */
+const NOT_EPHEMERAL = 'ephemeral=0';
+
 /** The `key=value` lines that send `answer` to Git. */
 function answerLines(answer: ProviderAnswer): string[] {
   if ('authtype' in answer) {
@@ -502,12 +508,16 @@ function answerLines(answer: ProviderAnswer): string[] {
       'capability[]=authtype',
       `authtype=${answer.authtype}`,
       `credential=${answer.credential}`,
-      // Always sent: Git keeps an `ephemeral=1` from an earlier helper whose credential expired.
       `ephemeral=${answer.ephemeral ? 1 : 0}`,
       ...extraLines(answer),
     ];
   }
-  return [`username=${answer.username}`, `password=${answer.password}`, ...extraLines(answer)];
+  return [
+    `username=${answer.username}`,
+    `password=${answer.password}`,
+    NOT_EPHEMERAL,
+    ...extraLines(answer),
+  ];
 }
 
 /** `password_expiry_utc` and `oauth_refresh_token` lines of an answer */
@@ -575,7 +585,7 @@ export function createCredentialResponder(
       return [];
     }
     if (!('username' in credential || 'authtype' in credential)) {
-      return [`password=${credential.password}`];
+      return [`password=${credential.password}`, NOT_EPHEMERAL];
     }
     answered.set(slot, [...(answered.get(slot) ?? []), credential]);
     return answerLines(credential);

@@ -612,6 +612,21 @@ describe('open() credential options against real Git', () => {
         });
         expect(refilled.stdout).toContain(`credential=${BEARER_TOKEN}\n`);
         expect(refilled.stdout).not.toContain('ephemeral=1');
+        // A username and password that replace it are not ephemeral either.
+        const toPassword = await bridgedGit({
+          provider: () => ({
+            authtype: 'Bearer',
+            credential: 'expired',
+            ephemeral: true,
+            passwordExpiry: new Date(-1000),
+          }),
+          fallback: { provider: () => ({ username: USER, password: PASSWORD }) },
+        });
+        const passwordFill = await toPassword.raw(['credential', 'fill'], {
+          stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+        });
+        expect(passwordFill.stdout).toContain(`password=${PASSWORD}\n`);
+        expect(passwordFill.stdout).not.toContain('ephemeral=1');
       }
       // Without the capability, a scheme answer is refused instead of being dropped by Git.
       await expect(
