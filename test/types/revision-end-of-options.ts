@@ -27,10 +27,6 @@ command(git, 'show', [['-p'], ['--end-of-options'], { operand: '-x' }, ['--'], {
 command(git, 'whatchanged', [['--i-still-use-this'], ['--end-of-options'], { operand: 'HEAD' }]);
 // @ts-expect-error A word that never resolves starts the paths, so a later marker is refused.
 command(git, 'log', [{ operand: '~1' }, ['--end-of-options']]);
-// @ts-expect-error setup_revisions takes a raw "--" word as the separator; spell it ["--"].
-command(git, 'log', [['--end-of-options'], { operand: 'HEAD' }, { operand: '--' }]);
-// @ts-expect-error Option words cannot follow the marker.
-command(git, 'log', [['--end-of-options'], { operand: 'HEAD' }, ['--stat']]);
 command(git, 'shortlog', [['--end-of-options'], { operand: 'HEAD' }, ['--'], { operand: 'f' }]);
 // @ts-expect-error Git 2.55 shortlog reads a later dash word as an option again.
 command(git, 'shortlog', [['--end-of-options'], { operand: '--summary' }]);

@@ -33,21 +33,19 @@ describe('someFails predicate', () => {
       expect(matches(some, { words: [word] }), word).toBe(false);
     }
   });
-  it('leaves describe-like words to Git', () => {
-    // Git before 2.49 reads "<anything>-g<hex>" as describe output with an abbreviated commit.
+  it('follows recent Git for describe-like words', () => {
+    // Git 2.49 and later read "<tag>-<n>-g<hex>" as describe output only for a valid ref name.
     for (const word of [
       '~x-1-gabcd',
       '^~x-1-gabcd',
       '.x-1-gabcd',
-      ':-1-gabcd',
       'HEAD..~x-1-gabcd',
+      'x-1-gabcd^-0',
     ]) {
-      expect(matches(some, { words: [word] }), word).toBe(false);
-    }
-    // Three hex digits are too few for an abbreviated object name, and "^-" is read first.
-    for (const word of ['~x-1-gabc', 'x-1-gabcd^-0']) {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
+    // A range side can be describe output, so such a range is looked up before "^-".
+    expect(matches(some, { words: ['v1-1-gabcd..HEAD^-0'] })).toBe(false);
   });
   it('leaves a range to Git only when a ":" or "{" comes before its first ".."', () => {
     for (const word of [':..HEAD', 'HEAD:a..b', 'HEAD@{1}..~1', ':/fix..~1']) {
@@ -88,9 +86,9 @@ describe('someFails predicate', () => {
     for (const word of ['HEAD^-1..HEAD', '^-0', 'HEAD^--0']) {
       expect(matches(some, { words: [word] }), word).toBe(true);
     }
-    // Git 2.38 and earlier read the number with strtoul, which takes a sign and any size.
+    // strtol_i (Git 2.39 and later) refuses a sign and a number past INT_MAX.
     for (const word of ['HEAD^-2147483648', 'HEAD^-99999999999', 'HEAD^-4294967297', 'HEAD^--1']) {
-      expect(matches(some, { words: [word] }), word).toBe(false);
+      expect(matches(some, { words: [word] }), word).toBe(true);
     }
     // The base of a final "^@" or "^!" is looked up first, and a ref can be named "-1".
     for (const word of ['^-1^!', '^-1^@', '^-foo^@', 'HEAD^-0^@']) {

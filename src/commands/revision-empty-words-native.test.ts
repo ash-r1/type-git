@@ -36,9 +36,6 @@ const LEFT_TO_GIT: readonly (readonly string[])[] = [
   ['HEAD..HEAD..HEAD', '--'],
   // "^!" negates a ref named "!", which a repository may have; this one does not.
   ['^!'],
-  // Git 2.38 and earlier read "^-<n>" with strtoul, which takes these numbers.
-  ['HEAD^-2147483648', '--'],
-  ['HEAD^--1', '--'],
   // "^@" looks its base up first, and a repository may have a ref named "-0".
   ['HEAD^-0^@', '--'],
 ];
@@ -73,6 +70,8 @@ const CASES: readonly (readonly string[])[] = [
   ['--ignore-missing', 'HEAD', 'HEAD^-0', '--stat'],
   ['HEAD^-0', '--ignore-missing', '--'],
   ['--ignore-missing', 'HEAD^-1', '--'],
+  ['HEAD^-2147483648', '--'],
+  ['HEAD^--1', '--'],
   // No ref name component or object name starts with ".".
   ['./', '--'],
   ['^./'],
@@ -402,7 +401,12 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     }
   });
 
-  it('leaves describe-like words to Git, which reads them as describe output before 2.49', () => {
+  it('refuses describe-like words that Git 2.49 and later never resolve', () => {
+    const version = /(\d+)\.(\d+)/.exec(native(['version']).stdout) ?? [];
+    if (Number(version[1]) * 1000 + Number(version[2]) < 2049) {
+      // Older Git reads any "<name>-g<hex>" as describe output; type-git follows recent Git.
+      return;
+    }
     const abbrev = native(['rev-parse', '--short=7', 'HEAD']).stdout.trim();
     for (const command of ['log', 'show', 'diff-tree', 'shortlog'] as const) {
       for (const words of [
@@ -412,13 +416,19 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         [`HEAD..~x-1-g${abbrev}`, '--'],
       ]) {
         const label = JSON.stringify([command, ...words]);
-        const result = native([command, ...words]);
-        // Git 2.49 and later also need a valid ref name before "-<n>-g<hex>".
-        if (result.status !== 0) {
-          expect(result.stderr, label).toMatch(/^fatal: bad revision /);
-        }
-        expect(() => commandArguments(command, tokens(words) as never), label).not.toThrow();
+        expect(native([command, ...words]).stderr, label).toMatch(/^fatal: bad revision /);
+        expect(() => commandArguments(command, tokens(words) as never), label).toThrow(
+          GitArgumentError,
+        );
       }
+    }
+  });
+
+  it('keeps a raw "--" out of the words after --end-of-options', () => {
+    // setup_revisions would take it as the path separator; ["--"] spells that.
+    for (const command of ['log', 'show', 'diff-tree', 'shortlog'] as const) {
+      const args = [['--end-of-options'], { operand: 'HEAD' }, { operand: '--' }];
+      expect(() => commandArguments(command, args as never), command).toThrow(GitArgumentError);
     }
   });
 

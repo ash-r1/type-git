@@ -181,8 +181,9 @@ command(git, 'show', [{ operand: '.x:f' }, ['--']]);
 command(git, 'log', [{ operand: '^.~1' }]);
 // Without "--" Git tries "./" as a path.
 command(git, 'log', [{ operand: './' }]);
-// Git before 2.49 reads "-g<hex>" as describe output, so such a word is left to Git.
+// @ts-expect-error Describe output needs a valid ref name before "-<n>-g<hex>" (Git 2.49+).
 command(git, 'log', [{ operand: '~x-1-gabcd' }, ['--']]);
+// @ts-expect-error The same holds after "^".
 command(git, 'log', [{ operand: '^.x-1-gabcd' }]);
 // "<name>@{u}" reads branch.<name>.merge whatever the name is, so it is left to Git.
 command(git, 'log', [{ operand: '.x@{u}' }, ['--']]);
