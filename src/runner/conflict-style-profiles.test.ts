@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { processEnv } from '../../test/support/env.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
 import { commandArguments } from '../commands/build.js';
 import { GitArgumentError } from '../core/types.js';
@@ -143,7 +144,7 @@ describe('selected conflict callback timing', () => {
       expect(actual.exitCode).toBe(129);
       expect(actual.stderr).toBe(diagnostic);
       expect(adapters.exec.spawn).toHaveBeenCalledTimes(2);
-      for (const call of adapters.exec.spawn.mock.calls) {
+      for (const call of vi.mocked(adapters.exec.spawn).mock.calls) {
         expect(call[0]).toEqual(
           expect.objectContaining({
             argv: ['git', 'switch', '--conflict=bad', '-h'],
@@ -151,8 +152,8 @@ describe('selected conflict callback timing', () => {
           }),
         );
       }
-      expect(adapters.exec.spawn.mock.calls[0]![0].stdin).toBeUndefined();
-      expect(adapters.exec.spawn.mock.calls[1]![0].stdin).toBe('original input');
+      expect(vi.mocked(adapters.exec.spawn).mock.calls[0]![0].stdin).toBeUndefined();
+      expect(vi.mocked(adapters.exec.spawn).mock.calls[1]![0].stdin).toBe('original input');
     });
   }
 
@@ -175,11 +176,11 @@ describe('selected conflict callback timing', () => {
 
 describe('native conflict callback ordering', () => {
   let cwd: string;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   beforeAll(async () => {
     cwd = await mkdtemp(join(tmpdir(), 'type-git-conflict-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: cwd,
       GIT_CONFIG_GLOBAL: join(cwd, 'unused'),
       GIT_CONFIG_NOSYSTEM: '1',

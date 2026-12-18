@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import { nativeSizeTBits } from '../constraints/c-abi.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -24,7 +25,7 @@ const legacy = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true' || !supportsPi
 describe('delegated revision and diff grammars', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   const direct = (args: string[], input = '') =>
     spawnSync('git', ['-C', repo.workdir, ...args], {
       env,
@@ -35,7 +36,7 @@ describe('delegated revision and diff grammars', () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-delegated-walk-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       LC_ALL: 'C',
       HOME: root,
       XDG_CONFIG_HOME: root,

@@ -23,7 +23,10 @@ describe('repository-requiring probes in global contexts', () => {
   const validate = async (cwd: string) => {
     process.chdir(cwd);
     const adapters = createNodeAdapters();
-    const createTempDirectory = vi.spyOn(adapters.fs, 'createTempDirectory');
+    const createTempDirectory = vi.spyOn(
+      adapters.fs as Required<typeof adapters.fs>,
+      'createTempDirectory',
+    );
     const outcome = await new CliRunner(adapters)
       .validateFilterOptions(
         { type: 'global' },

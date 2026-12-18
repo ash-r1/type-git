@@ -141,11 +141,11 @@ describe('pathspecFileNul refusal', () => {
       () => rm(repo, [], { pathspecFromFile: '', pathspecFileNul: true }),
       () => checkout(repo, [], { pathspecFromFile: '', pathspecFileNul: true }),
       () => stashPush(repo, { pathspecFromFile: '', pathspecFileNul: true }),
-      () => commit(repo, { message: 'x', pathspecFileNul: true }),
-      () => reset(repo, undefined, { pathspecFileNul: true }),
+      () => commit(repo, { message: 'x', pathspecFileNul: true } as never),
+      () => reset(repo, undefined, { pathspecFileNul: true } as never),
       () => restore(repo, [PLAIN], { pathspecFileNul: true } as never),
       () => rm(repo, [PLAIN], { pathspecFileNul: true } as never),
-      () => stashPush(repo, { pathspecFileNul: true }),
+      () => stashPush(repo, { pathspecFileNul: true } as never),
       () => checkout(repo, [PLAIN], { pathspecFileNul: true } as never),
     ];
     for (const call of calls) {

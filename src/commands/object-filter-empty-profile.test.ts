@@ -115,10 +115,12 @@ describe('selected Git empty combined-filter components', () => {
             filter,
           ).toBe(true);
         }
-        const call = new StrictCommandRunner(runner).runCommand({ type: 'global' }, 'clone', [
-          ['--filter', filter],
-          ['-h'],
-        ]);
+        const call = new StrictCommandRunner(runner).runCommand(
+          { type: 'global' },
+          'clone',
+          [['--filter', filter], ['-h']],
+          undefined,
+        );
         if (native.status === 128) {
           expect(native.stderr, filter).toContain('invalid filter-spec');
           await expect(call, filter).rejects.toBeInstanceOf(GitArgumentError);

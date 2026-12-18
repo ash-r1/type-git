@@ -33,11 +33,9 @@ describe('command functions', () => {
 
   beforeAll(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-functions-'));
-    env = {
-      GIT_CONFIG_GLOBAL: join(tempDir, 'empty-global-config'),
-      GIT_CONFIG_NOSYSTEM: '1',
-    };
-    await writeFile(env.GIT_CONFIG_GLOBAL, '');
+    const globalConfig = join(tempDir, 'empty-global-config');
+    env = { GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: '1' };
+    await writeFile(globalConfig, '');
     git = { runtime: createNodeAdapters(), env };
     repo = await tg.init(git, join(tempDir, 'repo'), { initialBranch: 'main' });
     await tg.raw(repo, ['config', 'user.email', 'test@example.com']);

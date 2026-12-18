@@ -58,7 +58,7 @@ describe('clean, rm and mv completion closure corpus', () => {
                 ? 'c'
                 : 'u'
             : word;
-        const tokens = row.tokens.map((token) =>
+        const tokens = row.tokens.map((token: unknown) =>
           !Array.isArray(token) && typeof token === 'object' && token !== null && 'operand' in token
             ? { operand: plain(String(token.operand)) }
             : token,

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError } from '../core/types.js';
@@ -13,7 +14,7 @@ import type { GitCommandName } from './types.js';
 const nativeHelp = (command: string) => {
   const result = spawnSync('git', [command, '-h'], {
     encoding: 'utf8',
-    env: { ...process.env, LC_ALL: 'C' },
+    env: { ...processEnv(), LC_ALL: 'C' },
   });
   if (result.error || result.signal || (result.status !== 0 && result.status !== 129)) {
     throw new Error(`Cannot inspect ${command} options: ${result.stderr}`);
@@ -39,7 +40,7 @@ const checkedNativeInts =
 describe('index callback phases and fast export', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   const direct = (args: string[], input = '') =>
     spawnSync('git', ['-C', repo.workdir, ...args], {
       env,
@@ -50,7 +51,7 @@ describe('index callback phases and fast export', () => {
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-index-export-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_NOSYSTEM: '1',

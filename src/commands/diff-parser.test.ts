@@ -10,9 +10,11 @@ const corpus =
   );
 
 /** Evaluate one corpus row through the production builder, keeping only argument rejections. */
-function wrapperAccepts(row: (typeof corpus.cases)[number]): boolean {
+function wrapperAccepts(row: { command: string; tokens: unknown[]; argv: string[] }): boolean {
   try {
-    expect(commandArguments(row.command as GitCommandName, row.tokens, true)).toEqual(row.argv);
+    expect(commandArguments(row.command as GitCommandName, row.tokens as never, true)).toEqual(
+      row.argv,
+    );
     return true;
   } catch (error) {
     if (!(error instanceof GitArgumentError)) {

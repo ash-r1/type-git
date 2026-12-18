@@ -340,7 +340,7 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'global' }, ['version']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       const envArg = spawnCall[0].env;
       expect(envArg[PATH_KEY]).toContain('/custom/bin');
       expect(envArg[PATH_KEY]).toContain('/another/bin');
@@ -355,7 +355,7 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'bare', gitDir: '/repo.git' }, ['log']);
 
-      const envArg = vi.mocked(adapters.exec.spawn).mock.calls[0][0].env;
+      const envArg = vi.mocked(adapters.exec.spawn).mock.calls[0]![0].env ?? {};
       const pathKey = Object.keys(envArg).find((key) => key.toLowerCase() === 'path') ?? 'PATH';
       expect(envArg[pathKey]?.split(windows ? ';' : ':').slice(0, 3)).toEqual([
         `${process.cwd()}${sep}.${sep}tools`,
@@ -377,7 +377,7 @@ describe('CliRunner', () => {
 
       const calls = vi.mocked(adapters.exec.spawn).mock.calls;
       const pathOf = (index: number): string | undefined => {
-        const env = calls[index][0].env ?? {};
+        const env = calls[index]![0].env ?? {};
         return env[Object.keys(env).find((key) => key.toLowerCase() === 'path') ?? 'PATH'];
       };
       expect(pathOf(0)?.split(delimiter)).toEqual([
@@ -408,7 +408,7 @@ describe('CliRunner', () => {
         }
       }
 
-      const env = vi.mocked(adapters.exec.spawn).mock.calls[0][0].env ?? {};
+      const env = vi.mocked(adapters.exec.spawn).mock.calls[0]![0].env ?? {};
       const variants = Object.keys(env).filter((key) => key.toLowerCase() === 'path');
       expect(variants.length).toBe(2);
       for (const key of variants) {
@@ -434,7 +434,7 @@ describe('CliRunner', () => {
 
       await derivedRunner.run({ type: 'global' }, ['version']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       const envArg = spawnCall[0].env;
 
       // Should have both base and derived env vars
@@ -456,7 +456,7 @@ describe('CliRunner', () => {
 
       await derivedRunner.run({ type: 'global' }, ['version']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       expect(spawnCall[0].env.SHARED_VAR).toBe('derived');
     });
 
@@ -464,7 +464,7 @@ describe('CliRunner', () => {
       const lastEnv = async (runner: CliRunner, adapters: RuntimeAdapters) => {
         await runner.run({ type: 'global' }, ['version']);
         const calls = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls;
-        return calls[calls.length - 1][0].env as Record<string, string>;
+        return calls[calls.length - 1]![0].env as Record<string, string>;
       };
       const own = { GIT_TEXTDOMAINDIR: '/own/locale' };
 
@@ -502,7 +502,7 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'global' }, ['version']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       const envArg = spawnCall[0].env;
       // The prefix is applied to the platform PATH key and the inherited value is retained
       expect(envArg[pathKey]).toContain('/custom/bin');
@@ -515,7 +515,7 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'global' }, ['version']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       expect(spawnCall[0].inheritEnv).toBe(false);
     });
 
@@ -527,7 +527,7 @@ describe('CliRunner', () => {
 
         await runner.run({ type: 'global' }, ['version']);
 
-        const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+        const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
         expect(spawnCall[0].env.TYPE_GIT_TEST_SECRET).toBeUndefined();
         // But allowlisted vars such as PATH are still inherited
         expect(spawnCall[0].env[PATH_KEY]).toBeDefined();
@@ -544,7 +544,7 @@ describe('CliRunner', () => {
 
         await runner.run({ type: 'global' }, ['version']);
 
-        const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+        const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
         expect(spawnCall[0].env.TYPE_GIT_TEST_SECRET).toBe('super-secret');
       } finally {
         vi.unstubAllEnvs();
@@ -560,7 +560,7 @@ describe('CliRunner', () => {
 
         await runner.run({ type: 'global' }, ['version']);
 
-        const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+        const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
         expect(spawnCall[0].env.TYPE_GIT_TEST_OPT_IN).toBe('opt-in-value');
         expect(spawnCall[0].env.TYPE_GIT_TEST_SECRET).toBeUndefined();
       } finally {
@@ -577,7 +577,7 @@ describe('CliRunner', () => {
 
         await derivedRunner.run({ type: 'global' }, ['version']);
 
-        const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+        const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
         expect(spawnCall[0].env.TYPE_GIT_TEST_SECRET).toBe('super-secret');
       } finally {
         vi.unstubAllEnvs();
@@ -629,7 +629,7 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'global' }, ['fetch']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       const envArg = spawnCall[0].env;
       expect(envArg.PATH).toContain('/custom/bin');
     });
@@ -645,7 +645,7 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'global' }, ['fetch']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       const envArg = spawnCall[0].env;
       expect(envArg.PATH).toContain('C:\\Program Files\\MyApp');
     });
@@ -755,9 +755,9 @@ describe('CliRunner', () => {
 
       // Should have parsed multiple progress events from CR-separated lines
       expect(lfsProgressEvents.length).toBe(3);
-      expect(lfsProgressEvents[0].percent).toBe(25);
-      expect(lfsProgressEvents[1].percent).toBe(50);
-      expect(lfsProgressEvents[2].percent).toBe(75);
+      expect(lfsProgressEvents[0]?.percent).toBe(25);
+      expect(lfsProgressEvents[1]?.percent).toBe(50);
+      expect(lfsProgressEvents[2]?.percent).toBe(75);
     });
 
     it('reads the LFS progress meter that git lfs prints to stdout', async () => {
@@ -815,23 +815,24 @@ describe('CliRunner', () => {
       expect(auditEvents.length).toBe(2);
 
       // Start event
-      expect(auditEvents[0].type).toBe('start');
-      if (auditEvents[0].type === 'start') {
-        expect(auditEvents[0].argv).toEqual(['git', 'version']);
-        expect(auditEvents[0].context).toEqual({ type: 'global' });
-        expect(auditEvents[0].timestamp).toBeGreaterThan(0);
+      const [firstEvent, secondEvent] = auditEvents;
+      expect(firstEvent?.type).toBe('start');
+      if (firstEvent?.type === 'start') {
+        expect(firstEvent?.argv).toEqual(['git', 'version']);
+        expect(firstEvent?.context).toEqual({ type: 'global' });
+        expect(firstEvent?.timestamp).toBeGreaterThan(0);
       }
 
       // End event
-      expect(auditEvents[1].type).toBe('end');
-      if (auditEvents[1].type === 'end') {
-        expect(auditEvents[1].argv).toEqual(['git', 'version']);
-        expect(auditEvents[1].context).toEqual({ type: 'global' });
-        expect(auditEvents[1].stdout).toBe('output');
-        expect(auditEvents[1].stderr).toBe('');
-        expect(auditEvents[1].exitCode).toBe(0);
-        expect(auditEvents[1].aborted).toBe(false);
-        expect(auditEvents[1].duration).toBeGreaterThanOrEqual(0);
+      expect(secondEvent?.type).toBe('end');
+      if (secondEvent?.type === 'end') {
+        expect(secondEvent?.argv).toEqual(['git', 'version']);
+        expect(secondEvent?.context).toEqual({ type: 'global' });
+        expect(secondEvent?.stdout).toBe('output');
+        expect(secondEvent?.stderr).toBe('');
+        expect(secondEvent?.exitCode).toBe(0);
+        expect(secondEvent?.aborted).toBe(false);
+        expect(secondEvent?.duration).toBeGreaterThanOrEqual(0);
       }
     });
 
@@ -875,9 +876,10 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'worktree', workdir: '/repo' }, ['status']);
 
-      expect(auditEvents[0].context).toEqual({ type: 'worktree', workdir: '/repo' });
-      if (auditEvents[0].type === 'start') {
-        expect(auditEvents[0].argv).toEqual(['git', '-C', '/repo', 'status']);
+      const [firstEvent] = auditEvents;
+      expect(firstEvent?.context).toEqual({ type: 'worktree', workdir: '/repo' });
+      if (firstEvent?.type === 'start') {
+        expect(firstEvent?.argv).toEqual(['git', '-C', '/repo', 'status']);
       }
     });
 
@@ -895,10 +897,11 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'global' }, ['status']);
 
-      expect(auditEvents[1].type).toBe('end');
-      if (auditEvents[1].type === 'end') {
-        expect(auditEvents[1].exitCode).toBe(128);
-        expect(auditEvents[1].stderr).toBe('fatal: not a git repository');
+      const [, secondEvent] = auditEvents;
+      expect(secondEvent?.type).toBe('end');
+      if (secondEvent?.type === 'end') {
+        expect(secondEvent?.exitCode).toBe(128);
+        expect(secondEvent?.stderr).toBe('fatal: not a git repository');
       }
     });
 
@@ -953,9 +956,10 @@ describe('CliRunner', () => {
       await runner.run({ type: 'global' }, ['status']);
 
       expect(traceEvents.length).toBe(2);
-      expect(traceEvents[0].line).toContain('trace: built-in: git status');
-      expect(traceEvents[1].line).toContain('trace: run_command: ls-files');
-      expect(traceEvents[0].timestamp).toBeGreaterThan(0);
+      const [firstTrace, secondTrace] = traceEvents;
+      expect(firstTrace?.line).toContain('trace: built-in: git status');
+      expect(secondTrace?.line).toContain('trace: run_command: ls-files');
+      expect(firstTrace?.timestamp).toBeGreaterThan(0);
     });
 
     it('should propagate audit config through withOptions()', async () => {
@@ -974,8 +978,9 @@ describe('CliRunner', () => {
       await derivedRunner.run({ type: 'global' }, ['version']);
 
       expect(auditEvents.length).toBe(2);
-      expect(auditEvents[0].type).toBe('start');
-      expect(auditEvents[1].type).toBe('end');
+      const [firstEvent, secondEvent] = auditEvents;
+      expect(firstEvent?.type).toBe('start');
+      expect(secondEvent?.type).toBe('end');
     });
 
     it('should not emit audit events when audit is not configured', async () => {
@@ -1000,7 +1005,7 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'global' }, ['version']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       expect(spawnCall[0].env.GIT_TRACE).toBeUndefined();
     });
 
@@ -1020,13 +1025,14 @@ describe('CliRunner', () => {
       await expect(runner.run({ type: 'global' }, ['version'])).rejects.toThrow('Spawn failed');
 
       expect(auditEvents.length).toBe(2);
-      expect(auditEvents[0].type).toBe('start');
-      expect(auditEvents[1].type).toBe('end');
+      const [firstEvent, secondEvent] = auditEvents;
+      expect(firstEvent?.type).toBe('start');
+      expect(secondEvent?.type).toBe('end');
 
-      if (auditEvents[1].type === 'end') {
-        expect(auditEvents[1].exitCode).toBe(-1);
-        expect(auditEvents[1].stderr).toBe('Spawn failed: command not found');
-        expect(auditEvents[1].duration).toBeGreaterThanOrEqual(0);
+      if (secondEvent?.type === 'end') {
+        expect(secondEvent?.exitCode).toBe(-1);
+        expect(secondEvent?.stderr).toBe('Spawn failed: command not found');
+        expect(secondEvent?.duration).toBeGreaterThanOrEqual(0);
       }
     });
 
@@ -1050,9 +1056,10 @@ describe('CliRunner', () => {
         runner.run({ type: 'global' }, ['clone', 'url'], { signal: controller.signal }),
       ).rejects.toThrow('Aborted');
 
-      expect(auditEvents[1].type).toBe('end');
-      if (auditEvents[1].type === 'end') {
-        expect(auditEvents[1].aborted).toBe(true);
+      const [, secondEvent] = auditEvents;
+      expect(secondEvent?.type).toBe('end');
+      if (secondEvent?.type === 'end') {
+        expect(secondEvent?.aborted).toBe(true);
       }
     });
 
@@ -1069,7 +1076,7 @@ describe('CliRunner', () => {
 
       await runner.run({ type: 'global' }, ['version']);
 
-      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0];
+      const spawnCall = (adapters.exec.spawn as ReturnType<typeof vi.fn>).mock.calls[0]!;
       expect(spawnCall[0].env.GIT_TRACE).toBe('2');
     });
 
@@ -1152,8 +1159,9 @@ describe('CliRunner', () => {
 
       // Only the actual trace lines should be captured (not the random message)
       expect(traceEvents.length).toBe(2);
-      expect(traceEvents[0].line).toContain('trace: actual trace output');
-      expect(traceEvents[1].line).toContain('git.c:123');
+      const [firstTrace, secondTrace] = traceEvents;
+      expect(firstTrace?.line).toContain('trace: actual trace output');
+      expect(secondTrace?.line).toContain('git.c:123');
     });
   });
 });

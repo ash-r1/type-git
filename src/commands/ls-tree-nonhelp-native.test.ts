@@ -90,7 +90,7 @@ describe('ls-tree non-help mode families', () => {
       const words = args.map((arg) =>
         Array.isArray(arg)
           ? arg.length === 1
-            ? arg[0]
+            ? (arg[0] ?? '')
             : `${arg[0]}=${arg[1]}`
           : (arg as { operand: string }).operand,
       );

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import type { GitContext } from '../core/context.js';
 import { GitArgumentError } from '../core/types.js';
@@ -12,13 +13,13 @@ import { command } from '../strict/index.js';
 /** Compare complete readonly execution against the selected Git, including older callbacks. */
 describe('selected native numeric callback implementations', () => {
   let root: string;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   let git: GitContext;
   let fsmonitorAvailable: boolean;
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-callback-profile-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_NOSYSTEM: '1',

@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { gitAtLeast } from '../../test/support/git-version.js';
 import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
@@ -38,11 +39,11 @@ const OUTPUT_FORMATS_SINCE_2_42 = new Set([
 describe('revision and diff parser constraints', () => {
   let root: string;
   let repo: WorktreeRepo;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   beforeAll(async () => {
     root = await mkdtemp(join(tmpdir(), 'type-git-revision-diff-'));
     env = {
-      ...process.env,
+      ...processEnv(),
       HOME: root,
       XDG_CONFIG_HOME: root,
       GIT_CONFIG_NOSYSTEM: '1',
@@ -257,7 +258,7 @@ describe('revision and diff parser constraints', () => {
       if (argv[0] === '-G' && argv.includes('--pickaxe-regex') && !gitAtLeast(2, 36)) {
         continue;
       }
-      if (argv.includes('') && !emptyPickaxe) {
+      if ((argv as readonly string[]).includes('') && !emptyPickaxe) {
         continue;
       }
       compare('diff', args, [...argv]);

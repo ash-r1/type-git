@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as tg from '../../test/support/api.js';
+import { processEnv } from '../../test/support/env.js';
 import { createContext } from '../adapters/node/index.js';
 import { command } from '../strict/index.js';
 
@@ -52,9 +53,13 @@ function signature(body: string): string {
   const lines = body.slice(0, body.indexOf('\n\n')).split('\n');
   const first = lines.findIndex((line) => /^gpgsig(?:-sha256)? /.test(line));
   expect(first).toBeGreaterThanOrEqual(0);
-  const result = [lines[first].slice(lines[first].indexOf(' ') + 1)];
-  for (let i = first + 1; i < lines.length && lines[i].startsWith(' '); i++) {
-    result.push(lines[i].slice(1));
+  const header = lines[first] ?? '';
+  const result = [header.slice(header.indexOf(' ') + 1)];
+  for (const line of lines.slice(first + 1)) {
+    if (!line.startsWith(' ')) {
+      break;
+    }
+    result.push(line.slice(1));
   }
   return result.join('\n');
 }
@@ -121,12 +126,13 @@ function payload(body: string, kind: Kind, signatureFormat: SignatureFormat): st
   const lines = body.slice(0, end).split('\n');
   const retained: string[] = [];
   for (let i = 0; i < lines.length; i++) {
-    if (/^gpgsig(?:-sha256)? /.test(lines[i])) {
-      while (i + 1 < lines.length && lines[i + 1].startsWith(' ')) {
+    const line = lines[i] ?? '';
+    if (/^gpgsig(?:-sha256)? /.test(line)) {
+      while (lines[i + 1]?.startsWith(' ')) {
         i++;
       }
     } else {
-      retained.push(lines[i]);
+      retained.push(line);
     }
   }
   return retained.join('\n') + body.slice(end);
@@ -144,7 +150,7 @@ const CASE_TIMEOUT_MS = 120_000;
 
 describe.each(signatureFormats)('fast-import real %s signatures', (signatureFormat) => {
   let root: string;
-  let env: NodeJS.ProcessEnv;
+  let env: Record<string, string>;
   let keyA: string;
   let keyB: string;
   let allowed: string;
@@ -179,13 +185,14 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
   async function repository(dir: string, format: Format, key: string): Promise<void> {
     await mkdir(dir);
     git(dir, ['init', '-q', `--object-format=${format}`]);
-    for (const [name, value] of [
+    const settings: [string, string][] = [
       ['gpg.format', signatureFormat],
       ['user.signingkey', key],
       ...(signatureFormat === 'ssh'
-        ? [['gpg.ssh.allowedSignersFile', allowed]]
-        : [['gpg.program', 'gpg']]),
-    ]) {
+        ? [['gpg.ssh.allowedSignersFile', allowed] as [string, string]]
+        : [['gpg.program', 'gpg'] as [string, string]]),
+    ];
+    for (const [name, value] of settings) {
       git(dir, ['config', name, value]);
     }
   }
@@ -220,7 +227,7 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
     root = await mkdtemp(join(base, `type-git-real-${signatureFormat}-`));
     env = {
       ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.toUpperCase().startsWith('GIT_')),
+        Object.entries(processEnv()).filter(([key]) => !key.toUpperCase().startsWith('GIT_')),
       ),
       HOME: root,
       XDG_CONFIG_HOME: root,
@@ -357,7 +364,8 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
           name.endsWith('.key'),
         ),
       ).toBe(true);
-      [keyA, keyB] = keys;
+      expect(keys).toHaveLength(2);
+      [keyA = '', keyB = ''] = keys;
       signerA = keyA;
       signerB = keyB;
       expect(signerA).not.toBe(signerB);
@@ -407,9 +415,10 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
 
   it.for(cases)(
     '$format $kind tampered=$tampered $mode',
+    { timeout: CASE_TIMEOUT_MS },
     async (item, context) => {
       if (unavailable) {
-        context.skip(unavailable);
+        context.skip();
         return;
       }
       const { format, kind, tampered, mode } = item;
@@ -423,7 +432,7 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
       const capability = `${format}:${flag}=${value}`;
       const reason = unsupported.get(flag) ?? unsupported.get(capability);
       if (reason) {
-        context.skip(reason);
+        context.skip();
         return;
       }
       const source = sources.get(`${format}-${kind}`);
@@ -459,7 +468,7 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
         if (unknownMode || rejectedSignedObject) {
           const detectedReason = `Selected Git does not implement ${capability}`;
           unsupported.set(capability, detectedReason);
-          context.skip(detectedReason);
+          context.skip();
           return;
         }
         const repo = await tg.openRepo(createContext({ inheritEnv: false, env }), actualDir);
@@ -510,6 +519,5 @@ describe.each(signatureFormats)('fast-import real %s signatures', (signatureForm
         await rm(caseDir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       }
     },
-    CASE_TIMEOUT_MS,
   );
 });
