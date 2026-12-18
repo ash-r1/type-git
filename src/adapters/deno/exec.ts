@@ -339,7 +339,7 @@ export class DenoExecAdapter implements ExecAdapter {
         }
         return [out, err];
       })();
-      const [stdout, stderr] = await outputUntilAbortedExit(output, child.status, () => aborted, [
+      const [stdout, stderr] = await outputUntilAbortedExit(output, child.status, abortSeen, [
         binary ? new Uint8Array(0) : '',
         '',
       ] as [string | Uint8Array, string]);

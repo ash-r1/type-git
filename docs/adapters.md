@@ -218,8 +218,8 @@ command's output. Empty input is never written, so it is never reported.
   process has exited (or, when the abort comes later, 100 ms after the abort):
   - Node closes the pipes and resolves with the output read so far, in `spawn`, `spawnBytes`
     and `spawnStreaming` (whose `stdout`/`stderr` iterations then end).
-  - Bun and Deno resolve `spawn`/`spawnBytes` with empty `stdout` and `stderr`, and only when
-    the abort came before the process exited. Their readers keep running until the descendants
+  - Bun and Deno resolve `spawn`/`spawnBytes` with empty `stdout` and `stderr` (the whole output
+    when the pipes close within the 100 ms). Their readers keep running until the descendants
     close the pipes, but stream handlers are no longer called once the output has been given
     up. Their `spawnStreaming` still waits for the pipes to close.
   - Deno, in all three methods, also stops waiting for a write to standard input that a
