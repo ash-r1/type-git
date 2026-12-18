@@ -8,7 +8,7 @@ Version-pinned upstream commands, registered aliases/helpers, and companion prog
 
 Inventory contains 223 entries; the table also includes individually reviewed operation scopes. Candidate nested dispatch names are retained in the JSON inventory, not counted as audited operations.
 
-Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 167.
+Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed operation scopes: 428. Completed constraint audits: 168.
 
 | Command / operation | Classification | Audit | Typed CLI | Models | Remaining work |
 | --- | --- | --- | --- | --- | --- |
@@ -227,7 +227,7 @@ Typed inventory entries: 221/223; sourced-library exclusions: 2. Total typed ope
 | `multi-pack-index verify` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. |
 | `multi-pack-index write` | reviewed-scope | partial | yes |  | Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. |
 | `mv` | documented | complete | yes |  | None; the audit closure is complete. |
-| `name-rev` | documented | partial | yes |  | Ref/object/path and callback value languages, configuration/repository conditions, binary stdin/output, abbreviated spellings and version differences. Operands ignored by native Git are deliberately retained; conditional delegated parsers require further audit. Finite ordered-help and sole-completion controls retain argument representation checks and bypass final input-source checks only after an actual parser exit. Naming, revision, repository/configuration and full platform coverage remain partial. |
+| `name-rev` | documented | complete | yes |  | None; the audit closure is complete. |
 | `notes` | documented | partial | yes |  | Repository/configuration and object-dependent behavior, callback value grammars, option abbreviations, and independent witnesses for every combination. |
 | `notes add` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
 | `notes append` | reviewed-scope | complete | yes |  | None; the audit closure is complete. |
