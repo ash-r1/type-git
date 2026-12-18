@@ -441,6 +441,43 @@ export function validRefFormat(value: unknown): boolean {
   return true;
 }
 
+/**
+ * verify_ref_format with --python, --shell or --tcl: a bare %(raw) (also %(*raw) or %(raw:)) is
+ * refused, while %(raw:size) and --perl are accepted. Other format errors belong to
+ * validRefFormat, so a malformed format does not fail here.
+ */
+export function refFormatWithoutBareRaw(value: unknown): boolean {
+  if (typeof value !== 'string') {
+    return true;
+  }
+  let index = 0;
+  while (index < value.length) {
+    if (value[index] !== '%') {
+      index += 1;
+      continue;
+    }
+    if (value[index + 1] === '%') {
+      index += 2;
+      continue;
+    }
+    if (value[index + 1] !== '(') {
+      index += 1;
+      continue;
+    }
+    const end = value.indexOf(')', index);
+    if (end < 0) {
+      return true;
+    }
+    const atom = value.slice(index + 2, end);
+    const bare = atom.startsWith('*') ? atom.slice(1) : atom;
+    if (bare === 'raw' || bare === 'raw:') {
+      return false;
+    }
+    index = end + 1;
+  }
+  return true;
+}
+
 /** parse_ref_sorting: optional '-', optional "version:" or "v:", then an atom. */
 export function validRefSortKey(value: unknown): boolean {
   if (typeof value !== 'string') {

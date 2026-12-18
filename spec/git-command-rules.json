@@ -15593,6 +15593,83 @@
       "origin": "git",
       "reason": "Operand count follows the native command parser.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c"
+    },
+    {
+      "id": "cli.for-each-ref.no-format",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "format-unset",
+          "test": "equals",
+          "value": true
+        }
+      ],
+      "origin": "git",
+      "reason": "A final --no-format leaves the format NULL, and verify_ref_format dereferences it: Git 2.55.0 crashes with SIGSEGV.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.for-each-ref.format",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "origin": "git",
+      "reason": "verify_ref_format runs in every call: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.for-each-ref.raw-shell",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format-without-bare-raw",
+      "guard": [
+        {
+          "key": "shell",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "verify_ref_format refuses a bare %(raw) (or %(*raw)) with --python, --shell or --tcl; %(raw:size) and --perl are accepted.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.for-each-ref.raw-python",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format-without-bare-raw",
+      "guard": [
+        {
+          "key": "python",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "verify_ref_format refuses a bare %(raw) (or %(*raw)) with --python, --shell or --tcl; %(raw:size) and --perl are accepted.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.for-each-ref.raw-tcl",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format-without-bare-raw",
+      "guard": [
+        {
+          "key": "tcl",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "verify_ref_format refuses a bare %(raw) (or %(*raw)) with --python, --shell or --tcl; %(raw:size) and --perl are accepted.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.for-each-ref.sort",
+      "kind": "eachScalar",
+      "key": "sort",
+      "parser": "ref-sort-key",
+      "origin": "git",
+      "reason": "ref_sorting_options parses every --sort key: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
     }
   ],
   "patch-id": [],
@@ -16334,6 +16411,34 @@
       "origin": "git",
       "reason": "Ignored output requires an explicit exclude source.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/ls-files.c"
+    },
+    {
+      "id": "cli.ls-files.empty-path",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/ls-files.c:cmd_ls_files; pathspec.c:init_pathspec_item",
+      "reason": "parse_pathspec refuses an empty path in every repository.",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        }
+      ]
+    },
+    {
+      "id": "cli.ls-files.empty-tree",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/ls-files.c:cmd_ls_files -> read-cache.c:overlay_tree_on_index",
+      "reason": "An empty --with-tree value never resolves, so overlay_tree_on_index dies (tree-ish not found).",
+      "when": [
+        {
+          "key": "with-tree",
+          "test": "equals",
+          "value": ""
+        }
+      ]
     }
   ],
   "symbolic-ref": [
@@ -16917,6 +17022,83 @@
       "origin": "git",
       "reason": "Operand count follows the native command parser.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/for-each-ref.c"
+    },
+    {
+      "id": "cli.refs-list.no-format",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "format-unset",
+          "test": "equals",
+          "value": true
+        }
+      ],
+      "origin": "git",
+      "reason": "A final --no-format leaves the format NULL, and verify_ref_format dereferences it: Git 2.55.0 crashes with SIGSEGV.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.refs-list.format",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format",
+      "origin": "git",
+      "reason": "verify_ref_format runs in every call: every %( needs a ), each atom must be known with arguments its parser accepts, and %(rest) is rejected.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.refs-list.raw-shell",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format-without-bare-raw",
+      "guard": [
+        {
+          "key": "shell",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "verify_ref_format refuses a bare %(raw) (or %(*raw)) with --python, --shell or --tcl; %(raw:size) and --perl are accepted.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.refs-list.raw-python",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format-without-bare-raw",
+      "guard": [
+        {
+          "key": "python",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "verify_ref_format refuses a bare %(raw) (or %(*raw)) with --python, --shell or --tcl; %(raw:size) and --perl are accepted.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.refs-list.raw-tcl",
+      "kind": "scalar",
+      "key": "format",
+      "parser": "ref-format-without-bare-raw",
+      "guard": [
+        {
+          "key": "tcl",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "reason": "verify_ref_format refuses a bare %(raw) (or %(*raw)) with --python, --shell or --tcl; %(raw:size) and --perl are accepted.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
+    },
+    {
+      "id": "cli.refs-list.sort",
+      "kind": "eachScalar",
+      "key": "sort",
+      "parser": "ref-sort-key",
+      "origin": "git",
+      "reason": "ref_sorting_options parses every --sort key: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts.",
+      "source": "Git 2.55.0 builtin/for-each-ref.c:for_each_ref_core -> ref-filter.c:verify_ref_format/ref_sorting_options"
     }
   ],
   "pack-refs": [
@@ -17894,7 +18076,7 @@
       "kind": "requires",
       "when": {
         "key": "filter",
-        "test": "present"
+        "test": "nonempty"
       },
       "required": [
         {
@@ -18143,6 +18325,179 @@
       "origin": "git",
       "reason": "Native mode requires this number of arguments.",
       "source": "https://github.com/git/git/blob/v2.55.0/builtin/cat-file.c"
+    },
+    {
+      "id": "cli.cat-file.batch-format",
+      "kind": "scalar",
+      "key": "batch",
+      "parser": "cat-file-batch-format",
+      "origin": "git",
+      "reason": "batch_objects expands the format once before reading any object: every %( needs a ) that closes objectname, objecttype, objectsize, objectsize:disk, rest, deltabase or objectmode.",
+      "source": "Git 2.55.0 builtin/cat-file.c:batch_objects/expand_format/expand_atom"
+    },
+    {
+      "id": "cli.cat-file.batch-check-format",
+      "kind": "scalar",
+      "key": "batch-check",
+      "parser": "cat-file-batch-format",
+      "origin": "git",
+      "reason": "batch_objects expands the format once before reading any object: every %( needs a ) that closes objectname, objecttype, objectsize, objectsize:disk, rest, deltabase or objectmode.",
+      "source": "Git 2.55.0 builtin/cat-file.c:batch_objects/expand_format/expand_atom"
+    },
+    {
+      "id": "cli.cat-file.batch-command-format",
+      "kind": "scalar",
+      "key": "batch-command",
+      "parser": "cat-file-batch-format",
+      "origin": "git",
+      "reason": "batch_objects expands the format once before reading any object: every %( needs a ) that closes objectname, objecttype, objectsize, objectsize:disk, rest, deltabase or objectmode.",
+      "source": "Git 2.55.0 builtin/cat-file.c:batch_objects/expand_format/expand_atom"
+    },
+    {
+      "id": "cli.cat-file.filter-kind",
+      "kind": "eachScalar",
+      "key": "filter",
+      "parser": "cat-file-object-filter",
+      "origin": "git",
+      "reason": "Only the blob:none, blob:limit and object:type filters are supported; tree, sparse:oid and combine filters are refused in every mode.",
+      "source": "Git 2.55.0 builtin/cat-file.c:cmd_cat_file"
+    },
+    {
+      "id": "cli.cat-file.filter-combine",
+      "kind": "arity",
+      "key": "filter",
+      "min": 0,
+      "max": 1,
+      "origin": "git",
+      "reason": "A second --filter (with no --no-filter between) makes a combine filter, which cmd_cat_file refuses as not supported after parsing the options.",
+      "source": "Git 2.55.0 builtin/cat-file.c:cmd_cat_file; list-objects-filter-options.c:parse_list_objects_filter"
+    },
+    {
+      "id": "cli.cat-file.empty-object",
+      "kind": "forbid",
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/cat-file.c:cmd_cat_file/cat_one_file; object-name.c:get_oid_with_context",
+      "reason": "Outside batch mode an empty object name never resolves (Not a valid object name).",
+      "when": [
+        {
+          "key": "operands",
+          "test": "includes",
+          "valueKey": "empty-operand"
+        },
+        {
+          "key": "batch-enabled",
+          "test": "inactive"
+        }
+      ]
+    },
+    {
+      "id": "cli.cat-file.type-name",
+      "kind": "value",
+      "key": "operand0",
+      "allowed": [
+        "commit",
+        "tree",
+        "blob",
+        "tag"
+      ],
+      "guard": [
+        {
+          "key": "batch-enabled",
+          "test": "inactive"
+        },
+        {
+          "key": "e",
+          "test": "inactive"
+        },
+        {
+          "key": "p",
+          "test": "inactive"
+        },
+        {
+          "key": "t",
+          "test": "inactive"
+        },
+        {
+          "key": "s",
+          "test": "inactive"
+        },
+        {
+          "key": "filters",
+          "test": "inactive"
+        },
+        {
+          "key": "textconv",
+          "test": "inactive"
+        },
+        {
+          "key": "batch-all-objects",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "In <type> <object> mode type_from_string dies for any other type once the object resolves, and an object that does not resolve is refused first, so another type is refused in every repository.",
+      "source": "Git 2.55.0 builtin/cat-file.c:cmd_cat_file/cat_one_file; object.c:type_from_string_gently"
+    },
+    {
+      "id": "cli.cat-file.index-name",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "cat-file-index-name",
+      "guard": [
+        {
+          "key": "batch-enabled",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "cat_one_file resolves names with GET_OID_ONLY_TO_DIE, which skips the ':/<text>' commit search, so a name with a leading ':' is an index path; an empty path (':', ':0:') or one starting with '/' (':/text') is never in the index and is refused in every repository.",
+      "source": "Git 2.55.0 builtin/cat-file.c:cat_one_file; object-name.c:get_oid_with_context_1"
+    },
+    {
+      "id": "cli.cat-file.textconv-path",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "object-name-with-path",
+      "guard": [
+        {
+          "key": "batch-enabled",
+          "test": "inactive"
+        },
+        {
+          "key": "textconv",
+          "test": "active"
+        },
+        {
+          "key": "path",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Without --path, GET_OID_REQUIRE_PATH refuses a name that resolves without a path, and a name with no ':' outside @{...} and ^{...} (and no leading ':') cannot name a path, so it is refused in every repository.",
+      "source": "Git 2.55.0 builtin/cat-file.c:cmd_cat_file/cat_one_file; object-name.c:get_oid_with_context_1"
+    },
+    {
+      "id": "cli.cat-file.filters-path",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "object-name-with-path",
+      "guard": [
+        {
+          "key": "batch-enabled",
+          "test": "inactive"
+        },
+        {
+          "key": "filters",
+          "test": "active"
+        },
+        {
+          "key": "path",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "Without --path, GET_OID_REQUIRE_PATH refuses a name that resolves without a path, and a name with no ':' outside @{...} and ^{...} (and no leading ':') cannot name a path, so it is refused in every repository.",
+      "source": "Git 2.55.0 builtin/cat-file.c:cmd_cat_file/cat_one_file; object-name.c:get_oid_with_context_1"
     }
   ],
   "repack": [
