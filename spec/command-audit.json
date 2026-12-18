@@ -25952,7 +25952,7 @@
         "src/commands/diff-tree-closure-corpus.test.ts",
         "test/types/diff-tree-closure-corpus.ts"
       ],
-      "notes": "A diff-tree closure over builtin/diff-tree.c records every refusal site. 2,155 independent Git 2.55.0 outcomes (scripts/diff-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (diff-tree's own words, help and completion words, and samples of the diff and revision options) with thirteen revision and path shapes, and ordered pairs of distinct words with no operand and with two commits. The diff and revision option languages that diff-tree shares with diff and log are compared in full by their own native tests. An unresolvable name, a tree in place of a commit and an object count that depends on the repository are re-run with resolvable commits so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A diff-tree closure over builtin/diff-tree.c records every refusal site. 2,260 independent Git 2.55.0 outcomes (scripts/diff-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (diff-tree's own words, help and completion words, and samples of the diff and revision options) with sixteen revision and path shapes (the root commit, a :/ message search that contains .. and three revisions before \"--\" among them), ordered pairs of distinct words with no operand and with two commits, and fixed sequences for final states. The diff and revision option languages that diff-tree shares with diff and log are compared in full by their own native tests. An unresolvable name, a tree in place of a commit and an object count that depends on the repository are re-run with resolvable commits so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/diff-tree-closure-corpus.json",
@@ -26016,7 +26016,7 @@
               "cmd_diff_tree: <diff_tree_usage>"
             ],
             "disposition": "modeled",
-            "summary": "A word that setup_revisions leaves over other than --stdin and --merge-base (a typed API cannot spell an unknown one), and a call without --stdin that gives no tree, print usage with exit 129 (diff-tree.tree-required). Only words before \"--\" and the ref-listing options can add a tree; with --ignore-missing an empty word adds none (diff-tree.ignore-missing-trees), and whether a listed ref or an unresolvable word adds one is left to Git.",
+            "summary": "A word that setup_revisions leaves over other than --stdin and --merge-base (a typed API cannot spell an unknown one), and a call without --stdin that gives no tree, print usage with exit 129 (diff-tree.tree-required). Only words before \"--\" and the ref-listing options can add a tree; with --ignore-missing an empty word adds none and --default then adds none either, because the skipped word still counts as revision input (diff-tree.ignore-missing-trees), and whether a listed ref or an unresolvable word adds one is left to Git.",
             "evidence": [
               "test/fixtures/diff-tree-closure-corpus.json",
               "src/commands/diff-tree-closure-corpus.test.ts",
@@ -26044,7 +26044,7 @@
               "cmd_diff_tree: --merge-base only works with two commits"
             ],
             "disposition": "modeled",
-            "summary": "--merge-base needs exactly two pending objects. Fewer than two revision words are refused, as are words that are ranges (A..B, A...B, ^A, A^!, A^-), which add a third object or reach the range refusal of diff_get_merge_base (diff-tree.merge-base-revisions); --not with --merge-base is refused in any order (diff-tree.merge-base-not, a restriction: Git accepts a --not that no revision follows). The strict builder checks the revision words at runtime.",
+            "summary": "--merge-base needs exactly two pending objects that are not part of a range. Fewer than two words before \"--\" are refused unless A^@ names the parents (diff-tree.merge-base-count; --ignore-missing can only drop words); with an explicit \"--\" more than two words that each add one object are refused (diff-tree.merge-base-separated-count); a word that starts with \"^\" is a range or a bad revision (diff-tree.merge-base-negative); --not with --merge-base is refused in any order (diff-tree.merge-base-not, a restriction: Git accepts a --not that no revision follows). The strict builder checks the revision words at runtime.",
             "evidence": [
               "test/fixtures/diff-tree-closure-corpus.json",
               "src/commands/diff-tree-closure-corpus.test.ts"
@@ -26055,7 +26055,7 @@
             "kind": "state",
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "With more than two words before \"--\" (a word that is not a revision but names a file is a path), A^@, --ignore-missing or a ref-listing option the number of pending objects depends on the repository; diff_get_merge_base then refuses ranges, finds no or several merge bases, or, for a tree or blob, passes a NULL commit to the merge-base walk, which crashes Git 2.55.0 (SIGSEGV).",
+            "summary": "Without \"--\" a word that is not a revision but names a file is a path, A..B and A...B add one to three objects or name one commit when a side does not resolve (:/x..y), A^! and A^- add a parent only when there is one, A^@ adds the parents, and --ignore-missing and the ref-listing options drop or add objects; so the count beyond those rules depends on the repository. diff_get_merge_base then refuses ranges, finds no or several merge bases, or, for a tree or blob, passes a NULL commit to the merge-base walk, which crashes Git 2.55.0 (SIGSEGV).",
             "reason": "The objects that the words and ref listings name decide the count and the merge bases."
           },
           {
@@ -26086,7 +26086,7 @@
             "kind": "operands",
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "Words before \"--\" are revisions or, when they fail and name a file, paths. An unresolvable word is refused (ambiguous argument or bad revision) and a blob prints an error with exit 0. The argv-decided parts (empty words, a bare ^, an option after an unresolvable word, a bare ..) are modeled by the diff-tree rules and witnessed by the corpus.",
+            "summary": "Words before \"--\" are revisions or, when they fail and name a file, paths. An unresolvable word is refused (ambiguous argument or bad revision); a single blob prints an error with exit 0, and a blob beside another object is refused (unable to read tree). The argv-decided parts (empty words, a bare ^, an option after an unresolvable word, a bare ..) are modeled by the diff-tree rules and witnessed by the corpus.",
             "reason": "Object lookup and the worktree decide what a word names."
           },
           {
@@ -37010,7 +37010,7 @@
               "cmd_shortlog: exit 0"
             ],
             "disposition": "modeled",
-            "summary": "parse_options_step exits with 129 for -h, --help-all, a missing or invalid option value (including the -w and --group callbacks, see wrap-values and group-values) and an unknown option that parse_revision_opt also refuses, and with 0 for a completion helper. The typed API accepts a completion helper only as the sole word, although Git also exits on it after other options (a restriction). --stdin, --filter and --single-worktree are refused where they are reached, because parse_revision_opt hands only the pseudo revision arguments to setup_revisions.",
+            "summary": "parse_options_step exits with 129 for -h, --help-all, a missing or invalid option value (including the -w and --group callbacks, see wrap-values and group-values) and an unknown option that parse_revision_opt also refuses, and with 0 for a completion helper. The typed API accepts a completion helper only as the sole word, although Git also exits on it after other options or a revision (a restriction). --stdin, --filter and --single-worktree are refused where they are reached, because parse_revision_opt hands only the pseudo revision arguments to setup_revisions.",
             "evidence": [
               "test/fixtures/shortlog-closure-corpus.json",
               "src/commands/shortlog-closure-corpus.test.ts",
@@ -37069,7 +37069,7 @@
             ],
             "disposition": "delegated",
             "basis": "terminal",
-            "summary": "Without revisions shortlog reads a log from stdin unless stdin is a terminal (then it uses HEAD); reading stdin refuses more than one group and the trailer and format groups.",
+            "summary": "Without revisions shortlog reads a log from stdin unless stdin is a terminal (then it uses HEAD); reading stdin refuses more than one distinct group type (repeating a group type is one type) and the trailer and format groups.",
             "reason": "Whether stdin is a terminal decides whether stdin is read."
           },
           {

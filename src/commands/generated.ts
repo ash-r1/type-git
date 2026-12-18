@@ -47507,10 +47507,10 @@ const commandSpec73 = {
         'After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw "--" word as the path separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
     },
     {
-      id: 'diff-tree.merge-base-revisions',
+      id: 'diff-tree.merge-base-count',
       kind: 'scalar',
       key: 'operandsBeforeSeparator',
-      parser: 'diff-tree-merge-base-revisions',
+      parser: 'diff-tree-merge-base-count',
       guard: [
         {
           key: 'merge-base',
@@ -47518,14 +47518,6 @@ const commandSpec73 = {
         },
         {
           key: 'stdin',
-          test: 'inactive',
-        },
-        {
-          key: 'ignore-missing',
-          test: 'inactive',
-        },
-        {
-          key: 'not',
           test: 'inactive',
         },
         {
@@ -47573,7 +47565,101 @@ const commandSpec73 = {
       source:
         'Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (--merge-base only works with two commits); diff-lib.c:diff_get_merge_base (--merge-base does not work with ranges)',
       reason:
-        '--merge-base needs exactly two pending objects that are not part of a range. A word with "..", a word that starts with "^" and the A^! and A^- shorthands mark or add objects that diff_get_merge_base refuses, and fewer than two words cannot add two objects. More words, A^@, the ref-listing options and --ignore-missing make the count depend on the repository and are left to Git; so is a range word that fails as a revision but names a file.',
+        '--merge-base needs exactly two pending objects that are not part of a range. One word adds at most one such object (A..B adds a range, and --ignore-missing can only drop words), so fewer than two words before "--" are refused unless A^@ names the parents. The ref-listing options add objects that depend on the repository and are left to Git.',
+    },
+    {
+      id: 'diff-tree.merge-base-separated-count',
+      kind: 'scalar',
+      key: 'operandsBeforeSeparator',
+      parser: 'diff-tree-merge-base-separated-count',
+      guard: [
+        {
+          key: 'merge-base',
+          test: 'active',
+        },
+        {
+          key: 'stdin',
+          test: 'inactive',
+        },
+        {
+          key: 'hasSeparator',
+          test: 'active',
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+        {
+          key: 'all',
+          test: 'inactive',
+        },
+        {
+          key: 'reflog',
+          test: 'inactive',
+        },
+        {
+          key: 'alternate-refs',
+          test: 'inactive',
+        },
+        {
+          key: 'indexed-objects',
+          test: 'inactive',
+        },
+        {
+          key: 'bisect',
+          test: 'inactive',
+        },
+        {
+          key: 'merge',
+          test: 'inactive',
+        },
+        {
+          key: 'branches',
+          test: 'inactive',
+        },
+        {
+          key: 'tags',
+          test: 'inactive',
+        },
+        {
+          key: 'remotes',
+          test: 'inactive',
+        },
+        {
+          key: 'glob',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (--merge-base only works with two commits); revision.c:setup_revisions',
+      reason:
+        'With an explicit "--" every word before it is a revision, so more than two words that each add one object are refused. Without "--" a word that is not a revision but names a file is a path, and A..B, A...B, A^!, A^- and A^@ add a number of objects that depends on the repository; those are left to Git.',
+    },
+    {
+      id: 'diff-tree.merge-base-negative',
+      kind: 'scalar',
+      key: 'operandsBeforeSeparator',
+      parser: 'diff-tree-merge-base-negative',
+      guard: [
+        {
+          key: 'merge-base',
+          test: 'active',
+        },
+        {
+          key: 'stdin',
+          test: 'inactive',
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 diff-lib.c:diff_get_merge_base (--merge-base does not work with ranges); revision.c:handle_revision_arg',
+      reason:
+        'A word that starts with "^" marks its object uninteresting, which --merge-base refuses as a range; a word that does not resolve is refused as a bad revision. With --ignore-missing an unresolvable word is dropped, so that case is left to Git.',
     },
     {
       id: 'diff-tree.merge-base-not',
@@ -47592,7 +47678,7 @@ const commandSpec73 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_pseudo_opt (--not); diff-lib.c:diff_get_merge_base',
       reason:
-        '--not marks every later revision uninteresting, which --merge-base refuses as a range. Git accepts a --not that no revision follows; the typed API refuses --not with --merge-base in any order (a restriction).',
+        '--not marks every later revision uninteresting, which --merge-base refuses as a range. Git accepts a --not that no revision follows (such as --merge-base A B --not); the typed API refuses --not with --merge-base in any order (a restriction).',
     },
     {
       id: 'diff-tree.ignore-missing-trees',
@@ -47610,10 +47696,6 @@ const commandSpec73 = {
         },
         {
           key: 'sole-full-help',
-          test: 'inactive',
-        },
-        {
-          key: 'default',
           test: 'inactive',
         },
         {
@@ -47661,7 +47743,7 @@ const commandSpec73 = {
       source:
         'Git 2.55.0 revision.c:handle_revision_arg (revs->ignore_missing); builtin/diff-tree.c:cmd_diff_tree (no tree and no --stdin: usage)',
       reason:
-        'With --ignore-missing an empty word adds no object, so when every word before "--" is empty diff-tree has no tree and prints its usage (129).',
+        'With --ignore-missing an empty word adds no object, so when every word before "--" is empty diff-tree has no tree and prints its usage (129). --default does not add one, because a skipped word still counts as revision input.',
     },
     {
       id: 'diff-tree.combined-paths-default',
@@ -79159,7 +79241,7 @@ const commandSpec206 = {
           max: 1,
           origin: 'git',
           reason:
-            'The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word after other options.',
+            'The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word after other options or a revision.',
           source:
             'Git 2.55.0 builtin/shortlog.c:cmd_shortlog (parse_options_step PARSE_OPT_COMPLETE: exit 0); parse-options.c:parse_options_step',
         },
@@ -79177,7 +79259,7 @@ const commandSpec206 = {
           max: 1,
           origin: 'git',
           reason:
-            'The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word after other options.',
+            'The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word after other options or a revision.',
           source:
             'Git 2.55.0 builtin/shortlog.c:cmd_shortlog (parse_options_step PARSE_OPT_COMPLETE: exit 0); parse-options.c:parse_options_step',
         },

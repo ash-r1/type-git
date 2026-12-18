@@ -388,7 +388,7 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         const end = words.indexOf('--');
         const revisions = words
           .slice(0, end < 0 ? undefined : end)
-          .filter((word) => !word.startsWith('-'));
+          .filter((word, index, list) => !word.startsWith('-') && list[index - 1] !== '--default');
         if (
           words.includes('--ignore-missing') &&
           revisions.length > 0 &&

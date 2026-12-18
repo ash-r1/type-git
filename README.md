@@ -555,8 +555,8 @@ coverage.
   subcommands, `config` with its 7 subcommands (`config list`, `config get`, `config set`, `config
   unset`, `config rename-section`, `config remove-section` and `config edit`), `check-ignore`,
   `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`, `refs list`,
-  `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `rev-list`, `rev-parse` with `rev-parse --parseopt` and `rev-parse --sq-quote`, and
-  `submodule` with its 11 subcommands (`submodule add`,
+  `cat-file`, `name-rev`, `diff-tree`, `shortlog`, `rev-list`, `rev-parse` with `rev-parse
+  --parseopt` and `rev-parse --sq-quote`, and `submodule` with its 11 subcommands (`submodule add`,
   `submodule foreach`, `submodule init`, `submodule deinit`, `submodule update`, `submodule
   set-branch`, `submodule set-url`, `submodule summary`, `submodule status`, `submodule sync` and
   `submodule absorbgitdirs`), and, checked against git-lfs 3.8.0, `lfs track`, `lfs untrack`,

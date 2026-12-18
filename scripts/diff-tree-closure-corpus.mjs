@@ -136,6 +136,11 @@ const OPERANDS = [
   [operand('nope')],
   [operand('HEAD~1'), operand('HEAD'), ['--'], operand('a')],
   [['--'], operand('a')],
+  // The root commit has no parent, so HEAD~1^! adds one object; :/1..x names the root commit by
+  // its message because 1 does not resolve; before "--" every word is a revision.
+  [operand('HEAD'), operand('HEAD~1^!')],
+  [operand('HEAD'), operand(':/1..x')],
+  [operand('HEAD~1'), operand('HEAD'), operand('HEAD'), ['--'], operand('a')],
 ];
 
 try {
@@ -146,7 +151,7 @@ try {
   for (const args of [
     ['init', '-q', '--template=', '-b', 'main'],
     ['add', '.'],
-    ['commit', '-q', '-m', 'one'],
+    ['commit', '-q', '-m', 'fix 1..x'],
   ]) {
     if (git(args).status !== 0) throw new Error(`Cannot seed the repository: ${args.join(' ')}`);
   }
@@ -185,7 +190,9 @@ try {
     // many objects --merge-base sees.
     if (refused && delegated === undefined) {
       if (argv.includes('--ignore-missing') && argv.includes('nope')) delegated = 'object-resolution';
-      else if (argv.includes('--merge-base') && (revisions.length > 2 || argv.some(listing))) delegated = 'pending-count';
+      else if (argv.includes('--merge-base') && ((revisions.length > 2 && separator < 0) || argv.some(listing))) {
+        delegated = 'pending-count';
+      }
     }
     const site = refused && delegated === undefined ? RULES.find(([pattern]) => pattern.test(diagnostic))?.[1] : undefined;
     if (refused && site === undefined && delegated === undefined) {
@@ -209,8 +216,15 @@ try {
       }
       resolved = !(again.status >= 128 && !isHelp(words, again));
     }
-    // The typed API spells a completion helper only as the sole word (a restriction).
-    const restricted = !refused && argv.some(completion) && argv.length > 2 ? 'completion' : undefined;
+    // The typed API spells a completion helper only as the sole word, and refuses --not with
+    // --merge-base in any order (restrictions).
+    const restricted = refused
+      ? undefined
+      : argv.some(completion) && argv.length > 2
+        ? 'completion'
+        : argv.includes('--merge-base') && argv.includes('--not')
+          ? 'merge-base-not'
+          : undefined;
     cases.push({
       command: 'diff-tree',
       tokens,
@@ -236,6 +250,20 @@ try {
       if (first[0] === '--') continue;
       for (const second of WORDS) if (first !== second && second[0] !== '--') record([first, second, ...tail]);
     }
+  }
+  // Final states that the pairs above do not reach.
+  for (const tokens of [
+    [['--ignore-missing'], operand(''), ['--default', 'HEAD']],
+    [['--merge-base'], ['--ignore-missing'], operand('HEAD')],
+    [['--merge-base'], operand('HEAD~1'), operand('HEAD'), ['--not']],
+    [['--merge-base'], operand('HEAD~1'), operand('HEAD'), operand('HEAD'), ['--']],
+    [['--merge-base'], operand('HEAD~1'), operand(':/1..x'), ['--']],
+    [['-m'], ['-c'], ['--combined-all-paths'], operand('HEAD')],
+    [['--combined-all-paths'], ['-c'], ['-m'], operand('HEAD')],
+    [['--diff-merges', 'on'], ['--combined-all-paths'], operand('HEAD')],
+    [['--diff-merges', 'cc'], ['--combined-all-paths'], operand('HEAD')],
+  ]) {
+    record(tokens);
   }
   if (unexpected.length > 0) throw new Error(`Unexpected diagnostics:\n${unexpected.join('\n')}`);
   const fixture = `${JSON.stringify(

@@ -9145,6 +9145,2623 @@
     {
       "command": "diff-tree",
       "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-h",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--help-all",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--git-completion-helper",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--git-completion-helper-all",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--stdin",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-r"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-r",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-t"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-t",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--root"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--root",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-m"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-m",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-c"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-c",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--cc"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--cc",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--combined-all-paths"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--combined-all-paths",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --combined-all-paths makes no sense without -c or --cc",
+      "site": "revision-final"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-s",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-v"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-v",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--pretty"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--pretty",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--no-commit-id"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--no-commit-id",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--always"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--always",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-p",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--name-only"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--name-only",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-z"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-z",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--find-object",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--find-object=HEAD",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--max-depth",
+          "1"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--max-depth=1",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--ignore-missing",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--all",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--not"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--not",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--no-walk"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--no-walk",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--first-parent"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--first-parent",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-n",
+        "1",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD~1^!"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base=x",
+        "HEAD",
+        "HEAD~1^!"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-h",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--help-all",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--git-completion-helper",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--git-completion-helper-all",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--stdin",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-r"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-r",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-t"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-t",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--root"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--root",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-m"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-m",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-c"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-c",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--cc"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--cc",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--combined-all-paths"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--combined-all-paths",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --combined-all-paths makes no sense without -c or --cc",
+      "site": "revision-final"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-s",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-v"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-v",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--pretty"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--pretty",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--no-commit-id"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--no-commit-id",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--always"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--always",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-p",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--name-only"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--name-only",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-z"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-z",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--find-object",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--find-object=HEAD",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--max-depth",
+          "1"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--max-depth=1",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--ignore-missing",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--all",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--not"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--not",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--no-walk"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--no-walk",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--first-parent"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--first-parent",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-n",
+        "1",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base",
+          "x"
+        ],
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": ":/1..x"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base=x",
+        "HEAD",
+        ":/1..x"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-h"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-h",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "exit": "help",
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--help-all"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--help-all",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--git-completion-helper"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--git-completion-helper",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--git-completion-helper-all"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--git-completion-helper-all",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--stdin"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--stdin",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --merge-base only works with two commits",
+      "site": "merge-base-count"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-r"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-r",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-t"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-t",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--root"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--root",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-m"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-m",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-c"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-c",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--cc"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--cc",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--combined-all-paths"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--combined-all-paths",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --combined-all-paths makes no sense without -c or --cc",
+      "site": "revision-final"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-s"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-s",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-v"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-v",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--pretty"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--pretty",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--no-commit-id"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--no-commit-id",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--always"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--always",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-p",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--name-only"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--name-only",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-z"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-z",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--find-object",
+          "HEAD"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--find-object=HEAD",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--max-depth",
+          "1"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--max-depth=1",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--ignore-missing",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--all"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--all",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--not"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--not",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--no-walk"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--no-walk",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--first-parent"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--first-parent",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-n",
+          "1"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-n",
+        "1",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base",
+          "x"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ],
+        {
+          "operand": "a"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base=x",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--",
+        "a"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
         [
           "-h"
         ],
@@ -50851,6 +53468,245 @@
       "status": 129,
       "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
       "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": ""
+        },
+        [
+          "--default",
+          "HEAD"
+        ]
+      ],
+      "argv": [
+        "diff-tree",
+        "--ignore-missing",
+        "",
+        "--default=HEAD"
+      ],
+      "valid": false,
+      "status": 129,
+      "diagnostic": "usage: git diff-tree [--stdin] [-m] [-s] [-v] [--no-commit-id] [--pretty]",
+      "site": "usage"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        [
+          "--ignore-missing"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base",
+        "--ignore-missing",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --merge-base only works with two commits",
+      "site": "merge-base-count"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--not"
+        ]
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base",
+        "HEAD~1",
+        "HEAD",
+        "--not"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": "",
+      "restricted": "merge-base-not"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": "HEAD"
+        },
+        {
+          "operand": "HEAD"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base",
+        "HEAD~1",
+        "HEAD",
+        "HEAD",
+        "--"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --merge-base only works with two commits",
+      "site": "merge-base-count"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--merge-base"
+        ],
+        {
+          "operand": "HEAD~1"
+        },
+        {
+          "operand": ":/1..x"
+        },
+        [
+          "--"
+        ]
+      ],
+      "argv": [
+        "diff-tree",
+        "--merge-base",
+        "HEAD~1",
+        ":/1..x",
+        "--"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "-m"
+        ],
+        [
+          "-c"
+        ],
+        [
+          "--combined-all-paths"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "-m",
+        "-c",
+        "--combined-all-paths",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--combined-all-paths"
+        ],
+        [
+          "-c"
+        ],
+        [
+          "-m"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--combined-all-paths",
+        "-c",
+        "-m",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--diff-merges",
+          "on"
+        ],
+        [
+          "--combined-all-paths"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--diff-merges=on",
+        "--combined-all-paths",
+        "HEAD"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: --combined-all-paths makes no sense without -c or --cc",
+      "site": "revision-final"
+    },
+    {
+      "command": "diff-tree",
+      "tokens": [
+        [
+          "--diff-merges",
+          "cc"
+        ],
+        [
+          "--combined-all-paths"
+        ],
+        {
+          "operand": "HEAD"
+        }
+      ],
+      "argv": [
+        "diff-tree",
+        "--diff-merges=cc",
+        "--combined-all-paths",
+        "HEAD"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     }
   ]
 }

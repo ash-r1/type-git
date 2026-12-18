@@ -68021,7 +68021,7 @@
           }
         }
       ],
-      "rules": 41,
+      "rules": 43,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -69406,12 +69406,12 @@
           "[\"HEAD~1\",\"HEAD\"]",
           "[\"HEAD\",\"HEAD\",\"HEAD\"]",
           "[\"HEAD~1..HEAD\"]",
-          "[\"HEAD~1...HEAD\"]",
+          "[\"HEAD~1...HEAD\",\"HEAD\"]",
           "[\"^HEAD~1\",\"HEAD\"]",
           "[\"HEAD^!\"]",
-          "[\"HEAD^-1\",\"HEAD\"]",
+          "[\"HEAD^-\",\"HEAD\",\"HEAD\"]",
           "[\"^\",\"HEAD\"]",
-          "[\"HEAD^{tree}\",\"HEAD\"]",
+          "[\":/a..b\",\"HEAD\"]",
           "[\"\",\"\"]",
           "[\"\",\"HEAD\"]",
           "[\"~1\",\"-x\"]",
@@ -69452,8 +69452,8 @@
         ]
       },
       "total": "1335803115339543600911866918451879361650388082124600408689423940199225753600000000000000000000000000000000000000",
-      "accepted": "149063985733434637804740478296198789079343025279860386484211499642513836995719987200000000000000000000000000",
-      "nodes": 2310836,
+      "accepted": "146883865068117891303448511920937890816170674110532511962931839951285425326469939200000000000000000000000000",
+      "nodes": 2701530,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -69487,7 +69487,9 @@
         "diff-tree.tree-required": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
         "diff-tree.unresolvable-first-word": "{\"operand0\":\"~\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.end-of-options-separator-word": "{\"end-of-options\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"--\"],\"pathsAfterSeparator\":[],\"separator-operand\":\"--\"}",
-        "diff-tree.merge-base-revisions": "{\"merge-base\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"sole-full-help\":true}",
+        "diff-tree.merge-base-count": "{\"merge-base\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"sole-full-help\":true}",
+        "diff-tree.merge-base-separated-count": "{\"hasSeparator\":true,\"merge-base\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD\",\"HEAD\",\"HEAD\"],\"pathsAfterSeparator\":[]}",
+        "diff-tree.merge-base-negative": "{\"merge-base\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"^value\"],\"pathsAfterSeparator\":[],\"tags\":\"\"}",
         "diff-tree.merge-base-not": "{\"merge-base\":true,\"not\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-tree.ignore-missing-trees": "{\"ignore-missing\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.combined-paths-default": "{\"combined-all-paths\":true,\"diff-merges\":\"on\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",

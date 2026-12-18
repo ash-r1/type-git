@@ -54,7 +54,12 @@ import {
   parseConfigParameters,
 } from './config-parameters.js';
 import { validConfigSectionName, validConfigSetValue, validConfigUrl } from './config-values.js';
-import { diffTreeIgnoreMissingTrees, diffTreeMergeBaseRevisions } from './diff-tree.js';
+import {
+  diffTreeIgnoreMissingTrees,
+  diffTreeMergeBaseCount,
+  diffTreeMergeBaseNegative,
+  diffTreeMergeBaseSeparatedCount,
+} from './diff-tree.js';
 import {
   type GitDecimalCallbacks,
   type GitDecimalParser,
@@ -231,7 +236,9 @@ export type GitScalarParser =
   | 'cat-file-object-filter'
   | 'object-name-with-path'
   | 'cat-file-index-name'
-  | 'diff-tree-merge-base-revisions'
+  | 'diff-tree-merge-base-count'
+  | 'diff-tree-merge-base-separated-count'
+  | 'diff-tree-merge-base-negative'
   | 'diff-tree-ignore-missing-trees'
   | PushRefspecParser
   | ConfigParameterParser;
@@ -424,8 +431,14 @@ export function parseGitScalar(
   if (parser === 'cat-file-object-filter') {
     return { valid: catFileFilterSupported(value), value };
   }
-  if (parser === 'diff-tree-merge-base-revisions') {
-    return { valid: diffTreeMergeBaseRevisions(value), value };
+  if (parser === 'diff-tree-merge-base-count') {
+    return { valid: diffTreeMergeBaseCount(value), value };
+  }
+  if (parser === 'diff-tree-merge-base-separated-count') {
+    return { valid: diffTreeMergeBaseSeparatedCount(value), value };
+  }
+  if (parser === 'diff-tree-merge-base-negative') {
+    return { valid: diffTreeMergeBaseNegative(value), value };
   }
   if (parser === 'diff-tree-ignore-missing-trees') {
     return { valid: diffTreeIgnoreMissingTrees(value), value };

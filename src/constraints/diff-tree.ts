@@ -3,32 +3,59 @@
  * diff-lib.c:diff_get_merge_base) that the words before "--" decide on their own.
  */
 
-/** A word whose revision setup marks an object uninteresting or adds a computed one. */
-function rangeLike(word: string): boolean {
-  return word.includes('..') || (word.startsWith('^') && word !== '^') || /\^(!|-\d*)$/.test(word);
-}
+/** A^@ adds the parents of A, whose number depends on the repository. */
+const parents = (word: string): boolean => word.endsWith('^@');
 
 /**
- * --merge-base needs exactly two pending objects, neither from a range: A..B, A...B, ^A, A^!
- * and A^- mark or add objects that diff_get_merge_base refuses, and fewer than two words cannot
- * add two objects. More words can still be valid, because a word that is not a revision but
- * names a file is a path, and A^@ adds the parents of A; both depend on the repository and are
- * left to Git.
+ * A word whose object count depends on the repository: A..B and A...B add one to three objects
+ * (or name one commit when a side fails, as :/x..y can), and A^! and A^- add a parent each when
+ * there is one.
  */
-export function diffTreeMergeBaseRevisions(value: unknown): boolean {
-  if (!(Array.isArray(value) && value.every((word) => typeof word === 'string'))) {
-    return value === undefined;
-  }
-  const words = value as string[];
-  if (words.some(rangeLike)) {
-    return false;
-  }
-  return words.some((word) => word.endsWith('^@')) || words.length >= 2;
+const computed = (word: string): boolean => word.includes('..') || /\^(!|-\d*)$/.test(word);
+
+/** Narrow a state value to the list of revision words. */
+function words(value: unknown): string[] | undefined {
+  return Array.isArray(value) && value.every((word) => typeof word === 'string')
+    ? (value as string[])
+    : undefined;
 }
 
 /**
- * With --ignore-missing an empty word adds no object, so a list of empty words leaves
- * diff-tree without a tree and it prints its usage.
+ * --merge-base needs exactly two pending objects. One word adds at most one object that is not
+ * part of a range (a range is refused too), so fewer than two words are refused unless A^@
+ * names the parents.
+ */
+export function diffTreeMergeBaseCount(value: unknown): boolean {
+  const list = words(value);
+  return list === undefined ? value === undefined : list.length >= 2 || list.some(parents);
+}
+
+/**
+ * Before an explicit "--" every word is a revision, so more than two words that each add one
+ * object are refused.
+ */
+export function diffTreeMergeBaseSeparatedCount(value: unknown): boolean {
+  const list = words(value);
+  return list === undefined
+    ? value === undefined
+    : list.length <= 2 || list.some((word) => parents(word) || computed(word));
+}
+
+/**
+ * A word that starts with "^" marks its object uninteresting, which diff_get_merge_base refuses
+ * as a range; when it does not resolve, setup_revisions refuses it as a bad revision.
+ */
+export function diffTreeMergeBaseNegative(value: unknown): boolean {
+  const list = words(value);
+  return list === undefined
+    ? value === undefined
+    : !list.some((word) => word.startsWith('^') && word !== '^');
+}
+
+/**
+ * With --ignore-missing an empty word adds no object, so when every word is empty diff-tree has
+ * no tree and prints its usage. (--default does not help: a skipped word still counts as
+ * revision input.)
  */
 export function diffTreeIgnoreMissingTrees(value: unknown): boolean {
   return !Array.isArray(value) || value.length === 0 || value.some((word) => word !== '');
