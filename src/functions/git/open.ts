@@ -299,22 +299,22 @@ async function assertDataOnlySubmoduleConfigs(
  * `credentialHelper` is the same setting as `credential.helper`; `ignoreSystemConfig` sets
  * `GIT_CONFIG_NOSYSTEM`. The credential fields are checked when the runner is created.
  */
-function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
+function toCliRunnerOptions(fn: OpenFunctionName, opts?: GitOpenOptions): CliRunnerOptions {
   if (!opts) {
     return {};
   }
   if (opts.ignoreSystemConfig !== undefined && typeof opts.ignoreSystemConfig !== 'boolean') {
-    throw new GitArgumentError('open: ignoreSystemConfig must be a boolean');
+    throw new GitArgumentError(`${fn}: ignoreSystemConfig must be a boolean`);
   }
   const credential = opts.credential;
   if (credential !== undefined && (typeof credential !== 'object' || credential === null)) {
-    throw new GitArgumentError('open: credential must be an object');
+    throw new GitArgumentError(`${fn}: credential must be an object`);
   }
   if (
     opts.credentialHelper !== undefined &&
     (typeof opts.credentialHelper !== 'string' || opts.credentialHelper.includes('\0'))
   ) {
-    throw new GitArgumentError('open: credentialHelper must be a string without NUL');
+    throw new GitArgumentError(`${fn}: credentialHelper must be a string without NUL`);
   }
   if (
     opts.credentialHelper !== undefined &&
@@ -322,7 +322,7 @@ function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
     opts.credentialHelper !== credential.helper
   ) {
     throw new GitArgumentError(
-      'open: credentialHelper and credential.helper name different helpers; set only one.',
+      `${fn}: credentialHelper and credential.helper name different helpers; set only one.`,
     );
   }
   const merged =
@@ -340,7 +340,7 @@ function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
     localizedMessages: opts.localizedMessages,
     pathPrefix: opts.pathPrefix,
     home: opts.home,
-    // Replaces the credential configured on createGit as a whole.
+    // Replaces the credential configured on the context as a whole.
     ...(merged !== undefined ? { credential: merged } : {}),
     configOverrides: opts.untrusted === true ? untrustedRepoConfigOverrides() : [],
   };
@@ -368,7 +368,7 @@ export async function openRepo(
   path: string,
   opts?: GitOpenOptions,
 ): Promise<WorktreeRepo> {
-  const repo = await openAnyRepo(ctx, path, opts);
+  const repo = await openRepository('openRepo', ctx, path, opts);
 
   if (!('workdir' in repo)) {
     throw new GitError(
@@ -400,7 +400,7 @@ export async function openBareRepo(
   path: string,
   opts?: GitOpenOptions,
 ): Promise<BareRepo> {
-  const repo = await openAnyRepo(ctx, path, opts);
+  const repo = await openRepository('openBareRepo', ctx, path, opts);
 
   if ('workdir' in repo) {
     throw new GitError(
@@ -441,13 +441,25 @@ export async function openAnyRepo(
   path: string,
   opts?: GitOpenOptions,
 ): Promise<WorktreeRepo | BareRepo> {
+  return await openRepository('openAnyRepo', ctx, path, opts);
+}
+
+/** The public open functions, named in their argument errors. */
+type OpenFunctionName = 'openRepo' | 'openBareRepo' | 'openAnyRepo';
+
+async function openRepository(
+  fn: OpenFunctionName,
+  ctx: GitContext,
+  path: string,
+  opts?: GitOpenOptions,
+): Promise<WorktreeRepo | BareRepo> {
   const runner = contextRunner(ctx);
   // A non-boolean value must not silently keep the permissive `--git-dir` fallback.
   if (opts?.probeBare !== undefined && typeof opts.probeBare !== 'boolean') {
-    throw new GitArgumentError('open: probeBare must be a boolean');
+    throw new GitArgumentError(`${fn}: probeBare must be a boolean`);
   }
   // Validates the options before any process starts.
-  const runnerOptions = opts ? toCliRunnerOptions(opts) : undefined;
+  const runnerOptions = opts ? toCliRunnerOptions(fn, opts) : undefined;
   // Creating the runner checks the credential configuration, also before any process starts.
   const repoRunner = runnerOptions ? runner.withOptions(runnerOptions) : runner;
   if (opts?.untrusted === true) {

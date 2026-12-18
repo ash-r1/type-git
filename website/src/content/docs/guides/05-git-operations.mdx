@@ -3,100 +3,58 @@ title: Git Operations
 description: Branch, stash, tag, LFS, and worktree operations
 ---
 
-## Key Interfaces
+## Key Types
 
-### TypeGit
+### GitContext
 
-Pre-configured convenience class for each runtime:
-
-```typescript
-import { TypeGit } from 'type-git/node';
-
-const git = new TypeGit();
-// Automatically configured with Node.js adapters
-```
-
-**When to use:** Most applications. Simplest way to get started.
-
-### Git
-
-The core interface for repository-agnostic operations:
+A plain object holding the runtime adapters and the settings shared by every command:
 
 ```typescript
-interface Git {
-  open(path: string): Promise<WorktreeRepo | BareRepo>;
-  clone(url: string, path: string, opts?: CloneOpts): Promise<WorktreeRepo | BareRepo>;
-  init(path: string, opts?: InitOpts): Promise<WorktreeRepo | BareRepo>;
-  lsRemote(url: string, opts?: LsRemoteOpts): Promise<LsRemoteResult>;
-  version(): Promise<string>;
-  raw(argv: string[]): Promise<RawResult>;
-}
+import type { GitContext } from 'type-git';
+import { createContext, node } from 'type-git/node';
+
+// With the helper
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' } });
+
+// Or written by hand
+const plain = { runtime: node, env: { GIT_TERMINAL_PROMPT: '0' } } satisfies GitContext;
 ```
 
-**When to use:** When you need the underlying interface, or when using `createGit()` with custom adapters.
+Context functions take it as their first argument:
+
+```typescript
+git.openRepo(ctx, path, opts?): Promise<WorktreeRepo>;
+git.openBareRepo(ctx, path, opts?): Promise<BareRepo>;
+git.openAnyRepo(ctx, path, opts?): Promise<WorktreeRepo | BareRepo>;
+git.clone(ctx, url, path, opts?): Promise<WorktreeRepo | BareRepo>; // narrowed by bare/mirror
+git.init(ctx, path, opts?): Promise<WorktreeRepo | BareRepo>; // narrowed by bare
+git.lsRemote(ctx, url, opts?): Promise<LsRemoteResult>;
+git.version(ctx): Promise<string>;
+git.checkVersion(ctx, opts?): Promise<string>; // throws when Git is too old
+git.raw(ctx, argv, opts?): Promise<RawResult>;
+```
 
 ### WorktreeRepo
 
-Standard repository with working directory:
+A handle for a standard repository with a working directory: `{ kind: 'worktree', workdir }`.
+Every repository function accepts it:
 
 ```typescript
-interface WorktreeRepo {
-  readonly workdir: string;
-
-  // Core operations
-  status(opts?: StatusOpts): Promise<StatusPorcelain>;
-  log(opts?: LogOpts): Promise<Commit[]>;
-  add(paths: string[], opts?: AddOpts): Promise<void>;
-  commit(opts?: CommitOpts): Promise<CommitResult>;
-
-  // Remote operations
-  fetch(opts?: FetchOpts): Promise<void>;
-  push(opts?: PushOpts): Promise<void>;
-  pull(opts?: PullOpts): Promise<void>;
-
-  // Nested operations
-  branch: BranchOperations;
-  stash: StashOperations;
-  tag: TagOperations;
-  lfs: LfsOperations;
-  lfsExtra: LfsExtraOperations;
-  worktree: WorktreeOperations;
-
-  // Raw access
-  raw(argv: string[]): Promise<RawResult>;
-}
+git.status(repo, opts?): Promise<StatusPorcelain>;
+git.log(repo, opts?): Promise<Commit[]>;
+git.add(repo, paths, opts?): Promise<void>;
+git.commit(repo, opts?): Promise<CommitResult>;
+git.fetch(repo, opts?): Promise<void>;
+git.push(repo, opts?): Promise<void>;
+git.pull(repo, opts?): Promise<void>;
+git.raw(repo, argv, opts?): Promise<RawResult>;
 ```
 
 ### BareRepo
 
-Repository without working directory (mirrors, servers):
-
-```typescript
-interface BareRepo {
-  readonly gitDir: string;
-
-  fetch(opts?: FetchOpts): Promise<void>;
-  push(opts?: PushOpts): Promise<void>;
-  raw(argv: string[]): Promise<RawResult>;
-}
-```
-
-**Note:** Bare repos have limited operations since there's no working directory.
-
-### CliRunner
-
-Low-level command execution engine:
-
-```typescript
-class CliRunner {
-  constructor(adapters: RuntimeAdapters, options?: CliRunnerOptions);
-
-  run(context: ExecutionContext, args: string[], opts?: ExecOpts): Promise<RawResult>;
-  runOrThrow(context: ExecutionContext, args: string[], opts?: ExecOpts): Promise<RawResult>;
-}
-```
-
-**When to use:** Building custom git wrappers or extending type-git.
+A handle for a repository without a working directory (mirrors, servers):
+`{ kind: 'bare', gitDir }`. Only the functions that work without a working directory accept it,
+such as `fetch`, `push`, `lsRemote` and `raw`. Passing a `BareRepo` to `status` is a type error.
 
 ### GitError
 
@@ -104,73 +62,97 @@ Structured error with semantic information:
 
 ```typescript
 class GitError extends Error {
-  readonly kind: 'NonZeroExit' | 'Aborted' | 'SpawnFailed';
-  readonly category: GitErrorCategory;
-  readonly exitCode: number;
-  readonly stdout: string;
-  readonly stderr: string;
-  readonly argv: string[];
+  readonly kind: GitErrorKind; // 'NonZeroExit' | 'Aborted' | 'SpawnFailed' | ...
+  readonly category: GitErrorCategory; // 'auth' | 'network' | 'conflict' | ...
+  readonly context: {
+    argv?: string[];
+    workdir?: string;
+    gitDir?: string;
+    exitCode?: number;
+    stdout?: string;
+    stderr?: string;
+    // ...
+  };
+  isRetryable(): boolean;
+  needsAuthentication(): boolean;
 }
 ```
 
-## Nested Operations
+Invalid arguments are rejected before Git runs, with a `GitArgumentError`.
 
-Several operations are grouped under namespaced properties:
+## Grouped Operations
+
+Related operations share a name prefix.
 
 ### branch
 
 ```typescript
-await repo.branch.list();                    // List branches
-await repo.branch.current();                 // Get current branch name
-await repo.branch.create('feature-x');       // Create branch
-await repo.branch.delete('old-branch');      // Delete branch
-await repo.branch.rename('old', 'new');      // Rename branch
+await git.branchList(repo); // List branches
+await git.branchCurrent(repo); // Get current branch name (null when detached)
+await git.branchCreate(repo, 'feature-x'); // Create branch
+await git.branchDelete(repo, 'old-branch'); // Delete branch
+await git.branchRename(repo, 'old', 'new'); // Rename branch
 ```
 
 ### stash
 
 ```typescript
-await repo.stash.list();                     // List stash entries
-await repo.stash.push({ message: 'WIP' });   // Stash changes
-await repo.stash.pop();                      // Pop latest stash
-await repo.stash.apply({ index: 1 });        // Apply specific stash
-await repo.stash.drop(0);                    // Drop stash entry
-await repo.stash.clear();                    // Clear all stashes
+await git.stashList(repo); // List stash entries
+await git.stashPush(repo, { message: 'WIP' }); // Stash changes
+await git.stashPop(repo); // Pop latest stash
+await git.stashApply(repo, { index: 1 }); // Apply specific stash
+await git.stashDrop(repo, 0); // Drop stash entry
+await git.stashClear(repo); // Clear all stashes
 ```
 
 ### tag
 
 ```typescript
-await repo.tag.list();                       // List tags
-await repo.tag.create('v1.0.0');             // Create lightweight tag
-await repo.tag.create('v1.0.0', {            // Create annotated tag
-  message: 'Release 1.0'
+await git.tagList(repo); // List tags
+await git.tagCreate(repo, 'v1.0.0'); // Create lightweight tag
+await git.tagCreate(repo, 'v1.0.0', {
+  // Create annotated tag
+  message: 'Release 1.0',
 });
-await repo.tag.delete('old-tag');            // Delete tag
-await repo.tag.show('v1.0.0');               // Get tag info
+await git.tagDelete(repo, 'old-tag'); // Delete tag
+await git.tagShow(repo, 'v1.0.0'); // Get tag info
 ```
 
-### lfs / lfsExtra
+### LFS
+
+The LFS functions are in the `type-git/lfs` entry:
 
 ```typescript
+import * as lfs from 'type-git/lfs';
+
 // Basic LFS
-await repo.lfs.pull();
-await repo.lfs.push();
-await repo.lfs.status();
+await lfs.lfsPull(repo);
+await lfs.lfsPush(repo);
+await lfs.lfsStatus(repo);
 
 // Advanced LFS (2-phase patterns)
-await repo.lfsExtra.preUpload();
-await repo.lfsExtra.preDownload({ ref: 'main' });
+await lfs.lfsPreUpload(repo);
+await lfs.lfsPreDownload(repo, { ref: 'main' });
 ```
+
+`git.setLfsMode(repo, mode)` stays in the main entry because it changes how `switch`, `restore`,
+`reset`, `merge`, `pull`, `rebase` and the other commands that check out files treat LFS files.
 
 ### worktree
 
 ```typescript
-await repo.worktree.list();                  // List worktrees
-await repo.worktree.add('./wt', {            // Add worktree
-  branch: 'feature-x'
+await git.worktreeList(repo); // List worktrees
+const wt = await git.worktreeAdd(repo, './wt', {
+  // Add worktree; returns its WorktreeRepo handle
+  branch: 'feature-x',
 });
-await repo.worktree.remove('./wt');          // Remove worktree
-await repo.worktree.lock('./wt');            // Lock worktree
-await repo.worktree.unlock('./wt');          // Unlock worktree
+await git.worktreeLock(repo, './wt'); // Lock worktree
+await git.worktreeUnlock(repo, './wt'); // Unlock worktree
+await git.worktreeRemove(repo, './wt'); // Remove worktree
 ```
+
+## Other Entries
+
+- `type-git/plumbing`: plumbing commands such as `revParse` and `lsTree`
+- `type-git/legacy`: commands kept for compatibility, such as `checkout`
+- `type-git/strict`: `command(target, name, args)`, checked against Git's option grammar

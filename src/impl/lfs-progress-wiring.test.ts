@@ -8,12 +8,11 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import type { RuntimeAdapters } from '../core/adapters.js';
 import type { LfsProgress } from '../core/types.js';
+import { createBareRepo, createWorktreeRepo } from '../internal/repo-state.js';
 import { CliRunner } from '../runner/cli-runner.js';
-import { BareRepoImpl } from './bare-repo-impl.js';
-import { GitImpl } from './git-impl.js';
-import { WorktreeRepoImpl } from './worktree-repo-impl.js';
 
 // Mock adapters whose spawn emits LFS upload/download progress lines on stderr.
 function createMockAdapters(): RuntimeAdapters {
@@ -51,10 +50,10 @@ function createMockAdapters(): RuntimeAdapters {
 describe('onLfsProgress wiring', () => {
   it('clone forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
-    const git = new GitImpl({ adapters, skipVersionCheck: true });
+    const git = { runtime: adapters };
     const events: LfsProgress[] = [];
 
-    await git.clone('https://example.com/repo.git', '/dest', {
+    await tg.clone(git, 'https://example.com/repo.git', '/dest', {
       onLfsProgress: (p) => events.push(p),
     });
 
@@ -73,10 +72,10 @@ describe('onLfsProgress wiring', () => {
 
   it('worktree push forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
 
-    await repo.push({ onLfsProgress: (p) => events.push(p) });
+    await tg.push(repo, { onLfsProgress: (p) => events.push(p) });
 
     expect(events.length).toBeGreaterThan(0);
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
@@ -90,10 +89,10 @@ describe('onLfsProgress wiring', () => {
 
   it('bare push forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
-    const repo = new BareRepoImpl(new CliRunner(adapters), '/repo.git');
+    const repo = createBareRepo(new CliRunner(adapters), '/repo.git');
     const events: LfsProgress[] = [];
 
-    await repo.push({ onLfsProgress: (p) => events.push(p) });
+    await tg.push(repo, { onLfsProgress: (p) => events.push(p) });
 
     expect(events.length).toBeGreaterThan(0);
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
@@ -107,10 +106,10 @@ describe('onLfsProgress wiring', () => {
 
   it('pull forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
 
-    await repo.pull({ onLfsProgress: (p) => events.push(p) });
+    await tg.pull(repo, { onLfsProgress: (p) => events.push(p) });
 
     expect(events.length).toBeGreaterThan(0);
     // The progress gate is broadened to onProgress || onLfsProgress, so
@@ -129,10 +128,10 @@ describe('onLfsProgress wiring', () => {
   // GIT_LFS_FORCE_PROGRESS env var, so these tests assert only on that.
   it('lfs.pull forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
 
-    await repo.lfs.pull({ onLfsProgress: (p) => events.push(p) });
+    await tg.lfsPull(repo, { onLfsProgress: (p) => events.push(p) });
 
     expect(events.length).toBeGreaterThan(0);
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
@@ -145,10 +144,10 @@ describe('onLfsProgress wiring', () => {
 
   it('lfs.push forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
 
-    await repo.lfs.push({ onLfsProgress: (p) => events.push(p) });
+    await tg.lfsPush(repo, { onLfsProgress: (p) => events.push(p) });
 
     expect(events.length).toBeGreaterThan(0);
     expect(adapters.exec.spawn).toHaveBeenCalledWith(
@@ -161,10 +160,10 @@ describe('onLfsProgress wiring', () => {
 
   it('lfs.fetch forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
 
-    await repo.lfs.fetch({ onLfsProgress: (p) => events.push(p) });
+    await tg.lfsFetch(repo, { onLfsProgress: (p) => events.push(p) });
 
     expect(events.length).toBeGreaterThan(0);
     // LFS fetch uses the progress environment variable, not --progress.
@@ -180,11 +179,11 @@ describe('onLfsProgress wiring', () => {
 
   it('lfsExtra.preUpload forwards onLfsProgress to the runner', async () => {
     const adapters = createMockAdapters();
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
 
     // Provide explicit OIDs so the batched `git lfs push` runs (skips ls-files).
-    await repo.lfsExtra.preUpload({
+    await tg.lfsPreUpload(repo, {
       oids: ['a'.repeat(64)],
       onLfsProgress: (p) => events.push(p),
     });
@@ -210,10 +209,10 @@ describe('onLfsProgress wiring', () => {
         ? Promise.resolve({ stdout: listing, stderr: '', exitCode: 0, aborted: false })
         : progressSpawn!(opts, handlers),
     );
-    const repo = new WorktreeRepoImpl(new CliRunner(adapters), '/repo');
+    const repo = createWorktreeRepo(new CliRunner(adapters), '/repo');
     const events: LfsProgress[] = [];
 
-    await repo.lfsExtra.preDownload({
+    await tg.lfsPreDownload(repo, {
       ref: 'main',
       onLfsProgress: (p) => events.push(p),
     });

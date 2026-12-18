@@ -5,14 +5,14 @@
  * Run with: bun test test/bun/smoke.test.ts
  */
 
+import * as tg from '../support/api.js';
 import { describe, test, expect, beforeAll, afterAll, beforeEach, afterEach } from 'bun:test';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BunExecAdapter } from '../../src/adapters/bun/exec.js';
 import { BunFsAdapter } from '../../src/adapters/bun/fs.js';
-import { createBunAdapters } from '../../src/adapters/bun/index.js';
-import { createGit } from '../../src/impl/git-impl.js';
+import { createBunAdapters, createContext } from '../../src/adapters/bun/index.js';
 
 /**
  * Whether to use legacy Git version mode.
@@ -397,13 +397,11 @@ describe('Integration', () => {
 
 describe('High-level API with Bun', () => {
   let tempDir: string;
-  let git: Awaited<ReturnType<typeof createGit>>;
+  let git: tg.GitContext;
 
   beforeAll(async () => {
-    git = await createGit({
-      adapters: createBunAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    git = { runtime: createBunAdapters() };
+    await tg.checkVersion(git, { legacy: USE_LEGACY_VERSION });
   });
 
   beforeEach(async () => {
@@ -416,7 +414,7 @@ describe('High-level API with Bun', () => {
 
   test('can init a repository', async () => {
     const repoPath = join(tempDir, 'repo');
-    const repo = await git.init(repoPath);
+    const repo = await tg.init(git, repoPath);
 
     expect('workdir' in repo).toBe(true);
     if ('workdir' in repo) {
@@ -426,23 +424,23 @@ describe('High-level API with Bun', () => {
 
   test('can add and commit files', async () => {
     const repoPath = join(tempDir, 'repo');
-    const repo = await git.init(repoPath);
+    const repo = await tg.init(git, repoPath);
 
     if ('workdir' in repo) {
       // Configure git user
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
 
       // Create and add a file
       await writeFile(join(repoPath, 'test.txt'), 'hello bun');
-      await repo.add('test.txt');
+      await tg.add(repo, 'test.txt');
 
       // Check status
-      const status = await repo.status();
+      const status = await tg.status(repo);
       expect(status.entries.some((e) => e.path === 'test.txt' && e.index === 'A')).toBe(true);
 
       // Commit
-      const result = await repo.commit({ message: 'Initial commit' });
+      const result = await tg.commit(repo, { message: 'Initial commit' });
       expect(result.hash).toBeDefined();
       expect(result.hash.length).toBeGreaterThan(0);
     }
@@ -450,116 +448,117 @@ describe('High-level API with Bun', () => {
 
   test('can create and list branches', async () => {
     const repoPath = join(tempDir, 'repo');
-    const repo = await git.init(repoPath, { initialBranch: 'main' });
+    const repo = await tg.init(git, repoPath, { initialBranch: 'main' });
 
     if ('workdir' in repo) {
       // Create initial commit
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await writeFile(join(repoPath, 'README.md'), '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
 
       // Create a new branch
-      await repo.branch.create('feature');
+      await tg.branchCreate(repo, 'feature');
 
       // List branches
-      const branches = await repo.branch.list();
+      const branches = await tg.branchList(repo);
       expect(branches.some((b) => b.name === 'main')).toBe(true);
       expect(branches.some((b) => b.name === 'feature')).toBe(true);
 
       // Get current branch
-      const current = await repo.branch.current();
+      const current = await tg.branchCurrent(repo);
       expect(current).toBe('main');
     }
   });
 
   test('can checkout branches', async () => {
     const repoPath = join(tempDir, 'repo');
-    const repo = await git.init(repoPath, { initialBranch: 'main' });
+    const repo = await tg.init(git, repoPath, { initialBranch: 'main' });
 
     if ('workdir' in repo) {
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await writeFile(join(repoPath, 'README.md'), '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
 
       // Create and checkout a new branch
-      await repo.checkout('feature', { createBranch: true });
+      await tg.checkout(repo, 'feature', { createBranch: true });
 
-      const current = await repo.branch.current();
+      const current = await tg.branchCurrent(repo);
       expect(current).toBe('feature');
     }
   });
 
   test('can use stash operations', async () => {
     const repoPath = join(tempDir, 'repo');
-    const repo = await git.init(repoPath);
+    const repo = await tg.init(git, repoPath);
 
     if ('workdir' in repo) {
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await writeFile(join(repoPath, 'README.md'), '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
 
       // Modify file
       await writeFile(join(repoPath, 'README.md'), '# Modified');
 
       // Stash changes
-      await repo.stash.push({ message: 'WIP' });
+      await tg.stashPush(repo, { message: 'WIP' });
 
       // List stash
-      const stashList = await repo.stash.list();
+      const stashList = await tg.stashList(repo);
       expect(stashList.length).toBe(1);
       expect(stashList[0].message).toContain('WIP');
 
       // Pop stash
-      await repo.stash.pop();
-      const stashListAfter = await repo.stash.list();
+      await tg.stashPop(repo);
+      const stashListAfter = await tg.stashList(repo);
       expect(stashListAfter.length).toBe(0);
     }
   });
 
   test('can create and list tags', async () => {
     const repoPath = join(tempDir, 'repo');
-    const repo = await git.init(repoPath);
+    const repo = await tg.init(git, repoPath);
 
     if ('workdir' in repo) {
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await writeFile(join(repoPath, 'README.md'), '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
 
       // Create tag
-      await repo.tag.create('v1.0.0', { message: 'Release 1.0.0' });
+      await tg.tagCreate(repo, 'v1.0.0', { message: 'Release 1.0.0' });
 
       // List tags
-      const tags = await repo.tag.list();
+      const tags = await tg.tagList(repo);
       expect(tags).toContain('v1.0.0');
     }
   });
 });
 
-import { TypeGit } from '../../src/adapters/bun/index.js';
 import { checkRepositoryContract } from '../contracts/repository.js';
 
-test('shared repository contracts through the Bun TypeGit entrypoint', async () => {
+test('shared repository contracts through the Bun entrypoint', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-bun-contracts-'));
   try {
-    const git = await TypeGit.create({ home: directory, companionBinaries: { gitk: 'git' }, useLegacyVersion: USE_LEGACY_VERSION });
+    const git = createContext({ home: directory, companionBinaries: { gitk: 'git' } });
+    await tg.checkVersion(git, { legacy: USE_LEGACY_VERSION });
     await checkRepositoryContract(git, directory, (path, value) => writeFile(path, value));
   } finally { await rm(directory, { recursive: true, force: true }); }
 });
 
 import { checkWorkflowContract } from '../contracts/workflow.js';
 
-test('shared workflow contracts through the Bun TypeGit entrypoint', async () => {
+test('shared workflow contracts through the Bun entrypoint', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'type-git-bun-workflow-'));
   try {
-    const git = await TypeGit.create({ home: directory, useLegacyVersion: USE_LEGACY_VERSION });
+    const git = createContext({ home: directory });
+    await tg.checkVersion(git, { legacy: USE_LEGACY_VERSION });
     await checkWorkflowContract(git, directory, {
       write: (path, value) => writeFile(path, value),
       read: (path) => readFile(path, 'utf8'),
@@ -570,9 +569,7 @@ test('shared workflow contracts through the Bun TypeGit entrypoint', async () =>
 describe('credential provider (Bun)', () => {
   test('answers git credential fill through the bundled helper', async () => {
     const requests: string[] = [];
-    const git = await createGit({
-      adapters: createBunAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
+    const git = createContext({
       env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' },
       credential: {
         provider: (request) => {
@@ -581,7 +578,7 @@ describe('credential provider (Bun)', () => {
         },
       },
     });
-    const result = await git.raw(['credential', 'fill'], {
+    const result = await tg.raw(git, ['credential', 'fill'], {
       stdin: 'protocol=https\nhost=example.com\n\n',
     });
     expect(result.exitCode).toBe(0);

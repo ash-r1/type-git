@@ -5,24 +5,27 @@ description: LFS, progress tracking, abort control, and error handling
 
 ## Git LFS Basics
 
-type-git provides built-in support for Git LFS (Large File Storage).
+type-git provides built-in support for Git LFS (Large File Storage). The LFS functions live in the
+`type-git/lfs` entry.
 
 ### Basic Operations
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import * as lfs from 'type-git/lfs';
+import { createContext } from 'type-git/node';
 
-const git = new TypeGit();
-const repo = await git.open('./repo');
+const ctx = createContext();
+const repo = await git.openRepo(ctx, './repo');
 
 // Pull LFS objects
-await repo.lfs.pull();
+await lfs.lfsPull(repo);
 
 // Push LFS objects
-await repo.lfs.push();
+await lfs.lfsPush(repo);
 
 // Check LFS status
-const status = await repo.lfs.status();
+const status = await lfs.lfsStatus(repo);
 console.log(status.files);
 ```
 
@@ -30,13 +33,13 @@ console.log(status.files);
 
 ```typescript
 // Pull specific files
-await repo.lfs.pull({
+await lfs.lfsPull(repo, {
   include: ['*.psd', '*.ai'],
   exclude: ['archive/*'],
 });
 
 // Push to specific remote
-await repo.lfs.push({ remote: 'upstream' });
+await lfs.lfsPush(repo, { remote: 'upstream' });
 ```
 
 ## Progress Tracking
@@ -47,19 +50,19 @@ Long-running operations support progress callbacks for both Git and LFS operatio
 
 ```typescript
 // Clone with progress
-await git.clone('https://github.com/user/repo.git', './repo', {
+const repo = await git.clone(ctx, 'https://github.com/user/repo.git', './repo', {
   onProgress: (progress) => {
-    console.log(`${progress.phase}: ${progress.current}/${progress.total}`);
-    if (progress.percent !== undefined) {
+    console.log(`${progress.phase}: ${progress.current}/${progress.total ?? '?'}`);
+    if (progress.percent !== null) {
       console.log(`  ${progress.percent}%`);
     }
   },
 });
 
 // Fetch with progress
-await repo.fetch({
+await git.fetch(repo, {
   onProgress: (progress) => {
-    console.log(`${progress.phase}: ${progress.percent}%`);
+    console.log(`${progress.phase}: ${progress.percent ?? '?'}%`);
   },
 });
 ```
@@ -68,7 +71,7 @@ await repo.fetch({
 
 ```typescript
 // LFS pull with progress
-await repo.lfs.pull({
+await lfs.lfsPull(repo, {
   onLfsProgress: (progress) => {
     console.log(`${progress.direction}: ${progress.filesCompleted}/${progress.filesTotal}`);
     console.log(`  ${progress.bytesSoFar}/${progress.bytesTotal} bytes`);
@@ -83,7 +86,7 @@ await repo.lfs.pull({
 
 ```typescript
 // Clone with both Git and LFS progress
-await git.clone('https://github.com/user/repo.git', './repo', {
+await git.clone(ctx, 'https://github.com/user/repo.git', './repo', {
   onProgress: (p) => console.log(`Git: ${p.phase}`),
   onLfsProgress: (p) => console.log(`LFS: ${p.percent}%`),
 });
@@ -96,20 +99,23 @@ Cancel long-running operations using the standard `AbortController` API.
 ### Basic Usage
 
 ```typescript
+import { GitError } from 'type-git';
+
 const controller = new AbortController();
 
 // Cancel after 30 seconds
 const timeout = setTimeout(() => controller.abort(), 30000);
 
 try {
-  await git.clone('https://github.com/user/repo.git', './repo', {
+  await git.clone(ctx, 'https://github.com/user/repo.git', './repo', {
     signal: controller.signal,
   });
-  clearTimeout(timeout);
 } catch (error) {
-  if (error.kind === 'Aborted') {
+  if (error instanceof GitError && error.kind === 'Aborted') {
     console.log('Clone was cancelled');
   }
+} finally {
+  clearTimeout(timeout);
 }
 ```
 
@@ -121,7 +127,7 @@ const controller = new AbortController();
 // UI cancel button
 cancelButton.onclick = () => controller.abort();
 
-await repo.fetch({ signal: controller.signal });
+await git.fetch(repo, { signal: controller.signal });
 ```
 
 ### Cleanup on Abort
@@ -130,10 +136,10 @@ By default, type-git cleans up partially created directories when a clone is abo
 
 ```typescript
 // Cleanup is enabled by default
-await git.clone(url, './repo', { signal });
+await git.clone(ctx, url, './repo', { signal });
 
 // Disable cleanup if needed
-await git.clone(url, './repo', {
+await git.clone(ctx, url, './repo', {
   signal,
   cleanupOnAbort: false,
 });
@@ -141,7 +147,8 @@ await git.clone(url, './repo', {
 
 ## Error Handling
 
-type-git provides structured error information through the `GitError` class.
+type-git provides structured error information through the `GitError` class. Invalid arguments
+are rejected before Git runs, with a `GitArgumentError`.
 
 ### GitError Structure
 
@@ -149,13 +156,13 @@ type-git provides structured error information through the `GitError` class.
 import { GitError } from 'type-git';
 
 try {
-  await repo.checkout('nonexistent-branch');
+  await git.switch(repo, 'nonexistent-branch');
 } catch (error) {
   if (error instanceof GitError) {
-    console.log('Kind:', error.kind);       // 'NonZeroExit' | 'Aborted' | 'SpawnFailed'
+    console.log('Kind:', error.kind); // 'NonZeroExit' | 'Aborted' | 'SpawnFailed' | ...
     console.log('Message:', error.message);
-    console.log('Exit code:', error.exitCode);
-    console.log('stderr:', error.stderr);
+    console.log('Exit code:', error.context.exitCode);
+    console.log('stderr:', error.context.stderr);
     console.log('Category:', error.category); // Semantic error category
   }
 }
@@ -167,11 +174,11 @@ The `category` property provides semantic classification of errors:
 
 ```typescript
 try {
-  await repo.push();
+  await git.push(repo);
 } catch (error) {
   if (error instanceof GitError) {
     switch (error.category) {
-      case 'authentication':
+      case 'auth':
         console.log('Authentication failed - check credentials');
         break;
       case 'network':
@@ -180,9 +187,6 @@ try {
       case 'conflict':
         console.log('Merge conflict detected');
         break;
-      case 'not_found':
-        console.log('Reference not found');
-        break;
       default:
         console.log('Git error:', error.message);
     }
@@ -190,18 +194,22 @@ try {
 }
 ```
 
+`error.isRetryable()` and `error.needsAuthentication()` cover the most common decisions.
+
 ### Available Categories
 
 | Category | Description |
 |----------|-------------|
-| `authentication` | Auth failures, invalid credentials |
+| `auth` | Auth failures, invalid credentials |
 | `network` | Connection issues, timeouts |
 | `conflict` | Merge/rebase conflicts |
-| `not_found` | Missing refs, files, or repos |
-| `permission` | File system permission errors |
-| `locked` | Resource locked by another process |
-| `dirty` | Uncommitted changes blocking operation |
+| `lfs` | LFS-specific errors (storage capacity, transfer failure) |
+| `permission` | Directory access or file lock errors |
+| `corruption` | Repository corruption |
 | `unknown` | Unclassified errors |
+
+Categories are detected from Git's English messages. If Git runs in another language, see the
+`localizedMessages` context option.
 
 ## Advanced LFS Patterns
 
@@ -213,11 +221,11 @@ Upload LFS objects before pushing refs for better reliability:
 
 ```typescript
 // Phase 1: Stage and commit locally
-await repo.add(['large-file.psd']);
-await repo.commit({ message: 'Add large file' });
+await git.add(repo, ['large-file.psd']);
+await git.commit(repo, { message: 'Add large file' });
 
 // Phase 2: Upload LFS objects first
-const result = await repo.lfsExtra.preUpload({
+const result = await lfs.lfsPreUpload(repo, {
   onLfsProgress: (p) => {
     console.log(`Uploading: ${p.percent}%`);
   },
@@ -225,19 +233,19 @@ const result = await repo.lfsExtra.preUpload({
 console.log(`Uploaded ${result.uploadedCount} objects (${result.uploadedBytes} bytes)`);
 
 // Phase 3: Push refs (fast, LFS already uploaded)
-await repo.push();
+await git.push(repo);
 ```
 
 ### 2-Phase Fetch (Pre-Download)
 
-Download LFS objects before checkout for controlled large file management:
+Download LFS objects before switching branches for controlled large file management:
 
 ```typescript
 // Phase 1: Fetch refs only
-await repo.fetch();
+await git.fetch(repo);
 
 // Phase 2: Pre-download LFS objects for target branch
-const result = await repo.lfsExtra.preDownload({
+const result = await lfs.lfsPreDownload(repo, {
   ref: 'origin/feature-branch',
   onLfsProgress: (p) => {
     console.log(`Downloading: ${p.filesCompleted}/${p.filesTotal}`);
@@ -245,8 +253,8 @@ const result = await repo.lfsExtra.preDownload({
 });
 console.log(`Downloaded ${result.downloadedCount} objects`);
 
-// Phase 3: Checkout (fast, LFS already downloaded)
-await repo.checkout('feature-branch');
+// Phase 3: Switch (fast, LFS already downloaded)
+await git.switch(repo, 'feature-branch');
 ```
 
 ### Batch Size Control
@@ -254,7 +262,7 @@ await repo.checkout('feature-branch');
 For Windows compatibility or network optimization:
 
 ```typescript
-await repo.lfsExtra.preUpload({
+await lfs.lfsPreUpload(repo, {
   batchSize: 25, // Smaller batches for Windows command line limits
 });
 ```

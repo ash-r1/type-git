@@ -44,7 +44,7 @@ describe('commit author and date corpus', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it('matches the same outcomes in the repo.commit input rules', () => {
+  it('matches the same outcomes in the commit() input rules', () => {
     const mismatches: string[] = [];
     for (const row of corpus.cases) {
       const [option, text] = value(row);
@@ -76,7 +76,7 @@ describe('commit author and date corpus', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it('accepts a Date in repo.commit', () => {
+  it('accepts a Date in commit()', () => {
     expect(() =>
       validateInput('commitPaths', { date: new Date(0), message: 'msg' }, 'commit'),
     ).not.toThrow();
