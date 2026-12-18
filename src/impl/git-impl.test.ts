@@ -1,5 +1,5 @@
 /**
- * Tests for Git implementation
+ * Tests for the context functions (version, init, openRepo, ...) and the repository functions
  */
 
 import { access, mkdtemp, realpath, rm } from 'node:fs/promises';
@@ -193,7 +193,7 @@ describe('version validation errors', () => {
   });
 });
 
-describe('GitImpl', () => {
+describe('context functions', () => {
   let tempDir: string;
   let git: GitContext;
 
@@ -308,7 +308,7 @@ describe('GitImpl', () => {
     });
   });
 
-  describe('open', () => {
+  describe('openRepo', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
       await tg.init(git, repoPath);
@@ -331,7 +331,7 @@ describe('GitImpl', () => {
     });
   });
 
-  describe('openBare', () => {
+  describe('openBareRepo', () => {
     it('should open a bare repository', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
       await tg.init(git, repoPath, { bare: true });
@@ -365,7 +365,7 @@ describe('GitImpl', () => {
     });
   });
 
-  describe('openRaw', () => {
+  describe('openAnyRepo', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
       await tg.init(git, repoPath);
@@ -398,7 +398,7 @@ describe('GitImpl', () => {
   });
 });
 
-describe('WorktreeRepoImpl', () => {
+describe('repository functions', () => {
   let tempDir: string;
   let git: GitContext;
 
@@ -544,7 +544,7 @@ describe('WorktreeRepoImpl', () => {
   });
 });
 
-describe('openRaw and type guards', () => {
+describe('openAnyRepo and type guards', () => {
   let tempDir: string;
   let git: GitContext;
 
@@ -562,7 +562,7 @@ describe('openRaw and type guards', () => {
     await rm(tempDir, { recursive: true, force: true });
   });
 
-  describe('openRaw', () => {
+  describe('openAnyRepo', () => {
     it('should open a worktree repository', async () => {
       const repoPath = join(tempDir, 'test-repo');
       await tg.init(git, repoPath);
@@ -639,21 +639,21 @@ describe('openRaw and type guards', () => {
     });
   });
 
-  describe('type narrowing with open()', () => {
-    it('should work with WorktreeRepo from open()', async () => {
+  describe('type guards on handles from init()', () => {
+    it('should work with a WorktreeRepo from init()', async () => {
       const repoPath = join(tempDir, 'test-repo');
       const repo = await tg.init(git, repoPath);
 
-      // Even with open(), we can still use the type guards
+      // The type guards work on any handle type-git creates
       expect(await tg.isWorktree(repo)).toBe(true);
       expect(await tg.isBare(repo)).toBe(false);
     });
 
-    it('should work with BareRepo from open()', async () => {
+    it('should work with a BareRepo from init()', async () => {
       const repoPath = join(tempDir, 'test-bare.git');
       const repo = await tg.init(git, repoPath, { bare: true });
 
-      // Even with open(), we can still use the type guards
+      // The type guards work on any handle type-git creates
       expect(await tg.isWorktree(repo)).toBe(false);
       expect(await tg.isBare(repo)).toBe(true);
     });

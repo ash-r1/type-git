@@ -1,0 +1,242 @@
+---
+title: 0.11への移行
+description: クラスとメソッドから、普通の関数・コンテキスト・リポジトリハンドルへ
+---
+
+0.11ではクラスとそのメソッドを削除し、普通の関数だけが残りました。どのコマンドも、コンテキスト（Gitをどう実行するか）かリポジトリハンドルを第1引数に取る関数です。オプションの型、Gitのオプション文法との照合、結果、エラーは0.10と同じで、変わるのはコマンドの呼び出し方だけです。
+
+```ts
+// 0.10以前
+import { TypeGit } from 'type-git/node';
+
+const git = await TypeGit.create();
+const repo = await git.open('/path/to/repo');
+const status = await repo.status();
+await repo.branch.create('topic');
+
+// 0.11（0.10でも動作）
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
+
+const ctx = createContext();
+const repo = await git.openRepo(ctx, '/path/to/repo');
+const status = await git.status(repo);
+await git.branchCreate(repo, 'topic');
+```
+
+0.10ではクラスの横に関数を追加し、両者が同じコードで動いていました。そのため0.10の上で呼び出しを1つずつ移行でき、0.10で開いたリポジトリはどちらでも使えます。0.7.x以前から更新する場合は、先に[0.8への移行](/type-git/ja/guides/09-migrating-0-8/)を読んでください。
+
+## クライアントはコンテキストになる
+
+`TypeGit`、`createGit()`、`createGitSync()` は削除されました。コンテキストは、ランタイムアダプターと、以前クライアントのオプションが持っていた実行設定（`env`、`inheritEnv`、`home`、`audit`、`credential`、`gitBinary`、`pathPrefix`、`configOverrides`、`companionBinaries`）を持つ普通のオブジェクトです。
+
+```ts
+import type { GitContext } from 'type-git';
+import { createContext, createNodeAdapters } from 'type-git/node';
+
+// 推奨：ランタイムのエントリーの補助関数（type-git/bun と type-git/deno でも同じ名前。
+// windowsHide は Node.js と Bun のオプション）
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' }, windowsHide: true });
+
+// 同等の普通のオブジェクト
+const plain = {
+  runtime: createNodeAdapters({ windowsHide: true }),
+  env: { GIT_TERMINAL_PROMPT: '0' },
+} satisfies GitContext;
+```
+
+`createContext()` はI/Oを行いません。`TypeGit.create()` や `createGit()` と違い、Gitのバージョンは自動では確認されません。
+
+`createContext()` は `credential` の設定も検査しません。不正な値（`GitArgumentError`）や資格情報ブリッジのないランタイム（`CapabilityMissing`）は、`createGit()` の時点ではなく、そのコンテキストを使う最初のコマンドで拒否されます。コンテキストは各コマンドの実行時に読まれます。フィールドは読み取り専用なので、別の資格情報を使うには `{ ...ctx, credential }` のような新しいコンテキストを作り、次の `clone()`・`lsRemote()`・`raw()` に渡してください。リポジトリハンドルは、`openRepo()` で開いたときのコンテキストの設定を保持します。
+
+| 0.10以前 | 0.11 |
+|---|---|
+| `await TypeGit.create(options)` | `createContext(options)`、確認が必要なら続けて `await checkVersion(ctx)` |
+| `new TypeGit(options)` | `createContext(options)` |
+| `await createGit({ adapters, ...options })` | `{ runtime: adapters, ...options }`、続けて `await checkVersion(ctx)` |
+| `createGitSync({ adapters, ...options })` | `{ runtime: adapters, ...options }` |
+| `useLegacyVersion: true` | `await checkVersion(ctx, { legacy: true })` |
+| `skipVersionCheck: true` | 不要：`checkVersion()` を呼ばない限り確認は行われない。ただし `{ untrusted: true }` でリポジトリを開く場合は引き続きGit 2.38.0が必要 |
+| `MIN_GIT_VERSION`、`LEGACY_GIT_VERSION` | 変更なし。`type-git` からエクスポート |
+
+`checkVersion(ctx, { minimum: '2.38.0' })` で任意の最低バージョンを要求できます。条件を満たさないときは、クライアントのファクトリと同じく kind が `'UnsupportedGitVersion'` の `GitError` を投げます。
+
+`init(ctx, path, { initialBranch })` は、`--initial-branch` のないGit 2.28未満でも動作します。Gitがこのオプションを拒否した場合、type-gitはバージョンを事前に調べることなく、オプションなしで初期化してから `git symbolic-ref` で `HEAD` をそのブランチに向けます。
+
+## リポジトリはハンドルになる
+
+`openRepo()`、`openBareRepo()`、`openAnyRepo()`、`init()`、`clone()` は、凍結された普通のオブジェクト `{ kind: 'worktree', workdir }` または `{ kind: 'bare', gitDir }` を返します。メソッドは持ちません。`kind`・`workdir`・`gitDir` フィールドは変わらないため、`repo.kind === 'worktree'` や `'workdir' in repo` で絞り込むコードはそのまま動きます。
+
+ハンドルは開いたときのコンテキスト（と `lfs`・`untrusted` の open オプション）を覚えているので、以降の呼び出しにはハンドルだけを渡せば済みます。ハンドルはtype-gitが作ったものだけを受け付け、`{ ...repo }` のようなコピーは `GitArgumentError` で拒否されます。
+
+型 `WorktreeRepo`、`BareRepo`、`Repo` は、これらのハンドルを表すようになりました。メソッドのグループのインターフェース（`WorktreeOperations`、`BranchOperations`、`ConfigOperations` など）、`RepoBase`、`Git`、`GlobalConfigOperations`、`GlobalLfsOperations` は削除されました。
+
+## メソッドは関数になる
+
+メソッド `repo.x(args)` は `x(repo, args)` になります。`repo.branch.create()` のようなグループのメソッドは、グループ名とメソッド名をつなげた1つの関数 `branchCreate(repo, ...)` になります。クライアントのメソッドはコンテキストを取ります。`git.clone(url, path)` は `clone(ctx, url, path)` になり、グローバル設定とLFSのグループには `global` 接頭辞が付きます。
+
+ほとんどの関数は `type-git` からエクスポートされます。Git LFSの関数は `type-git/lfs`、plumbingの補助関数は `type-git/plumbing`、`checkout()` は `type-git/legacy` からエクスポートされます。`repo.switch()` は `switch` としてエクスポートされます。`switch` は予約語なので、名前空間インポート（`git.switch(repo, 'main')`）で使うか、別名でインポートしてください（`import { switch as switchBranch } from 'type-git'`）。
+
+| 0.10以前 | 0.11 | エントリー |
+|---|---|---|
+| `repo.raw()` | `raw(repo, …)` | `type-git` |
+| `repo.isWorktree()` | `isWorktree(repo)` | `type-git` |
+| `repo.isBare()` | `isBare(repo)` | `type-git` |
+| `repo.lsRemote()` | `lsRemote(repo, …)` | `type-git` |
+| `repo.lsTree()` | `lsTree(repo, …)` | `type-git/plumbing` |
+| `repo.worktree.list()` | `worktreeList(repo, …)` | `type-git` |
+| `repo.worktree.add()` | `worktreeAdd(repo, …)` | `type-git` |
+| `repo.worktree.remove()` | `worktreeRemove(repo, …)` | `type-git` |
+| `repo.worktree.prune()` | `worktreePrune(repo, …)` | `type-git` |
+| `repo.worktree.lock()` | `worktreeLock(repo, …)` | `type-git` |
+| `repo.worktree.unlock()` | `worktreeUnlock(repo, …)` | `type-git` |
+| `repo.worktree.move()` | `worktreeMove(repo, …)` | `type-git` |
+| `repo.worktree.repair()` | `worktreeRepair(repo, …)` | `type-git` |
+| `repo.lfs.pull()` | `lfsPull(repo, …)` | `type-git/lfs` |
+| `repo.lfs.push()` | `lfsPush(repo, …)` | `type-git/lfs` |
+| `repo.lfs.status()` | `lfsStatus(repo, …)` | `type-git/lfs` |
+| `repo.lfs.prune()` | `lfsPrune(repo, …)` | `type-git/lfs` |
+| `repo.lfs.fetch()` | `lfsFetch(repo, …)` | `type-git/lfs` |
+| `repo.lfs.install()` | `lfsInstall(repo, …)` | `type-git/lfs` |
+| `repo.lfs.uninstall()` | `lfsUninstall(repo, …)` | `type-git/lfs` |
+| `repo.lfs.lsFiles()` | `lfsLsFiles(repo, …)` | `type-git/lfs` |
+| `repo.lfs.track()` | `lfsTrack(repo, …)` | `type-git/lfs` |
+| `repo.lfs.trackList()` | `lfsTrackList(repo, …)` | `type-git/lfs` |
+| `repo.lfs.untrack()` | `lfsUntrack(repo, …)` | `type-git/lfs` |
+| `repo.lfs.lock()` | `lfsLock(repo, …)` | `type-git/lfs` |
+| `repo.lfs.unlock()` | `lfsUnlock(repo, …)` | `type-git/lfs` |
+| `repo.lfs.locks()` | `lfsLocks(repo, …)` | `type-git/lfs` |
+| `repo.lfs.checkout()` | `lfsCheckout(repo, …)` | `type-git/lfs` |
+| `repo.lfs.migrateInfo()` | `lfsMigrateInfo(repo, …)` | `type-git/lfs` |
+| `repo.lfs.migrateImport()` | `lfsMigrateImport(repo, …)` | `type-git/lfs` |
+| `repo.lfs.migrateExport()` | `lfsMigrateExport(repo, …)` | `type-git/lfs` |
+| `repo.lfs.env()` | `lfsEnv(repo, …)` | `type-git/lfs` |
+| `repo.lfs.version()` | `lfsVersion(repo, …)` | `type-git/lfs` |
+| `repo.lfsExtra.preUpload()` | `lfsPreUpload(repo, …)` | `type-git/lfs` |
+| `repo.lfsExtra.preDownload()` | `lfsPreDownload(repo, …)` | `type-git/lfs` |
+| `repo.branch.list()` | `branchList(repo, …)` | `type-git` |
+| `repo.branch.current()` | `branchCurrent(repo, …)` | `type-git` |
+| `repo.branch.create()` | `branchCreate(repo, …)` | `type-git` |
+| `repo.branch.delete()` | `branchDelete(repo, …)` | `type-git` |
+| `repo.branch.rename()` | `branchRename(repo, …)` | `type-git` |
+| `repo.stash.list()` | `stashList(repo, …)` | `type-git` |
+| `repo.stash.push()` | `stashPush(repo, …)` | `type-git` |
+| `repo.stash.pop()` | `stashPop(repo, …)` | `type-git` |
+| `repo.stash.apply()` | `stashApply(repo, …)` | `type-git` |
+| `repo.stash.drop()` | `stashDrop(repo, …)` | `type-git` |
+| `repo.stash.clear()` | `stashClear(repo, …)` | `type-git` |
+| `repo.tag.list()` | `tagList(repo, …)` | `type-git` |
+| `repo.tag.create()` | `tagCreate(repo, …)` | `type-git` |
+| `repo.tag.delete()` | `tagDelete(repo, …)` | `type-git` |
+| `repo.tag.show()` | `tagShow(repo, …)` | `type-git` |
+| `repo.remote.list()` | `remoteList(repo, …)` | `type-git` |
+| `repo.remote.add()` | `remoteAdd(repo, …)` | `type-git` |
+| `repo.remote.remove()` | `remoteRemove(repo, …)` | `type-git` |
+| `repo.remote.rename()` | `remoteRename(repo, …)` | `type-git` |
+| `repo.remote.getUrl()` | `remoteGetUrl(repo, …)` | `type-git` |
+| `repo.remote.setUrl()` | `remoteSetUrl(repo, …)` | `type-git` |
+| `repo.remote.setHead()` | `remoteSetHead(repo, …)` | `type-git` |
+| `repo.remote.show()` | `remoteShow(repo, …)` | `type-git` |
+| `repo.remote.prune()` | `remotePrune(repo, …)` | `type-git` |
+| `repo.remote.update()` | `remoteUpdate(repo, …)` | `type-git` |
+| `repo.remote.setBranches()` | `remoteSetBranches(repo, …)` | `type-git` |
+| `repo.config.get()` | `configGet(repo, …)` | `type-git` |
+| `repo.config.getAll()` | `configGetAll(repo, …)` | `type-git` |
+| `repo.config.set()` | `configSet(repo, …)` | `type-git` |
+| `repo.config.add()` | `configAdd(repo, …)` | `type-git` |
+| `repo.config.unset()` | `configUnset(repo, …)` | `type-git` |
+| `repo.config.getRaw()` | `configGetRaw(repo, …)` | `type-git` |
+| `repo.config.setRaw()` | `configSetRaw(repo, …)` | `type-git` |
+| `repo.config.unsetRaw()` | `configUnsetRaw(repo, …)` | `type-git` |
+| `repo.config.list()` | `configList(repo, …)` | `type-git` |
+| `repo.config.renameSection()` | `configRenameSection(repo, …)` | `type-git` |
+| `repo.config.removeSection()` | `configRemoveSection(repo, …)` | `type-git` |
+| `repo.submodule.list()` | `submoduleList(repo, …)` | `type-git` |
+| `repo.submodule.init()` | `submoduleInit(repo, …)` | `type-git` |
+| `repo.submodule.update()` | `submoduleUpdate(repo, …)` | `type-git` |
+| `repo.submodule.add()` | `submoduleAdd(repo, …)` | `type-git` |
+| `repo.submodule.deinit()` | `submoduleDeinit(repo, …)` | `type-git` |
+| `repo.submodule.status()` | `submoduleStatus(repo, …)` | `type-git` |
+| `repo.submodule.summary()` | `submoduleSummary(repo, …)` | `type-git` |
+| `repo.submodule.foreach()` | `submoduleForeach(repo, …)` | `type-git` |
+| `repo.submodule.sync()` | `submoduleSync(repo, …)` | `type-git` |
+| `repo.submodule.absorbGitDirs()` | `submoduleAbsorbGitDirs(repo, …)` | `type-git` |
+| `repo.submodule.setBranch()` | `submoduleSetBranch(repo, …)` | `type-git` |
+| `repo.submodule.setUrl()` | `submoduleSetUrl(repo, …)` | `type-git` |
+| `repo.status()` | `status(repo, …)` | `type-git` |
+| `repo.log()` | `log(repo, …)` | `type-git` |
+| `repo.fetch()` | `fetch(repo, …)` | `type-git` |
+| `repo.push()` | `push(repo, …)` | `type-git` |
+| `repo.setLfsMode()` | `setLfsMode(repo, …)` | `type-git` |
+| `repo.add()` | `add(repo, …)` | `type-git` |
+| `repo.checkout()` | `checkout(repo, …)` | `type-git/legacy` |
+| `repo.commit()` | `commit(repo, …)` | `type-git` |
+| `repo.diff()` | `diff(repo, …)` | `type-git` |
+| `repo.merge()` | `merge(repo, …)` | `type-git` |
+| `repo.pull()` | `pull(repo, …)` | `type-git` |
+| `repo.reset()` | `reset(repo, …)` | `type-git` |
+| `repo.rm()` | `rm(repo, …)` | `type-git` |
+| `repo.switch()` | `switch(repo, …)` | `type-git` |
+| `repo.cherryPick()` | `cherryPick(repo, …)` | `type-git` |
+| `repo.clean()` | `clean(repo, …)` | `type-git` |
+| `repo.mv()` | `mv(repo, …)` | `type-git` |
+| `repo.rebase()` | `rebase(repo, …)` | `type-git` |
+| `repo.restore()` | `restore(repo, …)` | `type-git` |
+| `repo.revert()` | `revert(repo, …)` | `type-git` |
+| `repo.show()` | `show(repo, …)` | `type-git` |
+| `repo.revParse()` | `revParse(repo, …)` | `type-git/plumbing` |
+| `repo.revListCount()` | `revListCount(repo, …)` | `type-git/plumbing` |
+| `repo.isAncestor()` | `isAncestor(repo, …)` | `type-git/plumbing` |
+| `repo.refExists()` | `refExists(repo, …)` | `type-git/plumbing` |
+| `repo.checkIgnore()` | `checkIgnore(repo, …)` | `type-git/plumbing` |
+| `repo.hasDiff()` | `hasDiff(repo, …)` | `type-git` |
+| `repo.symbolicRef()` | `symbolicRef(repo, …)` | `type-git/plumbing` |
+| `git.lfs.install()` | `globalLfsInstall(ctx, …)` | `type-git/lfs` |
+| `git.lfs.uninstall()` | `globalLfsUninstall(ctx, …)` | `type-git/lfs` |
+| `git.lfs.version()` | `lfsVersion(ctx, …)` | `type-git/lfs` |
+| `git.config.get()` | `globalConfigGet(ctx, …)` | `type-git` |
+| `git.config.getAll()` | `globalConfigGetAll(ctx, …)` | `type-git` |
+| `git.config.set()` | `globalConfigSet(ctx, …)` | `type-git` |
+| `git.config.add()` | `globalConfigAdd(ctx, …)` | `type-git` |
+| `git.config.unset()` | `globalConfigUnset(ctx, …)` | `type-git` |
+| `git.config.getRaw()` | `globalConfigGetRaw(ctx, …)` | `type-git` |
+| `git.config.setRaw()` | `globalConfigSetRaw(ctx, …)` | `type-git` |
+| `git.config.unsetRaw()` | `globalConfigUnsetRaw(ctx, …)` | `type-git` |
+| `git.config.list()` | `globalConfigList(ctx, …)` | `type-git` |
+| `git.open()` | `openRepo(ctx, …)` | `type-git` |
+| `git.openBare()` | `openBareRepo(ctx, …)` | `type-git` |
+| `git.openRaw()` | `openAnyRepo(ctx, …)` | `type-git` |
+| `git.clone()` | `clone(ctx, …)` | `type-git` |
+| `git.init()` | `init(ctx, …)` | `type-git` |
+| `git.lsRemote()` | `lsRemote(ctx, …)` | `type-git` |
+| `git.version()` | `version(ctx, …)` | `type-git` |
+| `git.raw()` | `raw(ctx, …)` | `type-git` |
+
+`raw()` と `lsRemote()` はコンテキストとリポジトリハンドルのどちらも受け付け、`lfsVersion()` はコンテキストとワークツリーのハンドルを受け付けます。両方のオブジェクトにあった同名のメソッドと同じです。
+
+## `type-git/strict`
+
+`strict()` と、型 `Strict<T>`、`StrictGit`、`StrictWorktreeRepo`、`StrictBareRepo`、`GitCommandClient` は削除されました。`command()` は、コンテキストかリポジトリハンドルを取る関数になりました。
+
+```ts
+// 0.10以前
+import { strict } from 'type-git/strict';
+
+await strict(git).command('hash-object', [['--stdin']], { stdin: 'hello' });
+await strict(repo).command('log', [['--oneline']]);
+
+// 0.11（0.10でも動作）
+import { command } from 'type-git/strict';
+
+await command(ctx, 'hash-object', [['--stdin']], { stdin: 'hello' });
+await command(repo, 'log', [['--oneline']]);
+```
+
+引数の文法、オプション、結果は変わりません。受け付ける第1引数の型は `GitCommandTarget`、`command` の型は `GitCommandFunction` です。
+
+## その他の削除
+
+- Gitのバージョンはクライアントごとにキャッシュされなくなりました。`version(ctx)` と `checkVersion(ctx)` は呼び出しのたびに `git --version` を実行し、`openRepo(ctx, path, { untrusted: true })` も毎回実行します。再利用したい場合は、起動時に一度 `checkVersion(ctx)` を呼んで結果を保持してください。
+- `type-git` はNode.jsアダプター（`createNodeAdapters`、`NodeExecAdapter`、`NodeFsAdapter`、`NodeAdaptersOptions`、`NodeExecAdapterOptions`）を再エクスポートしなくなりました。`type-git/node` からインポートしてください。
+- 削除したクラスのオプション型 `CreateGitOptions`（`type-git` から）と `TypeGitOptions`（`type-git/node`・`type-git/bun`・`type-git/deno` から）はなくなりました。代わりに `NodeContextOptions`、`BunContextOptions`、`DenoContextOptions`、または `GitContext` 型を使ってください。
+- `src/impl`（`GitImpl`、`WorktreeRepoImpl`、`BareRepoImpl`）は公開エントリーではなく、削除されました。

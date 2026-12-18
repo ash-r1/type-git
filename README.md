@@ -534,7 +534,7 @@ independent Git runs under the [completion criterion](docs/design/audit-completi
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (130 of 433 scopes):** `status`, `diff --no-index`, `log`, `show`, `commit`, `init`,
+- **Audited (133 of 433 scopes):** `status`, `diff --no-index`, `log`, `show`, `commit`, `init`,
   `switch`, `restore`, `checkout`, `tag`, `clone`, `fetch`, `ls-remote`, `pull`, `merge`, `rebase`,
   `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `describe`, `blame`, `grep`, `archive`, `am`,
   `format-patch`, `remote` with its 11 subcommands `remote add`, `remote get-url`, `remote prune`,
@@ -552,12 +552,12 @@ coverage.
   `stash list`, `stash show`, `stash drop`, `stash clear`, `stash store`, `stash create`,
   `stash import`, `stash export`, the config subcommands `config list`, `config get`,
   `config set`, `config unset`, `config rename-section`, `config remove-section`, `check-ignore`,
-  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `rev-parse` with `rev-parse --parseopt`
-  and `rev-parse --sq-quote`, `submodule` and the subcommands `submodule add`,
-  `submodule foreach`, `submodule init`, `submodule deinit`, `submodule set-branch`,
-  `submodule set-url`, `submodule summary`, `submodule status`, `submodule sync`,
-  `submodule absorbgitdirs`, and, checked against git-lfs 3.8.0, `lfs track`, `lfs untrack`,
-  `lfs status`, `lfs ls-files`, `lfs install`, `lfs install hooks`, `lfs uninstall`,
+  `merge-base`, `symbolic-ref`, `show-ref`, `ls-tree`, `ls-files`, `for-each-ref`, `cat-file`,
+  `rev-parse` with `rev-parse --parseopt` and `rev-parse --sq-quote`, `submodule` and the
+  subcommands `submodule add`, `submodule foreach`, `submodule init`, `submodule deinit`,
+  `submodule set-branch`, `submodule set-url`, `submodule summary`, `submodule status`,
+  `submodule sync`, `submodule absorbgitdirs`, and, checked against git-lfs 3.8.0, `lfs track`,
+  `lfs untrack`, `lfs status`, `lfs ls-files`, `lfs install`, `lfs install hooks`, `lfs uninstall`,
   `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs prune`, `lfs lock`,
   `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate import`, `lfs migrate export`,
   `lfs env` and `lfs version`.
@@ -569,7 +569,7 @@ coverage.
   `bisect bad`, `bisect old`, `bisect new`, `bisect skip`, `bisect next`, `bisect reset`,
   `bisect terms`, `bisect replay`, `bisect run`, `bisect view` and `bisect visualize`. Their
   checks still apply, but new options and refusals of Git 2.56 may not be modeled yet.
-- **Typed but not yet audited:** the other 303 scopes, including the 33 above, plumbing and the
+- **Typed but not yet audited:** the other 300 scopes, including the 33 above, plumbing and the
   rest of Git LFS. Their strict types follow Git's option tables, but combinations and value
   grammars may not all be checked yet.
 

@@ -5,41 +5,50 @@ description: Learn the core concepts of type-git
 
 ## Overview
 
-type-git provides two main interfaces:
+type-git is a set of functions. Each function takes what it works on as its first argument:
 
-- **Git**: Repository-independent operations (clone, init, version)
-- **Repo**: Repository-dependent operations (status, commit, branch, etc.)
+- **A context** (`GitContext`) for operations that do not need a repository: `clone`, `init`,
+  `openRepo`, `version`, `lsRemote`
+- **A repository handle** (`WorktreeRepo` or `BareRepo`) for operations on a repository:
+  `status`, `add`, `commit`, `branchCreate`, and so on
+
+A context is a plain object holding the runtime adapters and execution settings.
+`createContext()` builds one for your runtime.
 
 ## Working with Repositories
 
 ### Cloning a Repository
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
-const git = new TypeGit();
+const ctx = createContext();
 
-// Simple clone
-await git.clone('https://github.com/user/repo.git', './repo');
+// Simple clone: returns a WorktreeRepo handle
+const repo = await git.clone(ctx, 'https://github.com/user/repo.git', './repo');
 
 // Clone with options
-await git.clone('https://github.com/user/repo.git', './repo', {
-  depth: 1,           // Shallow clone
-  branch: 'develop',  // Specific branch
+const shallow = await git.clone(ctx, 'https://github.com/user/repo.git', './shallow', {
+  depth: 1, // Shallow clone
+  branch: 'develop', // Specific branch
 });
 ```
 
 ### Opening an Existing Repository
 
 ```typescript
-const repo = await git.open('./repo');
+const repo = await git.openRepo(ctx, './repo');
 ```
+
+Use `openBareRepo()` for a bare repository, or `openAnyRepo()` when you do not know which kind
+it is.
 
 ### Initializing a New Repository
 
 ```typescript
-await git.init('./new-repo');
-const repo = await git.open('./new-repo');
+// Returns a WorktreeRepo handle (a BareRepo with { bare: true })
+const repo = await git.init(ctx, './new-repo');
 ```
 
 ## Common Operations
@@ -47,10 +56,11 @@ const repo = await git.open('./new-repo');
 ### Checking Status
 
 ```typescript
-const status = await repo.status();
+const status = await git.status(repo);
 
-for (const file of status.files) {
-  console.log(`${file.path}: ${file.workingTree} / ${file.index}`);
+console.log(`On branch ${status.branch}`);
+for (const entry of status.entries) {
+  console.log(`${entry.path}: index=${entry.index} worktree=${entry.workdir}`);
 }
 ```
 
@@ -58,23 +68,24 @@ for (const file of status.files) {
 
 ```typescript
 // Stage files
-await repo.add(['file1.txt', 'file2.txt']);
+await git.add(repo, ['file1.txt', 'file2.txt']);
 
 // Commit
-await repo.commit('feat: add new feature');
+const result = await git.commit(repo, { message: 'feat: add new feature' });
+console.log(result.hash);
 ```
 
 ### Branch Operations
 
 ```typescript
 // List branches
-const branches = await repo.branch.list();
+const branches = await git.branchList(repo);
 
 // Create branch
-await repo.branch.create('feature/new-feature');
+await git.branchCreate(repo, 'feature/new-feature');
 
 // Switch branch
-await repo.switch('feature/new-feature');
+await git.switch(repo, 'feature/new-feature');
 ```
 
 ## Next Steps

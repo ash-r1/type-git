@@ -48,7 +48,7 @@ async function runCommand(
       opts,
     );
   }
-  const { runner, context } = repoStateOf(target);
+  const { runner, context } = repoStateOf(target, 'repositoryOrContext');
   return await strictCommandRunner(runner).runCommand(context, name, args, true, opts);
 }
 

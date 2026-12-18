@@ -4086,6 +4086,381 @@
         }
       }
     },
+    "builtin/cat-file.c": {
+      "sha256": "18203b7ccfe10bd0389474d56b8c4b01fe3df2f96a073cda41e788e73cdea671",
+      "functions": {
+        "batch_each_object": {
+          "sites": [],
+          "references": [
+            "batch_one_object_oi"
+          ]
+        },
+        "batch_object_cb": {
+          "sites": [],
+          "references": [
+            "batch_object_write"
+          ]
+        },
+        "batch_object_write": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to read %s",
+              "line": 598
+            }
+          ],
+          "references": [
+            "batch_write",
+            "expand_format",
+            "print_default_format",
+            "print_object_or_die",
+            "replace_idents_using_mailmap",
+            "report_object_status"
+          ]
+        },
+        "batch_objects": {
+          "sites": [],
+          "references": [
+            "batch_each_object",
+            "batch_object_cb",
+            "batch_objects_command",
+            "batch_one_object",
+            "batch_unordered_object",
+            "collect_object",
+            "expand_format"
+          ]
+        },
+        "batch_objects_command": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "empty command in input",
+              "line": 938
+            },
+            {
+              "call": "die",
+              "text": "whitespace before command: '%s'",
+              "line": 940
+            },
+            {
+              "call": "die",
+              "text": "%s requires arguments",
+              "line": 949
+            },
+            {
+              "call": "die",
+              "text": "%s takes no arguments",
+              "line": 954
+            },
+            {
+              "call": "die",
+              "text": "unknown command: '%s'",
+              "line": 962
+            }
+          ],
+          "references": [
+            "dispatch_calls",
+            "free_cmds"
+          ]
+        },
+        "batch_one_object": {
+          "sites": [],
+          "references": [
+            "batch_object_write",
+            "report_object_status"
+          ]
+        },
+        "batch_one_object_oi": {
+          "sites": [],
+          "references": []
+        },
+        "batch_option_callback": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "only one batch option may be specified",
+              "line": 1163
+            }
+          ],
+          "references": []
+        },
+        "batch_unordered_object": {
+          "sites": [],
+          "references": [
+            "batch_object_write"
+          ]
+        },
+        "batch_write": {
+          "sites": [
+            {
+              "call": "die_errno",
+              "text": "unable to write to stdout",
+              "line": 432
+            }
+          ],
+          "references": []
+        },
+        "cat_one_file": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "Not a valid object name %s",
+              "line": 154
+            },
+            {
+              "call": "die",
+              "text": "git cat-file: could not get object info",
+              "line": 166
+            },
+            {
+              "call": "die",
+              "text": "git cat-file: could not get object info",
+              "line": 180
+            },
+            {
+              "call": "die",
+              "text": "Not a valid object name %s",
+              "line": 218
+            },
+            {
+              "call": "die",
+              "text": "Cannot read object %s",
+              "line": 236
+            },
+            {
+              "call": "die",
+              "text": "unable to read %s",
+              "line": 257
+            },
+            {
+              "call": "die",
+              "text": "%s not a valid tag",
+              "line": 262
+            },
+            {
+              "call": "die",
+              "text": "git cat-file: unknown option: %s",
+              "line": 287
+            },
+            {
+              "call": "die",
+              "text": "git cat-file %s: bad file",
+              "line": 291
+            }
+          ],
+          "references": [
+            "filter_object",
+            "replace_idents_using_mailmap",
+            "stream_blob"
+          ]
+        },
+        "cmd_cat_file": {
+          "sites": [
+            {
+              "call": "usage",
+              "text": "objects filter only supported in batch mode",
+              "line": 1279
+            },
+            {
+              "call": "usagef",
+              "text": "objects filter not supported: '%s'",
+              "line": 1282
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "'%s=<%s>' needs '%s' or '%s' [*, *, --path, path|tree-ish, --filters, --textconv]",
+              "line": 1292
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "'%s' requires a batch mode [*, *, --follow-symlinks]",
+              "line": 1301
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "'%s' requires a batch mode [*, *, --buffer]",
+              "line": 1304
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "'%s' requires a batch mode [*, *, --batch-all-objects]",
+              "line": 1307
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "'%s' requires a batch mode [*, *, -z]",
+              "line": 1310
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "'%s' requires a batch mode [*, *, -Z]",
+              "line": 1313
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "'-%c' is incompatible with batch mode",
+              "line": 1334
+            },
+            {
+              "call": "usage_msg_opt",
+              "text": "batch modes take no arguments",
+              "line": 1337
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "<rev> required with '%s' [*, *, --textconv]",
+              "line": 1346
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "<rev> required with '%s' [*, *, --filters]",
+              "line": 1350
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "<object> required with '-%c'",
+              "line": 1354
+            },
+            {
+              "call": "usage_msg_opt",
+              "text": "too many arguments",
+              "line": 1359
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 1362
+            },
+            {
+              "call": "usage_msg_optf",
+              "text": "only two arguments allowed in <type> <object> mode, not %d",
+              "line": 1364
+            }
+          ],
+          "references": [
+            "batch_objects",
+            "batch_option_callback",
+            "cat_one_file",
+            "git_cat_file_config",
+            "load_mailmap"
+          ]
+        },
+        "collect_object": {
+          "sites": [],
+          "references": []
+        },
+        "dispatch_calls": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "flush is only for --buffer mode",
+              "line": 895
+            }
+          ],
+          "references": []
+        },
+        "expand_atom": {
+          "sites": [],
+          "references": [
+            "is_atom"
+          ]
+        },
+        "expand_format": {
+          "sites": [],
+          "references": [
+            "expand_atom"
+          ]
+        },
+        "filter_object": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "cannot read object %s '%s'",
+              "line": 109
+            }
+          ],
+          "references": []
+        },
+        "free_cmds": {
+          "sites": [],
+          "references": []
+        },
+        "git_cat_file_config": {
+          "sites": [],
+          "references": []
+        },
+        "is_atom": {
+          "sites": [],
+          "references": []
+        },
+        "load_mailmap": {
+          "sites": [],
+          "references": []
+        },
+        "print_default_format": {
+          "sites": [],
+          "references": []
+        },
+        "print_object_or_die": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "missing path for '%s'",
+              "line": 451
+            },
+            {
+              "call": "die",
+              "text": "could not convert '%s' %s",
+              "line": 456
+            },
+            {
+              "call": "die",
+              "text": "could not convert '%s' %s",
+              "line": 469
+            },
+            {
+              "call": "die",
+              "text": "object %s disappeared",
+              "line": 487
+            },
+            {
+              "call": "die",
+              "text": "object %s changed type!?",
+              "line": 493
+            },
+            {
+              "call": "die",
+              "text": "object %s changed size!?",
+              "line": 495
+            }
+          ],
+          "references": [
+            "batch_write",
+            "filter_object",
+            "replace_idents_using_mailmap",
+            "stream_blob"
+          ]
+        },
+        "replace_idents_using_mailmap": {
+          "sites": [],
+          "references": []
+        },
+        "report_object_status": {
+          "sites": [],
+          "references": []
+        },
+        "stream_blob": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "unable to stream %s to stdout",
+              "line": 129
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "builtin/check-ignore.c": {
       "sha256": "baa8f5981c70f23bb1dc32ff1099cacff7b2f1d0dacd3b5a0973e429a5600d13",
       "functions": {
@@ -7418,6 +7793,62 @@
         }
       }
     },
+    "builtin/for-each-ref.c": {
+      "sha256": "abbb5a54098f115a48311e84305b7ff5ae9e572bcaec2463204b65ab6a335cfa",
+      "functions": {
+        "cmd_for_each_ref": {
+          "sites": [],
+          "references": [
+            "for_each_ref_core"
+          ]
+        },
+        "for_each_ref_core": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "invalid --count argument: `%d'",
+              "line": 64
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 65
+            },
+            {
+              "call": "error",
+              "text": "more than one quoting style?",
+              "line": 68
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 69
+            },
+            {
+              "call": "usage_with_options",
+              "text": null,
+              "line": 72
+            },
+            {
+              "call": "die",
+              "text": "cannot use --start-after with custom sort options",
+              "line": 75
+            },
+            {
+              "call": "die",
+              "text": "unknown arguments supplied with --stdin",
+              "line": 85
+            },
+            {
+              "call": "die",
+              "text": "cannot use --start-after with patterns",
+              "line": 99
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "builtin/gc.c": {
       "sha256": "17a03f6f413a82f9a532596b0b3bf5c43119c1d9e8209149dff8d5f69e41e21d",
       "functions": {
@@ -8873,6 +9304,205 @@
           "references": []
         },
         "thread_callback": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
+    "builtin/ls-files.c": {
+      "sha256": "c52ba55b1ea1427e3591caf18a17e802162b1ed2f92ca8d4efa4cd95e30f84f6",
+      "functions": {
+        "ce_excluded": {
+          "sites": [],
+          "references": []
+        },
+        "cmd_ls_files": {
+          "sites": [
+            {
+              "call": "show_usage_with_options_if_asked",
+              "text": null,
+              "line": 670
+            },
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 682
+            },
+            {
+              "call": "usage_msg_opt",
+              "text": "--format cannot be used with -s, -o, -k, -t, --resolve-undo, --deduplicate, --eol",
+              "line": 693
+            },
+            {
+              "call": "die",
+              "text": "ls-files --recurse-submodules unsupported mode",
+              "line": 726
+            },
+            {
+              "call": "die",
+              "text": "ls-files --recurse-submodules does not support --error-unmatch",
+              "line": 729
+            },
+            {
+              "call": "die",
+              "text": "ls-files -i must be used with either -o or -c",
+              "line": 757
+            },
+            {
+              "call": "die",
+              "text": "ls-files --ignored needs some exclude pattern",
+              "line": 760
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [ls-files --with-tree, -s/-u]",
+              "line": 773
+            }
+          ],
+          "references": [
+            "get_common_prefix_len",
+            "option_parse_exclude",
+            "option_parse_exclude_from",
+            "option_parse_exclude_standard",
+            "prune_index",
+            "show_files",
+            "show_ru_info"
+          ]
+        },
+        "construct_fullname": {
+          "sites": [],
+          "references": []
+        },
+        "expand_objectsize": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "could not get object info about '%s'",
+              "line": 261
+            }
+          ],
+          "references": []
+        },
+        "get_common_prefix_len": {
+          "sites": [],
+          "references": []
+        },
+        "get_tag": {
+          "sites": [],
+          "references": []
+        },
+        "option_parse_exclude": {
+          "sites": [],
+          "references": []
+        },
+        "option_parse_exclude_from": {
+          "sites": [],
+          "references": []
+        },
+        "option_parse_exclude_standard": {
+          "sites": [],
+          "references": []
+        },
+        "print_debug": {
+          "sites": [],
+          "references": []
+        },
+        "prune_index": {
+          "sites": [],
+          "references": []
+        },
+        "show_ce": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git ls-files: internal error - cache entry not superset of prefix",
+              "line": 324
+            }
+          ],
+          "references": [
+            "get_tag",
+            "print_debug",
+            "show_ce_fmt",
+            "show_submodule",
+            "write_eolinfo",
+            "write_name"
+          ]
+        },
+        "show_ce_fmt": {
+          "sites": [],
+          "references": [
+            "expand_objectsize",
+            "write_name_to_buf"
+          ]
+        },
+        "show_dir_entry": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "git ls-files: internal error - directory entry not superset of prefix",
+              "line": 155
+            }
+          ],
+          "references": [
+            "write_eolinfo",
+            "write_name"
+          ]
+        },
+        "show_files": {
+          "sites": [
+            {
+              "call": "error_errno",
+              "text": "cannot lstat '%s'",
+              "line": 469
+            }
+          ],
+          "references": [
+            "ce_excluded",
+            "construct_fullname",
+            "show_ce",
+            "show_killed_files",
+            "show_other_files"
+          ]
+        },
+        "show_killed_files": {
+          "sites": [],
+          "references": [
+            "show_dir_entry"
+          ]
+        },
+        "show_other_files": {
+          "sites": [],
+          "references": [
+            "show_dir_entry"
+          ]
+        },
+        "show_ru_info": {
+          "sites": [],
+          "references": [
+            "write_name"
+          ]
+        },
+        "show_submodule": {
+          "sites": [
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 242
+            }
+          ],
+          "references": [
+            "show_files"
+          ]
+        },
+        "write_eolinfo": {
+          "sites": [],
+          "references": []
+        },
+        "write_name": {
+          "sites": [],
+          "references": []
+        },
+        "write_name_to_buf": {
           "sites": [],
           "references": []
         }

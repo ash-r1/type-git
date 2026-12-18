@@ -20,8 +20,8 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
   </TabItem>
   <TabItem label="Deno">
     ```typescript
-    import { TypeGit } from 'npm:type-git';
-    import { denoAdapter } from 'npm:type-git/deno';
+    import * as git from 'npm:type-git';
+    import { createContext } from 'npm:type-git/deno';
     ```
   </TabItem>
   <TabItem label="Bun">
@@ -33,36 +33,49 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Basic Usage
 
-### Using TypeGit Class (Recommended)
+Every Git command is a plain function. Its first argument is a **context** (how to run Git) or
+a **repository handle** (which repository to run it in).
 
 ```typescript
-import { TypeGit } from 'type-git';
-import { nodeAdapter } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node'; // or 'type-git/bun', 'type-git/deno'
 
-const git = new TypeGit(nodeAdapter);
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' } });
 
 // Clone a repository
-await git.clone('https://github.com/user/repo.git', './my-repo');
+const cloned = await git.clone(ctx, 'https://github.com/user/repo.git', './my-repo');
 
-// Open existing repository
-const repo = await git.open('./my-repo');
+// Open an existing repository
+const repo = await git.openRepo(ctx, './my-repo');
 
 // Check status
-const status = await repo.status();
-console.log('Modified files:', status.files.filter(f => f.isModified));
+const status = await git.status(repo);
+console.log('Changed files:', status.entries.map((entry) => entry.path));
 ```
 
-### Using Factory Function
+Named imports work the same way and let a bundler drop the commands you do not use:
 
 ```typescript
-import { createGit } from 'type-git';
-import { nodeAdapter } from 'type-git/node';
-
-const git = createGit(nodeAdapter);
+import { openRepo, status } from 'type-git';
 ```
+
+### A Context Is a Plain Object
+
+`createContext()` is a helper. Any object with a `runtime` is a context:
+
+```typescript
+import type { GitContext } from 'type-git';
+import { node } from 'type-git/node';
+
+const ctx = { runtime: node, env: { GIT_TERMINAL_PROMPT: '0' } } satisfies GitContext;
+```
+
+Building a context starts no process. type-git does not check the Git version on its own; call
+`checkVersion(ctx)` once at startup if you want a clear error on an old Git.
 
 ## Next Steps
 
-- [Installation Guide](/type-git/guides/installation/) - Detailed installation instructions
-- [Basic Usage](/type-git/guides/basic-usage/) - Learn the core concepts
-- [API Reference](/type-git/api/) - Complete API documentation
+- [Installation Guide](/type-git/guides/01-installation/) - Detailed installation instructions
+- [Basic Usage](/type-git/guides/02-basic-usage/) - Learn the core concepts
+- [Migrating to 0.11.0](/type-git/guides/10-migrating-0-11/) - Moving from the class API
+- [API Reference](/type-git/api/readme/) - Complete API documentation

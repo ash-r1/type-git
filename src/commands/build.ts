@@ -662,6 +662,7 @@ function buildArguments(
   let usageExited = false;
   let ended = false;
   let literalOperands = false;
+  let typedEndOfOptions = false;
   const soleFlag =
     args.length === 1 && Array.isArray(args[0]) && args[0].length === 1 ? args[0][0] : undefined;
   const first = args[0];
@@ -812,6 +813,18 @@ function buildArguments(
     const flag = arg[0];
     if (typeof flag !== 'string') {
       throw new GitArgumentError(`${command}: option names must be strings`);
+    }
+    // Every parser stops reading options at --end-of-options, so a later option token would reach
+    // Git as an operand word (a revision for setup_revisions) instead of the option it names.
+    if (!(replay && index >= replay.firstCount)) {
+      if (typedEndOfOptions && !helpExited) {
+        throw new GitArgumentError(
+          `${command}: options cannot follow --end-of-options; Git reads ${flag} as an operand word there`,
+        );
+      }
+      if (flag === '--end-of-options') {
+        typedEndOfOptions = true;
+      }
     }
     if (!ended) {
       markOptionWord(spec, state, operandsBeforeSeparator);

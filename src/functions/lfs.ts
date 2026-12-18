@@ -1045,7 +1045,7 @@ export async function lfsVersion(
   if (isGitContext(target)) {
     return await lfsVersionInContext(target, opts);
   }
-  const { runner, context } = repoStateOf(target);
+  const { runner, context } = repoStateOf(target, 'worktreeOrContext');
   const result = await runner.runOrThrow(context, ['lfs', 'version'], {
     signal: opts?.signal,
   });
