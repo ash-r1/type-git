@@ -199,5 +199,27 @@ describe('command functions', () => {
 
   it('refuses a value that only looks like a Git client', async () => {
     await expect(version({} as never)).rejects.toThrow(GitArgumentError);
+    await expect(version({} as never)).rejects.toThrow(/runtime has exec and fs adapters/);
+  });
+
+  it('names the expected target when a context and a handle are swapped', async () => {
+    await expect(status(git as never)).rejects.toThrow(
+      /Expected a repository handle but got a GitContext; open the repository first/,
+    );
+    await expect(version(repo as never)).rejects.toThrow(
+      /Expected a GitContext but got a repository handle/,
+    );
+    await expect(tg.clone(repo as never, repo.workdir, join(tempDir, 'swapped'))).rejects.toThrow(
+      /Expected a GitContext but got a repository handle/,
+    );
+  });
+
+  it('names both targets in the functions that take a context or a handle', async () => {
+    const both =
+      /Expected a GitContext \(an object with a runtime, see createContext\(\)\) or a repository handle created by type-git \(openRepo, openBareRepo, openAnyRepo, clone, init or worktreeAdd\)/;
+    const fake = { kind: 'worktree', workdir: repo.workdir } as unknown as WorktreeRepo;
+    await expect(tg.raw(fake, ['--version'])).rejects.toThrow(both);
+    await expect(tg.lsRemote(fake, 'origin')).rejects.toThrow(both);
+    await expect(tg.lfsVersion(fake)).rejects.toThrow(both);
   });
 });

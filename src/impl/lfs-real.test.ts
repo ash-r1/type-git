@@ -392,7 +392,7 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     ).rejects.toThrow(GitError);
   });
 
-  it('pushes a single object with lfs.push --object-id', async () => {
+  it('pushes a single object with lfsPush objectId', async () => {
     const clonePath = join(tempDir, 'pusher');
     const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
     await tg.configSet(clone, 'user.name', 'LFS test');

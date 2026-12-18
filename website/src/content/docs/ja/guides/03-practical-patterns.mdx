@@ -5,24 +5,26 @@ description: LFS、進捗トラッキング、中断制御、エラーハンド�
 
 ## Git LFSの基本
 
-type-gitはGit LFS（Large File Storage）をビルトインでサポートしています。
+type-gitはGit LFS（Large File Storage）を組み込みでサポートしています。LFSの関数は `type-git/lfs` エントリーにあります。
 
 ### 基本操作
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import * as lfs from 'type-git/lfs';
+import { createContext } from 'type-git/node';
 
-const git = new TypeGit();
-const repo = await git.open('./repo');
+const ctx = createContext();
+const repo = await git.openRepo(ctx, './repo');
 
 // LFSオブジェクトをプル
-await repo.lfs.pull();
+await lfs.lfsPull(repo);
 
 // LFSオブジェクトをプッシュ
-await repo.lfs.push();
+await lfs.lfsPush(repo);
 
 // LFSステータスを確認
-const status = await repo.lfs.status();
+const status = await lfs.lfsStatus(repo);
 console.log(status.files);
 ```
 
@@ -30,36 +32,36 @@ console.log(status.files);
 
 ```typescript
 // 特定のファイルをプル
-await repo.lfs.pull({
+await lfs.lfsPull(repo, {
   include: ['*.psd', '*.ai'],
   exclude: ['archive/*'],
 });
 
 // 特定のリモートにプッシュ
-await repo.lfs.push({ remote: 'upstream' });
+await lfs.lfsPush(repo, { remote: 'upstream' });
 ```
 
 ## 進捗トラッキング
 
-長時間実行される操作は、GitとLFSの両方で進捗コールバックをサポートしています。
+時間のかかる操作では、GitとLFSの両方で進捗コールバックを使えます。
 
 ### Gitの進捗
 
 ```typescript
-// クローン時の進捗
-await git.clone('https://github.com/user/repo.git', './repo', {
+// 進捗付きでクローン
+const repo = await git.clone(ctx, 'https://github.com/user/repo.git', './repo', {
   onProgress: (progress) => {
-    console.log(`${progress.phase}: ${progress.current}/${progress.total}`);
-    if (progress.percent !== undefined) {
+    console.log(`${progress.phase}: ${progress.current}/${progress.total ?? '?'}`);
+    if (progress.percent !== null) {
       console.log(`  ${progress.percent}%`);
     }
   },
 });
 
-// フェッチ時の進捗
-await repo.fetch({
+// 進捗付きでフェッチ
+await git.fetch(repo, {
   onProgress: (progress) => {
-    console.log(`${progress.phase}: ${progress.percent}%`);
+    console.log(`${progress.phase}: ${progress.percent ?? '?'}%`);
   },
 });
 ```
@@ -67,8 +69,8 @@ await repo.fetch({
 ### LFSの進捗
 
 ```typescript
-// LFSプル時の進捗
-await repo.lfs.pull({
+// 進捗付きでLFSプル
+await lfs.lfsPull(repo, {
   onLfsProgress: (progress) => {
     console.log(`${progress.direction}: ${progress.filesCompleted}/${progress.filesTotal}`);
     console.log(`  ${progress.bytesSoFar}/${progress.bytesTotal} bytes`);
@@ -82,8 +84,8 @@ await repo.lfs.pull({
 ### 複合進捗
 
 ```typescript
-// GitとLFS両方の進捗を取得
-await git.clone('https://github.com/user/repo.git', './repo', {
+// GitとLFSの両方の進捗付きでクローン
+await git.clone(ctx, 'https://github.com/user/repo.git', './repo', {
   onProgress: (p) => console.log(`Git: ${p.phase}`),
   onLfsProgress: (p) => console.log(`LFS: ${p.percent}%`),
 });
@@ -91,25 +93,28 @@ await git.clone('https://github.com/user/repo.git', './repo', {
 
 ## 中断制御
 
-標準の`AbortController` APIを使用して長時間実行される操作をキャンセルできます。
+標準の `AbortController` APIで、時間のかかる操作をキャンセルできます。
 
 ### 基本的な使い方
 
 ```typescript
+import { GitError } from 'type-git';
+
 const controller = new AbortController();
 
 // 30秒後にキャンセル
 const timeout = setTimeout(() => controller.abort(), 30000);
 
 try {
-  await git.clone('https://github.com/user/repo.git', './repo', {
+  await git.clone(ctx, 'https://github.com/user/repo.git', './repo', {
     signal: controller.signal,
   });
-  clearTimeout(timeout);
 } catch (error) {
-  if (error.kind === 'Aborted') {
+  if (error instanceof GitError && error.kind === 'Aborted') {
     console.log('クローンがキャンセルされました');
   }
+} finally {
+  clearTimeout(timeout);
 }
 ```
 
@@ -121,19 +126,19 @@ const controller = new AbortController();
 // UIのキャンセルボタン
 cancelButton.onclick = () => controller.abort();
 
-await repo.fetch({ signal: controller.signal });
+await git.fetch(repo, { signal: controller.signal });
 ```
 
 ### 中断時のクリーンアップ
 
-デフォルトでは、クローンが中断された場合、部分的に作成されたディレクトリはクリーンアップされます：
+デフォルトでは、クローンが中断されると、作りかけのディレクトリをtype-gitが削除します。
 
 ```typescript
 // クリーンアップはデフォルトで有効
-await git.clone(url, './repo', { signal });
+await git.clone(ctx, url, './repo', { signal });
 
-// 必要に応じてクリーンアップを無効化
-await git.clone(url, './repo', {
+// 必要ならクリーンアップを無効化
+await git.clone(ctx, url, './repo', {
   signal,
   cleanupOnAbort: false,
 });
@@ -141,7 +146,7 @@ await git.clone(url, './repo', {
 
 ## エラーハンドリング
 
-type-gitは`GitError`クラスを通じて構造化されたエラー情報を提供します。
+type-gitは `GitError` クラスで構造化されたエラー情報を提供します。不正な引数は、Gitを起動する前に `GitArgumentError` で拒否されます。
 
 ### GitErrorの構造
 
@@ -149,39 +154,36 @@ type-gitは`GitError`クラスを通じて構造化されたエラー情報を�
 import { GitError } from 'type-git';
 
 try {
-  await repo.checkout('nonexistent-branch');
+  await git.switch(repo, 'nonexistent-branch');
 } catch (error) {
   if (error instanceof GitError) {
-    console.log('Kind:', error.kind);       // 'NonZeroExit' | 'Aborted' | 'SpawnFailed'
-    console.log('Message:', error.message);
-    console.log('Exit code:', error.exitCode);
-    console.log('stderr:', error.stderr);
-    console.log('Category:', error.category); // セマンティックなエラーカテゴリ
+    console.log('種類:', error.kind); // 'NonZeroExit' | 'Aborted' | 'SpawnFailed' | ...
+    console.log('メッセージ:', error.message);
+    console.log('終了コード:', error.context.exitCode);
+    console.log('stderr:', error.context.stderr);
+    console.log('カテゴリ:', error.category); // 意味によるエラー分類
   }
 }
 ```
 
 ### エラーカテゴリ
 
-`category`プロパティはエラーのセマンティックな分類を提供します：
+`category` プロパティはエラーを意味で分類します。
 
 ```typescript
 try {
-  await repo.push();
+  await git.push(repo);
 } catch (error) {
   if (error instanceof GitError) {
     switch (error.category) {
-      case 'authentication':
-        console.log('認証失敗 - 資格情報を確認してください');
+      case 'auth':
+        console.log('認証に失敗しました。資格情報を確認してください');
         break;
       case 'network':
-        console.log('ネットワークエラー - 接続を確認してください');
+        console.log('ネットワークエラーです。接続を確認してください');
         break;
       case 'conflict':
         console.log('マージコンフリクトが発生しました');
-        break;
-      case 'not_found':
-        console.log('参照が見つかりません');
         break;
       default:
         console.log('Gitエラー:', error.message);
@@ -190,54 +192,57 @@ try {
 }
 ```
 
+よくある判断には `error.isRetryable()` と `error.needsAuthentication()` も使えます。
+
 ### 利用可能なカテゴリ
 
 | カテゴリ | 説明 |
 |----------|-------------|
-| `authentication` | 認証失敗、無効な資格情報 |
-| `network` | 接続問題、タイムアウト |
-| `conflict` | マージ/リベースのコンフリクト |
-| `not_found` | 参照、ファイル、リポジトリが見つからない |
-| `permission` | ファイルシステムの権限エラー |
-| `locked` | 他のプロセスによるリソースロック |
-| `dirty` | コミットされていない変更が操作をブロック |
-| `unknown` | 未分類のエラー |
+| `auth` | 認証失敗、無効な資格情報 |
+| `network` | 接続の問題、タイムアウト |
+| `conflict` | マージ・リベースのコンフリクト |
+| `lfs` | LFS固有のエラー（ストレージ容量、転送失敗） |
+| `permission` | ディレクトリへのアクセスやファイルロックのエラー |
+| `corruption` | リポジトリの破損 |
+| `unknown` | 分類できないエラー |
+
+カテゴリはGitの英語メッセージから判定します。Gitを別の言語で動かす場合は、コンテキストの `localizedMessages` オプションを参照してください。
 
 ## 高度なLFSパターン
 
-大規模なリポジトリでは、LFSオブジェクトの転送タイミングをより細かく制御したい場合があります。
+大きなリポジトリでは、LFSオブジェクトを転送するタイミングを細かく制御したい場合があります。
 
 ### 2フェーズコミット（プリアップロード）
 
-信頼性向上のため、refのプッシュ前にLFSオブジェクトをアップロード：
+refをプッシュする前にLFSオブジェクトをアップロードして、信頼性を高めます。
 
 ```typescript
-// フェーズ1: ローカルでステージングとコミット
-await repo.add(['large-file.psd']);
-await repo.commit({ message: '大きなファイルを追加' });
+// フェーズ1：ローカルでステージしてコミット
+await git.add(repo, ['large-file.psd']);
+await git.commit(repo, { message: 'Add large file' });
 
-// フェーズ2: まずLFSオブジェクトをアップロード
-const result = await repo.lfsExtra.preUpload({
+// フェーズ2：先にLFSオブジェクトをアップロード
+const result = await lfs.lfsPreUpload(repo, {
   onLfsProgress: (p) => {
     console.log(`アップロード中: ${p.percent}%`);
   },
 });
-console.log(`${result.uploadedCount}個のオブジェクトをアップロード (${result.uploadedBytes} bytes)`);
+console.log(`${result.uploadedCount}個のオブジェクトをアップロード（${result.uploadedBytes}バイト）`);
 
-// フェーズ3: refをプッシュ（高速、LFSは既にアップロード済み）
-await repo.push();
+// フェーズ3：refをプッシュ（LFSはアップロード済みなので速い）
+await git.push(repo);
 ```
 
 ### 2フェーズフェッチ（プリダウンロード）
 
-大きなファイルの管理を制御するため、チェックアウト前にLFSオブジェクトをダウンロード：
+ブランチを切り替える前にLFSオブジェクトをダウンロードして、大きなファイルを計画的に扱います。
 
 ```typescript
-// フェーズ1: refのみフェッチ
-await repo.fetch();
+// フェーズ1：refだけをフェッチ
+await git.fetch(repo);
 
-// フェーズ2: ターゲットブランチのLFSオブジェクトを事前ダウンロード
-const result = await repo.lfsExtra.preDownload({
+// フェーズ2：対象ブランチのLFSオブジェクトを事前にダウンロード
+const result = await lfs.lfsPreDownload(repo, {
   ref: 'origin/feature-branch',
   onLfsProgress: (p) => {
     console.log(`ダウンロード中: ${p.filesCompleted}/${p.filesTotal}`);
@@ -245,16 +250,16 @@ const result = await repo.lfsExtra.preDownload({
 });
 console.log(`${result.downloadedCount}個のオブジェクトをダウンロード`);
 
-// フェーズ3: チェックアウト（高速、LFSは既にダウンロード済み）
-await repo.checkout('feature-branch');
+// フェーズ3：切り替え（LFSはダウンロード済みなので速い）
+await git.switch(repo, 'feature-branch');
 ```
 
 ### バッチサイズの制御
 
-Windows互換性やネットワーク最適化のため：
+Windowsでの互換性やネットワークの最適化のために：
 
 ```typescript
-await repo.lfsExtra.preUpload({
-  batchSize: 25, // Windowsコマンドライン制限に対応した小さなバッチ
+await lfs.lfsPreUpload(repo, {
+  batchSize: 25, // Windowsのコマンドライン長の制限に合わせて小さなバッチにする
 });
 ```

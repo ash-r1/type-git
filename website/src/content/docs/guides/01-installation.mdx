@@ -8,7 +8,7 @@ description: How to install type-git for your runtime
 - **Node.js**: 20.0.0 or higher
 - **Deno**: 1.40 or higher
 - **Bun**: 1.0 or higher
-- **Git**: Must be installed and available in PATH
+- **Git**: 2.30.0 or higher (2.25.0 with `checkVersion(ctx, { legacy: true })`), installed and available in PATH
 
 ## Package Installation
 
@@ -39,38 +39,45 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 ## Runtime Setup
 
-type-git provides pre-configured classes for each runtime:
+Each runtime entry provides `createContext()`, which builds a context with that runtime's
+adapters. The command functions come from the main entry and are the same on every runtime.
 
 ### Node.js
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
-const git = new TypeGit();
+const ctx = createContext();
 ```
 
 ### Deno
 
 ```typescript
-import { TypeGit } from 'npm:type-git/deno';
+import * as git from 'npm:type-git';
+import { createContext } from 'npm:type-git/deno';
 
-const git = new TypeGit();
+const ctx = createContext();
 ```
 
 ### Bun
 
 ```typescript
-import { TypeGit } from 'type-git/bun';
+import * as git from 'type-git';
+import { createContext } from 'type-git/bun';
 
-const git = new TypeGit();
+const ctx = createContext();
 ```
 
 ## Verifying Installation
 
 ```typescript
-import { TypeGit } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
-const git = new TypeGit();
-const version = await git.version();
-console.log('Git version:', version);
+const ctx = createContext();
+console.log('Git version:', await git.version(ctx));
+
+// Throws GitError kind 'UnsupportedGitVersion' below Git 2.30.0
+await git.checkVersion(ctx);
 ```
