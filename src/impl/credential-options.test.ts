@@ -535,7 +535,7 @@ describe('openRepo() credential options against real Git', () => {
         `!f() { test "$1" = get && echo username=${USER} && echo password=old && ` +
         'echo password_expiry_utc=1 && echo oauth_refresh_token=refresh-me; }; f';
       const requests: CredentialRequest[] = [];
-      const chained = await bridgedGit({
+      const chained = bridgedGit({
         helper: expired,
         fallback: {
           provider: (request) => {
@@ -544,7 +544,7 @@ describe('openRepo() credential options against real Git', () => {
           },
         },
       });
-      const filled = await chained.raw(['credential', 'fill'], {
+      const filled = await tg.raw(chained, ['credential', 'fill'], {
         stdin: 'protocol=http\nhost=example.com\n\n',
       });
       if (gitAtLeast(2, 41)) {
@@ -560,7 +560,7 @@ describe('openRepo() credential options against real Git', () => {
       // Git 2.46 and later offer `capability[]=authtype` for their own HTTP requests.
       const offersAuthtype = gitAtLeast(2, 46);
       const requests: CredentialRequest[] = [];
-      const repo = await bridged.open(await client(), {
+      const repo = await tg.openRepo(bridged, await client(), {
         credential: {
           provider: (request) => {
             requests.push(request);
@@ -571,14 +571,14 @@ describe('openRepo() credential options against real Git', () => {
         },
       });
       const seen = authorizations.length;
-      await repo.fetch({ remote: 'origin' });
+      await tg.fetch(repo, { remote: 'origin' });
       expect(requests.length).toBeGreaterThan(0);
       expect(requests[0]?.capabilities?.includes('authtype') ?? false).toBe(offersAuthtype);
       expect(authorizations.slice(seen).includes(`Bearer ${BEARER_TOKEN}`)).toBe(offersAuthtype);
 
       // `git credential fill` offers the capability when its input does, and passes
       // `ephemeral`, the expiry and the refresh token on.
-      const scheme = await bridgedGit({
+      const scheme = bridgedGit({
         provider: () => ({
           authtype: 'Bearer',
           credential: BEARER_TOKEN,
@@ -588,7 +588,7 @@ describe('openRepo() credential options against real Git', () => {
         }),
       });
       if (offersAuthtype) {
-        const filled = await scheme.raw(['credential', 'fill'], {
+        const filled = await tg.raw(scheme, ['credential', 'fill'], {
           stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
         });
         expect(filled.stdout).toContain(
@@ -598,7 +598,7 @@ describe('openRepo() credential options against real Git', () => {
         expect(filled.stdout).toContain('password_expiry_utc=4102444800\n');
         // An expired scheme credential is skipped like an expired password, and its
         // `ephemeral` does not carry over to the next answer.
-        const expired = await bridgedGit({
+        const expired = bridgedGit({
           provider: () => ({
             authtype: 'Bearer',
             credential: 'expired',
@@ -607,13 +607,13 @@ describe('openRepo() credential options against real Git', () => {
           }),
           fallback: { provider: () => ({ authtype: 'Bearer', credential: BEARER_TOKEN }) },
         });
-        const refilled = await expired.raw(['credential', 'fill'], {
+        const refilled = await tg.raw(expired, ['credential', 'fill'], {
           stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
         });
         expect(refilled.stdout).toContain(`credential=${BEARER_TOKEN}\n`);
         expect(refilled.stdout).not.toContain('ephemeral=1');
         // A username and password that replace it are not ephemeral either.
-        const toPassword = await bridgedGit({
+        const toPassword = bridgedGit({
           provider: () => ({
             authtype: 'Bearer',
             credential: 'expired',
@@ -622,7 +622,7 @@ describe('openRepo() credential options against real Git', () => {
           }),
           fallback: { provider: () => ({ username: USER, password: PASSWORD }) },
         });
-        const passwordFill = await toPassword.raw(['credential', 'fill'], {
+        const passwordFill = await tg.raw(toPassword, ['credential', 'fill'], {
           stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
         });
         expect(passwordFill.stdout).toContain(`password=${PASSWORD}\n`);
@@ -630,7 +630,7 @@ describe('openRepo() credential options against real Git', () => {
       }
       // Without the capability, a scheme answer is refused instead of being dropped by Git.
       await expect(
-        scheme.raw(['credential', 'fill'], { stdin: 'protocol=http\nhost=example.com\n\n' }),
+        tg.raw(scheme, ['credential', 'fill'], { stdin: 'protocol=http\nhost=example.com\n\n' }),
       ).rejects.toBeInstanceOf(GitArgumentError);
 
       for (const invalid of [
@@ -644,11 +644,11 @@ describe('openRepo() credential options against real Git', () => {
         { authtype: 'Bearer', credential: BEARER_TOKEN, oauthRefreshToken: 'a\nb' },
         { authtype: 'Bearer' },
       ]) {
-        const refused = await bridgedGit({
+        const refused = bridgedGit({
           provider: () => invalid as unknown as Credential,
         });
         await expect(
-          refused.raw(['credential', 'fill'], {
+          tg.raw(refused, ['credential', 'fill'], {
             stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
           }),
         ).rejects.toBeInstanceOf(GitArgumentError);
@@ -657,13 +657,13 @@ describe('openRepo() credential options against real Git', () => {
       // A scheme credential that the server refuses is reported to onAuthFailure.
       if (offersAuthtype) {
         const failures: CredentialRequest[] = [];
-        const wrong = await bridged.open(await client(), {
+        const wrong = await tg.openRepo(bridged, await client(), {
           credential: {
             provider: () => ({ authtype: 'Bearer', credential: 'wrong' }),
             onAuthFailure: (_failure, request) => failures.push(request),
           },
         });
-        const error = await fetchError(wrong.fetch({ remote: 'origin' }));
+        const error = await fetchError(tg.fetch(wrong, { remote: 'origin' }));
         expect(error.needsAuthentication(), error.context.stderr).toBe(true);
         expect(failures).toHaveLength(1);
         expect(failures[0]).not.toHaveProperty('credential');
