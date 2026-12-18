@@ -6,7 +6,7 @@
  * round trip: Git refs go through a local `file://` remote and LFS objects through a minimal
  * in-process LFS server (`test/support/lfs-server.ts`), so no network access is needed.
  *
- * Global configuration is isolated with a temporary `home`, so `git.lfs.install()` never touches
+ * Global configuration is isolated with a temporary `home`, so `globalLfsInstall()` never touches
  * the user's own `~/.gitconfig`.
  *
  * When `git-lfs` is missing the suite is skipped, unless `TYPE_GIT_REQUIRE_LFS=true` (set in CI),
@@ -20,14 +20,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { type LfsTestServer, startLfsServer } from '../../test/support/lfs-server.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitError, type LfsProgress } from '../core/types.js';
-import { createGit } from './git-impl.js';
 
-const USE_LEGACY_VERSION = process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true';
 const REQUIRE_LFS = process.env.TYPE_GIT_REQUIRE_LFS === 'true';
 
 function detectGitLfs(): boolean {
@@ -61,7 +60,7 @@ function payload(size: number, seed: number): Uint8Array {
   return bytes;
 }
 
-function asWorktree(repo: Awaited<ReturnType<Git['open']>>): WorktreeRepo {
+function asWorktree(repo: tg.Repo): WorktreeRepo {
   if (!('workdir' in repo)) {
     throw new Error('Expected a worktree repository');
   }
@@ -86,8 +85,8 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
 
   let tempDir: string;
   let home: string;
-  let git: Git;
-  let skipSmudgeGit: Git;
+  let git: GitContext;
+  let skipSmudgeGit: GitContext;
   let server: LfsTestServer;
   let originUrl: string;
   let source: WorktreeRepo;
@@ -97,37 +96,35 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     server = await startLfsServer();
     home = join(tempDir, 'home');
     await mkdir(home);
-    git = await createGit({
-      adapters: createNodeAdapters(),
+    git = {
+      runtime: createNodeAdapters(),
       home,
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
-    skipSmudgeGit = await createGit({
-      adapters: createNodeAdapters(),
+    };
+    skipSmudgeGit = {
+      runtime: createNodeAdapters(),
       home,
       env: { GIT_LFS_SKIP_SMUDGE: '1' },
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    };
     // Sets the clean/smudge filters in the temporary global config, so clones smudge.
     // `skipRepo` keeps git-lfs from installing hooks into the repository the tests run from.
-    await git.lfs.install({ skipRepo: true });
+    await tg.globalLfsInstall(git, { skipRepo: true });
 
     const originPath = join(tempDir, 'origin.git');
-    await git.init(originPath, { bare: true, initialBranch: 'main' });
+    await tg.init(git, originPath, { bare: true, initialBranch: 'main' });
     originUrl = pathToFileURL(originPath).href;
 
-    source = asWorktree(await git.init(join(tempDir, 'source'), { initialBranch: 'main' }));
-    await source.config.set('user.name', 'LFS test');
-    await source.config.set('user.email', 'lfs@example.com');
-    await source.lfs.install();
-    await source.lfs.track('*.bin');
+    source = asWorktree(await tg.init(git, join(tempDir, 'source'), { initialBranch: 'main' }));
+    await tg.configSet(source, 'user.name', 'LFS test');
+    await tg.configSet(source, 'user.email', 'lfs@example.com');
+    await tg.lfsInstall(source);
+    await tg.lfsTrack(source, '*.bin');
     // .lfsconfig travels with the repository, so every clone finds the same LFS server.
     await writeFile(join(source.workdir, '.lfsconfig'), `[lfs]\n\turl = ${server.url}\n`);
     await writeFile(join(source.workdir, 'big.bin'), BIG);
     await writeFile(join(source.workdir, 'notes.txt'), 'not in LFS\n');
-    await source.add(['.gitattributes', '.lfsconfig', 'big.bin', 'notes.txt']);
-    await source.commit({ message: 'Add LFS file' });
-    await source.remote.add('origin', originUrl);
+    await tg.add(source, ['.gitattributes', '.lfsconfig', 'big.bin', 'notes.txt']);
+    await tg.commit(source, { message: 'Add LFS file' });
+    await tg.remoteAdd(source, 'origin', originUrl);
   });
 
   afterAll(async () => {
@@ -139,23 +136,23 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
 
   it('reports the git-lfs version through both entry points', async () => {
     // Both return the version number alone, without the "git-lfs/" prefix or build details.
-    const version = await git.lfs.version();
+    const version = await tg.lfsVersion(git);
     expect(version).toMatch(SEMVER_PREFIX);
     expect(version).not.toMatch(/\s/);
-    expect(await source.lfs.version()).toBe(version);
+    expect(await tg.lfsVersion(source)).toBe(version);
   });
 
   it('lists tracked patterns written by track()', async () => {
-    await source.lfs.track('*.psd', { lockable: true });
+    await tg.lfsTrack(source, '*.psd', { lockable: true });
     try {
-      expect(await source.lfs.trackList()).toEqual([
+      expect(await tg.lfsTrackList(source)).toEqual([
         { pattern: '*.bin', source: '.gitattributes', lockable: false },
         { pattern: '*.psd', source: '.gitattributes', lockable: true },
       ]);
     } finally {
-      await source.lfs.untrack('*.psd');
+      await tg.lfsUntrack(source, '*.psd');
     }
-    expect(await source.lfs.trackList()).toEqual([
+    expect(await tg.lfsTrackList(source)).toEqual([
       { pattern: '*.bin', source: '.gitattributes', lockable: false },
     ]);
     expect(await readFile(join(source.workdir, '.gitattributes'), 'utf8')).toContain(
@@ -164,31 +161,31 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
   });
 
   it('parses ls-files for a committed LFS object', async () => {
-    const files = await source.lfs.lsFiles();
+    const files = await tg.lfsLsFiles(source);
     expect(files).toHaveLength(1);
     expect(files[0]).toMatchObject({ path: 'big.bin', status: 'checked-out' });
     expect(files[0]?.oid).toMatch(/^[0-9a-f]{64}$/);
   });
 
   it('stores a pointer in Git, not the content', async () => {
-    const blob = await source.raw(['cat-file', '-p', 'HEAD:big.bin']);
+    const blob = await tg.raw(source, ['cat-file', '-p', 'HEAD:big.bin']);
     expect(blob.stdout).toMatch(POINTER_PREFIX);
     expect(blob.stdout).toContain(`size ${BIG.length}\n`);
   });
 
   it('reports a staged LFS file in status()', async () => {
     await writeFile(join(source.workdir, 'second.bin'), SECOND);
-    await source.add('second.bin');
-    const status = await source.lfs.status();
+    await tg.add(source, 'second.bin');
+    const status = await tg.lfsStatus(source);
     expect(status.files).toEqual(
       expect.arrayContaining([expect.objectContaining({ name: 'second.bin' })]),
     );
-    await source.commit({ message: 'Add second LFS file' });
+    await tg.commit(source, { message: 'Add second LFS file' });
   });
 
   it('pre-uploads every LFS object before the refs push', async () => {
     const progress: LfsProgress[] = [];
-    const result = await source.lfsExtra.preUpload({
+    const result = await tg.lfsPreUpload(source, {
       onLfsProgress: (event) => progress.push(event),
     });
     expect(result).toEqual({
@@ -196,7 +193,7 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
       uploadedBytes: BIG.length + SECOND.length,
       skippedCount: 0,
     });
-    for (const file of await source.lfs.lsFiles()) {
+    for (const file of await tg.lfsLsFiles(source)) {
       expect(server.objects.get(file.oid)?.length).toBeGreaterThan(0);
     }
     const last = progress.at(-1);
@@ -205,7 +202,7 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
 
     // Objects already on the server are not sent again, but Git LFS still counts their size.
     const puts = server.requests.filter((request) => request.startsWith('PUT ')).length;
-    const again = await source.lfsExtra.preUpload();
+    const again = await tg.lfsPreUpload(source);
     expect(again).toEqual({
       uploadedCount: 2,
       uploadedBytes: BIG.length + SECOND.length,
@@ -214,15 +211,15 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     expect(server.requests.filter((request) => request.startsWith('PUT ')).length).toBe(puts);
 
     // Refs are pushed separately; the objects are already on the server.
-    await source.push({ remote: 'origin', refspec: 'main', setUpstream: true });
+    await tg.push(source, { remote: 'origin', refspec: 'main', setUpstream: true });
   });
 
   it('clones with the smudge filter and restores the real content', async () => {
     const clonePath = join(tempDir, 'smudged');
-    const clone = asWorktree(await git.clone(originUrl, clonePath));
+    const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
     expect(await hasContent(join(clonePath, 'big.bin'), BIG)).toBe(true);
     expect(await hasContent(join(clonePath, 'second.bin'), SECOND)).toBe(true);
-    const files = await clone.lfs.lsFiles();
+    const files = await tg.lfsLsFiles(clone);
     expect(files.map((f) => [f.path, f.status])).toEqual([
       ['big.bin', 'checked-out'],
       ['second.bin', 'checked-out'],
@@ -231,20 +228,20 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
 
   it('pulls LFS content with progress after a skip-smudge clone', async () => {
     const clonePath = join(tempDir, 'pointers');
-    const clone = asWorktree(await skipSmudgeGit.clone(originUrl, clonePath));
+    const clone = asWorktree(await tg.clone(skipSmudgeGit, originUrl, clonePath));
     expect(await readFile(join(clonePath, 'big.bin'), 'utf8')).toMatch(POINTER_PREFIX);
-    expect((await clone.lfs.lsFiles()).map((f) => f.status)).toEqual([
+    expect((await tg.lfsLsFiles(clone)).map((f) => f.status)).toEqual([
       'not-checked-out',
       'not-checked-out',
     ]);
 
-    const reopened = asWorktree(await git.open(clonePath));
+    const reopened = asWorktree(await tg.openRepo(git, clonePath));
     const progress: LfsProgress[] = [];
-    await reopened.lfs.pull({ onLfsProgress: (event) => progress.push(event) });
+    await tg.lfsPull(reopened, { onLfsProgress: (event) => progress.push(event) });
 
     expect(await hasContent(join(clonePath, 'big.bin'), BIG)).toBe(true);
     expect(await hasContent(join(clonePath, 'second.bin'), SECOND)).toBe(true);
-    expect((await reopened.lfs.lsFiles()).map((f) => f.status)).toEqual([
+    expect((await tg.lfsLsFiles(reopened)).map((f) => f.status)).toEqual([
       'checked-out',
       'checked-out',
     ]);
@@ -262,15 +259,15 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
 
   it('fetches and checks out objects as separate steps', async () => {
     const clonePath = join(tempDir, 'staged');
-    const clone = asWorktree(await skipSmudgeGit.clone(originUrl, clonePath));
-    const [big, second] = await clone.lfs.lsFiles();
+    const clone = asWorktree(await tg.clone(skipSmudgeGit, originUrl, clonePath));
+    const [big, second] = await tg.lfsLsFiles(clone);
     if (!(big && second)) {
       throw new Error('expected two LFS files');
     }
     expect(existsSync(localObject(clonePath, big.oid))).toBe(false);
 
     const progress: LfsProgress[] = [];
-    await clone.lfs.fetch({ onLfsProgress: (event) => progress.push(event) });
+    await tg.lfsFetch(clone, { onLfsProgress: (event) => progress.push(event) });
     expect(existsSync(localObject(clonePath, big.oid))).toBe(true);
     expect(existsSync(localObject(clonePath, second.oid))).toBe(true);
     expect(progress.length).toBeGreaterThan(0);
@@ -282,24 +279,24 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     expect(await readFile(join(clonePath, 'big.bin'), 'utf8')).toMatch(POINTER_PREFIX);
 
     const checkoutProgress: LfsProgress[] = [];
-    await clone.lfs.checkout('second.bin', {
+    await tg.lfsCheckout(clone, 'second.bin', {
       onLfsProgress: (event) => checkoutProgress.push(event),
     });
     expect(checkoutProgress.length).toBeGreaterThan(0);
     expect(checkoutProgress.every((event) => event.direction === 'checkout')).toBe(true);
     expect(await hasContent(join(clonePath, 'second.bin'), SECOND)).toBe(true);
     expect(await readFile(join(clonePath, 'big.bin'), 'utf8')).toMatch(POINTER_PREFIX);
-    await clone.lfs.checkout();
+    await tg.lfsCheckout(clone);
     expect(await hasContent(join(clonePath, 'big.bin'), BIG)).toBe(true);
   });
 
   it('pre-downloads the objects of a ref, all or by object ID', async () => {
-    const whole = asWorktree(await skipSmudgeGit.clone(originUrl, join(tempDir, 'pre-whole')));
-    const [big, second] = await whole.lfs.lsFiles();
+    const whole = asWorktree(await tg.clone(skipSmudgeGit, originUrl, join(tempDir, 'pre-whole')));
+    const [big, second] = await tg.lfsLsFiles(whole);
     if (!(big && second)) {
       throw new Error('expected two LFS files');
     }
-    const result = await whole.lfsExtra.preDownload({ ref: 'origin/main' });
+    const result = await tg.lfsPreDownload(whole, { ref: 'origin/main' });
     expect(result).toEqual({
       downloadedCount: 2,
       downloadedBytes: BIG.length + SECOND.length,
@@ -310,14 +307,14 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     // Fetching does not touch the working tree.
     expect(await readFile(join(whole.workdir, 'big.bin'), 'utf8')).toMatch(POINTER_PREFIX);
     // Everything is local now, so nothing is fetched again.
-    expect(await whole.lfsExtra.preDownload({ ref: 'origin/main' })).toEqual({
+    expect(await tg.lfsPreDownload(whole, { ref: 'origin/main' })).toEqual({
       downloadedCount: 0,
       downloadedBytes: 0,
       skippedCount: 2,
     });
 
-    const picked = asWorktree(await skipSmudgeGit.clone(originUrl, join(tempDir, 'pre-oids')));
-    const subset = await picked.lfsExtra.preDownload({
+    const picked = asWorktree(await tg.clone(skipSmudgeGit, originUrl, join(tempDir, 'pre-oids')));
+    const subset = await tg.lfsPreDownload(picked, {
       ref: 'origin/main',
       oids: [second.oid, 'f'.repeat(64)],
     });
@@ -341,12 +338,14 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
         ? []
         : ['st*r.bin', 'q?.bin', 'back\\slash.bin', 'trail.bin ', 'tab.bin\t']),
     ];
-    const work = asWorktree(await git.init(join(tempDir, 'special'), { initialBranch: 'main' }));
-    await work.config.set('user.name', 'LFS test');
-    await work.config.set('user.email', 'lfs@example.com');
-    await work.lfs.track('*.bin');
-    await work.lfs.track('*.bin ');
-    await work.lfs.track('*.bin\t');
+    const work = asWorktree(
+      await tg.init(git, join(tempDir, 'special'), { initialBranch: 'main' }),
+    );
+    await tg.configSet(work, 'user.name', 'LFS test');
+    await tg.configSet(work, 'user.email', 'lfs@example.com');
+    await tg.lfsTrack(work, '*.bin');
+    await tg.lfsTrack(work, '*.bin ');
+    await tg.lfsTrack(work, '*.bin\t');
     await writeFile(join(work.workdir, '.lfsconfig'), `[lfs]\n\turl = ${server.url}\n`);
     await mkdir(join(work.workdir, 'sub'));
     for (const [i, name] of names.entries()) {
@@ -354,24 +353,28 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
     }
     // A decoy that `c?d.bin` also matches, so it must not be requested.
     await writeFile(join(work.workdir, 'cxd.bin'), 'decoy\n');
-    await work.add(['.']);
-    await work.commit({ message: 'Add special LFS paths' });
+    await tg.add(work, ['.']);
+    await tg.commit(work, { message: 'Add special LFS paths' });
     const specialOrigin = join(tempDir, 'special.git');
-    await git.init(specialOrigin, { bare: true, initialBranch: 'main' });
-    await work.remote.add('origin', pathToFileURL(specialOrigin).href);
-    await work.push({ remote: 'origin', refspec: 'main' });
+    await tg.init(git, specialOrigin, { bare: true, initialBranch: 'main' });
+    await tg.remoteAdd(work, 'origin', pathToFileURL(specialOrigin).href);
+    await tg.push(work, { remote: 'origin', refspec: 'main' });
 
     const clone = asWorktree(
-      await skipSmudgeGit.clone(pathToFileURL(specialOrigin).href, join(tempDir, 'special-clone')),
+      await tg.clone(
+        skipSmudgeGit,
+        pathToFileURL(specialOrigin).href,
+        join(tempDir, 'special-clone'),
+      ),
     );
     // Requested objects are fetched even where the fetch filters would leave them out.
-    await clone.config.set('lfs.fetchexclude', '*');
-    const files = await clone.lfs.lsFiles();
+    await tg.configSet(clone, 'lfs.fetchexclude', '*');
+    const files = await tg.lfsLsFiles(clone);
     const oidOf = (name: string) => files.find((file) => file.path === name)?.oid ?? '';
     // `sub/dup.bin` holds a different object from `dup.bin`; requesting only `dup.bin` must not
     // fetch it, as an unanchored pattern would.
     const wanted = names.filter((name) => name !== 'sub/dup.bin');
-    const result = await clone.lfsExtra.preDownload({
+    const result = await tg.lfsPreDownload(clone, {
       ref: 'origin/main',
       oids: wanted.map(oidOf),
       batchSize: 3,
@@ -385,40 +388,40 @@ describe.sequential.skipIf(!HAS_GIT_LFS)('Git LFS against real git-lfs', () => {
 
     // A remote Git LFS cannot use throws instead of reporting the objects as skipped.
     await expect(
-      clone.lfsExtra.preDownload({ ref: 'origin/main', remote: 'no-such-remote' }),
+      tg.lfsPreDownload(clone, { ref: 'origin/main', remote: 'no-such-remote' }),
     ).rejects.toThrow(GitError);
   });
 
   it('pushes a single object with lfs.push --object-id', async () => {
     const clonePath = join(tempDir, 'pusher');
-    const clone = asWorktree(await git.clone(originUrl, clonePath));
-    await clone.config.set('user.name', 'LFS test');
-    await clone.config.set('user.email', 'lfs@example.com');
+    const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
+    await tg.configSet(clone, 'user.name', 'LFS test');
+    await tg.configSet(clone, 'user.email', 'lfs@example.com');
     const third = payload(32_000, 0x5eed);
     await writeFile(join(clonePath, 'third.bin'), third);
-    await clone.add('third.bin');
-    await clone.commit({ message: 'Add third LFS file' });
-    const entry = (await clone.lfs.lsFiles()).find((f) => f.path === 'third.bin');
+    await tg.add(clone, 'third.bin');
+    await tg.commit(clone, { message: 'Add third LFS file' });
+    const entry = (await tg.lfsLsFiles(clone)).find((f) => f.path === 'third.bin');
     if (!entry) {
       throw new Error('third.bin is not tracked by LFS');
     }
 
     expect(server.objects.has(entry.oid)).toBe(false);
-    await clone.lfs.push({ remote: 'origin', objectId: [entry.oid] });
+    await tg.lfsPush(clone, { remote: 'origin', objectId: [entry.oid] });
     expect(Buffer.from(third).equals(server.objects.get(entry.oid) ?? new Uint8Array())).toBe(true);
   });
 
   it('runs prune --dry-run without removing referenced objects', async () => {
     const clonePath = join(tempDir, 'pruned');
-    const clone = asWorktree(await git.clone(originUrl, clonePath));
-    await clone.lfs.prune({ dryRun: true });
-    for (const file of await clone.lfs.lsFiles()) {
+    const clone = asWorktree(await tg.clone(git, originUrl, clonePath));
+    await tg.lfsPrune(clone, { dryRun: true });
+    for (const file of await tg.lfsLsFiles(clone)) {
       expect(existsSync(localObject(clonePath, file.oid))).toBe(true);
     }
   });
 
   it('reads lfs env from a configured repository', async () => {
-    const env = await source.lfs.env();
+    const env = await tg.lfsEnv(source);
     expect(env.lfsVersion).toMatch(SEMVER_PREFIX);
     expect(env.gitVersion).toMatch(SEMVER_PREFIX);
     expect(env.endpoint).toContain(server.url);

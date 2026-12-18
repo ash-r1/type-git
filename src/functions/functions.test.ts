@@ -131,6 +131,16 @@ describe('command functions', () => {
     expect(() => repoStateOf(fake)).toThrow(/created by type-git/);
   });
 
+  it('refuses copies and objects that inherit a handle', async () => {
+    const bare = await tg.init(git, join(tempDir, 'inherited.git'), { bare: true });
+    for (const handle of [repo, bare] as const) {
+      const inherited = Object.create(handle) as typeof handle;
+      expect(() => repoStateOf(inherited)).toThrow(/created by type-git/);
+      expect(() => repoStateOf({ ...handle })).toThrow(/created by type-git/);
+    }
+    await expect(status(Object.create(repo) as WorktreeRepo)).rejects.toThrow(GitArgumentError);
+  });
+
   it('registers state on every repository type-git creates', async () => {
     await ensureCommit();
     const bare = await tg.init(git, join(tempDir, 'registered.git'), { bare: true });
