@@ -77053,6 +77053,186 @@
       "valid": true,
       "status": 0,
       "diagnostic": ""
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        [
+          "-p"
+        ],
+        {
+          "operand": ":/a"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "-p",
+        ":/a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Not a valid object name :/a",
+      "site": "index-name"
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        [
+          "-e"
+        ],
+        {
+          "operand": ":a"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "-e",
+        ":a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        [
+          "-t"
+        ],
+        {
+          "operand": ":0:a"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "-t",
+        ":0:a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        {
+          "operand": "blob"
+        },
+        {
+          "operand": ":/a"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "blob",
+        ":/a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Not a valid object name :/a",
+      "site": "index-name"
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        {
+          "operand": "blob"
+        },
+        {
+          "operand": ":a"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "blob",
+        ":a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        [
+          "--textconv"
+        ],
+        {
+          "operand": ":"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "--textconv",
+        ":"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: Not a valid object name :",
+      "site": "index-name"
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        [
+          "--filters"
+        ],
+        {
+          "operand": ":0:"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "--filters",
+        ":0:"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: path '' does not exist (neither on disk nor in the index)",
+      "site": "index-name"
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        [
+          "--filters"
+        ],
+        {
+          "operand": ":3:/a"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "--filters",
+        ":3:/a"
+      ],
+      "valid": false,
+      "status": 128,
+      "diagnostic": "fatal: path '/a' does not exist (neither on disk nor in the index)",
+      "site": "index-name"
+    },
+    {
+      "command": "cat-file",
+      "tokens": [
+        [
+          "--batch"
+        ],
+        [
+          "--textconv"
+        ],
+        {
+          "operand": ":/a"
+        }
+      ],
+      "argv": [
+        "cat-file",
+        "--batch",
+        "--textconv",
+        ":/a"
+      ],
+      "valid": true,
+      "status": 0,
+      "diagnostic": ""
     }
   ]
 }

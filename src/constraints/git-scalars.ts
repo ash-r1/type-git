@@ -35,7 +35,12 @@ export { gitBoolean } from './git-boolean.js';
 
 import process from 'node:process';
 import { nativeCLongBits, nativeSizeTBits } from './c-abi.js';
-import { catFileFilterSupported, objectNameHasPath, validCatFileBatchFormat } from './cat-file.js';
+import {
+  catFileFilterSupported,
+  catFileIndexNameCanResolve,
+  objectNameHasPath,
+  validCatFileBatchFormat,
+} from './cat-file.js';
 import {
   validCommitAuthor,
   validCommitDate,
@@ -222,6 +227,7 @@ export type GitScalarParser =
   | 'cat-file-batch-format'
   | 'cat-file-object-filter'
   | 'object-name-with-path'
+  | 'cat-file-index-name'
   | PushRefspecParser
   | ConfigParameterParser;
 /** Decimal-prefix atoi saturation precedes signed-int storage and the final positivity check. */
@@ -412,6 +418,9 @@ export function parseGitScalar(
   }
   if (parser === 'cat-file-object-filter') {
     return { valid: catFileFilterSupported(value), value };
+  }
+  if (parser === 'cat-file-index-name') {
+    return { valid: catFileIndexNameCanResolve(value), value };
   }
   if (parser === 'object-name-with-path') {
     return { valid: objectNameHasPath(value), value };

@@ -28977,7 +28977,7 @@
               "for_each_ref_core: usage_with_options"
             ],
             "disposition": "modeled",
-            "summary": "After parsing, a negative final --count (cli.for-each-ref.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.for-each-ref.quote-style; a negated style clears its bit), and a --format that verify_ref_format refuses (cli.for-each-ref.format, cli.for-each-ref.raw-*) print usage with exit 129.",
+            "summary": "After parsing, a negative final --count (cli.for-each-ref.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.for-each-ref.quote-style; a negated style clears its bit), and a --format with a %( that has no ) (cli.for-each-ref.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
             "evidence": [
               "test/fixtures/for-each-ref-closure-corpus.json",
               "src/commands/for-each-ref-closure-corpus.test.ts",
@@ -28988,11 +28988,19 @@
             "id": "format-language",
             "kind": "values",
             "disposition": "modeled",
-            "summary": "verify_ref_format (ref-filter.c) runs in every call: every %( needs a ), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.for-each-ref.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.for-each-ref.raw-shell, raw-python, raw-tcl). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "summary": "verify_ref_format (ref-filter.c) runs in every call: every %( needs a ), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.for-each-ref.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.for-each-ref.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
             "evidence": [
               "test/fixtures/for-each-ref-closure-corpus.json",
               "src/commands/for-each-ref-closure-corpus.test.ts"
             ]
+          },
+          {
+            "id": "format-expansion",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "filter_and_format_refs (ref-filter.c) expands the format for each matching ref and dies for an unbalanced %(if)/%(then)/%(else)/%(end) or %(align) stack (such as %(then) without %(if), or %(align:10) without %(end)) and for atoms that cannot be filled; when no ref matches, Git accepts these formats.",
+            "reason": "Whether the format is expanded depends on the refs that match."
           },
           {
             "id": "no-format",
@@ -32608,7 +32616,7 @@
         "test/types/cat-file-closure-corpus.ts"
       ],
       "typedCommandAPI": true,
-      "notes": "A cat-file closure over builtin/cat-file.c records every refusal site. 3,427 independent Git 2.55.0 outcomes (scripts/cat-file-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with twelve operand shapes, ordered pairs of distinct known words with no operand and with HEAD:a, and fixed sequences for final states, filters, formats and object names. An object name that does not resolve is re-run with HEAD in its place so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "notes": "A cat-file closure over builtin/cat-file.c records every refusal site. 3,436 independent Git 2.55.0 outcomes (scripts/cat-file-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary with twelve operand shapes, ordered pairs of distinct known words with no operand and with HEAD:a, and fixed sequences for final states, filters, formats and object names. An object name that does not resolve is re-run with HEAD in its place so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
       "evidence": {
         "option-grammar": [
           "test/fixtures/cat-file-closure-corpus.json",
@@ -32776,7 +32784,7 @@
             ],
             "disposition": "delegated",
             "basis": "object-resolution",
-            "summary": "The object must resolve (with --textconv or --filters and no --path, as <rev>:<path>). An empty name and a name that can never name a path are modeled by empty-object and require-path.",
+            "summary": "The object must resolve (with --textconv or --filters and no --path, as <rev>:<path>). An empty name, a name that can never name a path and an index name that can never exist are modeled by empty-object, require-path and index-name.",
             "reason": "Object names are resolved in the repository at runtime."
           },
           {
@@ -32794,7 +32802,7 @@
             "id": "require-path",
             "kind": "operands",
             "disposition": "modeled",
-            "summary": "With --textconv or --filters and no --path, GET_OID_REQUIRE_PATH (object-name.c) refuses a name that resolves without a path, and a name with no leading ':' and no ':' outside @{...} and ^{...} cannot name a path, so it is refused in every repository (cli.cat-file.textconv-path, cli.cat-file.filters-path). The strict builder checks this at runtime; the compiler accepts the string.",
+            "summary": "With --textconv or --filters and no --path, GET_OID_REQUIRE_PATH (object-name.c) refuses a name that resolves without a path, and a name with no leading ':' and no ':' outside @{...} and ^{...} cannot name a path, so it is refused in every repository (cli.cat-file.textconv-path, cli.cat-file.filters-path). Names with a leading ':' are index names, see index-name. The strict builder checks this at runtime; the compiler accepts the string.",
             "evidence": [
               "test/fixtures/cat-file-closure-corpus.json",
               "src/commands/cat-file-closure-corpus.test.ts"
@@ -32809,6 +32817,16 @@
               "test/fixtures/cat-file-closure-corpus.json",
               "src/commands/cat-file-closure-corpus.test.ts",
               "test/types/cat-file-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "index-name",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "cat_one_file resolves names with GET_OID_ONLY_TO_DIE, which skips the ':/<text>' commit search (so ':/text' does not search commit messages here, unlike rev-parse), and a leading ':' (after an optional stage ':0:' to ':3:') names an index path. The index never holds an empty path or one starting with '/', so ':', ':0:' and ':/text' are refused in every repository outside batch mode (cli.cat-file.index-name). The strict builder checks this at runtime; the compiler accepts the string.",
+            "evidence": [
+              "test/fixtures/cat-file-closure-corpus.json",
+              "src/commands/cat-file-closure-corpus.test.ts"
             ]
           },
           {

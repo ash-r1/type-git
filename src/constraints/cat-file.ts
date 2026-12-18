@@ -85,3 +85,20 @@ export function objectNameHasPath(value: unknown): boolean {
   }
   return false;
 }
+
+/**
+ * cat_one_file resolves names with GET_OID_ONLY_TO_DIE, which skips the ":/<text>" commit
+ * search, so a name with a leading ':' (after an optional stage ":0:" to ":3:") is an index
+ * path. The index never holds an empty path or one that starts with '/', so such a name is
+ * refused in every repository.
+ */
+export function catFileIndexNameCanResolve(value: unknown): boolean {
+  if (typeof value !== 'string' || !value.startsWith(':')) {
+    return true;
+  }
+  let path = value.slice(1);
+  if (/^[0-3]:/.test(path)) {
+    path = path.slice(2);
+  }
+  return path !== '' && !path.startsWith('/');
+}

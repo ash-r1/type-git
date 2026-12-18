@@ -18439,6 +18439,21 @@
       "source": "Git 2.55.0 builtin/cat-file.c:cmd_cat_file/cat_one_file; object.c:type_from_string_gently"
     },
     {
+      "id": "cli.cat-file.index-name",
+      "kind": "eachScalar",
+      "key": "operands",
+      "parser": "cat-file-index-name",
+      "guard": [
+        {
+          "key": "batch-enabled",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "reason": "cat_one_file resolves names with GET_OID_ONLY_TO_DIE, which skips the ':/<text>' commit search, so a name with a leading ':' is an index path; an empty path (':', ':0:') or one starting with '/' (':/text') is never in the index and is refused in every repository.",
+      "source": "Git 2.55.0 builtin/cat-file.c:cat_one_file; object-name.c:get_oid_with_context_1"
+    },
+    {
       "id": "cli.cat-file.textconv-path",
       "kind": "eachScalar",
       "key": "operands",

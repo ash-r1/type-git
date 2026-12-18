@@ -80,6 +80,7 @@ const RULES = [
   [/^usage: git cat-file <type> <object>$/, 'type-operands'],
   [/^fatal: only two arguments allowed in <type> <object> mode, not \d+$/, 'type-operands'],
   [/^fatal: Not a valid object name $/, 'empty-object'],
+  [/^fatal: (Not a valid object name :|path '(|\/.*)' does not exist )/, 'index-name'],
   [/^fatal: invalid object type "/, 'type-name'],
   [/^fatal: <object>:<path> required, only <object> '.*' given$/, 'require-path'],
   [/^fatal: bad cat-file format: /, 'batch-format'],
@@ -89,7 +90,7 @@ const RULES = [
 ];
 /** Refusals decided by the repository, recorded but not compared. */
 const DELEGATED = [
-  [/^fatal: Not a valid object name \S/, 'object-name'],
+  [/^fatal: Not a valid object name [^\s:]/, 'object-name'],
   [/^fatal: path '.*' does not exist in '.*'$/, 'object-name'],
 ];
 const WORDS = [
@@ -245,6 +246,15 @@ try {
     [['--filters'], operand(':a')],
     [['--filters'], operand('HEAD^{/a:*}')],
     [['--textconv'], ['--path', ''], operand('HEAD')],
+    [['-p'], operand(':/a')],
+    [['-e'], operand(':a')],
+    [['-t'], operand(':0:a')],
+    [operand('blob'), operand(':/a')],
+    [operand('blob'), operand(':a')],
+    [['--textconv'], operand(':')],
+    [['--filters'], operand(':0:')],
+    [['--filters'], operand(':3:/a')],
+    [['--batch'], ['--textconv'], operand(':/a')],
   ]) {
     record(tokens);
   }
@@ -260,9 +270,9 @@ try {
   )}\n`;
   // Literal checks keep two decisive rows per diagnostic family and length; the runtime test
   // replays every case. Delegated rows and unknown spellings are not argument types, and the
-  // batch format language and the path that --textconv and --filters require are checked by the
-  // runtime builder only.
-  const runtimeOnly = new Set(['parse-options', 'batch-format', 'require-path']);
+  // batch format language, the path that --textconv and --filters require and index names are
+  // checked by the runtime builder only.
+  const runtimeOnly = new Set(['parse-options', 'batch-format', 'require-path', 'index-name']);
   const typeRows = [];
   const taken = new Map();
   for (const row of cases.filter((candidate) => !candidate.delegated && !runtimeOnly.has(candidate.site))) {
