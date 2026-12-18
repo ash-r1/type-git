@@ -2676,6 +2676,69 @@ export type ConfigListOpts = CheckedOptions<
   'configList'
 >;
 
+/** A configuration file selected by `git config --local`, `--worktree`, `--global` or `--system`. */
+export type ConfigLocation = 'local' | 'worktree' | 'global' | 'system';
+
+/**
+ * Which configuration a repository config call reads. Without any of these, Git reads the merged
+ * configuration (system, global, local and worktree files). Only one may be given: Git refuses
+ * "only one config file at a time".
+ */
+export type ConfigReadLocationOpts =
+  | {
+      /**
+       * Read only this file (`--local`, `--worktree`, `--global`, `--system`). `system` reads the
+       * system file even when `GIT_CONFIG_NOSYSTEM` is set, and `list` fails where it does not
+       * exist. `worktree` reads `.git/config` unless `extensions.worktreeConfig` is enabled, and
+       * Git refuses it in a repository with several worktrees without that extension.
+       */
+      location?: ConfigLocation;
+      file?: never;
+      blob?: never;
+    }
+  | {
+      location?: never;
+      /**
+       * Read only this file (`--file=<path>`). Git resolves a relative path against the directory
+       * it runs in (the directory the repository was opened at, or a bare repository's git
+       * directory), so prefer an absolute path. A missing file reads as unset keys.
+       */
+      file: string;
+      blob?: never;
+    }
+  | {
+      location?: never;
+      file?: never;
+      /**
+       * Read the configuration stored in this blob (`--blob=<blob>`, e.g. `HEAD:.gitmodules`). A
+       * blob Git cannot resolve is an error, not an unset key.
+       */
+      blob: string;
+    };
+
+/**
+ * Which configuration file a repository config call writes. Without either, Git writes the
+ * repository's own file (`.git/config`). A blob cannot be written: Git refuses "writing config
+ * blobs is not supported".
+ */
+export type ConfigWriteLocationOpts =
+  | {
+      /**
+       * Write this file (`--local`, `--worktree`, `--global`, `--system`). `worktree` writes
+       * `.git/config` unless `extensions.worktreeConfig` is enabled, and Git refuses it in a
+       * repository with several worktrees without that extension.
+       */
+      location?: ConfigLocation;
+      file?: never;
+      blob?: never;
+    }
+  | {
+      location?: never;
+      /** Write this file (`--file=<path>`); a relative path resolves as for reads. */
+      file: string;
+      blob?: never;
+    };
+
 // =============================================================================
 // Typed Config Keys
 // =============================================================================
