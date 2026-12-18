@@ -5,6 +5,7 @@
  * Run with: deno test --allow-run --allow-read --allow-write --allow-env --allow-net test/deno/smoke.test.ts
  */
 
+import * as tg from '../support/api.js';
 import {
   assertEquals,
   assertExists,
@@ -20,8 +21,7 @@ import {
 } from 'https://deno.land/std@0.224.0/testing/bdd.ts';
 import { DenoExecAdapter } from '../../src/adapters/deno/exec.ts';
 import { DenoFsAdapter } from '../../src/adapters/deno/fs.ts';
-import { createDenoAdapters } from '../../src/adapters/deno/index.ts';
-import { createGit } from '../../src/impl/git-impl.ts';
+import { createDenoAdapters, createContext } from '../../src/adapters/deno/index.ts';
 
 /**
  * Whether to use legacy Git version mode.
@@ -418,13 +418,11 @@ describe('Integration', () => {
 
 describe('High-level API with Deno', () => {
   let tempDir: string;
-  let git: Awaited<ReturnType<typeof createGit>>;
+  let git: tg.GitContext;
 
   beforeAll(async () => {
-    git = await createGit({
-      adapters: createDenoAdapters(),
-      useLegacyVersion: USE_LEGACY_VERSION,
-    });
+    git = { runtime: createDenoAdapters() };
+    await tg.checkVersion(git, { legacy: USE_LEGACY_VERSION });
   });
 
   beforeEach(async () => {
@@ -441,7 +439,7 @@ describe('High-level API with Deno', () => {
 
   it('can init a repository', async () => {
     const repoPath = `${tempDir}/repo`;
-    const repo = await git.init(repoPath);
+    const repo = await tg.init(git, repoPath);
 
     assertEquals('workdir' in repo, true);
     if ('workdir' in repo) {
@@ -451,26 +449,26 @@ describe('High-level API with Deno', () => {
 
   it('can add and commit files', async () => {
     const repoPath = `${tempDir}/repo`;
-    const repo = await git.init(repoPath);
+    const repo = await tg.init(git, repoPath);
 
     if ('workdir' in repo) {
       // Configure git user
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
 
       // Create and add a file
       await Deno.writeTextFile(`${repoPath}/test.txt`, 'hello deno');
-      await repo.add('test.txt');
+      await tg.add(repo, 'test.txt');
 
       // Check status
-      const status = await repo.status();
+      const status = await tg.status(repo);
       assertEquals(
         status.entries.some((e) => e.path === 'test.txt' && e.index === 'A'),
         true,
       );
 
       // Commit
-      const result = await repo.commit({ message: 'Initial commit' });
+      const result = await tg.commit(repo, { message: 'Initial commit' });
       assertExists(result.hash);
       assert(result.hash.length > 0);
     }
@@ -478,21 +476,21 @@ describe('High-level API with Deno', () => {
 
   it('can create and list branches', async () => {
     const repoPath = `${tempDir}/repo`;
-    const repo = await git.init(repoPath, { initialBranch: 'main' });
+    const repo = await tg.init(git, repoPath, { initialBranch: 'main' });
 
     if ('workdir' in repo) {
       // Create initial commit
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await Deno.writeTextFile(`${repoPath}/README.md`, '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
 
       // Create a new branch
-      await repo.branch.create('feature');
+      await tg.branchCreate(repo, 'feature');
 
       // List branches
-      const branches = await repo.branch.list();
+      const branches = await tg.branchList(repo);
       assertEquals(
         branches.some((b) => b.name === 'main'),
         true,
@@ -503,106 +501,105 @@ describe('High-level API with Deno', () => {
       );
 
       // Get current branch
-      const current = await repo.branch.current();
+      const current = await tg.branchCurrent(repo);
       assertEquals(current, 'main');
     }
   });
 
   it('can checkout branches', async () => {
     const repoPath = `${tempDir}/repo`;
-    const repo = await git.init(repoPath, { initialBranch: 'main' });
+    const repo = await tg.init(git, repoPath, { initialBranch: 'main' });
 
     if ('workdir' in repo) {
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await Deno.writeTextFile(`${repoPath}/README.md`, '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
 
       // Create and checkout a new branch
-      await repo.checkout('feature', { createBranch: true });
+      await tg.checkout(repo, 'feature', { createBranch: true });
 
-      const current = await repo.branch.current();
+      const current = await tg.branchCurrent(repo);
       assertEquals(current, 'feature');
     }
   });
 
   it('can use stash operations', async () => {
     const repoPath = `${tempDir}/repo`;
-    const repo = await git.init(repoPath);
+    const repo = await tg.init(git, repoPath);
 
     if ('workdir' in repo) {
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await Deno.writeTextFile(`${repoPath}/README.md`, '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
 
       // Modify file
       await Deno.writeTextFile(`${repoPath}/README.md`, '# Modified');
 
       // Stash changes
-      await repo.stash.push({ message: 'WIP' });
+      await tg.stashPush(repo, { message: 'WIP' });
 
       // List stash
-      const stashList = await repo.stash.list();
+      const stashList = await tg.stashList(repo);
       assertEquals(stashList.length, 1);
       assert(stashList[0].message.includes('WIP'));
 
       // Pop stash
-      await repo.stash.pop();
-      const stashListAfter = await repo.stash.list();
+      await tg.stashPop(repo);
+      const stashListAfter = await tg.stashList(repo);
       assertEquals(stashListAfter.length, 0);
     }
   });
 
   it('can create and list tags', async () => {
     const repoPath = `${tempDir}/repo`;
-    const repo = await git.init(repoPath);
+    const repo = await tg.init(git, repoPath);
 
     if ('workdir' in repo) {
-      await repo.raw(['config', 'user.email', 'test@example.com']);
-      await repo.raw(['config', 'user.name', 'Test User']);
+      await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+      await tg.raw(repo, ['config', 'user.name', 'Test User']);
       await Deno.writeTextFile(`${repoPath}/README.md`, '# Test');
-      await repo.add('README.md');
-      await repo.commit({ message: 'Initial commit' });
+      await tg.add(repo, 'README.md');
+      await tg.commit(repo, { message: 'Initial commit' });
 
       // Create tag
-      await repo.tag.create('v1.0.0', { message: 'Release 1.0.0' });
+      await tg.tagCreate(repo, 'v1.0.0', { message: 'Release 1.0.0' });
 
       // List tags
-      const tags = await repo.tag.list();
+      const tags = await tg.tagList(repo);
       assert(tags.includes('v1.0.0'));
     }
   });
 });
 
-import { TypeGit } from '../../src/adapters/deno/index.ts';
 import { checkRepositoryContract } from '../contracts/repository.ts';
 
-Deno.test('shared repository contracts through the Deno TypeGit entrypoint', async () => {
+Deno.test('shared repository contracts through the Deno entrypoint', async () => {
   const directory = await Deno.makeTempDir({ prefix: 'type-git-deno-contracts-' });
   try {
-    const git = await TypeGit.create({ home: directory, companionBinaries: { gitk: 'git' }, useLegacyVersion: USE_LEGACY_VERSION });
+    const git = createContext({ home: directory, companionBinaries: { gitk: 'git' } });
+    await tg.checkVersion(git, { legacy: USE_LEGACY_VERSION });
     await checkRepositoryContract(git, directory, Deno.writeTextFile);
   } finally { await Deno.remove(directory, { recursive: true }); }
 });
 
 import { checkWorkflowContract } from '../contracts/workflow.ts';
 
-Deno.test('shared workflow contracts through the Deno TypeGit entrypoint', async () => {
+Deno.test('shared workflow contracts through the Deno entrypoint', async () => {
   const directory = await Deno.makeTempDir({ prefix: 'type-git-deno-workflow-' });
   try {
-    const git = await TypeGit.create({ home: directory, useLegacyVersion: USE_LEGACY_VERSION });
+    const git = createContext({ home: directory });
+    await tg.checkVersion(git, { legacy: USE_LEGACY_VERSION });
     await checkWorkflowContract(git, directory, { write: Deno.writeTextFile, read: Deno.readTextFile });
   } finally { await Deno.remove(directory, { recursive: true }); }
 });
 
 Deno.test('credential provider answers git credential fill (Deno)', async () => {
   const requests: string[] = [];
-  const git = await createGit({
-    adapters: createDenoAdapters(),
-    useLegacyVersion: USE_LEGACY_VERSION,
+  const git = createContext({
     env: { GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1' },
     credential: {
       provider: (request) => {
@@ -611,7 +608,7 @@ Deno.test('credential provider answers git credential fill (Deno)', async () => 
       },
     },
   });
-  const result = await git.raw(['credential', 'fill'], {
+  const result = await tg.raw(git, ['credential', 'fill'], {
     stdin: 'protocol=https\nhost=example.com\n\n',
   });
   assertEquals(result.exitCode, 0);

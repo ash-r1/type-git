@@ -340,7 +340,7 @@ function toCliRunnerOptions(opts?: GitOpenOptions): CliRunnerOptions {
     localizedMessages: opts.localizedMessages,
     pathPrefix: opts.pathPrefix,
     home: opts.home,
-    // Replaces the credential configured on createGit as a whole.
+    // Replaces the credential configured on the context as a whole.
     ...(merged !== undefined ? { credential: merged } : {}),
     configOverrides: opts.untrusted === true ? untrustedRepoConfigOverrides() : [],
   };

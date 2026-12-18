@@ -18,36 +18,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 src/
 ├── core/           # Core types, interfaces, and abstractions
 │   ├── adapters.ts # ExecAdapter & FsAdapter interfaces
-│   ├── git.ts      # Git interface (repo-agnostic operations)
-│   ├── repo.ts     # Repository interfaces (WorktreeRepo, BareRepo)
+│   ├── context.ts  # GitContext (runtime adapters + execution settings, a plain object)
+│   ├── git.ts      # Option/result types of repo-agnostic commands (clone, init, ...)
+│   ├── repo.ts     # Repository handle types (WorktreeRepo, BareRepo) and command option types
 │   └── types.ts    # Core types (Progress, Error, Capabilities, etc.)
 ├── adapters/       # Runtime-specific implementations
 │   ├── node/       # Node.js adapter (child_process, fs/promises)
 │   ├── bun/        # Bun adapter (Bun.spawn, Bun.file)
 │   └── deno/       # Deno adapter (Deno.Command)
-├── functions/      # One standalone function per command (`status(repo, opts)`); the classes delegate here
-│   └── git/        # Repository-independent commands (open, clone, init, lsRemote, version, global config/LFS)
+├── functions/      # The public API: one function per command (`status(repo, opts)`)
+│   └── git/        # Context-level commands (openRepo, clone, init, version, checkVersion, global config/LFS)
 ├── internal/
-│   └── repo-state.ts # Runner/context/LFS mode registered on repository and client values
-├── impl/           # Implementation layer (classes that delegate to src/functions/)
-│   ├── git-impl.ts           # GitImpl class
-│   ├── worktree-repo-impl.ts # WorktreeRepoImpl (standard repos)
-│   └── bare-repo-impl.ts     # BareRepoImpl (bare repos)
+│   └── repo-state.ts # Runner/context/LFS mode registered on repository handles; contextRunner(ctx)
+├── impl/           # Integration tests of the command functions (no source files)
+├── lfs/ plumbing/ legacy/  # `type-git/lfs`, `type-git/plumbing`, `type-git/legacy` entries
 ├── runner/         # CLI execution engine
 │   └── cli-runner.ts         # CliRunner (command construction, progress tracking)
 ├── parsers/        # Output parsing utilities
 │   └── index.ts    # Git output parsers (status, log, progress, etc.)
 ├── commands/       # Option-grammar catalogue for strict command() (strict entry only)
-├── strict/         # `type-git/strict` entry: strict() wrapper and grammar-checked runner
+├── strict/         # `type-git/strict` entry: command() and the grammar-checked runner
 └── index.ts        # Main (lightweight) entry point
 ```
 
 ### Three-Level API Design
 
-1. **Raw API**: `git.raw(argv)` / `repo.raw(argv)` - Returns RawResult (stdout, stderr, exitCode)
-2. **Typed API**: `repo.status()`, `repo.log()` - Type-safe with parsed output
-3. **High-Level API**: `repo.commit()`, `repo.branch.create()` - Convenience methods
-4. **Strict API** (`type-git/strict`): `strict(repo).command(name, args)` - argv checked against
+Every command is a function of a context (`GitContext`, a plain object holding `runtime`) or a
+repository handle (a frozen `{ kind, workdir }` / `{ kind, gitDir }` created by type-git).
+
+1. **Raw API**: `raw(ctx, argv)` / `raw(repo, argv)` - Returns RawResult (stdout, stderr, exitCode)
+2. **Typed API**: `status(repo)`, `log(repo)` - Type-safe with parsed output
+3. **High-Level API**: `commit(repo, ...)`, `branchCreate(repo, ...)` - Convenience functions
+4. **Strict API** (`type-git/strict`): `command(target, name, args)` - argv checked against
    Git's option grammar. Main entry points must not import `src/commands/` or `src/strict/`
    (enforced by `src/entry-boundary.test.ts` and `pnpm size:check`); injection checks stay in
    the main entry.
@@ -55,7 +57,8 @@ src/
 ### Key Design Principles
 
 - **No cwd dependency**: Uses `git -C <path>` for clean context management
-- **Repository context separation**: `Git` (repo-agnostic) vs `Repo` (repo-specific)
+- **Plain values**: contexts and repository handles carry no methods; no implicit version check
+  (callers use `checkVersion(ctx)`)
 - **Output Contracts**: Typed APIs only for predictable output formats (porcelain, JSON)
 - **Adapter pattern**: Runtime-specific code isolated in adapters
 
@@ -94,23 +97,23 @@ pnpm changeset       # Create a new changeset
 ## Usage Examples
 
 ```typescript
-// Node.js - Convenience API
-import { TypeGit } from 'type-git/node';
-const git = new TypeGit();
-const repo = await git.open('/path/to/repo');
-const status = await repo.status();
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
-// Advanced - Custom adapters
-import { createGit } from 'type-git';
-import { createNodeAdapters } from 'type-git/node';
-const git = createGit({ adapters: createNodeAdapters() });
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' } });
+const repo = await git.openRepo(ctx, '/path/to/repo');
+const status = await git.status(repo);
+
+// A context is a plain object; createContext() is only a helper
+import { node } from 'type-git/node';
+const plain = { runtime: node } satisfies git.GitContext;
 ```
 
 ## Key Types
 
-- **Git**: Repo-agnostic operations (`clone`, `init`, `lsRemote`, `version`, `raw`)
-- **WorktreeRepo**: Standard repo operations (`status`, `log`, `branch`, `commit`, `lfs.*`)
-- **BareRepo**: Limited bare repo operations (`fetch`, `push`, `raw`)
+- **GitContext**: `{ runtime, ...CliRunnerOptions }`; first argument of context-level functions (`openRepo`, `clone`, `init`, `lsRemote`, `version`, `raw`)
+- **WorktreeRepo**: Handle accepted by worktree functions (`status`, `log`, `branchCreate`, `commit`, `lfsPull`, ...)
+- **BareRepo**: Handle accepted by the functions that also work without a worktree (`fetch`, `push`, `log`, `raw`, ...)
 - **ExecAdapter**: Process spawning interface
 - **FsAdapter**: File system operations interface
 - **GitError**: Extended Error with `kind`, `category`, `argv`, `exitCode`, `stdout`, `stderr`

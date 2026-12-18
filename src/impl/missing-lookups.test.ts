@@ -7,21 +7,20 @@ import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import * as tg from '../../test/support/api.js';
 import { createNodeAdapters } from '../adapters/node/index.js';
-import type { Git } from '../core/git.js';
+import type { GitContext } from '../core/context.js';
 import type { BareRepo, WorktreeRepo } from '../core/repo.js';
 import { GitError } from '../core/types.js';
-import { createGit } from './git-impl.js';
 
 describe('lookups that may find nothing', () => {
   let tempDir: string;
-  let git: Git;
+  let git: GitContext;
 
   beforeAll(async () => {
-    git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
+    git = {
+      runtime: createNodeAdapters(),
+    };
   });
 
   beforeEach(async () => {
@@ -33,52 +32,52 @@ describe('lookups that may find nothing', () => {
   });
 
   async function initRepoWithCommit(): Promise<WorktreeRepo> {
-    const repo = (await git.init(join(tempDir, 'repo'))) as WorktreeRepo;
-    await repo.raw(['config', 'user.email', 'test@example.com']);
-    await repo.raw(['config', 'user.name', 'Test User']);
-    await repo.raw(['commit', '--allow-empty', '-m', 'initial'], { throwOnNonZero: true });
+    const repo = (await tg.init(git, join(tempDir, 'repo'))) as WorktreeRepo;
+    await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+    await tg.raw(repo, ['config', 'user.name', 'Test User']);
+    await tg.raw(repo, ['commit', '--allow-empty', '-m', 'initial'], { throwOnNonZero: true });
     return repo;
   }
 
   describe('symbolicRef', () => {
     it('reads the target of a symbolic ref', async () => {
       const repo = await initRepoWithCommit();
-      const branch = (await repo.raw(['symbolic-ref', 'HEAD'])).stdout.trim();
+      const branch = (await tg.raw(repo, ['symbolic-ref', 'HEAD'])).stdout.trim();
 
-      await expect(repo.symbolicRef('HEAD')).resolves.toBe(branch);
+      await expect(tg.symbolicRef(repo, 'HEAD')).resolves.toBe(branch);
     });
 
     it('returns undefined for a detached HEAD instead of throwing', async () => {
       const repo = await initRepoWithCommit();
-      await repo.raw(['checkout', '--detach'], { throwOnNonZero: true });
+      await tg.raw(repo, ['checkout', '--detach'], { throwOnNonZero: true });
 
-      await expect(repo.symbolicRef('HEAD')).resolves.toBeUndefined();
+      await expect(tg.symbolicRef(repo, 'HEAD')).resolves.toBeUndefined();
     });
 
     it('returns undefined for a ref that is not symbolic or does not exist', async () => {
       const repo = await initRepoWithCommit();
-      await repo.raw(['update-ref', 'refs/heads/plain', 'HEAD'], { throwOnNonZero: true });
+      await tg.raw(repo, ['update-ref', 'refs/heads/plain', 'HEAD'], { throwOnNonZero: true });
 
-      await expect(repo.symbolicRef('refs/heads/plain')).resolves.toBeUndefined();
-      await expect(repo.symbolicRef('refs/heads/missing')).resolves.toBeUndefined();
+      await expect(tg.symbolicRef(repo, 'refs/heads/plain')).resolves.toBeUndefined();
+      await expect(tg.symbolicRef(repo, 'refs/heads/missing')).resolves.toBeUndefined();
     });
 
     it('returns the target of a symbolic ref whose target does not exist', async () => {
       const repo = await initRepoWithCommit();
-      await repo.symbolicRef('refs/heads/link', 'refs/heads/missing');
+      await tg.symbolicRef(repo, 'refs/heads/link', 'refs/heads/missing');
 
-      await expect(repo.symbolicRef('refs/heads/link')).resolves.toBe('refs/heads/missing');
-      await expect(repo.symbolicRef('refs/heads/link', undefined)).resolves.toBe(
+      await expect(tg.symbolicRef(repo, 'refs/heads/link')).resolves.toBe('refs/heads/missing');
+      await expect(tg.symbolicRef(repo, 'refs/heads/link', undefined)).resolves.toBe(
         'refs/heads/missing',
       );
     });
 
     it('still throws for a symbolic ref loop (exit 128)', async () => {
       const repo = await initRepoWithCommit();
-      await repo.symbolicRef('refs/heads/a', 'refs/heads/b');
-      await repo.symbolicRef('refs/heads/b', 'refs/heads/a');
+      await tg.symbolicRef(repo, 'refs/heads/a', 'refs/heads/b');
+      await tg.symbolicRef(repo, 'refs/heads/b', 'refs/heads/a');
 
-      const error = await repo.symbolicRef('refs/heads/a').catch((e: unknown) => e);
+      const error = await tg.symbolicRef(repo, 'refs/heads/a').catch((e: unknown) => e);
       expect(error).toBeInstanceOf(GitError);
       expect((error as GitError).context.exitCode).toBe(128);
     });
@@ -86,17 +85,17 @@ describe('lookups that may find nothing', () => {
     it('still throws for an invalid ref name (exit 128)', async () => {
       const repo = await initRepoWithCommit();
 
-      const error = await repo.symbolicRef('bad name').catch((e: unknown) => e);
+      const error = await tg.symbolicRef(repo, 'bad name').catch((e: unknown) => e);
       expect(error).toBeInstanceOf(GitError);
       expect((error as GitError).context.exitCode).toBe(128);
     });
 
     it('sets a symbolic ref and resolves to undefined', async () => {
       const repo = await initRepoWithCommit();
-      await repo.raw(['branch', 'other'], { throwOnNonZero: true });
+      await tg.raw(repo, ['branch', 'other'], { throwOnNonZero: true });
 
-      await expect(repo.symbolicRef('HEAD', 'refs/heads/other')).resolves.toBeUndefined();
-      await expect(repo.symbolicRef('HEAD')).resolves.toBe('refs/heads/other');
+      await expect(tg.symbolicRef(repo, 'HEAD', 'refs/heads/other')).resolves.toBeUndefined();
+      await expect(tg.symbolicRef(repo, 'HEAD')).resolves.toBe('refs/heads/other');
     });
 
     it('still throws when the operation is aborted', async () => {
@@ -105,7 +104,7 @@ describe('lookups that may find nothing', () => {
       controller.abort();
 
       await expect(
-        repo.symbolicRef('HEAD', undefined, { signal: controller.signal }),
+        tg.symbolicRef(repo, 'HEAD', undefined, { signal: controller.signal }),
       ).rejects.toThrow(GitError);
     });
   });
@@ -114,7 +113,7 @@ describe('lookups that may find nothing', () => {
     it('throws GitError for a missing remote by default', async () => {
       const repo = await initRepoWithCommit();
 
-      const error = await repo.remote.getUrl('nope').catch((e: unknown) => e);
+      const error = await tg.remoteGetUrl(repo, 'nope').catch((e: unknown) => e);
       expect(error).toBeInstanceOf(GitError);
       // Git 2.30+ exits with 2 for a missing remote; older Git dies with 128.
       expect([2, 128]).toContain((error as GitError).context.exitCode);
@@ -123,32 +122,32 @@ describe('lookups that may find nothing', () => {
     it('returns undefined for a missing remote with allowMissing', async () => {
       const repo = await initRepoWithCommit();
 
-      await expect(repo.remote.getUrl('nope', { allowMissing: true })).resolves.toBeUndefined();
+      await expect(tg.remoteGetUrl(repo, 'nope', { allowMissing: true })).resolves.toBeUndefined();
       await expect(
-        repo.remote.getUrl('nope', { allowMissing: true, push: true }),
+        tg.remoteGetUrl(repo, 'nope', { allowMissing: true, push: true }),
       ).resolves.toBeUndefined();
     });
 
     it('returns the URL of an existing remote with allowMissing', async () => {
       const repo = await initRepoWithCommit();
-      await repo.remote.add('origin', 'https://example.com/fetch.git');
-      await repo.remote.setUrl('origin', 'https://example.com/push.git', { push: true });
+      await tg.remoteAdd(repo, 'origin', 'https://example.com/fetch.git');
+      await tg.remoteSetUrl(repo, 'origin', 'https://example.com/push.git', { push: true });
 
-      await expect(repo.remote.getUrl('origin', { allowMissing: true })).resolves.toBe(
+      await expect(tg.remoteGetUrl(repo, 'origin', { allowMissing: true })).resolves.toBe(
         'https://example.com/fetch.git',
       );
-      await expect(repo.remote.getUrl('origin', { allowMissing: true, push: true })).resolves.toBe(
-        'https://example.com/push.git',
-      );
+      await expect(
+        tg.remoteGetUrl(repo, 'origin', { allowMissing: true, push: true }),
+      ).resolves.toBe('https://example.com/push.git');
     });
 
     it('returns the remote name for a remote with only a push URL, as Git does', async () => {
       const repo = await initRepoWithCommit();
-      await repo.raw(['config', 'remote.pushonly.pushurl', 'https://example.com/push.git'], {
+      await tg.raw(repo, ['config', 'remote.pushonly.pushurl', 'https://example.com/push.git'], {
         throwOnNonZero: true,
       });
 
-      await expect(repo.remote.getUrl('pushonly', { allowMissing: true })).resolves.toBe(
+      await expect(tg.remoteGetUrl(repo, 'pushonly', { allowMissing: true })).resolves.toBe(
         'pushonly',
       );
     });
@@ -159,7 +158,7 @@ describe('lookups that may find nothing', () => {
       controller.abort();
 
       await expect(
-        repo.remote.getUrl('nope', { allowMissing: true, signal: controller.signal }),
+        tg.remoteGetUrl(repo, 'nope', { allowMissing: true, signal: controller.signal }),
       ).rejects.toThrow(GitError);
     });
 
@@ -181,30 +180,31 @@ describe('lookups that may find nothing', () => {
         );
         await chmod(shim, 0o755);
         const repo = await initRepoWithCommit();
-        await repo.remote.add('origin', 'https://example.com/fetch.git');
-        const legacyGit = await createGit({
-          adapters: createNodeAdapters(),
+        await tg.remoteAdd(repo, 'origin', 'https://example.com/fetch.git');
+        const legacyGit = {
+          runtime: createNodeAdapters(),
           gitBinary: shim,
-          useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-        });
-        const legacy = await legacyGit.open(repo.workdir);
+        };
+        const legacy = await tg.openRepo(legacyGit, repo.workdir);
 
-        await expect(legacy.remote.getUrl('nope', { allowMissing: true })).resolves.toBeUndefined();
+        await expect(
+          tg.remoteGetUrl(legacy, 'nope', { allowMissing: true }),
+        ).resolves.toBeUndefined();
         // A remote that exists but fails with 128 still throws.
-        const error = await legacy.remote
-          .getUrl('origin', { allowMissing: true })
+        const error = await tg
+          .remoteGetUrl(legacy, 'origin', { allowMissing: true })
           .catch((e: unknown) => e);
         expect(error).toBeInstanceOf(GitError);
         expect((error as GitError).context.exitCode).toBe(128);
-        await expect(legacy.remote.getUrl('nope')).rejects.toThrow(GitError);
+        await expect(tg.remoteGetUrl(legacy, 'nope')).rejects.toThrow(GitError);
       },
     );
 
     it('returns undefined for a missing remote of a bare repository with allowMissing', async () => {
-      const bare = (await git.init(join(tempDir, 'bare.git'), { bare: true })) as BareRepo;
+      const bare = (await tg.init(git, join(tempDir, 'bare.git'), { bare: true })) as BareRepo;
 
-      await expect(bare.remote.getUrl('nope', { allowMissing: true })).resolves.toBeUndefined();
-      await expect(bare.remote.getUrl('nope')).rejects.toThrow(GitError);
+      await expect(tg.remoteGetUrl(bare, 'nope', { allowMissing: true })).resolves.toBeUndefined();
+      await expect(tg.remoteGetUrl(bare, 'nope')).rejects.toThrow(GitError);
     });
   });
 });
