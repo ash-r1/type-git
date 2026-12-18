@@ -204,9 +204,16 @@ export class BunExecAdapter implements ExecAdapter {
             ]),
     });
 
+    // Resolves on abort, also after the process has exited with a descendant holding the pipes.
+    let markAborted: () => void = () => undefined;
+    const abortSeen = new Promise<void>((resolve) => {
+      markAborted = resolve;
+    });
+
     // Handle abort signal
     const abortHandler = (): void => {
       aborted = true;
+      markAborted();
       proc.kill(killSignal);
     };
 
@@ -285,7 +292,7 @@ export class BunExecAdapter implements ExecAdapter {
         }
         return [out, err];
       })();
-      const [stdout, stderr] = await outputUntilAbortedExit(output, proc.exited, () => aborted, [
+      const [stdout, stderr] = await outputUntilAbortedExit(output, proc.exited, abortSeen, [
         binary ? new Uint8Array(0) : '',
         '',
       ] as [string | Uint8Array, string]);
