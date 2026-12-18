@@ -1,6 +1,6 @@
 {
   "baselines": {
-    "git": "2.55.0",
+    "git": "2.56.1",
     "lfs": "3.8.0",
     "cobra": "1.10.2"
   },
@@ -10,10 +10,10 @@
     "sh-i18n",
     "sh-setup"
   ],
-  "typedScopes": 428,
-  "auditedScopes": 430,
-  "completeConstraintAudits": 163,
-  "finalRules": 2127,
-  "callbackTransitions": 556,
+  "typedScopes": 433,
+  "auditedScopes": 435,
+  "completeConstraintAudits": 130,
+  "finalRules": 2150,
+  "callbackTransitions": 557,
   "interpretation": "Typed API coverage is separate from upstream constraint completeness. Exploration is exact only over the declared finite normalized-state domains, not over all argv or repository states."
 }

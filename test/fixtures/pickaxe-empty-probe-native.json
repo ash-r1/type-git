@@ -34,9 +34,9 @@
       "rejectsEmpty": true
     }
   ],
-  "sourceVersion": "2.55.0",
+  "sourceVersion": "2.56.1",
   "sources": {
-    "diff.c": "91ee06889cd5c86375382d2bf18987db866a1210e9b7322cdfb850a1d59f042b",
+    "diff.c": "769cea2ad762799cec6dbc9ff3b82aab444b8dc263b3bf3f2f063448ef2cd27f",
     "diff-no-index.c": "b3be27d49453fde08ad09382cfe8301f6c201669180337eec860af06da22d36e"
   },
   "sourceNote": "diff.c callback rejection; diff-no-index.c parse_options before path arity and traversal. Other fixture rows are actual observations of four selected executables, labeled by role rather than by their paths on the recording host; none is inferred from a version."

@@ -23,7 +23,7 @@ const completeScopes: string[] = [...ledger.matchAll(/^\| `([^`]+)` \|[^|]*\| co
 const NEXT_BULLET = /\n(?:- |\n)/;
 const CODE_SPAN = /`([^`]+)`/g;
 const WHITESPACE = /\s+/g;
-const STASH_ROW = /^\| `stash [^`]+` \|/gm;
+const EARLIER_BASELINE_ROW = /^\| `([^`]+)` \|.*closure-baseline/gm;
 
 /** Text of the README bullet that starts with `**<label>`, up to the next bullet or blank line. */
 function bullet(label: string): string {
@@ -57,18 +57,25 @@ describe('README audit status', () => {
   it('names every audited command and no audited command as unaudited', () => {
     const audited = names(bullet('Audited'));
     const unaudited = names(bullet('Typed but not yet audited'));
-    const stashSubcommands = [...ledger.matchAll(STASH_ROW)].length;
-    expect(completeScopes.filter((s) => s.startsWith('stash ')).length).toBe(stashSubcommands);
     for (const scope of completeScopes) {
-      if (scope.startsWith('stash ')) {
-        continue;
-      }
       expect(audited, `README does not list audited scope ${scope}`).toContain(scope);
       expect(unaudited, `README lists audited scope ${scope} as unaudited`).not.toContain(scope);
     }
-    expect(bullet('Audited')).toContain(`all ${stashSubcommands} of its`);
     for (const name of audited) {
       expect(completeScopes, `README lists ${name} as audited`).toContain(name);
+    }
+  });
+
+  it('lists exactly the scopes whose closure names an earlier Git release as being re-audited', () => {
+    const reaudited = names(bullet('Being re-audited'));
+    const earlier = [...ledger.matchAll(EARLIER_BASELINE_ROW)].map((m) => m[1] as string);
+    expect([...reaudited].sort()).toEqual([...earlier].sort());
+    for (const name of reaudited) {
+      expect(ledger, `README lists unknown scope ${name}`).toContain(`| \`${name}\` |`);
+      expect(
+        completeScopes,
+        `README lists audited scope ${name} as being re-audited`,
+      ).not.toContain(name);
     }
   });
 });

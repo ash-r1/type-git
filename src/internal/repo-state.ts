@@ -32,7 +32,7 @@ export function registerRepoState(target: Repo, state: RepoState): void {
  * that inherits a handle through its prototype was not created by type-git.
  */
 function hasOwnRepoState(value: object): boolean {
-  return Object.prototype.hasOwnProperty.call(value, REPO_STATE);
+  return Object.hasOwn(value, REPO_STATE);
 }
 
 /**

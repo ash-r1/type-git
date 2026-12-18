@@ -9320,6 +9320,142 @@
       }
     }
   },
+  "refs create": {
+    "tables": [
+      "builtin/refs.c:cmd_refs_create:opts"
+    ],
+    "source": "builtin/refs.c",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass resolves prefixes, clusters and reached callbacks before help, then consumes end markers and retains literal operands. KEEP_ARGV0 bookkeeping is outside the public argument list.",
+      "source": "Git 2.56.1 builtin/refs.c; parse-options.c:parse_options/parse_long_opt/parse_short_opt; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/refs.c:cmd_refs_create:opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
+  },
+  "refs delete": {
+    "tables": [
+      "builtin/refs.c:cmd_refs_delete:opts"
+    ],
+    "source": "builtin/refs.c",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass resolves prefixes, clusters and reached callbacks before help, then consumes end markers and retains literal operands. KEEP_ARGV0 bookkeeping is outside the public argument list.",
+      "source": "Git 2.56.1 builtin/refs.c; parse-options.c:parse_options/parse_long_opt/parse_short_opt; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/refs.c:cmd_refs_delete:opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
+  },
+  "refs update": {
+    "tables": [
+      "builtin/refs.c:cmd_refs_update:opts"
+    ],
+    "source": "builtin/refs.c",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass resolves prefixes, clusters and reached callbacks before help, then consumes end markers and retains literal operands. KEEP_ARGV0 bookkeeping is outside the public argument list.",
+      "source": "Git 2.56.1 builtin/refs.c; parse-options.c:parse_options/parse_long_opt/parse_short_opt; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/refs.c:cmd_refs_update:opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
+  },
+  "refs rename": {
+    "tables": [
+      "builtin/refs.c:cmd_refs_rename:opts"
+    ],
+    "source": "builtin/refs.c",
+    "parserExit": {
+      "flags": [
+        "-h",
+        "--help",
+        "--help-all"
+      ],
+      "origin": "git",
+      "reason": "The native ordinary option pass resolves prefixes, clusters and reached callbacks before help, then consumes end markers and retains literal operands. KEEP_ARGV0 bookkeeping is outside the public argument list.",
+      "source": "Git 2.56.1 builtin/refs.c; parse-options.c:parse_options/parse_long_opt/parse_short_opt; git.c:handle_builtin",
+      "firstPassTables": [
+        "builtin/refs.c:cmd_refs_rename:opts"
+      ],
+      "longOptionResolution": "abbreviated",
+      "unknownOptions": "error",
+      "keepDashDash": false,
+      "keepEndOfOptions": false,
+      "remainingOperands": "all",
+      "singleWordExits": [
+        "--git-completion-helper",
+        "--git-completion-helper-all"
+      ]
+    },
+    "options": {
+      "--help-all": {
+        "key": "help",
+        "value": "flag"
+      }
+    }
+  },
   "refs list": {
     "source": "builtin/for-each-ref.c:for_each_ref_core",
     "tables": [
@@ -9469,7 +9605,7 @@
   },
   "fsck": {
     "tables": [
-      "builtin/fsck.c:global:fsck_opts"
+      "builtin/fsck.c:cmd_fsck:fsck_opts"
     ],
     "source": "builtin/fsck.c",
     "options": {
@@ -9530,7 +9666,7 @@
   },
   "fsck-objects": {
     "tables": [
-      "builtin/fsck.c:global:fsck_opts"
+      "builtin/fsck.c:cmd_fsck:fsck_opts"
     ],
     "source": "builtin/fsck.c"
   },
@@ -11938,6 +12074,31 @@
   "history fixup": {
     "tables": [
       "builtin/history.c:cmd_history_fixup:options"
+    ],
+    "source": "builtin/history.c",
+    "options": {
+      "--update-refs": {
+        "key": "update-refs",
+        "value": "string",
+        "allowed": [
+          "branches",
+          "head"
+        ]
+      },
+      "--empty": {
+        "key": "empty",
+        "value": "string",
+        "allowed": [
+          "drop",
+          "keep",
+          "abort"
+        ]
+      }
+    }
+  },
+  "history drop": {
+    "tables": [
+      "builtin/history.c:cmd_history_drop:options"
     ],
     "source": "builtin/history.c",
     "options": {
@@ -15780,7 +15941,11 @@
       "verify": "refs verify",
       "list": "refs list",
       "exists": "refs exists",
-      "optimize": "refs optimize"
+      "optimize": "refs optimize",
+      "create": "refs create",
+      "delete": "refs delete",
+      "update": "refs update",
+      "rename": "refs rename"
     },
     "options": {
       "--help-all": {
