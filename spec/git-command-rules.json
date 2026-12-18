@@ -11086,7 +11086,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with \":\" or \"{\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with a \":\" or \"{\" before its first \"..\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "log.separated-revision-base",
@@ -11105,7 +11105,37 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with \":\" or \"{\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with a \":\" or \"{\" before its first \"..\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "log.exclude-parent",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "log.separated-exclude-parent",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
     },
     {
       "id": "log.option-after-unresolvable-revision",
@@ -11118,7 +11148,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with \"--\"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with \"-\"); object-name.c:get_oid_with_context",
-      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "log.option-after-dotdot",
@@ -11163,6 +11193,72 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
       "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
+    },
+    {
+      "id": "log.end-of-options-separator-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "separator-operand"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
+      "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "log.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "log.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
     }
   ],
   "show": [
@@ -11542,7 +11638,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with \":\" or \"{\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with a \":\" or \"{\" before its first \"..\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "show.separated-revision-base",
@@ -11561,7 +11657,37 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with \":\" or \"{\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with a \":\" or \"{\" before its first \"..\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "show.exclude-parent",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "show.separated-exclude-parent",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
     },
     {
       "id": "show.option-after-unresolvable-revision",
@@ -11574,7 +11700,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with \"--\"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with \"-\"); object-name.c:get_oid_with_context",
-      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "show.option-after-dotdot",
@@ -11619,6 +11745,72 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
       "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
+    },
+    {
+      "id": "show.end-of-options-separator-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "separator-operand"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
+      "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "show.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "show.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
     }
   ],
   "diff": [
@@ -12666,7 +12858,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists. A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing."
     },
     {
       "id": "diff-files.separated-revision-base",
@@ -12686,7 +12878,39 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists. A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing."
+    },
+    {
+      "id": "diff-files.exclude-parent",
+      "kind": "scalar",
+      "beforeHelp": true,
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "diff-files.separated-exclude-parent",
+      "kind": "eachScalar",
+      "beforeHelp": true,
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
     },
     {
       "id": "diff-files.option-after-unresolvable-revision",
@@ -12700,7 +12924,7 @@
       "beforeHelp": true,
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files (every word goes to setup_revisions first); revision.c:setup_revisions (a failed word dies as a bad revision with \"--\"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with \"-\"); object-name.c:get_oid_with_context",
-      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. diff-files hands every word, its own options included, to setup_revisions first. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. diff-files hands every word, its own options included, to setup_revisions first. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists. A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing."
     },
     {
       "id": "diff-files.option-after-dotdot",
@@ -12872,6 +13096,54 @@
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-files.c:cmd_diff_files; revision.c:prepare_show_merge",
       "reason": "--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-files never gets no revision (129 or 128)."
+    },
+    {
+      "id": "diff-files.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "diff-files.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
     }
   ],
   "diff-index": [
@@ -13119,7 +13391,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists. A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing."
     },
     {
       "id": "diff-index.separated-revision-base",
@@ -13139,7 +13411,39 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. type-git also accepts it when the --ignore-missing comes after the word, although Git refuses it there. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists. A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing."
+    },
+    {
+      "id": "diff-index.exclude-parent",
+      "kind": "scalar",
+      "beforeHelp": true,
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "diff-index.separated-exclude-parent",
+      "kind": "eachScalar",
+      "beforeHelp": true,
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
     },
     {
       "id": "diff-index.option-after-unresolvable-revision",
@@ -13153,7 +13457,7 @@
       "beforeHelp": true,
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index (every word goes to setup_revisions first); revision.c:setup_revisions (a failed word dies as a bad revision with \"--\"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with \"-\"); object-name.c:get_oid_with_context",
-      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. diff-index hands every word, its own options included, to setup_revisions first. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. diff-index hands every word, its own options included, to setup_revisions first. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists. A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing."
     },
     {
       "id": "diff-index.option-after-dotdot",
@@ -13337,6 +13641,193 @@
       "origin": "git",
       "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index; revision.c:prepare_show_merge",
       "reason": "--merge adds HEAD and MERGE_HEAD (or CHERRY_PICK_HEAD, REVERT_HEAD, REBASE_HEAD), or dies when none exists, so diff-index never gets exactly one tree-ish (129 or 128)."
+    },
+    {
+      "id": "diff-index.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "diff-index.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
+    },
+    {
+      "id": "diff-index.caret-word-without-tree",
+      "kind": "scalar",
+      "key": "operand1",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "sole-full-help",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index (no tree: usage); revision.c:setup_revisions (a word that starts with \"^\" dies as a bad revision)",
+      "reason": "A second word that starts with \"^\" and never resolves (such as \"^^\" in \"HEAD ^^\") is refused. When the first word resolves, Git reads the second one as a revision and dies with \"bad revision\"; when the first word does not resolve, both are paths and no tree is left, so diff-index exits with its usage. A later such word is left to Git: after a tree and a word that is not a revision, it is a path that the repository may have. --ignore-missing, --stdin and the ref-listing options are left to Git."
+    },
+    {
+      "id": "diff-index.bare-caret-second-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": "^"
+        }
+      ],
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "sole-full-help",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-index.c:cmd_diff_index (no tree: usage); revision.c:setup_revisions (a word that starts with \"^\" dies as a bad revision)",
+      "reason": "A lone \"^\" as the second word is refused without \"--\": when the first word resolves, Git reads \"^\" as a revision and dies with \"bad revision\"; when it does not, both are paths and no tree is left. --ignore-missing, --stdin and the ref-listing options are left to Git."
     }
   ],
   "diff-tree": [
@@ -13481,7 +13972,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with \":\" or \"{\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with a \":\" or \"{\" before its first \"..\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "diff-tree.separated-revision-base",
@@ -13501,7 +13992,39 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with \":\" or \"{\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with a \":\" or \"{\" before its first \"..\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "diff-tree.exclude-parent",
+      "kind": "scalar",
+      "beforeHelp": true,
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "diff-tree.separated-exclude-parent",
+      "kind": "eachScalar",
+      "beforeHelp": true,
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
     },
     {
       "id": "diff-tree.option-after-unresolvable-revision",
@@ -13515,7 +14038,7 @@
       "beforeHelp": true,
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with \"--\"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with \"-\"); object-name.c:get_oid_with_context",
-      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. diff-tree hands every option to setup_revisions. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. diff-tree hands every option to setup_revisions. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "diff-tree.option-after-dotdot",
@@ -13631,6 +14154,81 @@
       "reason": "Without --stdin, diff-tree needs at least one tree from setup_revisions and otherwise exits with its usage on stderr (129). Only words before \"--\" and the ref-listing options (--all, --branches, --tags, --remotes, --glob, --reflog, --alternate-refs, --indexed-objects, --bisect, --merge, --default) can add one; whether those refs exist is decided at runtime. A -h is read after setup_revisions and is left to Git as a help request."
     },
     {
+      "id": "diff-tree.unresolvable-first-word",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-base-separated",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "sole-full-help",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "merge",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (no tree and no --stdin: usage); revision.c:setup_revisions (verify_filename after the first word that is not a revision)",
+      "reason": "Without \"--\" and --ignore-missing, a first word that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) makes it and every later word a path, so no tree is left and diff-tree exits with its usage (or dies with \"ambiguous argument\" when no such file exists). --stdin and the ref-listing options before it can still give a tree, so they are left to Git."
+    },
+    {
       "id": "diff-tree.end-of-options-separator-word",
       "kind": "forbid",
       "beforeHelp": true,
@@ -13648,6 +14246,201 @@
       "origin": "type-git",
       "source": "Git 2.55.0 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
       "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "diff-tree.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "diff-tree.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
+    },
+    {
+      "id": "diff-tree.caret-word-without-tree",
+      "kind": "scalar",
+      "key": "operand1",
+      "parser": "revision-base",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "sole-full-help",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "merge",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (no tree: usage); revision.c:setup_revisions (a word that starts with \"^\" dies as a bad revision)",
+      "reason": "A second word that starts with \"^\" and never resolves (such as \"^^\" in \"HEAD ^^\") is refused. When the first word resolves, Git reads the second one as a revision and dies with \"bad revision\"; when the first word does not resolve, both are paths and no tree is left, so diff-tree exits with its usage. A later such word is left to Git: after a tree and a word that is not a revision, it is a path that the repository may have. --ignore-missing, --stdin and the ref-listing options are left to Git."
+    },
+    {
+      "id": "diff-tree.bare-caret-second-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "operand1",
+          "test": "equals",
+          "value": "^"
+        }
+      ],
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "stdin",
+          "test": "inactive"
+        },
+        {
+          "key": "sole-full-help",
+          "test": "inactive"
+        },
+        {
+          "key": "all",
+          "test": "inactive"
+        },
+        {
+          "key": "reflog",
+          "test": "inactive"
+        },
+        {
+          "key": "alternate-refs",
+          "test": "inactive"
+        },
+        {
+          "key": "indexed-objects",
+          "test": "inactive"
+        },
+        {
+          "key": "bisect",
+          "test": "inactive"
+        },
+        {
+          "key": "merge",
+          "test": "inactive"
+        },
+        {
+          "key": "branches",
+          "test": "inactive"
+        },
+        {
+          "key": "tags",
+          "test": "inactive"
+        },
+        {
+          "key": "remotes",
+          "test": "inactive"
+        },
+        {
+          "key": "glob",
+          "test": "inactive"
+        },
+        {
+          "key": "default",
+          "test": "inactive"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (no tree: usage); revision.c:setup_revisions (a word that starts with \"^\" dies as a bad revision)",
+      "reason": "A lone \"^\" as the second word is refused without \"--\": when the first word resolves, Git reads \"^\" as a revision and dies with \"bad revision\"; when it does not, both are paths and no tree is left. --ignore-missing, --stdin and the ref-listing options are left to Git."
     }
   ],
   "diff --no-index": [
@@ -22466,7 +23259,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with \":\" or \"{\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with a \":\" or \"{\" before its first \"..\" is left to Git, because the whole word may still name an object. Only an --ignore-missing that precedes it skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "whatchanged.separated-revision-base",
@@ -22485,7 +23278,37 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with \":\" or \"{\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with a \":\" or \"{\" before its first \"..\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. Only an --ignore-missing that precedes it skips it. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "whatchanged.exclude-parent",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "whatchanged.separated-exclude-parent",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
     },
     {
       "id": "whatchanged.option-after-unresolvable-revision",
@@ -22498,7 +23321,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions (a failed word dies as a bad revision with \"--\"; without it the rest of argv goes to setup.c:verify_filename, which refuses a word that starts with \"-\"); object-name.c:get_oid_with_context",
-      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "A word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"), read before the first --ignore-missing, is refused once any option word that setup_revisions reads follows it: with a \"--\" Git dies with \"bad revision\" at that word, and without one Git reads it and every later word as a path, so the option dies as an option after a non-option argument (or the word as an ambiguous argument when it is not a file); a word that starts with \"^\" dies as a bad revision even without \"--\". An --ignore-missing before the word skips it. The first parse_options pass of log, show and whatchanged reads its own options (such as --decorate) before setup_revisions, so those are not affected. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "whatchanged.option-after-dotdot",
@@ -22543,6 +23366,72 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
       "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
+    },
+    {
+      "id": "whatchanged.end-of-options-separator-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includes",
+          "valueKey": "separator-operand"
+        }
+      ],
+      "origin": "type-git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (first \"--\" search, seen_end_of_options)",
+      "reason": "After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw \"--\" word as the path separator, so an operand \"--\" would not be the revision type-git checks. Use [\"--\"] for the separator."
+    },
+    {
+      "id": "whatchanged.end-of-options-path-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "ignore-missing",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-base-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options every word is a revision, and without \"--\" the first one that never resolves (\":\", a name that starts with \"^\", \"~\" or \".\", or a range with such a side) starts the paths. verify_filename then refuses every later word that starts with \"-\" as an option after a non-option argument, even one that could name a ref. A dash word before that word is left to Git, because a ref such as refs/heads/-x can have its name."
+    },
+    {
+      "id": "whatchanged.end-of-options-exclude-parent-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "hasSeparator",
+          "test": "inactive"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "failsBeforeOptionWord",
+          "parser": "revision-exclude-parent-separated"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:setup_revisions (seen_end_of_options; verify_filename after the first word that is not a revision)",
+      "reason": "After --end-of-options, a word whose \"^-\" parent number is not a positive int, or a bare \"..\", is read as a path even after --ignore-missing (Git checks the number before the lookup that --ignore-missing skips, and without \"--\" a bare \"..\" is the parent directory). Every later word is then a path, and Git refuses one that starts with \"-\" (other than a lone \"-\") as an option after non-option arguments."
     }
   ],
   "shortlog": [
@@ -22646,7 +23535,7 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with \":\" or \"{\" is left to Git, because the whole word may still name an object. --ignore-missing skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "The first word before \"--\" is always read as a revision; when it starts with \"^\" and does not resolve, Git dies with \"bad revision\". An object name that is \":\" or starts with \"^\" or \"~\" never resolves, because no ref name may contain those characters, and neither does a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\"; a range word with a \":\" or \"{\" before its first \"..\" is left to Git, because the whole word may still name an object. --ignore-missing skips it. Later words are checked only with \"--\", because without it Git reads every word after the first one that is not a revision as a path. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
     },
     {
       "id": "shortlog.separated-revision-base",
@@ -22665,7 +23554,37 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_arg; object-name.c:get_oid_with_context; refs.c:check_refname_format",
-      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with \":\" or \"{\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "With a \"--\" every word before it must be a revision, and an object name that is \":\" or starts with \"~\" never resolves (\"bad revision\"), nor does a range (\"A..B\", \"A...B\") with a side that is \":\" or starts with \"^\", \"~\" or \".\" (a range word with a \":\" or \"{\" before its first \"..\" is left to Git). Without \"--\" Git tries such a word as a path, which depends on the work tree. --ignore-missing skips it. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "shortlog.exclude-parent",
+      "kind": "scalar",
+      "key": "operand0",
+      "parser": "revision-exclude-parent",
+      "guard": [
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "nonempty"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "A first word that starts with \"^\" and whose first \"^-\" is followed by anything but a positive parent number (such as \"^HEAD^-0\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
+    },
+    {
+      "id": "shortlog.separated-exclude-parent",
+      "kind": "eachScalar",
+      "key": "operandsBeforeSeparator",
+      "parser": "revision-exclude-parent-separated",
+      "guard": [
+        {
+          "key": "hasSeparator",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_arg_1 (\"^-\" parent number read with strtol_i before the object lookup and before --ignore-missing applies)",
+      "reason": "With a \"--\" every word before it must be a revision, and a word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\" or \"HEAD^-1x\") is a bad revision. Git checks that number before it looks the name up (only a range or the base of a final \"^@\" or \"^!\" is looked up first), so --ignore-missing does not skip it, wherever it appears."
     },
     {
       "id": "shortlog.option-after-unresolvable-revision",
@@ -22684,7 +23603,20 @@
       ],
       "origin": "git",
       "source": "Git 2.55.0 revision.c:handle_revision_opt (the pseudo revision arguments are left for setup_revisions), setup_revisions; builtin/shortlog.c:cmd_shortlog; setup.c:verify_filename",
-      "reason": "shortlog parses every other option first, but the pseudo-options that select revisions (--all, --not, --branches and the like) are read by setup_revisions among the revision words. After a word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\") Git reads the rest as paths, so such an option dies as an option after a non-option argument (a word that starts with \"^\" dies as a bad revision first). --ignore-missing anywhere skips the word, because shortlog reads it first. A lone \".\" (or \"^.\") never resolves either, since no ref or object name is \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git refuses it even after --ignore-missing, which type-git leaves to Git."
+      "reason": "shortlog parses every other option first, but the pseudo-options that select revisions (--all, --not, --branches and the like) are read by setup_revisions among the revision words. After a word that never resolves (\":\", a name that starts with \"^\" or \"~\", or a range (\"A..B\", \"A...B\") with such a side or a side that starts with \".\") Git reads the rest as paths, so such an option dies as an option after a non-option argument (a word that starts with \"^\" dies as a bad revision first). --ignore-missing anywhere skips the word, because shortlog reads it first. A name that starts with \".\" (such as \".\" or \"./\", also after \"^\") never resolves either, since no ref name component or object name starts with \".\". A word whose first \"^-\" is followed by anything but a positive parent number (such as \"HEAD^-0\") never resolves either; Git checks that number before the lookup, so it refuses such a word even after --ignore-missing. A word with \"@{\" is left to Git, because it names the upstream or push branch of any branch name that the configuration lists."
+    },
+    {
+      "id": "shortlog.option-after-malformed-parent",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "option-after-malformed-parent",
+          "test": "active"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 revision.c:handle_revision_opt (the pseudo revision arguments are left for setup_revisions), setup_revisions; builtin/shortlog.c:cmd_shortlog; setup.c:verify_filename",
+      "reason": "A word whose \"^-\" parent number is not a positive int never resolves, and --ignore-missing does not skip it because Git checks the number before the lookup. Without \"--\" it starts the paths, so a later option word that setup_revisions reads is refused."
     },
     {
       "id": "shortlog.option-after-dotdot",
@@ -22716,6 +23648,23 @@
       "origin": "git",
       "source": "Git 2.55.0 revision.c:setup_revisions; pathspec.c:parse_pathspec (empty string is not a valid pathspec)",
       "reason": "Every word after \"--\" is a pathspec, and parse_pathspec refuses an empty one, with or without --ignore-missing."
+    },
+    {
+      "id": "shortlog.end-of-options-option-word",
+      "kind": "forbid",
+      "when": [
+        {
+          "key": "end-of-options",
+          "test": "active"
+        },
+        {
+          "key": "operandsBeforeSeparator",
+          "test": "includesOptionWord"
+        }
+      ],
+      "origin": "git",
+      "source": "Git 2.55.0 builtin/shortlog.c:cmd_shortlog (parse_options_start without PARSE_OPT_KEEP_UNKNOWN_OPT, then the parse_options_step/parse_revision_opt loop); Git 2.43.0 revision.c:setup_revisions (seen_end_of_options)",
+      "reason": "shortlog reads its own options and the revision options in one loop. Git 2.43 keeps --end-of-options for setup_revisions, which reads every later word as a revision, but Git 2.55 consumes the marker in that loop and reads a later dash word as an option again (shortlog --end-of-options --summary). So after the marker, a word before \"--\" that starts with \"-\" is refused; use [\"--\"] before paths."
     }
   ],
   "show-branch": [

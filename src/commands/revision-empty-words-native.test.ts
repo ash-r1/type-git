@@ -12,12 +12,12 @@ import { commandArguments } from './build.js';
 /** Native refusals of an empty revision, an empty pathspec or a value lost to the "--" search. */
 const REFUSALS = [
   /^fatal: ambiguous argument '': unknown revision or path not in the working tree\./,
-  /^fatal: bad revision '(?:\^?|\^?:|\^?\.|\^?[~^].*)'/,
-  /^fatal: bad revision '[^':{]*\.\.[^':{]*'/,
+  /^fatal: bad revision '(?:\^?|\^?:|\^?\..*|\^?[~^].*)'/,
+  /^fatal: bad revision '[^']*\.\.[^']*'/,
   /^fatal: empty string is not a valid pathspec\./,
   /^fatal: option '-[^']*' must come before non-option arguments$/,
   /^fatal: bad revision '[^']*\^-[^']*'/,
-  /^fatal: ambiguous argument '(?::|~2|[^']*\.\.[^']*|[^']*\^-[^']*)': unknown revision or path not in the working tree\./,
+  /^fatal: ambiguous argument '(?::|~2|\.[^']*|[^']*\.\.[^']*|[^']*\^-[^']*)': unknown revision or path not in the working tree\./,
   /^error: switch `O' requires a value/,
   /^error: bad --default argument/,
 ];
@@ -31,14 +31,11 @@ const REFUSALS = [
 const LEFT_TO_GIT: readonly (readonly string[])[] = [
   ['HEAD', '^'],
   [':..HEAD', '--'],
-  ['HEAD..^{tree}', '--'],
+  ['HEAD:a..b', '--'],
   // Split at the first "..": the right side "HEAD..HEAD" is not a name type-git can rule out.
   ['HEAD..HEAD..HEAD', '--'],
   // "^!" negates a ref named "!", which a repository may have; this one does not.
   ['^!'],
-  // --ignore-missing does not skip a "^-" parent number that strtol_i rejects.
-  ['--ignore-missing', 'HEAD^-0', '--'],
-  ['--ignore-missing', 'HEAD', 'HEAD^-0', '--stat'],
 ];
 /** shortlog reads these options first, so the word is only a path that this repository lacks. */
 const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
@@ -50,6 +47,13 @@ const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
   ['..', '-5'],
   ['HEAD', 'HEAD^-0', '--stat'],
   ['HEAD', 'HEAD^-0', '-5'],
+  ['--ignore-missing', 'HEAD', 'HEAD^-0', '--stat'],
+  ['.x', '--stat'],
+  // Git 2.55 shortlog consumes --end-of-options in its own option loop, so setup_revisions never
+  // reads it after the word; Git 2.43 keeps it for setup_revisions, which refuses it there.
+  ['~1', '--end-of-options'],
+  ['HEAD', '~1', '--end-of-options'],
+  ['HEAD', '^', '--end-of-options'],
   // shortlog reads these options itself, so this is the bare "^" after a resolved word, as above.
   ['HEAD', '^', '--oneline'],
   ['HEAD', '^', '-5'],
@@ -57,6 +61,39 @@ const SHORTLOG_LEFT_TO_GIT: readonly (readonly string[])[] = [
 
 /** Words in the order Git sees them; `-O` and `--default` take the next word as their value. */
 const CASES: readonly (readonly string[])[] = [
+  // --ignore-missing does not skip a "^-" parent number that strtol_i rejects.
+  ['--ignore-missing', 'HEAD^-0', '--'],
+  ['--ignore-missing', '^HEAD^-0'],
+  ['--ignore-missing', 'HEAD^-1x', '--'],
+  ['--ignore-missing', 'HEAD', 'HEAD^-0', '--stat'],
+  ['HEAD^-0', '--ignore-missing', '--'],
+  ['--ignore-missing', 'HEAD^-1', '--'],
+  ['HEAD^-2147483648', '--'],
+  ['HEAD^--1', '--'],
+  // No ref name component or object name starts with ".".
+  ['./', '--'],
+  ['^./'],
+  ['.~1', '--'],
+  ['^.~1'],
+  ['.x:f', '--'],
+  ['HEAD', './', '--stat'],
+  ['.x', '--stat'],
+  ['--ignore-missing', '.x', '--'],
+  // A ":" or "{" after the first ".." cannot make the whole word one object name.
+  ['HEAD..^{tree}', '--'],
+  ['~1..HEAD:f', '--'],
+  ['HEAD..~1:f', '--'],
+  ['HEAD...~1^{tree}', '--'],
+  ['~1:a..b', '--'],
+  // setup_revisions reads every word after --end-of-options as a revision.
+  ['--end-of-options', 'HEAD'],
+  ['--end-of-options', 'HEAD', '--', 'f'],
+  ['-p', '--end-of-options', 'HEAD'],
+  ['~1', '--end-of-options'],
+  ['HEAD', '~1', '--end-of-options'],
+  ['--ignore-missing', '~1', '--end-of-options'],
+  ['HEAD', '^', '--end-of-options'],
+  ['--end-of-options', '~1', '--'],
   [''],
   ['', 'HEAD'],
   ['HEAD', ''],
@@ -202,7 +239,6 @@ const CASES: readonly (readonly string[])[] = [
   ['HEAD^-01', '--'],
   ['HEAD^-', '--'],
   ['HEAD^-1..HEAD', '--'],
-  ['HEAD^-2147483648', '--'],
   ['--ignore-missing', 'HEAD..~1', '--stat'],
   ['--stat', '~1'],
   ['--stat', 'HEAD', '~1'],
@@ -305,9 +341,9 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
     for (const words of CASES) {
       if (
         command === 'shortlog' &&
-        words.some((word) => ['--stdin', '--decorate', '--no-decorate'].includes(word))
+        words.some((word) => ['--stdin', '--decorate', '--no-decorate', '-p'].includes(word))
       ) {
-        // shortlog has no --stdin or --decorate option.
+        // shortlog has no --stdin, --decorate or -p option.
         continue;
       }
       const label = JSON.stringify([command, ...prefix, ...words]);
@@ -328,7 +364,9 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       if (
         [...LEFT_TO_GIT, ...(command === 'shortlog' ? SHORTLOG_LEFT_TO_GIT : [])].some(
           (left) => JSON.stringify(left) === JSON.stringify(words),
-        )
+        ) &&
+        // diff-tree needs a tree, so a second "^" fails whether or not "HEAD" resolves.
+        !(command === 'diff-tree' && JSON.stringify(words) === '["HEAD","^"]')
       ) {
         expect(result.status, label).toBe(128);
         expect(() => commandArguments(command, args as never), label).not.toThrow();
@@ -338,12 +376,12 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         command === 'diff-tree' &&
         result.status === 129 &&
         diagnostic.startsWith('usage:') &&
-        (words.includes('--ignore-missing') || words[0] === 'f' || words.includes('~1'))
+        (words.includes('--ignore-missing') || words[0] === 'f') &&
+        // A second "^^HEAD" or "^" is a bad revision, or a path that leaves no tree.
+        !(words[0] === 'f' && (words[1] === '^^HEAD' || words[1] === '^'))
       ) {
         // --ignore-missing skipped every revision, or the words were paths because "f" names no
         // revision, so no tree is left; whether a word names a revision is decided at runtime.
-        // "~1" never resolves, so it always leaves no tree here (or is an ambiguous argument when
-        // no such file exists); type-git does not model that and leaves it to Git.
         expect(() => commandArguments(command, args as never), label).not.toThrow();
         continue;
       }
@@ -362,6 +400,144 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
         `${label}: ${diagnostic}`,
       ).toBe(true);
       expect(() => commandArguments(command, args as never), label).toThrow(GitArgumentError);
+    }
+  });
+
+  it('refuses describe-like words that Git 2.49 and later never resolve', () => {
+    const version = /(\d+)\.(\d+)/.exec(native(['version']).stdout) ?? [];
+    if (Number(version[1]) * 1000 + Number(version[2]) < 2049) {
+      // Older Git reads any "<name>-g<hex>" as describe output; type-git follows recent Git.
+      return;
+    }
+    const abbrev = native(['rev-parse', '--short=7', 'HEAD']).stdout.trim();
+    for (const command of ['log', 'show', 'diff-tree', 'shortlog'] as const) {
+      for (const words of [
+        [`~x-1-g${abbrev}`, '--'],
+        [`^~x-1-g${abbrev}`],
+        [`.x-1-g${abbrev}`, '--'],
+        [`HEAD..~x-1-g${abbrev}`, '--'],
+      ]) {
+        const label = JSON.stringify([command, ...words]);
+        expect(native([command, ...words]).stderr, label).toMatch(/^fatal: bad revision /);
+        expect(() => commandArguments(command, tokens(words) as never), label).toThrow(
+          GitArgumentError,
+        );
+      }
+    }
+  });
+
+  it('keeps option tokens and a raw "--" out of the words after --end-of-options', () => {
+    for (const command of ['log', 'show', 'diff-tree', 'shortlog'] as const) {
+      for (const args of [
+        // setup_revisions would take it as the path separator; ["--"] spells that.
+        [['--end-of-options'], { operand: 'HEAD' }, { operand: '--' }],
+        // Git reads a later option word as a revision, not as the option.
+        [['--end-of-options'], { operand: 'HEAD' }, ['--stat']],
+        [['--end-of-options'], { operand: 'HEAD' }, ['-n', '1']],
+      ]) {
+        expect(() => commandArguments(command, args as never), JSON.stringify(args)).toThrow(
+          GitArgumentError,
+        );
+      }
+      // "--" still ends the revisions there, and help given before the marker still exits.
+      expect(() =>
+        commandArguments(command, [['--end-of-options'], { operand: 'HEAD' }, ['--']] as never),
+      ).not.toThrow();
+    }
+    expect(() =>
+      commandArguments('log', [['-h'], ['--end-of-options'], { operand: 'HEAD' }, ['--stat']]),
+    ).not.toThrow();
+  });
+
+  it('refuses a dash word after --end-of-options once an earlier word never resolves', () => {
+    const marker = ['--end-of-options'];
+    const refused: readonly (readonly [string, readonly unknown[]])[] = [
+      ...(['log', 'show', 'diff-tree', 'diff-index', 'diff-files'] as const).flatMap(
+        (command) =>
+          [
+            // The failing word starts the paths, and verify_filename refuses the dash word.
+            [command, [marker, { operand: 'HEAD' }, { operand: '~1' }, { operand: '-p' }]],
+            [command, [marker, { operand: '~1' }, { operand: '-p' }]],
+          ] as const,
+      ),
+      // A word that starts with "^" and never resolves is a bad revision; where it would be a
+      // path instead, diff-index and diff-tree are left without a tree.
+      ['diff-index', [{ operand: 'HEAD' }, { operand: '^^' }]],
+      ['diff-tree', [{ operand: 'HEAD' }, { operand: '^^' }]],
+      // --ignore-missing does not skip a malformed parent number.
+      ['diff-index', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]],
+      ['diff-files', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['--']]],
+      // A lone "^" as the second word is a bad revision, or a path that leaves no tree.
+      ['diff-index', [{ operand: 'HEAD' }, { operand: '^' }]],
+      ['diff-tree', [{ operand: 'HEAD' }, { operand: '^' }]],
+      // A malformed parent number starts the paths even after --ignore-missing, and so does a
+      // bare "..", which is the parent directory without "--".
+      [
+        'diff-tree',
+        [
+          ['--ignore-missing'],
+          { operand: 'HEAD' },
+          marker,
+          { operand: 'HEAD^-0' },
+          { operand: '-x' },
+        ],
+      ],
+      ['log', [marker, { operand: 'HEAD' }, { operand: '..' }, { operand: '-x' }]],
+      [
+        'log',
+        [['--ignore-missing'], marker, { operand: 'HEAD' }, { operand: '..' }, { operand: '-x' }],
+      ],
+      ['shortlog', [['--ignore-missing'], { operand: 'HEAD' }, { operand: 'HEAD^-0' }, ['--all']]],
+      // Git reads the revisions before a later -h.
+      ['diff-files', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['-h'], ['--']]],
+      ['diff-index', [['--ignore-missing'], { operand: 'HEAD^-0' }, ['-h'], ['--']]],
+      // A range whose side cannot resolve falls back to the "^-" check of the whole word.
+      ['log', [{ operand: '.x..HEAD:f^-0' }, ['--']]],
+      ['log', [['--ignore-missing'], { operand: 'HEAD^-0..HEAD:f' }, ['--']]],
+    ];
+    // A ref named "-p" or a file named "^^" may exist, so these depend on the repository.
+    const leftToGit: readonly (readonly [string, readonly unknown[]])[] = [
+      ['log', [marker, { operand: 'HEAD' }, { operand: '-p' }]],
+      ['diff-index', [marker, { operand: 'HEAD' }, { operand: '-p' }]],
+      ['log', [{ operand: 'HEAD' }, { operand: '^^' }]],
+      ['diff-files', [{ operand: 'HEAD' }, { operand: '^^' }]],
+    ];
+    // After a tree, "f" names no revision and starts the paths, so a later "^^" is a path; Git
+    // accepts it once a file of that name exists.
+    const afterPath = [{ operand: 'HEAD' }, { operand: 'f' }, { operand: '^^' }];
+    for (const command of ['diff-index', 'diff-tree'] as const) {
+      expect(() => commandArguments(command, afterPath as never), command).not.toThrow();
+    }
+    const words = (args: readonly unknown[]) =>
+      args.flatMap((arg) => (Array.isArray(arg) ? arg : [(arg as { operand: string }).operand]));
+    // --ignore-missing skips a word that only fails the lookup.
+    const accepted: readonly (readonly [string, readonly unknown[]])[] = [
+      ['shortlog', [['--ignore-missing'], { operand: 'HEAD' }, { operand: '.x' }, ['--all']]],
+      [
+        'diff-tree',
+        [
+          ['--ignore-missing'],
+          { operand: 'HEAD' },
+          marker,
+          { operand: 'HEAD^-1' },
+          { operand: '-x' },
+        ],
+      ],
+    ];
+    for (const [command, args] of accepted) {
+      const label = JSON.stringify([command, ...words(args)]);
+      expect(native([command, ...words(args)]).status, label).toBe(0);
+      expect(() => commandArguments(command as never, args as never), label).not.toThrow();
+    }
+    for (const [command, args] of [...refused, ...leftToGit]) {
+      const label = JSON.stringify([command, ...words(args)]);
+      expect(native([command, ...words(args)]).status, label).not.toBe(0);
+      const check = expect(() => commandArguments(command as never, args as never), label);
+      if (refused.some(([name, list]) => name === command && list === args)) {
+        check.toThrow(GitArgumentError);
+      } else {
+        check.not.toThrow();
+      }
     }
   });
 
