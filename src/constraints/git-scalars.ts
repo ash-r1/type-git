@@ -54,6 +54,7 @@ import {
   parseConfigParameters,
 } from './config-parameters.js';
 import { validConfigSectionName, validConfigSetValue, validConfigUrl } from './config-values.js';
+import { diffTreeIgnoreMissingTrees, diffTreeMergeBaseRevisions } from './diff-tree.js';
 import {
   type GitDecimalCallbacks,
   type GitDecimalParser,
@@ -230,6 +231,8 @@ export type GitScalarParser =
   | 'cat-file-object-filter'
   | 'object-name-with-path'
   | 'cat-file-index-name'
+  | 'diff-tree-merge-base-revisions'
+  | 'diff-tree-ignore-missing-trees'
   | PushRefspecParser
   | ConfigParameterParser;
 /** Decimal-prefix atoi saturation precedes signed-int storage and the final positivity check. */
@@ -420,6 +423,12 @@ export function parseGitScalar(
   }
   if (parser === 'cat-file-object-filter') {
     return { valid: catFileFilterSupported(value), value };
+  }
+  if (parser === 'diff-tree-merge-base-revisions') {
+    return { valid: diffTreeMergeBaseRevisions(value), value };
+  }
+  if (parser === 'diff-tree-ignore-missing-trees') {
+    return { valid: diffTreeIgnoreMissingTrees(value), value };
   }
   if (parser === 'cat-file-index-name') {
     return { valid: catFileIndexNameCanResolve(value), value };

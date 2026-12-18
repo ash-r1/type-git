@@ -382,7 +382,22 @@ describe('empty revisions, empty pathspecs and detached "--" values in revision 
       ) {
         // --ignore-missing skipped every revision, or the words were paths because "f" names no
         // revision, so no tree is left; whether a word names a revision is decided at runtime.
-        expect(() => commandArguments(command, args as never), label).not.toThrow();
+        // "~1" never resolves, so it always leaves no tree here (or is an ambiguous argument when
+        // no such file exists); type-git does not model that and leaves it to Git. Only empty
+        // words after --ignore-missing are known to add no tree from argv alone.
+        const end = words.indexOf('--');
+        const revisions = words
+          .slice(0, end < 0 ? undefined : end)
+          .filter((word) => !word.startsWith('-'));
+        if (
+          words.includes('--ignore-missing') &&
+          revisions.length > 0 &&
+          revisions.every((word) => word === '')
+        ) {
+          expect(() => commandArguments(command, args as never), label).toThrow(GitArgumentError);
+        } else {
+          expect(() => commandArguments(command, args as never), label).not.toThrow();
+        }
         continue;
       }
       if (command === 'diff-tree' && result.status === 129 && diagnostic.startsWith('usage:')) {

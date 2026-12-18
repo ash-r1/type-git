@@ -7013,6 +7013,85 @@
         }
       }
     },
+    "builtin/diff-tree.c": {
+      "sha256": "40e81037614a6c9ce85a284ee1ddc452cb2fdb28071d11077920019d6cde75b2",
+      "functions": {
+        "cmd_diff_tree": {
+          "sites": [
+            {
+              "call": "show_usage_if_asked",
+              "text": null,
+              "line": 125
+            },
+            {
+              "call": "die",
+              "text": "index file corrupt",
+              "line": 134
+            },
+            {
+              "call": "usage",
+              "text": "<diff_tree_usage>",
+              "line": 163
+            },
+            {
+              "call": "die",
+              "text": "options '%s' and '%s' cannot be used together [--stdin, --merge-base]",
+              "line": 167
+            },
+            {
+              "call": "die",
+              "text": "--merge-base only works with two commits",
+              "line": 169
+            },
+            {
+              "call": "usage",
+              "text": "<diff_tree_usage>",
+              "line": 183
+            }
+          ],
+          "references": [
+            "diff_tree_commit_oid",
+            "diff_tree_stdin",
+            "diff_tree_tweak_rev"
+          ]
+        },
+        "diff_tree_commit_oid": {
+          "sites": [],
+          "references": []
+        },
+        "diff_tree_stdin": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Object %s is a %s, not a commit or tree",
+              "line": 84
+            }
+          ],
+          "references": [
+            "stdin_diff_commit",
+            "stdin_diff_trees"
+          ]
+        },
+        "diff_tree_tweak_rev": {
+          "sites": [],
+          "references": []
+        },
+        "stdin_diff_commit": {
+          "sites": [],
+          "references": []
+        },
+        "stdin_diff_trees": {
+          "sites": [
+            {
+              "call": "error",
+              "text": "Need exactly two trees, separated by a space",
+              "line": 53
+            }
+          ],
+          "references": []
+        }
+      }
+    },
     "builtin/diff.c": {
       "sha256": "4cba61165eb1a49f6945962380d26663d511ca03554eeb9a7b1da929683f690c",
       "functions": {

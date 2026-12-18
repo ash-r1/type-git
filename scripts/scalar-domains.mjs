@@ -26,6 +26,8 @@ export function scalarRepresentatives(parser) {
   if (parser === 'ref-format-without-bare-raw') return ['', '%(raw)', '%(*raw)', '%(raw:)', '%(raw:size)', '%%(raw)', '%(refname)', '%(raw', '%(rawx)'];
   if (parser === 'cat-file-batch-format') return [true, '', '%(objectname)', '%(objectsize:disk) %(rest)', '%%(bogus)', '%n%x', '%(bogus)', '%(objectname', '%(', '%()', '%(objectname)%('];
   if (parser === 'cat-file-object-filter') return ['blob:none', 'blob:limit=1k', 'object:type=blob', 'tree:0', 'sparse:oid=HEAD', 'combine:blob:none+tree:0', 'blob:none2'];
+  if (parser === 'diff-tree-merge-base-revisions') return [[], ['HEAD'], ['HEAD~1', 'HEAD'], ['HEAD', 'HEAD', 'HEAD'], ['HEAD~1..HEAD'], ['HEAD~1...HEAD'], ['^HEAD~1', 'HEAD'], ['HEAD^!'], ['HEAD^-'], ['HEAD^-1', 'HEAD'], ['HEAD^@'], ['^', 'HEAD'], ['HEAD^{tree}', 'HEAD']];
+  if (parser === 'diff-tree-ignore-missing-trees') return [[], [''], ['', ''], ['', 'HEAD'], ['HEAD']];
   if (parser === 'cat-file-index-name') return ['HEAD', ':a', ':0:a', ':/a', ':', ':0:', ':3:/a', ':0', ':4:a', ':./a'];
   if (parser === 'object-name-with-path') return ['HEAD:a', 'HEAD', ':a', ':0:a', 'HEAD@{1:2}', 'HEAD@{0}:a', 'HEAD^{/x:y}', 'HEAD^{tree}', '', 'a:', 'x{y:z}'];
   if (parser === 'ref-sort-key') return ['refname', '-refname', 'v:refname', 'version:-refname', '', '-', 'foo', 'objectname:short=0', 'color:red', 'rest'];

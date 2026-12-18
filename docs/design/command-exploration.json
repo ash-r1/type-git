@@ -67664,6 +67664,16 @@
     },
     {
       "command": "diff-tree",
+      "parserExit": {
+        "flags": [],
+        "singleWordExits": [
+          "--git-completion-helper",
+          "--git-completion-helper-all"
+        ],
+        "origin": "git",
+        "reason": "setup_revisions hands each unrecognized word to diff_opt_parse, whose ONE_SHOT parse_options run sees the words that remain before the first \"--\"; a completion word exits there when it is the last of them. The typed API accepts it as the sole word and refuses it after other words (a restriction: Git also exits when earlier words precede it).",
+        "source": "Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut"
+      },
       "transitions": [
         {
           "flag": "-I",
@@ -67971,9 +67981,47 @@
           "isolatedRuleWitnesses": {
             "cli.diff-tree.full-help-one-word": "{}"
           }
+        },
+        {
+          "flag": "--git-completion-helper",
+          "rules": [
+            "cli.diff-tree.completion-helper-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.diff-tree.completion-helper-one-word": "{}"
+          }
+        },
+        {
+          "flag": "--git-completion-helper-all",
+          "rules": [
+            "cli.diff-tree.completion-helper-all-one-word"
+          ],
+          "domains": {
+            "argumentTokens": [
+              "undefined",
+              "[]",
+              "[\"value\"]",
+              "[\"value\",\"value\"]"
+            ]
+          },
+          "total": "4",
+          "accepted": "1",
+          "isolatedRuleWitnesses": {
+            "cli.diff-tree.completion-helper-all-one-word": "{}"
+          }
         }
       ],
-      "rules": 36,
+      "rules": 41,
       "domains": {
         "empty-operand": [
           "undefined",
@@ -69128,6 +69176,14 @@
           "undefined",
           "true"
         ],
+        "completion-helper": [
+          "undefined",
+          "true"
+        ],
+        "completion-helper-all": [
+          "undefined",
+          "true"
+        ],
         "operands": [
           "[]",
           "[\"value\"]",
@@ -69347,6 +69403,17 @@
           "[\"1\",\"x-1-gabcd^-0..HEAD\"]",
           "[\"HEAD^@\"]",
           "[\"1\",\"HEAD^@\"]",
+          "[\"HEAD~1\",\"HEAD\"]",
+          "[\"HEAD\",\"HEAD\",\"HEAD\"]",
+          "[\"HEAD~1..HEAD\"]",
+          "[\"HEAD~1...HEAD\"]",
+          "[\"^HEAD~1\",\"HEAD\"]",
+          "[\"HEAD^!\"]",
+          "[\"HEAD^-1\",\"HEAD\"]",
+          "[\"^\",\"HEAD\"]",
+          "[\"HEAD^{tree}\",\"HEAD\"]",
+          "[\"\",\"\"]",
+          "[\"\",\"HEAD\"]",
           "[\"~1\",\"-x\"]",
           "[\"HEAD^-0\",\"-x\"]",
           "[\"..\",\"-x\"]",
@@ -69384,9 +69451,9 @@
           "[\"value\",\"--\"]"
         ]
       },
-      "total": "304563110297415941007905657407028494456288482724408893181188658365423471820800000000000000000000000000000000000",
-      "accepted": "42773046931376523287972259034162893208287668694013231916831267079630638786858188800000000000000000000000000",
-      "nodes": 1581087,
+      "total": "1335803115339543600911866918451879361650388082124600408689423940199225753600000000000000000000000000000000000000",
+      "accepted": "149063985733434637804740478296198789079343025279860386484211499642513836995719987200000000000000000000000000",
+      "nodes": 2310836,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
@@ -69420,6 +69487,11 @@
         "diff-tree.tree-required": "{\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[]}",
         "diff-tree.unresolvable-first-word": "{\"operand0\":\"~\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"value\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.end-of-options-separator-word": "{\"end-of-options\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"--\"],\"pathsAfterSeparator\":[],\"separator-operand\":\"--\"}",
+        "diff-tree.merge-base-revisions": "{\"merge-base\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[],\"pathsAfterSeparator\":[],\"sole-full-help\":true}",
+        "diff-tree.merge-base-not": "{\"merge-base\":true,\"not\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff-tree.ignore-missing-trees": "{\"ignore-missing\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"\"],\"pathsAfterSeparator\":[]}",
+        "diff-tree.combined-paths-default": "{\"combined-all-paths\":true,\"diff-merges\":\"on\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
+        "diff-tree.combined-paths-default-m": "{\"combined-all-paths\":true,\"diff-merges\":\"m\",\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff-tree.end-of-options-path-option-word": "{\"end-of-options\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"~1\",\"-x\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.end-of-options-exclude-parent-option-word": "{\"end-of-options\":true,\"ignore-missing\":true,\"operand0\":\"\",\"operand1\":\"\",\"operands\":[],\"operandsBeforeSeparator\":[\"HEAD^-0\",\"-x\"],\"pathsAfterSeparator\":[]}",
         "diff-tree.caret-word-without-tree": "{\"operand0\":\"\",\"operand1\":\"^^\",\"operands\":[],\"pathsAfterSeparator\":[]}",

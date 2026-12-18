@@ -25913,7 +25913,7 @@
       "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Final numeric age sentinels and numeric/date alias overwrite order have focused native/API/literal witnesses; arbitrary approxidate interpretation remains native-owned and incomplete. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth with a non-negative final value (fatal \"max-depth is not supported for index diffs\", with or without --cached) and --find-object with --pickaxe-regex, -i or --regexp-ignore-case (a native BUG() abort, even when nothing differs) are refused unless a residual -h exits with usage first; a negative final --max-depth disables the limit. These rules are checked against an independent Git 2.55.0 corpus in a clean and a modified worktree and index, including -m and --merge-base (scripts/diff-plumbing-option-corpus.mjs) with literal-type witnesses. --max-depth with wildcard pathspecs remains unmodeled."
     },
     "diff-tree": {
-      "state": "partial",
+      "state": "complete",
       "typedCommandAPI": true,
       "models": [],
       "tests": [
@@ -25948,9 +25948,277 @@
         "test/types/revision-date-format.ts",
         "src/commands/diff-plumbing-option-corpus.test.ts",
         "test/types/diff-plumbing-option-corpus.ts",
-        "test/fixtures/diff-plumbing-option-corpus.json"
+        "test/fixtures/diff-plumbing-option-corpus.json",
+        "src/commands/diff-tree-closure-corpus.test.ts",
+        "test/types/diff-tree-closure-corpus.ts"
       ],
-      "remaining": "Revision/object/path resolution, numeric shorthand, --end-of-options and command-specific multi-pass parsing; configuration-dependent defaults, callback languages, follow/pathspec conditions and binary output. Git 2.55.0 oldest traversal crashes for a negative final count; recorded separately from argument rejection. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. Decimal callback lexical rules, selected C long 32/64 saturation, 32-bit narrowing, and validation order are modeled for the selected source-audited profiles. Other callbacks, other ABIs, configuration/repository semantics, and preemptive help paths remain open. Numeric bounds and percent-decoded compiler literals are checked against a finite independent Git corpus on the pinned LP64/unsigned-char profile; dynamic or compiler-budget-exceeding literals, other ABI profiles, object resolution and command-specific parsing order remain separate obligations. Revision date-format has shared log runtime and log/show type witnesses; this consumer is covered by help/error reachability only, with direct mode comparisons pending; arbitrary strftime payloads, auto terminal/pager semantics and broader parser/repository profiles remain native-owned and incomplete. --max-depth is accepted for tree diffs, which is checked against an independent Git 2.55.0 corpus (scripts/diff-plumbing-option-corpus.mjs) with a literal-type witness. --find-object with --pickaxe-regex or -i aborts natively with BUG() only when the compared trees produce a diff queue (a single root commit exits 0), so it is repository-dependent, delegated to native Git and witnessed for soundness only. --max-depth with wildcard pathspecs remains unmodeled."
+      "notes": "A diff-tree closure over builtin/diff-tree.c records every refusal site. 2,155 independent Git 2.55.0 outcomes (scripts/diff-tree-closure-corpus.mjs) witness the mapping: every single word of a fixed vocabulary (diff-tree's own words, help and completion words, and samples of the diff and revision options) with thirteen revision and path shapes, and ordered pairs of distinct words with no operand and with two commits. The diff and revision option languages that diff-tree shares with diff and log are compared in full by their own native tests. An unresolvable name, a tree in place of a commit and an object count that depends on the repository are re-run with resolvable commits so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/diff-tree-closure-corpus.json",
+          "src/commands/diff-tree-closure-corpus.test.ts",
+          "test/types/diff-tree-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/diff-tree-closure-corpus.json",
+          "src/commands/diff-tree-closure-corpus.test.ts",
+          "test/types/diff-tree-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/diff-tree-closure-corpus.json",
+          "src/commands/diff-tree-closure-corpus.test.ts",
+          "test/types/diff-tree-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/diff-tree-closure-corpus.json",
+          "src/commands/diff-tree-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/diff-tree-closure-corpus.mjs",
+          "src/commands/diff-tree-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/diff-tree-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_diff_tree",
+        "sources": {
+          "builtin/diff-tree.c": [
+            "cmd_diff_tree",
+            "diff_tree_commit_oid",
+            "diff_tree_stdin",
+            "diff_tree_tweak_rev",
+            "stdin_diff_commit",
+            "stdin_diff_trees"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "help-exits",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: show_usage_if_asked"
+            ],
+            "disposition": "modeled",
+            "summary": "A sole -h or --help-all prints usage on stdout with exit 129. Any other -h before \"--\" is a word that setup_revisions leaves over, and cmd_diff_tree prints the same usage on stderr with exit 129, so the typed API treats it as a help request; checks of setup_revisions (such as --combined-all-paths without -c) still come first. --help-all after other words is a leftover word and a refusal (cli.diff-tree.full-help-one-word).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "leftover-and-trees",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: <diff_tree_usage>"
+            ],
+            "disposition": "modeled",
+            "summary": "A word that setup_revisions leaves over other than --stdin and --merge-base (a typed API cannot spell an unknown one), and a call without --stdin that gives no tree, print usage with exit 129 (diff-tree.tree-required). Only words before \"--\" and the ref-listing options can add a tree; with --ignore-missing an empty word adds none (diff-tree.ignore-missing-trees), and whether a listed ref or an unresolvable word adds one is left to Git.",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "stdin-merge-base",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: options '%s' and '%s' cannot be used together [--stdin, --merge-base]"
+            ],
+            "disposition": "modeled",
+            "summary": "--stdin and --merge-base are refused together with exit 128 (revision.tree-stdin-base).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "merge-base-count",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: --merge-base only works with two commits"
+            ],
+            "disposition": "modeled",
+            "summary": "--merge-base needs exactly two pending objects. Fewer than two revision words are refused, as are words that are ranges (A..B, A...B, ^A, A^!, A^-), which add a third object or reach the range refusal of diff_get_merge_base (diff-tree.merge-base-revisions); --not with --merge-base is refused in any order (diff-tree.merge-base-not, a restriction: Git accepts a --not that no revision follows). The strict builder checks the revision words at runtime.",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "merge-base-objects",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "With more than two words before \"--\" (a word that is not a revision but names a file is a path), A^@, --ignore-missing or a ref-listing option the number of pending objects depends on the repository; diff_get_merge_base then refuses ranges, finds no or several merge bases, or, for a tree or blob, passes a NULL commit to the merge-base walk, which crashes Git 2.55.0 (SIGSEGV).",
+            "reason": "The objects that the words and ref listings name decide the count and the merge bases."
+          },
+          {
+            "id": "index-read",
+            "kind": "refusal",
+            "sites": [
+              "cmd_diff_tree: index file corrupt"
+            ],
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "Reading the index fails only for a corrupt or unreadable index.",
+            "reason": "It depends on the index file."
+          },
+          {
+            "id": "stdin-lines",
+            "kind": "refusal",
+            "sites": [
+              "diff_tree_stdin: Object %s is a %s, not a commit or tree",
+              "stdin_diff_trees: Need exactly two trees, separated by a space"
+            ],
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "With --stdin each line that starts with an object name must name a commit (with optional parents) or two trees; other lines are copied. These errors are reported per line and do not change the exit status.",
+            "reason": "They depend on the text read from standard input."
+          },
+          {
+            "id": "revision-words",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "Words before \"--\" are revisions or, when they fail and name a file, paths. An unresolvable word is refused (ambiguous argument or bad revision) and a blob prints an error with exit 0. The argv-decided parts (empty words, a bare ^, an option after an unresolvable word, a bare ..) are modeled by the diff-tree rules and witnessed by the corpus.",
+            "reason": "Object lookup and the worktree decide what a word names."
+          },
+          {
+            "id": "separated-operands",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Words after \"--\" are pathspecs; an empty one is refused with exit 128 (diff-tree.empty-pathspec).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "setup_revisions and diff_opt_parse accept no abbreviated long names; the typed spellings of the diff and revision option tables are shared with diff and log, and the corpus compares diff-tree's own words, help and completion words and samples of both tables with Git 2.55.0.",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully when they are the last word before \"--\". The typed API accepts only the sole form, so it refuses e.g. -r --git-completion-helper, which Git accepts (a restriction).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "combined-paths",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--combined-all-paths needs a combined merge format at the end of setup_revisions (revision.combined-paths). diff-tree reads no log.diffMerges, so -m and --diff-merges=on or m keep the separate format and are refused with it (diff-tree.combined-paths-default, diff-tree.combined-paths-default-m).",
+            "evidence": [
+              "test/fixtures/diff-tree-closure-corpus.json",
+              "src/commands/diff-tree-closure-corpus.test.ts",
+              "test/types/diff-tree-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "callback-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "Callback argument languages of the shared diff options (color, color-moved, dirstat, rename/break/copy scores, stat widths, ws-error-highlight, diff-filter, output indicators, --max-depth and --find-object) follow the diff.c callbacks and are compared with native git diff-tree.",
+            "evidence": [
+              "src/commands/diff-color-callback-native.test.ts",
+              "src/commands/diff-dirstat-native.test.ts",
+              "src/commands/diff-moved-colors-native.test.ts",
+              "src/commands/diff-rename-scores-native.test.ts",
+              "src/commands/diff-stat-callback-native.test.ts",
+              "src/commands/diff-ws-error-highlight-native.test.ts",
+              "src/commands/diff-filter-grammar-native.test.ts",
+              "src/commands/diff-output-indicators-native.test.ts",
+              "test/fixtures/diff-plumbing-option-corpus.json",
+              "src/commands/diff-plumbing-option-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "numeric-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "OPTION_INTEGER/OPTION_UNSIGNED and decimal callback values of the shared tables follow the pinned LP64 compiler/libc profile, as for diff and log.",
+            "evidence": [
+              "src/commands/native-integer.test.ts",
+              "src/commands/numeric-callbacks.test.ts",
+              "src/constraints/git-decimal.test.ts",
+              "test/types/decimal-literals.ts"
+            ]
+          },
+          {
+            "id": "regex-values",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Whether -G, -I, --word-diff-regex, --color-words and the revision grep patterns compile is decided by the platform regcomp.",
+            "reason": "It depends on the platform regex library."
+          },
+          {
+            "id": "approxidate",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Date texts of the revision options are parsed by approxidate, whose result depends on the clock and timezone.",
+            "reason": "It depends on the clock and timezone."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "cmd_diff_tree reads the basic diff configuration (git_diff_basic_config) before parsing, so an invalid value is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "pathspec-magic",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "environment",
+            "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled.",
+            "reason": "It depends on the environment."
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases are covered by the legacy regression tests only."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Windows command-line encoding of revisions and paths.",
+            "reason": "It depends on the platform."
+          }
+        ]
+      }
     },
     "diff --no-index": {
       "state": "complete",

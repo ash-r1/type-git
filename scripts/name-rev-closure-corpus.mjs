@@ -193,9 +193,7 @@ try {
     2,
   )}\n`;
   // Literal checks keep two decisive rows per diagnostic family and length; the runtime test
-  // replays every case. Delegated rows and unknown spellings are not argument types, and the
-  // batch format language, the path that --textconv and --filters require and index names are
-  // checked by the runtime builder only.
+  // replays every case. Delegated rows and unknown spellings are not argument types.
   const runtimeOnly = new Set(['parse-options']);
   const typeRows = [];
   const taken = new Map();

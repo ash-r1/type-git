@@ -46964,6 +46964,44 @@ const commandSpec73 = {
       effects: sharedEffects19 as typeof sharedEffects19,
     },
     '--end-of-options': sharedOption822 as typeof sharedOption822,
+    '--git-completion-helper': {
+      key: 'completion-helper',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.diff-tree.completion-helper-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word before the first "--" after other words; elsewhere it is a residual unknown word.',
+          source:
+            'Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects19 as typeof sharedEffects19,
+    },
+    '--git-completion-helper-all': {
+      key: 'completion-helper-all',
+      value: 'flag',
+      checks: [
+        {
+          id: 'cli.diff-tree.completion-helper-all-one-word',
+          kind: 'arity',
+          key: 'argumentTokens',
+          min: 1,
+          max: 1,
+          origin: 'git',
+          reason:
+            'The typed API accepts this completion word only as the sole argument. Git also exits on it as the last word before the first "--" after other words; elsewhere it is a residual unknown word.',
+          source:
+            'Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+        },
+      ],
+      effects: sharedEffects19 as typeof sharedEffects19,
+    },
   },
   numericOption: {
     key: 'max-count',
@@ -47469,6 +47507,203 @@ const commandSpec73 = {
         'After --end-of-options, other dash words can name refs (refs/heads/-x), so they are left to Git; but setup_revisions takes a raw "--" word as the path separator, so an operand "--" would not be the revision type-git checks. Use ["--"] for the separator.',
     },
     {
+      id: 'diff-tree.merge-base-revisions',
+      kind: 'scalar',
+      key: 'operandsBeforeSeparator',
+      parser: 'diff-tree-merge-base-revisions',
+      guard: [
+        {
+          key: 'merge-base',
+          test: 'active',
+        },
+        {
+          key: 'stdin',
+          test: 'inactive',
+        },
+        {
+          key: 'ignore-missing',
+          test: 'inactive',
+        },
+        {
+          key: 'not',
+          test: 'inactive',
+        },
+        {
+          key: 'all',
+          test: 'inactive',
+        },
+        {
+          key: 'reflog',
+          test: 'inactive',
+        },
+        {
+          key: 'alternate-refs',
+          test: 'inactive',
+        },
+        {
+          key: 'indexed-objects',
+          test: 'inactive',
+        },
+        {
+          key: 'bisect',
+          test: 'inactive',
+        },
+        {
+          key: 'merge',
+          test: 'inactive',
+        },
+        {
+          key: 'branches',
+          test: 'inactive',
+        },
+        {
+          key: 'tags',
+          test: 'inactive',
+        },
+        {
+          key: 'remotes',
+          test: 'inactive',
+        },
+        {
+          key: 'glob',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree (--merge-base only works with two commits); diff-lib.c:diff_get_merge_base (--merge-base does not work with ranges)',
+      reason:
+        '--merge-base needs exactly two pending objects that are not part of a range. A word with "..", a word that starts with "^" and the A^! and A^- shorthands mark or add objects that diff_get_merge_base refuses, and fewer than two words cannot add two objects. More words, A^@, the ref-listing options and --ignore-missing make the count depend on the repository and are left to Git; so is a range word that fails as a revision but names a file.',
+    },
+    {
+      id: 'diff-tree.merge-base-not',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'merge-base',
+          test: 'active',
+        },
+        {
+          key: 'not',
+          test: 'active',
+        },
+      ],
+      origin: 'type-git',
+      source:
+        'Git 2.55.0 revision.c:handle_revision_pseudo_opt (--not); diff-lib.c:diff_get_merge_base',
+      reason:
+        '--not marks every later revision uninteresting, which --merge-base refuses as a range. Git accepts a --not that no revision follows; the typed API refuses --not with --merge-base in any order (a restriction).',
+    },
+    {
+      id: 'diff-tree.ignore-missing-trees',
+      kind: 'scalar',
+      key: 'operandsBeforeSeparator',
+      parser: 'diff-tree-ignore-missing-trees',
+      guard: [
+        {
+          key: 'ignore-missing',
+          test: 'active',
+        },
+        {
+          key: 'stdin',
+          test: 'inactive',
+        },
+        {
+          key: 'sole-full-help',
+          test: 'inactive',
+        },
+        {
+          key: 'default',
+          test: 'inactive',
+        },
+        {
+          key: 'all',
+          test: 'inactive',
+        },
+        {
+          key: 'reflog',
+          test: 'inactive',
+        },
+        {
+          key: 'alternate-refs',
+          test: 'inactive',
+        },
+        {
+          key: 'indexed-objects',
+          test: 'inactive',
+        },
+        {
+          key: 'bisect',
+          test: 'inactive',
+        },
+        {
+          key: 'merge',
+          test: 'inactive',
+        },
+        {
+          key: 'branches',
+          test: 'inactive',
+        },
+        {
+          key: 'tags',
+          test: 'inactive',
+        },
+        {
+          key: 'remotes',
+          test: 'inactive',
+        },
+        {
+          key: 'glob',
+          test: 'inactive',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 revision.c:handle_revision_arg (revs->ignore_missing); builtin/diff-tree.c:cmd_diff_tree (no tree and no --stdin: usage)',
+      reason:
+        'With --ignore-missing an empty word adds no object, so when every word before "--" is empty diff-tree has no tree and prints its usage (129).',
+    },
+    {
+      id: 'diff-tree.combined-paths-default',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'combined-all-paths',
+          test: 'active',
+        },
+        {
+          key: 'diff-merges',
+          test: 'equals',
+          value: 'on',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-tree.c:cmd_diff_tree (git_diff_basic_config)',
+      reason:
+        '-m and --diff-merges=on select the default merge format, which only git log and git show can configure (log.diffMerges). diff-tree keeps the separate format, so --combined-all-paths is refused with exit 128.',
+    },
+    {
+      id: 'diff-tree.combined-paths-default-m',
+      kind: 'forbid',
+      when: [
+        {
+          key: 'combined-all-paths',
+          test: 'active',
+        },
+        {
+          key: 'diff-merges',
+          test: 'equals',
+          value: 'm',
+        },
+      ],
+      origin: 'git',
+      source:
+        'Git 2.55.0 diff-merges.c:diff_merges_setup_revs; builtin/diff-tree.c:cmd_diff_tree (git_diff_basic_config)',
+      reason:
+        '--diff-merges=m selects the default merge format, which diff-tree keeps as separate, so --combined-all-paths is refused with exit 128.',
+    },
+    {
       id: 'diff-tree.end-of-options-path-option-word',
       kind: 'forbid',
       when: sharedPredicates110 as typeof sharedPredicates110,
@@ -47514,6 +47749,15 @@ const commandSpec73 = {
   ],
   source: 'builtin/diff-tree.c; revision.c; diff.c; diff-merges.c',
   separator: true,
+  parserExit: {
+    flags: [],
+    singleWordExits: ['--git-completion-helper', '--git-completion-helper-all'],
+    origin: 'git',
+    reason:
+      'setup_revisions hands each unrecognized word to diff_opt_parse, whose ONE_SHOT parse_options run sees the words that remain before the first "--"; a completion word exits there when it is the last of them. The typed API accepts it as the sole word and refuses it after other words (a restriction: Git also exits when earlier words precede it).',
+    source:
+      'Git 2.55.0 builtin/diff-tree.c:cmd_diff_tree; revision.c:setup_revisions/handle_revision_opt; diff.c:diff_opt_parse (PARSE_OPT_ONE_SHOT); parse-options.c:parse_options_step ctx.total == 1 completion shortcut',
+  },
 } as const satisfies CommandSpec;
 const commandSpec74 = {
   argv: ['diff', '--no-index'],
