@@ -11499,7 +11499,8 @@
       "raw-missing-allow-any-word": "--missing=allow-any",
       "raw-missing-print-word": "--missing=print",
       "raw-missing-print-info-word": "--missing=print-info",
-      "raw-missing-allow-promisor-word": "--missing=allow-promisor"
+      "raw-missing-allow-promisor-word": "--missing=allow-promisor",
+      "raw-missing-only-word": "--missing-only"
     },
     "options": {
       "--header": {

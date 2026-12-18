@@ -203,8 +203,12 @@ place:
    callback registries (`spec/git-*-callbacks.json`, `spec/git-compound-decimals.json`) and of
    native fixtures that pin sources move too, after the functions they cite are compared.
 5. Replay the native corpora against the new release before a closure moves: run each
-   `scripts/*-corpus.mjs` with the new Git first on `PATH` and compare the fixtures it writes
-   with the checked-in ones. Differences that only reflect a cross-cutting change already
+   `scripts/*-corpus.mjs` with the new Git first on `PATH` in a scratch worktree and compare the
+   fixtures it writes with the checked-in ones. A script that still pins the previous release
+   refuses any other `git --version`; for the replay, run it with a build of the new release
+   whose reported version is the pinned one (for example `make GIT_VERSION=<pinned>`), and keep
+   the checked-in fixture. Such a script moves to `gitBaseline()` when its scopes are
+   re-audited. Differences that only reflect a cross-cutting change already
    reviewed in step 3 (an exit status of a help request, a usage line, a `BUG()` line number)
    do not reopen a scope. Any change in acceptance, or in a status that an obligation states,
    keeps the scope open until it is re-audited. A corpus that a re-audit regenerates reads the

@@ -519,9 +519,9 @@ src/
 The current release line is 0.8. The main entry point (`type-git`, `type-git/node`,
 `type-git/bun`, `type-git/deno`) holds `raw()`, the high-level API and the checks against
 argument injection; the grammar-checked `command()` is opt-in through `type-git/strict` (since
-0.7.0). 0.8 checks the most used commands against Git 2.55.0 and refuses, before Git starts,
-option combinations and values that Git refuses. A few calls changed meaning; see the
-[0.8 migration guide](docs/migrations/0.8.0.md) before upgrading.
+0.7.0). Since 0.8 it checks the most used commands against the pinned Git release (now 2.56.1)
+and refuses, before Git starts, option combinations and values that Git refuses. A few calls
+changed meaning; see the [0.8 migration guide](docs/migrations/0.8.0.md) before upgrading.
 
 The public API is still evolving; pin an exact version for controlled upgrades.
 Some flags require newer Git versions; LFS JSON queries require a compatible Git LFS installation.

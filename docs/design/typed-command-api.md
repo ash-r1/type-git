@@ -1543,11 +1543,12 @@ negations retain native last-assignment behavior. Commit cleanup is likewise a
 final rule, allowing `default`, `strip`, `whitespace`, `verbatim` and `scissors`,
 including under `--dry-run`.
 
-`node scripts/reference-parser-corpus.mjs --check` reproduces 9,805 independent
-Git 2.55.0 outcomes. Native names supply deterministic prefix/negation candidates;
+`node scripts/reference-parser-corpus.mjs --check` reproduces 9,997 independent
+outcomes of the baseline Git (`baselines.git`, currently 2.56.1); the script refuses any other
+release. Native names supply deterministic prefix/negation candidates;
 Git supplies every expected outcome. A seeded repository has staged changes
-and valid object names `bad`, `1`, `-h`, `--`, and `file`, so consuming those
-words is not mistaken for a universal syntax error. Runtime and compiler checks
+and remote HEAD refs `bad`, `1`, `-h`, `--`, and `file`, so those words resolve as object names
+and as `--forked` branches, and consuming them is not mistaken for a universal syntax error. Runtime and compiler checks
 cover every row. Compiler fixtures are deterministic shards of at most 400
 cases, all of them roots of the contract project that `pnpm test:types`
 checks.

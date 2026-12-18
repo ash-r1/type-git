@@ -30,6 +30,81 @@ describe('Git 2.56 additions', () => {
     }
   });
 
+  it('refuses --[no-]graph-indent without --graph in every revision-group scope', () => {
+    const scopes = [
+      ['log', []],
+      ['show', []],
+      ['rev-list', [{ operand: 'HEAD' }]],
+      ['format-patch', [{ operand: 'HEAD' }]],
+      ['blame', [['--'], { operand: 'file' }]],
+      ['stash show', []],
+      ['cherry-pick', [{ operand: 'HEAD' }]],
+      ['revert', [{ operand: 'HEAD' }]],
+    ] as const;
+    for (const [command, rest] of scopes) {
+      for (const word of ['--graph-indent', '--no-graph-indent']) {
+        expect(() => commandArguments(command, [[word], ...rest] as never)).toThrow(
+          /revision\.graph-indent/,
+        );
+        expect(() =>
+          commandArguments(command, [['--graph'], ['--no-graph'], [word], ...rest] as never),
+        ).toThrow(/revision\.graph-indent/);
+      }
+    }
+    // Git 2.56.1 accepts these with a final --graph.
+    for (const [command, rest] of [
+      ['format-patch', [['--stdout'], { operand: 'HEAD' }]],
+      ['blame', [['--'], { operand: 'file' }]],
+      ['stash show', []],
+    ] as const) {
+      expect(() =>
+        commandArguments(command, [['--graph'], ['--graph-indent'], ...rest] as never),
+      ).not.toThrow();
+    }
+  });
+
+  it('checks the operand count and an empty message of the refs update operations', () => {
+    const oid = 'a'.repeat(40);
+    const counts = { create: [2, 2], delete: [1, 2], update: [2, 3], rename: [2, 2] } as const;
+    for (const [operation, [min, max]] of Object.entries(counts)) {
+      const command = `refs ${operation}` as 'refs create';
+      for (let size = 0; size <= 4; size += 1) {
+        const operands = Array.from({ length: size }, (_, index) => ({
+          operand: index === 0 ? 'refs/heads/topic' : oid,
+        }));
+        if (size >= min && size <= max) {
+          expect(commandArguments(command, operands)).toHaveLength(2 + size);
+        } else {
+          expect(() => commandArguments(command, operands)).toThrow(GitArgumentError);
+        }
+      }
+      const valid = Array.from({ length: min }, (_, index) => ({
+        operand: index === 0 ? 'refs/heads/topic' : oid,
+      }));
+      // "refusing to perform update with empty message"; --no-message clears it, help exits first.
+      expect(() => commandArguments(command, [['--message', ''], ...valid])).toThrow(
+        GitArgumentError,
+      );
+      expect(() =>
+        commandArguments(command, [['--message', ''], ['--no-message'], ...valid]),
+      ).not.toThrow();
+      expect(() => commandArguments(command, [['--message', ''], ['-h'], ...valid])).not.toThrow();
+    }
+  });
+
+  it('refuses a rev-list path that the raw pre-scan reads as --missing-only', () => {
+    const head = { operand: 'HEAD' };
+    expect(commandArguments('rev-list', [head, ['--'], { operand: 'path' }])).toEqual([
+      'rev-list',
+      'HEAD',
+      '--',
+      'path',
+    ]);
+    expect(() =>
+      commandArguments('rev-list', [head, ['--'], { operand: '--missing-only' }]),
+    ).toThrow(/raw-path-missing-only/);
+  });
+
   it('dispatches history drop through the history root', () => {
     const argv = ['history', 'drop', 'HEAD'];
     expect(commandArguments('history', [{ operand: 'drop' }, { operand: 'HEAD' }])).toEqual(argv);

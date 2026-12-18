@@ -93719,7 +93719,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 0,
+      "rules": 2,
       "domains": {
         "message": [
           "undefined",
@@ -93760,9 +93760,12 @@
         ]
       },
       "total": "2700",
-      "accepted": "2700",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "accepted": "432",
+      "nodes": 7,
+      "isolatedRuleWitnesses": {
+        "cli.refs-create.operands": "{\"operands\":[]}",
+        "cli.refs-create.empty-message": "{\"message\":\"\",\"operands\":[\"value\",\"value\"]}"
+      }
     },
     {
       "command": "refs delete",
@@ -93879,7 +93882,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 0,
+      "rules": 2,
       "domains": {
         "message": [
           "undefined",
@@ -93915,9 +93918,12 @@
         ]
       },
       "total": "900",
-      "accepted": "900",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "accepted": "288",
+      "nodes": 7,
+      "isolatedRuleWitnesses": {
+        "cli.refs-delete.operands": "{\"operands\":[]}",
+        "cli.refs-delete.empty-message": "{\"message\":\"\",\"operands\":[\"value\"]}"
+      }
     },
     {
       "command": "refs update",
@@ -94089,7 +94095,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 0,
+      "rules": 2,
       "domains": {
         "message": [
           "undefined",
@@ -94130,9 +94136,12 @@
         ]
       },
       "total": "2700",
-      "accepted": "2700",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "accepted": "864",
+      "nodes": 7,
+      "isolatedRuleWitnesses": {
+        "cli.refs-update.operands": "{\"operands\":[]}",
+        "cli.refs-update.empty-message": "{\"message\":\"\",\"operands\":[\"value\",\"value\"]}"
+      }
     },
     {
       "command": "refs rename",
@@ -94213,7 +94222,7 @@
         "remainingLongNames": [],
         "remainingDetachedOptions": []
       },
-      "rules": 0,
+      "rules": 2,
       "domains": {
         "message": [
           "undefined",
@@ -94244,9 +94253,12 @@
         ]
       },
       "total": "300",
-      "accepted": "300",
-      "nodes": 0,
-      "isolatedRuleWitnesses": {}
+      "accepted": "48",
+      "nodes": 7,
+      "isolatedRuleWitnesses": {
+        "cli.refs-rename.operands": "{\"operands\":[]}",
+        "cli.refs-rename.empty-message": "{\"message\":\"\",\"operands\":[\"value\",\"value\"]}"
+      }
     },
     {
       "command": "refs list",
@@ -100697,7 +100709,7 @@
           }
         }
       ],
-      "rules": 61,
+      "rules": 62,
       "domains": {
         "missing": [
           "undefined",
@@ -100738,6 +100750,10 @@
         "raw-missing-allow-promisor-word": [
           "undefined",
           "\"--missing=allow-promisor\""
+        ],
+        "raw-missing-only-word": [
+          "undefined",
+          "\"--missing-only\""
         ],
         "no-output": [
           "undefined",
@@ -101928,7 +101944,9 @@
           "[\"--missing=print-info\"]",
           "[\"value\",\"--missing=print-info\"]",
           "[\"--missing=allow-promisor\"]",
-          "[\"value\",\"--missing=allow-promisor\"]"
+          "[\"value\",\"--missing=allow-promisor\"]",
+          "[\"--missing-only\"]",
+          "[\"value\",\"--missing-only\"]"
         ],
         "operand0": [
           "undefined",
@@ -101980,12 +101998,14 @@
           "[\"--missing=print-info\"]",
           "[\"value\",\"--missing=print-info\"]",
           "[\"--missing=allow-promisor\"]",
-          "[\"value\",\"--missing=allow-promisor\"]"
+          "[\"value\",\"--missing=allow-promisor\"]",
+          "[\"--missing-only\"]",
+          "[\"value\",\"--missing-only\"]"
         ]
       },
-      "total": "3340367585784303608856044209984841957006293546984195708617631215251017118515200000000000000000000000000000000000",
-      "accepted": "665600488079807333458878184667212496938825594957078786556811940967363531168022528000000000000000000000000000",
-      "nodes": 3638140,
+      "total": "8013852394013136549137629873387670726786073861018773378044112983527383472537600000000000000000000000000000000000",
+      "accepted": "1569629293090374990364611454550175333532818063238043787030062462891676653473234944000000000000000000000000000",
+      "nodes": 3820028,
       "isolatedRuleWitnesses": {
         "diff.output-formats": "{\"name-status\":true,\"no-output\":true,\"operands\":[],\"pathsAfterSeparator\":[]}",
         "diff.pickaxe-kinds": "{\"S\":\"\",\"find-object\":\"\",\"operands\":[],\"pathsAfterSeparator\":[],\"test-bitmap\":true}",
@@ -102047,7 +102067,8 @@
         "cli.rev-list.raw-path-missing-allow-any": "{\"operands\":[],\"pathsAfterSeparator\":[\"--missing=allow-any\"],\"raw-missing-allow-any-word\":\"--missing=allow-any\"}",
         "cli.rev-list.raw-path-missing-print": "{\"operands\":[],\"pathsAfterSeparator\":[\"--missing=print\"],\"raw-missing-print-word\":\"--missing=print\"}",
         "cli.rev-list.raw-path-missing-print-info": "{\"operands\":[],\"pathsAfterSeparator\":[\"--missing=print-info\"],\"raw-missing-print-info-word\":\"--missing=print-info\"}",
-        "cli.rev-list.raw-path-missing-allow-promisor": "{\"operands\":[],\"pathsAfterSeparator\":[\"--missing=allow-promisor\"],\"raw-missing-allow-promisor-word\":\"--missing=allow-promisor\"}"
+        "cli.rev-list.raw-path-missing-allow-promisor": "{\"operands\":[],\"pathsAfterSeparator\":[\"--missing=allow-promisor\"],\"raw-missing-allow-promisor-word\":\"--missing=allow-promisor\"}",
+        "cli.rev-list.raw-path-missing-only": "{\"operands\":[],\"pathsAfterSeparator\":[\"--missing-only\"],\"raw-missing-only-word\":\"--missing-only\"}"
       }
     },
     {

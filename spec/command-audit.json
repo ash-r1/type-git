@@ -4814,7 +4814,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "setup_revisions and the log option table accept no abbreviated long names; every typed spelling, sampled value and ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families are compared with Git 2.55.0.",
+            "summary": "setup_revisions and the log option table accept no abbreviated long names; every typed spelling, sampled value and ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families are compared with Git 2.55.0. --graph-indent and --no-graph-indent, added in Git 2.56, are checked separately (graph-indent).",
             "evidence": [
               "test/fixtures/log-show-option-corpus.json",
               "src/commands/log-show-option-corpus.test.ts",
@@ -5028,6 +5028,15 @@
             "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled, so the typed API passes pathspecs after \"--\" unchanged.",
             "basis": "environment",
             "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       },
@@ -9756,6 +9765,15 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of revisions.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph. With --graph the walk-less cherry-pick is still refused by the --no-walk/--graph conflict unless a range clears it.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       },
@@ -11279,6 +11297,15 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of revisions.",
             "reason": "It depends on the platform."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph. With --graph the walk-less revert is still refused by the --no-walk/--graph conflict unless a range clears it.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       },
@@ -25681,7 +25708,7 @@
             "id": "parse-options",
             "kind": "parser",
             "disposition": "modeled",
-            "summary": "setup_revisions and the log option table accept no abbreviated long names; every typed spelling, sampled value and ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families are compared with Git 2.55.0.",
+            "summary": "setup_revisions and the log option table accept no abbreviated long names; every typed spelling, sampled value and ordered pairs over the output-format, pickaxe, walk-shape, merge-diff, count, follow, -L and decoration families are compared with Git 2.55.0. --graph-indent and --no-graph-indent, added in Git 2.56, are checked separately (graph-indent).",
             "evidence": [
               "test/fixtures/log-show-option-corpus.json",
               "src/commands/log-show-option-corpus.test.ts",
@@ -25895,6 +25922,15 @@
             "summary": "Pathspec magic and its errors are parsed by parse_pathspec only when GIT_LITERAL_PATHSPECS and related variables leave magic enabled, so the typed API passes pathspecs after \"--\" unchanged.",
             "basis": "environment",
             "reason": "GIT_LITERAL_PATHSPECS, GIT_GLOB_PATHSPECS, GIT_NOGLOB_PATHSPECS and GIT_ICASE_PATHSPECS change how the same pathspec is parsed."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph. With --graph the walk-less show is still refused by the --no-walk/--graph conflict unless a range clears it.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       },
@@ -27630,6 +27666,15 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of operands and messages, and path case folding.",
             "reason": "Both are decided by the platform at runtime; the wrapper only rejects NUL bytes, which no platform can pass in argv."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       }
@@ -33205,6 +33250,15 @@
             "disposition": "open",
             "summary": "Refusal sites that Git 2.56.1 added to the closure functions.",
             "reason": "Not yet audited against Git 2.56.1."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       }
@@ -34013,6 +34067,15 @@
             "basis": "platform",
             "summary": "Windows command-line encoding of paths and revisions, and case folding of paths.",
             "reason": "It depends on the platform and the file system."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       }
@@ -34954,6 +35017,15 @@
             "basis": "repository-state",
             "summary": "--cover-from-description reads the branch description of the current branch.",
             "reason": "It depends on the repository."
+          },
+          {
+            "id": "graph-indent",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "From Git 2.56, setup_revisions refuses --graph-indent or --no-graph-indent unless --graph is in effect at the end (revision.graph-indent); a later --no-graph clears --graph.",
+            "evidence": [
+              "src/commands/git-2-56-additions.test.ts"
+            ]
           }
         ]
       }
