@@ -344,13 +344,38 @@ await git.clone(ci, 'https://example.com/org/repo.git', '/tmp/repo');
   like one that returns `undefined`; if the command then fails, it rejects with that error (a
   later helper that answers makes it succeed).
 - Git sends `store` to every helper after a credential works, so a `helper` such as `store`
-  also saves what `provider` returned (in plain text for `store`).
+  also saves a user name and password that `provider` returned (in plain text for `store`).
+  `store` does not save an `{ authtype, credential }` answer; `cache` keeps one unless it is
+  `ephemeral`.
 - A `provider` may also return `passwordExpiry` (a `Date`, sent as `password_expiry_utc`) and
   `oauthRefreshToken` (sent as `oauth_refresh_token`). Git 2.40 and later skip a password that
   has expired and ask the next helper (keeping that answer's user name and refresh token); Git
   2.41 and later pass the refresh token to the storage helpers it asks to `store` the
   credential. Older Git ignores them. `cache` honours the expiry; `store` saves the password
   without it, so it can return the password after it expires.
+- `request.oauthRefreshToken` is the refresh token an earlier helper returned with a password
+  that has expired (for example one `cache` kept, with `configuredHelpers: 'keep'`), so a
+  `provider` can get a new access token from it (Git 2.41 and later).
+- When `request.capabilities` includes `'authtype'` (Git 2.46 and later, for Git's own HTTP
+  requests), a `provider` may return `{ authtype: 'Bearer', credential: accessToken }`
+  (optionally with `ephemeral: true`, `passwordExpiry` and `oauthRefreshToken`), and Git sends
+  `Authorization: Bearer <accessToken>`. Answer a request without the capability (older Git, or
+  a Git LFS that does not offer it) with a user name and password; a scheme answer there fails
+  the command with `GitArgumentError`.
+
+```typescript
+const repo = await git.open('/path/to/repo', {
+  credential: {
+    url: 'https://git.example.com',
+    provider: async (request) => {
+      const token = await getAccessToken(request.oauthRefreshToken);
+      return request.capabilities?.includes('authtype')
+        ? { authtype: 'Bearer', credential: token }
+        : { username: 'oauth2', password: token };
+    },
+  },
+});
+```
 - Git does not use credential helpers for SSH: use keys, `ssh-agent` or `GIT_SSH_COMMAND`.
 
 ### Push LFS objects through standard input
@@ -509,7 +534,7 @@ the [completion criterion](docs/design/audit-completion.md). Having a typed API 
 as having an audited one, and passing a finite set of Git runs is not proof of exhaustive
 coverage.
 
-- **Audited (161 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
+- **Audited (163 of 428 scopes):** `status`, `diff`, `diff --no-index`, `log`, `show`, `add`,
   `commit`, `init`, `switch`, `restore`, `checkout`, `branch`, `tag`, `clone`, `fetch`, `ls-remote`,
   `pull`, `push`, `merge`, `rebase`, `reset`, `cherry-pick`, `revert`, `clean`, `rm`, `mv`,
   `describe`, `blame`, `grep`, `gc`, `archive`, `apply`, `am`, `format-patch`, `remote` with its 11
@@ -536,8 +561,9 @@ coverage.
   `submodule absorbgitdirs`), and, checked against git-lfs 3.8.0, `lfs track`, `lfs untrack`,
   `lfs status`, `lfs ls-files`, `lfs install`, `lfs install hooks`, `lfs uninstall`,
   `lfs uninstall hooks`, `lfs fetch`, `lfs pull`, `lfs push`, `lfs checkout`, `lfs prune`, `lfs lock`,
-  `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate import` and `lfs migrate export`.
-- **Typed but not yet audited:** the other 267 scopes, including plumbing and the rest of Git LFS. Their
+  `lfs locks`, `lfs unlock`, `lfs migrate info`, `lfs migrate import`, `lfs migrate export`,
+  `lfs env` and `lfs version`.
+- **Typed but not yet audited:** the other 265 scopes, including plumbing and the rest of Git LFS. Their
   strict types follow Git's option tables, but combinations and value grammars may not all be
   checked yet.
 

@@ -20,6 +20,7 @@ import { NodeFsAdapter } from '../adapters/node/fs.js';
 import type { ExecAdapter, SpawnOptions, StreamHandler } from '../core/adapters.js';
 import type { GitContext } from '../core/context.js';
 import {
+  type Credential,
   type CredentialConfig,
   type CredentialRequest,
   GitArgumentError,
@@ -29,6 +30,22 @@ import {
 const USER = 'alice';
 const PASSWORD = 's3cret';
 const BASIC = `Basic ${Buffer.from(`${USER}:${PASSWORD}`).toString('base64')}`;
+/** An access token that the server also accepts as `Authorization: Bearer <token>` */
+const BEARER_TOKEN = 'bearer-token';
+
+/** The version of the `git` on `PATH`, as [major, minor] */
+function gitVersion(): [number, number] {
+  const [major = 0, minor = 0] = (execFileSync('git', ['--version']).toString().match(/\d+/g) ?? [])
+    .slice(0, 2)
+    .map(Number);
+  return [major, minor];
+}
+
+/** Whether the `git` on `PATH` is `major.minor` or later */
+function gitAtLeast(major: number, minor: number): boolean {
+  const [actualMajor, actualMinor] = gitVersion();
+  return actualMajor > major || (actualMajor === major && actualMinor >= minor);
+}
 
 const IDENTITY: Record<string, string> = {
   GIT_AUTHOR_NAME: 'Test',
@@ -69,6 +86,8 @@ describe('openRepo() credential options against real Git', () => {
   let clientCount = 0;
   /** Request paths that the server refused for lack of credentials */
   const refusedRequests: string[] = [];
+  /** Every `Authorization` header the server received */
+  const authorizations: string[] = [];
 
   /** Smart HTTP (protocol v0) for one bare repository, behind Basic authentication. */
   function serve(sourceRepo: string, req: IncomingMessage, res: ServerResponse): void {
@@ -78,7 +97,13 @@ describe('openRepo() credential options against real Git', () => {
       res.end(LFS_CONTENT);
       return;
     }
-    if (req.headers.authorization !== BASIC) {
+    if (req.headers.authorization !== undefined) {
+      authorizations.push(req.headers.authorization);
+    }
+    if (
+      req.headers.authorization !== BASIC &&
+      req.headers.authorization !== `Bearer ${BEARER_TOKEN}`
+    ) {
       refusedRequests.push(req.url ?? '');
       req.resume();
       res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="test"' });
@@ -435,13 +460,8 @@ describe('openRepo() credential options against real Git', () => {
     });
 
     it('sends the expiry and refresh token a provider returns', async () => {
-      const [major = 0, minor = 0] = (
-        execFileSync('git', ['--version']).toString().match(/\d+/g) ?? []
-      )
-        .slice(0, 2)
-        .map(Number);
-      const readsExpiry = major > 2 || (major === 2 && minor >= 40);
-      const readsRefreshToken = major > 2 || (major === 2 && minor >= 41);
+      const readsExpiry = gitAtLeast(2, 40);
+      const readsRefreshToken = gitAtLeast(2, 41);
       const expiry = new Date(Date.UTC(2100, 0, 1, 0, 0, 0, 999));
       const fresh = bridgedGit({
         provider: () => ({
@@ -506,6 +526,148 @@ describe('openRepo() credential options against real Git', () => {
       });
       expect(realmFilled.stdout).toContain(`password=${PASSWORD}\n`);
       expect(realmFilled.stdout.includes('password_expiry_utc=4102444800\n')).toBe(readsExpiry);
+    });
+
+    it('passes a refresh token from an earlier helper to the provider', async () => {
+      // A helper answers with a password that has expired and a refresh token, as `cache` does.
+      // Git 2.41 and later drop the password, keep the token and ask the next helper.
+      const expired =
+        `!f() { test "$1" = get && echo username=${USER} && echo password=old && ` +
+        'echo password_expiry_utc=1 && echo oauth_refresh_token=refresh-me; }; f';
+      const requests: CredentialRequest[] = [];
+      const chained = await bridgedGit({
+        helper: expired,
+        fallback: {
+          provider: (request) => {
+            requests.push(request);
+            return { username: USER, password: PASSWORD };
+          },
+        },
+      });
+      const filled = await chained.raw(['credential', 'fill'], {
+        stdin: 'protocol=http\nhost=example.com\n\n',
+      });
+      if (gitAtLeast(2, 41)) {
+        expect(filled.stdout).toContain(`password=${PASSWORD}\n`);
+        expect(requests).toHaveLength(1);
+        expect(requests[0]).toMatchObject({ username: USER, oauthRefreshToken: 'refresh-me' });
+      } else {
+        expect(requests.every((request) => request.oauthRefreshToken === undefined)).toBe(true);
+      }
+    });
+
+    it('answers with an authentication scheme when Git offers authtype', async () => {
+      // Git 2.46 and later offer `capability[]=authtype` for their own HTTP requests.
+      const offersAuthtype = gitAtLeast(2, 46);
+      const requests: CredentialRequest[] = [];
+      const repo = await bridged.open(await client(), {
+        credential: {
+          provider: (request) => {
+            requests.push(request);
+            return request.capabilities?.includes('authtype')
+              ? { authtype: 'Bearer', credential: BEARER_TOKEN }
+              : { username: USER, password: PASSWORD };
+          },
+        },
+      });
+      const seen = authorizations.length;
+      await repo.fetch({ remote: 'origin' });
+      expect(requests.length).toBeGreaterThan(0);
+      expect(requests[0]?.capabilities?.includes('authtype') ?? false).toBe(offersAuthtype);
+      expect(authorizations.slice(seen).includes(`Bearer ${BEARER_TOKEN}`)).toBe(offersAuthtype);
+
+      // `git credential fill` offers the capability when its input does, and passes
+      // `ephemeral`, the expiry and the refresh token on.
+      const scheme = await bridgedGit({
+        provider: () => ({
+          authtype: 'Bearer',
+          credential: BEARER_TOKEN,
+          ephemeral: true,
+          passwordExpiry: new Date(Date.UTC(2100, 0, 1)),
+          oauthRefreshToken: 'refresh-me',
+        }),
+      });
+      if (offersAuthtype) {
+        const filled = await scheme.raw(['credential', 'fill'], {
+          stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+        });
+        expect(filled.stdout).toContain(
+          `authtype=Bearer\ncredential=${BEARER_TOKEN}\nephemeral=1\n`,
+        );
+        expect(filled.stdout).toContain('oauth_refresh_token=refresh-me\n');
+        expect(filled.stdout).toContain('password_expiry_utc=4102444800\n');
+        // An expired scheme credential is skipped like an expired password, and its
+        // `ephemeral` does not carry over to the next answer.
+        const expired = await bridgedGit({
+          provider: () => ({
+            authtype: 'Bearer',
+            credential: 'expired',
+            ephemeral: true,
+            passwordExpiry: new Date(-1000),
+          }),
+          fallback: { provider: () => ({ authtype: 'Bearer', credential: BEARER_TOKEN }) },
+        });
+        const refilled = await expired.raw(['credential', 'fill'], {
+          stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+        });
+        expect(refilled.stdout).toContain(`credential=${BEARER_TOKEN}\n`);
+        expect(refilled.stdout).not.toContain('ephemeral=1');
+        // A username and password that replace it are not ephemeral either.
+        const toPassword = await bridgedGit({
+          provider: () => ({
+            authtype: 'Bearer',
+            credential: 'expired',
+            ephemeral: true,
+            passwordExpiry: new Date(-1000),
+          }),
+          fallback: { provider: () => ({ username: USER, password: PASSWORD }) },
+        });
+        const passwordFill = await toPassword.raw(['credential', 'fill'], {
+          stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+        });
+        expect(passwordFill.stdout).toContain(`password=${PASSWORD}\n`);
+        expect(passwordFill.stdout).not.toContain('ephemeral=1');
+      }
+      // Without the capability, a scheme answer is refused instead of being dropped by Git.
+      await expect(
+        scheme.raw(['credential', 'fill'], { stdin: 'protocol=http\nhost=example.com\n\n' }),
+      ).rejects.toBeInstanceOf(GitArgumentError);
+
+      for (const invalid of [
+        { authtype: 'Bear er', credential: BEARER_TOKEN },
+        { authtype: '', credential: BEARER_TOKEN },
+        { authtype: 'Bearer', credential: '' },
+        { authtype: 'Bearer', credential: 'a\nhost=evil' },
+        { authtype: 'Bearer', credential: BEARER_TOKEN, ephemeral: 'yes' },
+        { authtype: 'Bearer', credential: BEARER_TOKEN, username: USER },
+        { authtype: 'Bearer', credential: BEARER_TOKEN, passwordExpiry: new Date(Number.NaN) },
+        { authtype: 'Bearer', credential: BEARER_TOKEN, oauthRefreshToken: 'a\nb' },
+        { authtype: 'Bearer' },
+      ]) {
+        const refused = await bridgedGit({
+          provider: () => invalid as unknown as Credential,
+        });
+        await expect(
+          refused.raw(['credential', 'fill'], {
+            stdin: 'capability[]=authtype\nprotocol=http\nhost=example.com\n\n',
+          }),
+        ).rejects.toBeInstanceOf(GitArgumentError);
+      }
+
+      // A scheme credential that the server refuses is reported to onAuthFailure.
+      if (offersAuthtype) {
+        const failures: CredentialRequest[] = [];
+        const wrong = await bridged.open(await client(), {
+          credential: {
+            provider: () => ({ authtype: 'Bearer', credential: 'wrong' }),
+            onAuthFailure: (_failure, request) => failures.push(request),
+          },
+        });
+        const error = await fetchError(wrong.fetch({ remote: 'origin' }));
+        expect(error.needsAuthentication(), error.context.stderr).toBe(true);
+        expect(failures).toHaveLength(1);
+        expect(failures[0]).not.toHaveProperty('credential');
+      }
     });
 
     it('reports a rejected credential to onAuthFailure', async () => {

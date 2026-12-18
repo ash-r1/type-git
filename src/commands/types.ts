@@ -1335,26 +1335,48 @@ type State<
                 >
             : S;
 /**
- * Record the operands before an option word that precedes "--": setup_revisions takes every
- * word after the first non-revision word as a path and dies on a later option word.
+ * Record the operands before an option word, or a lone "-" operand, that precedes "--":
+ * setup_revisions takes every word after the first non-revision word as a path and dies on a
+ * later option word. After --ignore-missing or --walk-reflogs a later word may not become a
+ * path, so the record stops there; a state that may hold either option also keeps its record.
  */
 type MarkOption<
   C extends GitCommandName,
   S,
   H,
 > = 'operandsBeforeLastOption' extends ReadStateKeys<C>
-  ? H extends readonly ['--']
+  ? S extends { ended: true }
     ? S
-    : H extends readonly [string, ...unknown[]]
-      ? S extends { ended: true }
-        ? S
-        : Put<
-            S,
-            'operandsBeforeLastOption',
-            S extends { operandsBeforeSeparator: infer P } ? P : readonly []
-          >
-      : S
+    : MayStopMarking<S> extends true
+      ? S
+      : [H] extends [{ operand: infer V }]
+        ? [V] extends ['-']
+          ? MarkedOperands<S>
+          : S
+        : H extends readonly ['--']
+          ? S
+          : H extends readonly [string, ...unknown[]]
+            ? MarkedOperands<S>
+            : S
   : S;
+type MarkedOperands<S> = Put<
+  S,
+  'operandsBeforeLastOption',
+  S extends { operandsBeforeSeparator: infer P } ? P : readonly []
+>;
+type MayStopMarking<S> = S extends { 'ignore-missing': infer V }
+  ? true extends V
+    ? true
+    : S extends { 'walk-reflogs': infer W }
+      ? true extends W
+        ? true
+        : false
+      : false
+  : S extends { 'walk-reflogs': infer W }
+    ? true extends W
+      ? true
+      : false
+    : false;
 /** A bad reached callback stays invalid even when another input-union arm exits. */
 type InvalidPass = { invalidParserPass: true };
 type RemainingOptions<C extends GitCommandName> =
