@@ -57,7 +57,7 @@ export async function lsRemote(
     return await lsRemoteUrl(target, remote, opts as LsRemoteOpts & ExecOpts);
   }
   const repoOpts = opts as (RepoLsRemoteOpts & ExecOpts) | undefined;
-  const { runner, context } = repoStateOf(target, true);
+  const { runner, context } = repoStateOf(target, 'repositoryOrContext');
   validateOptions('lsRemote', repoOpts);
   const args: string[] = ['ls-remote'];
 

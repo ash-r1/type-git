@@ -220,6 +220,25 @@ describe('command functions', () => {
     const fake = { kind: 'worktree', workdir: repo.workdir } as unknown as WorktreeRepo;
     await expect(tg.raw(fake, ['--version'])).rejects.toThrow(both);
     await expect(tg.lsRemote(fake, 'origin')).rejects.toThrow(both);
-    await expect(tg.lfsVersion(fake)).rejects.toThrow(both);
+  });
+
+  it('names only worktree handles for lfsVersion, which takes no bare repository', async () => {
+    const fake = { kind: 'worktree', workdir: repo.workdir } as unknown as WorktreeRepo;
+    await expect(tg.lfsVersion(fake)).rejects.toThrow(
+      'Expected a GitContext (an object with a runtime, see createContext()) or a worktree ' +
+        'handle created by type-git (openRepo, openAnyRepo, clone, init or worktreeAdd)',
+    );
+  });
+
+  it.each([
+    ['null', null],
+    ['a string', 'ctx'],
+    ['a spread copy of a handle', 'spread'],
+    ['an object without exec', { runtime: { fs: {} } }],
+  ])('refuses %s as a context', async (_label, value) => {
+    const target = value === 'spread' ? { ...repo } : value;
+    await expect(version(target as never)).rejects.toThrow(
+      'Expected a GitContext: an object whose runtime has exec and fs adapters',
+    );
   });
 });
