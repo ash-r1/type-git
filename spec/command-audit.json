@@ -32363,7 +32363,7 @@
       "typedCommandAPI": true
     },
     "refs list": {
-      "state": "partial",
+      "state": "complete",
       "models": [],
       "tests": [
         "src/commands/maintenance.test.ts",
@@ -32380,10 +32380,263 @@
         "test/types/ref-subcommand-refs-list-corpus-1.ts",
         "test/types/ref-subcommand-refs-list-corpus-2.ts",
         "test/types/ref-subcommand-refs-list-corpus-3.ts",
-        "test/types/ref-subcommand-refs-list-corpus-4.ts"
+        "test/types/ref-subcommand-refs-list-corpus-4.ts",
+        "src/commands/refs-list-closure-corpus.test.ts",
+        "test/types/refs-list-closure-corpus.ts"
       ],
-      "remaining": "Repository, configuration, object and ref state; delegated callback value grammars, numeric lexical forms, abbreviations and independent witnesses for every rule. This entry is not a completeness claim. Native OPTION_INTEGER/OPTION_UNSIGNED storage, lexical and default semantics are modeled for the recorded Git 2.55 compiler/libc profile; custom callbacks, other profiles and command-specific numeric semantics remain separate obligations. The ordinary pass now models long prefixes, short clusters, reached callbacks, help and consumed end markers. A finite independent native corpus covers the recorded passes. Parent refs dispatcher/marker paths, repository/configuration/ref/storage/keyring state, signature validity, formats, stdin languages, completion and other modes remain open.",
-      "typedCommandAPI": true
+      "typedCommandAPI": true,
+      "notes": "A refs list closure over cmd_refs_list (builtin/refs.c) and for_each_ref_core (builtin/for-each-ref.c), the parser that git for-each-ref shares, records every refusal site. 4,702 independent Git 2.55.0 outcomes (scripts/refs-list-closure-corpus.mjs, the for-each-ref vocabulary behind git refs list) witness the mapping. A value that does not resolve is re-run with HEAD in its place so that the rest of argv is still compared. Completeness rests on the closure below (docs/design/audit-completion.md), not on corpus size.",
+      "evidence": {
+        "option-grammar": [
+          "test/fixtures/refs-list-closure-corpus.json",
+          "src/commands/refs-list-closure-corpus.test.ts",
+          "test/types/refs-list-closure-corpus.ts"
+        ],
+        "operand-grammar": [
+          "test/fixtures/refs-list-closure-corpus.json",
+          "src/commands/refs-list-closure-corpus.test.ts",
+          "test/types/refs-list-closure-corpus.ts"
+        ],
+        "combination-rules": [
+          "test/fixtures/refs-list-closure-corpus.json",
+          "src/commands/refs-list-closure-corpus.test.ts",
+          "test/types/refs-list-closure-corpus.ts"
+        ],
+        "serialization": [
+          "test/fixtures/refs-list-closure-corpus.json",
+          "src/commands/refs-list-closure-corpus.test.ts"
+        ],
+        "independent-git-tests": [
+          "scripts/refs-list-closure-corpus.mjs",
+          "src/commands/refs-list-closure-corpus.test.ts"
+        ],
+        "compiler-tests": [
+          "test/types/refs-list-closure-corpus.ts"
+        ]
+      },
+      "closure": {
+        "git": "2.55.0",
+        "entry": "cmd_refs_list",
+        "sources": {
+          "builtin/for-each-ref.c": [
+            "for_each_ref_core"
+          ],
+          "builtin/refs.c": [
+            "cmd_refs_list"
+          ]
+        },
+        "obligations": [
+          {
+            "id": "final-checks",
+            "kind": "refusal",
+            "sites": [
+              "for_each_ref_core: invalid --count argument: `%d'",
+              "for_each_ref_core: more than one quoting style?",
+              "for_each_ref_core: usage_with_options"
+            ],
+            "disposition": "modeled",
+            "summary": "After parsing, a negative final --count (cli.refs-list.count), more than one final quoting style among --shell, --perl, --python and --tcl (cli.refs-list.quote-style; a negated style clears its bit), and a --format with a %( that has no ) (cli.refs-list.format) print usage with exit 129. Other format refusals die with 128, see format-language.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "format-language",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "verify_ref_format (ref-filter.c) runs in every call: every %( needs a ), each atom must be known with arguments its parser accepts, %(rest) is rejected (cli.refs-list.format), and a bare %(raw) or %(*raw) is refused with a final --python, --shell or --tcl but not with --perl or as %(raw:size) (cli.refs-list.raw-shell, raw-python, raw-tcl). Apart from a missing ), these die with 128. The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "format-expansion",
+            "kind": "values",
+            "disposition": "delegated",
+            "basis": "repository-state",
+            "summary": "filter_and_format_refs (ref-filter.c) expands the format for each matching ref and dies for an unbalanced %(if)/%(then)/%(else)/%(end) or %(align) stack (such as %(then) without %(if), or %(align:10) without %(end)) and for atoms that cannot be filled; when no ref matches, Git accepts these formats.",
+            "reason": "Whether the format is expanded depends on the refs that match."
+          },
+          {
+            "id": "no-format",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "A final --no-format leaves the format NULL and verify_ref_format dereferences it, so Git 2.55.0 crashes with SIGSEGV (git for-each-ref too). It is refused (cli.refs-list.no-format, through the format-unset state); a later --format restores a format.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "start-after-sort",
+            "kind": "refusal",
+            "sites": [
+              "for_each_ref_core: cannot use --start-after with custom sort options"
+            ],
+            "disposition": "modeled",
+            "summary": "--start-after is refused with any --sort key added to the default refname key, and after --no-sort with more than one key (cli.refs-list.default-sort, cli.refs-list.reset-sort).",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "sort-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "ref_sorting_options parses every --sort key: an optional '-', an optional version: or v:, and a ref-filter atom with arguments its parser accepts (cli.refs-list.sort). The strict builder checks this grammar at runtime; the compiler accepts the string.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts"
+            ]
+          },
+          {
+            "id": "stdin-patterns",
+            "kind": "refusal",
+            "sites": [
+              "for_each_ref_core: unknown arguments supplied with --stdin"
+            ],
+            "disposition": "modeled",
+            "summary": "--stdin refuses pattern operands (cli.refs-list.stdin-patterns).",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "start-after-patterns",
+            "kind": "refusal",
+            "sites": [
+              "for_each_ref_core: cannot use --start-after with patterns"
+            ],
+            "disposition": "modeled",
+            "summary": "--start-after refuses pattern operands (cli.refs-list.start-patterns). Patterns read with --stdin are file content, see stdin-content.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "patterns",
+            "kind": "operands",
+            "disposition": "modeled",
+            "summary": "Every operand is a pattern matched as a path prefix or wildmatch; any word, the empty one included, is accepted.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "empty-object",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "An empty --points-at, --merged, --no-merged, --contains or --no-contains value never resolves and is refused while parsing (native.object-name-nonempty).",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "object-values",
+            "kind": "operands",
+            "disposition": "delegated",
+            "basis": "object-resolution",
+            "summary": "--points-at must name an object, and --merged, --no-merged, --contains and --no-contains must name a commit; Git resolves them while parsing options, before the final checks.",
+            "reason": "Object names are resolved in the repository at runtime."
+          },
+          {
+            "id": "stdin-content",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "file-content",
+            "summary": "With --stdin the patterns are read from standard input after the operand check; their content (and --start-after with a pattern read from it) is not argv.",
+            "reason": "Standard input is read at runtime."
+          },
+          {
+            "id": "option-values",
+            "kind": "values",
+            "disposition": "modeled",
+            "summary": "--count takes an OPT_INTEGER (its lexical and range rules follow the shared integer model), --color takes an optional color word, --format, --start-after and --exclude take any text, and the other options are flags; an attached value to a flag is refused by parse-options.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "parse-options",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Ordinary parse-options behavior of the refs list table (the for-each-ref table): help exits (-h, --help-all; --help in first position is documentation dispatch), negations (--no-shell, --no-sort, --no-format, --no-color), LASTARG_DEFAULT --merged, --no-merged, --contains and --no-contains (they take the next word, an option word or -- included, unless it is last, and default to HEAD), options after operands and a consumed -- end marker. Git also accepts long prefixes, short clusters and --end-of-options; the typed arguments name each option exactly (a type-git restriction).",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "refusal-order",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "Acceptance agrees with Git, whichever argv refusal Git reaches first, for every single word with five operand shapes, every ordered pair of distinct known words (unknown spellings and --git-completion-helper-all are not paired, and -- only precedes operands) with no operand and with one pattern, and fixed sequences of final states. Longer sequences are not generated. The typed error lists every violated rule instead of reproducing Git's first diagnostic.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-exits",
+            "kind": "parser",
+            "disposition": "modeled",
+            "summary": "--git-completion-helper and --git-completion-helper-all exit successfully as a single word.",
+            "evidence": [
+              "test/fixtures/refs-list-closure-corpus.json",
+              "src/commands/refs-list-closure-corpus.test.ts",
+              "test/types/refs-list-closure-corpus.ts"
+            ]
+          },
+          {
+            "id": "completion-listing",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "completion-output",
+            "summary": "The option list printed by the completion helper is not typed."
+          },
+          {
+            "id": "legacy-parsers",
+            "kind": "parser",
+            "disposition": "excluded",
+            "exclusion": "other-git-versions",
+            "summary": "Parser differences of other Git releases (git refs list itself is recent, and older releases have no list subcommand) are covered by the legacy job's regression tests only."
+          },
+          {
+            "id": "configuration",
+            "kind": "state",
+            "disposition": "delegated",
+            "basis": "configuration",
+            "summary": "for_each_ref_core reads the configuration with git_default_config before parsing options (color.ui and core settings), so an invalid value is refused before any help exit.",
+            "reason": "Configuration is read at runtime."
+          },
+          {
+            "id": "argv-encoding",
+            "kind": "platform",
+            "disposition": "delegated",
+            "basis": "platform",
+            "summary": "Case folding with --ignore-case and Windows command-line encoding of patterns.",
+            "reason": "They depend on the platform."
+          }
+        ]
+      }
     },
     "pack-refs": {
       "state": "partial",

@@ -11853,6 +11853,15 @@
         }
       }
     },
+    "builtin/refs.c": {
+      "sha256": "d3ae79bea37b3ef9a72737d5a9845de22476fe463612276af1f0489bf64b9c24",
+      "functions": {
+        "cmd_refs_list": {
+          "sites": [],
+          "references": []
+        }
+      }
+    },
     "builtin/remote.c": {
       "sha256": "bf527ad6707af45a4a1192f12c36a60cb8b17a069e67667cb00a688a4f04b2f9",
       "functions": {
