@@ -99,8 +99,8 @@ const repo = await git.openRepo(ctx, './repo');
 ```
 
 The wrapper forwards only `spawn`. Optional methods it leaves out are treated as unsupported:
-without `spawnBytes`, commands that read binary output fail with a `CapabilityMissing` error.
-Forward them too if you need those commands.
+without `spawnBytes`, `command()` from `type-git/strict` with `{ stdout: 'bytes' }` fails with a
+`CapabilityMissing` error. Forward the optional methods too if you need them.
 
 ## Example: Mock Adapter for Testing
 
@@ -240,6 +240,7 @@ const repo = await git.clone(ctx, 'https://github.com/user/repo.git', './repo');
 `createContext()` and a hand-written context accept the same settings:
 
 ```typescript
+import type { GitContext } from 'type-git';
 import { createContext, node } from 'type-git/node';
 
 const ctx = createContext({
@@ -268,3 +269,6 @@ const plain = {
 | `credential` | Credential helper configuration |
 | `audit` | Hooks for command tracking and tracing |
 | `localizedMessages` | Keep Git's translated messages (default: `false`, which keeps error categories working) |
+| `configOverrides` | `key=value` settings passed with `-c` to every command |
+| `companionBinaries` | Paths of standalone programs that some commands run (such as gitweb) |
+| `windowsHide` | Hide console windows on Windows (`createContext()` option on Node.js and Bun) |

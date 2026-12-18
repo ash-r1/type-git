@@ -97,7 +97,7 @@ const ctx = {
 const repo = await git.openRepo(ctx, './repo');
 ```
 
-このラッパーは `spawn` だけを転送します。省略した任意のメソッドは未対応として扱われ、`spawnBytes` がないとバイナリ出力を読むコマンドは `CapabilityMissing` エラーで失敗します。それらのコマンドが必要なら、任意のメソッドも転送してください。
+このラッパーは `spawn` だけを転送します。省略した任意のメソッドは未対応として扱われ、`spawnBytes` がないと、`type-git/strict` の `command()` を `{ stdout: 'bytes' }` で呼んだときに `CapabilityMissing` エラーで失敗します。必要なら任意のメソッドも転送してください。
 
 ## 例: テスト用モックアダプター
 
@@ -236,6 +236,7 @@ const repo = await git.clone(ctx, 'https://github.com/user/repo.git', './repo');
 `createContext()` と直接書いたコンテキストは同じ設定を受け付けます：
 
 ```typescript
+import type { GitContext } from 'type-git';
 import { createContext, node } from 'type-git/node';
 
 const ctx = createContext({
@@ -264,3 +265,6 @@ const plain = {
 | `credential` | 資格情報ヘルパーの設定 |
 | `audit` | コマンドの追跡・トレース用のフック |
 | `localizedMessages` | Gitの翻訳済みメッセージを使う（デフォルト: `false`。エラーカテゴリの判定を保つ） |
+| `configOverrides` | すべてのコマンドに `-c` で渡す `key=value` の設定 |
+| `companionBinaries` | 一部のコマンドが実行する単体プログラム（gitwebなど）のパス |
+| `windowsHide` | Windowsでコンソールウィンドウを表示しない（Node.jsとBunの `createContext()` のオプション） |

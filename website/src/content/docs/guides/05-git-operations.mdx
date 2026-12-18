@@ -71,6 +71,7 @@ class GitError extends Error {
     exitCode?: number;
     stdout?: string;
     stderr?: string;
+    // ...
   };
   isRetryable(): boolean;
   needsAuthentication(): boolean;
@@ -135,7 +136,7 @@ await lfs.lfsPreDownload(repo, { ref: 'main' });
 ```
 
 `git.setLfsMode(repo, mode)` stays in the main entry because it changes how `switch`, `restore`,
-`reset`, `merge`, `pull` and `rebase` treat LFS files.
+`reset`, `merge`, `pull`, `rebase` and the other commands that check out files treat LFS files.
 
 ### worktree
 

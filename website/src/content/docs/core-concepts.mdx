@@ -35,7 +35,7 @@ await git.push(repo);
 A context is a plain object: the runtime adapters plus settings such as `env`, `inheritEnv`,
 `home`, `audit` and `credential`. A handle is a frozen object such as
 `{ kind: 'worktree', workdir: '/path/to/my-repo' }` that type-git creates when it opens,
-clones or initializes a repository. Only handles that type-git created are accepted, because a
+clones or initializes a repository, or adds a worktree. Only handles that type-git created are accepted, because a
 handle also carries the context it was opened with.
 
 ## Type Safety Philosophy

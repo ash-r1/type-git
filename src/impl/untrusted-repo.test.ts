@@ -317,7 +317,7 @@ describe.runIf(!SUPPORTS_UNTRUSTED)('openRepo with untrusted: true on old Git', 
   });
 });
 
-describe.runIf(SUPPORTS_UNTRUSTED)('openRepo with untrusted: true', () => {
+describe.runIf(SUPPORTS_UNTRUSTED)('openRepo and openBareRepo with untrusted: true', () => {
   let git: GitContext;
   let tempDir: string;
   let work: string;

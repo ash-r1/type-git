@@ -68,6 +68,7 @@ class GitError extends Error {
     exitCode?: number;
     stdout?: string;
     stderr?: string;
+    // ...
   };
   isRetryable(): boolean;
   needsAuthentication(): boolean;
@@ -131,7 +132,7 @@ await lfs.lfsPreUpload(repo);
 await lfs.lfsPreDownload(repo, { ref: 'main' });
 ```
 
-`git.setLfsMode(repo, mode)` は、`switch`・`restore`・`reset`・`merge`・`pull`・`rebase` がLFSファイルを扱う方法を変えるため、メインエントリーにあります。
+`git.setLfsMode(repo, mode)` は、`switch`・`restore`・`reset`・`merge`・`pull`・`rebase` などファイルをチェックアウトするコマンドがLFSファイルを扱う方法を変えるため、メインエントリーにあります。
 
 ### worktree
 

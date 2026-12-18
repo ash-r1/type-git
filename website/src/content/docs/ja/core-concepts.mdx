@@ -30,7 +30,7 @@ await git.commit(repo, { message: 'feat: add feature' });
 await git.push(repo);
 ```
 
-コンテキストは普通のオブジェクトで、ランタイムアダプターと `env`・`inheritEnv`・`home`・`audit`・`credential` などの設定を持ちます。ハンドルは `{ kind: 'worktree', workdir: '/path/to/my-repo' }` のような凍結されたオブジェクトで、type-gitがリポジトリを開く・クローンする・初期化するときに作ります。ハンドルは開いたときのコンテキストも保持しているため、type-gitが作ったハンドルだけを受け付けます。
+コンテキストは普通のオブジェクトで、ランタイムアダプターと `env`・`inheritEnv`・`home`・`audit`・`credential` などの設定を持ちます。ハンドルは `{ kind: 'worktree', workdir: '/path/to/my-repo' }` のような凍結されたオブジェクトで、type-gitがリポジトリを開く・クローンする・初期化する、またはワークツリーを追加するときに作ります。ハンドルは開いたときのコンテキストも保持しているため、type-gitが作ったハンドルだけを受け付けます。
 
 ## 型安全性の哲学
 
