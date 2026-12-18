@@ -31,7 +31,7 @@ export async function raw(
   if (isGitContext(target)) {
     return await rawInContext(target, argv, opts);
   }
-  const { runner, context } = repoStateOf(target);
+  const { runner, context } = repoStateOf(target, true);
   const { throwOnNonZero, runOpts } = splitRawOpts(opts);
   return throwOnNonZero
     ? await runner.runOrThrow(context, argv, runOpts)

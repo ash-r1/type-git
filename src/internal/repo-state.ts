@@ -35,23 +35,43 @@ function hasOwnRepoState(value: object): boolean {
   return Object.hasOwn(value, REPO_STATE);
 }
 
+/** The functions that create repository handles, named in argument errors. */
+const HANDLE_FACTORIES = 'openRepo, openBareRepo, openAnyRepo, clone, init or worktreeAdd';
+
 /**
  * The state of a repository that type-git opened. A value that only looks like a repository
  * (for example a plain `{ kind: 'worktree', workdir }`, a spread copy, or an object whose prototype
  * is a handle) has none of its own, so commands refuse it instead of running Git somewhere the
  * caller did not open.
+ *
+ * `acceptsContext` is set by the functions that also take a context (`raw`, `lsRemote`,
+ * `lfsVersion`, `command`), so that the error names both kinds of target.
  */
-export function repoStateOf(repo: Repo): RepoState {
+export function repoStateOf(repo: Repo, acceptsContext = false): RepoState {
   const state =
     typeof repo === 'object' && repo !== null && hasOwnRepoState(repo)
       ? (repo as { [REPO_STATE]?: RepoState })[REPO_STATE]
       : undefined;
   if (state === undefined) {
-    throw new GitArgumentError(
-      'Expected a repository handle created by type-git (openRepo, openBareRepo, openAnyRepo, clone or init)',
-    );
+    throw new GitArgumentError(invalidRepoMessage(repo, acceptsContext));
   }
   return state;
+}
+
+function invalidRepoMessage(value: unknown, acceptsContext: boolean): string {
+  if (acceptsContext) {
+    return (
+      'Expected a GitContext (an object with a runtime, see createContext()) or a repository ' +
+      `handle created by type-git (${HANDLE_FACTORIES})`
+    );
+  }
+  if (typeof value === 'object' && value !== null && 'runtime' in value) {
+    return (
+      'Expected a repository handle but got a GitContext; open the repository first, for ' +
+      'example with openRepo(ctx, path)'
+    );
+  }
+  return `Expected a repository handle created by type-git (${HANDLE_FACTORIES})`;
 }
 
 /**
@@ -90,7 +110,13 @@ export function contextRunner(ctx: GitContext): CliRunner {
     typeof ctx.runtime.fs !== 'object' ||
     ctx.runtime.fs === null
   ) {
-    throw new GitArgumentError('Expected a GitContext with a runtime (see createContext())');
+    throw new GitArgumentError(
+      typeof ctx === 'object' && ctx !== null && hasOwnRepoState(ctx)
+        ? 'Expected a GitContext but got a repository handle; pass the context instead (see ' +
+            'createContext())'
+        : 'Expected a GitContext: an object whose runtime has exec and fs adapters (see ' +
+            'createContext())',
+    );
   }
   return new CliRunner(ctx.runtime, ctx);
 }

@@ -71,19 +71,19 @@ describe('convenience APIs reject option-like operands', () => {
   }
 
   describe('command execution through transport options', () => {
-    it('git.clone rejects an option-like url', async () => {
+    it('clone rejects an option-like url', async () => {
       await expectRejected(() => tg.clone(git, uploadPack(), upstream));
     });
 
-    it('git.clone rejects an option-like path', async () => {
+    it('clone rejects an option-like path', async () => {
       await expectRejected(() => tg.clone(git, upstream, uploadPack()));
     });
 
-    it('git.lsRemote rejects an option-like url', async () => {
+    it('lsRemote on a context rejects an option-like url', async () => {
       await expectRejected(() => tg.lsRemote(git, uploadPack()));
     });
 
-    it('repo.fetch rejects an option-like remote and refspec', async () => {
+    it('fetch rejects an option-like remote and refspec', async () => {
       await expectRejected(() => tg.fetch(repo, { remote: uploadPack() }));
       await expectRejected(() => tg.fetch(repo, { remote: 'origin', refspec: uploadPack() }));
       await expectRejected(() =>
@@ -91,31 +91,31 @@ describe('convenience APIs reject option-like operands', () => {
       );
     });
 
-    it('repo.pull rejects an option-like remote and branch', async () => {
+    it('pull rejects an option-like remote and branch', async () => {
       await expectRejected(() => tg.pull(repo, { remote: uploadPack() }));
       await expectRejected(() => tg.pull(repo, { remote: 'origin', branch: uploadPack() }));
     });
 
-    it('repo.push rejects an option-like remote and refspec', async () => {
+    it('push rejects an option-like remote and refspec', async () => {
       await expectRejected(() => tg.push(repo, { remote: receivePack() }));
       await expectRejected(() => tg.push(repo, { remote: 'origin', refspec: receivePack() }));
     });
 
-    it('repo.lsRemote rejects an option-like remote', async () => {
+    it('lsRemote on a repository rejects an option-like remote', async () => {
       await expectRejected(() => tg.lsRemote(repo, uploadPack()));
     });
 
-    it('repo.remote.add and setUrl reject option-like operands', async () => {
+    it('remoteAdd and remoteSetUrl reject option-like operands', async () => {
       await expectRejected(() => tg.remoteAdd(repo, uploadPack(), upstream));
       await expectRejected(() => tg.remoteAdd(repo, 'other', uploadPack()));
       await expectRejected(() => tg.remoteSetUrl(repo, 'origin', uploadPack()));
     });
 
-    it('repo.submodule.add rejects an option-like url', async () => {
+    it('submoduleAdd rejects an option-like url', async () => {
       await expectRejected(() => tg.submoduleAdd(repo, uploadPack(), 'sub'));
     });
 
-    it('repo.rebase rejects an option-like upstream', async () => {
+    it('rebase rejects an option-like upstream', async () => {
       await expectRejected(() => tg.rebase(repo, { upstream: `--exec=touch ${marker}` }));
     });
 
@@ -127,15 +127,15 @@ describe('convenience APIs reject option-like operands', () => {
   });
 
   describe('file writes through output options', () => {
-    it('repo.log rejects an option-like ref', async () => {
+    it('log rejects an option-like ref', async () => {
       await expectRejected(() => tg.log(repo, { ref: output() }));
     });
 
-    it('repo.diff rejects an option-like target', async () => {
+    it('diff rejects an option-like target', async () => {
       await expectRejected(() => tg.diff(repo, output()));
     });
 
-    it('repo.show rejects an option-like object', async () => {
+    it('show rejects an option-like object', async () => {
       await expectRejected(() => tg.show(repo, output()));
     });
   });

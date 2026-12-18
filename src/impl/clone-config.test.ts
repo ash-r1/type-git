@@ -114,7 +114,7 @@ describe('cloneConfigArgs', () => {
   });
 });
 
-describe('git.clone config', () => {
+describe('clone config', () => {
   let git: GitContext;
   let tempDir: string;
   let upstream: string;

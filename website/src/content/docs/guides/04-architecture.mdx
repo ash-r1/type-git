@@ -7,9 +7,9 @@ description: Understanding type-git's design and structure
 
 type-git is designed with three key principles:
 
-1. **Context Separation** - Clear distinction between repository-agnostic and repository-specific operations
+1. **Plain values and functions** - Contexts and repository handles are plain data; every command is a function that takes one of them as its first argument
 2. **Runtime Abstraction** - Support for Node.js, Deno, and Bun through adapters
-3. **Layered API** - Three levels of abstraction for different use cases
+3. **Layered API** - Several levels of abstraction for different use cases
 
 ```mermaid
 graph TD
@@ -17,14 +17,14 @@ graph TD
         A[Your Code]
     end
 
-    subgraph HighLevel["High-Level API"]
-        B["TypeGit (convenience)"]
-        C["createGit() (advanced)"]
+    subgraph Functions["Functions (type-git)"]
+        B["Context functions: clone, init, openRepo, version, ..."]
+        C["Repository functions: status, commit, push, ..."]
     end
 
-    subgraph Core["Core Interfaces"]
-        D["Git (repo-agnostic)"]
-        E["WorktreeRepo / BareRepo (repo-specific)"]
+    subgraph Values["Plain values"]
+        D["GitContext (runtime + settings)"]
+        E["WorktreeRepo / BareRepo handles"]
     end
 
     subgraph Runner["Execution Layer"]
@@ -43,69 +43,83 @@ graph TD
     end
 
     A --> B & C
-    B & C --> D & E
+    B --> D
+    C --> E
     D & E --> F
     F --> G & H
     G & H --> I & J & K
 ```
 
-## Context Separation
+## Contexts and Repository Handles
 
-type-git separates operations based on whether they require a repository context.
+type-git separates operations based on whether they require a repository.
 
-### Git (Repository-Agnostic)
+### Context (Repository-Agnostic)
 
-Operations that don't need an existing repository:
+A `GitContext` is a plain object: `{ runtime, ...settings }`. The settings (`env`, `credential`,
+`gitBinary`, and so on) apply to every command run through it. Operations that don't need an
+existing repository take a context:
 
 ```typescript
-const git = new TypeGit();
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
+
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' } });
 
 // These work without opening a repository
-await git.clone(url, path);      // Clone remote repo
-await git.init(path);            // Create new repo
-await git.lsRemote(url);         // List remote refs
-await git.version();             // Get git version
-await git.raw(['help']);         // Run any git command
+await git.clone(ctx, url, path); // Clone remote repo
+await git.init(ctx, path); // Create new repo
+await git.lsRemote(ctx, url); // List remote refs
+await git.version(ctx); // Get git version
+await git.raw(ctx, ['help']); // Run any git command
 ```
 
-For registered CLI operations checked against Git's option grammar, wrap a client or repository with `strict()` from `type-git/strict` and call `command()`. See [Migrating to 0.7.0](/type-git/guides/08-migrating-0-7/).
+Creating a context runs nothing. Call `git.checkVersion(ctx)` if you want to check the installed
+Git version up front.
 
-### Repo (Repository-Specific)
+For registered CLI operations checked against Git's option grammar, use `command()` from
+`type-git/strict`.
 
-Operations that require a repository context:
+### Repository Handle (Repository-Specific)
+
+Opening, cloning or initializing a repository returns a frozen handle. Repository functions take
+the handle:
 
 ```typescript
-const repo = await git.open('./my-repo');
+const repo = await git.openRepo(ctx, './my-repo');
 
 // These require a repository
-await repo.status();
-await repo.commit({ message: 'feat: add feature' });
-await repo.branch.create('feature-x');
-await repo.push();
+await git.status(repo);
+await git.commit(repo, { message: 'feat: add feature' });
+await git.branchCreate(repo, 'feature-x');
+await git.push(repo);
 ```
+
+A handle remembers the context it was opened with. Only handles created by type-git are accepted;
+copies such as `{ ...repo }` are refused.
 
 ### WorktreeRepo vs BareRepo
 
-type-git distinguishes between standard and bare repositories:
+type-git distinguishes between standard and bare repositories, and the types follow:
 
 ```typescript
 // Standard repository (has working directory)
-const worktree = await git.open('./repo');
-worktree.workdir;  // '/path/to/repo'
-await worktree.status();
-await worktree.add(['file.txt']);
+const worktree = await git.openRepo(ctx, './repo');
+worktree.workdir; // '/path/to/repo'
+await git.status(worktree);
+await git.add(worktree, ['file.txt']);
 
 // Bare repository (no working directory)
-const bare = await git.open('./repo.git');
-bare.gitDir;  // '/path/to/repo.git'
-await bare.fetch();
-await bare.push();
-// bare.status()  // Not available - no working directory
+const bare = await git.openBareRepo(ctx, './repo.git');
+bare.gitDir; // '/path/to/repo.git'
+await git.fetch(bare);
+await git.push(bare);
+// git.status(bare) // Type error - no working directory
 ```
 
-## Three-Layer API
+`openAnyRepo()` returns either kind; check `repo.kind` to narrow it.
 
-type-git provides three levels of abstraction:
+## API Levels
 
 ### 1. Raw API
 
@@ -113,7 +127,7 @@ Direct access to git commands with unprocessed output:
 
 ```typescript
 // Returns { stdout, stderr, exitCode }
-const result = await repo.raw(['log', '--oneline', '-5']);
+const result = await git.raw(repo, ['log', '--oneline', '-5']);
 console.log(result.stdout);
 ```
 
@@ -128,13 +142,13 @@ Parsed, type-safe output for common operations:
 
 ```typescript
 // Returns typed StatusPorcelain object
-const status = await repo.status();
+const status = await git.status(repo);
 for (const entry of status.entries) {
   console.log(entry.path, entry.index, entry.workdir);
 }
 
 // Returns typed Commit array
-const commits = await repo.log({ maxCount: 10 });
+const commits = await git.log(repo, { maxCount: 10 });
 for (const commit of commits) {
   console.log(commit.hash, commit.subject);
 }
@@ -147,25 +161,29 @@ Use when:
 
 ### 3. High-Level API
 
-Convenience methods for common workflows:
+Convenience functions for common workflows:
 
 ```typescript
 // Branch operations
-await repo.branch.create('feature-x');
-await repo.branch.delete('old-branch');
+await git.branchCreate(repo, 'feature-x');
+await git.branchDelete(repo, 'old-branch');
 
 // Stash operations
-await repo.stash.push({ message: 'WIP' });
-await repo.stash.pop();
+await git.stashPush(repo, { message: 'WIP' });
+await git.stashPop(repo);
 
 // Tag operations
-await repo.tag.create('v1.0.0', { message: 'Release 1.0' });
+await git.tagCreate(repo, 'v1.0.0', { message: 'Release 1.0' });
 ```
 
 Use when:
 - You want a clean, intuitive API
 - You're doing common git operations
-- You prefer method chaining style
+
+### 4. Strict API
+
+`command(target, name, args)` from `type-git/strict` checks the argument list against Git's
+option grammar before running it. It lives in its own entry so that the main entry stays small.
 
 ## Runtime Abstraction
 
@@ -202,22 +220,24 @@ interface RuntimeAdapters {
 }
 ```
 
-### Pre-configured Classes
+The `runtime` field of a context holds a `RuntimeAdapters` value.
 
-Each runtime has a pre-configured `TypeGit` class:
+### Runtime Entries
+
+Each runtime entry exports its adapters and a `createContext()` helper:
 
 ```typescript
 // Node.js
-import { TypeGit } from 'type-git/node';
+import { createContext, node } from 'type-git/node';
 
 // Deno
-import { TypeGit } from 'npm:type-git/deno';
+import { createContext, deno } from 'npm:type-git/deno';
 
 // Bun
-import { TypeGit } from 'type-git/bun';
+import { createContext, bun } from 'type-git/bun';
 ```
 
-These automatically configure the correct adapters for your runtime.
+`createContext()` is a helper; `{ runtime: node }` is an equally valid context.
 
 ## Command Execution Flow
 
@@ -225,11 +245,11 @@ When you call a git operation:
 
 ```mermaid
 flowchart TD
-    A["repo.status()"] --> B["WorktreeRepoImpl.status()"]
+    A["git.status(repo)"] -->|"Looks up the handle's context"| B["status()"]
     B -->|"Builds args"| C["CliRunner.run(context, args)"]
     C -->|"Adds context & env"| D["ExecAdapter.spawn(options)"]
     D -->|"Executes process"| E["CliRunner"]
-    E -->|"Maps exit codes"| F["WorktreeRepoImpl"]
+    E -->|"Maps exit codes"| F["status()"]
     F -->|"Parses stdout"| G["StatusPorcelain (typed result)"]
 ```
 

@@ -36,18 +36,17 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 ## クイック例
 
 ```typescript
-import { TypeGit } from 'type-git';
-import { nodeAdapter } from 'type-git/node';
+import * as git from 'type-git';
+import { createContext } from 'type-git/node';
 
-const git = new TypeGit(nodeAdapter);
+const ctx = createContext({ env: { GIT_TERMINAL_PROMPT: '0' } });
 
 // 進捗トラッキング付きでクローン
-await git.clone('https://github.com/user/repo.git', './repo', {
-  progress: (p) => console.log(`${p.phase}: ${p.percent}%`),
+const repo = await git.clone(ctx, 'https://github.com/user/repo.git', './repo', {
+  onProgress: (p) => console.log(`${p.phase}: ${p.percent ?? '?'}%`),
 });
 
-// リポジトリを開いて操作
-const repo = await git.open('./repo');
-const status = await repo.status();
-console.log(status.files);
+// リポジトリハンドルで操作
+const status = await git.status(repo);
+console.log(status.entries);
 ```
