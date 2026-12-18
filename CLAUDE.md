@@ -200,4 +200,5 @@ Changeset files are committed with your PR and describe what changes will be inc
    - Package version is updated
    - CHANGELOG.md is generated
    - Package is published to npm
-   - Git tag (e.g., `v1.0.0`) is created
+   - Git tag `type-git@<version>` (e.g., `type-git@1.0.0`) and a GitHub Release are created by
+     changesets (earlier releases also have a `v<version>` tag)

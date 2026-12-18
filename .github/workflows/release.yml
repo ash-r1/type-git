@@ -103,12 +103,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
           NPM_CONFIG_PROVENANCE: true
-
-      - name: Create Git Tag
-        if: steps.changesets.outputs.published == 'true'
-        run: |
-          PACKAGE_VERSION=$(node -p "require('./package.json').version")
-          git tag "v${PACKAGE_VERSION}"
-          git push origin "v${PACKAGE_VERSION}"
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
