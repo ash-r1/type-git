@@ -185,6 +185,45 @@ describe('config location', () => {
     ).toBe('fallback');
   });
 
+  it('keeps Git messages untranslated for blob and file reads in a localized context', async () => {
+    // The read failure is recognised by Git's untranslated diagnostic prefixes, so a context with
+    // localizedMessages still runs blob and file reads without translations.
+    const node = createNodeAdapters();
+    const seen: { argv: string[]; textDomainDir: string | undefined }[] = [];
+    const spawn = node.exec.spawn.bind(node.exec);
+    node.exec.spawn = (options, handlers) => {
+      seen.push({ argv: options.argv, textDomainDir: options.env?.GIT_TEXTDOMAINDIR });
+      return spawn(options, handlers);
+    };
+    const localized = await createGit({
+      adapters: node,
+      env: { HOME: tempDir, GIT_CONFIG_GLOBAL: globalFile, GIT_CONFIG_NOSYSTEM: '1' },
+      localizedMessages: true,
+      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
+    });
+    const localizedRepo = await localized.open(repo.workdir);
+    const dir = join(tempDir, 'not-a-file');
+    await mkdir(dir);
+    await expect(
+      configGetRaw(localizedRepo, 'a.b', { file: dir, default: 'fallback' }),
+    ).rejects.toBeInstanceOf(GitError);
+    await expect(
+      configGet(localizedRepo, 'user.name', { blob: 'HEAD:absent.config' }),
+    ).rejects.toBeInstanceOf(GitError);
+    expect(await configGetRaw(localizedRepo, 'user.name')).toBe('Local User');
+    const reads = seen.filter(({ argv }) => argv.includes('config'));
+    const sourceReads = reads.filter(({ argv }) =>
+      argv.some((arg) => arg.startsWith('--file=') || arg.startsWith('--blob=')),
+    );
+    expect(sourceReads).toHaveLength(2);
+    for (const { textDomainDir } of sourceReads) {
+      expect(textDomainDir).toBeDefined();
+    }
+    // Other reads keep the context's translations.
+    const merged = reads.filter((read) => !sourceReads.includes(read));
+    expect(merged.at(-1)?.textDomainDir).toBeUndefined();
+  });
+
   it.each([
     ['GIT_TRACE and the GIT_TRACE2 formats', { GIT_TRACE2: '1', GIT_TRACE2_PERF: '1' }],
     [

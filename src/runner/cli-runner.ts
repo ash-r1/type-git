@@ -288,7 +288,7 @@ export type CredentialHelperConfig = CredentialConfig;
  * directory (`git_setup_gettext` in gettext.c), and its shell scripts read it the same way,
  * so Git prints its messages untranslated.
  */
-function untranslatedTextDomainDir(): string {
+export function untranslatedTextDomainDir(): string {
   return `${process.execPath || '/dev/null'}/type-git-untranslated`;
 }
 

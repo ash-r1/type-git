@@ -11,7 +11,11 @@ import type {
 } from '../core/repo.js';
 import { type ExecOpts, type ExecutionContext, GitArgumentError, GitError } from '../core/types.js';
 import { parseRecords } from '../parsers/index.js';
-import type { CliRunner } from '../runner/cli-runner.js';
+import {
+  type CliRunner,
+  type RunOptions,
+  untranslatedTextDomainDir,
+} from '../runner/cli-runner.js';
 
 const CONFIG_ENUMS = {
   'core.autocrlf': ['true', 'false', 'input'],
@@ -148,6 +152,18 @@ function readsOneSource(opts?: object): boolean {
 }
 
 /**
+ * Run options for a read. A read from `blob` or `file` is told apart from an unreadable source by
+ * Git's diagnostic prefixes, so that read leaves Git's messages untranslated even in a context
+ * with `localizedMessages: true`.
+ */
+function readRunOpts(opts?: ExecOpts): RunOptions | undefined {
+  if (!readsOneSource(opts)) {
+    return opts;
+  }
+  return { ...opts, env: { GIT_TEXTDOMAINDIR: untranslatedTextDomainDir() } };
+}
+
+/**
  * Exit 1 means "no matching key". With `blob` or `file`, Git also exits 1 when it cannot read the
  * source ("unable to resolve config blob", "unable to access"), so there exit 1 counts as an unset
  * key only when stderr holds nothing but trace lines.
@@ -202,7 +218,7 @@ export async function readConfig(
     args.push('--default', opts.default);
   }
   args.push(opts?.all ? '--get-all' : '--get', checkedConfigKey('config.get', 'key', key));
-  const result = await runner.run(context, args, opts);
+  const result = await runner.run(context, args, readRunOpts(opts));
   // Exit 1 means no matching key. Cancellation and all other failures must propagate.
   if (isMissingKey(result, opts)) {
     return opts?.all ? [] : undefined;
@@ -271,7 +287,7 @@ export async function readTypedConfig<K extends ConfigKey>(
     '--get-regexp',
     pattern,
   ];
-  const result = await runner.run(context, args, opts);
+  const result = await runner.run(context, args, readRunOpts(opts));
   if (isMissingKey(result, opts)) {
     return [];
   }
