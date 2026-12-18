@@ -246,7 +246,7 @@ describe('status and commit path operands', () => {
     ]);
   });
 
-  it('applies the same path requirements to repo.commit, which emits no paths', async () => {
+  it('applies the same path requirements to commit(), which emits no paths', async () => {
     const refused = [
       { message: 'message', include: true },
       { message: 'message', include: true, pathspecFromFile: '' },
@@ -291,7 +291,7 @@ describe('status and commit path operands', () => {
     );
   });
 
-  it('checks repo.commit fixup suboptions and their message rules like Git', async () => {
+  it('checks commit() fixup suboptions and their message rules like Git', async () => {
     for (const opts of [
       { fixup: 'x:HEAD' },
       { fixup: 'Amend:HEAD' },
