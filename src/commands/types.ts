@@ -3053,56 +3053,6 @@ export type CheckedUsageArguments<
     ? A
     : never;
 
-/** Typed CLI access for commands without a parsed convenience API. */
-export interface GitCommandClient {
-  command<C extends UsageCommand, const A extends readonly unknown[]>(
-    command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
-    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
-  ): Promise<RawResult<Uint8Array>>;
-  command<C extends UsageCommand, const A extends readonly unknown[]>(
-    command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
-    opts?: GitCommandExecOpts,
-  ): Promise<RawResult>;
-  command<C extends UsageCommand, const A extends readonly unknown[]>(
-    command: C,
-    args: A & NoInfer<CheckedUsageArguments<C, A>>,
-    opts: GitCommandExecOpts<GitOutputMode> | undefined,
-  ): Promise<RawResult<string | Uint8Array>>;
-
-  command<C extends DocumentationCommand, const A extends DocumentationPrefix>(
-    command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
-    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
-  ): Promise<RawResult<Uint8Array>>;
-  command<C extends DocumentationCommand, const A extends DocumentationPrefix>(
-    command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
-    opts?: GitCommandExecOpts,
-  ): Promise<RawResult>;
-  command<C extends DocumentationCommand, const A extends DocumentationPrefix>(
-    command: C,
-    args: A & NoInfer<CheckedDocumentationArguments<C, A>>,
-    opts: GitCommandExecOpts<GitOutputMode> | undefined,
-  ): Promise<RawResult<string | Uint8Array>>;
-  command<C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
-    command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
-    opts: GitCommandExecOpts<'bytes'> & { stdout: 'bytes' },
-  ): Promise<RawResult<Uint8Array>>;
-  command<C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
-    command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
-    opts?: GitCommandExecOpts,
-  ): Promise<RawResult>;
-  command<C extends GitCommandName, const A extends readonly GitCommandArgument<NoInfer<C>>[]>(
-    command: C,
-    args: A & NoInfer<CheckedCommandArguments<C, A>>,
-    opts: GitCommandExecOpts<GitOutputMode> | undefined,
-  ): Promise<RawResult<string | Uint8Array>>;
-}
-
 /** Where a grammar-checked command runs: in a repository, or with no repository selected. */
 export type GitCommandTarget = Repo | GitContext;
 

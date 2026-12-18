@@ -9,10 +9,10 @@ import { mkdtemp, rm as removeDirectory, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createNodeAdapters } from '../adapters/node/index.js';
+import * as tg from '../../test/support/api.js';
+import { createContext } from '../adapters/node/index.js';
 import type { WorktreeRepo } from '../core/repo.js';
 import { GitArgumentError, GitError } from '../core/types.js';
-import { createGit } from '../impl/git-impl.js';
 import { add } from './add.js';
 import { branchCreate, branchList, branchRename } from './branch.js';
 import { checkout } from './checkout.js';
@@ -45,14 +45,9 @@ describe.skipIf(IS_WINDOWS)('pathspecFileNul', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-pathspec-nul-'));
     const env = { GIT_CONFIG_GLOBAL: join(tempDir, 'global'), GIT_CONFIG_NOSYSTEM: '1' };
     await writeFile(env.GIT_CONFIG_GLOBAL, '');
-    const git = await createGit({
-      adapters: createNodeAdapters(),
-      env,
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
-    repo = await git.init(join(tempDir, 'repo'), { initialBranch: 'main' });
-    await repo.raw(['config', 'user.email', 'test@example.com']);
-    await repo.raw(['config', 'user.name', 'Test User']);
+    repo = await tg.init(createContext({ env }), join(tempDir, 'repo'), { initialBranch: 'main' });
+    await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+    await tg.raw(repo, ['config', 'user.name', 'Test User']);
     await writeFile(join(repo.workdir, ODD), 'one\n');
     await writeFile(join(repo.workdir, PLAIN), 'one\n');
     list = join(tempDir, 'paths');
@@ -132,11 +127,7 @@ describe('pathspecFileNul refusal', () => {
 
   beforeEach(async () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-pathspec-nul-refusal-'));
-    const git = await createGit({
-      adapters: createNodeAdapters(),
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
-    repo = await git.init(join(tempDir, 'repo'), { initialBranch: 'main' });
+    repo = await tg.init(createContext({}), join(tempDir, 'repo'), { initialBranch: 'main' });
   });
 
   afterEach(async () => {
@@ -172,14 +163,9 @@ describe('branchRename force', () => {
     tempDir = await mkdtemp(join(tmpdir(), 'type-git-branch-rename-'));
     const env = { GIT_CONFIG_GLOBAL: join(tempDir, 'global'), GIT_CONFIG_NOSYSTEM: '1' };
     await writeFile(env.GIT_CONFIG_GLOBAL, '');
-    const git = await createGit({
-      adapters: createNodeAdapters(),
-      env,
-      useLegacyVersion: process.env.TYPE_GIT_USE_LEGACY_VERSION === 'true',
-    });
-    repo = await git.init(join(tempDir, 'repo'), { initialBranch: 'main' });
-    await repo.raw(['config', 'user.email', 'test@example.com']);
-    await repo.raw(['config', 'user.name', 'Test User']);
+    repo = await tg.init(createContext({ env }), join(tempDir, 'repo'), { initialBranch: 'main' });
+    await tg.raw(repo, ['config', 'user.email', 'test@example.com']);
+    await tg.raw(repo, ['config', 'user.name', 'Test User']);
     await writeFile(join(repo.workdir, PLAIN), 'one\n');
     await add(repo, PLAIN);
     await commit(repo, { message: 'seed' });
@@ -197,7 +183,7 @@ describe('branchRename force', () => {
       'taken',
       'topic',
     ]);
-    expect((await repo.raw(['symbolic-ref', '--short', 'HEAD'])).stdout.trim()).toBe('taken');
+    expect((await tg.raw(repo, ['symbolic-ref', '--short', 'HEAD'])).stdout.trim()).toBe('taken');
   });
 
   it('still refuses to replace a checked-out branch with force', async () => {
