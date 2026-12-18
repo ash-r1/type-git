@@ -81,25 +81,25 @@ function malformedParentTail(word: string): boolean {
 
 /**
  * Whether every "^-" in the name sits where get_oid may not read it as a suffix: inside a path
- * (after a ":" outside braces), inside a "{...}" suffix, between a "^{" and a later "}"
- * (peel_onion reads a "^{...}" up to the last "}" of the name it is given, even a "}" in a regex,
- * matches a type such as "commit}" as a prefix, and get_oid strips "^0" or "~1" after it first),
- * or before an "@{" (a branch name that "@{upstream}" may replace through the configuration).
+ * (after a ":" outside braces), inside a "{...}" suffix, between a "{" and a later "}" (peel_onion
+ * reads a "^{...}" and get_oid an "@{...}" date up to the last "}" of the name they are given, even
+ * past a "}" in a regex or "now}^-0", and get_oid strips "^0" or "~1" first), or before an "@{"
+ * (a branch name that "@{upstream}" may replace through the configuration).
  */
 function parentMarksShielded(name: string): boolean {
   let depth = 0;
-  let peel = false;
+  let braced = false;
   for (let i = 0; i < name.length; i++) {
     const char = name[i];
     if (char === '{') {
-      peel ||= depth === 0 && name[i - 1] === '^';
+      braced ||= depth === 0;
       depth++;
     } else if (depth > 0 && char === '}') {
       depth--;
     } else if (depth === 0 && char === ':') {
       return true;
     } else if (depth === 0 && char === '^' && name[i + 1] === '-') {
-      if (peel && name.includes('}', i + 2)) {
+      if (braced && name.includes('}', i + 2)) {
         return true;
       }
       // A later "@{" may replace the name before it; the suffixes after that "@{" still count.
@@ -276,28 +276,26 @@ type SideMayResolve<S extends string> = S extends `${string}@{${string}`
   : UnresolvableSide<S> extends true
     ? false
     : ParentMarksShielded<S>;
-/** Literal form of parentMarksShielded; the tuple counts open braces, P marks a seen "^{". */
+/** Literal form of parentMarksShielded; the tuple counts open braces, P marks a seen "{". */
 type ParentMarksShielded<
   S extends string,
   D extends 0[] = [],
   P extends boolean = false,
 > = S extends `${infer C}${infer R}`
   ? C extends '{'
-    ? ParentMarksShielded<R, [...D, 0], P>
+    ? ParentMarksShielded<R, [...D, 0], D extends [] ? true : P>
     : C extends '}'
       ? ParentMarksShielded<R, D extends [0, ...infer E extends 0[]] ? E : D, P>
       : D extends []
         ? C extends ':'
           ? true
-          : S extends `^{${infer Rest}`
-            ? ParentMarksShielded<Rest, [0], true>
-            : S extends `^-${infer After}`
-              ? [P, After] extends [true, `${string}}${string}`]
-                ? true
-                : After extends `${string}@{${infer Tail}`
-                  ? ParentMarksShielded<Tail, [0], P>
-                  : false
-              : ParentMarksShielded<R, D, P>
+          : S extends `^-${infer After}`
+            ? [P, After] extends [true, `${string}}${string}`]
+              ? true
+              : After extends `${string}@{${infer Tail}`
+                ? ParentMarksShielded<Tail, [0], true>
+                : false
+            : ParentMarksShielded<R, D, P>
         : ParentMarksShielded<R, D, P>
   : true;
 type BaseMayResolve<B extends string> = ParentMarksShielded<B extends `^${infer R}` ? R : B>;

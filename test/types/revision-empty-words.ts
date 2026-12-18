@@ -166,6 +166,10 @@ command(git, 'log', [{ operand: 'HEAD^{commit}^-0..HEAD' }, ['--']]);
 // A "^-" between a "^{" and a later "}" is left to Git, which strips "^0" before it peels.
 command(git, 'log', [{ operand: 'HEAD^{commit}^-0}^0..HEAD' }, ['--']]);
 command(git, 'log', [{ operand: 'HEAD^{foo}^-0}..HEAD' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD@{now}^-0}..HEAD' }, ['--']]);
+command(git, 'log', [{ operand: 'HEAD@{now}^-0}^@' }, ['--']]);
+// @ts-expect-error Without a later "}", "^-0" after "@{now}" is a suffix.
+command(git, 'log', [{ operand: 'HEAD@{now}^-0..HEAD' }, ['--']]);
 // @ts-expect-error A "^-" after a closed "{...}" is a suffix as well.
 command(git, 'log', [{ operand: 'HEAD..HEAD^{/x}^-0' }, ['--']]);
 // @ts-expect-error Without "^!", "^@" or "..", the "^-" check still comes first.
